@@ -1,0 +1,9 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  plugin:  up to date (source cabbe609bee99e9127420d1b9bc5b7cf3873f101231c24e4ae9cba23f0cc0e54)
+  patch:   up to date（安装器写的那三项没变，其余条目没动）
+provisioned: /tmp/bot-demo-047/home
+  patch:   /tmp/bot-demo-047/home/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/bot-demo-047/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/bot-demo-047/home/.ds-bot/superagent-state
+next: 启动 DS-Bot（home: /tmp/bot-demo-047/home），在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」；
+      开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

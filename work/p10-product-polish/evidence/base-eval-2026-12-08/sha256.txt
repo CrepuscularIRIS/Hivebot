@@ -1,0 +1,1 @@
+9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage

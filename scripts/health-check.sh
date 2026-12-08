@@ -2,20 +2,27 @@
 # goal-0acebfbf R15: 四段健康读数（起—连—发—收）
 # 两种找引擎的方式：
 #   · 开发试验（fresh-boot.sh 的 /tmp/dsbot-trial）：engine.sh url 给出带 token 的地址——四段全查，含绑定一致性。
-#   · 桌面安装（没有 engine.sh）：端口从 DS-Bot 主进程日志读（token 在那里是 <hidden>，拿不到，进不了 /api/bot），
-#     只查到 SuperAgent 编排面：DSBOT_HOME=<DS-Bot 运行时的 home> scripts/health-check.sh
+#   · 桌面安装（没有 engine.sh）：DS-Bot 0.4.x 从 <home>/.config/DS Bot/host-port.json 读端口；0.3.x 从主进程日志的 dsh web 行读。
+#     两者的 token 都拿不到（日志里是 <hidden>），进不了 /api/bot，只查到 SuperAgent 编排面：DSBOT_HOME=<DS-Bot 运行时的 home> scripts/health-check.sh
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
 DSBOT_HOME="${DSBOT_HOME:-$HOME}"
 PIDS=$(ps aux | grep 'resources/app/src/host.mjs' | grep -v grep | awk '{print $2}' | wc -l)
 echo "[1/4 引擎] processes=$PIDS"
-URL=$($TRIAL/engine.sh url 2>/dev/null); PORT=$(echo "$URL" | grep -oP ':\K[0-9]+' | head -1)
-if [ -z "$PORT" ]; then
-  URL=$(grep 'dsh web' "$DSBOT_HOME/.config/DS Bot/logs/main.log" 2>/dev/null | tail -n 1 | grep -oE 'http[^ ]+')
-  PORT=$(echo "$URL" | grep -oP ':\K[0-9]+' | head -1)
-fi
-TOKEN=$(echo "$URL" | grep -oP 'token=\K[^ ]+')
-CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/" 2>/dev/null)
+# 端口候选依次是：开发试验的 engine.sh url（带 token）→ DS-Bot 0.4.x 的 host-port.json（桌面版不再往日志里打印地址）
+# → 0.3.x 日志里的 dsh web 行。取第一个能连上的；都连不上就原样报未就绪。
+CANDIDATES=()
+U=$($TRIAL/engine.sh url 2>/dev/null); [ -n "$U" ] && CANDIDATES+=("$U")
+P=$(grep -oE '"port"[[:space:]]*:[[:space:]]*[0-9]+' "$DSBOT_HOME/.config/DS Bot/host-port.json" 2>/dev/null | grep -oE '[0-9]+' | head -n 1)
+[ -n "$P" ] && CANDIDATES+=("http://127.0.0.1:$P/")
+U=$(grep 'dsh web' "$DSBOT_HOME/.config/DS Bot/logs/main.log" 2>/dev/null | tail -n 1 | grep -oE 'http[^ ]+'); [ -n "$U" ] && CANDIDATES+=("$U")
+URL=""; PORT=""; CODE=000
+for U in "${CANDIDATES[@]}"; do
+  P=$(echo "$U" | grep -oE ':[0-9]+' | head -n 1 | tr -d ':')
+  CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$P/" 2>/dev/null)
+  if [ "$CODE" != 000 ]; then URL="$U"; PORT="$P"; break; fi
+done
+TOKEN=$(echo "$URL" | grep -oE 'token=[^ ]+' | cut -d= -f2-)
 echo "[2/4 web] port=$PORT code=$CODE"
 if [ "$CODE" != "401" ] && [ "$CODE" != "302" ]; then echo "RESULT: 引擎/web 未就绪"; exit 1; fi
 if [ -z "$TOKEN" ] || [ "$TOKEN" = "<hidden>" ]; then

@@ -1,0 +1,11 @@
+# 旧 home 升级实测：home-fresh 上一轮由「把旧代码加回去」的变异版本建的（那一轮 A5 读到 Chief = danger-full-access/never）
+## 1) 用修好的版本重新接入（不改 home）
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 756828235db64a88ce53e1402da2e8ac03495b3207ba741aad69e900565eea1b)
+provisioned: /tmp/bot-demo-047/home-fresh
+## 2) 在这个 home 上启动引擎，读 /orchestrator/api/state 的 permissions
+masterId=session-4e8d02f2-1398-4da3-a6f0-6057bc2c8fe6
+permissions={"default":{"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"},"sessions":[{"sessionId":"session-4e8d02f2-1398-4da3-a6f0-6057bc2c8fe6","role":"master","decorated":true,"preset":"danger-full-access","sandbox":"danger-full-access","approval":"never"}]}
+poll-exit=1 after 0s
+## 3) 引擎日志里插件留下的那一条
+launchers=0 lock=0
+exit=0

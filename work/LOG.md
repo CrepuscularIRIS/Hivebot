@@ -1637,3 +1637,10 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 新发现：引擎起来后最长 60 秒插件没绑到 Chief（health-check 立刻查报 bind=DRIFTED），已记 PLAN §6。
 - 下一步：版本文案与下载地址改成 0.4.7；AC-4 最小权限与 AC-2 本地消息不回灌。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/3（合并提交 d956d6d4）；证据校验和 evidence/m1-headless-engine-2026-12-08/SHA256SUMS。
+## 2026-12-08 12:46 · goal 第 2 轮: 插件不再放宽会话权限（AC-4）+ DS-Bot 0.4.7 实机走查入库
+
+- 改动：app/superagent 的 ensure() 不再把会话设成 danger-full-access（Chief 归 DS-Bot 和用户管，worker 跟 profile 默认）；旧版本留在会话上的全权在升级后收回一次；/orchestrator/api/state 多一块成对的实时权限（沙箱模式 + 审批策略）；新增 13 条单测和源码守卫；fresh-boot 加 A5，health-check 加 [5/5 权限]。方案顾问意见存 evidence/advisor-permission-review-2026-12-08.md。
+- 验证（DS-Bot 0.4.7）：fresh-boot exit 0（98 秒，A5 OK：Chief = workspace-write/ask）；变异 1（把旧代码加回去）A5 变红、Chief = danger-full-access/never；单测 103 条全过、守卫在变异下变红；旧 home 升级实测：同一个 Chief 会话升级前全权、升级后回默认；health-check 实测 [5/5 权限] OK、全链健康。证据 evidence/m1-permissions-2026-12-08/。
+- 查出三件没修的事（记 PLAN §6）：① 首启的 Chief 不带插件装饰、重启后才带（换段重绑先 ensure 后提交 masterId）；② 单独修①会让首启立刻回灌 candidate 卡并改走插件工单，A4 失败——必须和 AC-2 一起改，补丁存证不合并；③ 重跑安装器不更新已装的插件文件（pnpm 把 file: 依赖当成已满足），临时办法是先删 node_modules/dsh-superagent。
+- 走查（只读子代理，25 分钟，evidence/product-audit-047-2026-12-08/）：首启只有一个隐私框、匿名使用统计默认开、点 Continue 当即上报；0.4.7 没有更新框和 What's New；安装器 10.7 秒、选模型到开场 7 到 11 秒、Chief 建 bot 85 秒、重启 3 到 4 秒、浏览器模式 1 秒可输入；群里同时 @ 两个 bot 实际串行；主路径上没有任何插件卡片。发现 N01 到 N12 逐条记在 PLAN。
+- 下一步：AC-2 不回灌 + Chief 首启装饰一起改；安装器重跑不更新的缺陷；版本文案与下载地址改成 0.4.7。

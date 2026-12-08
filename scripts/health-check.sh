@@ -61,6 +61,11 @@ const ready=orch&&orch.health&&orch.health.runtime&&orch.health.runtime.state===
 // 漂移=半切换（新段能回复但 watch/KV 留旧段），health 不能只报进程绿。
 const bindConsistent = orch && chief && orch.masterId === chief;
 console.log('[4/4 SuperAgent] orchestrator='+(ready?'ready':'NOT-READY')+' masterId='+(orch?String(orch.masterId).slice(8,16):'-')+' bind='+(bindConsistent?'CONSISTENT':'**DRIFTED**'));
-console.log(ready && bindConsistent ?'RESULT: 全链健康':'RESULT: '+(ready?'绑定漂移（masterId≠Chief 当前段）':'SuperAgent 未就绪'));
-process.exit(ready && bindConsistent ?0:1);
+// p10：Chief 会话的实时权限，沙箱模式和审批策略成对读（插件经 /orchestrator/api/state 给出）。默认最小权限：应等于 profile 的默认这一对。
+const perm=orch&&orch.permissions, mine=perm&&Array.isArray(perm.sessions)?perm.sessions.find(s=>s.role==='master'&&s.sessionId===chief):null;
+const same=!!(mine&&perm.default&&mine.sandbox===perm.default.sandbox&&mine.approval===perm.default.approval);
+console.log('[5/5 权限] chief='+(mine?mine.sandbox+'/'+mine.approval:'无读数（插件版本旧）')+' default='+(perm&&perm.default?perm.default.sandbox+'/'+perm.default.approval:'-')+' '+(same?'OK':mine?'**NOT DEFAULT**':'**MISSING**'));
+const okPerm=!!(same&&!(mine.sandbox==='danger-full-access'));
+console.log(ready && bindConsistent && okPerm ?'RESULT: 全链健康':'RESULT: '+(ready?(bindConsistent?'Chief 会话权限不是 profile 默认（'+(mine?mine.sandbox+'/'+mine.approval:'无读数')+'）':'绑定漂移（masterId≠Chief 当前段）'):'SuperAgent 未就绪'));
+process.exit(ready && bindConsistent && okPerm ?0:1);
 "

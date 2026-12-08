@@ -143,7 +143,7 @@ uninstall.sh <home> [--appimage FILE | --app-dir DIR] [--purge-state]
 
 ## 开发验收（空 home 全链）
 
-`scripts/fresh-boot.sh` 在一个全新 home 上起 headless 引擎 → 预配置 → 等 Chief → 发首条委派 → 逐项断言，全过 exit 0。前提：
+`scripts/fresh-boot.sh` 在一个全新 home 上起 headless 引擎 → 预配置 → 等 Chief → 发首条委派 → 逐项断言，全过 exit 0（DS-Bot 0.4.7 实测 77 秒）。引擎经 `scripts/engine-host.mjs` 起：按 DS-Bot 桌面壳的方式拉 `host.mjs`，带 token 的地址写进 `<试验目录>/engine.url`，不往日志里打；停的时候等同用户退出应用。前提：
 
 ```sh
 mkdir -p /tmp/dsbot-trial && cd /tmp/dsbot-trial && "$APPIMAGE" --appimage-extract && cd -
@@ -172,5 +172,6 @@ Windows 见 `scripts/win-package/README.md`（`setup.bat` 一键：官方安装�
 
 - `ELECTRON_RUN_AS_NODE=1` 会把 Electron 降级成 Node CLI——从带这个变量的环境起 GUI 要先 `env -u ELECTRON_RUN_AS_NODE`。
 - shell 里若继承了 DSH 桌面端的 `DSH_HOME`（指向真实数据目录 `~/.dsh`），裸起 `resources/app/src/host.mjs` 会让 DS-Bot 把那里当成自己的数据目录。只改 `HOME` 不够，必须显式设 `DSH_HOME=<试验 home>/.ds-bot`（`scripts/fresh-boot.sh` 是这么做的）。2026-12-08 出过一次，记录在 `work/p10-product-polish/evidence/incident-2026-12-08-dsh-home-leak.md`。
+- DS-Bot 0.4.x 起也不要靠裸起 `host.mjs` 拿地址：它只在 IPC 里报，不往日志打印（`dsh web:` 行没有了），固定端口是桌面壳写进 `host-port.json` 的。无界面起引擎用 `node scripts/engine-host.mjs --app <resources/app> --home <试验 home> --url-file <路径>`：`DSH_HOME`、cwd、`HOME` 三样都由它定（`--home` 必填），不依赖调用方的环境。
 - npm 直连不通：安装器的构建与安装两步默认都走 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`。
 - 同一个 home 上起两个引擎会互抢锁：安装、撤销前先完全退出；判活用 `pgrep -f 'resources/app/src/host[.]mjs'`（进程名是 node，`pgrep -x node` 认不出路径）。

@@ -77,8 +77,9 @@
 - [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框随换基座消失。
 - [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。
 - [x] M1：health-check.sh 端口改读 host-port.json（0.4.7 上 7 项回归通过，日志 evidence/m1-health-check-2026-12-08.txt）。
-- [ ] M1：fresh-boot.sh 适配 0.4.x（引擎就绪和接口地址怎么拿），在 0.4.7 上重跑 A1–A4。
-- [ ] M1：verify-overlay-linux.sh 同样的取端口问题。
+- [x] M1：fresh-boot.sh 适配 0.4.x。新增 scripts/engine-host.mjs（按桌面壳的方式拉 host.mjs，带 token 的地址经 IPC 写进 <试验目录>/engine.url）和 scripts/lib/headless-engine.sh；0.4.7 上 exit 0（77 秒，A2 到 A4 全过）。证据 evidence/m1-headless-engine-2026-12-08/。
+- [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。
+- [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
 - [ ] M1：版本文案、下载地址、首启弹窗说明。
 - [ ] M1：AC-4 最小权限、AC-2 本地消息不回灌，补断言。
 - [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。

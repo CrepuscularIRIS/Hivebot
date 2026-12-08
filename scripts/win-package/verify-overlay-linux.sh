@@ -13,22 +13,24 @@ FRESH=$TRIAL/home-win-sim
 LOG=$TRIAL/host-win-sim.log
 RT=$TRIAL/squashfs-root/resources/primary-runtime/dependencies/node/bin/node
 APP=$TRIAL/squashfs-root/resources/app
+ENGINE_NODE=$RT
+ENGINE_APP=$APP
+ENGINE_URLF=$TRIAL/engine-win-sim.url
+# 无界面起 / 等 / 停引擎（同 fresh-boot.sh）
+. "$REPO/scripts/lib/headless-engine.sh"
 
 [ -d "$STAGE/overlay/dsh-superagent" ] || { echo "FAIL: 先跑 build-win-package.sh（stage 缺 overlay）" >&2; exit 1; }
 DSH_LITELLM_API_KEY="${DSH_LITELLM_API_KEY:-$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" 2>/dev/null | cut -d= -f2)}"
 export DSH_LITELLM_API_KEY
 
-BOOT_PIDS=""
-spawn_engine() {
-  setsid nohup "$RT" --expose-internals "$APP/src/host.mjs" >> "$LOG" 2>&1 < /dev/null &
-  BOOT_PIDS="$BOOT_PIDS $!"
-}
-kill_own() { for p in $BOOT_PIDS; do kill -9 "$p" 2>/dev/null; done; sleep 2; rm -f "$FRESH/.ds-bot/bot/state.lock" 2>/dev/null; }
+ENGINE_LOG=$LOG
+ENGINE_PIDS=""
+spawn_engine() { engine_start "$FRESH"; }
+kill_own() { engine_stop_all; rm -f "$FRESH/.ds-bot/bot/state.lock" 2>/dev/null; }
 
 echo "== W1: fresh home 首启产骨架 =="
 rm -rf "$FRESH"; mkdir -p "$FRESH"; : > "$LOG"
 export HOME=$FRESH DSH_HOME=$FRESH/.ds-bot npm_config_registry=https://registry.npmmirror.com
-cd "$APP" || exit 1
 spawn_engine
 for i in $(seq 1 40); do [ -f "$FRESH/.ds-bot/profiles/ds-bot/cordis.patch.yml" ] && break; sleep 2; done
 [ -f "$FRESH/.ds-bot/profiles/ds-bot/cordis.patch.yml" ] || { echo "W1 FAIL: skeleton missing"; exit 1; }
@@ -59,12 +61,7 @@ fs.writeFileSync(p, JSON.stringify(m, undefined, 2) + "\n");' "$PROFILE/package.
 
 echo "== W3: 重启引擎，断言激活 =="
 spawn_engine
-URL=""; for i in $(seq 1 30); do
-  URL=$(grep 'dsh web' "$LOG" 2>/dev/null | tail -1); PORT=$(echo "$URL" | grep -oP ':\K[0-9]+' | head -1)
-  [ -n "$PORT" ] && curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/" 2>/dev/null | grep -qE '30|40' && break
-  sleep 2
-done
-[ -n "$PORT" ] || { echo "W3 FAIL: no engine"; exit 1; }
+engine_wait 45 || { echo "W3 FAIL: no engine（看 $LOG）"; exit 1; }
 TOKEN=$(echo "$URL" | grep -oP 'token=\K[^ ]+')
 PORT="$PORT" TOKEN="$TOKEN" node -e '
 const { PORT, TOKEN } = process.env; const BASE = "http://127.0.0.1:" + PORT;

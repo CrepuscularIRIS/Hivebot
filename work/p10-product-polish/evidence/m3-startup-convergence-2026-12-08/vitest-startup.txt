@@ -1,0 +1,6 @@
+ ✓ tests/b-resume-evals.spec.ts (4 tests) 8ms
+ ✓ tests/b-rebind-scheduler.spec.ts (15 tests) 1212ms
+     ✓ 无关文件（state.lock）不触发  503ms
+     ✓ close() 之后不再装、不再触发  401ms
+ Test Files  2 passed (2)
+      Tests  19 passed (19)

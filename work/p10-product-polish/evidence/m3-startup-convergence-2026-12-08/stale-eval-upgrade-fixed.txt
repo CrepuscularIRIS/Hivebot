@@ -1,0 +1,13 @@
+sent {"ok":true,"value":true}
+evaluating (in flight, old build)=1 after ~50ms
+evaluating left in db after old build exited=1 dispositions=1
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 7a24543e8d4b4329b371362b5a6b2de92e72fd55812b962b7d7887ead1860b9a)
+  patch:   up to date（安装器写的那三项没变，其余条目没动）
+stale eval re-judged: 44ms after engine up (http ready 4031ms after start); evaluating=0 dispositions 1 -> 1
+chief idle after 24000ms (busy=idle)
+sent {"ok":true,"value":true}
+new message after restart recorded in 362ms (dispositions 1 -> 2)
+  decisions in db: 2
+  decision {"id":"d4f6412c7d9c4295b530329bf2be7495","evalId":"42d6e891e91abe4b8d921bc7a58a1a77","threadKey":"local:session-caf5b492-f31d-46cc-a251-2e12929b2f0a","triggerIds":["local:session-caf5b492-f31d-46cc-a251-2e12929b2f0a:bd5bce68-a1ae-
+  decision {"id":"29df105b806f1efc8143d4fffa9f9774","evalId":"f29fa7e94d976fe21a95a6e4b2ef3cfd","threadKey":"local:session-caf5b492-f31d-46cc-a251-2e12929b2f0a","triggerIds":["local:session-caf5b492-f31d-46cc-a251-2e12929b2f0a:c098d8af-a3bf-
+engines=0

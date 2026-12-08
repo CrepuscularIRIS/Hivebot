@@ -166,7 +166,7 @@ patch 合并（`patch-merge.mjs`）的夹具测试：105 项，主不变量是�
 DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-provision/tests/patch-merge-fixtures.sh
 ```
 
-判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A5（Chief 会话权限等于 profile 默认、插件没装饰它）和重启一轮，DS-Bot 0.4.7 实测约 104 秒。
+判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A2.5（Chief 出现后 10 秒内插件绑上；回归按「先装增强包、再第一次启动」的时序跑）、A5（Chief 会话权限等于 profile 默认、插件没装饰它）和重启一轮，DS-Bot 0.4.7 实测 1.5 到 2 分钟。
 
 ## 已知限制（2026-11-24）
 

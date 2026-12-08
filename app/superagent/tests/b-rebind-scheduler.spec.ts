@@ -170,6 +170,41 @@ describe('dsBotStateWatcher（state.json 原子替换 → 回调）', () => {
     } finally { rmSync(dir, { recursive: true, force: true }) }
   })
 
+  it('p10：目录还不存在时自己短间隔重试，目录一出现就装上（不等下一次 ensure()）', async () => {
+    // 「没启动过就装」的首启：DS-Bot 在引擎起来约 1.6 秒后才建 bot/。只靠 60 秒巡检补装的话，Chief 出现后插件最长 60 秒绑不到它。
+    const dir = tmp()
+    try {
+      const onChange = vi.fn()
+      const w = dsBotStateWatcher(dir, onChange, { retryMs: 20, retries: 400 })
+      w.ensure()
+      await pause(150) // 期间 bot/ 一直不存在
+      mkdirSync(join(dir, 'bot'))
+      await pause(80) // 留出至少几个重试间隔，让重试装上
+      atomicReplace(dir, '{"mainBotIds":["session-d"]}')
+      expect(await until(() => onChange.mock.calls.length >= 1)).toBe(true)
+      w.close()
+    } finally { rmSync(dir, { recursive: true, force: true }) }
+  })
+
+  it('p10：连续装不上到上限就停，下一次 ensure() 重新开始；close() 之后不再重试', () => {
+    vi.useFakeTimers()
+    try {
+      const dir = tmp()
+      const w = dsBotStateWatcher(dir, () => {}, { retryMs: 250, retries: 3 })
+      w.ensure()
+      expect(vi.getTimerCount()).toBe(1)
+      vi.advanceTimersByTime(10_000)
+      expect(vi.getTimerCount()).toBe(0) // 3 次都不行：停，不再空转
+      w.ensure()
+      expect(vi.getTimerCount()).toBe(1)
+      w.close()
+      expect(vi.getTimerCount()).toBe(0)
+      w.ensure()
+      expect(vi.getTimerCount()).toBe(0)
+      rmSync(dir, { recursive: true, force: true })
+    } finally { vi.useRealTimers() }
+  })
+
   it('close() 之后不再装、不再触发', async () => {
     const dir = tmp()
     try {

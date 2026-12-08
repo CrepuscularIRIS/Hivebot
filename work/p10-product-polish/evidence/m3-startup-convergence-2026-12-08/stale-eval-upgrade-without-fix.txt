@@ -1,0 +1,13 @@
+sent {"ok":true,"value":true}
+evaluating (in flight, old build)=1 after ~50ms
+evaluating left in db after old build exited=1 dispositions=1
+  plugin:  installed dsh-superagent from /tmp/bot-demo-047/mut-nofix (source 9c696da5fae79f616fa123c24ebbee6a7115ea37e571492fc43e36845f260b04)
+  patch:   up to date（安装器写的那三项没变，其余条目没动）
+stale eval re-judged: 105904ms after engine up (http ready 2061ms after start); evaluating=0 dispositions 1 -> 1
+chief idle after 500ms (busy=idle)
+sent {"ok":true,"value":true}
+new message after restart recorded in 342ms (dispositions 1 -> 2)
+  decisions in db: 2
+  decision {"id":"19588ce1669c5ca86d1d86e935a341f0","evalId":"ff287ea16624185d378223b6c54e9ca4","threadKey":"local:session-fe3ebd4a-3442-46a6-b4c9-c4e4ab30d777","triggerIds":["local:session-fe3ebd4a-3442-46a6-b4c9-c4e4ab30d777:217f0550-31a4-
+  decision {"id":"00e1401c3eb6f53764604d4e4eff2ccd","evalId":"47aaed851ccf67a291150f556f5cdcbe","threadKey":"local:session-fe3ebd4a-3442-46a6-b4c9-c4e4ab30d777","triggerIds":["local:session-fe3ebd4a-3442-46a6-b4c9-c4e4ab30d777:1af1294d-1ee6-
+engines=0

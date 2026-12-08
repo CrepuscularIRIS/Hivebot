@@ -67,6 +67,26 @@ export class Evals extends EnginePart {
     this.repo.threads.save(thread)
     this.options.assessor.release?.(id)
   }
+  /**
+   * Queue again every Eval in progress, and report how many. An assessment runs in memory, so no Eval survives the process
+   * that asked for it: called once when the engine starts, this frees the Triggers an earlier run left held, which would
+   * otherwise wait for a deadline nobody will meet and keep later Triggers on their Thread queued. This is not an expiry:
+   * the Thread's count of expiries starts over.
+   */
+  requeueInterrupted(): number {
+    let requeued = 0
+    for (const thread of this.repo.threads.active()) {
+      const { triggerIds } = thread.evaluating ?? {}
+      if (!triggerIds) continue
+      this.repo.atomic(() => {
+        delete thread.evaluating; delete thread.expired
+        thread.pending = [...triggerIds, ...thread.pending.filter(id => !triggerIds.includes(id))]
+        this.repo.threads.save(thread)
+      })
+      requeued++
+    }
+    return requeued
+  }
   /** Start one Eval of the Triggers queued on a Thread, judged by the gate, and ask the assessor for it. */
   start(threadKeyValue: string, policy: Policy): void {
     const thread = this.repo.threads.get(threadKeyValue)!

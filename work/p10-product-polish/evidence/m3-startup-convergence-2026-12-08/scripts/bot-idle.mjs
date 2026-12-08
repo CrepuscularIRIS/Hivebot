@@ -1,0 +1,10 @@
+import { readFileSync } from 'node:fs';
+const U = readFileSync(process.argv[2], 'utf8').trim();
+const PORT = U.match(/:(\d+)/)[1], TOKEN = U.match(/token=([^ &]+)/)[1];
+const BASE = 'http://127.0.0.1:' + PORT;
+const r1 = await fetch(BASE + '/?token=' + TOKEN, { redirect: 'manual' });
+const cookie = (r1.headers.get('set-cookie') || '').split(';')[0];
+const st = await (await fetch(BASE + '/api/bot', { method: 'POST', headers: { 'content-type': 'application/json', cookie }, body: JSON.stringify({ endpoint: 'state', payload: { since: 0 } }) })).json();
+const w = st.value.work || {};
+const empty = o => !o || Object.keys(o).length === 0;
+console.log(empty(w.turns) && empty(w.delegations) && empty(st.value.sessionQueues) && empty(st.value.activity) ? 'idle' : 'busy');

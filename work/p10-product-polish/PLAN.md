@@ -37,7 +37,7 @@
 | 里程碑 | 做什么 | 出口门 |
 |---|---|---|
 | M0 清点定标（已完成 2026-12-08） | 实机走查（0.3.8）、基座差异评估；毛边清单和差异清单入库 | 两份清单已入库：evidence/product-audit-2026-12-08/REPORT.md、evidence/base-eval-2026-12-08/report.md |
-| M1 基座更新与接口对齐 | DS-Bot 切到 0.4.7（安装器与插件实测原样可用，见 evidence/base-eval-2026-12-08/report.md）。要做：①三个靠日志取端口的脚本改读 host-port.json（health-check.sh 已完成；fresh-boot.sh 与 verify-overlay-linux.sh 待做，0.4.x 单机起引擎不再给 URL，要改走 IPC 或官方 CLI）；②版本文案、下载地址、首启弹窗说明（匿名统计默认开）；③Windows 包换 0.4.7；④接口对齐矩阵逐项留结论；⑤三项与 dsh 版本强耦合的修复：AC-4 最小权限、AC-2 本地消息不回灌、TEAM_TOOLS 派活的因果断言；⑥复核两个疑点（一条消息两个 PONG、worker 自称） | 新基线上 fresh-boot A1–A4、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
+| M1 基座更新与接口对齐 | DS-Bot 切到 0.4.7（安装器与插件实测原样可用，见 evidence/base-eval-2026-12-08/report.md）。清单（细目与状态见 §6）：①三个靠日志取端口的脚本改读 host-port.json——三个都已改完，单机起引擎走 scripts/engine-host.mjs；②版本文案、下载地址、首启弹窗说明——Linux 文档已改成 0.4.7，Windows 文档随 ③；③Windows 包换 0.4.7；④接口对齐矩阵逐项留结论；⑤三项与 dsh 版本强耦合的修复：AC-4 最小权限（已做）、AC-2 本地消息不回灌、TEAM_TOOLS 派活的因果断言；⑥复核两个疑点（一条消息两个 PONG、worker 自称） | 新基线上 fresh-boot A1–A5、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
 | M2 Linux 主路径好用 | 安装一条命令（安装器自己生成骨架）、key 引导、预构建产物免联网构建、AC-3 可见性、清掉走查里的 P0 / P1 毛边；末尾做半天 Windows 预研（PowerShell 能否复现 Linux 的合并与卸载语义） | AC-1、AC-3 通过；主路径连跑 10 次零回灌 |
 | M3 Linux 稳 | 可重放的主路径回归、四种故障注入、连续 20 单元、崩溃恢复、每轮健康趋势 | AC-5、AC-6 通过 |
 | M4 Windows 适配 | 与 Linux 共用同一套语义；虚拟机实测 | AC-7 通过 |
@@ -80,7 +80,7 @@
 - [x] M1：fresh-boot.sh 适配 0.4.x。新增 scripts/engine-host.mjs（按桌面壳的方式拉 host.mjs，带 token 的地址经 IPC 写进 <试验目录>/engine.url）和 scripts/lib/headless-engine.sh；0.4.7 上 exit 0（77 秒，A2 到 A4 全过）。证据 evidence/m1-headless-engine-2026-12-08/。
 - [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。
 - [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
-- [ ] M1：版本文案、下载地址、首启弹窗说明。
+- [x] M1：版本文案、下载地址、首启弹窗说明改成 0.4.7（根 README、docs-public/README.md、docs-public/RELEASE-NOTES.md 新增 2026-12-08 一节、安装教程：首启隐私框、第 4 步首屏文案按截图 03a 核对、新增「升级 DS-Bot」一条）。下载地址与 sha256 用 gh api 对过 release 资产；Windows 文档等换包那一轮一起改，根 README 先标明增强包仍按 0.3.8 制作。
 - [x] M1：AC-4 最小权限。插件不再给会话设权限；旧版本留下的全权在升级后收回；/orchestrator/api/state 给出成对的实时权限；fresh-boot A5 与变异 1（加回旧代码必红）通过；旧 home 升级实测通过。证据 evidence/m1-permissions-2026-12-08/。
 - [ ] M1：AC-2 本地消息不回灌，和「Chief 首启装饰」一起改。已查清：换段重绑是先 ensure、后提交 masterId，首启的 Chief 不带插件装饰、重启后才带；单独修装饰会让首启立刻回灌 candidate 卡、Chief 改走插件工单（A4 失败）。补丁存证 evidence/m1-permissions-2026-12-08/decoration-fix-deferred.patch。
 - [x] M1（P1）：重跑安装器不更新已经装着的插件文件。pnpm 把 file: 依赖当成已满足、不重新拷贝；现在包文件由安装器整体换入并核对摘要，装好的文件被删改过也会重装，换目录被打断时放回旧目录。fresh-boot 新增 A1.6（旧安装器必红）；pnpm add 途中 Ctrl-C 实测旧包原样。安装器结尾先讲 DSH_LITELLM_API_KEY（走查 N03）。证据 evidence/m1-installer-upgrade-2026-12-08/。

@@ -1655,3 +1655,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 下一步：AC-2 不回灌 + Chief 首启装饰一起改；版本文案改成 0.4.7；Windows 包换 0.4.7。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/7（合并提交 04fb444a）
 - 合并后回测（main=04fb444a，提交版 provision.sh sha256 前 16 位 3e74c65b55460455）：fresh-boot exit 0，90 秒，A1.6 与 A5 OK，evidence A3=PASS A4-worker=PASS A4-chief=PASS；证据 evidence/m1-installer-upgrade-2026-12-08/fresh-boot-post-merge-047.txt。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/8（合并提交 6a1e8257）
+- 文档（同轮，非结构性）：版本文案、下载地址、首启弹窗说明改成 0.4.7——根 README、docs-public/README.md、docs-public/RELEASE-NOTES.md 新增 2026-12-08 一节、scripts/dsbot-provision/README.md（首启隐私框；第 4 步首屏文案按走查截图 03a 核对为「Hi, I\m Chief. Pick a model for me first. …」；新增「升级 DS-Bot」一条）。下载地址与 sha256 用 gh api 对过 v0.4.7 的 release 资产；教程里的核对命令在本机缓存的 AppImage 上跑出 OK。Windows 文档等换包那一轮一起改，根 README 先标明增强包仍按 0.3.8 制作。

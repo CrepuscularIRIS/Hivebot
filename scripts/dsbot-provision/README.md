@@ -1,23 +1,25 @@
 # DS-Bot 预配置安装（Linux 桌面）
 
-一条命令把 DSH SuperAgent 接进官方 DS-Bot 0.3.8：写好模型路由、装好插件、注册 bundle。
+一条命令把 DSH SuperAgent 接进官方 DS-Bot（实证 0.3.8 与 0.4.7）：写好模型路由、装好插件、注册 bundle。
 装完后 Chief 仍是 DS-Bot 原生主 bot，多 bot 编排走 DS-Bot 原生 TEAM_TOOLS；SuperAgent 盯着 Chief 会话做 watch 记账、评估和 ticket 异步兜底。眼下的限制见文末「已知限制」。
 
 > 实证：2026-11-24，Ubuntu 24.04.5 + DS-Bot 0.3.8 AppImage，用本页命令从空 home 走通；证据在 `work/retest-4b922fde/evidence/provision-runtime/`。文中唯一没走到的一步（方法 A 重新登录）已单独标注。
+>
+> 2026-12-08：换成 DS-Bot 0.4.7 AppImage 重走——空 home 从第 1 步走到第 5 步通过，0.3.8 的旧 home 不重跑安装器、直接用 0.4.7 启动也通过；证据在 `work/p10-product-polish/evidence/`（`base-eval-2026-12-08/`、`m1-installer-upgrade-2026-12-08/`）。本页按 0.4.7 写，和 0.3.8 不一样的地方单独标出。
 
 ## 准备
 
 | 项 | 说明 |
 |---|---|
 | 系统 | Linux x64 桌面（实证 Ubuntu 24.04.5） |
-| DS-Bot | 官方 0.3.8 AppImage：[DS-Bot-0.3.8-linux-x86_64.AppImage](https://github.com/Fei2411/DS-Bot/releases/download/v0.3.8/DS-Bot-0.3.8-linux-x86_64.AppImage) |
+| DS-Bot | 官方 0.4.7 AppImage（2026-12-04 发布，424,589,857 字节）：[DS-Bot-0.4.7-linux-x86_64.AppImage](https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage)。下载后核对：`echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" \| sha256sum -c`（应打印 `…: OK`）。上游仓库已从 Fei2411/DS-Bot 迁到 Fei-Craft/DS-Bot，旧链接会跳转。 |
 | 模型网关 | 任意 OpenAI 兼容网关及其 key。默认 `http://127.0.0.1:4001/v1` + 模型 `glm-5.3-flash`，不一样就用 `--base-url` / `--model` 指过去。网关不随本仓库分发。 |
 | 网络 | 能访问 npm registry（首次安装要先下载开发依赖构建插件，再下载插件依赖；都按锁文件走，默认 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`） |
 | Node / pnpm | 不用装——`--appimage` 让安装器临时借用 AppImage 自带的 node v24.21.0 / pnpm 11.7.0 |
 
 ```sh
 git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
-APPIMAGE="$HOME/DS-Bot-0.3.8-linux-x86_64.AppImage"   # 换成你的 AppImage 路径
+APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径
 chmod +x "$APPIMAGE"
 ```
 
@@ -34,7 +36,9 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 首启会生成 profile 骨架（上面三个文件），第 3 步就写在这份骨架上。跳过会报 `FAIL: DS-Bot profile skeleton missing`。
 
-首启会弹出「DS Bot 0.3.10 is out」的更新对话框（默认焦点在 **Download** 上，别直接回车）——点 **Not now** 关掉。本页按 0.3.8 实证：换版本后目录结构和自带 pnpm 版本都可能变，安装器未必适用。
+0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**，再点 **Continue**；以后可以在 Settings → About DS Bot → Privacy 改。
+
+> 还在用 0.3.8：首启弹的是「DS Bot 0.3.10 is out」更新对话框（默认焦点在 **Download** 上，别直接回车），点 **Not now** 关掉。
 
 ### 2. 让 DS-Bot 进程看得到网关 key
 
@@ -62,7 +66,7 @@ read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘贴 key 后回�
 for p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\0' '\n' < /proc/"$p"/environ | grep -c '^DSH_LITELLM_API_KEY='; done
 ```
 
-> 实证范围：方法 B 与自检命令实测通过（不带变量时首屏只有 Sign in to DeepSeek / Enter a DeepSeek API key / Open settings…）。方法 A 依赖图形会话由 systemd 用户实例管理（本机 Ubuntu 24.04 X11 GNOME 确认如此，别的桌面环境未验证），**没做重新登录后的端到端实测**——登录后请跑自检，输出 `0` 就先用方法 B。
+> 实证范围：方法 B 与自检命令实测通过（不带变量时首屏只有 Sign in to DeepSeek 等官方按钮，没有我们的模型）。方法 A 依赖图形会话由 systemd 用户实例管理（本机 Ubuntu 24.04 X11 GNOME 确认如此，别的桌面环境未验证），**没做重新登录后的端到端实测**——登录后请跑自检，输出 `0` 就先用方法 B。
 
 ### 3. 安装
 
@@ -84,7 +88,9 @@ DS-Bot 必须已完全退出，否则脚本会拒绝：`FAIL: DS-Bot 正在这�
 "$APPIMAGE"    # 用了方法 A 的话，桌面图标启动也行
 ```
 
-先点 **Not now** 关掉更新对话框（同第 1 步）。Chief 首屏是「Pick a model for me first」→ 点 **glm-5.3-flash · LiteLLM (local)** → Chief 开场。
+Chief 首屏是「Hi, I'm Chief. Pick a model for me first. You can change it later in my details.」，输入框提示「Pick a model and Chief can start.」——点这句话下面「LiteLLM (local)」分组里的 **glm-5.3-flash** 按钮，约 7 到 11 秒出开场。看不到这个分组（只剩 Sign in to DeepSeek、Open settings to set up a custom model 这类按钮）= 第 2 步没生效，见排障第一行。
+
+> 0.3.8：首屏是「Pick a model for me first」，先点 **Not now** 关掉更新对话框，再点 **glm-5.3-flash · LiteLLM (local)**。
 
 ### 5. 验证
 
@@ -92,13 +98,14 @@ DS-Bot 必须已完全退出，否则脚本会拒绝：`FAIL: DS-Bot 正在这�
 DSBOT_HOME="$HOME" scripts/health-check.sh
 ```
 
-DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎在、web 在、编排面回 200、插件认出了 Chief 会话。
+DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎在、web 在、编排面回 200、插件认出了 Chief 会话、Chief 会话的权限等于 profile 默认（`[5/5 权限]` 一行）。
 
 ### 6. 以后
 
 - **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装；已装的插件文件会整个换成新的并核对摘要，装好的文件被删改过也会重装）。
 - **撤销**：`scripts/dsbot-provision/uninstall.sh "$HOME" --appimage "$APPIMAGE"`——从 `cordis.patch.yml` 里摘掉安装器写的那些键（接入前就有的值按备份放回；接入后你在 DS-Bot 设置界面里改的其它键照留）、注销 bundle、删插件。编排数据（watch 记账 / ticket / 评估库）默认保留，加 `--purge-state` 一并删。撤销同样要借 DS-Bot 自带的 yaml 库（见第 3 步下面的说明），所以也带 `--appimage`。
 - **换网关或模型**：重跑第 3 步，带 `--base-url` / `--model`。
+- **升级 DS-Bot**：换新版 AppImage 前先备份数据目录（`cp -a ~/.ds-bot ~/.ds-bot.bak-$(date +%F)`），完全退出后直接用新版启动，不用重跑安装器——0.3.8 → 0.4.7 实证：插件、模型路由、Chief 选过的模型都保留。新版若改了目录结构，以 `scripts/health-check.sh` 的读数为准。回退 = 还原那份备份并换回旧版 AppImage（旧数据被新版写过之后再降级，没有实测）。
 
 ## 排障
 
@@ -114,7 +121,7 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 | `FAIL: 已装插件文件与源码不一致（原 patch 未动）` / `FAIL: 插件文件换入失败（原 patch 未动）` | 换入后核对摘要没过。原配置没动，旧包还在——重跑第 3 步；仍失败时把这行报错连同 `node_modules/dsh-superagent` 目录里有什么一起反馈给我们 |
 | `FAIL: 合并 cordis.patch.yml 失败——原文件没动。`（后面提示加 `--appimage`） | 没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里已经有 DS-Bot 设置界面写入的条目——条目级合并要借 DS-Bot 自带的 yaml 库，带上再跑 |
 | `FAIL: --appimage 文件不存在` / `…没有执行权限` | `--appimage` 的路径写错（相对路径按当前目录算）或忘了 `chmod +x` |
-| `FAIL: 无法从 AppImage 里取出自带运行时` | 它不是 DS-Bot 0.3.8 的 AppImage，或没有执行权限；也可以解包后用 `--app-dir ./squashfs-root` |
+| `FAIL: 无法从 AppImage 里取出自带运行时` | 它不是 DS-Bot 的 AppImage（实证到 0.4.7），或没有执行权限；也可以解包后用 `--app-dir ./squashfs-root` |
 | `FAIL: 没法只摘安装器写的条目——什么都没动，cordis.patch.yml 原样。`（后面提示加 `--appimage`） | 撤销时没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里有别的条目——撤销也要做条目级合并，带上再跑 |
 | `nothing to undo: …/profiles/ds-bot not found` | 这个 home 还没用 DS-Bot 启动过（没有 profile 目录），没有可撤销的东西 |
 | 撤销时打出 `patch:   注意——接入前的备份里还有东西不在当前文件里，没自动放回：…` | 这份 patch 被更早的安装器整份覆盖过：接入前的原件 `cordis.patch.yml.pre-hivebot` 还留着，里面有条目或键不在当前文件里。安装器分不清它们是被覆盖掉的还是你后来删的，所以不自动放回——要的话照提示手工并回 `cordis.patch.yml`；不要了就删掉那个备份 |

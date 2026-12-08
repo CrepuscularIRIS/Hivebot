@@ -55,6 +55,13 @@ bash work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/health-
 
 `/tmp/bot-demo-047` 里要有 0.4.7 的 `squashfs-root`。界面脚本每轮启动后会先等更新框点掉（上游出了新版本时每次启动都弹）。
 
+## 合并后回测（main=ea7aed3f，PR #15 的合并提交）
+
+- Windows 增强包重新构建：exit 0（58 秒），zip sha256 见 `zip.sha256.post-merge`（包里的插件是构建时打进去的，插件源码一变就要重打）。
+- `verify-overlay-linux.sh`：pass=81 fail=0（118 秒，`verify-overlay-linux-post-merge.txt`）。它要先 `PWSH=<Linux 版 pwsh 路径>`，没设会直接退出 2——我第一次就忘了。
+- `fresh-boot.sh`：exit 0，58 秒，A2.5「bound 514ms after Chief appeared」，A8 OK，A3 / A4 / A6 / A7 全过（`fresh-boot-post-merge-047.txt`）。
+- pytest `scripts/tests`：52 passed；`headless-engine_test.sh` pass=11 fail=0。
+
 ## 顺带发现
 
 - **上游 2026-12-08 发布了 0.4.8**（19:19Z）。之后 0.4.7 每次启动几秒后都弹「DS Bot 0.4.8 is out」（焦点在 Download），点 Not now 只关这一次。此前写的「换到 0.4.7 后没有更新框」只在那天之前成立。

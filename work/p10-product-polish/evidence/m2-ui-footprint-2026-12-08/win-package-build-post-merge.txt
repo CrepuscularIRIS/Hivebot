@@ -1,0 +1,5 @@
+/home/lingxufeng/bot/dist/win-package/cache/DS-Bot-0.4.7-win-x64.exe: OK
+building superagent (source newer than lib/index.js)
+OK: /home/lingxufeng/bot/dist/dsbot-superagent-0.4.7-win-x64.zip (349M)
+    listing: /home/lingxufeng/bot/dist/win-package/zip-listing.txt
+    sha256:  fb7358d6c1da81c8cc93efe6080dc55638909ba4ec9e5ea13abff047c698c57c

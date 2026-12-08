@@ -1,0 +1,8 @@
+pwsh (Linux 版 PowerShell，只用于等价测试，不随包分发): 7.4.6
+pwsh tarball sha256: 6f6015203c47806c5cc444c19d8ed019695e610fbd948154264bf9ca8e157561 (PowerShell 7.4.6 linux-x64，GitHub release)
+node (DS-Bot 0.4.7 自带，跑 patch-merge): v24.21.0
+date: 2026-12-08 14:45 EST
+--- pytest
+52 passed in 0.07s
+--- patch-merge-fixtures
+exit=0（0 个用例的输出在临时目录；脚本自己断言）

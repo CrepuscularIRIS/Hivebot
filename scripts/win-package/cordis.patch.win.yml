@@ -1,15 +1,4 @@
-# cordis.patch 渲染模板（install.ps1 替换占位符；Windows 路径一律正斜杠，YAML 安全）
-#   __STATE_DIR__  SuperAgent 状态目录（默认 <DataRoot>\superagent-state）
-#   __DATA_DIR__   DS-Bot 数据目录（默认 %USERPROFILE%\.ds-bot——discovered 链读 bot\state.json）
-#   __BASE_URL__   LLM 网关 baseURL（默认 http://127.0.0.1:4001/v1）
-#   __MODEL_ID__   默认模型 id（默认 glm-5.3-flash）
-#
-# 单一权威：worker/router preset 与插件 insert 条目只在 bundle 层
-# dsh-superagent\cordis.patch.yml 定义（引擎经 dsh.bundle.patch 加载，先于本层）。
-# 本文件只做：模型路由、默认模型、stateDir/dataDir。
-# 启用外部源（GitHub/飞书）时加：
-#   - id: dsh-superagent-github
-#     disabled: false
+# hivebot-provision —— 本文件由增强包里的 install.ps1 渲染；这一行下面的条目里只有 llm-pi-ai 的 providers.litellm、agent-default-model 的 provider/model、dsh-superagent 的 stateDir/dataDir 归安装器管，其余属于你和 DS-Bot（uninstall.ps1 靠这一行认出它）。
 - id: llm-pi-ai
   config:
     providers:
@@ -37,7 +26,7 @@
   config:
     provider: litellm
     model: __MODEL_ID__
-# SuperAgent 静态配置只在此层；policy/eval/executor 等运行时设置走编排 HTTP 面（热生效）。
+# SuperAgent 静态配置只在此层（stateDir / dataDir 由 install.ps1 填）。
 - id: dsh-superagent
   config:
     stateDir: __STATE_DIR__

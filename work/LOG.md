@@ -1668,3 +1668,14 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 验证（DS-Bot 0.4.7，证据 evidence/m1-chief-native-2026-12-08/）：vitest 113 条（新增 10 条）、pytest 52 条（新增 12 条判据反例）、typecheck、build 全过；fresh-boot 新增 A6（会话文件 + 插件库两头查）与 A7（重启后读 Chief 实际用的系统提示和工具清单），exit 0（104 秒）；变异——旧版构建跑同一脚本 A6、A7 必红（exit 1）；两个曾被接管的旧 home 装新版、重启后 Chief 回到原生；升级前卡住的 explicit 评估在下次运行超时后并入一条 watchOnly。
 - 顺带：home 被挪到别的路径后安装器会报 ERR_PNPM_UNEXPECTED_STORE——删 profile 的 node_modules 与 pnpm-lock.yaml 后重跑可恢复，已写进教程排障表。0.4.7 的 Windows 安装包已取到本机缓存（sha256 d07bc293…）。
 - 待用户拍板：SuperAgent 在 DS-Bot 里现在只记账，界面上看不到它、也没有「点名让 SuperAgent 兜底」的入口（PLAN §6 的 M2 一项）。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/10（合并提交 cc1a7870）
+- 合并后回测（main=cc1a7870）：fresh-boot exit 0，101 秒，A5、A6、A7 OK，evidence A3=PASS、A4 全 PASS；证据 evidence/m1-chief-native-2026-12-08/fresh-boot-post-merge-047.txt。
+- 独立审查（M1 Linux 批次，区间 fb3d4a88..cc1a7870）没拿到结果，三次都没成：①consult_task(advisorRoute=review, scope=general) 调用 10 分钟超时（run_code 上限），内容没返回；②它派出的审查子代理（Review · Full Goal）失败退出、没有留言；③想用 subagent 另派被策略拒绝（终审只能走 consult_task 的 general 审查），改用 code 专项也被拒（返回 local-verification-only、invocationSucceeded=false）。返回里还带着上一目标遗留的审查台账 C27–C37（锁回收、本地来源守卫、masterId、A3 成因拆分等，状态 unverified，原因 material-reread-disabled）——这些不是本批次的发现。处理：本批次按「作者自测 + 变异 + 实机回归」交付，独立审查顺延到 M1 出口（Windows 包合入后）再试一次；遗留台账在冻结前逐条补证据关闭（已记进 PLAN §6）。
+
+## 2026-12-08 14:50 · goal 第 5 轮: Windows 增强包换 0.4.7，安装 / 合并 / 撤销语义与 Linux 对齐（M1）
+
+- 改动：build-win-package.sh 打 0.4.7 的官方安装器（sha256 d07bc293…），zip 里新增 uninstall.ps1、hivebot-common.ps1、patch-merge.mjs；install.ps1 重写（配置只并入安装器管的三项、第一次接入时备份、DS-Bot 运行中拒绝、插件目录先备好再换入、DS-Bot 没启动过时按 0.4.7 骨架逐字预建 profile）；uninstall.ps1 新增（只摘安装器的、没改过配置时逐字节还原、-PurgeState / -PurgeKey）；patch-merge.mjs 新增 bundle-add / bundle-remove、标记行措辞改成安装器无关；setup.bat、增强包 README、根 README、docs-public 两份、安装教程里的 Windows 一句同步。
+- 为什么：目标要求两个平台同一套安装、合并、卸载、回滚语义；旧 Windows 包按 0.3.8 制作，配置整份覆盖、不备份、不合并，运行中只警告，没有卸载脚本。
+- 验证（证据 evidence/m1-win-package-2026-12-08/）：verify-overlay-linux.sh 在 Linux 上用 pwsh 7.4.6 跑 zip 里的真脚本，W0 到 W9 共 81 项全过（预置 profile 首启后插件激活并绑到 Chief、幂等、条目级合并、撤销逐字节还原、运行中拒绝、找不到运行环境时停下、撤销后编排面 404）；fresh-boot exit 0（98 秒，A3 / A4 / A5 / A6 / A7 全过）；pytest 52 passed；patch-merge-fixtures exit 0。
+- 没做：0.4.7 包没有在 Windows 上跑过（注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本、PowerShell 5.1 的实际行为都没覆盖），排进 M4；独立审查仍未拿到。
+- 教训：①为了统一产品名做全局替换，把 PowerShell 字符串字面量里的 'DS Bot'（进程名、默认安装目录）也改了，等价测试的「运行中拒绝」一项当场抓住——改名只动注释和提示语，不碰引号里的字面量；②bash 脚本在跑的时候不要改它（这次改了正在跑的判据脚本，它读到半截新文件报语法错，白跑一遍）；③run_code 默认 120 秒超时，长等待要把 timeoutMs 写在 run_code 这一层，长命令放后台再收。

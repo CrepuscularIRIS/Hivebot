@@ -29,7 +29,7 @@ DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAg
 ```
 
 需要 DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key、能访问 npm registry；不用另装 Node / pnpm。
-逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包目前按 DS-Bot 0.3.8 制作，0.4.7 的适配排在 Linux 之后）。更新说明：`RELEASE-NOTES.md`。
+逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包按 DS-Bot 0.4.7 制作：`setup.bat` 一键，`uninstall.ps1` 撤销；Windows 真机实测还没做，目前只在 Linux 上等价验证）。更新说明：`RELEASE-NOTES.md`。
 
 ## 架构（路径 A：零 fork 双插件）
 

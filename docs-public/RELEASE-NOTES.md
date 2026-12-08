@@ -10,7 +10,6 @@
 
 - 实证的基座从 DS-Bot 0.3.8 换到 0.4.7（上游 2026-12-04 发布，仓库已迁到 Fei-Craft/DS-Bot）。安装器、撤销、健康检查在 0.4.7 上原样可用；装好插件的 0.3.8 数据目录不重跑安装器、直接用 0.4.7 启动也通过（插件、模型路由、Chief 选过的模型都保留）。
 - `health-check.sh` 取 web 端口改为多候选取：0.4.x 不再在日志里打印 `dsh web` 行，端口改从数据目录里的 `host-port.json` 取。
-- Windows 增强包仍按 0.3.8 制作，0.4.7 的适配排在 Linux 之后。
 
 ### 插件不再放宽会话权限
 
@@ -21,6 +20,14 @@
 
 - 修复「重跑安装器不更新已装插件」：源码重新构建后重跑 `provision.sh`，此前输出打了 installed、装进去的还是旧构建。现在每次重装都把已装目录整个换成源码副本并核对摘要；装好的文件被删改过也会重装。
 - 安装器结尾先讲 `DSH_LITELLM_API_KEY`；当前终端里没有这个变量时多一行提示。
+
+### Windows 增强包（按 DS-Bot 0.4.7 重做；Windows 真机实测还没做）
+
+- 增强包换成 DS-Bot 0.4.7 的官方安装器（sha256 钉死）。旧包按 0.3.8 制作，替 DS-Bot 预建 profile 时写的是 0.3.8 的清单（含 0.4.x 已经没有的 `@deepseek-ai/dsh-web-app`，缺 `dsbot-engine`），不能用于 0.4.7。
+- 安装、合并、撤销改成和 Linux 同一套语义：`install.ps1` 不再整份覆盖 `cordis.patch.yml`，只并入安装器管的三项（与 Linux 同一个 `patch-merge.mjs`），第一次接入时备份原文件；DS-Bot 正在运行时拒绝执行；新增 `uninstall.ps1`（只摘安装器写的条目，没改过配置时逐字节还原；`-PurgeState`、`-PurgeKey`）。
+- 合并配置要用 DS-Bot 自带的运行环境：Windows 上让 `DS Bot.exe` 以 Node 模式跑（DS-Bot 自己也是这样跑引擎的），安装目录自动找（注册表的卸载项、默认位置），找不到时用 `-InstallDir` 或 `-NodeExe` 指定；找不到就停下，不覆盖配置。
+- 验证：`scripts/win-package/verify-overlay-linux.sh` 在 Linux 上用 pwsh 跑包里的真脚本，逐项断言安装、幂等、条目级合并、撤销（含逐字节还原）、运行中拒绝、找不到运行环境时停下、撤销后引擎回到未接入，并在 DS-Bot 0.4.7 上起引擎确认插件激活。
+- 没做的：0.4.7 包在 Windows 真机上还没实测（上一版 0.3.8 包 2026-11-22 实测过一次）；注册表找安装目录、`DS Bot.exe` 以 Node 模式跑合并脚本这两处只有到真机上才能验。
 
 ### 回归
 

@@ -16,6 +16,11 @@
 //   patch-merge.mjs apply  <patch> <rendered> <out> <app-dir|->   把渲染结果里的三项并进 <patch>（<patch> 是空骨架「[]」时整份采用渲染结果）
 //   patch-merge.mjs remove <patch> <backup|-> <out> <app-dir|->   把安装器写的键摘掉；接入前就有的值按备份放回，接入后你改的其它键照留
 // 结果打印在标准输出（state=… / removed=… / restored=… / entries=…，可能再跟 statedir=… / unrestored=… 两行），<out> 写成功才退出 0。
+//   patch-merge.mjs bundle-add <package.json>        profile 的 dsh.profile.bundles 里注册 dsh-superagent（已注册就不动）
+//   patch-merge.mjs bundle-remove <package.json>     摘掉上面的注册和 dependencies 里的 dsh-superagent
+//     （这两条给 Windows 增强包的 install.ps1 / uninstall.ps1 用；bundle-add / bundle-remove 直接改写 <package.json>，
+//       打印 bundle=added / present / unregistered / was-not-registered。Linux 的 provision.sh 步骤 4、uninstall.sh 步骤 2、3
+//       目前是各自等价的内联写法。）
 // 任何一步出错都退出非 0 且不写 <out>；退出码 3 = 现有 patch 不是空骨架、却找不到 yaml 库（加 --appimage 重跑）。
 
 import { createRequire } from "node:module";
@@ -27,7 +32,8 @@ const MARKER_LINE =
   // 开头留一个空格：yaml 打印注释时只补「#」，不补空格（首测打成了「#hivebot-provision」）。
   // 这一行与模板渲染结果的首行、uninstall.sh / provision.sh 的 grep 'hivebot-provision' 对得上。
   " hivebot-provision —— 下面三项里由安装器维护的键（llm-pi-ai 的 providers.litellm、agent-default-model 的 provider/model、" +
-  "dsh-superagent 的 stateDir/dataDir）归 scripts/dsbot-provision/provision.sh；其余条目与键属于你和 DS-Bot，安装器不动。说明见 scripts/dsbot-provision/README.md。";
+  "dsh-superagent 的 stateDir/dataDir）归安装器（Linux 是 scripts/dsbot-provision/provision.sh，Windows 是增强包里的 install.ps1）；" +
+  "其余条目与键属于你和 DS-Bot，安装器不动。说明见安装器目录下的 README.md。";
 // 每一项里归安装器管的键（顺序即 patch 里的先后）
 const OWNED = {
   "llm-pi-ai": [["config", "providers", "litellm"]],
@@ -330,10 +336,43 @@ function remove(currentText, backupText, out, appDir) {
   if (missing.length > 0) console.log("unrestored=" + missing.join(","));
 }
 
+// profile 的 package.json 里的 bundle 注册：引擎只对 dsh.profile.bundles 列出的包应用包内补丁，漏注册插件静默不激活。
+// 写回格式与 provision.sh 步骤 4、uninstall.sh 步骤 3 相同（两个空格缩进，末尾一个换行）。
+function bundle(command, pkgFile) {
+  let model;
+  try {
+    model = JSON.parse(read(pkgFile, "package.json"));
+  } catch (error) {
+    throw new Bail("package.json 解析失败: " + error.message);
+  }
+  if (model === null || typeof model !== "object" || Array.isArray(model)) throw new Bail("package.json 的顶层不是对象，不敢动");
+  model.dsh ??= {};
+  model.dsh.profile ??= {};
+  model.dsh.profile.bundles ??= [];
+  let state;
+  if (command === "bundle-add") {
+    if (model.dsh.profile.bundles.includes("dsh-superagent")) return report({ bundle: "present" });
+    model.dsh.profile.bundles.push("dsh-superagent");
+    state = "added";
+  } else {
+    const before = JSON.stringify([model.dsh.profile.bundles, model.dependencies]);
+    if (Array.isArray(model.dsh.profile.bundles)) model.dsh.profile.bundles = model.dsh.profile.bundles.filter((name) => name !== "dsh-superagent");
+    if (model.dependencies && "dsh-superagent" in model.dependencies) delete model.dependencies["dsh-superagent"];
+    if (JSON.stringify([model.dsh.profile.bundles, model.dependencies]) === before) return report({ bundle: "was-not-registered" });
+    state = "unregistered";
+  }
+  write(pkgFile, JSON.stringify(model, undefined, 2) + NL);
+  report({ bundle: state });
+}
+
 function main(argv) {
   const [command, first, second, out, appDir] = argv;
   if (command === "apply" && out) {
     apply(read(first, "现有 patch"), read(second, "渲染结果"), out, appDir);
+    return;
+  }
+  if ((command === "bundle-add" || command === "bundle-remove") && first && fs.existsSync(first)) {
+    bundle(command, first);
     return;
   }
   if (command === "remove" && out) {

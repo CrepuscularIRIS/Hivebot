@@ -168,6 +168,10 @@ export class Runtime extends Service implements SourceHost {
             for (const message of pullEndNotices(ended, request, setup.deployment.repository ?? '')) outbox.send(message) /* goal-0acebfbf R3 */
           }
         } })
+      // p10（2026-12-08）：上一进程留下的进行中评估立刻重排——评估在内存里，重启后没人会给它结论，留着它只会占着会话线程
+      // 直到 120 秒截止时间。放在引擎刚建好、处理循环还没建出来的时候：这一刻本进程不可能有自己刚开的评估。
+      const interrupted = engine.resumeInterruptedEvals()
+      if (interrupted > 0) ctx.logger.info('dsh-superagent: queued again %d evaluation(s) left in progress by an earlier run', interrupted)
       // Update the `evals` health entry on every pass if an evaluation failed as unavailable within the last hour.
       const evals = board.claim('evals', { state: 'ready', detail: 'No unavailable Eval in the last hour' })
       const evaluateDue = () => { engine.evaluateDue(); evals.set(evalsHealth(store)) }
@@ -259,9 +263,6 @@ export class Runtime extends Service implements SourceHost {
     for (const id of this.settings.syncable()) await this.settings.sync(id).catch(() => { /* sync() records its failure in health. */ })
     // If stop() was called while awaiting setup, session creation, or policy sync, do not start background loops.
     if (this.closing()) return
-    // p10：上一进程留下的进行中评估立刻重排（评估在内存里，重启后没人会给它结论；不等 120 秒截止时间）。
-    const interrupted = this.engine.resumeInterruptedEvals()
-    if (interrupted > 0) this.ctx.logger.info('dsh-superagent: queued again %d evaluation(s) left in progress by an earlier run', interrupted)
     this.executor.resume()
     this.passes.start()
     this.effects.start()

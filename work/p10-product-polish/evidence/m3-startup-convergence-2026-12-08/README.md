@@ -20,7 +20,7 @@
 | 文件 | 改了什么 |
 |---|---|
 | `app/superagent/src/app/master-id.ts` | `dsBotStateWatcher` 装不上时每 250 毫秒重试，连续 240 次不行才停，下一次 `ensure()` 重新开始；`close()` 后不再重试 |
-| `app/superagent/src/core/evals.ts`、`engine.ts`、`app/runtime.ts` | 新增 `Evals.requeueInterrupted()` 与 `Engine.resumeInterruptedEvals()`；插件启动、第一轮处理之前调用，把进行中的评估放回队列（不算超时，超时计数清零） |
+| `app/superagent/src/core/evals.ts`、`engine.ts`、`app/runtime.ts` | 新增 `Evals.requeueInterrupted()` 与 `Engine.resumeInterruptedEvals()`；插件构造时、引擎对象刚建好就调用（处理循环还没建出来，本进程不可能有自己刚开的评估），把进行中的评估放回队列（不算超时，超时计数清零） |
 | `scripts/health-check.sh` | 绑定读数最多等 10 秒；比较对象改成 Chief 当前的会话段；权限读数取 master 那一条 |
 | `scripts/fresh-boot.sh` | A1.5 之后、启动引擎之前删掉 `bot/`，让每次回归都按「先装后首启」的时序跑；A2.5 从 Chief 出现起计时，超过 10 秒没绑上判失败 |
 | `app/superagent/tests/b-resume-evals.spec.ts`（新）、`tests/b-rebind-scheduler.spec.ts` | 6 条用例：重排后新进程立刻评估、不重排时新消息被挡、重排不算超时、没有进行中评估时不动、目录晚出现时自动装上、重试到上限就停 |
@@ -31,10 +31,10 @@
 |---|---|
 | `bind-latency-before-fix.txt` | 旧实现、`bot/` 晚于插件初始化出现：Chief 出现后 **57,809 毫秒**才绑上 |
 | `bind-latency-normal-flow.txt` | 旧实现、README 的流程：首启 318 毫秒，重启 3 毫秒（所以 Linux 教程流程里看不出问题） |
-| `fresh-boot-047.txt` | 改后完整回归：exit 0；A2.5「bound 262ms after Chief appeared」；A3、A4、A5、A6、A7 全过 |
+| `fresh-boot-047.txt` | 改后完整回归：exit 0；A2.5「bound 259ms after Chief appeared」；A3、A4、A5、A6、A7 全过 |
 | `fresh-boot-old-watcher-mutant.txt` | 把 `master-id.ts` 换回旧版的构建跑同一份回归：A2.5 FAIL，exit 1（已装入口的摘要与变异构建一致） |
 | `health-check-after-engine-start-rotated-home.txt` | 引擎刚起来就查，而且这个 home 的 Chief 已换过一段：`bind=CONSISTENT`、权限 OK、全链健康、rc=0，用时 212 毫秒 |
-| `stale-eval-upgrade-fixed.txt` | 旧版本 a6e2ed46 在评估进行中被退出 → 装新版 → 重启：**49 毫秒**重判完；Chief 空下来后新发的话 415 毫秒记账 |
+| `stale-eval-upgrade-fixed.txt` | 旧版本 a6e2ed46 在评估进行中被退出 → 装新版 → 重启：**44 毫秒**重判完；Chief 空下来后新发的话 362 毫秒记账 |
 | `stale-eval-upgrade-without-fix.txt` | 同一场景，构建里去掉启动时重排这一行：**105,904 毫秒**后才重判 |
 | `vitest-all.txt`、`vitest-startup.txt`、`pytest.txt` | 插件单测 20 个文件 119 条全过；`scripts/tests` 52 条全过 |
 

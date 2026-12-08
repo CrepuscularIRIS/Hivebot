@@ -1682,3 +1682,13 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 独立审查（第 5 轮再试）：Windows 包合入后调用 consult_task(advisorRoute=review, scope=general)，通道直接返回 final-review-already-attempted、invocationSucceeded=false——本会话不会再派审查。台账上还有上一目标遗留的 12 条未核实项（C27–C37）。要拿到独立审查需要换新会话或由用户侧安排复核；已写进 PLAN §6。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/11（合并提交 51e57969）
 - 合并后回测（main=51e57969）：重新打包 exit 0；verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（318 秒，与等价验证同时跑），A3 / A4 / A5 / A6 / A7 全过；pytest 52 passed。证据 evidence/m1-win-package-2026-12-08/*-post-merge*。
+
+## 2026-12-08 第 6 轮（15:53 止）：启动后的两处收敛（M3 两条）
+
+- 轮首：main=5d441d34，干净；load 约 6。类别=插件启动行为。
+- 改动：① dsBotStateWatcher 装不上时每 250 毫秒重试（连续 240 次才停）；② Evals.requeueInterrupted / Engine.resumeInterruptedEvals，插件启动时把上一进程留下的进行中评估放回队列；③ health-check.sh 绑定读数最多等 10 秒、按 Chief 当前会话段比；④ fresh-boot.sh 启动引擎前删 bot/（按先装后首启跑），A2.5 加 10 秒上限。
+- 实测（证据 evidence/m3-startup-convergence-2026-12-08/，README 有表）：先装后首启的绑定 57,809 毫秒 → 262 毫秒；旧版留下的评估重判 105,904 毫秒 → 49 毫秒；health-check 引擎刚起来就查全链健康（212 毫秒），Chief 换过段后不再误报；插件单测 20 个文件 119 条、pytest 52 条全过。
+- 变异：旧监听构建跑回归 A2.5 FAIL（exit 1）；去掉启动重排的构建 105.9 秒才重判。
+- 更正：PLAN 里原来写「现在靠 60 秒巡检收敛」不准确——正常流程本来就是 0.3 秒，慢的只有「bot/ 目录晚于插件初始化出现」这一种时序。
+- 顺带看到（上游，没动）：DS-Bot 重启后自动续跑被打断的 turn，同一个 TEAM_TOOLS turn 被打断 3 次后停；被反复重启的 home 上 /new-part 一直被拒，原因没查，排进 PLAN。
+- 教训：①实测前别信待办里的成因描述，先量；②证据脚本里 while 循环的计数变量别声明在 for 里（两次 ReferenceError 白跑）；③DS-Bot 给每个 Bot 排队，量「记账延迟」前要先等它空下来；④JS 模板串里的 ${…} 仍会被插值，bash 文本用 §{ 占位。

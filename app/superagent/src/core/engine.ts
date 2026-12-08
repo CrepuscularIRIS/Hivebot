@@ -242,6 +242,12 @@ export class Engine {
    * `waiting`, `ready`, `blocked`, or `failed` and no Input reached its worker after that report, in which case it keeps its
    * Session and state and gets the Inputs that wait for it.
    */
+  /**
+   * Queue again the Evals in progress when the engine starts; no assessment survives the process that asked for it, so an
+   * Eval left by an earlier run would hold its Thread's Triggers until a deadline nobody will meet. Returns how many were
+   * queued again.
+   */
+  resumeInterruptedEvals(): number { return this.evals.requeueInterrupted() }
   assignmentInterrupted(ticketId: string, assignmentId: string): void {
     this.repo.atomic(() => { this.assignments.interrupted(ticketId, assignmentId) })
   }

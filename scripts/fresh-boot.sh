@@ -7,7 +7,7 @@
 #   A1.5  provision 后重启引擎仍可达
 #   A1.6  源码重建后重跑 provision，已装的插件文件跟着更新（再装回正式构建）
 #   A2    state.json 的 mainBotIds[0] 解析出 Chief
-#   A2.5  /orchestrator/api/state 路由 200 且 masterId=Chief（首启是 paused/setupPending，不是 ready）
+#   A2.5  /orchestrator/api/state 路由 200 且 masterId=Chief（首启是 paused/setupPending，不是 ready）；Chief 出现后 10 秒内绑上
 #   A2.7  经 /api/bot update-bot 给 Chief 选模型，等 kickoff 释放、Chief 在首条人类消息前开口
 #   A3    开场判据——只有 PASS 算过；FAIL 和 SKIP（四种成因）都 RC=1
 #   A4    首条编排（api/bot send）→ worker 建文件、落盘 marker、Chief 回话
@@ -86,6 +86,9 @@ grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" || { echo "A1.6 FAIL: �
 "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" > "$TRIAL/upgrade-2.out" 2>&1 || { echo "A1.6 FAIL: 回到正式构建失败"; exit 1; }
 grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" && { echo "A1.6 FAIL: 回到正式构建后旧标记还在"; exit 1; }
 echo "A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）"
+# p10（2026-12-08）：下面这次启动按「没启动过就装」的首启来——Windows 一键流程是先装增强包再第一次启动 DS-Bot，那时 bot/ 目录
+# 还不存在（DS-Bot 在引擎起来约 1.6 秒后才建）。A1 那次启动已经建过 bot/，这里删掉它来还原这个时序；此时 Chief 还没生成，目录里没有要保留的东西。
+rm -rf "$FRESH/.ds-bot/bot"
 spawn_engine
 engine_wait 45 || { echo "A1 FAIL: no engine（看 $LOG）"; exit 1; }
 echo "engine: port=$PORT" # 带 token 的地址在 $ENGINE_URLF，不往输出里打
@@ -113,16 +116,21 @@ console.log('A2 OK: chief', chiefId);
 // A2.5: SuperAgent 插件激活断言（2026-11-22 实证缺口：A4 的 TEAM_TOOLS 走引擎原生副手，
 // 插件不激活也能过——bundle 未注册时瘦身模板静默失效，只有 orchestrator 面能证真激活）。
 // fresh home 未走 setup → runtime 是 paused/setupPending 而非 ready；激活证据=路由挂载(200)。
-// masterId 绑定走 60s 巡检收敛（首启时 ds-bot roster 写 state.json 可能晚于插件 init）→ 轮询 ≤90s。
-let orch = null, status = 0;
-for (let i = 0; i < 30 && !(orch && orch.masterId === chiefId); i++) {
+// p10（2026-12-08）：绑定要快。上面这一问才让 DS-Bot 生成 Chief，插件应在 state.json 落盘后约 0.3 秒绑上；旧实现在 bot/ 目录
+// 晚于插件初始化出现时要等 60 秒巡检（实测 57.8 秒）。这里从 Chief 出现起计时，超过 10 秒没绑上就判失败。
+let orch = null, status = 0, boundMs = -1;
+const tChief = Date.now();
+for (let i = 0; i < 80 && !(orch && orch.masterId === chiefId); i++) {
   const res = await fetch(BASE + '/orchestrator/api/state', {headers:{'x-orchestrator-request':'1', cookie, origin: BASE}});
   status = res.status;
   if (status === 200) orch = await res.json().catch(() => null);
-  if (!(orch && orch.masterId === chiefId)) await new Promise(r => setTimeout(r, 3000));
+  if (!(orch && orch.masterId === chiefId)) await new Promise(r => setTimeout(r, 250));
 }
-if (status !== 200 || !orch || orch.masterId !== chiefId) { console.log('A2.5 FAIL: orchestrator not activated/bound (status ' + status + ')', JSON.stringify(orch)?.slice(0,160)); process.exit(1); }
-console.log('A2.5 OK: orchestrator activated, masterId=chief');
+if (orch && orch.masterId === chiefId) boundMs = Date.now() - tChief;
+if (status !== 200 || !orch) { console.log('A2.5 FAIL: orchestrator route not answering (status ' + status + ')'); process.exit(1); }
+if (boundMs < 0) { console.log('A2.5 FAIL: plugin not bound to Chief within 20000ms (masterId=' + String(orch.masterId).slice(0, 22) + '…)'); process.exit(1); }
+if (boundMs > 10000) { console.log('A2.5 FAIL: plugin bound to Chief only ' + boundMs + 'ms after Chief appeared (> 10000ms)'); process.exit(1); }
+console.log('A2.5 OK: orchestrator activated, masterId=chief (bound ' + boundMs + 'ms after Chief appeared; limit 10000ms)');
 // A5（AC-4 最小权限）：Chief 会话的实时权限要等于 profile 的默认这一对。沙箱模式和审批策略成对读——DS-Bot 会把
 // 「全权但审批不是 never」归一成 workspace-write，只看沙箱会把「界面 Workspace、实际全权」判成通过。读数来自插件自己的
 // /orchestrator/api/state（活的 sandboxPolicy / approval），不是界面文字。

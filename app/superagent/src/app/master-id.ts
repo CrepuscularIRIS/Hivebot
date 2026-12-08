@@ -140,23 +140,33 @@ export async function resolveLiveMasterId(
  * bot/state.json（store.js:416–456：先写 `${statePath}.${pid}.tmp` 再 replace），watch 文件本身在第一次替换后
  * 就跟丢了，所以 watch 的是 bot/ 目录；换段（parts.js:2036–2057）在 save 之前已把新会话建好，回调时重算即能看到新段。
  * 只认 state.json 及其临时文件，state.lock 等不触发；filename 为 null（平台不报名字）时保守当作可能变了。
- * ensure() 可重复调用：目录还不存在 / 上次装失败时静默跳过，由调用方的巡检再试；close() 之后不再装。 */
-export function dsBotStateWatcher(dataDir: string | undefined, onChange: () => void): { ensure: () => void; close: () => void } {
+ * ensure() 可重复调用：上次装失败时静默跳过；close() 之后不再装。
+ * p10（2026-12-08 实测）：「没启动过就装」的首启里，DS-Bot 在引擎起来约 1.6 秒后才建 bot/，插件初始化时它还不在。
+ * 只等调用方的 60 秒巡检补装的话，Chief 出现后插件最长 60 秒绑不到它（实测 57.8 秒，期间绑定读数是漂移的）。
+ * 所以装不上时每 retryMs 重试一次，连续 retries 次仍不行就停（不空转），等下一次 ensure() 重新开始；close() 后不再重试。 */
+export function dsBotStateWatcher(dataDir: string | undefined, onChange: () => void,
+  opts: { retryMs: number; retries: number } = { retryMs: 250, retries: 240 }): { ensure: () => void; close: () => void } {
   let watcher: FSWatcher | undefined
   let closed = false
-  const ensure = () => {
+  let retry: ReturnType<typeof setTimeout> | undefined
+  let failures = 0
+  const install = (freshRound: boolean) => {
     if (closed || watcher || !dataDir) return
+    if (freshRound) failures = 0
     try {
       watcher = watch(join(dataDir, 'bot'), { persistent: false }, (_event, filename) => {
         if (filename === null || filename === 'state.json' || filename.startsWith('state.json.')) onChange()
       })
     } catch {
-      watcher = undefined // 目录还不存在等：下次 ensure 再试
+      watcher = undefined // 目录还不存在等
+      if (++failures >= opts.retries) return
+      retry = setTimeout(() => { retry = undefined; install(false) }, opts.retryMs)
+      retry.unref?.()
     }
   }
   return {
-    ensure,
-    close: () => { closed = true; watcher?.close(); watcher = undefined },
+    ensure: () => { clearTimeout(retry); retry = undefined; install(true) },
+    close: () => { closed = true; clearTimeout(retry); retry = undefined; watcher?.close(); watcher = undefined },
   }
 }
 

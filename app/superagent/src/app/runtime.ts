@@ -259,6 +259,9 @@ export class Runtime extends Service implements SourceHost {
     for (const id of this.settings.syncable()) await this.settings.sync(id).catch(() => { /* sync() records its failure in health. */ })
     // If stop() was called while awaiting setup, session creation, or policy sync, do not start background loops.
     if (this.closing()) return
+    // p10：上一进程留下的进行中评估立刻重排（评估在内存里，重启后没人会给它结论；不等 120 秒截止时间）。
+    const interrupted = this.engine.resumeInterruptedEvals()
+    if (interrupted > 0) this.ctx.logger.info('dsh-superagent: queued again %d evaluation(s) left in progress by an earlier run', interrupted)
     this.executor.resume()
     this.passes.start()
     this.effects.start()

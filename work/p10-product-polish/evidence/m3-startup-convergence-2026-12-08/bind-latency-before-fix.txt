@@ -1,0 +1,7 @@
+bot/ created 33x50ms after engine_start
+== first boot without bot/ at start ==
+  t=135ms masterId=orchestrator-8f2e0dbec setup=[object Object]
+  t=57942ms masterId=session-a3e8f760-8efb- setup=[object Object]
+{"before":"orchestrator-8f2e0dbec","chiefId":"session-a3e8f760-8","sessionId":null,"tChiefReq":135,"tState":135,"bound":57944,"fromState":57809}
+rc=0
+engines=0

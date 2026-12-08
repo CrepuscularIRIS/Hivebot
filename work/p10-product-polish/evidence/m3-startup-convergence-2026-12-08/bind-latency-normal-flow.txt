@@ -1,0 +1,13 @@
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+ui-mode: engine pid=3985241
+== first boot ==
+  t=146ms masterId=orchestrator-8f2e0dbec setup=[object Object]
+  t=460ms masterId=session-fb3f17b6-02f8- setup=[object Object]
+{"before":"orchestrator-8f2e0dbec","chiefId":"session-fb3f17b6-0","sessionId":null,"tChiefReq":146,"tState":146,"bound":464,"fromState":318}
+rc=0
+== restart ==
+engine up after 2025ms
+  t=94ms masterId=session-fb3f17b6-02f8- setup=[object Object]
+{"before":"session-fb3f17b6-02f8-","chiefId":"session-fb3f17b6-0","sessionId":null,"tChiefReq":94,"tState":94,"bound":97,"fromState":3}
+rc=0
+engines=0

@@ -1,0 +1,8 @@
+# health-check.sh 在引擎刚起来时查（home-stale-fixed：Chief 换过一段，/new-part 之后）
+[1/4 引擎] processes=1
+[2/4 web] port=40225 code=401
+[3/4 面板] chief=OK d28b9b56
+[4/4 SuperAgent] orchestrator=ready masterId=33b352c4 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+rc=0 elapsed=212ms

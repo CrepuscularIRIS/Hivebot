@@ -1,0 +1,4 @@
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+A2 OK: chief session-bdd6fc8e-3963-4415-b536-743aa8832fec
+A2.5 FAIL: orchestrator not activated/bound (status 200) {"setup":{"machine":{"stateDir":"/tmp/bot-demo-047/sa-state-fresh","promptMaxChars":100000,"admissionContextMaxPages":10,"admissionContextTimeoutMs":15000},"pro
+installed mutant lib sha256 3816f6a7f765… == /tmp/bot-demo-047/mut-watch/lib/index.js（src/app/master-id.ts 换回 HEAD 版本的构建）

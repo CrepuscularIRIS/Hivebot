@@ -55,14 +55,21 @@ const st=await call('state',{since:0});
 const chief=st.value?(st.value.mainBotIds||[])[0]:null;
 console.log('[3/4 面板] chief='+(chief?'OK '+chief.slice(8,16):'MISSING'));
 if(!chief){console.log('RESULT: Chief 不在');process.exit(1)}
-const orch=await fetch(BASE+'/orchestrator/api/state',{headers:{'x-orchestrator-request':'1',cookie,origin:BASE}}).then(r=>r.json()).catch(()=>null);
+// Chief 换过段（/new-part）后，插件的 masterId 跟的是它当前的会话段，不是 bot id——拿 bot 条目里的 sessionId 比。
+const chiefSession=(Array.isArray(st.value.bots)?st.value.bots:Object.values(st.value.bots||{})).find(b=>b&&b.id===chief)?.sessionId||chief;
+// p10（2026-12-08）：上面这一问才让 DS-Bot 生成 Chief，插件在 state.json 落盘后约 0.3 秒才绑上；立刻读会把这几百毫秒报成
+// 「绑定漂移」。就绪、绑定一致、Chief 的权限读数三者齐了才算数，最多等 10 秒。
+const readOrch=()=>fetch(BASE+'/orchestrator/api/state',{headers:{'x-orchestrator-request':'1',cookie,origin:BASE}}).then(r=>r.json()).catch(()=>null);
+const live=o=>{const p=o&&o.permissions,m=p&&Array.isArray(p.sessions)?p.sessions.find(s=>s.role==='master'&&s.sessionId===o.masterId):null;return !!(o&&o.health&&o.health.runtime&&o.health.runtime.state==='ready'&&o.masterId===chiefSession&&m)};
+let orch=await readOrch();
+for(let i=0;i<20&&!live(orch);i++){await new Promise(r=>setTimeout(r,500));orch=await readOrch();}
 const ready=orch&&orch.health&&orch.health.runtime&&orch.health.runtime.state==='ready';
 // 纠错轮二（Codex 复测 #2）：绑定一致性读数——chief（ds-bot state）与 masterId（SuperAgent 绑定）
 // 漂移=半切换（新段能回复但 watch/KV 留旧段），health 不能只报进程绿。
-const bindConsistent = orch && chief && orch.masterId === chief;
+const bindConsistent = orch && chief && orch.masterId === chiefSession;
 console.log('[4/4 SuperAgent] orchestrator='+(ready?'ready':'NOT-READY')+' masterId='+(orch?String(orch.masterId).slice(8,16):'-')+' bind='+(bindConsistent?'CONSISTENT':'**DRIFTED**'));
 // p10：Chief 会话的实时权限，沙箱模式和审批策略成对读（插件经 /orchestrator/api/state 给出）。默认最小权限：应等于 profile 的默认这一对。
-const perm=orch&&orch.permissions, mine=perm&&Array.isArray(perm.sessions)?perm.sessions.find(s=>s.role==='master'&&s.sessionId===chief):null;
+const perm=orch&&orch.permissions, mine=perm&&Array.isArray(perm.sessions)?perm.sessions.find(s=>s.role==='master'):null;
 const same=!!(mine&&perm.default&&mine.sandbox===perm.default.sandbox&&mine.approval===perm.default.approval);
 console.log('[5/5 权限] chief='+(mine?mine.sandbox+'/'+mine.approval:'无读数（插件版本旧）')+' default='+(perm&&perm.default?perm.default.sandbox+'/'+perm.default.approval:'-')+' '+(same?'OK':mine?'**NOT DEFAULT**':'**MISSING**'));
 const okPerm=!!(same&&!(mine.sandbox==='danger-full-access'));

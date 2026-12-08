@@ -1715,3 +1715,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 没做到的：判据脚本带着「等 Chief 忙起来再调 new-part」改动的完整运行还没跑（只单独验了探针的两个命令）；SIGTERM 中途对照、连续多次崩溃、无界面引擎上的同一套判据、四种故障注入、20 个主路径单元都没做。
 - 教训：①别拿 /tmp 里的旧草稿当脚本（gui-up.sh 在 /tmp 那份是早期版本：cd 写死、没有 DS_BOT_HOME），以入库的那份为准；②state 的 exchangeTurns 数组会变长，最后一个元素才是最新 turn；③判「含 refused」会把 never-refused 也判成通过，认原文；④改探针时删掉了发消息那一步，永远是 never-refused——改完要在真界面上单跑；⑤长命令要在 run_code 这一层设 timeoutMs 或放后台，第一次手工脚本就是在 120 秒处被切断的；⑥引擎死后团队窗口的 CDP 截图不返回，用 X11 整屏截图。
 - 独立审查：本会话仍派不了（见第 4、5 轮）。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/17（合并提交 c094416f）
+- 合并后回测（main=c094416f）：fresh-boot exit 0（77 秒，A2.5 绑定 513 毫秒，A8 OK，A3 / A4 / A6 全过）；pytest 52 passed。本轮没改代码，没有重打 Windows 包。

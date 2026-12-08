@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Superagent",
-    "description": "Watch one GitHub repository, turn authorized requests into Tickets, and execute each in its own DSH Session."
+    "title": "SuperAgent",
+    "description": "Hivebot's record-keeping plugin for your Bot team: it notes what was asked, in the background. It does not delegate for Chief or post into chats."
   }
 }

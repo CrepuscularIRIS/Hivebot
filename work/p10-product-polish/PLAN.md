@@ -74,7 +74,7 @@
 
 ## 6. 现在做什么
 
-- [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框随换基座消失。
+- [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框：换到 0.4.7 时没有，但上游 2026-12-08 发布 0.4.8 后同样每次启动都弹（KNOWN-ISSUES K-026）。
 - [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。
 - [x] M1：health-check.sh 端口改读 host-port.json（0.4.7 上 7 项回归通过，日志 evidence/m1-health-check-2026-12-08.txt）。
 - [x] M1：fresh-boot.sh 适配 0.4.x。新增 scripts/engine-host.mjs（按桌面壳的方式拉 host.mjs，带 token 的地址经 IPC 写进 <试验目录>/engine.url）和 scripts/lib/headless-engine.sh；0.4.7 上 exit 0（77 秒，A2 到 A4 全过）。证据 evidence/m1-headless-engine-2026-12-08/。
@@ -92,7 +92,10 @@
 - [x] M1：Windows 包换 0.4.7，并对齐语义。包里是 0.4.7 的官方安装器（sha256 d07bc293…）；install.ps1 重写：配置只并入安装器管的三项（与 Linux 同一个 patch-merge.mjs）、第一次接入时备份、运行中拒绝、插件目录先备好再换入、DS-Bot 没启动过时按 0.4.7 骨架逐字预建 profile（旧脚本写的是 0.3.8 的清单）；新增 uninstall.ps1（只摘安装器的、没改过配置时逐字节还原、-PurgeState / -PurgeKey）；patch-merge.mjs 新增 bundle-add / bundle-remove、标记行措辞改成安装器无关。验证：verify-overlay-linux.sh 在 Linux 上用 pwsh 跑包里的真脚本，pass=81 fail=0（含 DS-Bot 0.4.7 引擎首启激活、撤销后 404）；fresh-boot exit 0（98 秒）；pytest 52、fixtures 通过。证据 evidence/m1-win-package-2026-12-08/。
 - [ ] M4：Windows 虚拟机里实测 0.4.7 增强包——setup.bat 一键全流程、注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本（Windows 上没有独立的 node.exe）、Windows PowerShell 5.1 下的实际行为（等价测试用的是 7.4.6）、host-port.json 的位置、Chief 选模型开场、卸载还原。
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
-- [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
+- [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04 第 7 轮已做（插件启动时滤掉预设登记处列表里的两个内部预设；界面实测脚本 evidence/m2-ui-footprint-2026-12-08/，旧构建必红）；N05 是上游下拉自身的排版问题（Minimal mode 的说明文字也挤），与插件无关；N06 Chief 建 bot 要 85 秒；N11 第 7 轮已做（只数监听选中端口的进程）；N10 描述已改，「没有版本号」是上游列表的样式，所有插件都不显示；N12 Models 页扫的是真实机器的 PATH。
+- [ ] M1：上游在 2026-12-08 发布了 DS-Bot 0.4.8（v0.4.8，19:19Z；更新框文案：统一的模型与本地 CLI Agent 切换器、配额探测）。按「用户可见收益对比升级成本」决定跟不跟；换基座单独一轮、可回退。换之前 0.4.7 每次启动都会弹更新框（演示脚本和走查脚本先点 Not now）。
+- [ ] M3：`fresh-boot.sh` 的 A4-worker 偶发 FAIL（2026-12-08 约 12 次里 1 次：marker 文件在，但会话记录里认不出是谁写的）。查清是判据漏认某种写入方式，还是时序；查清之前回归里看到 A4-worker FAIL 先重跑一次留现场。
+- [ ] M3：图形界面里看到的现象——引擎在 worker 干活途中被重启后，Chief 会话里留下两条「Stopped … Picked up its work after a restart」，委派变成一张「Paused delegation from Chief to Worker — Paused for your decision」卡片（Cancel / View chat / Continue），侧栏 Chief 标成 Paused。要做 AC-5 的崩溃恢复，先把这条路径实测清楚并写进演示的恢复步骤。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）
 

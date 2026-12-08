@@ -17,6 +17,7 @@ import type { DshExecutor } from '../executor/dsh.ts'
 import type { Health } from '../sources/host.ts'
 import type { SourceRegistry } from '../sources/registry.ts'
 import type { Sessions } from './sessions.ts'
+import { PresetVisibility } from './preset-visibility.ts'
 import type { Store } from './store.ts'
 import type { TextCache } from './cache.ts'
 import type { LinkTarget, ViewHost } from './views/records.ts'
@@ -35,6 +36,7 @@ export interface HttpHost {
   readonly sources: SourceRegistry
   readonly prompts: Pick<Prompts, 'current' | 'version' | 'history' | 'preview' | 'save' | 'defaultChanged'>
   readonly sessions: Pick<Sessions, 'status' | 'notify' | 'delivery' | 'permissions'>
+  readonly presetVisibility: Pick<PresetVisibility, 'internal' | 'leaked' | 'listed'>
   readonly settings: Pick<Settings, 'view' | 'save' | 'pause' | 'sync' | 'refreshLabels'>
   readonly engine: EngineForPeople
   readonly executor: Pick<DshExecutor, 'activeCount'>
@@ -110,7 +112,9 @@ export function stateView(runtime: HttpHost) {
     masterId: runtime.masterId(), // 视图快照：渲染时取值（绑定类消费见 sessions/resources 活读）
  paused: settings.paused, health: runtime.health,
     // p10：每个被装饰会话的实时权限（沙箱模式 + 审批策略成对），给 fresh-boot 的权限断言读。
-    permissions: runtime.sessions.permissions() }
+    permissions: runtime.sessions.permissions(),
+    // 走查 N04：leaked = 现读登记处时，插件自己的预设还会被列出来的那些（应为空）。
+    presets: { internal: [...runtime.presetVisibility.internal], leaked: [...runtime.presetVisibility.leaked], listed: [...runtime.presetVisibility.listed] } }
 }
 const views = (runtime: HttpHost): ViewHost => ({ store: runtime.store, sources: runtime.sources, links: runtime.links() })
 const setupState = (runtime: HttpHost): SetupState => ({ deployment: runtime.configured() ? runtime.deployment : undefined,

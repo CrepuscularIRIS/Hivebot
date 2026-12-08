@@ -7,8 +7,17 @@
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
 DSBOT_HOME="${DSBOT_HOME:-$HOME}"
-PIDS=$(ps aux | grep 'resources/app/src/host.mjs' | grep -v grep | awk '{print $2}' | wc -l)
-echo "[1/4 引擎] processes=$PIDS"
+# 引擎数只数监听选中端口的进程。按全机数会把别的数据目录的引擎也算进来（2026-12-08 走查 N11）；机器上没有 ss 时退回全机数并标明。
+engine_listeners() {
+  local n
+  if [ -z "$PORT" ]; then echo 0; return; fi
+  if command -v ss >/dev/null 2>&1; then
+    ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -oE 'pid=[0-9]+' | sort -u | wc -l
+  else
+    n=$(ps aux | grep 'resources/app/src/host.mjs' | grep -v grep | awk '{print $2}' | wc -l)
+    echo "$n 全机"
+  fi
+}
 # 端口候选依次是：开发试验的 engine.url（带 token）→ DS-Bot 0.4.x 的 host-port.json（桌面版不再往日志里打印地址）
 # → 0.3.x 日志里的 dsh web 行。取第一个能连上的；都连不上就原样报未就绪。
 CANDIDATES=()
@@ -23,6 +32,7 @@ for U in "${CANDIDATES[@]}"; do
   if [ "$CODE" != 000 ]; then URL="$U"; PORT="$P"; break; fi
 done
 TOKEN=$(echo "$URL" | grep -oE 'token=[^ ]+' | cut -d= -f2-)
+echo "[1/4 引擎] processes=$(engine_listeners)"
 echo "[2/4 web] port=$PORT code=$CODE"
 if [ "$CODE" != "401" ] && [ "$CODE" != "302" ]; then echo "RESULT: 引擎/web 未就绪"; exit 1; fi
 if [ -z "$TOKEN" ] || [ "$TOKEN" = "<hidden>" ]; then

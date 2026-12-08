@@ -1,0 +1,9 @@
+page: Chief — DS Bot http://127.0.0.1:34119/
+R1 {"page":true,"hasWorkerPreset":true,"hasRouterPreset":true,"hasSuperagent":true,"setDefaultCards":5}
+R1 FAIL
+R2 {"i":2290,"row":"Installed plugins\nSuperagent\nWatch one GitHub repository, turn authorized requests into Tickets, and execute each in its own DSH Session.\nAdvanced\nEngine diagnostics\nShel","hasOld":true}
+R2 FAIL
+R3 {"options":["DS Bot default (Standard)","Standard mode","PTC mode","Minimal mode","Creator mode","dsh-superagent 执行器","dsh-superagent 主 Session"],"hasOurs":true}
+R3 FAIL
+engines-after=0 lock=0
+RESULT: FAIL

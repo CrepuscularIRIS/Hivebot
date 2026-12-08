@@ -44,6 +44,7 @@ import { Setup } from './setup.ts'
 import { feishuSettings } from '../sources/feishu.ts'
 import { health, type Health, type SourceContext, type SourceHost } from '../sources/host.ts'
 import { Sessions } from './sessions.ts'
+import { PresetVisibility } from './preset-visibility.ts'
 import { Settings } from './settings.ts'
 import { sourceContextOf, type SourceContextDeps } from './source-context.ts'
 import type { ResourceHost } from './resources.ts'
@@ -67,6 +68,8 @@ export class Runtime extends Service implements SourceHost {
   readonly sources: SourceRegistry
   readonly commands: Commands
   readonly sessions: Sessions
+  /** 走查 N04：插件自己的预设不进人的预设选择器；state 接口的 presets 读数从这里来。 */
+  readonly presetVisibility: PresetVisibility
   readonly settings: Settings
   readonly executor: DshExecutor
   readonly assessor: MasterAssessor
@@ -93,6 +96,7 @@ export class Runtime extends Service implements SourceHost {
   constructor(ctx: Context, readonly machine: Machine, restart: () => void) {
     super(ctx, 'orchestrator')
     const runtime = this
+    const presetVisibility = this.presetVisibility = new PresetVisibility(() => this.ctx.get('agentPresets'))
     // Lock the state directory before opening the database so another process cannot migrate or write concurrently.
     mkdirSync(machine.stateDir, { recursive: true, mode: 0o700 })
     const compromised = (error: Error) => { this.runtimeHealth.set({ state: 'error', detail: error.message }); this.stopped.abort() }
@@ -239,6 +243,10 @@ export class Runtime extends Service implements SourceHost {
   private paused(): boolean { return !this.setup.configured() || this.store.settings().paused }
   private async initialize(): Promise<void> {
     // Register management HTTP routes before setup completes so operators can fix setup problems in the UI.
+    // 走查 N04：先过滤登记处的 list() 再挂 HTTP 路由，state 里的 presets 读数一出来就是现读的（读不到按「还会被列出来」算）。
+    this.presetVisibility.apply()
+    await this.presetVisibility.check()
+    if (this.presetVisibility.outcome === 'unavailable') this.ctx.logger.warn('dsh-superagent: the agent preset registry cannot be filtered; its internal presets stay listed for people')
     this.disposers.push(registerHttp(this.ctx, this.httpHost()))
     // goal-0acebfbf R5 + 纠错轮二（Codex #2）：ds-bot 段轮转后 state.json 不更新——
     // 一次性校验会留半切换（新段能回复但 watch/KV/ensure 留旧段）。改为初始化校验 + 60s 周期巡检，
@@ -296,7 +304,7 @@ export class Runtime extends Service implements SourceHost {
   private httpHost(): HttpHost {
     const runtime = this
     const { store, sources, prompts, sessions, settings, engine, executor, health, machine, ready, sourceLinks, setup, passes } = this
-    return { store, sources, prompts, sessions, settings, engine, executor, health, machine, masterId: () => this.masterId, ready, sourceLinks,
+    return { store, sources, prompts, sessions, settings, engine, executor, health, machine, masterId: () => this.masterId, ready, sourceLinks, presetVisibility: this.presetVisibility,
       get deployment() { return setup.deployment },
       get setupProblem() { return setup.problem }, get feishuProblem() { return setup.feishuProblem },
       configured: () => setup.configured(), links: () => runtime.links(), ticketEnvironment: ticket => runtime.ticketEnvironment(ticket),

@@ -1,0 +1,8 @@
+engines on machine: 3
+--- /home/lingxufeng/bot/scripts/health-check.sh rc=0
+[1/4 引擎] processes=1
+RESULT: 全链健康
+--- /tmp/bot-demo-047/health-check-old.sh rc=0
+[1/4 引擎] processes=3
+RESULT: 全链健康
+test engines still alive after stop: 0

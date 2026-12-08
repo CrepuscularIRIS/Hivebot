@@ -38,6 +38,8 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**，再点 **Continue**；以后可以在 Settings → About DS Bot → Privacy 改。
 
+上游出了新版本时，0.4.7 每次启动还会在几秒后弹一个「DS Bot x.y.z is out」更新对话框（2026-12-08 起是 0.4.8；焦点在 **Download** 上，别直接回车），点 **Not now** 关掉——只关这一次，下次启动还会弹。
+
 > 还在用 0.3.8：首启弹的是「DS Bot 0.3.10 is out」更新对话框（默认焦点在 **Download** 上，别直接回车），点 **Not now** 关掉。
 
 ### 2. 让 DS-Bot 进程看得到网关 key
@@ -166,7 +168,7 @@ patch 合并（`patch-merge.mjs`）的夹具测试：105 项，主不变量是�
 DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-provision/tests/patch-merge-fixtures.sh
 ```
 
-判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A2.5（Chief 出现后 10 秒内插件绑上；回归按「先装增强包、再第一次启动」的时序跑）、A5（Chief 会话权限等于 profile 默认、插件没装饰它）和重启一轮，DS-Bot 0.4.7 实测 1.5 到 2 分钟。
+判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A2.5（Chief 出现后 10 秒内插件绑上；回归按「先装增强包、再第一次启动」的时序跑）、A5（Chief 会话权限等于 profile 默认、插件没装饰它）、A8（插件自己的两个预设不出现在预设选择器里）和重启一轮，DS-Bot 0.4.7 实测 1.5 到 2 分钟。
 
 ## 已知限制（2026-11-24）
 
@@ -175,6 +177,7 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 - **Chief 会话的权限不再被插件放宽（2026-12-08 起）。** 旧版本把插件装饰过的每个会话都设成 `danger-full-access`；现在插件不碰会话权限（Chief 归 DS-Bot 和你管，worker 跟 profile 的默认），升级时会把旧版本留在会话上的全权收回。`scripts/health-check.sh` 的 `[5/5 权限]` 一行可以核对。
 - **重启 DS-Bot 之后，Chief 还是原来的 Chief（2026-12-08 已修）。** 旧版本在引擎重启后会把 Chief 接管成 SuperAgent 自己的 orchestrator：Chief 实际用的系统提示从 19.8K 字的原生内容（人设、「Bot team 怎么协作」）换成 41.9K 字的插件提示，`bash`、`write`、`edit`、`web_search`、`schedule_*` 等 16 个工具被收走，另挂上 14 个 `orchestrator_*` 工具——每重启一次，Chief 就换一个人。现在插件不装饰 Chief 会话：不换提示、不收工具、不改它的模型和预设。`fresh-boot.sh` 的 A7 会在重启后读 Chief 实际用的系统提示和工具清单来核对。
 - **在 DS-Bot 里，SuperAgent 不会自己开工单、派 worker。** 开工单那套只在独立部署（钉了 `masterSessionId`、主会话就是 SuperAgent 自己的会话）时生效。在 DS-Bot 里派活，用 Chief 的原生团队工具就行。要不要给 Chief 一个「点名让 SuperAgent 兜底」的入口，还没有定。
+- **插件自带的两个内部预设不再出现在预设选择器里（2026-12-08）。** 此前「dsh-superagent 执行器」「dsh-superagent 主 Session」出现在 Settings → Agent presets 和每个 Bot 的 Agent preset 下拉里，选了会让 Bot 失去 DS-Bot 的原生工具。DS-Bot 0.4.7 的预设登记处没有「内部、别列出」的标记，所以插件启动时把登记处的列表换成滤掉这两个的版本；会话照常按 id 领用预设。登记处换实现、不让改时，插件退回原样（界面照旧列出）并在引擎日志里告警；`scripts/fresh-boot.sh` 的 A8 会报出来。界面上的实测脚本在 `work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/`。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 
 Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
@@ -186,3 +189,4 @@ Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.b
 - DS-Bot 0.4.x 起也不要靠裸起 `host.mjs` 拿地址：它只在 IPC 里报，不往日志打印（`dsh web:` 行没有了），固定端口是桌面壳写进 `host-port.json` 的。无界面起引擎用 `node scripts/engine-host.mjs --app <resources/app> --home <试验 home> --url-file <路径>`：`DSH_HOME`、cwd、`HOME` 三样都由它定（`--home` 必填），不依赖调用方的环境。
 - npm 直连不通：安装器的构建与安装两步默认都走 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`。
 - 同一个 home 上起两个引擎会互抢锁：安装、撤销前先完全退出；判活用 `pgrep -f 'resources/app/src/host[.]mjs'`（进程名是 node，`pgrep -x node` 认不出路径）。
+- 用图形界面做隔离试验，要用 `DS_BOT_HOME=<试验 home>/.ds-bot` 指定数据目录。DS-Bot 平时记的是 `~/.config/DS Bot/locations.json` 里的**绝对路径**（数据目录和团队工作区）：只改 `HOME` 的话，一个 `cp -a` 复制出来的 home 会照着这份记录写回**原来那个** home（2026-12-08 实测踩到，白跑一轮对照）。`DS_BOT_HOME` 是上游给开发和测试用的「一次性运行」开关：不问首启问题、不导入旧数据、按指定的目录放。备份还原同理，要还原到原路径。

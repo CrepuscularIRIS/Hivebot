@@ -1,0 +1,8 @@
+# installed_cleanup（provision.sh 的 EXIT trap 用）三种子情况，取出函数单独跑
+# 2026-12-08 13:02 EST
+--- A 换目录的两步之间被打断（旧目录已挪开、新目录没放进来）→ 旧的放回来
+rc=0 restored_old=yes leftovers=[dsh-superagent ]
+--- B 换目录已完成、清理 .old 之前被打断 → 留新的，清掉 .old
+rc=0 new_kept=yes leftovers=[dsh-superagent ]
+--- C 变量还没赋值（pnpm add 之前就失败）→ 什么都不做
+rc=0

@@ -1,0 +1,18 @@
+# 变异 1：旧安装器（main b999026c 的 provision.sh）+ 带 A1.6 的 fresh-boot.sh → A1.6 必须变红
+# 2026-12-08 13:02 EST；DS-Bot 0.4.7；TRIAL=/tmp/bot-demo-047
+== A1: fresh home engine ==
+== A1.5: 预配置（provision.sh——单一真源 scripts/dsbot-provision/） ==
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  plugin:  installed dsh-superagent from /tmp/bot-demo-047/mut-repo/app/superagent (source 756828235db64a88ce53e1402da2e8ac03495b3207ba741aad69e900565eea1b)
+  plugin:  source staged to /tmp/bot-demo-047/home-fresh/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/bot-demo-047/home-fresh/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+provisioned: /tmp/bot-demo-047/home-fresh
+  patch:   /tmp/bot-demo-047/home-fresh/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/bot-demo-047/home-fresh/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/bot-demo-047/sa-state-fresh
+next: 启动 DS-Bot（home: /tmp/bot-demo-047/home-fresh），在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」；
+      开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。
+A1.6 FAIL: 源码变了、重跑了安装器，已装的插件文件没更新
+exit=1 secs=24

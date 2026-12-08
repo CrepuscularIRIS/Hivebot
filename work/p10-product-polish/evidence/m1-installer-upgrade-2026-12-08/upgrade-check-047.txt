@@ -1,0 +1,17 @@
+home=/tmp/bot-demo-047/home-fresh
+src=/tmp/bot-demo-047/sa-src
+new=/home/lingxufeng/bot/scripts/dsbot-provision/provision.sh (d495283c83d82e4e)
+old=/tmp/bot-demo-047/mut-repo/scripts/dsbot-provision/provision.sh (c7de8c511c5026e3)
+logs=/tmp/bot-demo-047/inst-evidence-logs
+A-old-stale            rc=0 | plugin:  installed dsh-superag | marker=0 source-sha256=1 stray=[] patch_same=yes
+B-new-on-stale         rc=0 | plugin:  installed dsh-superag | marker=1 source-sha256=0 stray=[] patch_same=yes
+C-new-uptodate         rc=0 | plugin:  up to date (source 05 | marker=1 source-sha256=0 stray=[] patch_same=yes
+D-new-damaged          rc=0 | plugin:  installed dsh-superag | marker=1 source-sha256=0 stray=[] patch_same=yes
+prompts/admission.md 被删后补回: yes
+E-new-real             rc=0 | plugin:  installed dsh-superag | marker=0 source-sha256=0 stray=[] patch_same=yes
+包目录里嵌套的依赖被保留: yes
+F-new-real-again       rc=0 | plugin:  up to date (source 75 | marker=0 source-sha256=0 stray=[] patch_same=yes
+installed == repo build: yes
+G-new-interrupt delay=1.0 rc=1 | installed unchanged=yes | marker=0 | stray=[] | FAIL: superagent install (原 patch 未动) —— p
+H-new-retry            rc=0 | plugin:  installed dsh-superag | marker=1 source-sha256=0 stray=[] patch_same=yes
+I-new-restore          rc=0 | plugin:  installed dsh-superag | marker=0 source-sha256=0 stray=[] patch_same=yes

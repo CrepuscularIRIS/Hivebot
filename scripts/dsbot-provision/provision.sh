@@ -24,10 +24,11 @@
 # 运行时：优先用 DS-Bot 自带的 node + pnpm——给 --appimage / --app-dir；都没给时从正在运行的引擎的
 #       命令行里找；都没有才退到 PATH 上的 node / pnpm（此时 pnpm 主版本必须与 profile 的 store 一致）。详见 runtime.sh。
 # 幂等：重跑安全。源码变了会原地重装插件：lib/ 缺失、或 src/ 与构建输入比 lib/index.js 新（git pull 之后）
-#       时先重建再装。cordis.patch.yml 只并入/更新安装器写的那三项（patch-merge.mjs）——DS-Bot 设置界面和
-#       插件启停开关写进同一文件的条目原样保留；接入前的原文件备份为 cordis.patch.yml.pre-hivebot。
-#       撤销接入用同目录的 uninstall.sh。
-# 验收：scripts/fresh-boot.sh（A1/A1.5/A2/A2.5/A2.7/A3/A4，全过 exit 0）。
+#       时先重建再装；已装目录里的包文件和源码对不上（被删改过）也重装。每次重装都把源码副本整个换入
+#       node_modules/dsh-superagent 并核对摘要（pnpm 只负责依赖与锁文件，见步骤 2）。cordis.patch.yml 只并入/
+#       更新安装器写的那三项（patch-merge.mjs）——DS-Bot 设置界面和插件启停开关写进同一文件的条目原样保留；
+#       接入前的原文件备份为 cordis.patch.yml.pre-hivebot。撤销接入用同目录的 uninstall.sh。
+# 验收：scripts/fresh-boot.sh（A1/A1.5/A1.6/A2/A2.5/A5/A2.7/A3/A4，全过 exit 0）。
 set -euo pipefail
 
 REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -86,7 +87,18 @@ fi
 # 否则会把临时目录留在 /tmp（2026-11-24 只读审查 #4）。INT/TERM 先走 exit，才会触发 EXIT trap。
 # 退出时一并清掉 patch 的两个临时文件、pnpm 的两个输出日志、拷到一半的插件源副本 superagent-src.new（中途失败 / Ctrl-C /
 # 被信号打断时都不留下；变量还没赋值时跳过）
-trap 'runtime_cleanup; rm -f "${PATCH_TMP:-}" "${PATCH_MERGED:-}" "${BUILD_LOG:-}" "${INSTALL_LOG:-}"; [ -z "${STAGE:-}" ] || rm -rf "${STAGE}.new"' EXIT
+# installed_cleanup：换入已装目录的两步之间被打断（旧目录已挪开、新目录还没放进来）时把旧的放回去；
+# .new / .old 不留在 node_modules 里（变量还没赋值时跳过）。
+installed_cleanup() {
+  [ -n "${INSTALLED_REAL:-}" ] || return 0
+  rm -rf "${INSTALLED_REAL}.new"
+  if [ -d "${INSTALLED_REAL}.old" ]; then
+    [ -e "$INSTALLED_REAL" ] || mv "${INSTALLED_REAL}.old" "$INSTALLED_REAL"
+    rm -rf "${INSTALLED_REAL}.old"
+  fi
+  return 0
+}
+trap 'runtime_cleanup; installed_cleanup; rm -f "${PATCH_TMP:-}" "${PATCH_MERGED:-}" "${BUILD_LOG:-}" "${INSTALL_LOG:-}"; [ -z "${STAGE:-}" ] || rm -rf "${STAGE}.new"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM
 runtime_resolve || {
@@ -178,21 +190,24 @@ else
 fi
 
 # 2) 安装/升级 superagent 插件包进 profile（registry 同上：默认 npmmirror）
-#    触发安装：入口缺失，或源码摘要与上次安装时记下的不同（git pull / 重新构建之后）。
-#    pnpm 的 file: 目录依赖是逐文件硬链接的副本，源码重建后已安装副本不会自己变——所以重跑 provision
-#    必须能升级。pnpm add 原地重装，不先删旧包（失败时旧包仍在，patch 也不动）。
+#    触发安装：已装目录里的包文件和源码的摘要对不上（没装过、git pull / 重新构建之后、装好的文件被删改过）。
+#    分工：pnpm add 只负责解析插件依赖、写锁文件；包文件由本脚本把源码副本（STAGE）整个换入已装目录，再核对摘要。
+#    2026-12-08 实测（DS-Bot 0.4.7 自带 pnpm 11.7.0）：file: 目录依赖在锁文件里的说明符没变，重跑 pnpm add
+#    认为「已满足」、不重新拷贝——源码重建后（新 inode）已装目录还是旧的，安装器却打了 installed。pnpm 装出来的
+#    是逐文件硬链接，原地改源文件两边一起变，所以以前「追加一行再重装」的测试没能发现。
+#    新目录复制完整后旧目录才挪走：失败或 Ctrl-C 时旧包仍在，patch 也不动。
 #    包源先按 package.json 的 files 清单复制到 home 里（STAGE），profile 的 file: 引用指向这份副本——
 #    2026-11-24 实测：引用仓库路径时，仓库被挪走/删掉后引擎再对这个 profile 跑 pnpm install 会 ENOENT。
-# package.json 的 files 清单（逐项；通配条目留给 bash 展开）——stage_source 复制什么，src_digest 就对什么算摘要
+# package.json 的 files 清单（逐项；通配条目留给 bash 展开）——stage_source 复制什么，tree_digest 就对什么算摘要
 FILES="$("${NODE_BIN}" -e 'console.log(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).files.join(" "))' "$SUPERAGENT_SRC/package.json")"
-src_digest() {
-  # 摘要覆盖会被装进去的全部文件。只算 lib/ 时，只改了 prompts / locale / 包内 cordis.patch.yml 的更新会被判成
-  # up to date，装进去的还是旧的（2026-11-24 只读审查 #2）。清单里仓库没有的条目（如 README.md）跳过。
+# tree_digest <dir>：目录里按 files 清单列出的全部文件的摘要。只算 lib/ 时，只改了 prompts / locale / 包内
+# cordis.patch.yml 的更新会被判成一致，装进去的还是旧的（2026-11-24 只读审查 #2）。清单里目录里没有的条目跳过。
+# 整条管道都在目标目录里跑：find 给出的是相对路径，sha256sum 若在外面跑会找不到文件（2026-11-24 集成测试踩到）。
+tree_digest() {
   (
-    cd "$SUPERAGENT_SRC" || exit 1
+    cd "$1" || exit 1
     shopt -s nullglob
     set -- package.json $FILES
-    # 整条管道都在源目录里跑：find 给出的是相对路径，sha256sum 若在外面跑会找不到文件（2026-11-24 集成测试踩到）
     { for item in "$@"; do
         if [ -e "$item" ]; then find "$item" -type f; fi
       done
@@ -216,9 +231,9 @@ stage_source() {
   rm -rf "${STAGE}"
   mv "${STAGE}.new" "${STAGE}"
 }
-DIGEST="$(src_digest)"
+DIGEST="$(tree_digest "$SUPERAGENT_SRC")"
 NEED_INSTALL=0
-[ -f "$INSTALLED/lib/index.js" ] && [ "$(cat "$INSTALLED/.source-sha256" 2>/dev/null)" = "$DIGEST" ] || NEED_INSTALL=1
+[ -f "$INSTALLED/lib/index.js" ] && [ "$(tree_digest "$INSTALLED")" = "$DIGEST" ] || NEED_INSTALL=1
 # 旧版安装器把 file: 引用指向仓库路径：源码没变也要改指到 home 里的副本
 grep -qF '"dsh-superagent": "file:'"${STAGE}"'"' "${PROFILE_DIR}/package.json" 2>/dev/null || NEED_INSTALL=1
 # 副本目录被删了也要重装：profile 的 file: 引用指着它，缺了以后引擎对这个 profile 跑 pnpm install 会 ENOENT
@@ -236,12 +251,24 @@ if [ "${NEED_INSTALL}" = 1 ]; then
     rm -f "$PATCH_TMP" "$PATCH_MERGED" "$INSTALL_LOG"
     exit 1; }
   rm -f "$INSTALL_LOG"
-  # skills 随包同步（package.json 的 files 含 skills；这里覆盖一次，保证与源码一致）
-  if [ -d "${STAGE}/skills" ]; then
-    rm -rf "${INSTALLED}/skills"
-    cp -r "${STAGE}/skills" "${INSTALLED}/skills"
-  fi
-  echo "$DIGEST" > "${INSTALLED}/.source-sha256"
+  # 换入包文件。已装目录按真实路径处理：pnpm 的 node_modules 布局若改成符号链接，换的也得是链接指向的那份。
+  INSTALLED_REAL="$(readlink -f -- "${INSTALLED}")" || { rm -f "${PATCH_TMP}" "${PATCH_MERGED}"; echo "FAIL: installed package dir missing after pnpm add（原 patch 未动）" >&2; exit 1; }
+  sync_installed() {
+    rm -rf "${INSTALLED_REAL}.new" "${INSTALLED_REAL}.old"
+    mkdir -p "${INSTALLED_REAL}.new"
+    ( cd "${STAGE}" && for item in package.json $FILES; do
+        if [ -e "$item" ]; then mkdir -p "${INSTALLED_REAL}.new/$(dirname "$item")" && cp -a "$item" "${INSTALLED_REAL}.new/$(dirname "$item")/"; fi
+      done ) || return 1
+    # pnpm 在版本冲突时会把插件自己的依赖嵌在包目录的 node_modules 里——那不是包文件，换目录时原样带过去
+    if [ -d "${INSTALLED_REAL}/node_modules" ]; then
+      mkdir -p "${INSTALLED_REAL}.new/node_modules" && cp -a "${INSTALLED_REAL}/node_modules/." "${INSTALLED_REAL}.new/node_modules/"
+    fi
+    [ ! -e "${INSTALLED_REAL}" ] || mv "${INSTALLED_REAL}" "${INSTALLED_REAL}.old"
+    mv "${INSTALLED_REAL}.new" "${INSTALLED_REAL}"
+    rm -rf "${INSTALLED_REAL}.old"
+  }
+  sync_installed || { rm -f "${PATCH_TMP}" "${PATCH_MERGED}"; echo "FAIL: 插件文件换入失败（原 patch 未动）" >&2; exit 1; }
+  [ "$(tree_digest "${INSTALLED}")" = "${DIGEST}" ] || { rm -f "${PATCH_TMP}" "${PATCH_MERGED}"; echo "FAIL: 已装插件文件与源码不一致（原 patch 未动）" >&2; exit 1; }
   echo "  plugin:  installed dsh-superagent from ${SUPERAGENT_SRC} (source $DIGEST)"
   echo "  plugin:  source staged to ${STAGE}"
 else
@@ -301,5 +328,10 @@ echo "provisioned: $HOME_DIR"
 echo "  patch:   $PROFILE_DIR/cordis.patch.yml ($(grep -c 'id:' "$PROFILE_DIR/cordis.patch.yml") id refs)"
 echo "  plugin:  $PROFILE_DIR/node_modules/dsh-superagent"
 echo "  state:   $STATE_DIR"
-echo "next: 启动 DS-Bot（home: $HOME_DIR），在界面里给 Chief 选模型「$MODEL_ID · LiteLLM (local)」；"
-echo "      开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。"
+if [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
+  echo "提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY。key 不写进任何文件，DS-Bot 进程启动时自己读它——"
+  echo "      桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见 scripts/dsbot-provision/README.md 第 2 步。"
+fi
+echo "next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），"
+echo "      2) 启动 DS-Bot（home: $HOME_DIR），在界面里给 Chief 选模型「$MODEL_ID · LiteLLM (local)」，"
+echo "      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。"

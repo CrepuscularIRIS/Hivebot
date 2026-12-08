@@ -1,0 +1,267 @@
+{
+ "ok": true,
+ "report": {
+  "decision": "CONTINUE",
+  "summary": "方向对：基座更新先于打磨、Linux 先行、证据留痕，这三点应当保留；但验收陈述全是“看起来达标”的形态判据，缺可测断言与反例封锁。最薄弱处在粒度：把基座升级压成单独一轮，却把与 DSH 版本强耦合的三项修复（权限收窄、本地 trigger 回灌、编排工具对齐）留在 M2，几乎注定在新基座上返工；且“健康检查全绿而实际失败”已有先例，必须把断言从进程/健康读数升级为因果证据。",
+  "contribution": "【① 验收陈述的漏洞与堵法】六条按“反例 → 一条堵死”给。\n1) “30 分钟装好”没定义计时区间与初始态。反例：机器已放好 AppImage、key 已 export、FUSE 已装，只跑 provision 6 分钟即判达标，而新人卡在“首启-退出-再装-再启”和 key 进不了进程（F1 第 2 步）。堵死：计时从“空 home 且未下载 AppImage”起，到“主路径拿到结果”止，provision 每步打时间戳；镜像预置 node/pnpm/FUSE 视为不合格；key 由脚本注入而非人工 export。\n2) “没有回灌卡片、重复消息”靠肉眼/截图不可证伪，且缺陷是偶发（F1 已知限制第 2 条）。反例：单次演示 0 张，5 次里 1 次投回。堵死：断言落在 Chief 会话持久化 jsonl 与 trigger 表上——本地来源 trigger 产生的 candidate 卡数 = 0，同一 trigger id 投递次数 ≤ 1，容忍 0 次（确定性缺陷不是概率问题），解析 zstd jsonl 出数，不看 UI。\n3) “插件做的事界面上看得见”没定义“看得见”。反例：设置页多一个开关也算。堵死：钉 3 个锚点——会话侧栏状态徽章、状态面板 watch/eval/ticket 三计数、权限提示文案；用 ego_verify 做 DOM+文本断言，且改 /orchestrator/api/state 后 UI 值必须跟着变，证明是实时数据不是贴图；截图只作辅助。\n4) “最小权限、审批保留”最容易假达标：安装器写了，插件辨认 Chief 后运行时又设回 danger-full-access + 审批 never（F1 已知限制第 3 条，实测如此）。反例：只查 cordis.patch.yml 就算过。堵死：读运行时 effective 值（API/state 暴露的 permission preset 与 approval policy），并在插件启动后 60s 再读一次；补负向用例：删掉安装器权限键，断言必须失败。\n5) “连续 20 轮不卡死、不丢状态”没定义“轮”。反例：20 条消息同会话，token 触发轮转但新消息没进 trigger 表（用户复测的会话重绑缺陷），仍“有回复”。堵死：20 轮 = 20 次完整主路径单元（建 bot→派活→落盘结果），须跨 ≥2 次会话段轮转和 1 次引擎重启；判据是 trigger 表条数、worker 落盘文件数、回复延迟上界。\n6) “卸载回到接入前状态”要逐字节。反例：state 目录残留、bundle 注册残留、patch 里 DS-Bot 后来写入的条目被误删（F1 明确承认安装器分不清）。堵死：空 home 首启→清单 A（路径+sha256）→安装→操作→卸载→清单 B，要求 A=B（DS-Bot 自身会话数据除外），--purge-state 另立一条。另：演示“连跑 3 遍无人工干预”与“点 Not now 关更新框”（F1 明写的人步骤）直接冲突，需环境变量禁用更新检查或脚本自动点掉，且每遍新 home。\n\n【② 里程碑与顺序】同意“基座先于打磨”，反对把 M1 压成一轮。理由：升级触面（peerDeps、client inject、permission preset、session controller、profile 骨架、内置 pnpm 版本）恰好就是 M2 要打磨的全部接口——F3 里 peerDeps 是 ^0.2.1-alpha.2，sdk 侧已钉 0.2.2-rc.1，0.4.7 内嵌 DSH 一变就会 peer 解析失败或行为漂移；F1 也警告“换版本后目录结构与自带 pnpm 版本都可能变”。改法：M1 = 升级 + 接口对齐矩阵 + 三项强耦合修复（权限收窄、本地 trigger 不回灌、TEAM_TOOLS 因果对齐），出口门是“新基线 fresh-boot + health-check + 三条新断言全过”，否则回退旧基线并把差异写成 RFC；M2 只做安装体验与观感。另两条顺序修正：Windows 在 M2 末尾插半天 spike（只验 PowerShell 能否复现 Linux 的合并/卸载语义、找路径与换行差异），别等 M4；冻结期定义为“不新增功能与文件”，允许修 P0 回归但每次修后必须重跑全套并留证，否则验收前一挂就没救。\n\n【③ 每轮最小纪律】轮首读四样：PLAN 当前里程碑、LOG 尾 3 条（重点是上次失败原因不是结论）、`git status` 干净、本轮要跑的回归命令原文。轮尾必留五样：命令 + exit code、证据文件 sha256、基线四元组（AppImage sha256 / 内嵌 DSH 版本 / pnpm 版本 / OS+机器）、PR 链接、PLAN 与 LOG 更新；证据要能被第三方一条命令复跑。停线条件除了“同一项两次失败”，补四条更硬的：同一根因假设被证伪两次（不是同一项表面失败两次，后者会误停）；健康读数与实测矛盾（此时先改断言再继续）；需换基线或触不可逆操作；连续两轮无证据增量。另加：一轮只做一类结构性变更（基座版本 / 安装器语义 / 权限模型），否则回退粒度太粗。\n\n【④ 漏掉的风险】技术：pinned DSH 与 peer range 的版本墙（F3/E10950 已现苗头），0.4.x 若改 client UI slots 或 permission preset API，插件 client 注入与权限收窄会同时碎；还有干净机缺 FUSE、500 轮构建安装的磁盘与时间预算。流程：自证问题——课堂原则要“验收方署名”，而每轮证据由同一执行者产出；要求关键 AC 至少一次由非执行者按脚本复跑并署名，且旧证据带基线哈希、基线一变自动失效（F2 声称已闭环的轮转/崩溃自愈后来被复测推翻，就是旧证据失效的现成例子）。对外表述：来源标注要可查（演示脚本每步标 [DS-Bot]/[Hivebot]，验收表设 source 列，README 截图带标注），“稳定/20 轮”写成“在 X 基线上实测 20 轮通过，证据在 Y”，别写成能力承诺；演示数据不得含真实 key 与他人数据。\n\n【最不同意的一处】“基座更新单独一轮、先升完再打磨”这个粒度。升完不等于对齐：三项最脏的修复（权限默认值、回灌卡片、编排工具）本身就是 DSH 版本的函数，放在 M2 等于在新 API 上重写一遍再验证一遍，而“可回退”在没有新基线回归套件时是空话。把这三项上移到 M1 出口门，是这份方案里性价比最高的一处改动。\n\n【可直接复用的能力】界面“看得见”与主路径断言用 ego_verify、ego_snapshot、ego_cdp 落成可重放断言，需要连跑复现时用 ego_replay——已有这些就不必再自建 UI 录屏或截图比对；注意截图只证明画面、不证明交互与性能。",
+  "constraints": [
+   "所有 AC 必须附可重放命令与 exit code；截图只能作辅助，不作为交互或性能证据",
+   "每条证据写入基线四元组（AppImage sha256、内嵌 DSH 版本、pnpm 版本、OS+机器），基线变更即证据失效",
+   "界面类判据用 ego_verify/ego_snapshot/ego_cdp 做 DOM+文本断言，禁止用肉眼与截图判定",
+   "一轮只允许一类结构性变更（基座版本 / 安装器语义 / 权限模型），保证回退粒度",
+   "任何基座文件对外分发前核实许可证与 NOTICE；演示数据用合成 key"
+  ],
+  "defaults": [
+   "“连续 20 轮”默认定义为 20 次完整主路径单元，跨 ≥2 次会话段轮转和 1 次引擎重启",
+   "回灌卡片与重复消息的容忍次数 = 0",
+   "干净安装计时起点=空 home 且未下载 AppImage，终点=主路径拿到结果，硬上限 30 分钟",
+   "每轮时间盒 90 分钟，超时即降级为记录并停线，不硬撑",
+   "Windows 只在 VM 实测，不做实体机",
+   "来源标注格式：每步前缀 [DS-Bot] 或 [Hivebot]，验收表单列 source"
+  ],
+  "dod": [
+   "M1 出口：新基线 fresh-boot + health-check + 三条强耦合断言（运行时 effective 权限、本地 trigger 零投卡、TEAM_TOOLS 因果绑定）全过，否则回退旧基线并留差异 RFC",
+   "M2 出口：干净机 30 分钟内装好并走完主路径，主路径连跑 10 次零回灌，三个界面锚点 ego_verify 通过",
+   "M3 出口：网关停/ key 错/断网/基座版本不符四种故障各有界面反馈与恢复命令；20 轮零退化；卸载后文件清单 sha256 与安装前一致（--purge-state 另测）",
+   "M5 出口：演示脚本在新 home 上连跑 3 遍各自 exit 0 且无人工步骤；来源标注逐条可查；关键 AC 至少一次由非执行者复跑署名"
+  ],
+  "findings": [
+   {
+    "text": "安装教程自身记录了三个核心缺陷：Chief 无编排工具、本地消息回灌卡片且偶发重复、插件把 Chief 会话设为 danger-full-access 且审批变 never——后两条是“配置正确但运行时被覆盖”的典型假达标，必须断言运行时 effective 值并加负向用例。",
+    "evidenceRefs": [
+     "F1"
+    ]
+   },
+   {
+    "text": "插件 peerDeps 为 ^0.2.1-alpha.2 且 devDeps 钉 0.2.1-alpha.2，而 sdk 侧已钉 @deepseek-ai/dsh 0.2.2-rc.1；DS-Bot 内嵌 DSH 是 pinned 的，升 0.4.7 极可能触发 peer 解析冲突或接口漂移，故基座升级必须带接口对齐矩阵，而非一轮升完。",
+    "evidenceRefs": [
+     "F3",
+     "E10950"
+    ]
+   },
+   {
+    "text": "F1 明确写“换版本后目录结构和自带 pnpm 版本都可能变”，且安装流程含人工“点 Not now 关更新框”——与“连跑 3 遍无人工干预”的 AC 直接冲突，需在演示脚本里消除该人工步骤。",
+    "evidenceRefs": [
+     "F1"
+    ]
+   },
+   {
+    "text": "F2 把崩溃自愈、会话段轮转自愈标为“已闭环”，但后续全量复测推翻（锁互斥、会话重绑失败而 health-check 全绿）——证明旧证据会随实现/基线变化失效，证据必须带基线哈希并在基线变更时作废。",
+    "evidenceRefs": [
+     "F2"
+    ]
+   },
+   {
+    "text": "README 的一键开始本身要求“先首启一次、退出、再跑安装器、再启动”，且 key 需进 DS-Bot 进程环境；这是“30 分钟装好”最容易假达标的环节，必须从空 home 起计时。",
+    "evidenceRefs": [
+     "F0",
+     "F1"
+    ]
+   }
+  ],
+  "checks": [],
+  "resolvedClaims": [],
+  "nextStep": "先把 M1 出口门写成 6 条可执行断言（含反例负向用例）并重排 PLAN；基座差异评估回来后，立刻用 0.4.7 内嵌的 DSH 版本对 peerDeps 做一次 npm/pnpm 解析实验，确认能否装上再决定 M1 范围。",
+  "stopCondition": "出现以下任一即停线并回报：同一根因假设被证伪两次、健康读数与实测矛盾、需要更换基线或执行不可逆操作、连续两轮无证据增量、需要用户拍板范围或品味。",
+  "verdict": "suggestion"
+ },
+ "trace": [],
+ "sessionId": "session-d8ea3f00-a370-4246-b3b6-560c7d718224",
+ "mode": "develop_approach",
+ "materials": [
+  {
+   "path": "README.md",
+   "purpose": "产品现状与定位（50 行）",
+   "id": "F0",
+   "kind": "file",
+   "evidenceType": "other",
+   "status": "ready",
+   "sent": true,
+   "previewAvailable": true,
+   "selectionScope": "whole-file",
+   "selectionComplete": true,
+   "wholeFileComplete": true,
+   "previewPath": "/home/lingxufeng/bot/README.md",
+   "bytes": 3284,
+   "chars": 2293,
+   "sha256": "ee2d0dc3532e22bd98738ed62a17f1950dd0d5b2f3364d62fc86e25cd9e0035d",
+   "totalLines": 50,
+   "selectedStartLine": 1,
+   "selectedEndLine": 50,
+   "selectedChars": 2293,
+   "observedRanges": [
+    {
+     "startLine": 1,
+     "endLine": 50,
+     "selectionComplete": true
+    }
+   ],
+   "truncated": false,
+   "sentChars": 2293,
+   "excerpt": "# Hivebot\n\nDS-Bot AppImage + DSH SuperAgent 双插件产品形态。内部代号 pbots。\n\n```\n┌────────────────────────── Hivebot ──────────────────────────┐\n│  app/superagent            DSH SuperAgent 插件（watch 记账 / 评估 / 兜底）\n│  scripts/dsbot-provision/  安装器（provision.sh / uninstall.sh）\n│  scripts/                  健康检查 / 验收回归 / Windows 增强包\n└──────────────────────────────────────────────────────────────┘\n```\n\n基底：[DS-Bot](https://github.com/Fei2411/DS-Bot)（独立 Electron AppImage，自带 pinned DSH）。\nSuperAgent 作为 dsh 插件与其同 profile 共存：Chief 仍是 DS-Bot 原生主 bot，多 bot 编排由 ds-bot 原生 TEAM_TOOLS 提供；SuperAgent 盯住 Chief 会话（masterId 自动发现）做 watch 记账、评估、ticket 异步兜底。\n\n## 一键开始（Linux 桌面）\n\n```sh\ngit clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot\nAPPIMAGE=\"$HOME/DS-Bot-0.3.8-linux-x86_64.AppImage\"   # 换成你的 AppImage 路径，记得 chmod +x\n\"$APPIMAGE\"                    # ① 首启一次，窗口出来后完全退出\n# ② 让 DS-Bot 进程看得到网关 key DSH_LITELLM_API_KEY——做法见 scripts/dsbot-provision/README.md 第 2 步\nscripts/dsbot-provision/provision.sh \"$HOME\" --appimage \"$APPIMAGE\"   # ③ 安装\n\"$APPIMAGE\"                    # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」\nDSBOT_HOME=\"$HOME\" scripts/health-check.sh            # ⑤ 期望末行 RESULT: SuperAgent 就绪\n```\n\n需要：Linux x64、DS-Bot 0.3.8 AppImage、一个 OpenAI 兼容网关及其 key（默认 `http://127.0.0.1:4001/v1` + `glm-5.3-flash`）、能访问 npm registry。用 `--appimage` 不用另装 Node / pnpm。② 做漏了，首屏就没有模型按钮。\n\n逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（`setup.bat` 一键）。\n\n## 结构速览\n\n| 目录 | 内容 |\n|---|---|\n| `app/superagent/src/` | Runtime（master 发现/重绑/锁自愈）、engine（eval→decide→ticket）、executor（worker 会话） |\n| `scripts/dsbot-provision/` | `provision.sh` 安装（模板化 patch yml + 插件安装 + bundle 注册）、`uninstall.sh` 撤销，失败可安全重试 |\n| `scripts/fresh-boot.sh` | 干净 home 回归（A1 引擎→A1.5 预配置→A2 Chief→A3 kickoff→A4 编排） |\n| `scripts/health-check.sh` | 健康读数（引擎/web/Chief/orchestrator；桌面安装走到编排面） |\n| `scripts/win-package/` | Windows 增强包（官方安装器 + SuperAgent overlay，`setup.bat` 一键） |\n| `work/integration-rebuild/` | 状态汇总（STATUS-2026-11-20.md）、试跑记录、功能对照 |\n\n## 文档\n\n- 安装教程（Linux 桌面）：`scripts/dsbot-provision/README.md`\n- Windows：`scripts/win-package/README.md`\n- 更新说明：`docs-public/RELEASE-NOTES.md`\n- 配置指南：`docs/CONFIG-GUIDE.md`\n- 当前状态与证据：`work/integration-rebuild/STATUS-2026-11-20.md`\n- 公开 README（发布树）：`docs-public/README.md`\n",
+   "readRanges": [
+    {
+     "startLine": 1,
+     "endLine": 50,
+     "selectionComplete": true
+    }
+   ]
+  },
+  {
+   "path": "scripts/dsbot-provision/README.md",
+   "purpose": "安装教程与已知限制",
+   "id": "F1",
+   "kind": "file",
+   "evidenceType": "other",
+   "status": "ready",
+   "sent": true,
+   "previewAvailable": true,
+   "selectionScope": "whole-file",
+   "selectionComplete": true,
+   "wholeFileComplete": true,
+   "previewPath": "/home/lingxufeng/bot/scripts/dsbot-provision/README.md",
+   "bytes": 14600,
+   "chars": 8921,
+   "sha256": "8d966399b87ea903ff47be62e8dd27061f123f94d3dc54ca5d5d095cf2508f37",
+   "totalLines": 175,
+   "selectedStartLine": 1,
+   "selectedEndLine": 175,
+   "selectedChars": 8921,
+   "observedRanges": [
+    {
+     "startLine": 1,
+     "endLine": 175,
+     "selectionComplete": true
+    }
+   ],
+   "truncated": false,
+   "sentChars": 8921,
+   "excerpt": "# DS-Bot 预配置安装（Linux 桌面）\n\n一条命令把 DSH SuperAgent 接进官方 DS-Bot 0.3.8：写好模型路由、装好插件、注册 bundle。\n装完后 Chief 仍是 DS-Bot 原生主 bot，多 bot 编排走 DS-Bot 原生 TEAM_TOOLS；SuperAgent 盯着 Chief 会话做 watch 记账、评估和 ticket 异步兜底。眼下的限制见文末「已知限制」。\n\n> 实证：2026-11-24，Ubuntu 24.04.5 + DS-Bot 0.3.8 AppImage，用本页命令从空 home 走通；证据在 `work/retest-4b922fde/evidence/provision-runtime/`。文中唯一没走到的一步（方法 A 重新登录）已单独标注。\n\n## 准备\n\n| 项 | 说明 |\n|---|---|\n| 系统 | Linux x64 桌面（实证 Ubuntu 24.04.5） |\n| DS-Bot | 官方 0.3.8 AppImage：[DS-Bot-0.3.8-linux-x86_64.AppImage](https://github.com/Fei2411/DS-Bot/releases/download/v0.3.8/DS-Bot-0.3.8-linux-x86_64.AppImage) |\n| 模型网关 | 任意 OpenAI 兼容网关及其 key。默认 `http://127.0.0.1:4001/v1` + 模型 `glm-5.3-flash`，不一样就用 `--base-url` / `--model` 指过去。网关不随本仓库分发。 |\n| 网络 | 能访问 npm registry（首次安装要先下载开发依赖构建插件，再下载插件依赖；都按锁文件走，默认 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`） |\n| Node / pnpm | 不用装——`--appimage` 让安装器临时借用 AppImage 自带的 node v24.21.0 / pnpm 11.7.0 |\n\n```sh\ngit clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot\nAPPIMAGE=\"$HOME/DS-Bot-0.3.8-linux-x86_64.AppImage\"   # 换成你的 AppImage 路径\nchmod +x \"$APPIMAGE\"\n```\n\n下文的 `$HOME` 就是启动 DS-Bot 时用的 home（数据在 `~/.ds-bot`）。\n\n## 安装\n\n### 1. 首启 DS-Bot 一次，然后完全退出\n\n```sh\n\"$APPIMAGE\"    # 窗口出来后完全退出 DS-Bot\nls \"$HOME/.ds-bot/profiles/ds-bot\"/{package.json,pnpm-workspace.yaml,cordis.patch.yml}\n```\n\n首启会生成 profile 骨架（上面三个文件），第 3 步就写在这份骨架上。跳过会报 `FAIL: DS-Bot profile skeleton missing`。\n\n首启会弹出「DS Bot 0.3.10 is out」的更新对话框（默认焦点在 **Download** 上，别直接回车）——点 **Not now** 关掉。本页按 0.3.8 实证：换版本后目录结构和自带 pnpm 版本都可能变，安装器未必适用。\n\n### 2. 让 DS-Bot 进程看得到网关 key\n\n模型路由里只写了「key 从环境变量 `DSH_LITELLM_API_KEY` 取」，所以这个变量得在 **DS-Bot 进程**的环境里。终端里临时 `export` 的值，桌面图标启动的 DS-Bot 是看不到的——这步没做对，第 4 步的首屏就没有模型按钮。\n\n方法 A —— 写进 systemd 用户环境，重新登录后对整个桌面会话生效（一次设好，推荐）：\n\n```sh\nmkdir -p ~/.config/environment.d\n(umask 077; printf 'DSH_LITELLM_API_KEY=%s\\n' '<你的 key>' > ~/.config/environment.d/50-hivebot.conf)\nls -l ~/.config/environment.d/50-hivebot.conf    # 权限应是 -rw-------\n# 注销后重新登录\n```\n\n方法 B —— 每次从终端带着变量启动（变量只留在当前这个终端里，关掉终端就没了）：\n\n```sh\nread -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘贴 key 后回车：不回显，也不进 shell 历史\n\"$APPIMAGE\"\n```\n\n自检（DS-Bot 运行中执行；每个正在运行的 DS-Bot 引擎输出一行，`1` = 变量已传到该引擎，`0` = 没传到；没有任何输出 = 没找到引擎进程）：\n\n```sh\nfor p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\\0' '\\n' < /proc/\"$p\"/environ | grep -c '^DSH_LITELLM_API_KEY='; done\n```\n\n> 实证范围：方法 B 与自检命令实测通过（不带变量时首屏只有 Sign in to DeepSeek / Enter ",
+   "readRanges": [
+    {
+     "startLine": 1,
+     "endLine": 175,
+     "selectionComplete": true
+    }
+   ]
+  },
+  {
+   "path": "work/integration-rebuild/STATUS-2026-11-20.md",
+   "purpose": "换底座后的状态基线",
+   "id": "F2",
+   "kind": "file",
+   "evidenceType": "other",
+   "status": "ready",
+   "sent": true,
+   "previewAvailable": true,
+   "selectionScope": "whole-file",
+   "selectionComplete": true,
+   "wholeFileComplete": true,
+   "previewPath": "/home/lingxufeng/bot/work/integration-rebuild/STATUS-2026-11-20.md",
+   "bytes": 6227,
+   "chars": 4016,
+   "sha256": "9a83c8e6ba9cfc16806527869efd9312b1c55eaefa6012b83d74207a765afa26",
+   "totalLines": 104,
+   "selectedStartLine": 1,
+   "selectedEndLine": 104,
+   "selectedChars": 4016,
+   "observedRanges": [
+    {
+     "startLine": 1,
+     "endLine": 104,
+     "selectionComplete": true
+    }
+   ],
+   "truncated": false,
+   "sentChars": 4016,
+   "excerpt": "# Hivebot 交接汇总 —— 纠错轮（2026-11-20 22:20）\n\n> 本文是给 Codex 全量测试前的**现状基线**。证据分三层标注：\n> **[实跑]** 引擎应答/文件断言/脚本退出码直接观测；**[源码]** 从源码读出未复算运行时；\n> **[未验证]** 叙述推断或只测过一次，Codex 应重点复核。\n\n---\n\n## 1. 项目是什么（当前目标）\n\n**砍掉自建 Grok Bot 复刻 UI（B1–B45 已封存），改做集成**：以开源\n**DS-Bot**（Fei2411，Apache-2.0，v0.3.8 AppImage，内嵌 pinned DSH 0.2.2-rc.1）\n为基底，把我们的 **DSH SuperAgent**（`app/superagent/`，零 fork 双插件）接入\n其主 bot（Chief）会话，形成一个「主 bot = SuperAgent 规划层 + 其余 bot =\nDSH 原生 TEAM_TOOLS 执行」的团队产品。用户原话（m12790）：\n「确认DS-Bot, 走路径A会好一些. 然后开始吧」。\n\n**用户最新指令（m15090）**：先纠错总结（本文）→ Codex 全量测试 →\nGitHub 上清除旧体系只保留最新集成架构。\n\n---\n\n## 2. 现状（已闭环验收面 vs 未决）\n\n### 2.1 已闭环 [实跑]（R1–R18 验证 + fresh-boot.sh 回归锁定）\n\n| 面 | 现象（怎么复现） | 过的标准 |\n|---|---|---|\n| **接入** | `scripts/fresh-boot.sh` 全跑 exit 0 | A1 引擎起+A1.5 provision 渲染 47 id refs+插件装+A2 Chief 在 |\n| **人格开场** | 同上 A3 断言 | fresh home 会话 jsonl（zstd 解）含 kickoff 文案 \"Chief of Staff\" |\n| **多 bot 编排** | 同上 A4 断言 | api/bot send 'Create a file boot-check.txt … using a worker' → 180s 内 worker 落盘 marker |\n| **崩溃自愈** | kill -9 引擎 → 重启 → health-check 全绿 | orchestrator ready+masterId 对+Chief 真模型回 'OK'（R17） |\n| **会话段轮转自愈** | Chief tokens 达阈值轮转段后 SuperAgent 自动重绑 | KV master-id 更新+trigger 表恢复流入（R5） |\n| **provision 一条命令** | `scripts/dsbot-provision/provision.sh <home>` | fresh-boot A1.5 即此路径，exit 0 |\n\n### 2.2 架构歧义（**未决，产品定位决定**）\n\n- **双轨并存**：SuperAgent 的 eval→ticket 异步流 与 ds-bot 原生 TEAM_TOOLS\n  （create_bot/message_bot/post_to_group 等 30 个）同时存在。\n  R13 实验 [实跑]：模型自然选 TEAM_TOOLS（全程 8 次调用），orchestrator_eval\n  仅 1 次零星使用。**用户已确认 A 方案**（TEAM_TOOLS 主导，SuperAgent 做增值：\n  watch 记账/eval_read/ticket 兜底）——但 Codex 测试时两条链都存在属预期。\n- R14 止损：orchestrator 可视化徽章 DOM 注入 4 轮失败（dsh-web tapIndex 对\n  DOM-append 不稳），管理面只剩 `/orchestrator/api/*` JSON [实跑：404 探测]。\n\n### 2.3 已知缺陷清单（现象+触发条件）\n\n| # | 现象 | 触发 | 层 | 状态 |\n|---|---|---|---|---|\n| 1 | composer 底部多出模型选择器排（两胶囊+Manage models） | DS-Bot 原生 UI | 已修：provision 注入 CSS 隐藏 [实跑：CDP dump] |\n| 2 | 手打 @mention 发送静默丢（编辑器清空但消息没到引擎，0 hits） | dsh-web 前端 mention 解析 | 已修：tapIndex 注入兜底 JS（800ms 无网络→api/bot 直发）[实跑：群会话 2 hits] |\n| 3 | 兜底 JS 对合成 mousedown 不触发 | dispatchEvent 场景 | 止损记档（真人真点击路径已验证） |\n| 4 | orchestrator 徽章注入不存活 | dsh-web tapIndex | 止损：等 upstream 插件 UI 槽 |\n| 5 | Chief 会话残留旧测试痕迹 | 反复测试的 home | 非代码缺陷：fresh-boot 用干净 home |\n| 6 | engine.sh 探活过严报 TIMEOUT | 401 就绪态不认 30 以外码 | 噪声非故障（本轮实测复现一次） |\n\n---\n\n## 3. 测试方法（分层 + 盲区）\n\n| 层 | 工具 | 覆盖 | 盲区 |\n|---|---|---|---|\n| 单元 | vitest（superagent 20/20 [实跑：本轮]） ",
+   "readRanges": [
+    {
+     "startLine": 1,
+     "endLine": 104,
+     "selectionComplete": true
+    }
+   ]
+  },
+  {
+   "path": "app/superagent/package.json",
+   "purpose": "插件对 dsh 各包的依赖版本",
+   "id": "F3",
+   "kind": "file",
+   "evidenceType": "other",
+   "status": "ready",
+   "sent": true,
+   "previewAvailable": true,
+   "selectionScope": "whole-file",
+   "selectionComplete": true,
+   "wholeFileComplete": true,
+   "previewPath": "/home/lingxufeng/bot/app/superagent/package.json",
+   "bytes": 4693,
+   "chars": 4693,
+   "sha256": "f5170d812137dd370c568decb481e19f4da9a3d1fd7bad341a0f07942020a559",
+   "totalLines": 125,
+   "selectedStartLine": 1,
+   "selectedEndLine": 125,
+   "selectedChars": 4693,
+   "observedRanges": [
+    {
+     "startLine": 1,
+     "endLine": 125,
+     "selectionComplete": true
+    }
+   ],
+   "truncated": false,
+   "sentChars": 4693,
+   "excerpt": "{\n  \"name\": \"dsh-superagent\",\n  \"author\": \"DeepSeek Harness Team <team@dsh.dev>\",\n  \"license\": \"MIT\",\n  \"version\": \"0.1.0\",\n  \"private\": true,\n  \"description\": \"A proactive agent for one GitHub repository, as a DSH (DeepSeek Harness) bundle: it listens to GitHub and optionally Feishu, evaluates requests under a Policy, turns authorized ones into Tickets, and executes each in its own DSH Session.\",\n  \"type\": \"module\",\n  \"main\": \"lib/index.js\",\n  \"types\": \"lib/index.d.ts\",\n  \"exports\": {\n    \".\": {\n      \"types\": \"./lib/index.d.ts\",\n      \"default\": \"./lib/index.js\"\n    },\n    \"./client\": \"./lib/client.js\",\n    \"./github-watch\": \"./lib/github-watch.js\",\n    \"./feishu-watch\": \"./lib/feishu-watch.js\",\n    \"./package.json\": \"./package.json\",\n    \"./locale/*.json\": \"./locale/*.json\"\n  },\n  \"files\": [\n    \"lib\",\n    \"cordis.patch.yml\",\n    \"locale/*.json\",\n    \"README.md\",\n    \"prompts\",\n    \"skills\"\n  ],\n  \"dsh\": {\n    \"bundle\": {\n      \"patch\": \"./cordis.patch.yml\"\n    },\n    \"client\": {\n      \"platform\": \"web\",\n      \"inject\": [\n        \"@deepseek-ai/dsh-client-locale\",\n        \"@deepseek-ai/dsh-client-ui-settings\",\n        \"@deepseek-ai/dsh-client-ui-renderer\",\n        \"@deepseek-ai/dsh-client-ui-layout\",\n        \"@deepseek-ai/dsh-client-ui-sidebar\",\n        \"@deepseek-ai/dsh-client-ui-workspace\"\n      ]\n    },\n    \"manifestVersion\": 1\n  },\n  \"scripts\": {\n    \"build\": \"tsdown\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"test\": \"vitest run\",\n    \"check\": \"pnpm typecheck && pnpm test && pnpm build\"\n  },\n  \"engines\": {\n    \"node\": \"^22.19.0 || >=24.0.0\",\n    \"dsh\": \"^0.2.1-alpha.2\"\n  },\n  \"packageManager\": \"pnpm@11.7.0\",\n  \"dependencies\": {\n    \"proper-lockfile\": \"4.1.2\",\n    \"zod\": \"4.4.3\"\n  },\n  \"peerDependencies\": {\n    \"@deepseek-ai/cordis\": \"4.0.5-alpha.1\",\n    \"@deepseek-ai/dsh-agent\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-api-session-controller\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-locale\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-ui-renderer\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-ui-settings\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-ui-layout\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-ui-sidebar\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-client-ui-workspace\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-host-webserver\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-llm\": \"^0.2.1-alpha.2\",\n    \"@deepseek-ai/dsh-permission-presets\": ",
+   "readRanges": [
+    {
+     "startLine": 1,
+     "endLine": 125,
+     "selectionComplete": true
+    }
+   ]
+  }
+ ],
+ "subjects": [],
+ "directive": "【顾问决策 · 建议非授权】 CONTINUE\n方向对：基座更新先于打磨、Linux 先行、证据留痕，这三点应当保留；但验收陈述全是“看起来达标”的形态判据，缺可测断言与反例封锁。最薄弱处在粒度：把基座升级压成单独一轮，却把与 DSH 版本强耦合的三项修复（权限收窄、本地 trigger 回灌、编排工具对齐）留在 M2，几乎注定在新基座上返工；且“健康检查全绿而实际失败”已有先例，必须把断言从进程/健康读数升级为因果证据。\n【① 验收陈述的漏洞与堵法】六条按“反例 → 一条堵死”给。\n1) “30 分钟装好”没定义计时区间与初始态。反例：机器已放好 AppImage、key 已 export、FUSE 已装，只跑 provision 6 分钟即判达标，而新人卡在“首启-退出-再装-再启”和 key 进不了进程（F1 第 2 步）。堵死：计时从“空 home 且未下载 AppImage”起，到“主路径拿到结果”止，provision 每步打时间戳；镜像预置 node/pnpm/FUSE 视为不合格；key 由脚本注入而非人工 export。\n2) “没有回灌卡片、重复消息”靠肉眼/截图不可证伪，且缺陷是偶发（F1 已知限制第 2 条）。反例：单次演示 0 张，5 次里 1 次投回。堵死：断言落在 Chief 会话持久化 jsonl 与 trigger 表上——本地来源 trigger 产生的 candidate 卡数 = 0，同一 trigger id 投递次数 ≤ 1，容忍 0 次（确定性缺陷不是概率问题），解析 zstd jsonl 出数，不看 UI。\n3) “插件做的事界面上看得见”没定义“看得见”。反例：设置页多一个开关也算。堵死：钉 3 个锚点——会话侧栏状态徽章、状态面板 watch/eval/ticket 三计数、权限提示文案；用 ego_verify 做 DOM+文本断言，且改 /orchestrator/api/state 后 UI 值必须跟着变，证明是实时数据不是贴图；截图只作辅助。\n4) “最小权限、审批保留”最容易假达标：安装器写了，插件辨认 Chief 后运行时又设回 danger-full-access + 审批 never（F1 已知限制第 3 条，实测如此）。反例：只查 cordis.patch.yml 就算过。堵死：读运行时 effective 值（API/state 暴露的 permission preset 与 approval policy），并在插件启动后 60s 再读一次；补负向用例：删掉安装器权限键，断言必须失败。\n5) “连续 20 轮不卡死、不丢状态”没定义“轮”。反例：20 条消息同会话，token 触发轮转但新消息没进 trigger 表（用户复测的会话重绑缺陷），仍“有回复”。堵死：20 轮 = 20 次完整主路径单元（建 bot→派活→落盘结果），须跨 ≥2 次会话段轮转和 1 次引擎重启；判据是 trigger 表条数、worker 落盘文件数、回复延迟上界。\n6) “卸载回到接入前状态”要逐字节。反例：state 目录残留、bundle 注册残留、patch 里 DS-Bot 后来写入的条目被误删（F1 明确承认安装器分不清）。堵死：空 home 首启→清单 A（路径+sha256）→安装→操作→卸载→清单 B，要求 A=B（DS-Bot 自身会话数据除外），--purge-state 另立一条。另：演示“连跑 3 遍无人工干预”与“点 Not now 关更新框”（F1 明写的人步骤）直接冲突，需环境变量禁用更新检查或脚本自动点掉，且每遍新 home。\n\n【② 里程碑与顺序】同意“基座先于打磨”，反对把 M1 压成一轮。理由：升级触面（peerDeps、client inject、permission preset、session controller、profile 骨架、内置 pnpm 版本）恰好就是 M2 要打磨的全部接口——F3 里 peerDeps 是 ^0.2.1-alpha.2，sdk 侧已钉 0.2.2-rc.1，0.4.7 内嵌 DSH 一变就会 peer 解析失败或行为漂移；F1 也警告“换版本后目录结构与自带 pnpm 版本都可能变”。改法：M1 = 升级 + 接口对齐矩阵 + 三项强耦合修复（权限收窄、本地 trigger 不回灌、TEAM_TOOLS 因果对齐），出口门是“新基线 fresh-boot + health-check + 三条新断言全过”，否则回退旧基线并把差异写成 RFC；M2 只做安装体验与观感。另两条顺序修正：Windows 在 M2 末尾插半天 spike（只验 PowerShell 能否复现 Linux 的合并/卸载语义、找路径与换行差异），别等 M4；冻结期定义为“不新增功能与文件”，允许修 P0 回归但每次修后必须重跑全套并留证，否则验收前一挂就没救。\n\n【③ 每轮最小纪律】轮首读四样：PLAN 当前里程碑、LOG 尾 3 条（重点是上次失败原因不是结论）、`git status` 干净、本轮要跑的回归命令原文。轮尾必留五样：命令 + exit code、证据文件 sha256、基线四元组（AppImage sha256 / 内嵌 DSH 版本 / pnpm 版本 / OS+机器）、PR 链接、PLAN 与 LOG 更新；证据要能被第三方一条命令复跑。停线条件除了“同一项两次失败”，补四条更硬的：同一根因假设被证伪两次（不是同一项表面失败两次，后者会误停）；健康读数与实测矛盾（此时先改断言再继续）；需换基线或触不可逆操作；连续两轮无证据增量。另加：一轮只做一类结构性变更（基座版本 / 安装器语义 / 权限模型），否则回退粒度太粗。\n\n【④ 漏掉的风险】技术：pinned DSH 与 peer range 的版本墙（F3/E10950 已现苗头），0.4.x 若改 client UI slots 或 permission preset API，插件 client 注入与权限收窄会同时碎；还有干净机缺 FUSE、500 轮构建安装的磁盘与时间预算。流程：自证问题——课堂原则要“验收方署名”，而每轮证据由同一执行者产出；要求关键 AC 至少一次由非执行者按脚本复跑并署名，且旧证据带基线哈希、基线一变自动失效（F2 声称已闭环的轮转/崩溃自愈后来被复测推翻，就是旧证据失效的现成例子）。对外表述：来源标注要可查（演示脚本每步标 [DS-Bot]/[Hivebot]，验收表设 source 列，README 截图带标注），“稳定/20 轮”写成“在 X 基线上实测 20 轮通过，证据在 Y”，别写成能力承诺；演示数据不得含真实 key 与他人数据。\n\n【最不同意的一处】“基座更新单独一轮、先升完再打磨”这个粒度。升完不等于对齐：三项最脏的修复（权限默认值、回灌卡片、编排工具）本身就是 DSH 版本的函数，放在 M2 等于在新 API 上重写一遍再验证一遍，而“可回退”在没有新基线回归套件时是空话。把这三项上移到 M1 出口门，是这份方案里性价比最高的一处改动。\n\n【可直接复用的能力】界面“看得见”与主路径断言用 ego_verify、ego_snapshot、ego_cdp 落成可重放断言，需要连跑复现时用 ego_replay——已有这些就不必再自建 UI 录屏或截图比对；注意截图只证明画面、不证明交互与性能。\n约束: 所有 AC 必须附可重放命令与 exit code；截图只能作辅助，不作为交互或性能证据；每条证据写入基线四元组（AppImage sha256、内嵌 DSH 版本、pnpm 版本、OS+机器），基线变更即证据失效；界面类判据用 ego_verify/ego_snapshot/ego_cdp 做 DOM+文本断言，禁止用肉眼与截图判定；一轮只允许一类结构性变更（基座版本 / 安装器语义 / 权限模型），保证回退粒度；任何基座文件对外分发前核实许可证与 NOTICE；演示数据用合成 key\n默认值: “连续 20 轮”默认定义为 20 次完整主路径单元，跨 ≥2 次会话段轮转和 1 次引擎重启；回灌卡片与重复消息的容忍次数 = 0；干净安装计时起点=空 home 且未下载 AppImage，终点=主路径拿到结果，硬上限 30 分钟；每轮时间盒 90 分钟，超时即降级为记录并停线，不硬撑；Windows 只在 VM 实测，不做实体机；来源标注格式：每步前缀 [DS-Bot] 或 [Hivebot]，验收表单列 source\nDoD: M1 出口：新基…（完整内容见工具报告）",
+ "scope": "active-task-human-requests",
+ "omitted": 1737,
+ "truncated": false,
+ "inspectedMaterials": [],
+ "model": "litellm/deepseek-v4.1-flash",
+ "reasoningEffort": "high",
+ "toolCalls": 0,
+ "usage": {
+  "inputTokens": 21874,
+  "outputTokens": 8533,
+  "totalTokens": 30407
+ },
+ "ms": 143205,
+ "usageComplete": true,
+ "usageKnownCalls": 1,
+ "usageUnknownCalls": 0,
+ "note": "顾问结论是建议，不是新增授权；未验证项不得当作通过。",
+ "contributionRevision": "route-a-4",
+ "uiRunId": "45f5d7d8-4424-4cca-9758-a9cca3b4a124",
+ "reviewScope": "general",
+ "focus": "",
+ "requestId": "human:10934",
+ "revisionMarker": "write:10665",
+ "coverage": null,
+ "entry": "understand",
+ "invocationSucceeded": true,
+ "reviewPassed": false,
+ "completionClaimAllowed": false,
+ "disposition": "solution-advice",
+ "solutionAvailable": true,
+ "improvementAvailable": false,
+ "retainCurrent": false,
+ "contributionRecord": {
+  "ok": true,
+  "id": "A197c2a70-f2f9-4114-b902-b6dcd43e9eaf",
+  "status": "available",
+  "baselineSaved": true,
+  "benefitVerified": false,
+  "acceptance": false
+ }
+}

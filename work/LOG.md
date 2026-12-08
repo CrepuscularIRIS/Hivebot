@@ -1703,4 +1703,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 没做到的：A4-worker 偶发判失败（当天 14 次里 1 次）没抓到现场，之后连跑 10 次全过（K-019）；设置窗口点左栏 Plugins 会关窗口，只有 CDP 复现（K-028，待复核）。
 - 顺带发现：上游当天发布 0.4.8，0.4.7 每次启动都弹更新框（K-026）；DS-Bot 的数据目录记在 `~/.config/DS Bot/locations.json` 里是绝对路径，复制出来的 home 只改 HOME 会写回原 home，隔离试验要用 `DS_BOT_HOME`（我第一遍对照因此白跑）。
 - 教训：①对照实验前先确认被测对象真的是你以为的那个（读数和新构建一模一样时要起疑，去查进程的 cwd 和文件的 mtime）；②fresh-boot.sh 的 `--keep` 会连引擎一起留着，不适合放进循环，循环里要用默认模式；③`pgrep -f '[h]ost[.]mjs'` 的结果会被自己命令行里的同名字串污染（echo 文本里含 host.mjs= 就会数到自己）；④写进 JS 数组的每一行都要是字符串——裸文本行会让整段程序语法错、零副作用。
-- 独立审查：本会话仍派不了（见第 4、5 轮），本批次同样只有作者自己的实测和对照。
+- 独立审查：本会话仍派不了（见第 4、5 轮），本批次同样只有作者自己的实测和对照。- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/15（合并提交 ea7aed3f）
+- 合并后回测（main=ea7aed3f）：Windows 增强包重新构建 exit 0（zip sha256 fb7358d6c1da81c8…）；verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（58 秒，A2.5 绑定 514 毫秒，A8 OK）；pytest 52 passed。证据 evidence/m2-ui-footprint-2026-12-08/*post-merge*。

@@ -1,0 +1,13 @@
+== A1: fresh home engine ==
+== A1.5: 预配置（provision.sh——单一真源 scripts/dsbot-provision/） ==
+engine: port=42955
+== A2/A3/A4: 剧本（node 断言脚本） ==
+A2 OK: chief session-42d1995f-2762-4278-b082-eeef655126b1
+A2.5 OK: orchestrator activated, masterId=chief
+A5 OK: chief permission workspace-write/ask = profile default (chief not decorated on first boot: known)
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+A4 send OK, waiting worker...
+A4-marker OK
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+exit=0 secs=81 HEAD=81a22a50

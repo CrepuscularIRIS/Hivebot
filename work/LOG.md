@@ -1646,3 +1646,10 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 下一步：AC-2 不回灌 + Chief 首启装饰一起改；安装器重跑不更新的缺陷；版本文案与下载地址改成 0.4.7。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/5（合并提交 81a22a50）
 - 合并后回测（main=81a22a50）：fresh-boot exit 0，81 秒，A5 OK，evidence A3=PASS A4-worker=PASS A4-chief=PASS；残留引擎 0。证据 evidence/m1-permissions-2026-12-08/fresh-boot-post-merge-047.txt
+## 2026-12-08 13:07 · goal 第 3 轮: 安装器重跑不更新已装插件文件（M1 · P1）
+
+- 根因：pnpm 11.7.0 对 file: 目录依赖只看锁文件里的说明符，没变就认为「已满足」、不重新拷贝；源码重建产生新 inode，已装的硬链接副本不会跟着变，安装器却打了 installed。以前的往返测试是原地追加一行（同一个 inode，两边一起变），所以没发现。
+- 改动：provision.sh 里 pnpm add 只管依赖与锁文件，包文件由安装器把源码副本复制成完整的新目录再整体换入，换入后核对摘要；「要不要重装」也按这份摘要判断（装好的文件被删改过会重装）；包目录里 pnpm 嵌进来的依赖原样带过去；换目录被打断时 EXIT trap 放回旧目录；结尾先讲 DSH_LITELLM_API_KEY（走查 N03），当前终端没有这个变量时多一行提示。fresh-boot.sh 新增 A1.6（源码重建后重装，已装文件必须跟着变）。
+- 验证（DS-Bot 0.4.7，证据 evidence/m1-installer-upgrade-2026-12-08/）：九步实测 A 到 I 全部符合预期（旧安装器复现缺陷；新安装器更新、补回被删文件、保留嵌套依赖、换回正式构建、pnpm add 途中 Ctrl-C 旧包原样、重跑收敛）；变异：旧安装器跑带 A1.6 的 fresh-boot 必红（exit 1，24 秒）；fresh-boot exit 0（93 秒，A1.6 与 A5 OK，A3=PASS、A4 全 PASS）；pytest 40 passed。
+- Windows 的 install.ps1 先删旧目录再整体拷贝并复检，不受影响。
+- 下一步：AC-2 不回灌 + Chief 首启装饰一起改；版本文案改成 0.4.7；Windows 包换 0.4.7。

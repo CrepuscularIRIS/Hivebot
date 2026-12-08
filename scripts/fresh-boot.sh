@@ -5,6 +5,7 @@
 # 断言（全过 exit 0；任一不满足即非 0）：
 #   A1    干净 home + 干净插件 state 起引擎（经 scripts/engine-host.mjs；带 token 的地址在 $TRIAL/engine.url）
 #   A1.5  provision 后重启引擎仍可达
+#   A1.6  源码重建后重跑 provision，已装的插件文件跟着更新（再装回正式构建）
 #   A2    state.json 的 mainBotIds[0] 解析出 Chief
 #   A2.5  /orchestrator/api/state 路由 200 且 masterId=Chief（首启是 paused/setupPending，不是 ready）
 #   A2.7  经 /api/bot update-bot 给 Chief 选模型，等 kickoff 释放、Chief 在首条人类消息前开口
@@ -69,6 +70,19 @@ done
 echo "== A1.5: 预配置（provision.sh——单一真源 scripts/dsbot-provision/） =="
 kill_own
 "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" || { echo "A1.5 FAIL: provision"; exit 1; }
+# A1.6 升级回归：源码重建后重跑安装器，已装的包文件必须跟着变。2026-12-08 实测 pnpm 认为 file: 依赖「已满足」、
+#      不重新拷贝，旧安装器打了 installed、装着的还是上一次的构建。做法：复制一份源码、在入口追加一行标记、重装，
+#      断言已装入口含标记；再用正式源码装回去（后面的剧本跑的是正式构建），断言标记已消失。
+SA_UP=$TRIAL/sa-upgrade-src
+INST=$FRESH/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+rm -rf "$SA_UP" && mkdir -p "$SA_UP" && (cd "$REPO/app/superagent" && tar --exclude=./node_modules -cf - .) | (cd "$SA_UP" && tar -xf -)
+[ -f "$SA_UP/lib/index.js" ] || { echo "A1.6 FAIL: 源码副本不完整（$SA_UP/lib/index.js 不存在）"; exit 1; }
+printf '\n// fresh-boot upgrade marker\n' >> "$SA_UP/lib/index.js"
+"$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" --superagent-src "$SA_UP" > "$TRIAL/upgrade-1.out" 2>&1 || { tail -n 15 "$TRIAL/upgrade-1.out"; echo "A1.6 FAIL: 升级重装失败"; exit 1; }
+grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" || { echo "A1.6 FAIL: 源码变了、重跑了安装器，已装的插件文件没更新"; exit 1; }
+"$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" > "$TRIAL/upgrade-2.out" 2>&1 || { echo "A1.6 FAIL: 回到正式构建失败"; exit 1; }
+grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" && { echo "A1.6 FAIL: 回到正式构建后旧标记还在"; exit 1; }
+echo "A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）"
 spawn_engine
 engine_wait 45 || { echo "A1 FAIL: no engine（看 $LOG）"; exit 1; }
 echo "engine: port=$PORT" # 带 token 的地址在 $ENGINE_URLF，不往输出里打

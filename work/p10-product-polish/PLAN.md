@@ -83,10 +83,10 @@
 - [ ] M1：版本文案、下载地址、首启弹窗说明。
 - [x] M1：AC-4 最小权限。插件不再给会话设权限；旧版本留下的全权在升级后收回；/orchestrator/api/state 给出成对的实时权限；fresh-boot A5 与变异 1（加回旧代码必红）通过；旧 home 升级实测通过。证据 evidence/m1-permissions-2026-12-08/。
 - [ ] M1：AC-2 本地消息不回灌，和「Chief 首启装饰」一起改。已查清：换段重绑是先 ensure、后提交 masterId，首启的 Chief 不带插件装饰、重启后才带；单独修装饰会让首启立刻回灌 candidate 卡、Chief 改走插件工单（A4 失败）。补丁存证 evidence/m1-permissions-2026-12-08/decoration-fix-deferred.patch。
-- [ ] M1（P1）：重跑安装器不更新已经装着的插件文件（pnpm 把 file: 依赖当成已满足，.source-sha256 却记成了新摘要）。修好，并给往返测试补「改源码后重装」用例。临时办法：删 node_modules/dsh-superagent 再跑。
-- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。
+- [x] M1（P1）：重跑安装器不更新已经装着的插件文件。pnpm 把 file: 依赖当成已满足、不重新拷贝；现在包文件由安装器整体换入并核对摘要，装好的文件被删改过也会重装，换目录被打断时放回旧目录。fresh-boot 新增 A1.6（旧安装器必红）；pnpm add 途中 Ctrl-C 实测旧包原样。安装器结尾先讲 DSH_LITELLM_API_KEY（走查 N03）。证据 evidence/m1-installer-upgrade-2026-12-08/。
+- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。顺带对齐语义：install.ps1 把 cordis.patch.yml 整份覆盖、不备份、不做条目级合并（Linux 侧是三件事都做）；重装插件这一步它本来就先删旧目录再整体拷贝并复检，不受 12-08 那条缺陷影响。
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
-- [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 安装器的 next 提示补上 DSH_LITELLM_API_KEY；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
+- [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）
 

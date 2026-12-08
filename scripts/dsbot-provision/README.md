@@ -96,7 +96,7 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 
 ### 6. 以后
 
-- **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装）。
+- **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装；已装的插件文件会整个换成新的并核对摘要，装好的文件被删改过也会重装）。
 - **撤销**：`scripts/dsbot-provision/uninstall.sh "$HOME" --appimage "$APPIMAGE"`——从 `cordis.patch.yml` 里摘掉安装器写的那些键（接入前就有的值按备份放回；接入后你在 DS-Bot 设置界面里改的其它键照留）、注销 bundle、删插件。编排数据（watch 记账 / ticket / 评估库）默认保留，加 `--purge-state` 一并删。撤销同样要借 DS-Bot 自带的 yaml 库（见第 3 步下面的说明），所以也带 `--appimage`。
 - **换网关或模型**：重跑第 3 步，带 `--base-url` / `--model`。
 
@@ -111,6 +111,7 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 | 卡在 `building superagent` 很久不动，最后报 `FAIL: superagent build (pnpm install --frozen-lockfile)` | 首次安装在下载开发依赖，需要能访问 npm registry；网络不通时 pnpm 会反复重试一阵才报错（实测断了约 12 分钟后失败）。报错尾部若是 `could not be checked against minimumReleaseAge … fetch failed`，同样是网络问题——pnpm 要联网核对每个依赖的发布时间，别为此关掉这项检查。等网络恢复重跑；中途 Ctrl-C 也行——构建没完成时原 patch 不会被改动，临时文件会清掉 |
 | `FAIL: pnpm 主版本对不上` | 没带 `--appimage`，PATH 上的 pnpm 和 DS-Bot 自己装插件用的不是同一套——带 `--appimage` |
 | `FAIL: superagent install (原 patch 未动)` | 插件依赖没装上（多半是网络或 registry；你按了 Ctrl-C 也是这句）——输出尾部有 pnpm 的报错；原 patch 没动，恢复后重跑 |
+| `FAIL: 已装插件文件与源码不一致（原 patch 未动）` / `FAIL: 插件文件换入失败（原 patch 未动）` | 换入后核对摘要没过。原配置没动，旧包还在——重跑第 3 步；仍失败时把这行报错连同 `node_modules/dsh-superagent` 目录里有什么一起反馈给我们 |
 | `FAIL: 合并 cordis.patch.yml 失败——原文件没动。`（后面提示加 `--appimage`） | 没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里已经有 DS-Bot 设置界面写入的条目——条目级合并要借 DS-Bot 自带的 yaml 库，带上再跑 |
 | `FAIL: --appimage 文件不存在` / `…没有执行权限` | `--appimage` 的路径写错（相对路径按当前目录算）或忘了 `chmod +x` |
 | `FAIL: 无法从 AppImage 里取出自带运行时` | 它不是 DS-Bot 0.3.8 的 AppImage，或没有执行权限；也可以解包后用 `--app-dir ./squashfs-root` |
@@ -164,7 +165,6 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 - **Chief 没有 SuperAgent 的编排工具。** Chief 是 DS-Bot 原生 Main Bot，多 bot 编排走原生 TEAM_TOOLS（`list_bots → create_bot → message_bot`），不调用 `orchestrator_*`。
 - **你在 Chief 对话里发的消息会触发 SuperAgent 评估并回灌卡片。** 这些消息被记成本地 trigger，评估产出的 candidate 卡投回同一个 Chief 会话，并提示用 `orchestrator_route` 处理——Chief 没有这个工具；同一张卡偶尔还会重复出现，Chief 会把它当成重复请求。改法（本地来源只记账、不回灌）待定。
 - **Chief 会话的权限不再被插件放宽（2026-12-08 起）。** 旧版本把插件装饰过的每个会话都设成 `danger-full-access`；现在插件不碰会话权限（Chief 归 DS-Bot 和你管，worker 跟 profile 的默认），升级时会把旧版本留在会话上的全权收回。`scripts/health-check.sh` 的 `[5/5 权限]` 一行可以核对。
-- **重跑安装器不会更新已经装着的插件文件（已知缺陷，待修）。** 源码变了、输出也打了 installed，但 profile 里的 `node_modules/dsh-superagent` 还是上一次的构建（pnpm 把 `file:` 依赖当成已满足）。更新前先删掉这个目录再跑一遍。
 - **首启后的 Chief 还没带上插件的提示词和工具，要重启引擎后才带上。** 换段重绑的顺序问题（先装饰、后改绑）。带上之后，你在 Chief 对话里发的消息会触发回灌卡片（上一条）。两处要一起改。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 

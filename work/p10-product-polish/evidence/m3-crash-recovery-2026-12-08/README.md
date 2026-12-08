@@ -53,8 +53,12 @@ C8 那一行：整跑时探针发完消息立刻调 `new-part`，6 次都没赶�
 
 依赖：Xvfb、DS-Bot 自带 CDP（`--remote-debugging-port`）、`xwd` 加 `ffmpeg`（整屏截图）、仓库里的 `scripts/dsbot-provision/runtime.sh`（找这个 home 的引擎进程）。密钥只进应用进程的环境。
 
-## 复现
+## 合并后回测（main=c094416f，PR #17 的合并提交）
 
+- `fresh-boot.sh`：exit 0，77 秒，A1.6、A2.5（Chief 出现后 513 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-047.txt`）。本轮没有改插件和安装器的代码，所以没有重打 Windows 包、没有重跑 `verify-overlay-linux.sh`。
+- pytest `scripts/tests`：52 passed。残留引擎 0。
+
+## 复现
 ```sh
 cd /home/lingxufeng/bot
 T=/tmp/bot-demo-047/rp3            # 里面放一个指向 0.4.7 squashfs-root 的软链

@@ -1,0 +1,18 @@
+C0 gui up (cdp 9445); dialogs: privacy-off
+chief=session-2dbe7cf1-df1b-48b6-9cf8-8d60803211a2 worker=session-56772c58-db58-4504-ab5e-55be8866fe91（TEAM_TOOLS，last turn 3）
+  C1 OK: worker 开始干活（turn 3 → 4）
+kill: SIGKILL 1898485 at 17:55:12
+  C2 OK: 引擎停掉 21 秒后启动窗口出现失败页
+  C3 OK: Try again 后引擎回来，委派已暂停: {"ref":"W2","reason":"interrupted_tools","kind":"needs_verification","from":"Chief","to":"TEAM_TOOLS","secs":0}
+  C4 OK: 20 秒后仍在暂停（1 条），等人决定
+  C5 OK: Continue 后 44 秒结果文件落盘：done
+chief: {"sessionId":"session-2dbe7cf1-df1b-48b6-9cf8-8d60803211a2","latestTurn":7,"preview":"TEAM_TOOLS 完成了：`sleep 45` 跑完（exit 0），`crash-1796770464.txt` 已创建，内容为 `done`，已读回确认。"}
+  C6 OK: 插件绑在 Chief 当前会话段上
+  C6 OK: 编排面 ready
+  C6 OK: Chief 权限 = profile 默认、没被装饰
+  C6 OK: 内部预设没泄露
+  C7 OK: health-check: RESULT: SuperAgent 就绪（绑定一致性未核对）
+  C8 WARN: 这几秒里 Chief 没有处于忙碌，没验到「忙时被拒」这一支（空闲可用见下一行）
+  C8 OK: Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-b286c7fe-adb3-4e17-a23b-0e9695c07d12"}}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS

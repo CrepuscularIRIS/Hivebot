@@ -1,0 +1,34 @@
+手工实测时间线（2026-12-08，本地时间 America/New_York；DS-Bot 0.4.7；home = /tmp/bot-demo-047/rp/home-fresh，
+由 fresh-boot.sh 产生：exit 0，86 秒，A3 / A4 PASS。时间取自主进程日志、会话记录（zstd 解压后的 time 字段）和文件 mtime。）
+17:10–17:12  fresh-boot 建好干净 home：Chief + FileOps（worker），工作区里 boot-check.txt = ok
+17:12:17     启动图形界面（gui-up.sh，Xvfb :96，CDP 9444）。首启日志：engine took 2008 ms；team window shown at ready + 789 ms
+17:12:5x     关隐私框（Turn all off）
+17:12:5x     给 Chief 发：Delegate this to your worker Bot through TEAM_TOOLS (do not do it yourself): first run the shell
+             command sleep 75, then create a file crash-1.txt containing the word done in the team workspace.
+17:13:25     worker 会话收到 [Work #W2 from Chief …]（会话记录 seq 49）
+17:13:31     worker 第 4 轮：调用 bash（sleep 75），登记后台任务 bash-157ec2b7bc5b4ea3（seq 52、53）
+17:13:42     worker 第 4 轮记为 turn/end interrupted（seq 61）
+~17:14:29    SIGKILL 引擎进程（只杀引擎这一个 pid）
+~17:14:30    启动窗口画出失败页（主进程日志：the start page painted 132435 ms after launch）；团队窗口左上显示 Reconnecting…
+             日志：Error: The DSH Host stopped (exit null, signal SIGKILL):
+17:19:57     点 Try again（CDP 真鼠标点击）。日志：retry from failed → engine took 1879 ms → team window shown at ready + 1242 ms
+17:20:00     插件 runtime ready（/orchestrator/api/state 的 health.runtime.at = 2026-12-08T22:20:00.191Z）
+17:20:18 起  state：work.paused = [{ref W2, from Chief, to FileOps, reason interrupted_tools, kind needs_verification}]；worker exchangeTurns [2,3,4]
+17:20:18–17:21:49  每 5 秒读一次：一直是暂停，结果文件没出现（观察 95 秒）
+17:21:55     点卡片上的 Continue（paused → 0，worker 开第 5 轮）
+17:22:02     worker 第 5 轮开始（会话记录 seq 70）
+17:22:05     worker 调 write（seq 76）
+17:22:11     crash-1.txt 出现（Continue 后 16 秒），内容 done
+17:22:16     Chief 汇报：完成了 ✅ FileOps 执行完毕：sleep 75 已过（重启等待期间就已超时），crash-1.txt 已创建并验证内容为 done
+17:23        /orchestrator/api/state：masterId = Chief 会话；health 全 ready；permissions：master workspace-write/ask、decorated=false；
+             default workspace-write/ask；presets.leaked = []
+17:23:2x     new-part（Chief 空闲）→ ok，会话段换成 session-4cfe3ffc…；插件的 masterId 跟着变
+             health-check（DSBOT_HOME=<home>，桌面模式）：processes=1、port=34003 code=401、orchestrator=ready masterId=4cfe3ffc、
+             RESULT: SuperAgent 就绪，rc=0
+17:24:3x     再换一段 → ok（session-b246bf15…）
+17:25        new-part（Chief 正在回答）→ 连续 4 次 {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part"}}；
+             答完以后 new-part → ok
+17:26:3x     Browser.close 优雅退出：应用进程 0、引擎 0、state.lock 不在、残留的 sleep 进程 0
+
+说明：第一次脚本在 120 秒处被 run_code 的默认超时切断，杀引擎之后的几步是手工补的；失败页那一张是 X11 整屏截图
+（引擎死后团队窗口的 CDP 截图命令会一直不返回）。

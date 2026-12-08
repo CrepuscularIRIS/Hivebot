@@ -1,0 +1,6 @@
+2026-12-08 18:07，在 rp3/home-fresh 的图形界面上单独验证探针的 newpart-busy / newpart-idle（判据脚本整跑那次 C8 没碰上 Chief 忙，见 crash-recovery-check.txt）。
+$ node crash-probe.mjs 9445 newpart-busy <chief> <Chief 当前会话>
+busy: busy=thinking {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+$ sleep 30; node crash-probe.mjs 9445 newpart-idle <chief> 60000
+idle: {"ok":true,"value":{"sessionId":"session-27360708-347a-4d75-a075-0310ee12c269"}}
+close: app=0 engines=0

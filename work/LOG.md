@@ -1705,3 +1705,13 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 教训：①对照实验前先确认被测对象真的是你以为的那个（读数和新构建一模一样时要起疑，去查进程的 cwd 和文件的 mtime）；②fresh-boot.sh 的 `--keep` 会连引擎一起留着，不适合放进循环，循环里要用默认模式；③`pgrep -f '[h]ost[.]mjs'` 的结果会被自己命令行里的同名字串污染（echo 文本里含 host.mjs= 就会数到自己）；④写进 JS 数组的每一行都要是字符串——裸文本行会让整段程序语法错、零副作用。
 - 独立审查：本会话仍派不了（见第 4、5 轮），本批次同样只有作者自己的实测和对照。- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/15（合并提交 ea7aed3f）
 - 合并后回测（main=ea7aed3f）：Windows 增强包重新构建 exit 0（zip sha256 fb7358d6c1da81c8…）；verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（58 秒，A2.5 绑定 514 毫秒，A8 OK）；pytest 52 passed。证据 evidence/m2-ui-footprint-2026-12-08/*post-merge*。
+
+### 2026-12-08 第 8 轮：崩溃恢复这条路径（AC-5）
+
+- 起点与类别：main=c41d1750；本轮只做一类事——把「引擎在 worker 干活途中被杀」这条路径实测清楚、写成判据、写进文档。没有改插件和安装器的代码。
+- 结论：引擎被 SIGKILL 后 DS-Bot 不自己重启，启动窗口 1 秒内给失败页（The local engine stopped… Try again）；点 Try again 引擎 1.9 秒回来，数据不丢；被打断的委派进「暂停的委派」（reason interrupted_tools、kind needs_verification），95 秒内不自己续跑；点 Continue 后 worker 接着做完并汇报（16 到 76 秒落盘）。恢复后插件绑定、编排面、权限、预设读数全对，health-check 就绪。`/new-part` 只在 Bot 空闲时可用：忙时 `bot/refused`（Wait for the current turn to finish…），空闲可用，换段后插件跟着绑。
+- 怎么验的：先手工在图形界面走一遍（时间线、主进程日志、会话记录、5 张截图），再写成 `crash-recovery-check.sh`（C1 到 C8 加收尾），在一个全新的 home 上整跑 RESULT: PASS（524 秒，exit 0）。证据 evidence/m3-crash-recovery-2026-12-08/。
+- 文档：安装器 README 第 7 步（Try again → Continue 两步）；KNOWN-ISSUES 新增 K-029、改写 K-023；RELEASE-NOTES 加一小节；PLAN §6 两条打勾、新增 AC-5 其余待办。
+- 没做到的：判据脚本带着「等 Chief 忙起来再调 new-part」改动的完整运行还没跑（只单独验了探针的两个命令）；SIGTERM 中途对照、连续多次崩溃、无界面引擎上的同一套判据、四种故障注入、20 个主路径单元都没做。
+- 教训：①别拿 /tmp 里的旧草稿当脚本（gui-up.sh 在 /tmp 那份是早期版本：cd 写死、没有 DS_BOT_HOME），以入库的那份为准；②state 的 exchangeTurns 数组会变长，最后一个元素才是最新 turn；③判「含 refused」会把 never-refused 也判成通过，认原文；④改探针时删掉了发消息那一步，永远是 never-refused——改完要在真界面上单跑；⑤长命令要在 run_code 这一层设 timeoutMs 或放后台，第一次手工脚本就是在 120 秒处被切断的；⑥引擎死后团队窗口的 CDP 截图不返回，用 X11 整屏截图。
+- 独立审查：本会话仍派不了（见第 4、5 轮）。

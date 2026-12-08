@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-08（第 7 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
+更新到 2026-12-08（第 8 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -23,12 +23,13 @@
 | K-020 | 群里同时 @ 两个 Bot，实际是一个做完另一个才开始；Chief 作为群管理员全程不发言 | 走查 0.4.7 N01 |
 | K-021 | 第一次启动的隐私框里「Anonymous usage statistics」默认开，点 Continue 当即发一次匿名日活上报（随机 ID、版本、系统、Bot 数量档位、用了哪些内置功能）；不想参与要点「Turn all off」 | 走查 0.4.7 N02；安装器 README 第 1 步 |
 | K-022 | Chief 建一个 Bot 要 85 秒；手动建 Bot 点 Create 后右侧直接弹出这个 Bot 的 Settings；建群必须先点 Make admin、成员列表会重排、群没有名字；Settings 第一次打开的 5 步引导气泡挡点击；Models 页的「Local agents」扫的是真实机器的 PATH | 走查 0.4.7 N06、N07、N08、N09、N12 |
-| K-023 | 引擎重启后 DS-Bot 自动续跑被打断的 turn（往会话里插一句「DeepSeek Harness restarted while you were working on this…」）；同一个 TEAM_TOOLS turn 被重启打断 3 次后不再自动续跑。在一个 10 分钟内被重启 6 次的数据目录上，Chief 仍能正常回答，但 `/new-part` 一直被拒，原因没有查 | work/p10-product-polish/evidence/m3-startup-convergence-2026-12-08/README.md |
+| K-023 | 引擎重启后 DS-Bot 自动续跑被打断的 turn（往会话里插一句「DeepSeek Harness restarted while you were working on this…」）；同一个 TEAM_TOOLS turn 被重启打断 3 次后不再自动续跑。`/new-part` 只在 Bot 空闲时可用：它忙着时被拒（`Wait for the current turn to finish before starting a new part`），空下来后实测可用（第 8 轮）。第 6 轮在一个 10 分钟内被重启 6 次的数据目录上看到的「一直被拒、重试 120 秒也是」那一次没有复现，原因仍未查 | work/p10-product-polish/evidence/m3-startup-convergence-2026-12-08/README.md；work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md |
 | K-024 | 每个 Bot 一条连续会话：它忙着时，后发的话先排队，等这一轮说完才进会话 | 同上（startup-race） |
 | K-025 | 0.3.8 上看到、0.4.7 上没有复测的两条：Bot 没资料时会编日期；要求回一行却回两行 | 0.3.8 走查 F11 |
 | K-026 | 上游出了新版本时，每次启动几秒后都弹「DS Bot x.y.z is out」更新对话框，焦点在 Download 上；点 Not now 只关这一次（2026-12-08 发布 0.4.8 后 0.4.7 上实测，三次启动三次弹） | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/README.md；0.3.8 走查 F01 |
 | K-027 | Bot 详情的 Agent preset 下拉里，Minimal mode 的说明文字（红字）和上一项挤在一起；去掉插件的预设后依然如此 | 同上，截图 shots/03-bot-preset-dropdown.png |
 | K-028 | 设置窗口里点左栏的 Plugins，整个设置窗口会关掉（要点底栏的插头才能进 Plugins）。用 CDP 真鼠标点击复现两次，人工点没试 | 同上（待复核） |
+| K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md |
 
 ## 三、已经修掉的（留档）
 
@@ -50,4 +51,4 @@
 ## 四、说明
 
 - 「已修」的依据是作者自己的实测加对照（把修复拿掉或换回旧构建，判据必须变红），没有第二家人复核过（见 K-014）。
-- 这份清单随每轮更新；演示脚本里对 K-021、K-022、K-023、K-026 要有对应的说法或绕法。
+- 这份清单随每轮更新；演示脚本里对 K-021、K-022、K-023、K-026、K-029 要有对应的说法或绕法。

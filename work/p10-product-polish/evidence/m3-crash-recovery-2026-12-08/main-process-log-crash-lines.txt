@@ -1,0 +1,25 @@
+17:DS Bot: start window: data took 173 ms
+19:DS Bot: start window: the start page painted 421 ms after launch
+20:DS Bot: start window: later start window shown (painted) 429 ms after launch
+23:[ds-bot] ds-bot: stopped auto-resuming FileOps (session-e4053b12-9079-4374-ae2d-a49ee7cb9aec) after repeated restart interruption on turn 3
+24:DS Bot: start window: engine took 2008 ms
+29:DS Bot: start window: team took 629 ms
+30:DS Bot: start window: the whale lands at 103.5, 72 (60 px)
+33:DS Bot: start window: handoffShow at ready + 402 ms
+34:DS Bot: start window: the team page did not say it drew the whale
+35:DS Bot: start window: cross-fade at ready + 554 ms
+36:DS Bot: start window: handoffDone at handoffShow + 259 ms
+37:DS Bot: start window: team window shown (focused) at ready + 789 ms
+54:Error: The DSH Host stopped (exit null, signal SIGKILL):
+55:[ds-bot] ds-bot: stopped auto-resuming FileOps (session-e4053b12-9079-4374-ae2d-a49ee7cb9aec) after repeated restart interruption on turn 3
+63:DS Bot: start window: the start page painted 132435 ms after launch
+64:DS Bot: start window: later start window shown (painted) 132440 ms after launch
+69:DS Bot: start window: retry from failed
+71:DS Bot: start window: engine took 1879 ms
+76:DS Bot: start window: team took 250 ms
+77:DS Bot: start window: the whale lands at 103.5, 72 (60 px)
+79:DS Bot: start window: handoffShow at ready + 862 ms
+80:DS Bot: start window: the team page did not say it drew the whale
+81:DS Bot: start window: cross-fade at ready + 1012 ms
+82:DS Bot: start window: handoffDone at handoffShow + 259 ms
+83:DS Bot: start window: team window shown (focused) at ready + 1242 ms

@@ -66,7 +66,7 @@
 | 文档 | 位置 | 状态 |
 |---|---|---|
 | 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 未开始 |
-| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮，25 条，随每轮更新） |
+| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮，24 条，随每轮更新） |
 | 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 未开始 |
 | 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 未开始 |
 | AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 未开始 |

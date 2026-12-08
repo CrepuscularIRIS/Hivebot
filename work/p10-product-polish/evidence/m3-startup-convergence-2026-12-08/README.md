@@ -45,6 +45,12 @@
 - 换段后的读数：`scripts/rotate.mjs <地址文件>`（调 `new-part`），再跑 `scripts/health-check.sh`。
 - 变异：`scripts/` 之外，旧监听的构建是「新源码 + HEAD 版 `src/app/master-id.ts`」，去掉重排的构建是把 `runtime.ts` 里那一行调用改成不调用。
 
+## 合并后回测（main=8d49caa4，PR #13 的合并提交）
+
+- Windows 增强包重新构建：exit 0（包里的插件是构建时打进去的，所以插件源码一变就要重打）；`verify-overlay-linux.sh` pass=81 fail=0（`verify-overlay-linux-post-merge.txt`）。
+- `fresh-boot.sh`：exit 0，103 秒，A2.5「bound 258ms after Chief appeared」，A3 / A4 / A5 / A6 / A7 全过（`fresh-boot-post-merge-047.txt`）。
+- pytest `scripts/tests`：52 passed。
+
 ## 顺带看到的 DS-Bot 行为（上游，本轮没动）
 
 - 引擎重启后，DS-Bot 自动续跑被打断的 turn：往会话里插一句「DeepSeek Harness restarted while you were working on this…」让模型接着做。同一个 TEAM_TOOLS turn 被重启打断 3 次后不再自动续跑（日志：`stopped auto-resuming TEAM_TOOLS … after repeated restart interruption on turn 3`）。

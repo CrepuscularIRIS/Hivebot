@@ -1692,3 +1692,6 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 更正：PLAN 里原来写「现在靠 60 秒巡检收敛」不准确——正常流程本来就是 0.3 秒，慢的只有「bot/ 目录晚于插件初始化出现」这一种时序。
 - 顺带看到（上游，没动）：DS-Bot 重启后自动续跑被打断的 turn，同一个 TEAM_TOOLS turn 被打断 3 次后停；被反复重启的 home 上 /new-part 一直被拒，原因没查，排进 PLAN。
 - 教训：①实测前别信待办里的成因描述，先量；②证据脚本里 while 循环的计数变量别声明在 for 里（两次 ReferenceError 白跑）；③DS-Bot 给每个 Bot 排队，量「记账延迟」前要先等它空下来；④JS 模板串里的 ${…} 仍会被插值，bash 文本用 §{ 占位；⑤启动时的整理动作要放在「本进程还不可能产生新状态」的位置——重排评估最初放在 initialize() 末尾，那之前来源已经能触发一轮处理，可能把本进程刚开的评估也重排（会多投一张卡），已挪到引擎对象刚建好的那一行。
+- 文档：新建 docs/product/KNOWN-ISSUES.md（24 条：未修 9 条归我们、6 条归上游、9 条已修留档），每条写出处与状态。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/13（合并提交 8d49caa4）
+- 合并后回测（main=8d49caa4）：Windows 增强包重新构建 exit 0，verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（103 秒，A2.5 绑定 258 毫秒）；pytest 52 passed。证据 evidence/m3-startup-convergence-2026-12-08/*-post-merge*。

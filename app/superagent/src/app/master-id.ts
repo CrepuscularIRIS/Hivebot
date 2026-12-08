@@ -88,6 +88,26 @@ export function readDsBotBotIdentity(dataDir: string | undefined, botId: string 
   } catch { return undefined }
 }
 
+/**
+ * 用户在 DS-Bot 里给「正在 `sessionId` 上说话的那个 Bot」设过的权限预设（bot/state.json 的 bots 条目：bot id、它的当前段或忙碌时
+ * 另开的段）。没设过（这个 Bot 保持 DSH 的默认）、state.json 未写或损坏 → undefined。只有用户能改它（DS-Bot roster.js：
+ * 「Only the user can change approval and sandbox settings」），所以它不是全权时，会话上的全权就不是用户的选择。
+ */
+export function readDsBotBotPermission(dataDir: string | undefined, sessionId: string | undefined): string | undefined {
+  if (!dataDir || !sessionId) return undefined
+  try {
+    type Bot = { sessionId?: unknown; permission?: unknown; openParts?: unknown }
+    const raw = JSON.parse(readFileSync(join(dataDir, 'bot', 'state.json'), 'utf8')) as { bots?: Record<string, Bot | undefined> }
+    for (const [id, bot] of Object.entries(raw.bots ?? {})) {
+      if (!bot || typeof bot !== 'object') continue
+      const parts = [bot, ...(Array.isArray(bot.openParts) ? bot.openParts as { sessionId?: unknown }[] : [])]
+      if (id !== sessionId && !parts.some(part => part?.sessionId === sessionId)) continue
+      return typeof bot.permission === 'string' && bot.permission !== '' ? bot.permission : undefined
+    }
+    return undefined
+  } catch { return undefined }
+}
+
 /** 主会话存活解析：candidate 是否仍是主 bot 的聊天段，不是则给出该绑到哪个会话。
  * 拿不到身份认定（state.json 未写 / 无条目 / 无 sessionController）一律保持 candidate——宁可暂不监听，
  * 也不按「谁最近被碰过谁当 Chief」猜。 */

@@ -24,7 +24,7 @@
 | AC-1 干净安装 | 从「空 home、还没下载 DS-Bot 安装包」起，到「主路径拿到结果」止，不超过 30 分钟；安装器每步打时间戳；key 由安装器或脚本写入，不靠人工 export | 空 home 实走脚本（M2 建），计时与各步耗时写进证据 |
 | AC-2 主路径零回灌 | Chief 会话的持久化记录里，来自本地消息的 candidate 卡片数 = 0；同一个 trigger 投递次数不超过 1 | 解析会话 jsonl 与 trigger 表出数（不看界面） |
 | AC-3 插件看得见 | 界面上有三个锚点能做 DOM 加文本断言（候选：会话侧栏状态徽章、状态面板的 watch / eval / ticket 计数、权限提示文案）；改一次 /orchestrator/api/state，界面数值跟着变 | ego_verify 或 CDP 断言脚本（M2 查清客户端插槽在 DS-Bot 里能不能用之后定稿锚点） |
-| AC-4 最小权限 | 运行时生效的权限档位与审批策略等于安装器设定的值，插件启动 60 秒后再读仍一致；删掉权限键时断言必须失败（负向用例） | 读运行时生效值，不读配置文件 |
+| AC-4 最小权限 | 插件不给任何会话设权限（主会话归 DS-Bot 和用户管，worker 跟 profile 默认）。运行时的沙箱模式与审批策略成对读，等于 profile 默认的这一对；旧版本留下的全权在升级后被收回。负向用例按变异做：把 permissionPresets.set 加回去，fresh-boot 的 A5 必须变红 | 读插件 /orchestrator/api/state 的实时值（活服务），不读配置文件，也不读界面文字 |
 | AC-5 稳 | 主路径回归每次合并都跑且通过；20 个完整主路径单元（建 bot → 派活 → 落盘结果），跨至少 2 次会话段轮转和 1 次引擎重启，零退化；网关停、key 错、断网、基座版本不符四种故障各有界面反馈和恢复命令 | 回归脚本 + 故障注入脚本 |
 | AC-6 卸载逐字节还原 | 空 home 首启 → 文件清单 A（路径 + sha256）→ 安装 → 操作 → 卸载 → 清单 B；A 等于 B（DS-Bot 自己的会话数据除外）；--purge-state 另测一条 | 清单比对脚本 |
 | AC-7 Windows | 与 Linux 同一套安装、合并、卸载、回滚语义；虚拟机里干净安装实走留证 | 同 AC-1 的 Windows 版 |
@@ -81,9 +81,12 @@
 - [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。
 - [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
 - [ ] M1：版本文案、下载地址、首启弹窗说明。
-- [ ] M1：AC-4 最小权限、AC-2 本地消息不回灌，补断言。
+- [x] M1：AC-4 最小权限。插件不再给会话设权限；旧版本留下的全权在升级后收回；/orchestrator/api/state 给出成对的实时权限；fresh-boot A5 与变异 1（加回旧代码必红）通过；旧 home 升级实测通过。证据 evidence/m1-permissions-2026-12-08/。
+- [ ] M1：AC-2 本地消息不回灌，和「Chief 首启装饰」一起改。已查清：换段重绑是先 ensure、后提交 masterId，首启的 Chief 不带插件装饰、重启后才带；单独修装饰会让首启立刻回灌 candidate 卡、Chief 改走插件工单（A4 失败）。补丁存证 evidence/m1-permissions-2026-12-08/decoration-fix-deferred.patch。
+- [ ] M1（P1）：重跑安装器不更新已经装着的插件文件（pnpm 把 file: 依赖当成已满足，.source-sha256 却记成了新摘要）。修好，并给往返测试补「改源码后重装」用例。临时办法：删 node_modules/dsh-superagent 再跑。
 - [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。
-- [ ] M1：在 0.4.7 上重做一次实机走查（界面已换成 DS-Bot 自家前端，0.3.8 的走查结论不能照搬）。
+- [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
+- [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 安装器的 next 提示补上 DSH_LITELLM_API_KEY；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）
 

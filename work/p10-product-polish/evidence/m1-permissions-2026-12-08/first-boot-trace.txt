@@ -1,0 +1,16 @@
+build-exit=0
+skeleton after 2s
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 3df63b4c2bf5f7a454261082fbad606741ca9d115299f3c43718628e15b78aeb)
+  plugin:  source staged to /tmp/bot-demo-047/t-first/home/.ds-bot/superagent-src
+provisioned: /tmp/bot-demo-047/t-first/home
+  plugin:  /tmp/bot-demo-047/t-first/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+t+0.0s state call -> {"ok":true,"value":{"revision":3,"workspaceId":"dc9cca7a-7ccd-4a35-9df1-fe30db760510","mainBotId":"session-8cc38080-ff31-44c0-97c7-839ac8d15224","mainBotIds":["
+t+0.1s {"master":"orchestrator-9","rt":"ready","problem":null,"sessions":["master:tor-9cc2:true:workspace-write/ask"]}
+t+1.1s {"master":"session-8cc380","rt":"ready","problem":null,"sessions":["master:cc38080-:false:workspace-write/ask"]}
+launchers=0
+--- engine log DBG lines
+3:DBG before setup.run at 2026-12-08T17:27:40.229Z
+4:DBG setup.run -> true configured=true masterId=orchestrator-9cc29a79fff0d5b2b11f7acb647ac643 at 2026-12-08T17:27:40.486Z
+5:DBG init ensure done orchestrator-9cc29a79fff0d5b2b11f7acb647ac643
+7:DBG rebind live=session-8cc38080-ff31-44c0-97c7-839ac8d15224 configured=true at 2026-12-08T17:27:42.960Z
+8:DBG rebind ensure done session-8cc38080-ff31-44c0-97c7-839ac8d15224

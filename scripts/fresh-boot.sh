@@ -106,6 +106,24 @@ for (let i = 0; i < 30 && !(orch && orch.masterId === chiefId); i++) {
 }
 if (status !== 200 || !orch || orch.masterId !== chiefId) { console.log('A2.5 FAIL: orchestrator not activated/bound (status ' + status + ')', JSON.stringify(orch)?.slice(0,160)); process.exit(1); }
 console.log('A2.5 OK: orchestrator activated, masterId=chief');
+// A5（AC-4 最小权限）：Chief 会话的实时权限要等于 profile 的默认这一对。沙箱模式和审批策略成对读——DS-Bot 会把
+// 「全权但审批不是 never」归一成 workspace-write，只看沙箱会把「界面 Workspace、实际全权」判成通过。读数来自插件自己的
+// /orchestrator/api/state（活的 sandboxPolicy / approval），不是界面文字。
+// 先等一小会儿看 Chief 带上插件装饰没有（重启后才会，首启不会——已知缺陷，见 Sessions.decorate），最多 15 秒；等不到也照样断言。
+const permState = () => fetch(BASE + '/orchestrator/api/state', {headers:{'x-orchestrator-request':'1', cookie, origin: BASE}}).then(r => r.json()).catch(() => null);
+let view = null, mine;
+for (let i = 0; i < 5; i++) {
+  const pv = await permState();
+  view = pv && pv.permissions;
+  mine = view && Array.isArray(view.sessions) ? view.sessions.find(s => s.role === 'master' && s.sessionId === chiefId) : undefined;
+  if (mine && mine.decorated) break;
+  await new Promise(r => setTimeout(r, 3000));
+}
+const isDefault = s => !!s && !!view.default && s.sandbox === view.default.sandbox && s.approval === view.default.approval;
+if (!mine) { console.log('A5 FAIL: no live permission readout for chief', JSON.stringify(view)?.slice(0,200)); process.exit(1); }
+if (!isDefault(mine)) { console.log('A5 FAIL: chief permission', JSON.stringify(mine), 'default', JSON.stringify(view.default)); process.exit(1); }
+for (const s of view.sessions) if (s.role === 'worker' && !isDefault(s)) { console.log('A5 FAIL: worker permission', JSON.stringify(s), 'default', JSON.stringify(view.default)); process.exit(1); }
+console.log('A5 OK: chief permission ' + mine.sandbox + '/' + mine.approval + ' = profile default' + (mine.decorated ? '' : ' (chief not decorated on first boot: known)'));
 // A2.7: 给 Chief 选模型。update-bot 与 UI 里点选模型是同一条产品通道（body.model 经 rt.resolveModel 按 id/name 匹配）。
 // DS-Bot 的开场白要等 Bot 有模型才投递（roster.js releaseKickoff: greeting === undefined || !bot.model → false），
 // 不选模型主会话里连 kickoff relay 都没有、A3 永远判不了（r17–r20 实证：旧判据把这些轮次当成了通过）。

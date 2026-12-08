@@ -3,12 +3,13 @@ import type { Context } from '@deepseek-ai/cordis'
 import type { Agent } from '@deepseek-ai/dsh-agent'
 import type { MessageId } from '@deepseek-ai/dsh-llm'
 import { scopeParentOf } from '@deepseek-ai/dsh-scope'
-import type { SessionId } from '@deepseek-ai/dsh-session'
+import type { Session, SessionId } from '@deepseek-ai/dsh-session'
 import { dirname } from 'node:path'
 import { key, liveTicket, type Ticket } from '../core/index.ts'
-import { mandateInstructions, ticketOfSession } from '../executor/dsh.ts'
+import { mandateInstructions, ticketOfSession, workerSessionId } from '../executor/dsh.ts'
 import type { HealthEntry } from '../infra/health.ts'
 import { AgentDelivery, messageId } from './delivery.ts'
+import { readDsBotBotPermission } from './master-id.ts'
 import type { Effects } from './effects.ts'
 import { jsonSchemaParameters } from './json-schema.ts'
 import type { Variable } from './execution-environment.ts'
@@ -39,7 +40,20 @@ export interface SessionsHost {
   environment(ticket: Ticket): Variable[]
   /** Tools to register on the main Session (`ticket === undefined`) or on `ticket`'s worker Session. */
   tools(agent: Agent, ticket?: Ticket): Tool[]
+  /** DS-Bot 的数据目录（<home>/.ds-bot）：收回旧版本留在主会话上的全权之前，要先看用户在 DS-Bot 里给没给这个 Bot 设过权限。 */
+  readonly dataDir?: string | undefined
 }
+
+/** p10（2026-12-08，0.3.8 走查 F04）：本插件的旧版本把每个它装饰的会话都设成这个预设；现在是唯一需要收回的值。 */
+export const FULL_ACCESS = 'danger-full-access'
+/** 一个被本插件装饰过的会话是否还挂着旧版本留下的全权、该不该收回：当前是全权，且用户没有在 DS-Bot 里给这个 Bot 另设过权限。 */
+export function legacyFullAccessToRelease(current: string | undefined, userChose: string | undefined): boolean {
+  return current === FULL_ACCESS && userChose === undefined
+}
+/** One main or worker Session's permissions as they run right now; `decorated` tells whether this plugin has put its prompt and tools on it yet. */
+export interface SessionPermissions { sessionId: string; role: 'master' | 'worker'; decorated: boolean; preset: string; sandbox: string | null; approval: string | null }
+/** Every decorated Session's live permissions, with the profile's default pair to compare them against. */
+export interface PermissionsView { default: { preset: string; sandbox: string; approval: string }; sessions: SessionPermissions[] }
 
 /**
  * What Sessions registered for an agent it decorated: the releases of its prompt section, tools and skill scope, the scope
@@ -150,7 +164,7 @@ export class Sessions {
       if (status === 'idle' && !this.host.closing()) { this.retryHealth.clear(agent.id); this.updateModelHealth() }
     })
   }
-  /** Resolves or creates session `id` in workspace `cwd`, initializes its role model, decorates it with prompts/skills/tools, sets `danger-full-access` permissions, and renames it to `title`. */
+  /** Resolves or creates session `id` in workspace `cwd`, initializes its role model, decorates it with prompts/skills/tools, and renames it to `title`. */
   async ensure(id: string, cwd: string, title: string, role: 'orchestrator' | 'worker', options?: { keepTitle?: boolean }): Promise<Agent> {
     const ctx = this.ctx
     let result = await ctx.sessionController.resolveAgent(id as SessionId)
@@ -165,10 +179,52 @@ export class Sessions {
     const settings = this.host.store.settings()
     await initializeRoleModel(ctx, result.agent, role === 'orchestrator' ? settings.eval.model : settings.executor.model)
     await this.decorate(result.agent)
-    ctx.permissionPresets.set(result.agent.session, 'danger-full-access')
+    this.settlePermissions(result.agent, role)
     // goal-0acebfbf R7：ds-bot 基底下 master 会话是用户创建的 bot（Chief），改名会覆盖产品身份——keepTitle 跳过。
     if (!options?.keepTitle) await ctx.sessionController.rename({ sessionId: id as SessionId, title })
     return result.agent
+  }
+  /**
+   * p10（2026-12-08，0.3.8 走查 F04）：本插件不再给会话设权限。它曾把自己装饰的每个会话都设成 danger-full-access——DS-Bot 的
+   * Permissions 界面显示 Workspace，会话实际全权、审批 never，Chief 派出的 worker 往工作区外写文件没有任何提示。现在主会话归
+   * DS-Bot 和用户管，worker 跟 profile 的默认（DS-Bot 里是 workspace-write + ask）。会话的选择跨重启保留，所以旧版本留下的全权
+   * 要在每次 ensure 时收回一次：worker 一律收回；主会话只在 DS-Bot 没给这个 Bot 设过权限时收回（设过就归 DS-Bot 管）。
+   */
+  private settlePermissions(agent: Agent, role: 'orchestrator' | 'worker'): void {
+    const presets = this.ctx.permissionPresets
+    const chosen = role === 'orchestrator' ? readDsBotBotPermission(this.host.dataDir, agent.session.id) : undefined
+    if (!legacyFullAccessToRelease(presets.current(agent.session), chosen)) return
+    presets.set(agent.session, presets.defaultPreset)
+    this.ctx.logger.warn('dsh-superagent: the %s session %s still ran with %s left by an old version of this plugin; back to %s',
+      role, agent.session.id, FULL_ACCESS, presets.defaultPreset)
+  }
+  /**
+   * What every decorated main and worker Session runs under right now, each read as a pair: the live sandbox mode and approval
+   * policy decide what a write outside the workspace does; the preset name alone does not (DS-Bot turns full access without
+   * approval `never` back into workspace-write). Read by `/orchestrator/api/state` for the permission assertion in fresh-boot.
+   */
+  permissions(): PermissionsView {
+    const presets = this.ctx.permissionPresets
+    const profile = presets.resolve(presets.defaultPreset)
+    // dsh-sandbox-policy and dsh-user-approval are not this bundle's peers; DS-Bot's own permissions.js reads them the same way.
+    const services = this.ctx as unknown as { get(name: string): unknown }
+    const policy = services.get('sandboxPolicy') as { resolve(request: { session: Session }): { mode: string } } | undefined
+    const approval = services.get('approval') as { effectivePolicy(session: Session): string } | undefined
+    const describe = (id: string, role: 'master' | 'worker'): SessionPermissions | null => {
+      const agent = this.ctx.agents.get(id as SessionId)
+      if (agent === undefined) return null
+      return { sessionId: id, role, decorated: this.bindings.has(agent), preset: presets.current(agent.session),
+        sandbox: policy?.resolve({ session: agent.session }).mode ?? null, approval: approval?.effectivePolicy(agent.session) ?? null }
+    }
+    // The main Session the plugin is bound to comes first, then every ticket's worker Session that is live right now.
+    const sessions: SessionPermissions[] = []
+    const master = describe(this.host.masterId(), 'master')
+    if (master) sessions.push(master)
+    for (const ticket of this.host.store.tickets.list()) {
+      const worker = describe(workerSessionId(ticket.id), 'worker')
+      if (worker) sessions.push(worker)
+    }
+    return { default: { preset: presets.defaultPreset, sandbox: profile.sandbox, approval: profile.approval }, sessions }
   }
   /** Returns whether `sessionId` already holds the message delivered under `requestId`, or `false` if the session does not exist. */
   async holds(sessionId: string, requestId: string): Promise<boolean> {
@@ -252,6 +308,9 @@ export class Sessions {
   private async decorate(agent: Agent): Promise<void> {
     if (this.bindings.has(agent)) return
     const host = this.host
+    // 已知缺陷（2026-12-08 实测，暂不单独修）：Runtime 换段重绑是「先 ensure、后提交 masterId」，走到这里时 masterId() 还指向
+    // 旧段，新的主会话被当成无关会话、什么都不挂——首启的 Chief 要到下一次引擎重启才带上插件的提示词与工具。
+    // 修法（ensure 把角色显式传进来）已验证可行，但会让首启立刻出现「本地消息回灌卡片、改走插件工单」，必须和不回灌一起改。
     const master = agent.id === host.masterId()
     const ticket = master ? undefined : this.ticketOf(agent)
     if (!master && !ticket) { this.limitSubagent(agent); return }

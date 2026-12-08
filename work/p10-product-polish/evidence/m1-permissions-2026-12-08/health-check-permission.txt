@@ -1,0 +1,12 @@
+# 先 fresh-boot.sh --ui 起引擎，调一次 /api/bot state 让 DS-Bot 生成 Chief，再跑 health-check
+engine: port=39775
+ui-exit=0
+state ok=true chief=session-5dd400ee-22a9-4b7d-b915-a4a74f131cca
+[1/4 引擎] processes=1
+[2/4 web] port=39775 code=401
+[3/4 面板] chief=OK 5dd400ee
+[4/4 SuperAgent] orchestrator=ready masterId=5dd400ee bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+health-check-exit=0 tries=2
+stopped after 12 s launchers=0

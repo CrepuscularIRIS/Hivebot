@@ -163,7 +163,9 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 
 - **Chief 没有 SuperAgent 的编排工具。** Chief 是 DS-Bot 原生 Main Bot，多 bot 编排走原生 TEAM_TOOLS（`list_bots → create_bot → message_bot`），不调用 `orchestrator_*`。
 - **你在 Chief 对话里发的消息会触发 SuperAgent 评估并回灌卡片。** 这些消息被记成本地 trigger，评估产出的 candidate 卡投回同一个 Chief 会话，并提示用 `orchestrator_route` 处理——Chief 没有这个工具；同一张卡偶尔还会重复出现，Chief 会把它当成重复请求。改法（本地来源只记账、不回灌）待定。
-- **接入后 Chief 会话的权限被放宽。** 插件认出 Chief 会话后会把它设成 `danger-full-access`（实测审批策略同时变为 never）——这是 SuperAgent 主会话的既有设计，在 DS-Bot 里等于给 Chief 全权，是否收窄待定。
+- **Chief 会话的权限不再被插件放宽（2026-12-08 起）。** 旧版本把插件装饰过的每个会话都设成 `danger-full-access`；现在插件不碰会话权限（Chief 归 DS-Bot 和你管，worker 跟 profile 的默认），升级时会把旧版本留在会话上的全权收回。`scripts/health-check.sh` 的 `[5/5 权限]` 一行可以核对。
+- **重跑安装器不会更新已经装着的插件文件（已知缺陷，待修）。** 源码变了、输出也打了 installed，但 profile 里的 `node_modules/dsh-superagent` 还是上一次的构建（pnpm 把 `file:` 依赖当成已满足）。更新前先删掉这个目录再跑一遍。
+- **首启后的 Chief 还没带上插件的提示词和工具，要重启引擎后才带上。** 换段重绑的顺序问题（先装饰、后改绑）。带上之后，你在 Chief 对话里发的消息会触发回灌卡片（上一条）。两处要一起改。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 
 Windows 见 `scripts/win-package/README.md`（`setup.bat` 一键：官方安装器 + overlay）。

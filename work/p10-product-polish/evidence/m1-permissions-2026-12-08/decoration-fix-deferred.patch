@@ -1,0 +1,33 @@
+--- a/src/app/sessions.ts
++++ b/src/app/sessions.ts
+@@ -178,7 +178,7 @@
+     if ('error' in result) throw result.error
+     const settings = this.host.store.settings()
+     await initializeRoleModel(ctx, result.agent, role === 'orchestrator' ? settings.eval.model : settings.executor.model)
+-    await this.decorate(result.agent)
++    await this.decorate(result.agent, role === 'orchestrator' ? 'master' : undefined)
+     this.settlePermissions(result.agent, role)
+     // goal-0acebfbf R7：ds-bot 基底下 master 会话是用户创建的 bot（Chief），改名会覆盖产品身份——keepTitle 跳过。
+     if (!options?.keepTitle) await ctx.sessionController.rename({ sessionId: id as SessionId, title })
+@@ -305,13 +305,16 @@
+     const ticketId = ticketOfSession(agent.id)
+     return ticketId === undefined ? undefined : this.host.store.tickets.get(ticketId)
+   }
+-  private async decorate(agent: Agent): Promise<void> {
++  /**
++   * `as` is `'master'` when `ensure` binds the main Session right now. The rebind in `Runtime` ensures the new segment before it
++   * commits `masterId()` (a commit before a failed ensure would leave the half-switched state it guards against), so at this
++   * moment `masterId()` still names the old segment: judged by it, the new main Session looked like a stranger's and got nothing
++   * (2026-12-08，首启实测：Chief 直到下一次引擎重启才带上插件的提示词与工具).
++   */
++  private async decorate(agent: Agent, as?: 'master'): Promise<void> {
+     if (this.bindings.has(agent)) return
+     const host = this.host
+-    // 已知缺陷（2026-12-08 实测，暂不单独修）：Runtime 换段重绑是「先 ensure、后提交 masterId」，走到这里时 masterId() 还指向
+-    // 旧段，新的主会话被当成无关会话、什么都不挂——首启的 Chief 要到下一次引擎重启才带上插件的提示词与工具。
+-    // 修法（ensure 把角色显式传进来）已验证可行，但会让首启立刻出现「本地消息回灌卡片、改走插件工单」，必须和不回灌一起改。
+-    const master = agent.id === host.masterId()
++    const master = as === 'master' || agent.id === host.masterId()
+     const ticket = master ? undefined : this.ticketOf(agent)
+     if (!master && !ticket) { this.limitSubagent(agent); return }
+     const binding: SessionBinding = { disposers: [] }

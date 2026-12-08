@@ -1,0 +1,18 @@
+ ❯ tests/b-permissions.spec.ts (13 tests | 1 failed) 25ms
+     ✓ 当前是全权、用户没在 DS-Bot 里另设：收回 1ms
+     ✓ 当前不是全权：不动（workspace-write、read-only、读不到） 0ms
+     ✓ 用户给这个 Bot 设过权限（哪怕是别的）：不碰，归 DS-Bot 管 0ms
+     ✓ 按 bot id、它的当前段、忙碌时另开的段都能找到 1ms
+     ✓ state.json 没写、损坏，或没给目录：undefined（当作没设过） 0ms
+     ✓ worker 会话上挂着全权：收回到 profile 的默认 1ms
+     ✓ 主会话挂着全权、DS-Bot 没给这个 Bot 设过权限：收回，并留一条日志 1ms
+     ✓ 主会话挂着全权、但用户在 DS-Bot 里给这个 Bot 选了权限：不碰 1ms
+     ✓ 会话本来就是别的预设：什么都不做 1ms
+     ✓ 收尾逻辑自己永远不会把会话设成全权 2ms
+     ✓ 主会话：实时沙箱模式与审批策略 1ms
+     ✓ 默认一栏给的是 profile 的默认预设这一对 0ms
+     × src 里没有任何代码把会话设成 danger-full-access 11ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/b-permissions.spec.ts > 源码守卫 > src 里没有任何代码把会话设成 danger-full-access
+ ❯ tests/b-permissions.spec.ts:137:23
+      Tests  1 failed | 12 passed (13)

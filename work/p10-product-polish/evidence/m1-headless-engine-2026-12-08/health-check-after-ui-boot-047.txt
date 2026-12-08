@@ -1,0 +1,7 @@
+[1/4 引擎] processes=1
+[2/4 web] port=34741 code=401
+[3/4 面板] chief=OK c8590dbe
+[4/4 SuperAgent] orchestrator=ready masterId=ator-8f2 bind=**DRIFTED**
+RESULT: 绑定漂移（masterId≠Chief 当前段）
+exit=1
+leftover pidfile=[1799703] alive=yes

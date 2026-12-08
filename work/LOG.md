@@ -1628,3 +1628,11 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 事故：走查子代理裸起 headless 引擎时继承了本会话的 DSH_HOME=/home/lingxufeng/.dsh，DS-Bot 0.3.8 往真实 ~/.dsh 写了 6 处。已全部挪到 ~/.cache/hivebot-demo/leak-2026-12-08/，workspace.json 只删多出的那一条；没有用户原有文件丢失，那个会话里没有对话。记录 work/p10-product-polish/evidence/incident-2026-12-08-dsh-home-leak.md，教训进 work/LEARNINGS.md。
 - M1：scripts/health-check.sh 端口候选改为「engine.sh url、host-port.json、日志行」，取第一个能连上的；0.4.7 上 7 项回归通过（运行中就绪、只有 0.3.x 日志行、死端口回退、未运行、空 home）。证据 work/p10-product-polish/evidence/m1-health-check-2026-12-08.txt。
 - 下一步：fresh-boot.sh 适配 0.4.x，在 0.4.7 上重跑 A1–A4，版本文案，最小权限与不回灌。
+## 2026-12-08 11:58 · goal 第 1 轮: 无界面起引擎适配 0.4.x（fresh-boot、verify-overlay 在 0.4.7 上重新全过）
+
+- 问题：DS-Bot 0.4.x 的 host.mjs 只在 IPC 里报地址、不往日志打印「dsh web」行，fresh-boot.sh、verify-overlay-linux.sh、health-check.sh 都取不到端口；裸起 host.mjs 还会把数据写进别的目录。
+- 改动：新增 scripts/engine-host.mjs（按桌面壳方式拉 host.mjs，DSH_HOME、cwd、HOME 由它定；带 token 的地址写进 engine.url，0600；退出同上游：shutdown → 10 秒 → SIGTERM → 5 秒 → SIGKILL）和 scripts/lib/headless-engine.sh；三个脚本改用它；新增契约测试 scripts/tests/headless-engine_test.sh；README 补入口。
+- 验证（基线 DS-Bot 0.4.7）：fresh-boot.sh exit 0（77 秒，A2 到 A4 全过）；verify-overlay-linux.sh exit 0（86 秒）；--ui 两次都 exit 0 且第二次停掉了第一次留下的引擎；契约测试 17/17（起真引擎）与 11/11；pytest 40 passed；patch-merge 105/0。跑完后引擎 0、地址文件 0、state.lock 0。证据 work/p10-product-polish/evidence/m1-headless-engine-2026-12-08/。
+- 诊断：IPC shutdown 后 12 秒 web 已停、锁已清但进程不退；直接 SIGTERM 1 秒退、退出码 0。
+- 新发现：引擎起来后最长 60 秒插件没绑到 Chief（health-check 立刻查报 bind=DRIFTED），已记 PLAN §6。
+- 下一步：版本文案与下载地址改成 0.4.7；AC-4 最小权限与 AC-2 本地消息不回灌。

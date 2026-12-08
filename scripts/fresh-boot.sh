@@ -3,7 +3,7 @@
 # 用法：fresh-boot.sh [--keep|--ui]   默认跑完自动清掉自己起的引擎；--keep 保留 fresh 环境供后续走查；
 #       --ui 只做 A1+A1.5（干净 home + provision + 起引擎），打印 URL 后退出，引擎留给 ego-browser 走真实 UI
 # 断言（全过 exit 0；任一不满足即非 0）：
-#   A1    干净 home + 干净插件 state 起引擎（打出 dsh web URL）
+#   A1    干净 home + 干净插件 state 起引擎（经 scripts/engine-host.mjs；带 token 的地址在 $TRIAL/engine.url）
 #   A1.5  provision 后重启引擎仍可达
 #   A2    state.json 的 mainBotIds[0] 解析出 Chief
 #   A2.5  /orchestrator/api/state 路由 200 且 masterId=Chief（首启是 paused/setupPending，不是 ready）
@@ -16,32 +16,35 @@ TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
 REPO="${HIVEBOT_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 FRESH=$TRIAL/home-fresh
 LOG=$TRIAL/host-fresh-r15.log
+ENGINE_LOG=$LOG
+ENGINE_URLF=$TRIAL/engine.url # 引擎就绪时由 engine-host.mjs 写入（DS-Bot 0.4.x 不在日志里打印地址）
 # 参数：--keep 跑完保留 fresh 环境；--ui 只做 A1+A1.5，把引擎留给 ego-browser 走查（打印 URL 后 exit 0）
 KEEP=""; UI=0
 for a in "$@"; do case "$a" in --keep) KEEP=--keep;; --ui) UI=1;; esac; done
-RT=$TRIAL/squashfs-root/resources/primary-runtime/dependencies/node/bin/node
+ENGINE_NODE=$TRIAL/squashfs-root/resources/primary-runtime/dependencies/node/bin/node
 APP=$TRIAL/squashfs-root/resources/app
+ENGINE_APP=$APP
+# 无界面起 / 等 / 停引擎（引擎进程由 scripts/engine-host.mjs 拉，同 DS-Bot 桌面壳的方式）
+. "$REPO/scripts/lib/headless-engine.sh"
 PIDFILE=$TRIAL/engine.pids   # --ui 留下的引擎 pid（下次重跑 kill_own 清）
 # LLM key 一次性导出（A1 引擎与 A1.5 provision 共用）
 DSH_LITELLM_API_KEY="${DSH_LITELLM_API_KEY:-$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" 2>/dev/null | cut -d= -f2)}"
 export DSH_LITELLM_API_KEY
 
-# 只杀本脚本 spawn 的引擎（纠错轮 Codex 审查 #1：ps 全匹配会误杀宿主上其他 dsbot 实例）
-BOOT_PIDS=""
+# 只停本脚本起的引擎（纠错轮 Codex 审查 #1：ps 全匹配会误杀宿主上其他 dsbot 实例）
 spawn_engine() {
-  setsid nohup $RT --expose-internals $APP/src/host.mjs >> "$LOG" 2>&1 < /dev/null &
-  BOOT_PID=$!
-  BOOT_PIDS="$BOOT_PIDS $BOOT_PID"
+  engine_start "$FRESH"
+  BOOT_PID=$(echo "$ENGINE_PIDS" | awk '{print $NF}')
 }
 kill_own() {
-  for p in $BOOT_PIDS; do kill -9 "$p" 2>/dev/null; done
-  # --ui 留下的引擎（PIDFILE）重跑前清掉；只杀 cmdline 含 host.mjs 且 cwd=$APP 的（防误杀宿主其他 dsbot 实例）
+  engine_stop_all
+  # --ui 留下的引擎（PIDFILE）重跑前清掉；只认命令行是 engine-host.mjs 且 --home 是本 fresh home 的（防误杀别的实例）
   for p in $(cat "$PIDFILE" 2>/dev/null); do
-    [ -d "/proc/$p" ] || continue
-    tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null | grep -q 'host.mjs' && [ "$(readlink "/proc/$p/cwd" 2>/dev/null)" = "$APP" ] && kill -9 "$p" 2>/dev/null
+    engine_alive "$p" || continue
+    C=$(tr '\0' ' ' < "/proc/$p/cmdline" 2>/dev/null)
+    case "$C" in *engine-host.mjs*" --home $FRESH "*) engine_stop "$p";; esac
   done
   : > "$PIDFILE"
-  sleep 2
   rm -f "$FRESH/.ds-bot/bot/state.lock" 2>/dev/null
 }
 
@@ -55,7 +58,6 @@ mkdir -p "$FRESH"
 
 # 引擎首启（产 profile 骨架）
 export HOME=$FRESH DSH_HOME=$FRESH/.ds-bot npm_config_registry=https://registry.npmmirror.com
-cd "$APP" || exit 1
 spawn_engine
 # 等 profile 骨架出现（cordis.patch.yml 生成）
 for i in $(seq 1 40); do
@@ -67,16 +69,9 @@ done
 echo "== A1.5: 预配置（provision.sh——单一真源 scripts/dsbot-provision/） =="
 kill_own
 "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" || { echo "A1.5 FAIL: provision"; exit 1; }
-cd "$APP" || exit 1
 spawn_engine
-for i in $(seq 1 30); do
-  URL=$(grep 'dsh web' "$LOG" 2>/dev/null | tail -1)
-  PORT=$(echo "$URL" | grep -oP ':\K[0-9]+' | head -1)
-  [ -n "$PORT" ] && curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$PORT/" 2>/dev/null | grep -qE '30|40' && break
-  sleep 2
-done
-echo "engine: $URL"
-[ -n "$PORT" ] || { echo "A1 FAIL: no engine"; exit 1; }
+engine_wait 45 || { echo "A1 FAIL: no engine（看 $LOG）"; exit 1; }
+echo "engine: port=$PORT" # 带 token 的地址在 $ENGINE_URLF，不往输出里打
 if [ "$UI" = 1 ]; then
   echo "$BOOT_PID" >> "$PIDFILE"
   echo "ui-mode: engine pid=$BOOT_PID url=$URL"

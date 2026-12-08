@@ -1,0 +1,6 @@
+== W1: fresh home 首启产骨架 ==
+== W2: 按 install.ps1 语义落盘 overlay ==
+== W3: 重启引擎，断言激活 ==
+W3 OK: overlay(npm vendored) 插件激活，masterId=chief session-111440cb-4008-495e-a5cd-0e1ee8616477
+== PASS: win 包 overlay 链在 Linux 等价环境验证通过 ==
+exit=0 secs=86

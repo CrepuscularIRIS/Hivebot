@@ -1,0 +1,20 @@
+# DSBOT_APP_DIR=DS-Bot 0.4.7 resources/app，2026-12-08
+ok      无参数：退出码 2 并打印用法
+ok      缺 --home：退出码 2
+ok      缺 --url-file：退出码 2
+ok      --app 目录不对：退出码 2
+ok      --port 不是数字：退出码 2
+ok      不认识的参数：退出码 2
+ok      被拒绝的调用不留文件（没建 home、没写地址文件）
+ok      engine_stop_all：没起过引擎也返回 0（set -u 下）
+ok      engine_stop：pid 不存在返回 0
+ok      engine_stop：TERM 能停掉普通后台进程
+ok      engine_wait：地址连不上时返回 1 并清空 URL、PORT
+ok      真引擎：80 秒内就绪
+ok      地址文件：带 token 的地址，权限 0600
+ok      日志里没有 token
+ok      engine_stop：优雅退出，进程不剩
+ok      退出后地址文件、state.lock 都已清
+ok      退出码 0（不是被强杀）
+pass=17 fail=0
+exit=0

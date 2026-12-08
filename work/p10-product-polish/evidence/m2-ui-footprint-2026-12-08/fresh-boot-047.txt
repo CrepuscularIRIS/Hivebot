@@ -1,0 +1,38 @@
+== A1: fresh home engine ==
+== A1.5: 预配置（provision.sh——单一真源 scripts/dsbot-provision/） ==
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 9081832cf37c2b4ebde7d264dbf5b7b8805cc33ce211b20901030184507f3147)
+  plugin:  source staged to /tmp/dsbot-trial/home-fresh/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/dsbot-trial/home-fresh/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+provisioned: /tmp/dsbot-trial/home-fresh
+  patch:   /tmp/dsbot-trial/home-fresh/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/dsbot-trial/home-fresh/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/dsbot-trial/sa-state-fresh
+next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），
+      2) 启动 DS-Bot（home: /tmp/dsbot-trial/home-fresh），在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+engine: port=37371
+== A2/A3/A4: 剧本（node 断言脚本） ==
+A2 OK: chief session-f78da40f-07f8-470e-b5d3-8855a59ec4d1
+A2.5 OK: orchestrator activated, masterId=chief (bound 518ms after Chief appeared; limit 10000ms)
+A5 OK: chief permission workspace-write/ask = profile default; chief session left native (plugin did not decorate it)
+A8 OK: internal presets left out of the preset list (dsh-superagent-worker, dsh-superagent-router); registry lists 4: standard, ptc, minimal, cordis
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+A4 send OK, waiting worker...
+A4-marker OK
+boot-check exit: 0
+== A6/A7: Chief 会话不被插件接管、不回灌 ==
+A6 first run: no-echo=ok plugin_messages=0 triggers=1 tickets=0 effects=0 problems=[]
+A7.1 first boot: chief-native=ok problems=[] requests=1 prompt_chars=17464 tools=53
+A7 restart OK, message sent to Chief
+A7.2 after restart: chief-native=ok problems=[] requests=2 prompt_chars=17464 tools=53
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+A6 final: no-echo=ok plugin_messages=0 triggers=2 tickets=0 effects=0 problems=[]
+
+real	1m12.196s
+user	0m16.130s
+sys	0m2.739s

@@ -14,6 +14,7 @@
 #   A5    Chief 会话权限 = profile 默认，且插件没有装饰它（不换提示、不收工具）
 #   A6    零回灌：插件没往 Chief 会话投任何消息；用户消息在插件库里只记账（ignore / watchOnly），没有工单
 #   A7    重启引擎再跟 Chief 说一句话：它实际用的系统提示和工具清单还是 DS-Bot 原生的
+#   A8    插件自己的两个预设不出现在人的预设选择器里（state 的 presets.leaked 为空；界面实测见证据目录）
 # 判定只在 fresh_boot_evidence.py；反例回归在 scripts/tests/fresh_boot_evidence_test.py。
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
@@ -151,6 +152,12 @@ if (mine.decorated) { console.log('A5 FAIL: the plugin decorated the Chief sessi
 if (!isDefault(mine)) { console.log('A5 FAIL: chief permission', JSON.stringify(mine), 'default', JSON.stringify(view.default)); process.exit(1); }
 for (const s of view.sessions) if (s.role === 'worker' && !isDefault(s)) { console.log('A5 FAIL: worker permission', JSON.stringify(s), 'default', JSON.stringify(view.default)); process.exit(1); }
 console.log('A5 OK: chief permission ' + mine.sandbox + '/' + mine.approval + ' = profile default; chief session left native (plugin did not decorate it)');
+// A8（走查 N04）：插件自己的两个预设不该出现在人的预设选择器里（Settings → Agent presets、每个 Bot 的 Agent preset 下拉）。
+// 判据取自 state 的 presets.leaked：插件启动时按选择器的问法现读预设登记处的 list()，内部预设还在返回里的就是它；应为空。
+{ const st = await permState();
+  if (!st || !Array.isArray(st.presets && st.presets.leaked)) { console.log('A8 FAIL: state has no presets readout', JSON.stringify(st && st.presets)); process.exit(1); }
+  if (st.presets.leaked.length) { console.log('A8 FAIL: internal presets still listed for people: ' + st.presets.leaked.join(', ')); process.exit(1); }
+  console.log('A8 OK: internal presets left out of the preset list (' + st.presets.internal.join(', ') + '); registry lists ' + (st.presets.listed || []).length + ': ' + (st.presets.listed || []).join(', ')); }
 // A2.7: 给 Chief 选模型。update-bot 与 UI 里点选模型是同一条产品通道（body.model 经 rt.resolveModel 按 id/name 匹配）。
 // DS-Bot 的开场白要等 Bot 有模型才投递（roster.js releaseKickoff: greeting === undefined || !bot.model → false），
 // 不选模型主会话里连 kickoff relay 都没有、A3 永远判不了（r17–r20 实证：旧判据把这些轮次当成了通过）。

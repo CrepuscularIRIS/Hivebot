@@ -1,0 +1,12 @@
+ok      无参数：退出码 2 并打印用法
+ok      缺 --home：退出码 2
+ok      缺 --url-file：退出码 2
+ok      --app 目录不对：退出码 2
+ok      --port 不是数字：退出码 2
+ok      不认识的参数：退出码 2
+ok      被拒绝的调用不留文件（没建 home、没写地址文件）
+ok      engine_stop_all：没起过引擎也返回 0（set -u 下）
+ok      engine_stop：pid 不存在返回 0
+ok      engine_stop：TERM 能停掉普通后台进程
+ok      engine_wait：地址连不上时返回 1 并清空 URL、PORT
+pass=11 fail=0

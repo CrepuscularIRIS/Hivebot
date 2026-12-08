@@ -1695,3 +1695,12 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 文档：新建 docs/product/KNOWN-ISSUES.md（24 条：未修 9 条归我们、6 条归上游、9 条已修留档），每条写出处与状态。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/13（合并提交 8d49caa4）
 - 合并后回测（main=8d49caa4）：Windows 增强包重新构建 exit 0，verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（103 秒，A2.5 绑定 258 毫秒）；pytest 52 passed。证据 evidence/m3-startup-convergence-2026-12-08/*-post-merge*。
+
+### 2026-12-08 第 7 轮：插件在界面上的样子（K-010、K-011、K-012）
+
+- 做了什么：①插件的两个内部预设不再出现在预设选择器里（DS-Bot 0.4.7 的预设登记处没有「内部」标记，插件启动时把登记处的 list() 换成滤掉这两个的版本；会话照常按 id 领用）；②Plugins 页里插件的名字与描述改成现在的（SuperAgent；只记账，不替 Chief 派活）；③health-check 的 `[1/4 引擎]` 只数监听选中端口的进程。
+- 怎么验的：真图形界面里用 CDP 真鼠标事件走三处（预设页、Plugins 页、Bot 详情的预设下拉）读页面文字并截图，新构建全过；同一个脚本装旧构建（546febf9）三处全红。fresh-boot 新增 A8，旧构建必红。机器上 3 个引擎时 health-check 新版报 1、旧版报 3。vitest 129、pytest 52、typecheck、build 通过。证据 work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/README.md。
+- 没做到的：A4-worker 偶发判失败（当天 14 次里 1 次）没抓到现场，之后连跑 10 次全过（K-019）；设置窗口点左栏 Plugins 会关窗口，只有 CDP 复现（K-028，待复核）。
+- 顺带发现：上游当天发布 0.4.8，0.4.7 每次启动都弹更新框（K-026）；DS-Bot 的数据目录记在 `~/.config/DS Bot/locations.json` 里是绝对路径，复制出来的 home 只改 HOME 会写回原 home，隔离试验要用 `DS_BOT_HOME`（我第一遍对照因此白跑）。
+- 教训：①对照实验前先确认被测对象真的是你以为的那个（读数和新构建一模一样时要起疑，去查进程的 cwd 和文件的 mtime）；②fresh-boot.sh 的 `--keep` 会连引擎一起留着，不适合放进循环，循环里要用默认模式；③`pgrep -f '[h]ost[.]mjs'` 的结果会被自己命令行里的同名字串污染（echo 文本里含 host.mjs= 就会数到自己）；④写进 JS 数组的每一行都要是字符串——裸文本行会让整段程序语法错、零副作用。
+- 独立审查：本会话仍派不了（见第 4、5 轮），本批次同样只有作者自己的实测和对照。

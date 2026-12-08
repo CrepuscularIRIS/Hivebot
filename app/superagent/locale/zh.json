@@ -1,6 +1,6 @@
 {
   "meta": {
-    "title": "Superagent",
-    "description": "监听单个 GitHub 仓库，把获授权的请求转为 Ticket，并在各自的 DSH 会话中执行。"
+    "title": "SuperAgent",
+    "description": "Hivebot 给 Bot 团队记账的插件：在后台记下有人提了什么。不替 Chief 派活，也不往对话里插话。"
   }
 }

@@ -20,16 +20,16 @@
 
 ```bash
 git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
-APPIMAGE="$HOME/DS-Bot-0.3.8-linux-x86_64.AppImage"   # 换成你的 AppImage 路径
-"$APPIMAGE"          # ① 首启一次，窗口出来后完全退出
+APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径，下载地址与 sha256 见教程
+"$APPIMAGE"          # ① 首启一次（弹出 Help improve DS Bot 就点 Continue），窗口出来后完全退出
 # ② 让 DS-Bot 进程看得到网关 key DSH_LITELLM_API_KEY——做法见 scripts/dsbot-provision/README.md 第 2 步
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
 "$APPIMAGE"          # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
 DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAgent 就绪
 ```
 
-需要 DS-Bot 0.3.8 AppImage、一个 OpenAI 兼容网关及其 key、能访问 npm registry；不用另装 Node / pnpm。
-逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`。更新说明：`RELEASE-NOTES.md`。
+需要 DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key、能访问 npm registry；不用另装 Node / pnpm。
+逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包目前按 DS-Bot 0.3.8 制作，0.4.7 的适配排在 Linux 之后）。更新说明：`RELEASE-NOTES.md`。
 
 ## 架构（路径 A：零 fork 双插件）
 
@@ -60,6 +60,9 @@ DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAg
 
 2026-11-24：桌面形态端到端（AppImage 首启 → provision → 选模型 → Chief 开场 → 编排面 200）、
 安装/撤销往返、运行中引擎守卫、fresh-boot 全过——证据见 work/retest-4b922fde/evidence/provision-runtime/。
+
+2026-12-08：基座换到 DS-Bot 0.4.7（安装器与插件原样可用，旧 home 不重跑安装器、原地升级通过）；
+插件不再把 Chief 会话放宽成完全访问；修复重跑安装器不更新已装插件——证据见 work/p10-product-polish/evidence/。
 
 ## License
 

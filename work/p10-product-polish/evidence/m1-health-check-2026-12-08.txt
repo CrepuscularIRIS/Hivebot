@@ -1,0 +1,79 @@
+基线：DS-Bot 0.4.7（sha256 9b6162a6…cef0）、内嵌 dsh 0.2.2-rc.5、pnpm 11.7.0、Ubuntu 24.04.5 x64；被测脚本 scripts/health-check.sh（本 PR 版本）
+pre: port=43989 code=000 baseline=DS-Bot 0.4.7 sha256=9b6162a6 dsh=0.2.2-rc.5 pnpm=11.7.0 os=Ubuntu 24.04.5 x64
+provision rc=0 secs=2
+app: port=43989 code=401 waited=(计时表达式写错，未记录)
+PASS T1 运行中 rc=0
+PASS T1 端口取自 host-port.json、web 回 401
+PASS T1 RESULT 就绪
+PASS T3 只有 0.3.x 日志行时按日志取端口
+PASS T4 host-port.json 是死端口时退到日志行
+close: closed
+after close: code=000 secs=0
+PASS T2 没有实例在跑时报未就绪
+PASS T5 空 home 报未就绪
+xvfb98=0 app-alive=no
+=== pass=7 fail=0
+
+--- health-check 输出（T1，DS-Bot 0.4.7 运行中）
+[1/4 引擎] processes=1
+[2/4 web] port=43989 code=401
+[3/4 面板] 跳过（桌面安装拿不到 token；Chief 在不在场看界面）
+[4/4 SuperAgent] http=200 orchestrator=ready masterId=9c4c4b7d
+RESULT: SuperAgent 就绪（绑定一致性未核对）
+
+--- 回归脚本 /tmp/bot-demo-047/t-hc.sh（不入库的验收脚本，原文）
+#!/usr/bin/env bash
+# health-check.sh 端口取值改法的回归（DS-Bot 0.4.7，隔离 home）。用法：K=<网关 key> bash t-hc.sh
+set -u
+W=/tmp/bot-demo-047
+H=$W/home
+APP=/home/lingxufeng/.cache/hivebot-demo/DS-Bot-0.4.7-linux-x86_64.AppImage
+REPO=/home/lingxufeng/bot
+cd $REPO || exit 9
+pass=0; fail=0
+ok(){ if eval "$1" >/dev/null 2>&1; then pass=$(expr $pass + 1); echo "PASS $2"; else fail=$(expr $fail + 1); echo "FAIL $2"; fi; }
+portfile="$H/.config/DS Bot/host-port.json"
+liveport(){ grep -oE '[0-9]+' "$portfile" 2>/dev/null | head -n 1; }
+code(){ curl -s -o /dev/null -w '%{http_code}' --max-time 3 "http://127.0.0.1:$1/" 2>/dev/null; }
+mkdir -p $H/tmp $H/run
+echo "pre: port=$(liveport) code=$(code $(liveport)) baseline=DS-Bot 0.4.7 sha256=9b6162a6 dsh=0.2.2-rc.5 pnpm=11.7.0 os=Ubuntu 24.04.5 x64"
+[ "$(code $(liveport))" = "000" ] || { echo "ABORT: 已有实例在这个 home 上跑"; exit 8; }
+start=$(date +%s)
+scripts/dsbot-provision/provision.sh $H --appimage $APP > $W/t-hc-provision.out 2>&1; echo "provision rc=$? secs=$(expr $(date +%s) - $start)"
+if [ ! -e /tmp/.X98-lock ]; then
+  cd $W
+  setsid nohup Xvfb :98 -screen 0 1600x1000x24 -nolisten tcp > $W/t-xvfb.out 2>&1 &
+  sleep 1
+fi
+cd $W
+env -u ELECTRON_RUN_AS_NODE HOME=$H TMPDIR=$H/tmp XDG_RUNTIME_DIR=$H/run DBUS_SESSION_BUS_ADDRESS=unix:path=$H/run/no-bus DISPLAY=:98 DSH_LITELLM_API_KEY="$K" setsid nohup ./squashfs-root/AppRun --remote-debugging-port=9355 --no-sandbox > $W/t-app.out 2>&1 &
+echo $! > $W/t-app.pid
+cd $REPO
+i=0; while [ $i -lt 40 ]; do c=$(code $(liveport)); [ "$c" = "401" ] && break; i=$(expr $i + 1); sleep 2; done
+P=$(liveport)
+echo "app: port=$P code=$(code $P) waited=$(expr $i * 2)s"
+PAT="port=$P code=401"
+DSBOT_HOME=$H DSBOT_TRIAL=/nonexistent scripts/health-check.sh > $W/t-hc-1.out 2>&1; rc=$?
+ok "[ $rc = 0 ]" "T1 运行中 rc=0"
+ok 'grep -q "$PAT" $W/t-hc-1.out' "T1 端口取自 host-port.json、web 回 401"
+ok "grep -q 'RESULT: SuperAgent 就绪' $W/t-hc-1.out" "T1 RESULT 就绪"
+FH=$W/fake-log-home; rm -rf $FH; mkdir -p "$FH/.config/DS Bot/logs"; echo "dsh web: http://127.0.0.1:$P/?token=<hidden>" > "$FH/.config/DS Bot/logs/main.log"
+DSBOT_HOME=$FH scripts/health-check.sh > $W/t-hc-3.out 2>&1; rc=$?
+ok '[ $rc = 0 ] && grep -q "$PAT" $W/t-hc-3.out' "T3 只有 0.3.x 日志行时按日志取端口"
+FS=$W/fake-stale-home; rm -rf $FS; mkdir -p "$FS/.config/DS Bot/logs"; echo '{"port": 1}' > "$FS/.config/DS Bot/host-port.json"; echo "dsh web: http://127.0.0.1:$P/?token=<hidden>" > "$FS/.config/DS Bot/logs/main.log"
+DSBOT_HOME=$FS scripts/health-check.sh > $W/t-hc-4.out 2>&1; rc=$?
+ok '[ $rc = 0 ] && grep -q "$PAT" $W/t-hc-4.out' "T4 host-port.json 是死端口时退到日志行"
+node $W/cdp-close.mjs 9355 > $W/t-close.out 2>&1; echo "close: $(cat $W/t-close.out)"
+i=0; while [ $i -lt 25 ]; do [ "$(code $P)" = "000" ] && break; i=$(expr $i + 1); sleep 1; done
+echo "after close: code=$(code $P) secs=$i"
+if [ "$(code $P)" != "000" ]; then python3 scripts/bot-reap $(cat $W/t-app.pid) > /dev/null 2>&1; sleep 3; echo "fallback reap: code=$(code $P)"; fi
+DSBOT_HOME=$H scripts/health-check.sh > $W/t-hc-2.out 2>&1; rc=$?
+ok "[ $rc = 1 ] && grep -q 'code=000' $W/t-hc-2.out && grep -q 'RESULT: 引擎/web 未就绪' $W/t-hc-2.out" "T2 没有实例在跑时报未就绪"
+FE=$W/fake-empty-home; rm -rf $FE; mkdir -p $FE
+DSBOT_HOME=$FE scripts/health-check.sh > $W/t-hc-5.out 2>&1; rc=$?
+ok "[ $rc = 1 ] && grep -q 'port= code=000' $W/t-hc-5.out" "T5 空 home 报未就绪"
+rm -rf $FH $FS $FE
+for xv in $(pgrep -f 'Xvfb :9[8]'); do python3 scripts/bot-reap $xv > /dev/null 2>&1; done
+echo "xvfb98=$(pgrep -f 'Xvfb :9[8]' | wc -l) app-alive=$([ -d /proc/$(cat $W/t-app.pid) ] && echo yes || echo no)"
+echo "=== pass=$pass fail=$fail"
+[ $fail = 0 ]

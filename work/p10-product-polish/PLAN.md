@@ -6,8 +6,9 @@
 
 | 项 | 现值 |
 |---|---|
-| 基座 DS-Bot | 0.3.8，AppImage sha256 16f83114624fade0e1e29f0d902d877938c7cbb9702441e0ada84d895cb7b6de（389242876 字节，存 ~/.cache/hivebot-demo/）；目标：上游最新稳定版，M1 定稿 |
-| 内嵌 DSH | 0.2.2-rc.1（0.3.8 里） |
+| 基座 DS-Bot | 旧基线 0.3.8（AppImage sha256 16f83114624fade0e1e29f0d902d877938c7cbb9702441e0ada84d895cb7b6de）；新基线 0.4.7（2026-12-04 发布，AppImage 424,589,857 字节，sha256 9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0）。两份都存 ~/.cache/hivebot-demo/；M1 正在切换 |
+| 内嵌 DSH | 0.3.8 里是 0.2.2-rc.1；0.4.7 里是 0.2.2-rc.5（cordis 4.1.0）。node v24.21.0、pnpm 11.7.0、yaml 2.9.1 两版相同 |
+| 上游仓库 | Fei-Craft/DS-Bot（原 Fei2411/DS-Bot），Apache-2.0（2026-12-08 用 gh api 核实） |
 | SuperAgent 依赖 | peerDependencies 全在 ^0.2.1-alpha.2 线（cordis 4.0.5-alpha.1） |
 | AppImage 自带运行时 | node v24.21.0 / pnpm 11.7.0 |
 | 模型网关 | 本机 OpenAI 兼容网关 http://127.0.0.1:4001/v1 + glm-5.3-flash（私有，不入库） |
@@ -35,8 +36,8 @@
 
 | 里程碑 | 做什么 | 出口门 |
 |---|---|---|
-| M0 清点定标（进行中） | 实机走查（0.3.8）、基座差异评估；毛边清单和差异清单入库 | 两份清单入库；本 PLAN 定稿 |
-| M1 基座更新与接口对齐 | DS-Bot 升到最新稳定版；SuperAgent 的 dsh 依赖与行为随之更新；接口对齐矩阵（骨架、patch 条目、bundle 注册、yaml 库、运行时路径、数据目录、TEAM_TOOLS、内嵌 dsh 版本）；三项与 dsh 版本强耦合的修复一起做：AC-4 最小权限、AC-2 本地消息不回灌、TEAM_TOOLS 派活的因果断言 | 新基线上 fresh-boot、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
+| M0 清点定标（已完成 2026-12-08） | 实机走查（0.3.8）、基座差异评估；毛边清单和差异清单入库 | 两份清单已入库：evidence/product-audit-2026-12-08/REPORT.md、evidence/base-eval-2026-12-08/report.md |
+| M1 基座更新与接口对齐 | DS-Bot 切到 0.4.7（安装器与插件实测原样可用，见 evidence/base-eval-2026-12-08/report.md）。要做：①三个靠日志取端口的脚本改读 host-port.json（health-check.sh 已完成；fresh-boot.sh 与 verify-overlay-linux.sh 待做，0.4.x 单机起引擎不再给 URL，要改走 IPC 或官方 CLI）；②版本文案、下载地址、首启弹窗说明（匿名统计默认开）；③Windows 包换 0.4.7；④接口对齐矩阵逐项留结论；⑤三项与 dsh 版本强耦合的修复：AC-4 最小权限、AC-2 本地消息不回灌、TEAM_TOOLS 派活的因果断言；⑥复核两个疑点（一条消息两个 PONG、worker 自称） | 新基线上 fresh-boot A1–A4、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
 | M2 Linux 主路径好用 | 安装一条命令（安装器自己生成骨架）、key 引导、预构建产物免联网构建、AC-3 可见性、清掉走查里的 P0 / P1 毛边；末尾做半天 Windows 预研（PowerShell 能否复现 Linux 的合并与卸载语义） | AC-1、AC-3 通过；主路径连跑 10 次零回灌 |
 | M3 Linux 稳 | 可重放的主路径回归、四种故障注入、连续 20 单元、崩溃恢复、每轮健康趋势 | AC-5、AC-6 通过 |
 | M4 Windows 适配 | 与 Linux 共用同一套语义；虚拟机实测 | AC-7 通过 |
@@ -50,6 +51,7 @@
 - 一轮只做一类结构性变更（基座版本、安装器语义、权限模型不同时动）；时间盒 90 分钟，超时就记下现状收尾。
 - 停线（不再试，先弄清原因）：同一个根因假设被证伪两次；健康读数与实测矛盾（先改断言）；要换基线或动不可逆的操作；连续两轮没有新的证据；需要用户定范围或品味。
 - 问用户只限：需求与范围、品味偏好、不可逆操作。
+- 安全：起任何 DS-Bot 引擎前显式设 DSH_HOME。本会话 shell 继承的 DSH_HOME 指向真实数据目录，2026-12-08 出过一次事故（evidence/incident-2026-12-08-dsh-home-leak.md）。
 - 变更走 PR：分支 → PR（写明验收项与证据）→ 独立审查 → 合并。
 
 ## 4. 证据与对外表述
@@ -72,11 +74,15 @@
 
 ## 6. 现在做什么
 
-- [ ] M0：收实机走查报告，毛边清单入库（按 P0 / P1 / P2 分级）
-- [ ] M0：收基座差异评估报告，差异清单入库，定新基线版本
-- [ ] M1：用新基线内嵌的 dsh 版本做一次 peerDependencies 解析实验，确认插件装得上
-- [ ] M1：按差异评估的施工清单升级 DS-Bot 与 SuperAgent
-- [ ] M1：AC-4 最小权限、AC-2 本地消息不回灌，补断言
+- [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框随换基座消失。
+- [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。
+- [x] M1：health-check.sh 端口改读 host-port.json（0.4.7 上 7 项回归通过，日志 evidence/m1-health-check-2026-12-08.txt）。
+- [ ] M1：fresh-boot.sh 适配 0.4.x（引擎就绪和接口地址怎么拿），在 0.4.7 上重跑 A1–A4。
+- [ ] M1：verify-overlay-linux.sh 同样的取端口问题。
+- [ ] M1：版本文案、下载地址、首启弹窗说明。
+- [ ] M1：AC-4 最小权限、AC-2 本地消息不回灌，补断言。
+- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。
+- [ ] M1：在 0.4.7 上重做一次实机走查（界面已换成 DS-Bot 自家前端，0.3.8 的走查结论不能照搬）。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）
 

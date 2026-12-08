@@ -1,0 +1,72 @@
+{
+ "setup": {
+  "machine": {
+   "stateDir": "/tmp/dsbot-trial/audit/home/.ds-bot/superagent-state",
+   "promptMaxChars": 100000,
+   "admissionContextMaxPages": 10,
+   "admissionContextTimeoutMs": 15000
+  },
+  "problem": null,
+  "feishuProblem": null,
+  "accounts": {
+   "agent": null,
+   "feishu": null
+  }
+ },
+ "load": {
+  "running": 0,
+  "queued": 0,
+  "maxWorkers": 3
+ },
+ "masterId": "session-7df8ca12-52b4-446e-bc02-2a83274e4cac",
+ "paused": false,
+ "health": {
+  "runtime": {
+   "state": "ready",
+   "detail": "Orchestrator is ready",
+   "at": "2026-12-08T15:53:08.113Z"
+  },
+  "tools": {
+   "state": "ready",
+   "detail": "Every worker session has its required tools"
+  },
+  "relay": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.770Z"
+  },
+  "notice": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.771Z"
+  },
+  "launch": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.771Z"
+  },
+  "delivery": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.771Z"
+  },
+  "assessment": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.771Z"
+  },
+  "reply": {
+   "state": "ready",
+   "detail": "Nothing waiting",
+   "at": "2026-12-08T15:53:07.771Z"
+  },
+  "evals": {
+   "state": "ready",
+   "detail": "No unavailable Eval in the last hour"
+  },
+  "models": {
+   "state": "ready",
+   "detail": "No managed Session is waiting on a model budget retry"
+  }
+ }
+}

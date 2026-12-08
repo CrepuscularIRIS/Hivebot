@@ -171,5 +171,6 @@ Windows 见 `scripts/win-package/README.md`（`setup.bat` 一键：官方安装�
 ## 环境地雷（开发笔记）
 
 - `ELECTRON_RUN_AS_NODE=1` 会把 Electron 降级成 Node CLI——从带这个变量的环境起 GUI 要先 `env -u ELECTRON_RUN_AS_NODE`。
+- shell 里若继承了 DSH 桌面端的 `DSH_HOME`（指向真实数据目录 `~/.dsh`），裸起 `resources/app/src/host.mjs` 会让 DS-Bot 把那里当成自己的数据目录。只改 `HOME` 不够，必须显式设 `DSH_HOME=<试验 home>/.ds-bot`（`scripts/fresh-boot.sh` 是这么做的）。2026-12-08 出过一次，记录在 `work/p10-product-polish/evidence/incident-2026-12-08-dsh-home-leak.md`。
 - npm 直连不通：安装器的构建与安装两步默认都走 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`。
 - 同一个 home 上起两个引擎会互抢锁：安装、撤销前先完全退出；判活用 `pgrep -f 'resources/app/src/host[.]mjs'`（进程名是 node，`pgrep -x node` 认不出路径）。

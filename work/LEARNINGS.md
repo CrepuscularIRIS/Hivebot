@@ -221,3 +221,8 @@
 1. **根因**：DSH 宿主自身跑在 Electron 里，会话 env 注入 `ELECTRON_RUN_AS_NODE=1`——被测 electron 以纯 node 模式启动（`require('electron')` 返回路径字符串、`app` undefined、开不了窗），playwright 全线 "Process failed to launch!"（2 秒内齐挂=环境级）。**诊断特征**：electron 二进制正常（--version 好）、绕过 playwright 直跑零输出即退
 2. **修法**：tests/support/sdk-env.ts `HOST_ONLY_ENV_KEYS=['ELECTRON_RUN_AS_NODE']`，sdkChildEnv 在 {...process.env} 副本上 delete（worker env 不动）。以后宿主再注入别的 Electron 劫持键，加进该数组即可
 3. **通用教训**：宿主注入的 env 键会静默改变被测进程行为模式——凡「昨天还绿今天全挂」且失败模式一致（非断言红、是进程起不来），先 `env | sort` diff 一次正常终端 vs 会话 env，再查代码
+## 2026-12-08 · 裸起 DS-Bot 引擎把文件写进了真实 ~/.dsh（p10 实机走查）
+
+1. **根因**：DSH 桌面端会话里的 shell 继承 `DSH_HOME=/home/lingxufeng/.dsh`（还有 `DSH_PROFILE`、`DSH_PROFILE_DIR`）。走查子代理只改了 `HOME` 就裸起 `node host.mjs`，DS-Bot 0.3.8 的 host 就把真实 `~/.dsh` 当成自己的 DSH_HOME：建了 `profiles/ds-bot`、`profiles/app-onboarding.patch.yml`、`profiles/goal.patch.yml`、`bot/`、一个会话目录，并往 `storages/workspace.json` 加了一条工作区。Electron 方式启动不受影响（主进程自己设 DSH_HOME）；`scripts/fresh-boot.sh` 显式 export 了 DSH_HOME，也不受影响。
+2. **处置**：外来文件全部挪到 `~/.cache/hivebot-demo/leak-2026-12-08/`，`workspace.json` 只删那一条。没有用户的原有文件丢失，那个会话里没有任何对话。
+3. **通用教训**：从别的应用的会话里起「同款引擎」前，先用 `env | grep` 找出指向真实数据的变量（名字带 HOME、PROFILE、DIR 的），逐个显式覆盖；只改 `HOME` 不够。派子代理做这类事时，把这一条写进它的硬约束，并要求它启动后立刻核对目标目录里有没有多出东西。

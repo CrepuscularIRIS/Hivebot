@@ -1621,3 +1621,10 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 立项：goal-9405d918（上限 500 轮，第 2 版 objective 含「先 Linux、基座全更新」）。PLAN：10 条验收项、6 个里程碑与出口门、每轮纪律与停线条件。方案顾问意见采纳 9 条、改写 1 条、暂缓 1 条（PLAN 附录 B，原文 evidence/advisor-plan-review-2026-12-08.json）。
 - 并行：两个只读子代理在跑——实机走查（0.3.8，/tmp/dsbot-trial/audit/）、DS-Bot 0.4.7 基座差异评估（/tmp/bot-demo-047/）。机器 12-01 重启后 /tmp 被清，DS-Bot 0.3.8 重新下载到 ~/.cache/hivebot-demo/（sha256 16f83114…）。
 - 下一步：收两份报告 → 定新基线 → M1 基座更新与接口对齐。
+## 2026-12-08 11:31 · M0 收口、M1 起步: 两份清点入库 + health-check 适配 0.4.x + 一次写进真实 ~/.dsh 的事故处置
+
+- 基座差异评估（只读子代理；主会话复核了 AppImage 校验和、host-port.json、卸载后的 bundle 列表、三张截图、上游许可证）：DS-Bot 0.4.7 上安装器和插件原样可用（provision、重跑、uninstall 都 exit 0，Chief 用我们的模型开场，编排面 200）；从 0.3.8 的 home 原地换到 0.4.7 也通。唯一会断的是「靠日志里的 dsh web 行取端口」的三个脚本（0.4.x 不再打印，端口在 ~/.config/DS Bot/host-port.json）。上游仓库已迁到 Fei-Craft/DS-Bot（Apache-2.0）。报告 work/p10-product-polish/evidence/base-eval-2026-12-08/report.md。
+- 实机走查（只读子代理，0.3.8，38 分钟）：核心流程纯操作约 12 分钟；建团队、@、派活、重启都顺，手打 @ 丢消息的老问题没有复现。最伤的三处：每次启动弹更新框且焦点在 Download（换基座后消失）、权限显示 Workspace 实际被放宽、没带 key 时界面零提示。全程没有出现插件卡片，库里 trigger=2、ticket=0，插件在主路径里零存在感。报告与截图在 work/p10-product-polish/evidence/product-audit-2026-12-08/。
+- 事故：走查子代理裸起 headless 引擎时继承了本会话的 DSH_HOME=/home/lingxufeng/.dsh，DS-Bot 0.3.8 往真实 ~/.dsh 写了 6 处。已全部挪到 ~/.cache/hivebot-demo/leak-2026-12-08/，workspace.json 只删多出的那一条；没有用户原有文件丢失，那个会话里没有对话。记录 work/p10-product-polish/evidence/incident-2026-12-08-dsh-home-leak.md，教训进 work/LEARNINGS.md。
+- M1：scripts/health-check.sh 端口候选改为「engine.sh url、host-port.json、日志行」，取第一个能连上的；0.4.7 上 7 项回归通过（运行中就绪、只有 0.3.x 日志行、死端口回退、未运行、空 home）。证据 work/p10-product-polish/evidence/m1-health-check-2026-12-08.txt。
+- 下一步：fresh-boot.sh 适配 0.4.x，在 0.4.7 上重跑 A1–A4，版本文案，最小权限与不回灌。

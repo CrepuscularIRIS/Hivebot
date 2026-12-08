@@ -1,0 +1,95 @@
+== W0: 包内容 ==
+  OK    zip 里有 install.ps1
+  OK    zip 里有 uninstall.ps1
+  OK    zip 里有 hivebot-common.ps1
+  OK    zip 里有 patch-merge.mjs
+  OK    zip 里有 cordis.patch.win.yml
+  OK    zip 里有 setup.bat
+  OK    zip 里有 README.md
+  OK    zip 里有 DS-Bot-0.4.7-win-x64.exe
+  OK    install.ps1 带 UTF-8 BOM
+  OK    uninstall.ps1 带 UTF-8 BOM
+  OK    hivebot-common.ps1 带 UTF-8 BOM
+  OK    官方安装器 sha256
+  OK    包里的插件 = 仓库当前构建
+  OK    包里的合并脚本 = Linux 用的那份
+  OK    模板首行是标记
+  OK    脚本里没有 0.3.8 的字样
+== W1: DS-Bot 从没启动过（setup.bat 的路径：先装增强包，后首启）==
+  OK    install.ps1 退出码
+  OK    输出：profile 是新建的
+  OK    输出：key 的去向说清楚了
+  OK    profile 是四个骨架文件加 node_modules（没有多余东西）
+  OK    node_modules 里只有插件
+  OK    bundle 注册 = 0.4.7 首启骨架 + dsh-superagent
+  OK    没有临时文件残留
+  OK    cordis.patch.yml = 模板渲染结果
+        chief=session- orch=200 bound=yes master=workspace-write/ask/decorated=false
+  OK    首启：引擎用预置 profile 起来了，插件激活并绑到 Chief；Chief 会话是 profile 默认权限、没被插件装饰
+== W2: DS-Bot 先首启、后装增强包（README 手动安装的路径）==
+  OK    install.ps1 退出码
+  OK    输出：备份了原文件
+  OK    输出：原文件是空骨架
+  OK    备份 = 接入前的原文件（逐字节）
+  OK    patch 里三条安装器条目
+  OK    package.json 只多了一行注册（其余逐字节）
+  OK    cordis.yml / pnpm-workspace.yaml 没动
+  OK    插件入口 = 包里的
+  OK    插件目录文件数 = overlay 的
+  OK    再跑一次 install.ps1 退出码
+  OK    输出：插件与配置都是 up to date
+  OK    输出：bundle 已注册
+  OK    第二次运行后所有文件逐字节不变（幂等）
+  OK    没有临时文件残留
+== W3: 你在 DS-Bot 设置界面里改过的东西，重装与撤销都不丢 ==
+  OK    模拟：llm-pi-ai 里多了你自己的 provider，文件尾多了一条停用开关
+  OK    换 -Model 重跑 install.ps1 退出码
+  OK    输出：条目级合并
+  OK    你加的 provider 还在
+  OK    停用开关那条还在
+  OK    默认模型换成 glm-5.3-pro，旧的模型名不再出现
+  OK    备份没有被第二次接入覆盖
+== W4: 撤销（你加过东西：只摘安装器的，其余保留）==
+  OK    uninstall.ps1 退出码
+  OK    输出：只摘安装器条目、其余 2 条保留
+  OK    输出：摘掉 bundle 注册
+  OK    输出：状态目录默认保留
+  OK    你加的 provider 和停用开关都还在
+  OK    安装器写的东西一点不剩
+  OK    package.json 逐字节回到接入前
+  OK    插件目录连同空的 node_modules 一起删了
+  OK    备份已清掉
+  OK    状态目录没动
+  OK    uninstall.ps1 -PurgeState 退出码
+  OK    状态目录已删
+  OK    重复撤销是空操作
+== W5: 撤销后引擎回到未接入状态 ==
+        chief=- orch=404 bound=no master=undefined/undefined/decorated=undefined
+  OK    编排面 404（插件不再加载）
+== W6: DS-Bot 正在运行时拒绝，什么都不改 ==
+  OK    install.ps1 退出码
+  OK    输出：DS-Bot 正在运行
+  OK    uninstall.ps1 退出码
+  OK    文件没被碰
+  OK    插件没装进去
+== W7: 找不到 DS-Bot 的运行环境时停下，不覆盖配置 ==
+  OK    不带 -NodeExe / -InstallDir 时 install.ps1 退出码
+  OK    输出：需要 DS-Bot 的安装目录或 Node
+  OK    原配置没动
+  OK    插件没装进去
+  OK    指对安装目录后重跑 install.ps1 退出码
+  OK    uninstall.ps1 退出码
+  OK    输出：整份还原备份
+  OK    没改过配置的话：cordis.patch.yml 逐字节回到接入前
+== W8: 接入前你已配好默认模型：接入时不丢，撤销后逐字节还原 ==
+  OK    install.ps1 退出码
+  OK    接入后：你的设置条目在，默认模型换成我们的
+  OK    uninstall.ps1 退出码
+  OK    输出：只摘安装器条目、其余 2 条保留
+  OK    撤销后：cordis.patch.yml 逐字节回到你接入前的文件（含默认模型 deepseek）
+== W9: DS-Bot 已卸载、也没有 Node 时的退路（PowerShell 自己改 JSON）==
+  OK    uninstall.ps1 退出码
+  OK    bundle 与依赖键都摘掉了，JSON 仍合法
+  OK    插件目录删了
+pass=81 fail=0
+== PASS: Windows 增强包的安装 / 合并 / 卸载语义在 Linux 等价环境验证通过（未覆盖：注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本）==

@@ -77,6 +77,8 @@ export class Runtime extends Service implements SourceHost {
   private readonly board = new HealthBoard()
   private readonly runtimeHealth = this.board.claim('runtime', { state: 'starting', detail: '' })
   masterId: string  // R5：live 校验可重写（ds-bot 重建 Chief 会话场景）
+  /** 没有主 bot 时插件自建的兜底会话 id；主会话是它或钉了 masterSessionId 时，这个主会话归插件管（独立部署）。 */
+  private readonly ownMasterId: string
   private masterWatch: LocalMasterWatch | undefined
   private readonly sourceLinks = new TextCache(200_000)
   private readonly stopped = new AbortController()
@@ -112,7 +114,8 @@ export class Runtime extends Service implements SourceHost {
       const discoverDataDir = machine.dataDir ?? process.env.PBOTS_DATA_DIR
       // goal-0acebfbf: DS-Bot 基底——bot/state.json mainBotIds[0] 优先（Chief），m3 bots.json 兜底。
       const discovered = readDsBotMainBotId(discoverDataDir) ?? readDiscoveredMasterId(discoverDataDir)
-      const masterId = this.masterId = resolveMasterId(machine.masterSessionId, discovered, store.get(KV.runtime.masterId) ?? undefined, `orchestrator-${key(machine.stateDir)}`)
+      const ownMasterId = this.ownMasterId = `orchestrator-${key(machine.stateDir)}`
+      const masterId = this.masterId = resolveMasterId(machine.masterSessionId, discovered, store.get(KV.runtime.masterId) ?? undefined, ownMasterId)
       // B32：pin 命中不回写 KV——换绑后清空 masterSessionId 即回退到已存值（plan Task 2 语义）。
       if (!machine.masterSessionId?.trim()) store.set(KV.runtime.masterId, masterId)
       const commands = this.commands = new Commands(() => setup.deployment, setup.commandEnvironment, this.lifetime)
@@ -132,7 +135,7 @@ export class Runtime extends Service implements SourceHost {
         feishuPageSize: () => feishuSettings(sources).readPageSize, sourceLink: link }
       const sessions = this.sessions = new Sessions({ context: ctx, store, prompts, effects, health: board.claim('models'),
         toolHealth: board.claim('tools', { state: 'ready', detail: 'Every worker session has its required tools' }), masterId: () => this.masterId,
-        lifetime: this.lifetime, dataDir: machine.dataDir,
+        lifetime: this.lifetime, dataDir: machine.dataDir, decorateMaster: id => this.ownsMaster(id),
         closing: () => this.closing(), environment,
         tools: (agent, ticket) => ticket ? executorTools(this.toolHost, ticket) : mainTools(this.toolHost, agent) })
       const policyChanged: EngineForSettings['policyChanged'] = (from, to, effects) => { this.engine.policyChanged(from, to, effects) }
@@ -146,7 +149,8 @@ export class Runtime extends Service implements SourceHost {
         deliver: (id, text) => sessions.prompt(this.masterId, id, text, 'wake'), candidateCard: candidate => candidateCard(links, candidate) })
       const outbox = this.outbox = new Outbox({ store, effects, sources, commands, paused: () => this.paused() })
       const { assessor, executor } = this
-      const policy = () => settingsPolicy(store.settings(), sources)
+      // p10（2026-12-08）：主会话是 DS-Bot 的 Chief 时，它里面的用户消息只记账（见 policy.ts 的 watching）。
+      const policy = () => settingsPolicy(store.settings(), sources, trigger => trigger.source === 'local' && !this.ownsMaster(this.masterId))
       const engine = this.engine = new Engine({ repo: store, scope: sources, policy, assessor, executor,
         outbox, prepareTicket: (ticket, outcome) => executor.prepare(ticket, outcome), emit: event => {
           // Notify the main Session only about domain events it did not initiate itself.
@@ -222,6 +226,11 @@ export class Runtime extends Service implements SourceHost {
   pump(): Promise<void> { return this.passes.pump() }
   sendReplies(): Promise<void> { return this.outbox.sent() }
   private closing(): boolean { return this.closingFlag }
+  /**
+   * p10（2026-12-08）：主会话归不归本插件管。钉了 masterSessionId、或它就是插件自建的兜底会话 → 归（独立部署：挂本插件的提示词和工具）；
+   * 否则它是 DS-Bot 的主 bot（Chief）→ 不归：只被监听（记账），不装饰、不替它开工单、不往它的会话里投卡片。
+   */
+  ownsMaster(id: string): boolean { return !!this.machine.masterSessionId?.trim() || id === this.ownMasterId }
   /** Hold evaluation, dispatch, and outbound delivery while paused or awaiting setup; sources still record incoming triggers. */
   private paused(): boolean { return !this.setup.configured() || this.store.settings().paused }
   private async initialize(): Promise<void> {

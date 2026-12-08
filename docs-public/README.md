@@ -10,7 +10,7 @@
 ```
 ┌────────────────────────── Hivebot（当前形态）──────────────────────────┐
 │  DS-Bot AppImage   独立桌面 app（Electron 壳 + pinned DSH 0.2.2 引擎） │
-│  dsh-superagent    编排插件：盯住 Chief 主 bot 会话（watch 记账/评估/兜底）│
+│  dsh-superagent    监工插件：盯住 Chief 主 bot 会话，只做 watch 记账       │
 │  ds-bot            原生插件：TEAM_TOOLS 30 个多 bot 编排工具          │
 │  scripts/          provision.sh 一键安装 / uninstall.sh 撤销 / 验收回归   │
 └────────────────────────────────────────────────────────────────────────┘
@@ -34,11 +34,11 @@ DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAg
 ## 架构（路径 A：零 fork 双插件）
 
 - **主 bot（Chief）**：ds-bot 原生 Main Bot。SuperAgent 经 `watchLocalMaster`
-  盯住 Chief 会话（masterId 自动发现 + 换段即时重绑 + 崩溃自愈），做 watch 记账、
-  评估与 ticket 异步兜底——不替换、不改名（keepTitle）。
+  盯住 Chief 会话（masterId 自动发现 + 换段即时重绑 + 崩溃自愈）做 watch 记账——
+  不替换、不改名（keepTitle），也不换 Chief 的系统提示、不收它的工具、不往它的对话里投卡片（2026-12-08 起）。
 - **多 bot 编排**：ds-bot TEAM_TOOLS（create_bot/message_bot/post_to_group 等 30 个）
-  为主执行层；模型自然选择（R13 实证）；SuperAgent 提供增值（watch 记账/
-  eval_read/ticket 异步队列兜底）。
+  为主执行层；模型自然选择（R13 实证）；SuperAgent 只做 watch 记账（开工单、
+  派 worker 的那套只在独立部署时启用）。
 - **kickoff 人格**：建 bot 即主动开场（roster kickoff→waitForModel→applyModel 路径），
   UI 选模型后释放——「打开进入会先回复我」原生满足。
 - **崩溃自愈**：proper-lockfile stale 语义 + mtime 强制过期（强杀后立即重启可恢复）。

@@ -11,6 +11,9 @@
 #   A2.7  经 /api/bot update-bot 给 Chief 选模型，等 kickoff 释放、Chief 在首条人类消息前开口
 #   A3    开场判据——只有 PASS 算过；FAIL 和 SKIP（四种成因）都 RC=1
 #   A4    首条编排（api/bot send）→ worker 建文件、落盘 marker、Chief 回话
+#   A5    Chief 会话权限 = profile 默认，且插件没有装饰它（不换提示、不收工具）
+#   A6    零回灌：插件没往 Chief 会话投任何消息；用户消息在插件库里只记账（ignore / watchOnly），没有工单
+#   A7    重启引擎再跟 Chief 说一句话：它实际用的系统提示和工具清单还是 DS-Bot 原生的
 # 判定只在 fresh_boot_evidence.py；反例回归在 scripts/tests/fresh_boot_evidence_test.py。
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
@@ -123,21 +126,23 @@ console.log('A2.5 OK: orchestrator activated, masterId=chief');
 // A5（AC-4 最小权限）：Chief 会话的实时权限要等于 profile 的默认这一对。沙箱模式和审批策略成对读——DS-Bot 会把
 // 「全权但审批不是 never」归一成 workspace-write，只看沙箱会把「界面 Workspace、实际全权」判成通过。读数来自插件自己的
 // /orchestrator/api/state（活的 sandboxPolicy / approval），不是界面文字。
-// 先等一小会儿看 Chief 带上插件装饰没有（重启后才会，首启不会——已知缺陷，见 Sessions.decorate），最多 15 秒；等不到也照样断言。
+// 还要插件没装饰 Chief（decorated=false）：2026-12-08 实测此前引擎一重启，插件就把 Chief 接管成自己的 orchestrator——系统提示
+// 19.8K 字换成 41.9K 字的插件提示（原生小节归零）、收走 bash / write / web_search 等 16 个工具、挂上 14 个编排工具。等读数出现（重绑后才有），最多 15 秒。
 const permState = () => fetch(BASE + '/orchestrator/api/state', {headers:{'x-orchestrator-request':'1', cookie, origin: BASE}}).then(r => r.json()).catch(() => null);
 let view = null, mine;
 for (let i = 0; i < 5; i++) {
   const pv = await permState();
   view = pv && pv.permissions;
   mine = view && Array.isArray(view.sessions) ? view.sessions.find(s => s.role === 'master' && s.sessionId === chiefId) : undefined;
-  if (mine && mine.decorated) break;
+  if (mine) break;
   await new Promise(r => setTimeout(r, 3000));
 }
 const isDefault = s => !!s && !!view.default && s.sandbox === view.default.sandbox && s.approval === view.default.approval;
 if (!mine) { console.log('A5 FAIL: no live permission readout for chief', JSON.stringify(view)?.slice(0,200)); process.exit(1); }
+if (mine.decorated) { console.log('A5 FAIL: the plugin decorated the Chief session (its prompt and tools would be replaced)', JSON.stringify(mine)); process.exit(1); }
 if (!isDefault(mine)) { console.log('A5 FAIL: chief permission', JSON.stringify(mine), 'default', JSON.stringify(view.default)); process.exit(1); }
 for (const s of view.sessions) if (s.role === 'worker' && !isDefault(s)) { console.log('A5 FAIL: worker permission', JSON.stringify(s), 'default', JSON.stringify(view.default)); process.exit(1); }
-console.log('A5 OK: chief permission ' + mine.sandbox + '/' + mine.approval + ' = profile default' + (mine.decorated ? '' : ' (chief not decorated on first boot: known)'));
+console.log('A5 OK: chief permission ' + mine.sandbox + '/' + mine.approval + ' = profile default; chief session left native (plugin did not decorate it)');
 // A2.7: 给 Chief 选模型。update-bot 与 UI 里点选模型是同一条产品通道（body.model 经 rt.resolveModel 按 id/name 匹配）。
 // DS-Bot 的开场白要等 Bot 有模型才投递（roster.js releaseKickoff: greeting === undefined || !bot.model → false），
 // 不选模型主会话里连 kickoff relay 都没有、A3 永远判不了（r17–r20 实证：旧判据把这些轮次当成了通过）。
@@ -184,10 +189,54 @@ process.exit(marker ? 0 : 1);
 " --input-type=module 2>&1
 RC=$?
 echo "boot-check exit: $RC"
+# A6（AC-2 零回灌）/ A7（重启后 Chief 还是原生的）。2026-12-08 实测（改之前）：首条人类消息让插件往 Chief 会话投了一张
+# candidate 卡；引擎重启后插件把 Chief 接管成自己的 orchestrator。判据单一真源 fresh_boot_evidence.py：--no-echo 会话文件和
+# 插件自己的库两头查，--chief-native 读最新一次请求实际用的系统提示和工具清单（不是界面文字）。
+echo "== A6/A7: Chief 会话不被插件接管、不回灌 =="
+probe() { DSBOT_TRIAL="$TRIAL" DSBOT_STATE="$TRIAL/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" "$@" 2>&1; }
+kill_own # 先停引擎：会话文件和插件库都落盘后再读
+OUT=$(probe --no-echo); RC6=$?
+echo "A6 first run: $OUT"
+[ "$RC6" -eq 0 ] || { echo "A6 FAIL: 插件往 Chief 会话里投了东西，或记账不对（见上面 problems）"; RC=1; }
+OUT=$(probe --chief-native); case "$OUT" in "chief-native=ok "*) echo "A7.1 first boot: $OUT";; *) echo "A7.1 FAIL: 首启的 Chief 就不是原生的: $OUT"; RC=1;; esac
+BEFORE=$(probe --wait-request 0); BEFORE=${BEFORE#requests=}
+# 重启引擎，再跟 Chief 说一句话，等它真的问了一次模型（请求数超过重启前）才读
+rm -f "$FRESH/.ds-bot/bot/state.lock"
+spawn_engine
+engine_wait 45 || { echo "A7 FAIL: 重启后引擎没起来（看 $LOG）"; exit 1; }
+TOKEN=$(echo "$URL" | grep -oP 'token=\K[^ ]+')
+PORT="$PORT" TOKEN="$TOKEN" node -e "
+const { PORT, TOKEN } = process.env;
+const BASE = 'http://127.0.0.1:' + PORT;
+const r1 = await fetch(BASE + '/?token=' + TOKEN, {redirect:'manual'});
+const cookie = (r1.headers.get('set-cookie')||'').split(';')[0];
+const call = (endpoint, payload) => fetch(BASE + '/api/bot', {method:'POST', headers:{'content-type':'application/json', cookie}, body: JSON.stringify({endpoint, payload})}).then(r=>r.json());
+const st = await call('state', {since:0});
+const chiefId = st.value ? (st.value.mainBotIds||[])[0] : null;
+if (!chiefId) { console.log('A7 FAIL: no chief after restart'); process.exit(1); }
+const send = await call('send', {sessionId: chiefId, text: 'In one short line: who are you and what do you run for me?'});
+if (!send.ok) { console.log('A7 FAIL send:', JSON.stringify(send).slice(0,120)); process.exit(1); }
+console.log('A7 restart OK, message sent to Chief');
+" --input-type=module 2>&1 || RC=1
+ok=3
+for i in $(seq 1 40); do
+  OUT=$(probe --wait-request "$BEFORE"); ok=$?
+  [ "$ok" -eq 0 ] && break
+  sleep 3
+done
+[ "$ok" -eq 0 ] || { echo "A7 FAIL: 重启后 Chief 120 秒内没有新的模型请求: $OUT"; RC=1; }
+sleep 2 # 等这一步的 system/message 落盘
+OUT=$(probe --chief-native); RC7=$?
+case "$OUT" in "chief-native=ok "*) echo "A7.2 after restart: $OUT";; *) echo "A7 FAIL: 重启后 Chief 不是原生的（插件接管了它）: $OUT"; RC=1;; esac
+[ "$RC7" -ne 3 ] || { echo "A7 FAIL: 读不到重启后的请求"; RC=1; }
 # A3+A4 证据（文件层，作者级断言——纠错轮 Codex 审查 #1：关键词命中≠Chief 在首条 user 前开场；marker 存在≠worker 写）
 # 判据单一真源在 scripts/fresh_boot_evidence.py（4b922fde 复测 #5：反例回归测试在 scripts/tests/）
+kill_own # 终局证据在引擎停掉后读
 EVID=$(DSBOT_TRIAL="$TRIAL" python3 "$REPO/scripts/fresh_boot_evidence.py")
 echo "evidence: $EVID"
+OUT=$(probe --no-echo); RC6=$?
+echo "A6 final: $OUT"
+[ "$RC6" -eq 0 ] || { echo "A6 FAIL: 重启后那轮里插件往 Chief 会话投了东西，或记账不对（见上面 problems）"; RC=1; }
 # A3 只有 PASS 算过。SKIP 的四种成因——主 bot 身份没解析到 / 没有主 bot 的会话文件 /
 # kickoff relay 投了但 Chief 没在首条人类消息前开口 / 连 kickoff relay 都没有——都不是通过。
 # 旧版放行 kickoff-not-released（理由：无 UI 流程里未释放）已被 r21 证伪：纯 API 流程选了模型，
@@ -201,7 +250,10 @@ esac
 [ -n "$EVID" ] || echo "  (evidence 行是空的：判据自己崩了。手动跑 DSBOT_TRIAL=$TRIAL python3 $REPO/scripts/fresh_boot_evidence.py 看报错)"
 echo "$EVID" | grep -q 'A4-worker=PASS' || RC=1
 echo "$EVID" | grep -q 'A4-chief=PASS' || RC=1
-if [ "$KEEP" != "--keep" ]; then
-  kill_own
+if [ "$KEEP" = "--keep" ]; then
+  # 保留环境供走查：引擎重新起来（上面的终局证据是停着读的），地址在 $ENGINE_URLF
+  rm -f "$FRESH/.ds-bot/bot/state.lock"
+  spawn_engine
+  engine_wait 45 && echo "kept: engine pid=$BOOT_PID（地址在 $ENGINE_URLF）"
 fi
 exit $RC

@@ -1,0 +1,29 @@
+##### home38（0.3.8 的 home，被 0.4.7 原地升级过，重启过多次）
+== 0) 升级前：上一次运行留在会话文件里的记录（预期：不是原生的）
+chief-native=fail problems=[plugin prompt replaced the native one; native prompt marker missing: How your Bot team works; native tool missing: write; native tool missing: web_search; plugin tools on the main session: orchestrator_eval,orchestrator_eval_decide,orchestrator_eval_read,orchestrator_policy_sync,orchestrator_prompts_save,orchestrator_read,orchestrator_reply,orchestrator_route,orchestrator_settings_save,orchestrator_thread_unsubscribe,orchestrator_ticket_note,orchestrator_ticket_request_status,orchestrator_ticket_retry,orchestrator_trigger_requeue] requests=1 prompt_chars=41907 tools=52
+rc=4
+== 1) 装新版插件（源码目录取仓库里的 app/superagent）
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 8afb78fc1b3ab64616d17638d
+provision rc=0
+message sent to Chief
+== 2) 升级并重启后，Chief 最新一次请求实际用的：
+chief-native=ok problems=[] requests=2 prompt_chars=19801 tools=51
+== 3) 这一轮插件库里的新记账（旧 trigger 是升级前留下的，只作参考）
+no-echo=fail plugin_messages=0 triggers=2 tickets=0 effects=0 problems=[trigger local:session-3ca2f8a5-3536-46de-b85e-1a… has 0 decisions; trigger local:session-3ca2f8a5-3536-46de-b85e-1a… has 0 decisions]
+engines left: 0
+exit=0
+
+##### home（0.4.7 的 GUI home，重启过多次）
+== 0) 升级前：上一次运行留在会话文件里的记录（预期：不是原生的）
+chief-native=fail problems=[plugin prompt replaced the native one; native prompt marker missing: How your Bot team works; native tool missing: bash; native tool missing: write; native tool missing: web_search; plugin tools on the main session: orchestrator_eval,orchestrator_eval_decide,orchestrator_eval_read,orchestrator_policy_sync,orchestrator_prompts_save,orchestrator_read,orchestrator_reply,orchestrator_route,orchestrator_settings_save,orchestrator_thread_unsubscribe,orchestrator_ticket_note,orchestrator_ticket_request_status,orchestrator_ticket_retry,orchestrator_trigger_requeue] requests=1 prompt_chars=41907 tools=49
+rc=4
+== 1) 装新版插件（源码目录取仓库里的 app/superagent）
+  plugin:  installed dsh-superagent from /home/lingxufeng/bot/app/superagent (source 8afb78fc1b3ab64616d17638d
+provision rc=0
+message sent to Chief
+== 2) 升级并重启后，Chief 最新一次请求实际用的：
+chief-native=ok problems=[] requests=2 prompt_chars=19801 tools=51
+== 3) 这一轮插件库里的新记账（旧 trigger 是升级前留下的，只作参考）
+no-echo=fail plugin_messages=1 triggers=2 tickets=0 effects=0 problems=[1 plugin message(s) delivered into the main session: dsh-superagent:d2b2c8813cfcb0dd518921611; trigger local:session-9c4c4b7d-bcc6-4e48-8bc6-3b… has 0 decisions; trigger local:session-9c4c4b7d-bcc6-4e48-8bc6-3b… has 0 decisions]
+engines left: 0
+exit=0

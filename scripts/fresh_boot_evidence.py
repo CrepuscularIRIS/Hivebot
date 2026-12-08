@@ -240,6 +240,125 @@ def opening(fresh):
     return "PASS" in verdicts
 
 
+# ---- p10（2026-12-08，M1 / AC-2）：Chief 会话归 DS-Bot 和用户管，插件只监听它 ----
+PLUGIN_SOURCE = "dsh-superagent"
+PLUGIN_ID_PREFIX = "dsh-superagent:"
+PLUGIN_PROMPT_HEAD = "[dsh-superagent prompt revision"
+# DS-Bot 0.4.7 写在主 bot 系统提示里的小节标题：实测首启 19.8K 字的原生提示里有，被插件接管后的 41.9K 字提示里没有。
+NATIVE_PROMPT_MARKERS = ("How your Bot team works",)
+# 被插件接管后会被 tools.restrict 收走的原生工具（实测 bash / write / web_search 不在了）。
+NATIVE_TOOLS = ("bash", "write", "web_search")
+PLUGIN_TOOL_PREFIX = "orchestrator_"
+
+
+def _plugin_message(ev):
+    """插件投进会话的 user/message：来源标 dsh-superagent，或消息 id 带 dsh-superagent: 前缀（两种写法都算）。"""
+    if ev.get("type") != "user/message":
+        return False
+    data = ev.get("data") or {}
+    source = data.get("source") if isinstance(data.get("source"), dict) else {}
+    return source.get("kind") == PLUGIN_SOURCE or str(data.get("id", "")).startswith(PLUGIN_ID_PREFIX)
+
+
+def chief_view(sessions, main_ids):
+    """主 bot 全部聊天段合起来的读数。
+
+    requests：request/header 事件数（每问模型一次记一次）；plugin_ids：插件投进来的消息 id（去重）；
+    latest：最新一次请求实际用的系统提示（同一步的 system/message）和工具清单。主 bot 身份未解析时都是空的。
+    """
+    requests = 0
+    plugin_ids = set()
+    latest = None
+    for key, evs in sessions.items():
+        if not _is_main_session(key, main_ids):
+            continue
+        prompts = {}
+        for ev in evs:
+            kind = ev.get("type")
+            if kind == "system/message":
+                content = ((ev.get("data") or {}).get("message") or {}).get("content") or []
+                prompts[ev.get("time", 0)] = " ".join(c.get("text", "") for c in content if c.get("type") == "text")
+            elif kind == "request/header":
+                requests += 1
+                at = ev.get("time", 0)
+                earlier = [t for t in prompts if t <= at]
+                tools = [t.get("name") for t in (((ev.get("data") or {}).get("header") or {}).get("tools") or []) if t.get("name")]
+                if latest is None or at >= latest["time"]:
+                    latest = {"time": at, "prompt": prompts[max(earlier)] if earlier else "", "tools": tools}
+            elif _plugin_message(ev):
+                plugin_ids.add(str((ev.get("data") or {}).get("id")))
+    return {"requests": requests, "plugin_ids": sorted(plugin_ids), "latest": latest}
+
+
+def judge_native(view):
+    """主 bot 最新一次请求是不是原生的：系统提示是 DS-Bot 的（不是插件的 orchestrator 提示）、原生工具还在、没挂插件的工具。
+
+    返回 ("ok" | "fail", 问题列表)；还没有请求时返回 ("pending", [...])。
+    """
+    latest = view["latest"]
+    if latest is None:
+        return "pending", ["no request yet"]
+    problems = []
+    prompt = latest["prompt"]
+    if prompt.startswith(PLUGIN_PROMPT_HEAD):
+        problems.append("plugin prompt replaced the native one")
+    for marker in NATIVE_PROMPT_MARKERS:
+        if marker not in prompt:
+            problems.append("native prompt marker missing: " + marker)
+    for name in NATIVE_TOOLS:
+        if name not in latest["tools"]:
+            problems.append("native tool missing: " + name)
+    plugin_tools = [name for name in latest["tools"] if name.startswith(PLUGIN_TOOL_PREFIX)]
+    if plugin_tools:
+        problems.append("plugin tools on the main session: " + ",".join(plugin_tools))
+    return ("ok", []) if not problems else ("fail", problems)
+
+
+def judge_store(state_dir, main_ids):
+    """插件自己的库（orchestrator.sqlite）里，主会话用户消息的记账结果。
+
+    过的条件：主会话的消息记了 trigger；每条 trigger 恰好一个判定，且是 ignore / watchOnly；没有工单；没有排队等着投给
+    主会话的卡片（effect 表为空）。读不到库按不过处理。
+    """
+    db = os.path.join(state_dir or "", "orchestrator.sqlite")
+    if not state_dir or not os.path.exists(db):
+        return {"state": "fail", "problems": ["plugin store not found: " + db], "triggers": 0, "tickets": 0, "effects": 0}
+    import sqlite3
+    con = sqlite3.connect("file:" + db + "?mode=ro", uri=True)
+    try:
+        prefixes = tuple("local:" + sid + ":" for sid in main_ids)
+        triggers = [i for (i,) in con.execute("select id from trigger") if isinstance(i, str) and i.startswith(prefixes)]
+        decided = {}
+        for (value,) in con.execute("select value from decision"):
+            try:
+                decision = json.loads(value)
+            except ValueError:
+                continue
+            if isinstance(decision, dict):
+                for tid in decision.get("triggerIds") or []:
+                    decided.setdefault(tid, []).append(decision)
+        tickets = con.execute("select count(*) from ticket").fetchone()[0]
+        effects = con.execute("select count(*) from effect").fetchone()[0]
+    finally:
+        con.close()
+    problems = []
+    for tid in triggers:
+        decisions = decided.get(tid, [])
+        if len(decisions) != 1:
+            problems.append("trigger %s… has %d decisions" % (tid[:40], len(decisions)))
+        for decision in decisions:
+            codes = [r.get("code") for r in decision.get("reason") or [] if isinstance(r, dict) and r.get("triggerId") in (None, tid)]
+            if decision.get("kind") != "ignore" or codes != ["watchOnly"]:
+                problems.append("trigger %s… decided %s %s" % (tid[:40], decision.get("kind"), codes))
+    if tickets:
+        problems.append("%d ticket(s) opened" % tickets)
+    if effects:
+        problems.append("%d effect(s) queued for the main session" % effects)
+    if not triggers:
+        problems.append("no trigger recorded for the main session")
+    return {"state": "ok" if not problems else "fail", "problems": problems, "triggers": len(triggers), "tickets": tickets, "effects": effects}
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     fresh = os.environ.get("DSBOT_TRIAL", "/tmp/dsbot-trial") + "/home-fresh"
@@ -248,6 +367,29 @@ def main(argv=None):
         opened = opening(fresh)
         print("opening={}".format("yes" if opened else "no"))
         return 0 if opened else 3
+    # p10：Chief 会话原生 + 不回灌（fresh-boot.sh 的 A6 / A7）。退出码：0 过；3 还没到（轮询用）；4 / 5 不过。
+    if argv[:1] == ["--chief-native"]:
+        view = chief_view(*load_evidence(fresh))
+        state, problems = judge_native(view)
+        latest = view["latest"] or {}
+        print("chief-native={} problems=[{}] requests={} prompt_chars={} tools={}".format(
+            state, "; ".join(problems), view["requests"], len(latest.get("prompt", "")), len(latest.get("tools", []))))
+        return {"ok": 0, "pending": 3}.get(state, 4)
+    if argv[:1] == ["--wait-request"]:
+        # 轮询用：主会话的请求数超过 N 才算 0（重启后发了新消息，等它真的问了一次模型）。
+        need = int(argv[1]) if len(argv) > 1 and argv[1].isdigit() else 0
+        view = chief_view(*load_evidence(fresh))
+        print("requests={}".format(view["requests"]))
+        return 0 if view["requests"] > need else 3
+    if argv[:1] == ["--no-echo"]:
+        sessions, main_ids = load_evidence(fresh)
+        view = chief_view(sessions, main_ids)
+        store = judge_store(os.environ.get("DSBOT_STATE", os.path.join(os.path.dirname(fresh.rstrip("/")), "sa-state-fresh")), main_ids)
+        problems = (["{} plugin message(s) delivered into the main session: {}".format(len(view["plugin_ids"]), " ".join(v[:40] for v in view["plugin_ids"][:3]))]
+                    if view["plugin_ids"] else []) + store["problems"]
+        print("no-echo={} plugin_messages={} triggers={} tickets={} effects={} problems=[{}]".format(
+            "ok" if not problems else "fail", len(view["plugin_ids"]), store["triggers"], store["tickets"], store["effects"], "; ".join(problems)))
+        return 0 if not problems else 5
     sessions, main_ids = load_evidence(fresh)
     v = judge_sessions(sessions, main_ids)
     # 一行、机器可读：fresh-boot.sh 用它区分「SKIP 可接受」与「A3 根本没被判定」。

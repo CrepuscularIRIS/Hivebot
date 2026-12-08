@@ -22,7 +22,7 @@
 | 编号 | 验收项（通过的含义） | 怎么验 |
 |---|---|---|
 | AC-1 干净安装 | 从「空 home、还没下载 DS-Bot 安装包」起，到「主路径拿到结果」止，不超过 30 分钟；安装器每步打时间戳；key 由安装器或脚本写入，不靠人工 export | 空 home 实走脚本（M2 建），计时与各步耗时写进证据 |
-| AC-2 主路径零回灌 | Chief 会话的持久化记录里，来自本地消息的 candidate 卡片数 = 0；同一个 trigger 投递次数不超过 1 | 解析会话 jsonl 与 trigger 表出数（不看界面） |
+| AC-2 主路径零回灌 | Chief 会话的持久化记录里，插件投进来的消息数 = 0（按消息 id 去重）；插件自己的库里，主会话每条 trigger 恰好 1 个判定且都是 ignore / watchOnly，工单 0、待投递 0。另：引擎重启后 Chief 最新一次请求实际用的系统提示仍是 DS-Bot 原生内容、原生工具在、没有 orchestrator_* 工具 | fresh-boot A6（会话 jsonl + 插件 sqlite 两头查）与 A7（读 system/message 与 request/header，不看界面）；旧版构建跑同一脚本 A6、A7 必红 |
 | AC-3 插件看得见 | 界面上有三个锚点能做 DOM 加文本断言（候选：会话侧栏状态徽章、状态面板的 watch / eval / ticket 计数、权限提示文案）；改一次 /orchestrator/api/state，界面数值跟着变 | ego_verify 或 CDP 断言脚本（M2 查清客户端插槽在 DS-Bot 里能不能用之后定稿锚点） |
 | AC-4 最小权限 | 插件不给任何会话设权限（主会话归 DS-Bot 和用户管，worker 跟 profile 默认）。运行时的沙箱模式与审批策略成对读，等于 profile 默认的这一对；旧版本留下的全权在升级后被收回。负向用例按变异做：把 permissionPresets.set 加回去，fresh-boot 的 A5 必须变红 | 读插件 /orchestrator/api/state 的实时值（活服务），不读配置文件，也不读界面文字 |
 | AC-5 稳 | 主路径回归每次合并都跑且通过；20 个完整主路径单元（建 bot → 派活 → 落盘结果），跨至少 2 次会话段轮转和 1 次引擎重启，零退化；网关停、key 错、断网、基座版本不符四种故障各有界面反馈和恢复命令 | 回归脚本 + 故障注入脚本 |
@@ -37,7 +37,7 @@
 | 里程碑 | 做什么 | 出口门 |
 |---|---|---|
 | M0 清点定标（已完成 2026-12-08） | 实机走查（0.3.8）、基座差异评估；毛边清单和差异清单入库 | 两份清单已入库：evidence/product-audit-2026-12-08/REPORT.md、evidence/base-eval-2026-12-08/report.md |
-| M1 基座更新与接口对齐 | DS-Bot 切到 0.4.7（安装器与插件实测原样可用，见 evidence/base-eval-2026-12-08/report.md）。清单（细目与状态见 §6）：①三个靠日志取端口的脚本改读 host-port.json——三个都已改完，单机起引擎走 scripts/engine-host.mjs；②版本文案、下载地址、首启弹窗说明——Linux 文档已改成 0.4.7，Windows 文档随 ③；③Windows 包换 0.4.7；④接口对齐矩阵逐项留结论；⑤三项与 dsh 版本强耦合的修复：AC-4 最小权限（已做）、AC-2 本地消息不回灌、TEAM_TOOLS 派活的因果断言；⑥复核两个疑点（一条消息两个 PONG、worker 自称） | 新基线上 fresh-boot A1–A5、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
+| M1 基座更新与接口对齐 | DS-Bot 切到 0.4.7（安装器与插件实测原样可用，见 evidence/base-eval-2026-12-08/report.md）。清单（细目与状态见 §6）：①三个靠日志取端口的脚本改读 host-port.json——三个都已改完，单机起引擎走 scripts/engine-host.mjs；②版本文案、下载地址、首启弹窗说明——Linux 文档已改成 0.4.7，Windows 文档随 ③；③Windows 包换 0.4.7；④接口对齐矩阵逐项留结论；⑤三项与 dsh 版本强耦合的修复：AC-4 最小权限（已做）、AC-2 本地消息不回灌（已做，连同「重启后 Chief 被插件接管」一起修）、TEAM_TOOLS 派活的因果断言；⑥复核两个疑点（一条消息两个 PONG、worker 自称） | 新基线上 fresh-boot A1–A7、health-check 全过；对齐矩阵逐项有结论；三项断言全过。过不了就回退旧基线并写差异说明 |
 | M2 Linux 主路径好用 | 安装一条命令（安装器自己生成骨架）、key 引导、预构建产物免联网构建、AC-3 可见性、清掉走查里的 P0 / P1 毛边；末尾做半天 Windows 预研（PowerShell 能否复现 Linux 的合并与卸载语义） | AC-1、AC-3 通过；主路径连跑 10 次零回灌 |
 | M3 Linux 稳 | 可重放的主路径回归、四种故障注入、连续 20 单元、崩溃恢复、每轮健康趋势 | AC-5、AC-6 通过 |
 | M4 Windows 适配 | 与 Linux 共用同一套语义；虚拟机实测 | AC-7 通过 |
@@ -82,9 +82,11 @@
 - [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
 - [x] M1：版本文案、下载地址、首启弹窗说明改成 0.4.7（根 README、docs-public/README.md、docs-public/RELEASE-NOTES.md 新增 2026-12-08 一节、安装教程：首启隐私框、第 4 步首屏文案按截图 03a 核对、新增「升级 DS-Bot」一条）。下载地址与 sha256 用 gh api 对过 release 资产；Windows 文档等换包那一轮一起改，根 README 先标明增强包仍按 0.3.8 制作。
 - [x] M1：AC-4 最小权限。插件不再给会话设权限；旧版本留下的全权在升级后收回；/orchestrator/api/state 给出成对的实时权限；fresh-boot A5 与变异 1（加回旧代码必红）通过；旧 home 升级实测通过。证据 evidence/m1-permissions-2026-12-08/。
-- [ ] M1：AC-2 本地消息不回灌，和「Chief 首启装饰」一起改。已查清：换段重绑是先 ensure、后提交 masterId，首启的 Chief 不带插件装饰、重启后才带；单独修装饰会让首启立刻回灌 candidate 卡、Chief 改走插件工单（A4 失败）。补丁存证 evidence/m1-permissions-2026-12-08/decoration-fix-deferred.patch。
+- [x] M1：AC-2 本地消息不回灌 + Chief 首启装饰 → 实际改成了「Chief 会话归 DS-Bot 和用户管，插件只监听」。判定实验（读会话文件里的 system/message 与 request/header）发现：首启的 Chief 系统提示 19.8K 字、51 个工具，都是 DS-Bot 原生的；引擎一重启，插件把 Chief 当成自己的 orchestrator 装饰——系统提示换成 41.9K 字的插件提示（Chief / Main Bot / Bot team 出现 0 次）、tools.restrict 收走 bash / write / edit / web_search / schedule_* 等 16 个、挂上 14 个 orchestrator_*；首条人类消息还会让插件往 Chief 会话投一张 candidate 卡。所以「首启也带上装饰」是错的方向。改动：sessions.ts 的主会话只在「归插件管」（钉了 masterSessionId，或就是插件自建的兜底会话）时才装饰；被监听的 Chief 不换提示、不收工具、不种模型、不改预设、不建会话（ensure 只收回旧版本留下的全权）。policy.ts 的 gate 多一个「被监听的主会话」判断：本地消息只记账（ignore / watchOnly），不评估、不开工单、不投卡，与 eval.mode 无关。独立部署的行为不变（103 条旧单测全过）。新增 tests/b-chief-native.spec.ts 10 条。fresh-boot 新增 A6（会话文件 + 插件库两头查）与 A7（重启后读 Chief 实际用的系统提示和工具清单），A5 同时断言没装饰；DS-Bot 0.4.7 上 exit 0（104 秒）。变异：旧版构建 a6e2ed46 跑同一脚本 → A6 FAIL（投了 1 张卡）、A7 FAIL（重启后被接管），exit 1。旧 home 升级实测：两个曾被接管的 home 装新版、重启后 Chief 回到原生（19.8K 字、51 个工具）；升级前卡住的 explicit 评估在下一次运行超时后并入一条 watchOnly 判定，不再投卡。证据 evidence/m1-chief-native-2026-12-08/。方案顾问意见只收到前半段（输出被截断，原文存在证据目录）：主会话默认 0 个插件工具、0 段插件提示、不做 tools.restrict；「只记账」放来源级开关；断言要用库级计数和等值比较而不是关键词。已采纳前三条的精神（没有加开关，因为在 DS-Bot 里不存在「替 Chief 开工单」的合理默认）；断言用库级计数 + 关键词（等值哈希没做：原生提示里有随团队变化的动态内容）。
+- [ ] M2（要用户拍板）：SuperAgent 在 DS-Bot 里的可见价值。现在它只记账：界面上看不到它做了什么（AC-3 还没有锚点），也没有「点名让 SuperAgent 兜底」的入口。选项：A 保持只记账，把记账结果做成一个只读面板；B 给 Chief 一小组兜底工具（route / read / reply），默认关、由用户打开；C 两者都要。
+- [ ] M3：升级后的收尾——旧版本留下的、卡在进行中的 explicit 评估要等到超时（120 秒）才并入 watchOnly；可以让插件启动时把这类评估直接按新策略重判。
 - [x] M1（P1）：重跑安装器不更新已经装着的插件文件。pnpm 把 file: 依赖当成已满足、不重新拷贝；现在包文件由安装器整体换入并核对摘要，装好的文件被删改过也会重装，换目录被打断时放回旧目录。fresh-boot 新增 A1.6（旧安装器必红）；pnpm add 途中 Ctrl-C 实测旧包原样。安装器结尾先讲 DSH_LITELLM_API_KEY（走查 N03）。证据 evidence/m1-installer-upgrade-2026-12-08/。
-- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。顺带对齐语义：install.ps1 把 cordis.patch.yml 整份覆盖、不备份、不做条目级合并（Linux 侧是三件事都做）；重装插件这一步它本来就先删旧目录再整体拷贝并复检，不受 12-08 那条缺陷影响。
+- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。0.4.7 的官方安装器已取到本机缓存 ~/.cache/hivebot-demo/DS-Bot-0.4.7-win-x64.exe（363,747,294 字节，sha256 d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e）。顺带对齐语义：install.ps1 把 cordis.patch.yml 整份覆盖、不备份、不做条目级合并（Linux 侧是三件事都做）；重装插件这一步它本来就先删旧目录再整体拷贝并复检，不受 12-08 那条缺陷影响。
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
 - [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
 

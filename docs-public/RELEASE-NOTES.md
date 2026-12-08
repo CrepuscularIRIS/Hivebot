@@ -58,6 +58,12 @@
 
 - 在 DS-Bot 里 SuperAgent 不会自己开工单。要不要给 Chief 一个「点名让 SuperAgent 兜底」的入口，还没有定。
 
+### 引擎崩溃后的恢复步骤（实测、文档与判据）
+
+- 实测（DS-Bot 0.4.7，Linux 图形界面）：引擎在 worker 干活途中被强制结束后，DS-Bot 不会自己重启，启动窗口给出「The local engine stopped … Try again」；点 Try again 后引擎约 2 秒回来，Chief、Bot、对话都不丢；干到一半的委派变成「Paused delegation … Paused for your decision」卡片，要点 Continue 才接着做（实测 16 到 76 秒后结果文件落盘并汇报）。恢复后插件仍绑在 Chief 当前会话段上，权限和预设的读数不变。
+- 文档：安装器 README 新增第 7 步「引擎崩溃或被强制退出之后」；已知缺陷清单新增 K-029（上游的设计，演示时要有说法），K-023 改写（`/new-part` 只在 Bot 空闲时可用）。
+- 判据：`work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh` 在图形界面里把这条路径自动走一遍，2026-12-08 在 0.4.7 上通过（C1 到 C7 与收尾全过；C8 的「忙时被拒」那次没碰上，探针随后单独验过）。
+
 ## 2026-11-24 · 安装收口：桌面形态可装、可验、可撤销
 
 范围：自 `3e7b50d8`（2026-11-22，上次推送）以来的提交与本次改动。

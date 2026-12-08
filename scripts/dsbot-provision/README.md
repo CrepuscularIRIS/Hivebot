@@ -109,6 +109,15 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 - **换网关或模型**：重跑第 3 步，带 `--base-url` / `--model`。
 - **升级 DS-Bot**：换新版 AppImage 前先备份数据目录（`cp -a ~/.ds-bot ~/.ds-bot.bak-$(date +%F)`），完全退出后直接用新版启动，不用重跑安装器——0.3.8 → 0.4.7 实证：插件、模型路由、Chief 选过的模型都保留。新版若改了目录结构，以 `scripts/health-check.sh` 的读数为准。回退 = 还原那份备份并换回旧版 AppImage（旧数据被新版写过之后再降级，没有实测）。
 
+### 7. 引擎崩溃或被强制退出之后
+
+DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The local engine stopped — The local engine stopped unexpectedly while running. Try again…」（Details 里是 `The DSH Host stopped (exit …, signal …)`）。恢复两步：
+
+1. 点 **Try again**。引擎约 2 秒重新起来（2026-12-08 实测 1.9 秒），再过 1 秒多团队窗口回来，Chief、Bot、对话都在。
+2. 回到 Chief 的对话。被打断的委派变成一张「#Wn Paused delegation from Chief to … — Paused for your decision」卡片，左上角的收件图标有数字角标。看一眼目标没问题就点 **Continue**（不想继续点 Cancel）；不点它不会自己续跑。点完 worker 接着做并汇报（2026-12-08 实测：Continue 后 16 秒结果文件落盘）。
+
+然后跑一遍第 5 步的健康检查。这条路径的判据脚本是 `work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh`（2026-12-08 在 0.4.7 上实测通过）。
+
 ## 排障
 
 | 现象 | 原因与处理 |

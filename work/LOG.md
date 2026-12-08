@@ -1644,3 +1644,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 查出三件没修的事（记 PLAN §6）：① 首启的 Chief 不带插件装饰、重启后才带（换段重绑先 ensure 后提交 masterId）；② 单独修①会让首启立刻回灌 candidate 卡并改走插件工单，A4 失败——必须和 AC-2 一起改，补丁存证不合并；③ 重跑安装器不更新已装的插件文件（pnpm 把 file: 依赖当成已满足），临时办法是先删 node_modules/dsh-superagent。
 - 走查（只读子代理，25 分钟，evidence/product-audit-047-2026-12-08/）：首启只有一个隐私框、匿名使用统计默认开、点 Continue 当即上报；0.4.7 没有更新框和 What's New；安装器 10.7 秒、选模型到开场 7 到 11 秒、Chief 建 bot 85 秒、重启 3 到 4 秒、浏览器模式 1 秒可输入；群里同时 @ 两个 bot 实际串行；主路径上没有任何插件卡片。发现 N01 到 N12 逐条记在 PLAN。
 - 下一步：AC-2 不回灌 + Chief 首启装饰一起改；安装器重跑不更新的缺陷；版本文案与下载地址改成 0.4.7。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/5（合并提交 81a22a50）
+- 合并后回测（main=81a22a50）：fresh-boot exit 0，81 秒，A5 OK，evidence A3=PASS A4-worker=PASS A4-chief=PASS；残留引擎 0。证据 evidence/m1-permissions-2026-12-08/fresh-boot-post-merge-047.txt

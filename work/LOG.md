@@ -1614,3 +1614,10 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
   - 文档：「逐字节保留」改成「内容保留、文件经 yaml 库重新排版」；撤销同样要借 yaml 库，所以也带 `--appimage`；新增三行排障（撤销被拒 / `nothing to undo` / 备份里还有东西没放回）。
 - 验证（二次审查后）：夹具测试 105 项全过（新增：接入后改过的键照留、旧版安装器的 home、锚点别名、重复 id、多文档、权限 0600）；集成测试 77 项全过（新增 I8 旧版安装器 home 撤销保留备份、I9 只剩标记、I10 条目里的 stateDir）；带用户条目的 home 起 GUI：编排面 200、DS-Bot 启动前后 patch 逐字节相同、ValidationError 0。证据 `patch-merge-fixtures.txt`、`installer-integration.txt`、`gui-recheck-after-second-review.txt`。
 - 教程的干净 clone 实走第七轮（e71ed20c，10:28–10:44）：第 3 步第一次撞上外网中断，pnpm 约 12 分钟后报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`（26 个依赖「could not be checked against minimumReleaseAge … fetch failed」）——是核对依赖发布时间时取不到元数据，形似供应链策略失败，实为网络；网络恢复后重跑通过。六步与两条排障行全过，WALK_FAILS=0；随后 fresh-boot r26 exit 0（A3 / A4 全过）。排障表补了这一条的说明。证据 `clean-clone-walk.txt`、`fresh-boot-r26.out`。
+## 2026-12-08 11:04 · 立项: p10-product-polish（长程 goal：好用、稳、拿得出手）
+
+- 背景：用户 2026-12-08 定方向（原话见 work/p10-product-polish/BRIEF.md）：围绕「好用、稳、拿得出手」做长程打磨；先在 Linux 上跑通，其余按产品级交付；Windows 做适配；整个基座全部更新（DS Bot、DSH SuperAgent 等行为）；文档按软件工程标准自拟。
+- 现状：换底座（11-20）之后只有「接得上、装得上」，打磨 0 轮。缺口 7 块：插件半隐形且回灌卡片成环、接入后 Chief 会话被放宽为 danger-full-access、基座落后（上游已到 0.4.7）、上手门槛、核心流程没有带断言的走查、Windows 安装器语义与 Linux 不一致、课程交付物 0 份。
+- 立项：goal-9405d918（上限 500 轮，第 2 版 objective 含「先 Linux、基座全更新」）。PLAN：10 条验收项、6 个里程碑与出口门、每轮纪律与停线条件。方案顾问意见采纳 9 条、改写 1 条、暂缓 1 条（PLAN 附录 B，原文 evidence/advisor-plan-review-2026-12-08.json）。
+- 并行：两个只读子代理在跑——实机走查（0.3.8，/tmp/dsbot-trial/audit/）、DS-Bot 0.4.7 基座差异评估（/tmp/bot-demo-047/）。机器 12-01 重启后 /tmp 被清，DS-Bot 0.3.8 重新下载到 ~/.cache/hivebot-demo/（sha256 16f83114…）。
+- 下一步：收两份报告 → 定新基线 → M1 基座更新与接口对齐。

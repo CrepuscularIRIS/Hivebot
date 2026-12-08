@@ -79,7 +79,7 @@
 - [x] M1：health-check.sh 端口改读 host-port.json（0.4.7 上 7 项回归通过，日志 evidence/m1-health-check-2026-12-08.txt）。
 - [x] M1：fresh-boot.sh 适配 0.4.x。新增 scripts/engine-host.mjs（按桌面壳的方式拉 host.mjs，带 token 的地址经 IPC 写进 <试验目录>/engine.url）和 scripts/lib/headless-engine.sh；0.4.7 上 exit 0（77 秒，A2 到 A4 全过）。证据 evidence/m1-headless-engine-2026-12-08/。
 - [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。第 5 轮重写为 pwsh 等价验证（W0 到 W9，pass=81），见下面「Windows 包换 0.4.7」一项。
-- [ ] M1 出口：独立审查还没做成（第 4 轮三次都没拿到结果，经过见 work/LOG.md 第 4 轮）。M1 剩余项合入后，用 consult_task(advisorRoute="review", scope="general") 把范围缩到一次能在 10 分钟内审完的量再试；拿不到就如实写「未经独立审查」。
+- [ ] M1 出口：独立审查没做成，本会话里也做不成了。第 4 轮三次没拿到结果（经过见 work/LOG.md 第 4 轮）；第 5 轮 Windows 包合入后再试，通道直接拒绝（final-review-already-attempted——把第 4 轮那次超时的调用算作已用过）。这个会话的审查台账上还挂着上一目标遗留的 12 条「未核实」（completionClaimAllowed=false）。出路：换一个新会话再派审查（范围缩到一次能审完的量），或由用户侧安排人复核。在此之前所有批次都如实标「未经独立审查」。
 - [ ] M6 冻结前：审查台账里上一目标遗留的 C27–C37（锁回收代际复核、本地来源守卫、masterId 跟随主 bot 身份、换段补记、A3 成因拆分等，状态 unverified）逐条补证据或复审关闭；它们来自更早的会话，不是本批次的发现。
 - [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
 - [x] M1：版本文案、下载地址、首启弹窗说明改成 0.4.7（根 README、docs-public/README.md、docs-public/RELEASE-NOTES.md 新增 2026-12-08 一节、安装教程：首启隐私框、第 4 步首屏文案按截图 03a 核对、新增「升级 DS-Bot」一条）。下载地址与 sha256 用 gh api 对过 release 资产；Windows 文档等换包那一轮一起改，根 README 先标明增强包仍按 0.3.8 制作。

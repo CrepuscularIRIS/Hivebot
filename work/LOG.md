@@ -1679,3 +1679,6 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 验证（证据 evidence/m1-win-package-2026-12-08/）：verify-overlay-linux.sh 在 Linux 上用 pwsh 7.4.6 跑 zip 里的真脚本，W0 到 W9 共 81 项全过（预置 profile 首启后插件激活并绑到 Chief、幂等、条目级合并、撤销逐字节还原、运行中拒绝、找不到运行环境时停下、撤销后编排面 404）；fresh-boot exit 0（98 秒，A3 / A4 / A5 / A6 / A7 全过）；pytest 52 passed；patch-merge-fixtures exit 0。
 - 没做：0.4.7 包没有在 Windows 上跑过（注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本、PowerShell 5.1 的实际行为都没覆盖），排进 M4；独立审查仍未拿到。
 - 教训：①为了统一产品名做全局替换，把 PowerShell 字符串字面量里的 'DS Bot'（进程名、默认安装目录）也改了，等价测试的「运行中拒绝」一项当场抓住——改名只动注释和提示语，不碰引号里的字面量；②bash 脚本在跑的时候不要改它（这次改了正在跑的判据脚本，它读到半截新文件报语法错，白跑一遍）；③run_code 默认 120 秒超时，长等待要把 timeoutMs 写在 run_code 这一层，长命令放后台再收。
+- 独立审查（第 5 轮再试）：Windows 包合入后调用 consult_task(advisorRoute=review, scope=general)，通道直接返回 final-review-already-attempted、invocationSucceeded=false——本会话不会再派审查。台账上还有上一目标遗留的 12 条未核实项（C27–C37）。要拿到独立审查需要换新会话或由用户侧安排复核；已写进 PLAN §6。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/11（合并提交 51e57969）
+- 合并后回测（main=51e57969）：重新打包 exit 0；verify-overlay-linux pass=81 fail=0；fresh-boot exit 0（318 秒，与等价验证同时跑），A3 / A4 / A5 / A6 / A7 全过；pytest 52 passed。证据 evidence/m1-win-package-2026-12-08/*-post-merge*。

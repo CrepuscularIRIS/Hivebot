@@ -46,6 +46,13 @@ bash scripts/fresh-boot.sh && python3 -m pytest -q scripts/tests
 DSBOT_APP_DIR=<DS-Bot 的 resources/app> bash scripts/dsbot-provision/tests/patch-merge-fixtures.sh
 ```
 
+## 合并后回测（main=51e57969，PR #11 的合并提交）
+
+- 重新打包：exit 0（zip 摘要见 `zip.sha256.post-merge`；与提交前那份只差文件时间戳）。
+- `verify-overlay-linux.sh`：pass=81 fail=0（`verify-overlay-linux-post-merge.txt`）。
+- `fresh-boot.sh`：exit 0，318 秒（与等价验证同时跑，所以比单独跑慢），A3 / A4 / A5 / A6 / A7 全过（`fresh-boot-post-merge-047.txt`）。
+- pytest `scripts/tests`：52 passed。
+
 ## 没做的、没覆盖的（如实）
 
 - **0.4.7 包没有在 Windows 上跑过。** 上一版（按 0.3.8 制作）2026-11-22 在 Win11 上实测过一次。等价测试覆盖不到的两处：注册表里找安装目录；用 `DS Bot.exe` 以 Node 模式跑合并脚本（Windows 上没有独立的 node.exe，引擎就是这样跑的——见 DS-Bot 源码 src/host-process.mjs）。

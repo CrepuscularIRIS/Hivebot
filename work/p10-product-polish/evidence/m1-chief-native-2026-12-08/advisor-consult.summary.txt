@@ -1,0 +1,3 @@
+unverified
+## summary
+{ "decision": "CONTINUE", "summary": "三处改动的方向对，但你的两个默认值要反过来：主会话默认挂 0 个编排工具（不是 route/read/reply/status 四个），「只记账」放在来源级 proactive 开关上（不要把 local 在 gate 里降成 inferred）。实测证据已证明装饰的净效果是把 Chief 的原生提示整段替换（19801→41907 字，原生标记 Chief/Main Bot/Bot team 归零）并加一句闲聊就调 orchestrator_route；而 tools.restrict 的 allow 名单只对全局工具生效，等于给未来 DS-Bot 新增的全局工具预埋了一条静默下线规则。断言侧最大的漏洞是「同一 trigger 投递 ≤1」几乎不可伪证（投递 id 由 requestId 稳定派生 + 历史去重），必须改成 store 级计数 + 换 requestId 双投的变异用例，并用 pristine 基线做等值哈希而不是 contains/startsWith。", "contribution": "a) 主会话保留什么：默认 0 个插件工具、0 段插件提示、不做 tools.restrict。理由不是洁癖，而是现有机制的成本：systemPrompt.section 用 complete:tr

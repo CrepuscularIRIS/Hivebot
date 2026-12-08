@@ -42,6 +42,9 @@ export interface SessionsHost {
   tools(agent: Agent, ticket?: Ticket): Tool[]
   /** DS-Bot 的数据目录（<home>/.ds-bot）：收回旧版本留在主会话上的全权之前，要先看用户在 DS-Bot 里给没给这个 Bot 设过权限。 */
   readonly dataDir?: string | undefined
+  /** p10（2026-12-08）：主会话归不归本插件管。独立部署（钉了 masterSessionId，或就是插件自己建的兜底会话）归：挂本插件的提示词和工具；
+   * DS-Bot 的 Chief 不归：只被监听，不装饰、不种模型、不改预设。 */
+  decorateMaster(id: string): boolean
 }
 
 /** p10（2026-12-08，0.3.8 走查 F04）：本插件的旧版本把每个它装饰的会话都设成这个预设；现在是唯一需要收回的值。 */
@@ -50,7 +53,8 @@ export const FULL_ACCESS = 'danger-full-access'
 export function legacyFullAccessToRelease(current: string | undefined, userChose: string | undefined): boolean {
   return current === FULL_ACCESS && userChose === undefined
 }
-/** One main or worker Session's permissions as they run right now; `decorated` tells whether this plugin has put its prompt and tools on it yet. */
+/** One main or worker Session's permissions as they run right now; `decorated` tells whether this plugin has put its prompt and tools on it.
+ * A watched main Session (DS-Bot's Chief) is never decorated, so `false` there is the intended state. */
 export interface SessionPermissions { sessionId: string; role: 'master' | 'worker'; decorated: boolean; preset: string; sandbox: string | null; approval: string | null }
 /** Every decorated Session's live permissions, with the profile's default pair to compare them against. */
 export interface PermissionsView { default: { preset: string; sandbox: string; approval: string }; sessions: SessionPermissions[] }
@@ -154,7 +158,8 @@ export class Sessions {
     ctx.inject(['agentPresets'], child => {
       child.on('agent-preset/selected', (sessionId, preset) => {
         const ticketId = ticketOfSession(sessionId), agent = ctx.agents.get(sessionId as SessionId)
-        const ours = sessionId === this.host.masterId() ? ROUTER_PRESET : ticketId && this.host.store.tickets.get(ticketId) ? WORKER_PRESET : undefined
+        // p10：只给插件自己的主会话选预设；被监听的 Chief 会话归 DS-Bot 和用户选。
+        const ours = sessionId === this.host.masterId() && this.host.decorateMaster(sessionId) ? ROUTER_PRESET : ticketId && this.host.store.tickets.get(ticketId) ? WORKER_PRESET : undefined
         if (!ours || preset === ours || !agent) return
         const presets = child.get('agentPresets') as { select(agent: Agent, preset: string): Promise<string> }
         presets.select(agent, ours).catch(() => {})
@@ -167,6 +172,8 @@ export class Sessions {
   /** Resolves or creates session `id` in workspace `cwd`, initializes its role model, decorates it with prompts/skills/tools, and renames it to `title`. */
   async ensure(id: string, cwd: string, title: string, role: 'orchestrator' | 'worker', options?: { keepTitle?: boolean }): Promise<Agent> {
     const ctx = this.ctx
+    // p10（2026-12-08）：DS-Bot 的主会话（Chief）只被监听，不走下面的「建会话、种模型、装饰」。
+    if (role === 'orchestrator' && !this.host.decorateMaster(id)) return this.attachWatched(id)
     let result = await ctx.sessionController.resolveAgent(id as SessionId)
     if ('error' in result && result.error.code === 'session/not-found') {
       const workspace = await ctx.workspaceRegistry.create(cwd)
@@ -178,10 +185,20 @@ export class Sessions {
     if ('error' in result) throw result.error
     const settings = this.host.store.settings()
     await initializeRoleModel(ctx, result.agent, role === 'orchestrator' ? settings.eval.model : settings.executor.model)
-    await this.decorate(result.agent)
+    await this.decorate(result.agent, role === 'orchestrator' ? 'master' : undefined)
     this.settlePermissions(result.agent, role)
     // goal-0acebfbf R7：ds-bot 基底下 master 会话是用户创建的 bot（Chief），改名会覆盖产品身份——keepTitle 跳过。
     if (!options?.keepTitle) await ctx.sessionController.rename({ sessionId: id as SessionId, title })
+    return result.agent
+  }
+  /**
+   * p10（2026-12-08）：被监听的主会话（DS-Bot 的 Chief）。不建会话、不种模型、不挂提示词和工具、不改名——它归 DS-Bot 和用户管；
+   * 这里只收回旧版本留在它上面的全权（settlePermissions）。会话不存在就报错，不替它造一个。
+   */
+  private async attachWatched(id: string): Promise<Agent> {
+    const result = await this.ctx.sessionController.resolveAgent(id as SessionId)
+    if ('error' in result) throw result.error
+    this.settlePermissions(result.agent, 'orchestrator')
     return result.agent
   }
   /**
@@ -305,13 +322,20 @@ export class Sessions {
     const ticketId = ticketOfSession(agent.id)
     return ticketId === undefined ? undefined : this.host.store.tickets.get(ticketId)
   }
-  private async decorate(agent: Agent): Promise<void> {
+  /**
+   * `as` is `'master'` when `ensure` binds the main Session right now. The rebind in `Runtime` ensures the new segment before it
+   * commits `masterId()`, so at that moment `masterId()` still names the old segment; without `as` the new main Session looked like a
+   * stranger's and got nothing (2026-12-08，首启实测：Chief 直到下一次引擎重启才带上插件的提示词与工具).
+   *
+   * p10（2026-12-08）：被监听的主会话（DS-Bot 的 Chief）不装饰。此前这里把它当成插件自己的 orchestrator：系统提示整段换成插件的
+   * （实测 19.8K 字的原生人设 → 41.9K 字的插件提示，Chief / Main Bot / Bot team 出现 0 次）、tools.restrict 收走 bash / write /
+   * web_search / schedule_* 等 16 个工具、再挂 14 个编排工具——用户每重启一次，Chief 就换一个人。插件自己的主会话（独立部署）照旧装饰。
+   */
+  private async decorate(agent: Agent, as?: 'master'): Promise<void> {
     if (this.bindings.has(agent)) return
     const host = this.host
-    // 已知缺陷（2026-12-08 实测，暂不单独修）：Runtime 换段重绑是「先 ensure、后提交 masterId」，走到这里时 masterId() 还指向
-    // 旧段，新的主会话被当成无关会话、什么都不挂——首启的 Chief 要到下一次引擎重启才带上插件的提示词与工具。
-    // 修法（ensure 把角色显式传进来）已验证可行，但会让首启立刻出现「本地消息回灌卡片、改走插件工单」，必须和不回灌一起改。
-    const master = agent.id === host.masterId()
+    const master = as === 'master' || agent.id === host.masterId()
+    if (master && !host.decorateMaster(agent.id)) return
     const ticket = master ? undefined : this.ticketOf(agent)
     if (!master && !ticket) { this.limitSubagent(agent); return }
     const binding: SessionBinding = { disposers: [] }

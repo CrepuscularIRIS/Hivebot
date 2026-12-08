@@ -1,0 +1,16 @@
+# home 被挪到别的路径后安装器失败与恢复（2026-12-08 实测）
+失败形态：FAIL: superagent install (原 patch 未动)，pnpm 输出尾部是 ERR_PNPM_UNEXPECTED_STORE（已装的依赖连着老路径下的 pnpm 缓存）。
+恢复：删掉 <home>/.ds-bot/profiles/ds-bot/ 下的 node_modules 和 pnpm-lock.yaml，重跑 provision.sh。
+
+  plugin:  source staged to /tmp/bot-demo-047/home-fix/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   written /tmp/bot-demo-047/home-fix/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+provisioned: /tmp/bot-demo-047/home-fix
+  patch:   /tmp/bot-demo-047/home-fix/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/bot-demo-047/home-fix/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/bot-demo-047/home-fix/.ds-bot/superagent-state
+提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY。key 不写进任何文件，DS-Bot 进程启动时自己读它——
+      桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见 scripts/dsbot-provision/README.md 第 2 步。
+next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），
+      2) 启动 DS-Bot（home: /tmp/bot-demo-047/home-fix），在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

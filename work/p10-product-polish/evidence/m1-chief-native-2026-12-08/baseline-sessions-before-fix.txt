@@ -1,0 +1,7 @@
+# 改之前的实测（旧版插件 a6e2ed46 的构建）。home-fresh = 旧版构建跑 fresh-boot 留下的首启 home；home / home38 = 重启过的 GUI home。
+/tmp/bot-demo-047/home-fresh | requests=2 | plugin messages in the Chief session=1 | system prompt chars=41907 | native markers={'How your Bot team works': 0, 'Chief of Staff': 0, 'Main Bot': 0} | plugin prompt header=True
+    tools=49 | native tools present={'bash': False, 'write': False, 'edit': False, 'grep': False, 'web_search': False} | orchestrator_* tools=14
+/tmp/bot-demo-047/home | requests=1 | plugin messages in the Chief session=1 | system prompt chars=41907 | native markers={'How your Bot team works': 0, 'Chief of Staff': 0, 'Main Bot': 0} | plugin prompt header=True
+    tools=49 | native tools present={'bash': False, 'write': False, 'edit': False, 'grep': False, 'web_search': False} | orchestrator_* tools=14
+/tmp/bot-demo-047/home38 | requests=1 | plugin messages in the Chief session=0 | system prompt chars=41907 | native markers={'How your Bot team works': 0, 'Chief of Staff': 0, 'Main Bot': 0} | plugin prompt header=True
+    tools=52 | native tools present={'bash': True, 'write': False, 'edit': False, 'grep': False, 'web_search': False} | orchestrator_* tools=14

@@ -169,8 +169,10 @@ export function policyEffects(tickets: readonly Ticket[], old: Settings, now: Se
   }
   return effects
 }
-/** Build the active Policy for gating incoming Triggers and revalidating existing Ticket Mandates. */
-export function settingsPolicy(settings: Settings, sources: SourceScope): Policy {
+/** Build the active Policy for gating incoming Triggers and revalidating existing Ticket Mandates.
+ * `watching` tells whether a Trigger comes from a main Session this plugin only watches (DS-Bot's Chief): such a Session is
+ * recorded and nothing else, in every eval mode (p10, 2026-12-08). A standalone deployment leaves it out. */
+export function settingsPolicy(settings: Settings, sources: SourceScope, watching?: (trigger: Trigger) => boolean): Policy {
   const version = policyVersion(settings)
   const mode = settings.eval.mode
   /** Gate non-human triggers: only listed bots (as inferred candidates) and senderless system/CI events may pass; other bots are rejected. */
@@ -196,6 +198,10 @@ export function settingsPolicy(settings: Settings, sources: SourceScope): Policy
     version, paused: settings.paused, evalTimeoutMs: settings.eval.timeoutSeconds * 1000,
     gate(trigger: Trigger, thread, tickets) {
       if (!trigger.human) return machineGate(trigger)
+      // p10（2026-12-08，AC-2）：被监听的主会话（DS-Bot 的 Chief）里，用户是在跟 Chief 说话，不是在给本插件下指令——只记账
+      // （trigger 入库、判定 watchOnly），不评估、不开工单、不往会话里投卡片。此前本机 owner 默认放行且是 explicit，不受
+      // observe 约束：评估一判 accept 就往 Chief 会话回灌一张 candidate 卡。
+      if (watching?.(trigger)) return { admissible: false, reason: 'watchOnly' }
       const allowed = allowedSender(settings, trigger.actor)
       const scope = listened(sources, trigger.source, trigger.meta)
       const row = scope.listened ? scope.row : undefined

@@ -568,6 +568,7 @@ const TEXT = {
   'reason.not_a_member': ['发送者不在这个来源的名单里', 'Sender is not on this Source\'s list'],
   'reason.no_mention': ['没有点名智能体，且这个来源不接收其余消息', 'Does not address the agent, and this Source does not receive the rest'],
   'reason.admission_ignored': ['准入设为忽略', 'Admission set to ignore'],
+  'reason.watchOnly': ['只记账：用户在跟 DS-Bot 的 Chief 说话，不是在给 SuperAgent 派活', 'Recorded only: the person is talking to the DS-Bot main Bot, not giving SuperAgent work'],
   'reason.chat_not_allowed': ['群不在监听的群里', 'Chat is not a listened chat'],
   'reason.direct_messages_not_allowed': ['私聊未开放', 'Direct messages are off'],
   'reason.observation_only': ['仅观察的群（旧版过滤）', 'Observe-only chat (legacy filter)'],

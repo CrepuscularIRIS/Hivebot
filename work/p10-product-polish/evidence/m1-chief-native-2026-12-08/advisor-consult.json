@@ -1,0 +1,230 @@
+{
+  "ok": true,
+  "degraded": true,
+  "degradedReason": "advisor-invalid-json",
+  "report": {
+    "verdict": "unverified",
+    "summary": "{ \"decision\": \"CONTINUE\", \"summary\": \"三处改动的方向对，但你的两个默认值要反过来：主会话默认挂 0 个编排工具（不是 route/read/reply/status 四个），「只记账」放在来源级 proactive 开关上（不要把 local 在 gate 里降成 inferred）。实测证据已证明装饰的净效果是把 Chief 的原生提示整段替换（19801→41907 字，原生标记 Chief/Main Bot/Bot team 归零）并加一句闲聊就调 orchestrator_route；而 tools.restrict 的 allow 名单只对全局工具生效，等于给未来 DS-Bot 新增的全局工具预埋了一条静默下线规则。断言侧最大的漏洞是「同一 trigger 投递 ≤1」几乎不可伪证（投递 id 由 requestId 稳定派生 + 历史去重），必须改成 store 级计数 + 换 requestId 双投的变异用例，并用 pristine 基线做等值哈希而不是 contains/startsWith。\", \"contribution\": \"a) 主会话保留什么：默认 0 个插件工具、0 段插件提示、不做 tools.restrict。理由不是洁癖，而是现有机制的成本：systemPrompt.section 用 complete:tr",
+    "findings": [],
+    "checks": [],
+    "nextStep": "(not provided)",
+    "stopCondition": "(not provided)",
+    "degraded": true,
+    "shapeIssues": [
+      "prose-only"
+    ],
+    "__noGate": true,
+    "decision": "HOLD"
+  },
+  "trace": [],
+  "sessionId": "session-d8ea3f00-a370-4246-b3b6-560c7d718224",
+  "mode": "develop_approach",
+  "materials": [
+    {
+      "path": "app/superagent/src/app/sessions.ts",
+      "startLine": 96,
+      "endLine": 350,
+      "purpose": "decorate()：主会话的系统提示替换、工具收窄、13 个编排工具的挂载点",
+      "evidenceType": "source",
+      "id": "F0",
+      "kind": "file",
+      "status": "truncated",
+      "sent": true,
+      "previewAvailable": true,
+      "selectionScope": "line-range",
+      "selectionComplete": false,
+      "wholeFileComplete": false,
+      "previewPath": "/home/lingxufeng/bot/app/superagent/src/app/sessions.ts",
+      "bytes": 32630,
+      "chars": 31152,
+      "sha256": "74ff264fe150d22caf74bf61d17118b7480d9f6fc437990484df0882b682dc56",
+      "totalLines": 450,
+      "selectedStartLine": 96,
+      "selectedEndLine": 350,
+      "selectedChars": 18575,
+      "observedRanges": [
+        {
+          "startLine": 96,
+          "endLine": 208,
+          "selectionComplete": true
+        },
+        {
+          "startLine": 245,
+          "endLine": 350,
+          "selectionComplete": true
+        }
+      ],
+      "truncated": true,
+      "sentChars": 15862,
+      "excerpt": "  + 'as a waiting step holds back new candidates.'\n/** `sleep` at a command position: the start, after ; & | ( { ! ` or a newline, or after a keyword or a command that runs it. */\nconst SLEEP = /(?:^|[;&|({!`\\n]|\\b(?:do|then|else|elif|if|while|until|time|exec|nohup|command|env)\\s)\\s*(?:\\S*\\/)?sleep\\b/\n/**\n * The main Session's guard: it refuses a bash command that runs sleep or asks to hold the step longer than 30 seconds, and a\n * job wait longer than 5 seconds. Under `standard`, as a main Session created before the router preset runs, the shell holds\n * a command 60 seconds and a job wait lasts 30 seconds by default, so a command needs a timeout or the background, and a\n * job wait its timeout; the router preset ends both after 5 seconds.\n */\nfunction noWait({ name, arguments: input }: { name: string; arguments: unknown }, routed: () => boolean): string | undefined {\n  const args = (input ?? {}) as { command?: unknown; timeoutMs?: unknown; run_in_background?: unknown; wait?: unknown; timeout_ms?: unknown }\n  if (name === 'bash') {\n    const sleeps = typeof args.command === 'string' && SLEEP.test(args.command)\n    if (sleeps || typeof args.timeoutMs === 'number' && args.timeoutMs > 30_000) return NO_WAIT\n    if (args.timeoutMs === undefined && args.run_in_background !== true && !routed()) return DEFAULT_WAIT\n  }\n  if (name === 'job_output' && args.wait === true && (typeof args.timeout_ms === 'number' ? args.timeout_ms > 5_000 : !routed())) return NO_WAIT\n  return undefined\n}\n\n/**\n * Creates and decorates orchestrator and worker DSH `Agent` sessions with role models, system prompt sections from `Prompts`, runtime skills, and restricted tool sets.\n * `Runtime`, `DshExecutor`, `MasterAssessor`, `Settings`, and management routes/tools use it to ensure sessions, deliver deduplicated messages via `AgentDelivery`, and process ordered `relay` and `notice` effects.\n * Feeds session events into `RetryHealth` to report model budget waits on the `models` `HealthEntry`, and durably records which prompt revisions each session has worked under in `Store` (`KV.sessions.prompts`) to authorize prompt version reads.\n */\nexport class Sessions {\n  private readonly agentDelivery: AgentDelivery\n  /** Decorated agents mapped to their registered disposers and skill scope until the agent is disposed or `Sessions.dispose()` runs. */\n  private readonly bindings = new Map<Agent, Sessio",
+      "readRanges": [
+        {
+          "startLine": 96,
+          "endLine": 350,
+          "selectionComplete": false
+        }
+      ]
+    },
+    {
+      "path": "app/superagent/src/policy.ts",
+      "startLine": 113,
+      "endLine": 217,
+      "purpose": "gate：local owner 默认放行、explicit 强度不受 observe 约束",
+      "evidenceType": "source",
+      "id": "F1",
+      "kind": "file",
+      "status": "ready",
+      "sent": true,
+      "previewAvailable": true,
+      "selectionScope": "line-range",
+      "selectionComplete": true,
+      "wholeFileComplete": false,
+      "previewPath": "/home/lingxufeng/bot/app/superagent/src/policy.ts",
+      "bytes": 19573,
+      "chars": 19437,
+      "sha256": "eec1ece5870b4a72f4c2aa3b2ff37620e57adc24fcca75bdc90df7f4f61a9f4b",
+      "totalLines": 248,
+      "selectedStartLine": 113,
+      "selectedEndLine": 217,
+      "selectedChars": 8022,
+      "observedRanges": [
+        {
+          "startLine": 113,
+          "endLine": 217,
+          "selectionComplete": true
+        }
+      ],
+      "truncated": false,
+      "sentChars": 8022,
+      "excerpt": "/**\n * Compute a version hash for settings that affect work authorization.\n * Changes to models, concurrency, pause state, or polling intervals do not invalidate existing decisions.\n */\nexport function policyVersion(settings: Settings): string {\n  return key(POLICY_REVISION, JSON.stringify({ rules: settings.policy.rules, mode: settings.eval.mode, sources: settings.policy.sources }))\n}\nexport function allowedSender(settings: Settings, actor: ActorRef): z.infer<typeof AllowedSchema> | undefined {\n  const explicit = settings.policy.sources[actor.source]?.allowed.find(entry => sameName(entry.id, actor.id))\n  if (explicit) return explicit\n  // 纠错轮二（Codex 复测 #6）：local 源=本机 owner（watchLocalMaster 只收 Chief 会话的用户消息）——\n  // 默认放行（未显式配置时）；本地无外部信任边界，显式拒绝仍可通过空 allowed 覆盖前的显式条目达成。\n  if (actor.source === 'local' && settings.policy.sources.local === undefined) return { id: actor.id, name: 'Local Owner' }\n  return undefined\n}\n/** Look up `actor` in the Source's `bots` policy list (validated by the Source's kind), whose messages are admitted as inferred candidates at most. */\nexport function listedBot(settings: Settings, actor: ActorRef): z.infer<typeof AllowedSchema> | undefined {\n  const bots = z.array(AllowedSchema).catch([]).parse(settings.policy.sources[actor.source]?.bots ?? [])\n  return bots.find(entry => sameName(entry.id, actor.id))\n}\nexport const anyoneAllowed = (settings: Settings): boolean => Object.values(settings.policy.sources).some(part => part.allowed.length > 0)\nconst senderName = (entry: z.infer<typeof AllowedSchema>): string => entry.name || entry.id\n\n/** Check whether a thread has tickets of its own (excluding context-only subscriptions). */\nconst participating = (thread: Thread, tickets: Ticket[]): boolean =>\n  [...thread.subscriptions, ...tickets.map(ticket => ticket.id)].some(id => !thread.context?.includes(id))\nconst listened = (sources: SourceScope, source: string, meta: Record<string, unknown>) => sources.scope({ source, meta })\n\nfunction admissionCell(allowed: boolean, addressed: boolean): AdmissionCell | undefined {\n  return allowed ? addressed ? undefined : 'listedUnaddressed' : addressed ? 'unlistedAddressed' : 'unlistedUnaddressed'\n}\nfunction admissionOf(settings: Settings, source: string, row: string | undefined, cell: AdmissionCell): Admission {\n  return (row === undefined ? undefined : settings.policy.sources[source]?.admission[row]?.[cell]) ",
+      "readRanges": [
+        {
+          "startLine": 113,
+          "endLine": 217,
+          "selectionComplete": true
+        }
+      ]
+    },
+    {
+      "path": "app/superagent/src/sources/local.ts",
+      "startLine": 19,
+      "endLine": 109,
+      "purpose": "本地消息如何变成 Trigger",
+      "evidenceType": "source",
+      "id": "F2",
+      "kind": "file",
+      "status": "ready",
+      "sent": true,
+      "previewAvailable": true,
+      "selectionScope": "line-range",
+      "selectionComplete": true,
+      "wholeFileComplete": false,
+      "previewPath": "/home/lingxufeng/bot/app/superagent/src/sources/local.ts",
+      "bytes": 7518,
+      "chars": 5498,
+      "sha256": "182c1caeb81005b0661c5bf0b3f3c098dedfe31554d4bda992e613f861ea59f4",
+      "totalLines": 111,
+      "selectedStartLine": 19,
+      "selectedEndLine": 109,
+      "selectedChars": 4523,
+      "observedRanges": [
+        {
+          "startLine": 19,
+          "endLine": 109,
+          "selectionComplete": true
+        }
+      ],
+      "truncated": false,
+      "sentChars": 4523,
+      "excerpt": "/** 来源守卫：只有出自用户的消息才变成 trigger，其余返回 undefined。 */\nfunction userTriggerOf(sessionId: string, event: UserMessageEvent): Trigger | undefined {\n  // UI 验收 B1：只有出自用户的消息才产生 trigger（真人输入，或用户订好的定时提醒）。\n  // kind === 'user'：UI 输入、/api/bot send、手机联通（phone.js 走同一个 bot API）、IM 入站\n  //   （ds-bot im/index.js 以 rpcId 前缀 'im:' 识别，kind 仍是 user）的共同形状。\n  // kind === 'schedule'：dsh-schedule 0.3.8 有两种同源消息，来源形状一样（都没有 form），只能靠引擎自己写的\n  //   固定框架区分。投递（:885–898 / :906–917 渲染 → :1381 send → agent.followup）带 SCHEDULED_FROM_USER 这一行，\n  //   引擎明说这是用户发来的定时消息 → 算用户请求；变更通知（:2541 notify → agent.inject，以 \"[SCHEDULE CHANGE]\"\n  //   打头，正文写明 \"This notice is not a delivery of the task and needs no action\"）不带 → 不算。\n  //   只认带这一行的：以后再冒出别的 schedule 消息，默认不进 trigger 表。\n  // 不算的：引擎每步注入的 runtime-context / skill-catalog / time-context、ds-bot 的 kickoff / request / reply、\n  // ask_user_question 的回答（user-question-reply，属于进行中的那一轮）、本插件自己的卡片\n  // （delivery.ts 恒标 dsh-superagent）——它们也都以 user/message 回流，旧实现按文本前缀过滤，\n  // 实测把它们全当真人请求，Chief 开场即回应两张由自己运行时上下文生成的 candidate 卡（回声）。\n  // 按 string 比较：已装 dsh-session 的类型联合里没有 schedule（dsh-schedule 以模块扩充声明），运行时确实会出现。\n  const kind: string = event.data.source.kind\n  if (kind !== 'user' && kind !== 'schedule') return undefined\n  const { id, content } = event.data\n  const text = content.map((b) => (b.type === 'text' ? b.text : '')).join(' ').trim()\n  if (text === '') return undefined // 空文本不产生 work item（与 localTrigger 同语义）\n  if (kind === 'schedule' && !text.split('\\n').includes(SCHEDULED_FROM_USER)) return undefined\n  // 纵深防御（手机联通轮回声风暴的旧防线，现由上面的 source 守卫主挡）：relays/notices 以 steer/queue 模式\n  // 注入主会话后，同样以 user/message 事件回流，\n  // 本监听若不滤会把自己注入的 follow_up/worker_report/candidate 再当新 trigger，\n  // 产生 ignore→relay→再收的回声风暴（trial 实测单条消息引发 40+ 次 LLM eval）。\n  // 注入卡片的稳定形状：以 {\"kind\":\"...\"} 打头且 kind 属于我们产出的卡片类型。\n  if (text.startsWith('{\"kind\":\"')) {\n    try {\n      const kind = JSON.parse(text).kind\n      if (kind === 'follow_up' || kind === 'worker_report' || kind === 'worker_attention' || kind === 'candidate' || kind === 'receipt') return undefined\n    } catch { /* 非 JSON 整体不滤 */ }\n  }\n  try { return localTrigger({ sessionId, messageId: id, text, at: new Date().toISOString() }) } catch { return undefined /* 空文本已在上行滤过 */ }\n}\n\nexport interface LocalMasterWatch {\n  /** 把主会话切到 sessionId：此后它的用户消息即时入账；补记窗口内已到达该会话、当时它还不是主会话的用户消息（按到达顺序）。\n   * 指向同一会话是空操作。 */\n  retarget: (sessionId: string) => void\n",
+      "readRanges": [
+        {
+          "startLine": 19,
+          "endLine": 109,
+          "selectionComplete": true
+        }
+      ]
+    },
+    {
+      "path": "app/superagent/src/app/delivery.ts",
+      "startLine": 14,
+      "endLine": 86,
+      "purpose": "卡片如何以 user/message 投进会话（幂等）",
+      "evidenceType": "source",
+      "id": "F3",
+      "kind": "file",
+      "status": "ready",
+      "sent": true,
+      "previewAvailable": true,
+      "selectionScope": "line-range",
+      "selectionComplete": true,
+      "wholeFileComplete": false,
+      "previewPath": "/home/lingxufeng/bot/app/superagent/src/app/delivery.ts",
+      "bytes": 4575,
+      "chars": 4575,
+      "sha256": "2a4f531e6ceca4fc98ed0203247f4abeaa10776e5b26909eb93f347b479f7a73",
+      "totalLines": 86,
+      "selectedStartLine": 14,
+      "selectedEndLine": 86,
+      "selectedChars": 4037,
+      "observedRanges": [
+        {
+          "startLine": 14,
+          "endLine": 86,
+          "selectionComplete": true
+        }
+      ],
+      "truncated": false,
+      "sentChars": 4037,
+      "excerpt": "type Seen = { ids: Set<string>; loaded?: Promise<void> }\n/** The id of the message delivered under `requestId`, the same on every retry. */\nexport const messageId = (requestId: string) => MessageId(`dsh-superagent:${requestId}`)\n/** Extracts the idempotency key from current or legacy plugin message sources. */\nfunction deliveryId(message: UserMessage): string | undefined {\n  // Persisted sources may predate the current producer-specific source map.\n  const source: { kind: string; plugin?: unknown; rpcId?: unknown } = message.source\n  if (source.kind === 'dsh-superagent' || (source.kind === 'plugin' && source.plugin === 'dsh-superagent')) return message.id\n  // Requests admitted by the former user RPC retain their original attribution.\n  if (source.kind === 'user' && 'rpcId' in source && typeof source.rpcId === 'string') return messageId(source.rpcId)\n}\n\n/**\n * Delivers messages to DSH agents at most once per request ID across active and restored Sessions.\n * Tracks delivered message IDs from live Session events, persisted history, and pending inboxes so retries from `Sessions` do not duplicate messages,\n * and marks delivered messages with `dsh-superagent`'s own source (`dsh-superagent`) rather than user RPCs so they are never mistaken for messages written by a person.\n */\nexport class AgentDelivery {\n  private readonly seen = new WeakMap<Session, Seen>()\n  constructor(private readonly ctx: Context) {\n    ctx.on('session/event', (session, event) => {\n      if (event.type !== 'user/message') return\n      const id = deliveryId(event.data)\n      if (id) this.seen.get(session)?.ids.add(id)\n    })\n  }\n  private async history(agent: Agent): Promise<Seen> {\n    let seen = this.seen.get(agent.session)\n    if (!seen) { seen = { ids: new Set() }; this.seen.set(agent.session, seen) }\n    const state = seen\n    state.loaded ??= (async () => {\n      await this.ctx.sessionPersistence.flush()\n      await using handle = await this.ctx.sessionPersistence.open(agent.id, 'read')\n      for (let offset = 0; ; ) {\n        const { events } = await handle.read(offset, 512)\n        if (!events.length) break\n        for (const event of events) {\n          if (event.type !== 'user/message') continue\n          const id = deliveryId(event.data)\n          if (id) state.ids.add(id)\n        }\n        offset += events.length\n      }\n    })().catch(error => { state.loaded = undefined; throw ",
+      "readRanges": [
+        {
+          "startLine": 14,
+          "endLine": 86,
+          "selectionComplete": true
+        }
+      ]
+    }
+  ],
+  "subjects": [],
+  "raw": "{\n  \"decision\": \"CONTINUE\",\n  \"summary\": \"三处改动的方向对，但你的两个默认值要反过来：主会话默认挂 0 个编排工具（不是 route/read/reply/status 四个），「只记账」放在来源级 proactive 开关上（不要把 local 在 gate 里降成 inferred）。实测证据已证明装饰的净效果是把 Chief 的原生提示整段替换（19801→41907 字，原生标记 Chief/Main Bot/Bot team 归零）并加一句闲聊就调 orchestrator_route；而 tools.restrict 的 allow 名单只对全局工具生效，等于给未来 DS-Bot 新增的全局工具预埋了一条静默下线规则。断言侧最大的漏洞是「同一 trigger 投递 ≤1」几乎不可伪证（投递 id 由 requestId 稳定派生 + 历史去重），必须改成 store 级计数 + 换 requestId 双投的变异用例，并用 pristine 基线做等值哈希而不是 contains/startsWith。\",\n  \"contribution\": \"a) 主会话保留什么：默认 0 个插件工具、0 段插件提示、不做 tools.restrict。理由不是洁癖，而是现有机制的成本：systemPrompt.section 用 complete:true 时整段替换（F0:323-328），实测把 19801 字换成 41907 字且 Chief/Main Bot/Bot team 计数归 0、request/header 从 51 个工具变 49 个（删 12 加 13，E13192）；route 恰恰是那次「一句闲聊→orchestrator_route」的入口。留 route 是最坏组合：既改工具表（AC-3 与原生不一致），又要靠追加提示来压制误用，而任何追加段都会进 system/message、改变提示哈希、并且模型真会照着执行——你担心的「什么都往 route 送」是必然，不是风险。兜底改走面板：已有 /orchestrator/api/* 路由和 /orchestrator/api/state 读数（E13174 已在用），加一个「把这条消息转工单」按钮，按 messageId 直接建 ticket，basis 记 via:'manual'、strength:'explicit'；需要命令行走文本前缀 /sa route 也行，但解析在 sources/local.ts 的 userTriggerOf 之前，不进提示、不进工具表。绝不要把 orchestrator_settings_save / policy_sync / prompts_save 挂在任何面向聊天的 agent 上——这三个的说明本身写着「never on observed content」，等于把配置写入权交给不可信文本，是提示注入面。如果一定要挂，只挂只读的 orchestrator_ticket_request_status，且不给 route/eval/retry/requeue。b) 只记账落在哪层：落在来源策略，不要落在 gate 强度。gate 里 explicit 的含义是「一个被允许的人直接对你说话」（F1 allowedSender + addressed 分支），把它降成 inferred 会连带改 ticket.mandate.strength，而 policyEffects 里恰好用 mandate.strength==='inferred' && old.eval.mode==='auto' 决定是否回收 proactive（F1 policyEffects），语义会走偏；而且 listedUnaddressed 的 inferred 是「没点名」，和「本机 owner 点名了但选择不主动」是两件事，混在一起以后无法区分。做法：新增 policy.sources.local.proactive（默认 false，落进 settings、面板可见），在「accept 之后开单/投卡」那一步之前判定；gate 与 eval.mode 语义不动。评估默认关：proactive=false 时 would_accept 没有消费者，每条人类消息一次模型调用纯烧钱且污染 store，默认 assess=on-demand（面板按钮或 /sa assess 触发），演示要展示 would_accept 时再开。注意 eval.mode=observe 现在只约束 inferred/机器来源（F1 machineGate 与 admission==='inferred' 分支），所以「observe 等于安全」是错觉，这也是不能靠 mode 兜的原因。c) 断言的漏洞与负向用例：① contains 原生标记 + 不以 [dsh-superagent prompt revision 开头 会同时漏两类——插件提示里引用一句原生文案就过；追加一个非 complete 段（不改开头）也过，但提示已被改。改成 pristine 基线等值：同版本 AppImage sha256 + 未装插件的空 home 跑一次，把 system/message 文本与工具名集合存 fixture；断言哈希相等，文本先归一化模型名（实测 system 文本里含 'powered by the glm-5.3-flash model'，不归一化换模型就误报）。②「工具清单包含原生集合」双向都错：加了 orchestrator_* 也过，DS-Bot 正常删工具就挂。改成集合完全相等 + 允许追加名单为空。③ source.kind==='dsh-superagent' 计数=0 有 legacy 形状漏洞：delivery.ts 还认 kind==='plugin'+plugin==='dsh-superagent'、kind==='user'+rpcId 前缀 dsh-superagent:（F3），只按 kind 断言会漏。改成按 message id 前缀 + source.form + 文本 {\"kind\":\"candidate\"} 三选一命中即算。④「同一 trigger 投递 ≤1」几乎不可伪证：messageId=`dsh-superagent:${requestId}`，history() 会读持久化历史去重（F3），实现坏成无限重试也只留 1 条。改成 store 级：每个 trigger T 的 evals(T)≤1、tickets(T)≤1，再补一条变异「用不同 requestId 投两次」必须让断言变红，否则这条 AC 等于没写。⑤ 你把 dsh-superagent 的 user/message 定成 0 会和 AC-3 打架：inject 走的是 source.form='notice' 的 user/message（F0 inject），用户能在 Chief 会话里看见——这正是可见性。拆成两条：candidate/relay 类（form:'relay' 或文本是 candidate/receipt 卡）=0；notice 类允许但按 name 幂等、每次 ≤1 条，且一个演示回合默认 ≤1 条。⑥ 缺一条锁顺序的断言：装饰是否仍存在不该靠重启后看，而是 boot1 与 boot2 的 system 哈希与工具集合必须相等（你改了 ensure 传 role 之后这条才成立）；同时断言 session header 的 agentPreset 仍是 standard，因为 F0 的 agent-presets 监听会把 master 重选成 ROUTER_PRESET，那是改 Chief 工具/提示的第二条路，只删 complete/restrict 堵不住。⑦ 顺手断言 model/selection 不被 initializeRoleModel 覆盖（ensure 每次都会用 settings.eval.model 初始化，A2.7 是用户经 update-bot 选的模型）——这是推断未验证，但成本一条读取，值得先加。负向用例（每条一行 patch，跑同一 fresh-boot）：complete:true 加回→①红；追加非 complete 段→①红（证明不是 startsWith 兜底）；挂 orchestrator_route→②红；投一张 candidate→⑤红；投两次不同 requestId→④红；把 local 在 gate 降 inferred→mandate.strength 断言红；两个实例共用 stateDir→锁断言红。再补一条假阳性守卫：只换模型，断言必须仍绿；换 DS-Bot 版本时 fixture 不匹配要报「基线变更，需要重取」，不能静默通过。d) 更省的复用点：ctx.on('session/event') 已经是只读订阅（F2 的 watchLocalMaster 与 F0 install 都在用），agent.ctx.tools.register 本来就是按 agent 挂载，确实没有比这更「官方」的按需挂载 API——所以最省的做法不是找一个新机制，而是主会话根本不挂，走已有 HTTP/面板 + 事件订阅。另外别用 ego_screenshot 当交互或性能证据（截图不证明交互）；界面一致性用 /orchestrator/api/state 的活读数断言，A5 已经这么做了（E13174:123-140），直接复用不要另写一份。最后一条边界：主会话不装饰后，插件就没有 worker 装饰路径了（非 master 非 ticket 只走 limitSubagent），所以默认配置里也不要建 ticket，否则会留下没人执行的孤儿工单；要把工单交给原生 bot，就在建票时用 message_bot 派给 DS-Bot，而不是靠插件自己的 executor。\",\n  \"constraints\": [\n    \"不动 worker 的 workOnly / fail-closed 语义与 toolGaps 健康条目\",\n    \"settlePermissions 保留：orchestrator 仅在 DS-Bot 没给该 bot 设过权限时收回，worker 一律收回\",\n    \"不新增会话写入点：改动是把 master 分支从 Sessions.decorate 摘掉，而不是再写一遍装饰\",\n    \"gate 的 admission/strength 语义不动；proactive 是独立策略字段\",\n    \"证据必须绑定基座 sha256 + 版本，基座变更时旧证据作废\",\n    \"默认配置下每条人类消息产生 0 次评估模型调用\",\n    \"主会话持久化里 candidate/relay 类消息 = 0，notice 类单独计数并幂等\"\n  ],\n  \"defaults\": [\n    \"master：无 systemPrompt 段、无 tools.restrict、0 个插件工具、保留 title 与用户选的模型\",\n    \"policy.sources.local.proactive = false；eval.assess = on-demand；eval.mode = observe\",\n    \"手工兜底 = 面板按钮 + 已有 /orchestrator/api 端点（按 messageId/triggerId 建票，via:'manual'），不做模型工具\",\n    \"pristine 基线 fixture 按 DS-Bot 版本与 AppImage sha256 各存一份，文本归一化模型名\",\n    \"notice 每次状态变更最多 1 条、按 name 幂等；不做逐消息通知\"\n  ],\n  \"dod\": [\n    \"boot1 与 boot2 的 Chief system 文本哈希相等，且等于 pristine 基线（模型名归一化后）；工具名集合与基线完全相等；session header agentPreset=standard\",\n    \"默认配置下，每个本地人类 trigger T：evals(T)=0、tickets(T)=0、Chief 会话内该 T 对应的 candidate/relay user/message=0、notice ≤1/name 且 form=notice\",\n    \"proactive=true 且 mode=auto 的隔离配置下：每个 trigger 恰好 1 张 ticket、1 次投递；用不同 requestId 二次投递必须被断言判红\",\n    \"6 条变异（complete:true、追加段、挂 route、投卡、换 requestId 双投、gate 降级）全部按预期判红；仅换模型时全部判绿\",\n    \"A5 权限成对断言（sandbox+approval）仍通过；默认配置下 assessor 模型请求数 = 0\",\n    \"主路径无人工步骤：fresh-boot 从空 home 起跑、退出码 0，且不出现 pnpm 更新框一类的交互\"\n  ],\n  \"findings\": [\n    {\n      \"text\": \"装饰的净效果是替换而非追加：master 分支用 complete:true 换掉整段系统提示，同时用 restrict(allow:['skill','read','read_image','job_output','job_list','job_kill']) 收工具、再挂 13 个 orchestrator_*。实测 19801→41907 字，原生标记归零，闲聊触发 orchestrator_route。\",\n      \"evidenceRefs\": [\"F0\", \"E13192\", \"E13183\"]\n    },\n    {\n      \"text\": \"tools.restrict 只对全局工具生效，且名字不在全局集合里会直接抛错；所以 allow 白名单事实上是「未来 DS-Bot 新增的全局工具一律静默下线」的规则，属于基座升级脆性，而不是安全收益。\",\n[截断：原 8900 字符]",
+  "directive": "【顾问的理解】\n{ \"decision\": \"CONTINUE\", \"summary\": \"三处改动的方向对，但你的两个默认值要反过来：主会话默认挂 0 个编排工具（不是 route/read/reply/status 四个），「只记账」放在来源级 proactive 开关上（不要把 local 在 gate 里降成 inferred）。实测证据已证明装饰的净效果是把 Chief 的原生提示整段替换（19801→41907 字，原生标记 Chief/…",
+  "scope": "active-task-human-requests",
+  "omitted": 2078,
+  "truncated": true,
+  "inspectedMaterials": [],
+  "model": "litellm/deepseek-v4.1-flash",
+  "reasoningEffort": "high",
+  "toolCalls": 0,
+  "usage": {
+    "inputTokens": 33149,
+    "outputTokens": 14983,
+    "totalTokens": 48132
+  },
+  "ms": 204855,
+  "usageComplete": true,
+  "usageKnownCalls": 1,
+  "usageUnknownCalls": 0,
+  "note": "顾问报告格式不完整，已降级采纳：内容可直接参考使用，但不构成验收结论。",
+  "contributionRevision": "route-a-4",
+  "uiRunId": "84c4825e-4d5f-416d-83a5-886589868d34",
+  "reviewScope": "general",
+  "focus": "",
+  "requestId": "human:10934",
+  "revisionMarker": "write:12876",
+  "coverage": null,
+  "entry": "understand",
+  "invocationSucceeded": true,
+  "reviewPassed": false,
+  "completionClaimAllowed": false,
+  "disposition": "solution-advice",
+  "solutionAvailable": false,
+  "improvementAvailable": false,
+  "retainCurrent": false,
+  "contributionRecord": {
+    "ok": false,
+    "reason": "no-usable-contribution"
+  },
+  "adviceReady": true,
+  "priorConclusions": 8
+}

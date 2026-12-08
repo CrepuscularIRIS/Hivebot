@@ -6,13 +6,15 @@
 反例三（worker 的 kickoff 冒充主 bot 开场）：worker 由 create_bot 建成时也有同形的 kickoff 注入，
   且先于任何人类消息开口——A3 只认 state.json mainBotIds[0] 的会话，否则无 UI 流程也会假 PASS。
 """
+import json
+import os
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fresh_boot_evidence as evidence  # noqa: E402
-from fresh_boot_evidence import judge_sessions, main_bot_ids  # noqa: E402
+from fresh_boot_evidence import chief_view, judge_native, judge_sessions, judge_store, main_bot_ids  # noqa: E402
 
 
 def assistant(text):
@@ -399,6 +401,125 @@ class A3SkipReason(unittest.TestCase):
                     evidence.main()
             self.assertEqual(out.getvalue(), "A3=PASS A3-reason=judged A4-worker=FAIL A4-chief=FAIL\n")
             self.assertIn("torn tail dropped", err.getvalue())
+
+
+NATIVE_PROMPT = "You are an AI agent.\n## How your Bot team works\n- Call list_bots whenever you need to know who exists."
+PLUGIN_PROMPT = "[dsh-superagent prompt revision 0]\nThe orchestrator decides candidates: accept new work, stop a ticket ..."
+NATIVE_TOOL_LIST = ["answer_work", "bash", "create_bot", "list_bots", "web_search", "write"]
+
+
+def system_message(text, at):
+    return {"type": "system/message", "time": at, "data": {"message": {"role": "system", "content": [{"type": "text", "text": text}]}}}
+
+
+def request_header(names, at):
+    return {"type": "request/header", "time": at, "data": {"header": {"tools": [{"name": n} for n in names]}}}
+
+
+def plugin_card(message_id, text, by="source"):
+    data = {"id": message_id, "content": [{"type": "text", "text": text}]}
+    data["source"] = {"kind": "dsh-superagent"} if by == "source" else {"kind": "plugin"}
+    return {"type": "user/message", "time": 12, "data": data}
+
+
+class ChiefNativeAndNoEcho(unittest.TestCase):
+    """p10（2026-12-08，M1 / AC-2）：Chief 会话归 DS-Bot 管，插件只监听。
+
+    反例取自实机会话文件：首启的 Chief 系统提示 19.8K 字、51 个工具；引擎重启后被插件接管——系统提示整段换成 41.9K 字的
+    插件提示（原生小节没了）、bash / write / web_search 被收走、挂上 13 个 orchestrator_* 工具；首条人类消息还让插件往
+    Chief 会话里投了一张 candidate 卡。
+    """
+
+    def test_native_request_passes(self):
+        view = chief_view({"/s/chief": [system_message(NATIVE_PROMPT, 10), request_header(NATIVE_TOOL_LIST, 11)]}, {"chief"})
+        self.assertEqual(judge_native(view), ("ok", []))
+        self.assertEqual(view["requests"], 1)
+        self.assertEqual(view["plugin_ids"], [])
+
+    def test_taken_over_session_fails_on_prompt_tools_and_plugin_tools(self):
+        tools = ["answer_work", "create_bot", "list_bots", "read", "skill", "orchestrator_route", "orchestrator_reply"]
+        view = chief_view({"/s/chief": [system_message(PLUGIN_PROMPT, 10), request_header(tools, 11)]}, {"chief"})
+        state, problems = judge_native(view)
+        self.assertEqual(state, "fail")
+        self.assertEqual(problems, [
+            "plugin prompt replaced the native one",
+            "native prompt marker missing: How your Bot team works",
+            "native tool missing: bash", "native tool missing: write", "native tool missing: web_search",
+            "plugin tools on the main session: orchestrator_route,orchestrator_reply",
+        ])
+
+    def test_plugin_header_alone_fails_even_if_native_marker_survives(self):
+        prompt = PLUGIN_PROMPT + "\n" + NATIVE_PROMPT
+        view = chief_view({"/s/chief": [system_message(prompt, 10), request_header(NATIVE_TOOL_LIST, 11)]}, {"chief"})
+        self.assertEqual(judge_native(view)[0], "fail")
+
+    def test_no_request_yet_is_pending_not_ok(self):
+        state, problems = judge_native(chief_view({"/s/chief": [system_message(NATIVE_PROMPT, 10)]}, {"chief"}))
+        self.assertEqual(state, "pending")
+        self.assertEqual(problems, ["no request yet"])
+
+    def test_latest_request_decides_not_an_earlier_native_one(self):
+        evs = [system_message(NATIVE_PROMPT, 10), request_header(NATIVE_TOOL_LIST, 11),
+               system_message(PLUGIN_PROMPT, 20), request_header(["read", "orchestrator_route"], 21)]
+        view = chief_view({"/s/chief": evs}, {"chief"})
+        self.assertEqual(view["requests"], 2)
+        self.assertEqual(judge_native(view)[0], "fail")
+
+    def test_plugin_cards_count_once_by_id_across_both_spellings(self):
+        card = '{"kind":"candidate","trigger_id":"local:chief:m1"}'
+        evs = [plugin_card("dsh-superagent:eval-1", card, "source"), plugin_card("dsh-superagent:eval-1", card, "id"),
+               {"type": "user/message", "time": 13, "data": {"id": "m1", "content": [{"type": "text", "text": "hi"}], "source": {"kind": "user"}}},
+               human("hello")]
+        self.assertEqual(chief_view({"/s/chief": evs}, {"chief"})["plugin_ids"], ["dsh-superagent:eval-1"])
+
+    def test_cards_in_other_sessions_do_not_count(self):
+        view = chief_view({"/s/worker-1": [plugin_card("dsh-superagent:x", "card")], "/s/chief": [request_header(NATIVE_TOOL_LIST, 11)]},
+                          {"chief", "chief-part-2"})
+        self.assertEqual(view["plugin_ids"], [])
+        self.assertEqual(view["requests"], 1)
+
+    def test_unresolved_main_bot_counts_nothing(self):
+        view = chief_view({"/s/chief": [request_header(NATIVE_TOOL_LIST, 11), plugin_card("dsh-superagent:x", "card")]}, set())
+        self.assertEqual((view["requests"], view["plugin_ids"], view["latest"]), (0, [], None))
+
+    def _store(self, decisions, tickets=0, effects=0, triggers=("local:chief:m1",)):
+        import sqlite3
+        import tempfile
+        import shutil
+        state_dir = tempfile.mkdtemp(prefix="no-echo-")
+        self.addCleanup(shutil.rmtree, state_dir, True)
+        con = sqlite3.connect(os.path.join(state_dir, "orchestrator.sqlite"))
+        con.execute("create table trigger (id text, value text, at text)")
+        con.execute("create table decision (id text, thread text, value text)")
+        con.execute("create table ticket (id text, value text)")
+        con.execute("create table effect (kind text, key text, value text)")
+        con.executemany("insert into trigger values (?, '{}', 't')", [(t,) for t in triggers])
+        con.executemany("insert into decision values (?, 'k', ?)", [(d["id"], json.dumps(d)) for d in decisions])
+        con.executemany("insert into ticket values ('t', '{}')", [()] * tickets)
+        con.executemany("insert into effect values ('notice', 'k', '{}')", [()] * effects)
+        con.commit()
+        con.close()
+        return state_dir
+
+    def test_store_watch_only_passes(self):
+        decision = {"id": "d1", "triggerIds": ["local:chief:m1"], "kind": "ignore", "reason": [{"code": "watchOnly", "triggerId": "local:chief:m1"}]}
+        self.assertEqual(judge_store(self._store([decision]), {"chief"}), {"state": "ok", "problems": [], "triggers": 1, "tickets": 0, "effects": 0})
+
+    def test_store_without_a_decision_or_with_two_fails(self):
+        self.assertEqual(judge_store(self._store([]), {"chief"})["problems"], ["trigger local:chief:m1… has 0 decisions"])
+        decision = {"id": "d", "triggerIds": ["local:chief:m1"], "kind": "ignore", "reason": [{"code": "watchOnly"}]}
+        two = [dict(decision, id="d1"), dict(decision, id="d2")]
+        self.assertEqual(judge_store(self._store(two), {"chief"})["problems"], ["trigger local:chief:m1… has 2 decisions"])
+
+    def test_store_with_an_eval_started_or_a_ticket_or_a_queued_card_fails(self):
+        judged = {"id": "d1", "triggerIds": ["local:chief:m1"], "kind": "ignore", "reason": [{"code": "observed", "triggerId": "local:chief:m1"}]}
+        problems = judge_store(self._store([judged], tickets=1, effects=2), {"chief"})["problems"]
+        self.assertEqual(problems, ["trigger local:chief:m1… decided ignore ['observed']", "1 ticket(s) opened", "2 effect(s) queued for the main session"])
+
+    def test_store_missing_fails_closed(self):
+        self.assertEqual(judge_store(None, {"chief"})["state"], "fail")
+        self.assertEqual(judge_store("/nonexistent-dir-for-test", {"chief"})["state"], "fail")
+
 
 
 if __name__ == "__main__":

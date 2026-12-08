@@ -26,9 +26,16 @@
 
 - `fresh-boot.sh` 新增 A1.6（源码重建后重装，已装文件必须跟着变）与 A5（Chief 会话权限等于 profile 默认）。
 
+### Chief 会话不再被插件接管；本地消息只记账
+
+- 实测（DS-Bot 0.4.7）：引擎重启后，插件把 Chief 当成自己的 orchestrator 装饰——Chief 实际用的系统提示从 19.8K 字的原生内容（人设、Bot team 怎么协作）换成 41.9K 字的插件提示，`bash`、`write`、`edit`、`web_search`、`schedule_*` 等 16 个工具被收走，另挂上 14 个 `orchestrator_*` 工具。现在插件不装饰 DS-Bot 的主会话：不换提示、不收工具、不种模型、不改预设。
+- 你在 Chief 对话里发的消息，此前被当成给 SuperAgent 的指令：首条消息就让插件往 Chief 会话里投一张 candidate 卡。现在只记账（插件库里留一条 `ignore / watchOnly` 的判定），不评估、不开工单、不投卡片，和评估模式无关。
+- 开工单、派 worker 的那套只在独立部署（钉 `masterSessionId`、主会话就是插件自己的会话）时生效，行为不变。
+- `fresh-boot.sh` 新增 A6（不回灌：会话文件和插件自己的库两头查）与 A7（重启后读 Chief 实际用的系统提示和工具清单）；A5 同时断言插件没装饰 Chief。
+
 ### 已知限制
 
-- 首次启动时的 Chief 不带插件的监工装饰，重启 DS-Bot 后才有（和「本地消息不回灌」一起修，见 `work/p10-product-polish/PLAN.md`）。
+- 在 DS-Bot 里 SuperAgent 不会自己开工单。要不要给 Chief 一个「点名让 SuperAgent 兜底」的入口，还没有定。
 
 ## 2026-11-24 · 安装收口：桌面形态可装、可验、可撤销
 

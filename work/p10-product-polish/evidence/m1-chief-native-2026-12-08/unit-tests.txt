@@ -1,0 +1,10 @@
+# vitest（2026-12-08 13:42，app/superagent，提交版源码）
+ ✓ tests/b-chief-native.spec.ts (10 tests) 15ms
+ Test Files  19 passed (19)
+      Tests  113 passed (113)
+typecheck rc=0（13:44 重跑，无输出）
+✔ Build complete in 2124ms
+
+# pytest scripts/
+....................................................                     [100%]
+52 passed in 0.08s

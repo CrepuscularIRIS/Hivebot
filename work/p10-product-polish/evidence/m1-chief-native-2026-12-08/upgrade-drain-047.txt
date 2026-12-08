@@ -1,0 +1,6 @@
+# 升级后的收尾：旧版本留下的、卡在进行中的 explicit 评估，在下一次引擎运行里超时后并入一条 watchOnly 判定（home，升级后第二次启动，没有发新消息，停引擎后读）
+home decisions 1 tickets 0 effects 0
+   decision 2026-12-08T18:46:06.399Z ignore ['watchOnly', 'watchOnly'] 2 trigger(s)
+   thread pending 0 evaluating False
+home38 decisions 0 tickets 0 effects 0
+   thread pending 1 evaluating True

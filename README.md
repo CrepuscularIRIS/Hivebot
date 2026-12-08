@@ -4,14 +4,14 @@ DS-Bot AppImage + DSH SuperAgent 双插件产品形态。内部代号 pbots。
 
 ```
 ┌────────────────────────── Hivebot ──────────────────────────┐
-│  app/superagent            DSH SuperAgent 插件（watch 记账 / 评估 / 兜底）
+│  app/superagent            DSH SuperAgent 插件（watch 记账）
 │  scripts/dsbot-provision/  安装器（provision.sh / uninstall.sh）
 │  scripts/                  健康检查 / 验收回归 / Windows 增强包
 └──────────────────────────────────────────────────────────────┘
 ```
 
 基底：[DS-Bot](https://github.com/Fei-Craft/DS-Bot)（独立 Electron AppImage，自带 pinned DSH）。
-SuperAgent 作为 dsh 插件与其同 profile 共存：Chief 仍是 DS-Bot 原生主 bot，多 bot 编排由 ds-bot 原生 TEAM_TOOLS 提供；SuperAgent 盯住 Chief 会话（masterId 自动发现）做 watch 记账、评估、ticket 异步兜底。
+SuperAgent 作为 dsh 插件与其同 profile 共存：Chief 仍是 DS-Bot 原生主 bot，多 bot 编排由 ds-bot 原生 TEAM_TOOLS 提供；SuperAgent 盯住 Chief 会话（masterId 自动发现）做 watch 记账——只记账，不替 Chief 派活，不往 Chief 的对话里插话。
 
 ## 一键开始（Linux 桌面）
 

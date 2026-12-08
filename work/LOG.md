@@ -1636,3 +1636,4 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 诊断：IPC shutdown 后 12 秒 web 已停、锁已清但进程不退；直接 SIGTERM 1 秒退、退出码 0。
 - 新发现：引擎起来后最长 60 秒插件没绑到 Chief（health-check 立刻查报 bind=DRIFTED），已记 PLAN §6。
 - 下一步：版本文案与下载地址改成 0.4.7；AC-4 最小权限与 AC-2 本地消息不回灌。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/3（合并提交 d956d6d4）；证据校验和 evidence/m1-headless-engine-2026-12-08/SHA256SUMS。

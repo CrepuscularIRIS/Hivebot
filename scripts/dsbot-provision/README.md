@@ -177,7 +177,7 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 - **在 DS-Bot 里，SuperAgent 不会自己开工单、派 worker。** 开工单那套只在独立部署（钉了 `masterSessionId`、主会话就是 SuperAgent 自己的会话）时生效。在 DS-Bot 里派活，用 Chief 的原生团队工具就行。要不要给 Chief 一个「点名让 SuperAgent 兜底」的入口，还没有定。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 
-Windows 见 `scripts/win-package/README.md`（`setup.bat` 一键：官方安装器 + overlay）。
+Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
 
 ## 环境地雷（开发笔记）
 

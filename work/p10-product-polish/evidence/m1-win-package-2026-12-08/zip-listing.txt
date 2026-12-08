@@ -1,0 +1,56 @@
+Archive:  /home/lingxufeng/bot/dist/dsbot-superagent-0.4.7-win-x64.zip
+  Length      Date    Time    Name
+---------  ---------- -----   ----
+    13872  2026-12-08 14:39   install.ps1
+     1546  2026-12-08 14:39   setup.bat
+        0  2026-12-08 14:39   overlay/
+        0  2026-12-08 14:39   overlay/dsh-superagent/
+        0  2026-12-08 14:39   overlay/dsh-superagent/lib/
+    24541  2026-12-08 14:39   overlay/dsh-superagent/lib/index.d.ts
+    34013  2026-12-08 14:39   overlay/dsh-superagent/lib/github-watch.js
+    29696  2026-12-08 14:39   overlay/dsh-superagent/lib/intake-BqK8CKlP.d.ts
+    48204  2026-12-08 14:39   overlay/dsh-superagent/lib/feishu-CBt3ZXPo.js
+      390  2026-12-08 14:39   overlay/dsh-superagent/lib/github-watch.d.ts
+     5777  2026-12-08 14:39   overlay/dsh-superagent/lib/feishu-watch.d.ts
+      360  2026-12-08 14:39   overlay/dsh-superagent/lib/feishu-watch.js
+    35394  2026-12-08 14:39   overlay/dsh-superagent/lib/kind-DUfPpbfY.d.ts
+    25419  2026-12-08 14:39   overlay/dsh-superagent/lib/github-pull-tVExmym2.js
+   358076  2026-12-08 14:39   overlay/dsh-superagent/lib/client.js
+    39093  2026-12-08 14:39   overlay/dsh-superagent/lib/poll-Cd_7f5T6.js
+   482443  2026-12-08 14:39   overlay/dsh-superagent/lib/index.js
+        0  2026-12-08 14:39   overlay/dsh-superagent/locale/
+      173  2026-12-08 14:39   overlay/dsh-superagent/locale/zh.json
+      177  2026-12-08 14:39   overlay/dsh-superagent/locale/en.json
+        0  2026-12-08 14:39   overlay/dsh-superagent/prompts/
+      767  2026-12-08 14:39   overlay/dsh-superagent/prompts/handoff.md
+     1021  2026-12-08 14:39   overlay/dsh-superagent/prompts/orchestrator.md
+        0  2026-12-08 14:39   overlay/dsh-superagent/prompts/team/
+     2289  2026-12-08 14:39   overlay/dsh-superagent/prompts/team/scope.md
+     9629  2026-12-08 14:39   overlay/dsh-superagent/prompts/team/communication.md
+     4104  2026-12-08 14:39   overlay/dsh-superagent/prompts/team/delivery.md
+     1597  2026-12-08 14:39   overlay/dsh-superagent/prompts/cli.md
+     1019  2026-12-08 14:39   overlay/dsh-superagent/prompts/handoff-worker.md
+      439  2026-12-08 14:39   overlay/dsh-superagent/prompts/handoff-orchestrator.md
+     6814  2026-12-08 14:39   overlay/dsh-superagent/prompts/dispatch.md
+     5885  2026-12-08 14:39   overlay/dsh-superagent/prompts/work.md
+      840  2026-12-08 14:39   overlay/dsh-superagent/prompts/shared.md
+      996  2026-12-08 14:39   overlay/dsh-superagent/prompts/worker.md
+     4071  2026-12-08 14:39   overlay/dsh-superagent/prompts/replies.md
+     1930  2026-12-08 14:39   overlay/dsh-superagent/prompts/subscriptions.md
+     8452  2026-12-08 14:39   overlay/dsh-superagent/prompts/admission.md
+        0  2026-12-08 14:39   overlay/dsh-superagent/skills/
+        0  2026-12-08 14:39   overlay/dsh-superagent/skills/dsh-superagent-feishu/
+     2376  2026-12-08 14:39   overlay/dsh-superagent/skills/dsh-superagent-feishu/SKILL.md
+        0  2026-12-08 14:39   overlay/dsh-superagent/skills/dsh-superagent-github/
+     2949  2026-12-08 14:39   overlay/dsh-superagent/skills/dsh-superagent-github/SKILL.md
+     4693  2026-12-08 14:39   overlay/dsh-superagent/package.json
+     8482  2026-12-08 14:39   overlay/dsh-superagent/cordis.patch.yml
+363747294  2026-12-08 14:39   DS-Bot-0.4.7-win-x64.exe
+    10198  2026-12-08 14:39   uninstall.ps1
+     7041  2026-12-08 14:39   README.md
+     7044  2026-12-08 14:39   hivebot-common.ps1
+    20012  2026-12-08 14:39   patch-merge.mjs
+     1187  2026-12-08 14:39   cordis.patch.win.yml
+---------                     -------
+369625582                     846 files
+node_modules entries: 796

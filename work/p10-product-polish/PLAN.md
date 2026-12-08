@@ -78,7 +78,9 @@
 - [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。
 - [x] M1：health-check.sh 端口改读 host-port.json（0.4.7 上 7 项回归通过，日志 evidence/m1-health-check-2026-12-08.txt）。
 - [x] M1：fresh-boot.sh 适配 0.4.x。新增 scripts/engine-host.mjs（按桌面壳的方式拉 host.mjs，带 token 的地址经 IPC 写进 <试验目录>/engine.url）和 scripts/lib/headless-engine.sh；0.4.7 上 exit 0（77 秒，A2 到 A4 全过）。证据 evidence/m1-headless-engine-2026-12-08/。
-- [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。
+- [x] M1：verify-overlay-linux.sh 改用同一套库；0.4.7 上 exit 0（86 秒，W3 OK）。第 5 轮重写为 pwsh 等价验证（W0 到 W9，pass=81），见下面「Windows 包换 0.4.7」一项。
+- [ ] M1 出口：独立审查还没做成（第 4 轮三次都没拿到结果，经过见 work/LOG.md 第 4 轮）。M1 剩余项合入后，用 consult_task(advisorRoute="review", scope="general") 把范围缩到一次能在 10 分钟内审完的量再试；拿不到就如实写「未经独立审查」。
+- [ ] M6 冻结前：审查台账里上一目标遗留的 C27–C37（锁回收代际复核、本地来源守卫、masterId 跟随主 bot 身份、换段补记、A3 成因拆分等，状态 unverified）逐条补证据或复审关闭；它们来自更早的会话，不是本批次的发现。
 - [ ] M3：引擎起来后最长 60 秒插件没绑到 Chief（health-check 在引擎起来后立刻查报 bind=DRIFTED；现在靠 60 秒巡检收敛）。改成 roster 一出现就绑。证据 evidence/m1-headless-engine-2026-12-08/health-check-after-ui-boot-047.txt。
 - [x] M1：版本文案、下载地址、首启弹窗说明改成 0.4.7（根 README、docs-public/README.md、docs-public/RELEASE-NOTES.md 新增 2026-12-08 一节、安装教程：首启隐私框、第 4 步首屏文案按截图 03a 核对、新增「升级 DS-Bot」一条）。下载地址与 sha256 用 gh api 对过 release 资产；Windows 文档等换包那一轮一起改，根 README 先标明增强包仍按 0.3.8 制作。
 - [x] M1：AC-4 最小权限。插件不再给会话设权限；旧版本留下的全权在升级后收回；/orchestrator/api/state 给出成对的实时权限；fresh-boot A5 与变异 1（加回旧代码必红）通过；旧 home 升级实测通过。证据 evidence/m1-permissions-2026-12-08/。
@@ -86,7 +88,8 @@
 - [ ] M2（要用户拍板）：SuperAgent 在 DS-Bot 里的可见价值。现在它只记账：界面上看不到它做了什么（AC-3 还没有锚点），也没有「点名让 SuperAgent 兜底」的入口。选项：A 保持只记账，把记账结果做成一个只读面板；B 给 Chief 一小组兜底工具（route / read / reply），默认关、由用户打开；C 两者都要。
 - [ ] M3：升级后的收尾——旧版本留下的、卡在进行中的 explicit 评估要等到超时（120 秒）才并入 watchOnly；可以让插件启动时把这类评估直接按新策略重判。
 - [x] M1（P1）：重跑安装器不更新已经装着的插件文件。pnpm 把 file: 依赖当成已满足、不重新拷贝；现在包文件由安装器整体换入并核对摘要，装好的文件被删改过也会重装，换目录被打断时放回旧目录。fresh-boot 新增 A1.6（旧安装器必红）；pnpm add 途中 Ctrl-C 实测旧包原样。安装器结尾先讲 DSH_LITELLM_API_KEY（走查 N03）。证据 evidence/m1-installer-upgrade-2026-12-08/。
-- [ ] M1：Windows 包换 0.4.7（install.ps1 里的 bundle 名、exe 校验和）。0.4.7 的官方安装器已取到本机缓存 ~/.cache/hivebot-demo/DS-Bot-0.4.7-win-x64.exe（363,747,294 字节，sha256 d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e）。顺带对齐语义：install.ps1 把 cordis.patch.yml 整份覆盖、不备份、不做条目级合并（Linux 侧是三件事都做）；重装插件这一步它本来就先删旧目录再整体拷贝并复检，不受 12-08 那条缺陷影响。
+- [x] M1：Windows 包换 0.4.7，并对齐语义。包里是 0.4.7 的官方安装器（sha256 d07bc293…）；install.ps1 重写：配置只并入安装器管的三项（与 Linux 同一个 patch-merge.mjs）、第一次接入时备份、运行中拒绝、插件目录先备好再换入、DS-Bot 没启动过时按 0.4.7 骨架逐字预建 profile（旧脚本写的是 0.3.8 的清单）；新增 uninstall.ps1（只摘安装器的、没改过配置时逐字节还原、-PurgeState / -PurgeKey）；patch-merge.mjs 新增 bundle-add / bundle-remove、标记行措辞改成安装器无关。验证：verify-overlay-linux.sh 在 Linux 上用 pwsh 跑包里的真脚本，pass=81 fail=0（含 DS-Bot 0.4.7 引擎首启激活、撤销后 404）；fresh-boot exit 0（98 秒）；pytest 52、fixtures 通过。证据 evidence/m1-win-package-2026-12-08/。
+- [ ] M4：Windows 虚拟机里实测 0.4.7 增强包——setup.bat 一键全流程、注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本（Windows 上没有独立的 node.exe）、Windows PowerShell 5.1 下的实际行为（等价测试用的是 7.4.6）、host-port.json 的位置、Chief 选模型开场、卸载还原。
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
 - [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04、N05 插件的两个中文 Agent preset 出现在用户的预设页和下拉里；N06 Chief 建 bot 要 85 秒；N11 health-check 的引擎数按全机计；N12 Models 页扫的是真实机器的 PATH。
 

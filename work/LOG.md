@@ -2048,4 +2048,4 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 4. 生成代码：每个调用一行、参数用 JSON.stringify 生成，补丁脚本要能重复跑；给辅助函数改参数个数后把所有调用点过一遍（H-55）。
 5. 幻觉日志里「怎么纠正」一栏也要照实际做过的写——这一轮在记别人怎么错的条目里，把没做的还原写成了做了（H-56）。
 
-**收尾。** 本小节走 PR #PRNUM。合并前已删 /tmp/r24/t6（约 2.7G）、/tmp/r24-demo（约 2.5G）；合并后删 /tmp/r24、worktree `/tmp/bot-wt/r24` 和分支 p10-r24-autoupdate / p10-r24-log。留着 /tmp/bot-demo-047、/tmp/bot-demo-049、/tmp/dsbot-trial。
+**收尾。** 本小节走 PR #47。合并前已删 /tmp/r24/t6（约 2.7G）、/tmp/r24-demo（约 2.5G）；合并后删 /tmp/r24、worktree `/tmp/bot-wt/r24` 和分支 p10-r24-autoupdate / p10-r24-log。留着 /tmp/bot-demo-047、/tmp/bot-demo-049、/tmp/dsbot-trial。

@@ -1,0 +1,6 @@
+# 改之前的安装器（main 4ed12485 的 provision.sh）：目录里只剩 0.4.9，--appimage 指 0.4.7 的文件名。2026-12-09 14:0x，命令：
+#   bash provision.sh /tmp/r24/t6/home --appimage /tmp/r24/t6/home/DS-Bot-0.4.7-linux-x86_64.AppImage
+# 退出码在最后一行。
+
+FAIL: --appimage 文件不存在: /tmp/r24/t6/home/DS-Bot-0.4.7-linux-x86_64.AppImage
+rc=2

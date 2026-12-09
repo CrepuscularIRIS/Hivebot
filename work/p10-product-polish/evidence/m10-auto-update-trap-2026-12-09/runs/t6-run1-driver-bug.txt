@@ -1,0 +1,40 @@
+13:53:05  == 开头：home 里的 AppImage：DS-Bot-0.4.7-linux-x86_64.AppImage 424589857 9b6162a6e42b1505
+13:53:05  OK   C1 全新的 home：status 报开着、没有偏好文件、没有已下载的更新：home:   /tmp/r24/t6/home | Automatic updates: on |   （没有偏好文件 /tmp/r24/t6/home/.config/DS Bot/update-prefs.json——没有这个文件 = 开） | 已下载的更新：没有 | 
+13:53:05  FAIL C2 off 之后文件与 DS-Bot 自己写的格式相同：已关掉 DS-Bot 的自动更新：/tmp/r24/t6/home/.config/DS Bot/update-prefs.json（内容 {"autoUpdate": false}） |   从下一次启动起不再下载新版本。重新打开：bash scripts/dsbot-provision/auto-update.sh on，或在 DS-Bot 的 Settings → About DS Bot 
+13:53:05  OK   C2b status 报已关
+13:53:05  == 第一次启动（已关自动更新；APPIMAGE_EXTRACT_AND_RUN=1 代替 FUSE）
+13:53:16  OK   C3 窗口出来：11 秒
+13:53:16  引擎出现：0 秒后
+13:53:20  FAIL C4 运行中改不了：on 和 off 都被拒（退出码 1），文件原样：FAIL: DS-Bot 正在这个 home 上运行（引擎 pid: 3156906）：它启动时就已经读了这个设置，现在改文件对这一次运行不起作用——先完全退出 DS-Bot 再跑。
+13:53:20  [T+0s] 无更新框  下载目录=0
+13:56:21  OK   C5 关着的时候 180 秒内没有更新框、没有下载：无更新框  下载目录=0
+13:56:23  OK   C6 退出退净、AppImage 原样、日志里没有下载/安装更新的行：DS-Bot-0.4.7-linux-x86_64.AppImage 424589857 9b6162a6e42b1505 | 
+13:56:23  日志里和更新有关的行（0）：
+13:56:23  FAIL C7 on 之后重新打开（文件写 true）
+13:56:23  == 第二次启动（重新打开自动更新）
+13:56:33  OK   C8 窗口出来：10 秒
+13:56:37  [T+0s] 无更新框  下载目录=0
+13:56:44  [T+6s] 无更新框  下载目录=188155056
+13:56:47  [T+10s] 无更新框  下载目录=244102687
+13:56:50  [T+13s] 无更新框  下载目录=410686107
+13:56:54  [T+16s] has finished downloading. Restart now to update  下载目录=425147536
+13:56:54  OK   C9 重新打开后它又自动下载了（出现 has finished downloading）：16 秒；下载目录 425147536 字节
+13:56:54  实验：它运行着、已下载的时候，绕过脚本把偏好文件改成 off，然后退出
+13:57:02  观察：退出后 home 里的 AppImage：DS-Bot-0.4.9-linux-x86_64.AppImage 425147356 13f010e7f8bab6d3；偏好文件现在：'{\\n  "autoUpdate": false\\n}\\n'
+13:57:02  日志：6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/BaseUpdater.js:88:18 ; 2026-12-09T18:56:57.113Z [main]     at EventEmitter.<anonymous> (~/tmp/appimage_extracted_ff143f9e95b9c2f6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/ElectronAppAdapter.js:38:48) ; 2026-12-09T18:56:57.113Z [main] DS Bot: update failed: spawnSync ~/DS-Bot-0.4.9-linux-x86_64.AppImage ENOBUFS
+13:57:02  OK   C10 退出后 AppImage 被换成了 0.4.9、0.4.7 的文件没了（和 T3 一致）：['DS-Bot-0.4.9-linux-x86_64.AppImage']
+13:57:02  == 被换过之后：安装器照 README 里写的旧文件名去指
+13:57:02  FAIL: --appimage 文件不存在: /tmp/r24/t6/home/DS-Bot-0.4.7-linux-x86_64.AppImage
+  同一个目录里有一份 DS-Bot：DS-Bot-0.4.9-linux-x86_64.AppImage
+  -> 如果是被 DS-Bot 的自动更新换了版本（直接运行 AppImage 时，它退出时会把 AppImage 换成新的，旧文件就没了）：
+     想留在验证过的版本：先关掉自动更新（bash scripts/dsbot-provision/auto-update.sh off），再重新下载验证过的 DS-Bot（scripts/dsbot-provision/README.md「自动更新」）；
+     想试新版本：把 --appimage 换成上面这个文件，再加 --allow-unverified（这个版本没验证过）。
+13:57:02  OK   C11 安装器说明同一目录里有一份新版本、并给出两条出路
+13:57:03  FAIL: DS-Bot 0.4.9 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。
+  -> 想继续试：加 --allow-unverified 重跑；装完跑 scripts/health-check.sh，读数不对就换回验证过的版本。
+  -> 想稳妥：换用验证过的 DS-Bot（下载地址和核对命令见 scripts/dsbot-provision/README.md「准备」）。
+  -> 如果是被 DS-Bot 的自动更新换了版本：想留在验证过的版本，见 README.md「自动更新」。
+13:57:03  OK   C12 换成新文件名：版本门槛照旧拦下，并指到「自动更新」
+13:57:03  status：home:   /tmp/r24/t6/home | Automatic updates: off |   （偏好文件 /tmp/r24/t6/home/.config/DS Bot/update-prefs.json） | 已下载的更新：没有 | 
+13:57:07  进程：app=0 engines=0
+13:57:07  RESULT: FAIL on T6（10/13）

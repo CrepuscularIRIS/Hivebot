@@ -10,7 +10,7 @@
 
 | 编号 | 结论 | 怎么验（命令） | 证据（`work/p10-product-polish/evidence/` 下） | source | 复跑人 |
 |---|---|---|---|---|---|
-| AC-1 干净安装 | **部分通过** | 安装段（带环境变量）：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`；不带环境变量、在设置里粘 key、自带网关：人手照教程走（判据脚本没有重放这一种，见 K-049）；主路径段：`… bash work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh <试验目录> <走完安装段的全新 home> :95 9335 <输出目录>`（建成员、建群、提及 Chief 派活、拿到结果，页面判据加会话文件八项） | `m1-clean-install-2026-12-09/`（三次 PASS，clone 到 SuperAgent 就绪 142 到 143 秒）；`m1-main-path-2026-12-09/`（三次 PASS，启动到拿到结果 68 到 141 秒） | 安装器、教程、判据 Hivebot；被测基座与主路径行为是 DS-Bot 上游的 | 主 agent |
+| AC-1 干净安装 | **部分通过** | 安装段（带环境变量）：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`；不带环境变量、在设置里粘 key、自带网关：人手照教程走（判据脚本没有重放这一种，见 K-049）；主路径段：`… bash work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh <试验目录> <走完安装段的全新 home> :95 9335 <输出目录>`（建成员、建群、提及 Chief 派活、拿到结果，页面判据加会话文件八项）；装了 FUSE 的机器照一键开始走原本会在第 ③ 步撞上自动更新（第 24 轮查实）：现在第 ⓪ 步一条命令关掉它，撞上了安装器会说清原因（`scripts/tests/auto_update_tool_test.py` 8 条；真机 13 项，`m10-auto-update-trap-2026-12-09/`）；装了 FUSE 的机器照一键开始走原本会在第 ③ 步撞上自动更新（第 24 轮查实）：现在第 ⓪ 步一条命令关掉它，撞上了安装器会说清原因（`scripts/tests/auto_update_tool_test.py` 8 条；真机 13 项，`m10-auto-update-trap-2026-12-09/`）；装了 FUSE 的机器照一键开始走原本会在第 ③ 步撞上自动更新（第 24 轮查实）：现在第 ⓪ 步一条命令关掉它，撞上了安装器会说清原因（`scripts/tests/auto_update_tool_test.py` 8 条；真机 13 项，`m10-auto-update-trap-2026-12-09/`） | `m1-clean-install-2026-12-09/`（三次 PASS，clone 到 SuperAgent 就绪 142 到 143 秒）；`m1-main-path-2026-12-09/`（三次 PASS，启动到拿到结果 68 到 141 秒） | 安装器、教程、判据 Hivebot；被测基座与主路径行为是 DS-Bot 上游的 | 主 agent |
 | AC-2 主路径零回灌 | **通过** | `fresh-boot.sh` 的 A6、A7；负向：旧版插件（a6e2ed46）跑同一脚本必须变红 | `m1-chief-native-2026-12-08/`；此后每次回归的 `evidence:` 行 | 插件 Hivebot；Chief 会话是 DS-Bot 的 | 主 agent |
 | AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
 | AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
@@ -88,7 +88,7 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 159 条全过（第 23 轮；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 7 条；含文档表格与幻觉日志计数的一致性检查） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 167 条全过（第 24 轮；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 7 条、`auto_update_tool_test.py` 8 条；含文档表格与幻觉日志计数的一致性检查） |
 | `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的三份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
@@ -120,6 +120,7 @@
 | `m7-verdict-2026-12-09` | K-046；判据脚本的收尾（判定库、负向矩阵） | 0.4.7（正例的 RESULT 行里带版本） |
 | `m8-upstream-049-2026-12-09` | 上游 0.4.9 预评（只读；要不要升基线待定） | 0.4.9（repo 76295631） |
 | `m9-first-run-2026-12-09` | AC-1（不带环境变量、设置里粘 key、自带网关）；K-016、K-017、K-048 | 0.4.7（repo 0f78106f；人手走，没有 RESULT 行） |
+| `m10-auto-update-trap-2026-12-09` | AC-1（装了 FUSE 的机器不被自动更新换成没验证过的版本）；K-048 | 0.4.7（repo 4ed12485 加第 24 轮的改动；真机 13 项全过，RESULT: PASS on T6（13/13）） |
 
 ## 5. 建这张表时发现并处理的问题
 

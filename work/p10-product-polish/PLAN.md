@@ -66,7 +66,7 @@
 | 文档 | 位置 | 状态 |
 |---|---|---|
 | 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 草稿（第 13 轮）：来源标注、功能与非功能需求、验收表摘录；AC-3 锚点等未定项列在 §10 |
-| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，第 16 轮 41 条，第 17 轮仍 41 条、K-040 转入已修，第 18 轮 43 条，第 19 轮 44 条，第 21 轮 45 条，第 23 轮 48 条：K-016、K-017 转已修，新增 K-047、K-048、K-049，随每轮更新） |
+| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，第 16 轮 41 条，第 17 轮仍 41 条、K-040 转入已修，第 18 轮 43 条，第 19 轮 44 条，第 21 轮 45 条，第 23 轮 48 条：K-016、K-017 转已修，新增 K-047、K-048、K-049，第 24 轮仍 48 条，随每轮更新） |
 | 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 草稿（第 13 轮建立，随每轮更新；第 18 轮核对过总数，第 20 轮更新）：十项里 4 项通过（AC-2、AC-4、AC-6、AC-8）、4 项部分通过（AC-1、AC-5、AC-7、AC-9），AC-3 未通过（没做），AC-10 未做；复跑人全是执行者本人（AC-10 未做） |
 | 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 草稿（第 20 轮）：同一串步骤 S1 到 S8 的人工版和自动版、演示数据 A/B/C、回滚三层、出问题时怎么说、已知缺陷的说法或绕法，每一步标 [DS-Bot] 或 [Hivebot]；配套的 `scripts/demo/demo-run.sh` 在全新 home 上连跑 3 遍通过（AC-8，证据 `evidence/m5-demo-2026-12-09/`） |
 | AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 草稿（第 13、14 轮）：21 条、五类，每条带出处；由犯错的同一个 AI 自行整理，不是独立审计 |
@@ -129,4 +129,6 @@
 - [x] M5：演示脚本里不要在 worker 干活途中退出应用（K-033：恢复后从头重做）。第 20 轮：自动版等结果落盘、群安静之后才退出（主路径判据的 settle 一步），撤销和再次启动都在那之后；人工版在 DEMO-SCRIPT 第 4 节 S6 写成「别做的事」。
 - [x] K-046（第 21 轮）：判据脚本前提不成立时可能退出码 0。独立调查（只读源码）指出 4 处，实测确认 2 处（`main-path-walk.sh` 缺 key、多一个参数）；新增共用判定库 `scripts/lib/verdict.sh`，三份判据脚本已接入，负向矩阵前后对照留证（`evidence/m7-verdict-2026-12-09/`）。`version-gate-check.sh` 带着空路径继续跑的问题先加了守卫。没有独立审查。
 - [ ] K-046 余下：把另外七份判据脚本（`idle-look`、`uninstall-restore`、`version-gate`、`ac1-walk`、故障注入、20 单元、`a4-flake-hunt`）和 `fresh-boot.sh` 接入判定库；每接一份就从单测的 PENDING 清单里删掉。调查指出的另外三处（子进程异常退出、C8 忙时那一支、退出没退干净）只改了写法，没有构造现场复现。
+- [x] K-048（第 24 轮，修了一部分）：装了 FUSE 的机器照一键开始走原本会在第 ③ 步失败——第 ① 步首启后退出时 DS-Bot 的自动更新已经把 AppImage 换成 0.4.9。现在一条命令可以在第一次启动之前关掉它（`scripts/dsbot-provision/auto-update.sh status|off|on`），`--appimage` 指的文件被换掉时安装器说清原因并给两条出路；真机 13 项全过，`work/p10-product-polish/evidence/m10-auto-update-trap-2026-12-09/`。
+- [ ] K-048 余下：安装器要不要默认替用户关掉自动更新（要你拍板）；真 FUSE 的机器上没有实测（现在用的是 `APPIMAGE_EXTRACT_AND_RUN=1` 模拟）。
 - [x] M1：回归只认基线版本（第 11 轮顺带修，K-035）。`fresh-boot.sh` 第一行写明「base: DS-Bot x.y.z」，试验目录里不是 `verified-versions.txt` 的最后一个版本就直接判失败，最后一行 `RESULT: … on DS-Bot …`。起因：第 7 到 10 轮的合并后回测跑在默认试验目录的 0.3.8 引擎上、被标成 0.4.7；六份证据已改名 `-038.txt` 并更正。main=e6fb0872 在 0.4.7 上的 fresh-boot 完整通过（evidence/m1-version-gate-2026-12-08/fresh-boot-post-merge-047.txt）。

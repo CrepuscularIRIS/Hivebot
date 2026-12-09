@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# soak-20.sh <试验目录> [--fast] —— AC-5：连续 20 个主路径单元不卡死、不丢状态（无界面引擎，DS-Bot 0.4.7）。
+# 试验目录里要有 squashfs-root（DS-Bot 的解包，或指向它的软链）。本脚本先用 fresh-boot.sh 建一个干净 home
+# （已装插件、Chief 已选模型、有一个 worker），再跑 soak.mjs（引擎由它起停：1 次正常退出、2 次崩溃、3 次会话段轮转），
+# 最后在还开着的引擎上跑 health-check，收掉引擎后读文件层证据（不回灌、Chief 原生、结果文件是谁写的）。
+# 环境变量：HIVEBOT_REPO（仓库根）。--fast = 3 个单元的小跑，先把脚本本身调通。
+# 退出码：0 = SOAK RESULT: PASS；1 = FAIL；2 = 前置条件没满足（fresh-boot 没过）。输出都在 <试验目录>/soak-out/。
+set -uo pipefail
+T=$(readlink -f -- "${1:?用法: soak-20.sh <试验目录> [--fast]}")
+FAST="${2:-}"
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+export HIVEBOT_REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"  # soak-authorship.py 要用它找 scripts/fresh_boot_evidence.py
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"
+[ -d "$T/squashfs-root/resources/app" ] || { echo "试验目录里没有 squashfs-root：$T"; exit 2; }
+OUT="$T/soak-out"; rm -rf "$OUT"; mkdir -p "$OUT"
+HIDE='s/token=[A-Za-z0-9_-]{8,}/token=<hidden>/g'
+
+# 模型网关的 key：引擎进程要从环境里读到 DSH_LITELLM_API_KEY（安装器只登记 provider 的 apiKeyEnv，不存 key）。
+# 默认从仓库的 app/ui/.env 读；也可以用 DSBOT_KEYFILE 指向别的文件（一行以 LITELLM_MASTER_KEY 开头），或事先 export DSH_LITELLM_API_KEY。
+if [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
+  KEY=$(grep -E '^LITELLM_MASTER_KEY[ ]*=' "${DSBOT_KEYFILE:-$REPO/app/ui/.env}" 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d '"\r ')
+  [ -n "$KEY" ] || { echo "没有模型网关的 key：export DSH_LITELLM_API_KEY=… ，或用 DSBOT_KEYFILE 指一个文件"; exit 2; }
+  export DSH_LITELLM_API_KEY="$KEY"
+fi
+
+echo "== 1/5 fresh-boot：建干净 home =="
+DSBOT_TRIAL="$T" bash "$REPO/scripts/fresh-boot.sh" > "$OUT/fresh-boot.out" 2>&1; FB=$?
+sed -i -E "$HIDE" "$OUT/fresh-boot.out"
+grep -E '^(A[0-9.]+ (OK|FAIL)|evidence)' "$OUT/fresh-boot.out" | cut -c1-150
+[ "$FB" -eq 0 ] || { echo "fresh-boot 没过（exit $FB），看 $OUT/fresh-boot.out"; exit 2; }
+
+echo "== 2/5 soak.mjs：主路径单元 =="
+APP="$T/squashfs-root/resources/app"
+NODE="$T/squashfs-root/resources/primary-runtime/dependencies/node/bin/node"
+SINCE=$(date +%s)
+env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR node "$HERE/soak.mjs" --home "$T/home-fresh" --app "$APP" --node "$NODE" \
+  --launcher "$REPO/scripts/engine-host.mjs" --url-file "$T/engine.url" --out "$OUT" --state-dir "$T/sa-state-fresh" ${FAST:+--fast} 2>&1 | tee "$OUT/soak.out"
+RC=${PIPESTATUS[0]}
+echo "soak.mjs exit=$RC，耗时 $(( $(date +%s) - SINCE )) 秒"
+
+echo "== 3/5 health-check（引擎还开着）=="
+DSBOT_TRIAL="$T" DSH_HOME="$T/home-fresh" bash "$REPO/scripts/health-check.sh" > "$OUT/health-check.out" 2>&1; HC=$?
+sed -i -E "$HIDE" "$OUT/health-check.out"
+grep -E '^\[|RESULT' "$OUT/health-check.out" | cut -c1-150
+
+echo "== 收引擎 =="
+LP=$(cat "$OUT/launcher.pid" 2>/dev/null)
+# 只动自己起的进程：先核对 pid 文件的进程确实是本 home 的 engine-host.mjs（cmdline 里参数以 NUL 分隔，先换成空格再匹配）
+if [ -n "$LP" ] && [ "$(tr "\0" " " < "/proc/$LP/cmdline" 2>/dev/null)" != "" ] && tr "\0" " " < "/proc/$LP/cmdline" 2>/dev/null | grep -qE "engine-host\.mjs .*--home $T/home-fresh "; then
+  kill -TERM -- "-$LP" 2>/dev/null
+  for _ in $(seq 1 40); do [ -d "/proc/$LP" ] || break; sleep 1; done
+  [ -d "/proc/$LP" ] && { kill -KILL -- "-$LP" 2>/dev/null; sleep 1; }
+fi
+echo "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(pgrep -f '[e]ngine-host[.]mjs' | wc -l)（应为 no 已清 0）"
+
+echo "== 4/5 文件层证据（引擎已收）=="
+DSBOT_TRIAL="$T" DSBOT_STATE="$T/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" --no-echo > "$OUT/no-echo.out" 2>&1; NE=$?; cut -c1-220 "$OUT/no-echo.out"
+DSBOT_TRIAL="$T" python3 "$REPO/scripts/fresh_boot_evidence.py" --chief-native > "$OUT/chief-native.out" 2>&1; CN=$?; cut -c1-220 "$OUT/chief-native.out"
+UNITS=20; [ "$FAST" = "--fast" ] && UNITS=3
+python3 "$HERE/soak-authorship.py" "$T/home-fresh" "$UNITS" > "$OUT/authorship.out" 2>&1; AU=$?; cut -c1-220 "$OUT/authorship.out"
+find "$T/home-fresh/.ds-bot/bot/workspace" -maxdepth 1 -name 'soak-*.txt' | sort -V | while read -r f; do printf '%s=%s ' "$(basename "$f")" "$(cat "$f")"; done; echo
+
+echo "== 5/5 汇总 =="
+echo "fresh-boot=$FB soak=$RC health-check=$HC no-echo=$NE chief-native=$CN authorship=$AU"
+if [ "$RC" -eq 0 ] && [ "$HC" -eq 0 ] && [ "$NE" -eq 0 ] && [ "$CN" -eq 0 ] && [ "$AU" -eq 0 ]; then echo "SOAK RESULT: PASS"; exit 0; fi
+echo "SOAK RESULT: FAIL"; exit 1

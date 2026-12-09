@@ -1,0 +1,39 @@
+== 1/5 fresh-boot：建干净 home ==
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+A2 OK: chief session-6bcddca8-60bd-4797-a2bb-b41ca1e307f2
+A2.5 OK: orchestrator activated, masterId=chief (bound 259ms after Chief appeared; limit 10000ms)
+A5 OK: chief permission workspace-write/ask = profile default; chief session left native (plugin did not decorate it)
+A8 OK: internal presets left out of the preset list (dsh-superagent-worker, dsh-superagent-router); registry lists 4: standard, ptc, minimal, cordis
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+== 2/5 soak.mjs：主路径单元 ==
+19:41:53 soak 开始：20 个单元（--fast 小跑）；中途事件 {"rotateAfter":[1,3],"gracefulAt":[2],"crashAt":[3]}
+19:41:55 engine 初始：2084ms 就绪（第 1 次启动）
+19:41:57 检查点「开始」：Chief 会话 session-6bcddca8，插件 masterId session-6bcddca8（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2184 字节，会话目录 3 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+19:41:57 Bot 名单：session-6bcddca8-60bd-4797-a2bb-b41ca1e307f2:Chief | session-a8473666-0b25-4234-afe9-e31008e7fca3:TEAM_TOOLS；worker：TEAM_TOOLS
+19:41:59 清场：取消了这个 home 上遗留的暂停委派 1 条（repeated_restart_interruption）
+19:43:54 FAIL: 暖场：Chief 90 秒内没有回 PONG（末条：）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY
+19:43:54 RESULT: FAIL (1)
+soak.mjs exit=2，耗时 121 秒
+== 3/5 health-check（引擎还开着）==
+[1/4 引擎] processes=1
+[2/4 web] port=43101 code=401
+[3/4 面板] chief=OK 6bcddca8
+[4/4 SuperAgent] orchestrator=ready masterId=6bcddca8 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+== 收引擎 ==
+launcher=3176653 alive=yes state.lock=还在 engines=1（应为 no 已清 0）
+== 4/5 文件层证据（引擎已收）==
+no-echo=ok plugin_messages=0 triggers=3 tickets=0 effects=0 problems=[]
+chief-native=ok problems=[] requests=3 prompt_chars=19801 tools=51
+Traceback (most recent call last):
+  File "/home/lingxufeng/bot/work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-authorship.py", line 17, in <module>
+    import fresh_boot_evidence as f  # noqa: E402
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'fresh_boot_evidence'
+
+== 5/5 汇总 ==
+fresh-boot=0 soak=2 health-check=0 no-echo=0 chief-native=0 authorship=1
+SOAK RESULT: FAIL

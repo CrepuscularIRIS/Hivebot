@@ -76,13 +76,15 @@ for p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\0' '\n' < /proc/"$p
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"
 ```
 
-它做四件事：往 `cordis.patch.yml` 里并入三项（LiteLLM 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir；接入前的原文件备份成 `cordis.patch.yml.pre-hivebot`，已有旧备份时先改名留档、不覆盖）→ 把插件源复制到 `~/.ds-bot/superagent-src` 并装进 profile → 注册进 `package.json` 的 `dsh.profile.bundles` → 打印结果。重复跑是安全的：插件源码变了就原地重装，patch 只更新安装器自己写的那三项。patch 是最后一步才替换的——前面任何一步失败，原文件都不动。
+它做五件事：往 `cordis.patch.yml` 里并入三项（LiteLLM 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir；接入前的原文件备份成 `cordis.patch.yml.pre-hivebot`，已有旧备份时先改名留档、不覆盖）→ 把插件源复制到 `~/.ds-bot/superagent-src` 并装进 profile → 注册进 `package.json` 的 `dsh.profile.bundles` → 把「装的时候 DS-Bot 是哪个版本」记进 profile 的 `.hivebot-install.json` → 打印结果。重复跑是安全的：插件源码变了就原地重装，patch 只更新安装器自己写的那三项。patch 是最后一步才替换的——前面任何一步失败，原文件都不动。
 
 > `cordis.patch.yml` 不只安装器在写：DS-Bot 的设置界面、插件启停开关写的也是这个文件。安装器只并入/更新自己那三项（`patch-merge.mjs`），重跑和撤销都不碰其余条目。做条目级合并要借 DS-Bot 自带的 yaml 库——**没带 `--appimage` / `--app-dir`** 而文件里已经有 DS-Bot 写入的条目时，安装和撤销都会拒绝并提示加 `--appimage`（首启的空骨架不受影响）。并入后的文件由 yaml 库重新排版（换行统一成 LF、超长行重排），内容不变，权限是 `0600`（里面有你自己 provider 的 key）；安装器那几个键上的行尾注释会随键的替换丢掉，写在别处的不受影响。
 
 新 clone 的仓库里插件还没有构建产物，第一次跑会先多一步，打印 `building superagent (lib/ missing)`：下载开发依赖、构建插件，耗时就花在这一步，取决于网速。以后重跑直接跳过，除非源码比构建产物新（比如 `git pull` 之后）——那时会自动重建再装，装进去的不会是旧构建。
 
 DS-Bot 必须已完全退出，否则脚本会拒绝：`FAIL: DS-Bot 正在这个 home 上运行`。
+
+安装器动手之前先核对 DS-Bot 的版本，输出里有一行 `version: DS-Bot 0.4.7（验证过）`。验证过的版本列在 `scripts/dsbot-provision/verified-versions.txt`（现在是 0.3.8、0.4.7）。拿到的 DS-Bot 不在清单里（比如刚发布的 0.4.8）时，安装器停下、什么都不动，并给出两条路：加 `--allow-unverified` 照装——装完先跑第 5 步的健康检查，读数不对就换回验证过的版本；或者换用「准备」一节里的那个版本。没带 `--appimage` / `--app-dir`、又没有正在运行的引擎时它读不到版本，会如实写「这次不核对」。
 
 ### 4. 启动 DS-Bot，给 Chief 选模型
 
@@ -101,6 +103,8 @@ DSBOT_HOME="$HOME" scripts/health-check.sh
 ```
 
 DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎在、web 在、编排面回 200、插件认出了 Chief 会话、Chief 会话的权限等于 profile 默认（`[5/5 权限]` 一行）。
+
+第一行 `[0/5 版本]` 拿「装插件时记下的 DS-Bot 版本」对「现在运行的版本」。两者不一致时 RESULT 后面会跟一句提醒（其余读数正常时退出码不变）：出问题先换回装的时候那个版本，或者在现在的版本上重跑第 3 步——重跑后记录跟着更新。显示「没有安装记录」说明是 2026-12-08 之前的安装器装的，重跑一次第 3 步就有。
 
 发了消息没回、或者对话里出现红点卡片时，再跑 `scripts/model-check.sh`（第 8 步）——它直接问网关，分清是网关停了、key 不对，还是网关上没有这个模型。
 
@@ -147,7 +151,7 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 
 **断网要多久才报错。** 这是 DS-Bot 的上游默认：模型这一路 5 分钟没有收到任何数据才算超时（`streamIdleTimeoutMs`，默认 300000）。想改，在 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 里 `litellm` 那一项下、和 `baseURL` 平级加一行 `streamIdleTimeoutMs: 120000`，重启 DS-Bot 生效（实测写成 60000 时，61 秒出现第一行重试提示）。代价要说清楚：模型加载慢、或者一连几分钟不出字的那种长回答，也会被这个时限打断重发。我们没有替你改默认值。
 
-第四种故障是 DS-Bot 的版本和装插件时不一样：实测在 0.4.7 上装好的数据目录，换 0.3.8 的引擎启动，健康检查仍然全绿（`RESULT: 全链健康`）；反过来 0.3.8 → 0.4.7 见第 6 步「升级 DS-Bot」。安装器目前不检查版本（已知缺陷 K-032），换版本后以第 5 步的读数为准。
+第四种故障是 DS-Bot 的版本和装插件时不一样：实测在 0.4.7 上装好的数据目录，换 0.3.8 的引擎启动，健康检查仍然全绿（`RESULT: 全链健康`）；反过来 0.3.8 → 0.4.7 见第 6 步「升级 DS-Bot」。2026-12-08 起安装器会核对版本：没验证过的版本不装（第 3 步）；装好之后又换了版本，第 5 步健康检查的第一行 `[0/5 版本]` 会提示不一致，以那以后的读数为准。
 ## 排障
 
 | 现象 | 原因与处理 |
@@ -155,6 +159,9 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | 首屏没有模型按钮（只有 Sign in to DeepSeek 等） | 第 2 步的变量没传到 DS-Bot 进程——跑自检，输出 `0` 就重做第 2 步 |
 | `FAIL: DS-Bot profile skeleton missing` | 还没用这个 home 启动过 DS-Bot——做第 1 步 |
 | `FAIL: DS-Bot 正在这个 home 上运行` | DS-Bot 没退干净——完全退出后重跑 |
+| `FAIL: DS-Bot x.y.z 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。` | 你拿到的 DS-Bot 版本我们还没在上面验证过（比如刚发布的 0.4.8）。想稳妥：换用「准备」一节里的那个版本。想试试：加 `--allow-unverified` 重跑，装完跑第 5 步，读数不对就换回验证过的版本 |
+| 健康检查打出 `[0/5 版本] **不一致**：装插件时 DS-Bot 0.4.7，现在运行的是 0.3.8` | 装好之后换过 DS-Bot 的版本。读数都正常可以先用；出问题先换回装的时候那个版本，或在现在的版本上重跑第 3 步 |
+| `record:  WARN 没写成 …/.hivebot-install.json（不影响安装）` | 安装记录没写成（多半是 profile 目录没有写权限）。插件和配置都已经装好，只是健康检查里对不上「装的时候是哪个版本」 |
 | `FAIL: 找不到可用的 node + pnpm` | 没带 `--appimage`，且 PATH 上没有合适的 node / pnpm |
 | 卡在 `building superagent` 很久不动，最后报 `FAIL: superagent build (pnpm install --frozen-lockfile)` | 首次安装在下载开发依赖，需要能访问 npm registry；网络不通时 pnpm 会反复重试一阵才报错（实测断了约 12 分钟后失败）。报错尾部若是 `could not be checked against minimumReleaseAge … fetch failed`，同样是网络问题——pnpm 要联网核对每个依赖的发布时间，别为此关掉这项检查。等网络恢复重跑；中途 Ctrl-C 也行——构建没完成时原 patch 不会被改动，临时文件会清掉 |
 | `FAIL: superagent install (原 patch 未动)`，pnpm 输出里有 `ERR_PNPM_UNEXPECTED_STORE` | home 目录被挪动过，或从备份恢复到了别的路径：profile 里已装的依赖还连着老路径下的 pnpm 缓存。删掉 `<home>/.ds-bot/profiles/ds-bot/` 下的 `node_modules` 和 `pnpm-lock.yaml`，重跑第 3 步（实测可恢复，原配置不动） |
@@ -179,14 +186,17 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | 文件 | 作用 |
 |---|---|
 | `cordis.patch.template.yml` | 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir。插件条目和 worker / router preset 只定义在插件包内的 bundle 层，这里不重复。 |
-| `provision.sh` | 渲染并并入 patch、装插件、注册 bundle；patch 最后才替换，前面任何一步失败都不动原文件 |
-| `uninstall.sh` | 撤销上面三步：只摘安装器写进 patch 的那些键（接入前就有的值按备份放回），其余只动 provision 写过的东西 |
+| `provision.sh` | 先核对 DS-Bot 的版本，再渲染并并入 patch、装插件、注册 bundle、写安装记录；patch 最后才替换，前面任何一步失败都不动原文件 |
+| `uninstall.sh` | 撤销上面这几步：只摘安装器写进 patch 的那些键（接入前就有的值按备份放回），其余只动 provision 写过的东西（含安装记录） |
 | `patch-merge.mjs` | 把安装器写的三项并入 / 摘出 `cordis.patch.yml`，其余条目原样保留（内部用，不单独执行） |
-| `runtime.sh` | 找 node + pnpm：`--appimage` / `--app-dir` → 正在运行的引擎的命令行 → `PATH` |
+| `runtime.sh` | 找 node + pnpm：`--appimage` / `--app-dir` → 正在运行的引擎的命令行 → `PATH`；读 DS-Bot 的版本、查验证过的版本清单 |
+| `verified-versions.txt` | 验证过的 DS-Bot 版本清单，每行一个。不在这里面的版本安装器不装，除非加 `--allow-unverified`；Windows 增强包带的是同一份 |
+| `install-record.mjs` | 读写安装记录 `<profile>/.hivebot-install.json`：装的时候 DS-Bot 是哪个版本、验证过没有、第一次装和最近一次装的时间、插件摘要（内部用，不单独执行） |
+| `../../scripts/health-check.sh` | 健康检查（第 5 步）：引擎、web、编排面、Chief 会话的权限、运行中的版本和装的时候是否一致。只读 |
 | `../../scripts/model-check.sh` | 模型链路自检（第 8 步）：网关连得上吗、认不认这个 key、有没有这个模型，最后真发一句话。只读；key 不打印 |
 
 ```
-provision.sh <home> [--appimage FILE | --app-dir DIR] [--state-dir DIR] [--base-url URL] [--model ID] [--superagent-src DIR]
+provision.sh <home> [--appimage FILE | --app-dir DIR] [--state-dir DIR] [--base-url URL] [--model ID] [--superagent-src DIR] [--allow-unverified]
 uninstall.sh <home> [--appimage FILE | --app-dir DIR] [--purge-state]
 ```
 
@@ -210,7 +220,7 @@ patch 合并（`patch-merge.mjs`）的夹具测试：105 项，主不变量是�
 DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-provision/tests/patch-merge-fixtures.sh
 ```
 
-判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A2.5（Chief 出现后 10 秒内插件绑上；回归按「先装增强包、再第一次启动」的时序跑）、A5（Chief 会话权限等于 profile 默认、插件没装饰它）、A8（插件自己的两个预设不出现在预设选择器里）和重启一轮，DS-Bot 0.4.7 实测 1.5 到 2 分钟。
+判据只有一份：`scripts/fresh_boot_evidence.py`（A3 开场人格、A4 编排因果绑定、A6 不回灌、A7 重启后 Chief 仍是原生的）。全流程还含 A2.5（Chief 出现后 10 秒内插件绑上；回归按「先装增强包、再第一次启动」的时序跑）、A5（Chief 会话权限等于 profile 默认、插件没装饰它）、A8（插件自己的两个预设不出现在预设选择器里）、A1.7（安装记录写了装的时候的 DS-Bot 版本）、A1.8（没验证过的版本被拦下、什么都不动；`--allow-unverified` 才照装并如实记成 unverified）和重启一轮，DS-Bot 0.4.7 实测 1.5 到 2 分钟。
 
 ## 已知限制（2026-11-24）
 

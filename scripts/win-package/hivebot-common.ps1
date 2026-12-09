@@ -134,3 +134,77 @@ function Get-TreeDigest([string]$Dir) {
     $sha.Dispose()
     return $hex.Substring(0, 16).ToLowerInvariant()
 }
+
+# ---- 版本门槛与安装记录（2026-12-08，已知缺陷 K-032）：与 Linux 安装器（scripts/dsbot-provision/）同一套语义 ----
+# 验证过的 DS-Bot 版本清单：增强包根目录的 verified-versions.txt（打包时带过来的同一份文件，每行一个，# 开头是注释）。
+$script:VerifiedFile = P @($PSScriptRoot, 'verified-versions.txt')
+function Get-VerifiedList {
+    if (-not (Test-Path -LiteralPath $script:VerifiedFile)) { return @() }
+    return @(Get-Content -LiteralPath $script:VerifiedFile -Encoding UTF8 | ForEach-Object { $_.Trim() } | Where-Object { $_ -ne '' -and -not $_.StartsWith('#') })
+}
+
+# DS-Bot 的版本：<安装目录>\resources\app\package.json 顶层的 version（文件里 "version" 只出现这一次）。读不到回空串。
+function Get-AppVersion([string]$AppDir) {
+    if ($null -eq $AppDir -or $AppDir -eq '-') { return '' }
+    $pkg = P @($AppDir, 'package.json')
+    if (-not (Test-Path -LiteralPath $pkg)) { return '' }
+    $m = [regex]::Match([System.IO.File]::ReadAllText($pkg), '"version"\s*:\s*"([^"]*)"')
+    if ($m.Success) { return $m.Groups[1].Value }
+    return ''
+}
+
+# Assert-DsBotVersion <版本> <是否放行>：验证过回 'verified'；没验证过且放行回 'unverified'；没验证过又没放行就退出 2——
+# 调用方把它放在动任何文件之前，所以走到退出那一步时数据目录原样。
+function Assert-DsBotVersion([string]$Version, [bool]$AllowUnverified) {
+    $list = @(Get-VerifiedList)
+    $shown = '（读不到清单）'
+    if ($list.Count -gt 0) { $shown = ($list -join '、') }
+    if ($Version -eq '') {
+        Write-Host '  version: 没读到 DS-Bot 的版本（没找到 DS-Bot 的安装目录；带 -InstallDir 可以核对）——这次不核对'
+        return 'unknown'
+    }
+    if ($list -contains $Version) {
+        Write-Host "  version: DS-Bot $Version（验证过）"
+        return 'verified'
+    }
+    if ($AllowUnverified) {
+        Write-Host "  version: DS-Bot $Version（没验证过；-AllowUnverified 放行——装完先试着用，不对就换回验证过的版本）"
+        return 'unverified'
+    }
+    [Console]::Error.WriteLine("FAIL: DS-Bot $Version 还没验证过（验证过：$shown）——什么都没动。")
+    [Console]::Error.WriteLine('  -> 想继续试：加 -AllowUnverified 重跑；装完先试着用，不对就换回验证过的版本。')
+    [Console]::Error.WriteLine('  -> 想稳妥：换用验证过的 DS-Bot（下载地址和核对命令见同目录 README.md）。')
+    exit 2
+}
+
+# Write-InstallRecord <profile 目录> <版本> <状态> <插件摘要> <来源>：装的时候 DS-Bot 是哪个版本。
+# 键与 Linux 的 install-record.mjs 一致；第一次装的时间沿用旧记录里的。写不成只警告——到这一步东西都已经装好了。
+function Write-InstallRecord([string]$ProfileDir, [string]$Version, [string]$State, [string]$Digest, [string]$Source) {
+    $path = P @($ProfileDir, '.hivebot-install.json')
+    $tmp = $path + '.hivebot-tmp'
+    $first = ''
+    if (Test-Path -LiteralPath $path) {
+        try {
+            $old = [System.IO.File]::ReadAllText($path) | ConvertFrom-Json
+            if ($old.installedAt) { $first = [string]$old.installedAt }
+        } catch { }
+    }
+    $now = (Get-Date).ToUniversalTime().ToString('yyyy-MM-ddTHH:mm:ssZ')
+    $installedAt = $now
+    if ($first -ne '') { $installedAt = $first }
+    $platform = 'other'
+    if ($env:OS -eq 'Windows_NT') { $platform = 'windows' }
+    $record = [ordered]@{
+        dsBotVersion = $Version; versionState = $State
+        installedAt = $installedAt; updatedAt = $now
+        pluginDigest = $Digest; source = $Source; platform = $platform
+    }
+    try {
+        [System.IO.File]::WriteAllText($tmp, (($record | ConvertTo-Json) + "`n"))
+        Move-Item -LiteralPath $tmp -Destination $path -Force
+        Write-Host "  record:  wrote $path"
+    } catch {
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        [Console]::Error.WriteLine("  record:  WARN 没写成 $path（不影响安装）")
+    }
+}

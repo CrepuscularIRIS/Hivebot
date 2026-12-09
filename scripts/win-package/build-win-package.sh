@@ -85,6 +85,8 @@ FILES="$(cd "$SRC" && node -e 'console.log((require("./package.json").files || [
 # 4) 组装 zip 根
 cp "$CACHE/$EXE_NAME" "$STAGE/$EXE_NAME"
 cp "$HERE/cordis.patch.win.yml" "$HERE/README.md" "$MERGE_SRC" "$STAGE/"
+# 验证过的 DS-Bot 版本清单：与 Linux 安装器同一份文件（install.ps1 的版本门槛用）。
+cp "$REPO_ROOT/scripts/dsbot-provision/verified-versions.txt" "$STAGE/"
 sed -e 's/$/\r/' "$HERE/setup.bat" > "$STAGE/setup.bat"
 # PowerShell 脚本加 UTF-8 BOM：PS5.1 对无 BOM 文件按 ANSI 解码，中文里的 UTF-8 字节会被当成
 # 弯引号截断字符串导致解析失败（2026-11-22 Win11 26200 实测）；BOM 后按 UTF-8 读，无此问题。
@@ -99,7 +101,7 @@ unzip -l "$ZIP" > "$OUT_DIR/zip-listing.txt"
 sha256sum "$ZIP" > "$OUT_DIR/zip.sha256"
 check() { grep -q "$1" "$OUT_DIR/zip-listing.txt" || { echo "FAIL: zip 缺 $1" >&2; exit 1; }; }
 check "$EXE_NAME"
-for f in install.ps1 uninstall.ps1 hivebot-common.ps1 setup.bat patch-merge.mjs cordis.patch.win.yml README.md; do check "$f"; done
+for f in install.ps1 uninstall.ps1 hivebot-common.ps1 setup.bat patch-merge.mjs cordis.patch.win.yml README.md verified-versions.txt; do check "$f"; done
 check 'overlay/dsh-superagent/lib/index.js'
 check 'overlay/dsh-superagent/cordis.patch.yml'
 check 'overlay/dsh-superagent/node_modules/proper-lockfile/package.json'

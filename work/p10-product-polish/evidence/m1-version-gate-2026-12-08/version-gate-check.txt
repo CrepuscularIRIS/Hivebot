@@ -1,0 +1,36 @@
+== 建干净 home（fresh-boot.sh，含 A1.7 / A1.8） ==
+G0 fresh-boot: OK — exit=0；A1.7 OK: 安装记录写了 DS-Bot 0.4.7（验证过） A1.8 OK: 没验证过的版本被拦下（什么都没动）；--allow-unverified 放行并记成 unverified；装回 0. 
+== G1 验证过的版本（--app-dir 0.4.7） ==
+G1: OK — rc=0；  version: DS-Bot 0.4.7（验证过）；记录 dsBotVersion=0.4.7 versionState=verified installedAt=2026-12-09T02:17:09Z source=app-dir:/tmp/bot-demo-047/vg/squashfs-root/resources/app
+== G2 没验证过的版本（假的 9.9.9），不带开关 ==
+G2: OK — rc=2（要 2）；FAIL: DS-Bot 9.9.9 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。；  -> 想继续试：加 --allow-unverified 重跑；装完跑 scripts/health-check.sh，读数不对就换回验证过的版本。；数据目录文件数 852，前后逐字节相同=yes
+== G3 9.9.9 + --allow-unverified ==
+G3: OK — rc=0；  version: DS-Bot 9.9.9（没验证过；--allow-unverified 放行——装完跑 scripts/health-check.sh，读数不对就换回验证过的版本）；记录 dsBotVersion=9.9.9 versionState=unverified installedAt=2026-12-09T02:17:09Z（不变=yes）
+== G4 装回 0.4.7 ==
+G4: OK — rc=0；记录 dsBotVersion=0.4.7 versionState=verified；已装插件文件与 G1 相同=yes
+== G5 --appimage ==
+G5: OK — rc=0；  version: DS-Bot 0.4.7（验证过）；记录 source=appimage:/home/lingxufeng/.cache/hivebot-demo/DS-Bot-0.4.7-linux-x86_64.AppImage；/tmp/tmp.* 前后 7 → 7
+== G6 什么都不给（PATH 上的 node / pnpm）：在一个只启动过一次的空骨架 home 上 ==
+G6: OK — rc=0；  version: 没读到 DS-Bot 的版本（没给 --appimage / --app-dir，也没有正在运行的引擎）——这次不核对；下次带上其中一个就能核对；  runtime: PATH 上的 node v22.23.4 / pnpm 11.0.9；  patch:   backed up the original to cordis.patch.yml.pre-hivebot；记录 dsBotVersion=unknown versionState=unknown
+== G7 / G8 health-check：引擎起着（0.4.7） ==
+G7: OK — chief=0 rc=0；[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7；RESULT: 全链健康
+G8: OK — rc=0（读数都正常时仍是 0）；[0/5 版本] **不一致**：装插件时 DS-Bot 0.3.8，现在运行的是 0.4.7——出问题先换回 0.3.8，或在现在这个版本上重跑安装器；RESULT: 全链健康（注意：现在运行的 DS-Bot 是 0.4.7，装插件时是 0.3.8——版本不一致�…
+G8b 没有安装记录（旧安装器装的）: OK — rc=0；[0/5 版本] 没有安装记录（没装插件，或是旧安装器装的）；现在运行的 DS-Bot 0.4.7
+== G9 真跨版本：拷一份 home，用 0.3.8 的引擎启动 ==
+G9: OK — rc=0；[0/5 版本] **不一致**：装插件时 DS-Bot 0.4.7，现在运行的是 0.3.8——出问题先换回 0.4.7，或在现在这个版本上重跑安装器；RESULT: 全链健康（注意：现在运行的 DS-Bot 是 0.3.8，装插件时是 0.4.7�
+--- health-check 全文（带 token 的行已去掉）
+[0/5 版本] **不一致**：装插件时 DS-Bot 0.4.7，现在运行的是 0.3.8——出问题先换回 0.4.7，或在现在这个版本上重跑安装器
+[1/4 引擎] processes=1
+[2/4 web] port=37863 code=401
+[3/4 面板] chief=OK 1c2f7750
+[4/4 SuperAgent] orchestrator=ready masterId=1c2f7750 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康（注意：现在运行的 DS-Bot 是 0.3.8，装插件时是 0.4.7——版本不一致，见上面 [0/5 版本]）
+== G10 uninstall.sh 删安装记录；重装后回来 ==
+G10: OK — rc=0；  record:  removed /tmp/bot-demo-047/vg/home-fresh/.ds-bot/profiles/ds-bot/.hivebot-install.json；记录文件还在=no
+G10b 重装: OK — rc=0；记录 dsBotVersion=0.4.7 versionState=verified
+== G11 对照：改之前的安装器（git HEAD）遇到 9.9.9 ==
+G11: OK — 旧安装器 rc=0、不打招呼就装了（  plugin:  up to date (source 9081832cf37c2b4ebde7d264dbf5b7b8805cc33ce211b20901030184507f3147)）——门槛是新加的行为
+engines-after=0 lock=0 real-dsbot=0
+RECORD FINAL: dsBotVersion=0.4.7 versionState=verified installedAt=2026-12-09T02:19:13Z source=app-dir:/tmp/bot-demo-047/vg/squashfs-root/resources/app
+RESULT: PASS

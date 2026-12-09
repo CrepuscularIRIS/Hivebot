@@ -4,6 +4,7 @@
 #   · 开发试验（fresh-boot.sh 的 /tmp/dsbot-trial）：<trial>/engine.url 是 scripts/engine-host.mjs 写的带 token 的地址——四段全查，含绑定一致性。
 #   · 桌面安装（没有 engine.url）：DS-Bot 0.4.x 从 <home>/.config/DS Bot/host-port.json 读端口；0.3.x 从主进程日志的 dsh web 行读。
 #     两者的 token 都拿不到（日志里是 <hidden>），进不了 /api/bot，只查到 SuperAgent 编排面：DSBOT_HOME=<DS-Bot 运行时的 home> scripts/health-check.sh
+# [0/5 版本]：装插件时记下的 DS-Bot 版本（安装器写的 .hivebot-install.json）对上正在运行的版本；不一致只在 RESULT 后面提醒。
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
 DSBOT_HOME="${DSBOT_HOME:-$HOME}"
@@ -32,6 +33,41 @@ for U in "${CANDIDATES[@]}"; do
   if [ "$CODE" != 000 ]; then URL="$U"; PORT="$P"; break; fi
 done
 TOKEN=$(echo "$URL" | grep -oE 'token=[^ ]+' | cut -d= -f2-)
+# [0/5 版本]：装插件时记下的 DS-Bot 版本（安装器写的 <home>/.ds-bot/profiles/ds-bot/.hivebot-install.json）对上现在监听
+# 这个端口的引擎的版本（引擎命令行里那份 resources/app/package.json）。只提醒、不改退出码——实测 0.4.7 上装好的目录
+# 换 0.3.8 引擎启动读数仍然全绿，但出了问题这是第一条线索。两个函数只用 grep / sed（目标机不一定装了 node）。
+recorded_version() {
+  sed -n 's/.*"dsBotVersion":[[:space:]]*"\([^"]*\)".*/\1/p' "$DSBOT_HOME/.ds-bot/profiles/ds-bot/.hivebot-install.json" 2>/dev/null | head -n 1
+  return 0
+}
+running_version() {
+  local pid d
+  command -v ss >/dev/null 2>&1 || return 0
+  [ -d /proc/self ] || return 0
+  for pid in $(ss -ltnpH "sport = :$PORT" 2>/dev/null | grep -oE 'pid=[0-9]+' | cut -d= -f2 | sort -u); do
+    [ -r "/proc/$pid/cmdline" ] || continue
+    # 截出来的是 resources 的上一级；版本文件在它下面的 resources/app/package.json。
+    d="$(tr '\0' '\n' < "/proc/$pid/cmdline" | sed -n 's#^\(.*\)/resources/app/src/host\.mjs$#\1#p' | head -n 1)"
+    [ -n "$d" ] || continue
+    grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$d/resources/app/package.json" 2>/dev/null | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/'
+    return 0
+  done
+  return 0
+}
+VERSION_NOTE=""
+REC_VER="$(recorded_version)"; RUN_VER="$(running_version)"
+if [ -z "$REC_VER" ]; then
+  echo "[0/5 版本] 没有安装记录（没装插件，或是旧安装器装的）；现在运行的 DS-Bot ${RUN_VER:-版本读不到}"
+elif [ "$REC_VER" = unknown ]; then
+  echo "[0/5 版本] 装插件时没读到 DS-Bot 的版本；现在运行的 DS-Bot ${RUN_VER:-版本读不到}"
+elif [ -z "$RUN_VER" ]; then
+  echo "[0/5 版本] 装插件时 DS-Bot $REC_VER；现在运行的版本读不到（没装 ss，或引擎不是这台机器上的进程）"
+elif [ "$REC_VER" = "$RUN_VER" ]; then
+  echo "[0/5 版本] 装插件时 DS-Bot $REC_VER，现在运行的也是 $RUN_VER"
+else
+  echo "[0/5 版本] **不一致**：装插件时 DS-Bot $REC_VER，现在运行的是 $RUN_VER——出问题先换回 $REC_VER，或在现在这个版本上重跑安装器"
+  VERSION_NOTE="（注意：现在运行的 DS-Bot 是 $RUN_VER，装插件时是 $REC_VER——版本不一致，见上面 [0/5 版本]）"
+fi
 echo "[1/4 引擎] processes=$(engine_listeners)"
 echo "[2/4 web] port=$PORT code=$CODE"
 if [ "$CODE" != "401" ] && [ "$CODE" != "302" ]; then echo "RESULT: 引擎/web 未就绪"; exit 1; fi
@@ -49,14 +85,15 @@ if [ -z "$TOKEN" ] || [ "$TOKEN" = "<hidden>" ]; then
   MASTER=$(printf '%s' "$JSON" | grep -oE '"masterId":"[^"]+"' | head -n 1 | cut -d'"' -f4)
   if printf '%s' "$JSON" | grep -q '"state":"ready"' && [ -n "$MASTER" ]; then
     echo "[4/4 SuperAgent] http=200 orchestrator=ready masterId=${MASTER:8:8}"
-    echo "RESULT: SuperAgent 就绪（绑定一致性未核对）"
+    echo "RESULT: SuperAgent 就绪（绑定一致性未核对）${VERSION_NOTE}"
     exit 0
   fi
   echo "[4/4 SuperAgent] http=200 orchestrator=NOT-READY masterId=${MASTER:0:8}…"
   echo "RESULT: SuperAgent 未就绪"
   exit 1
 fi
-node --input-type=module -e "
+VERSION_NOTE="$VERSION_NOTE" node --input-type=module -e "
+const note=process.env.VERSION_NOTE||'';
 const BASE='http://127.0.0.1:$PORT';
 const r1=await fetch(BASE+'/?token=$TOKEN',{redirect:'manual'});
 const cookie=(r1.headers.get('set-cookie')||'').split(';')[0];
@@ -83,6 +120,6 @@ const perm=orch&&orch.permissions, mine=perm&&Array.isArray(perm.sessions)?perm.
 const same=!!(mine&&perm.default&&mine.sandbox===perm.default.sandbox&&mine.approval===perm.default.approval);
 console.log('[5/5 权限] chief='+(mine?mine.sandbox+'/'+mine.approval:'无读数（插件版本旧）')+' default='+(perm&&perm.default?perm.default.sandbox+'/'+perm.default.approval:'-')+' '+(same?'OK':mine?'**NOT DEFAULT**':'**MISSING**'));
 const okPerm=!!(same&&!(mine.sandbox==='danger-full-access'));
-console.log(ready && bindConsistent && okPerm ?'RESULT: 全链健康':'RESULT: '+(ready?(bindConsistent?'Chief 会话权限不是 profile 默认（'+(mine?mine.sandbox+'/'+mine.approval:'无读数')+'）':'绑定漂移（masterId≠Chief 当前段）'):'SuperAgent 未就绪'));
+console.log((ready && bindConsistent && okPerm ?'RESULT: 全链健康':'RESULT: '+(ready?(bindConsistent?'Chief 会话权限不是 profile 默认（'+(mine?mine.sandbox+'/'+mine.approval:'无读数')+'）':'绑定漂移（masterId≠Chief 当前段）'):'SuperAgent 未就绪')) + note);
 process.exit(ready && bindConsistent && okPerm ?0:1);
 "

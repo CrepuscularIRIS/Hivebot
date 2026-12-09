@@ -5,6 +5,8 @@
 # 再起 DS-Bot 0.4.7 的无界面引擎，断言插件激活（/orchestrator/api/state 200 且绑到 Chief）、撤销后回到未接入。
 # 与真机的差别只有两处，没在这里覆盖：注册表里找 DS-Bot 安装目录、用 DS Bot.exe 以 Node 模式跑合并脚本
 # （Windows 虚拟机实测是 M4 的证据）。
+# W6b / W6c（2026-12-08）：版本门槛——没验证过的 DS-Bot 版本停下且什么都不动、-AllowUnverified 才照装并如实记成 unverified；
+# 只给 Node、读不到版本时记 unknown。安装记录 .hivebot-install.json 在 W1（写）和 W4（删）里核对。
 #
 # 用法：bash scripts/win-package/verify-overlay-linux.sh
 #   先跑 build-win-package.sh；pwsh 在 PATH 上，或用 PWSH=/路径/pwsh 指定；试验目录同 fresh-boot.sh 的 DSBOT_TRIAL
@@ -46,7 +48,24 @@ bare() {
   "$PWSH" -NoLogo -NoProfile -File "$SIM/pkg/$1" -DataRoot "$2/.ds-bot" >"$OUT" 2>&1 || rc=$?
   echo "$rc"
 }
+ps1_at() {   # ps1_at <脚本> <home> <安装目录> [参数…]：换一个假的安装目录（版本门槛用）
+  local rc=0
+  local script="$1" home="$2" inst="$3"; shift 3
+  "$PWSH" -NoLogo -NoProfile -File "$SIM/pkg/$script" -DataRoot "$home/.ds-bot" -InstallDir "$inst" -NodeExe "$RT" "$@" >"$OUT" 2>&1 || rc=$?
+  echo "$rc"
+}
+ps1_node() { # ps1_node <脚本> <home> [参数…]：只给 Node、不给安装目录（读不到 DS-Bot 的版本）
+  local rc=0
+  local script="$1" home="$2"; shift 2
+  "$PWSH" -NoLogo -NoProfile -File "$SIM/pkg/$script" -DataRoot "$home/.ds-bot" -NodeExe "$RT" "$@" >"$OUT" 2>&1 || rc=$?
+  echo "$rc"
+}
 profile_of() { echo "$1/.ds-bot/profiles/ds-bot"; }
+# recfield <home> <键>：读安装记录里的一个键（没有记录或没有这个键时回 <missing>）
+recfield() {
+  node -e 'const fs=require("fs");let m;try{m=JSON.parse(fs.readFileSync(process.argv[1],"utf8"))}catch{process.exit(1)}
+    console.log(process.argv[2] in m?String(m[process.argv[2]]):"<missing>")' "$1/.ds-bot/profiles/ds-bot/.hivebot-install.json" "$2" 2>/dev/null || echo "<no record>"
+}
 ids_in() { grep -c '^- id: ' "$1/cordis.patch.yml"; }
 # probe <chief|->：问引擎——编排面状态码、绑没绑到 Chief、Chief 会话的权限与装饰
 probe() {
@@ -87,7 +106,7 @@ console.log("chief=" + (chiefId ? chiefId.slice(0, 8) : "-") + " orch=" + status
 EOF
 
 echo "== W0: 包内容 =="
-for f in install.ps1 uninstall.ps1 hivebot-common.ps1 patch-merge.mjs cordis.patch.win.yml setup.bat README.md "DS-Bot-$VERSION-win-x64.exe"; do
+for f in install.ps1 uninstall.ps1 hivebot-common.ps1 patch-merge.mjs cordis.patch.win.yml setup.bat README.md verified-versions.txt "DS-Bot-$VERSION-win-x64.exe"; do
   [ -f "$PKG/$f" ] && ok "zip 里有 $f" || no "zip 里缺 $f"
 done
 for f in install.ps1 uninstall.ps1 hivebot-common.ps1; do
@@ -96,6 +115,7 @@ done
 chk "$(sha "$PKG/DS-Bot-$VERSION-win-x64.exe")" "d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e" "官方安装器 sha256"
 chk "$(sha "$PKG/overlay/dsh-superagent/lib/index.js")" "$(sha "$REPO/app/superagent/lib/index.js")" "包里的插件 = 仓库当前构建"
 chk "$(sha "$PKG/patch-merge.mjs")" "$(sha "$REPO/scripts/dsbot-provision/patch-merge.mjs")" "包里的合并脚本 = Linux 用的那份"
+chk "$(sha "$PKG/verified-versions.txt")" "$(sha "$REPO/scripts/dsbot-provision/verified-versions.txt")" "包里的版本清单 = Linux 安装器的那份"
 chk "$(head -n 1 "$PKG/cordis.patch.win.yml" | grep -c '^# hivebot-provision')" 1 "模板首行是标记"
 chk "$(cat "$PKG/install.ps1" "$PKG/uninstall.ps1" "$PKG/setup.bat" | grep -c '0\.3\.8')" 0 "脚本里没有 0.3.8 的字样"
 
@@ -105,7 +125,10 @@ rc="$(ps1 install.ps1 "$H" -ApiKey test-key-not-a-real-key)"; chk "$rc" 0 "insta
 grep -q 'patch:   written .*（profile 是本脚本新建的）' "$OUT" && ok "输出：profile 是新建的" || no "输出里没有「profile 是本脚本新建的」"
 grep -q '已设进当前进程的环境变量' "$OUT" && ok "输出：key 的去向说清楚了" || no "输出里没有 key 那一行"
 P="$(profile_of "$H")"
-chk "$(ls "$P" | tr '\n' ' ')" "cordis.patch.yml cordis.yml node_modules package.json pnpm-workspace.yaml " "profile 是四个骨架文件加 node_modules（没有多余东西）"
+chk "$(ls -A "$P" | LC_ALL=C sort | tr '\n' ' ')" ".hivebot-install.json cordis.patch.yml cordis.yml node_modules package.json pnpm-workspace.yaml " "profile 是四个骨架文件、安装记录加 node_modules（没有多余东西）"
+grep -q 'version: DS-Bot 0.4.7（验证过）' "$OUT" && ok "输出：版本门槛认出 0.4.7（验证过）" || no "输出里没有版本那一行: $(grep 'version' "$OUT" | head -n 2)"
+chk "$(recfield "$H" dsBotVersion),$(recfield "$H" versionState),$(recfield "$H" platform),$(recfield "$H" pluginDigest)" "0.4.7,verified,other,$(grep -oE 'overlay [0-9a-f]{16}' "$OUT" | head -n 1 | cut -d' ' -f2)" "安装记录：版本、状态、平台、插件摘要"
+chk "$(recfield "$H" source)" "install-dir:$SIM/install" "安装记录：从哪份 DS-Bot 装的"
 chk "$(ls "$P/node_modules" | tr '\n' ' ')" "dsh-superagent " "node_modules 里只有插件"
 chk "$(node -e 'console.log(JSON.stringify(JSON.parse(require("fs").readFileSync(process.argv[1],"utf8")).dsh.profile.bundles))' "$P/package.json")" '["@deepseek-ai/dsh-base","dsbot-engine","@deepseek-ai/dsh-experimental-voice-input-bundle","ds-bot","dsh-superagent"]' "bundle 注册 = 0.4.7 首启骨架 + dsh-superagent"
 chk "$(ls "$P" | grep -c 'hivebot\|\.new$\|\.old$\|pre-hivebot')" 0 "没有临时文件残留"
@@ -164,6 +187,8 @@ echo "== W4: 撤销（你加过东西：只摘安装器的，其余保留）=="
 rc="$(ps1 uninstall.ps1 "$H")"; chk "$rc" 0 "uninstall.ps1 退出码"
 grep -q 'patch:   removed the hivebot entries .*（其余 2 条设置原样保留）' "$OUT" && ok "输出：只摘安装器条目、其余 2 条保留" || no "输出里没有「其余 2 条设置原样保留」: $(grep 'patch:' "$OUT" | head -n 2)"
 grep -q 'bundle:  unregistered dsh-superagent' "$OUT" && ok "输出：摘掉 bundle 注册" || no "输出里没有 unregistered"
+grep -q 'record:  removed ' "$OUT" && ok "输出：删了安装记录" || no "输出里没有 record: removed"
+[ ! -e "$P/.hivebot-install.json" ] && ok "安装记录文件已删" || no "安装记录还在"
 grep -q 'state:   kept ' "$OUT" && ok "输出：状态目录默认保留" || no "输出里没有 kept"
 chk "$(grep -c 'deepseek:$\|apiKeyEnv: DEEPSEEK_API_KEY\|^- id: dsh-superagent-github$\|disabled: true' "$P/cordis.patch.yml")" 4 "你加的 provider 和停用开关都还在"
 chk "$(grep -c 'litellm\|hivebot-provision\|^- id: agent-default-model\|^- id: dsh-superagent$\|stateDir\|dataDir' "$P/cordis.patch.yml")" 0 "安装器写的东西一点不剩"
@@ -191,6 +216,27 @@ rc="$(ps1 uninstall.ps1 "$H")"; chk "$rc" 1 "uninstall.ps1 退出码"
 chk "$(sha "$P/cordis.patch.yml") $(sha "$P/package.json")" "$before" "文件没被碰"
 [ ! -e "$P/node_modules/dsh-superagent" ] && ok "插件没装进去" || no "插件装进去了"
 kill "$GUARD" 2>/dev/null; wait "$GUARD" 2>/dev/null
+
+echo "== W6b: 版本门槛——没验证过的 DS-Bot 版本停下且什么都不动；-AllowUnverified 才照装并如实记成 unverified =="
+H="$SIM/home5"; P="$(profile_of "$H")"
+FAKE9="$SIM/install-999"; rm -rf "$FAKE9"; mkdir -p "$FAKE9/resources/app"
+printf '{ "name": "dsbot", "version": "9.9.9" }\n' > "$FAKE9/resources/app/package.json"
+rc="$(ps1_at install.ps1 "$H" "$FAKE9" -ApiKey test-key-not-a-real-key)"; chk "$rc" 2 "install.ps1 退出码"
+grep -q 'FAIL: DS-Bot 9.9.9 还没验证过（验证过：0.3.8、0.4.7）——什么都没动' "$OUT" && ok "输出：说明版本没验证过、什么都没动" || no "没说原因: $(head -n 4 "$OUT")"
+[ ! -e "$H/.ds-bot/profiles/ds-bot" ] && ok "profile 目录都没建（什么都没动）" || no "拦下之后却建了 profile"
+rc="$(ps1_at install.ps1 "$H" "$FAKE9" -ApiKey test-key-not-a-real-key -AllowUnverified)"; chk "$rc" 0 "带 -AllowUnverified 重跑 install.ps1 退出码"
+grep -q 'version: DS-Bot 9.9.9（没验证过；-AllowUnverified 放行' "$OUT" && ok "输出：如实说明是放行" || no "输出里没有放行那一句: $(grep 'version' "$OUT" | head -n 2)"
+chk "$(recfield "$H" dsBotVersion),$(recfield "$H" versionState)" "9.9.9,unverified" "安装记录如实写成 9.9.9 / unverified"
+chk "$(ids_in "$P")" 3 "配置照常写进去（三条安装器条目）"
+rc="$(ps1 uninstall.ps1 "$H")"; chk "$rc" 0 "uninstall.ps1 退出码"
+[ ! -e "$P/.hivebot-install.json" ] && ok "撤销后安装记录已删" || no "安装记录还在"
+
+echo "== W6c: 只给 Node、找不到安装目录时版本读不到：如实说不核对，记录写 unknown =="
+H="$SIM/home6"; P="$(profile_of "$H")"
+rc="$(ps1_node install.ps1 "$H" -ApiKey test-key-not-a-real-key)"; chk "$rc" 0 "install.ps1 退出码"
+grep -q 'version: 没读到 DS-Bot 的版本' "$OUT" && ok "输出：没读到版本、这次不核对" || no "输出里没有「没读到」: $(grep 'version' "$OUT" | head -n 2)"
+chk "$(recfield "$H" dsBotVersion),$(recfield "$H" versionState)" "unknown,unknown" "安装记录写 unknown / unknown"
+rc="$(ps1 uninstall.ps1 "$H")"; chk "$rc" 0 "uninstall.ps1 退出码"
 
 echo "== W7: 找不到 DS-Bot 的运行环境时停下，不覆盖配置 =="
 H="$SIM/home3"; P="$(profile_of "$H")"

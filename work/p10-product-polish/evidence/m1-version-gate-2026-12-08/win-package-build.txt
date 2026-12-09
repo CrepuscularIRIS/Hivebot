@@ -1,0 +1,6 @@
+/home/lingxufeng/bot/dist/win-package/cache/DS-Bot-0.4.7-win-x64.exe: OK
+OK: /home/lingxufeng/bot/dist/dsbot-superagent-0.4.7-win-x64.zip (349M)
+    listing: /home/lingxufeng/bot/dist/win-package/zip-listing.txt
+    sha256:  5b30223de3fe2b464aa1510e360b6fa5cd4520cfb977012c5aba0993b5760bbf
+
+zip.sha256: 5b30223de3fe2b464aa1510e360b6fa5cd4520cfb977012c5aba0993b5760bbf  /home/lingxufeng/bot/dist/dsbot-superagent-0.4.7-win-x64.zip

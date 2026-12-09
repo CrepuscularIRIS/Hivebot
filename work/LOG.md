@@ -1739,3 +1739,13 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 教训：① 判「停住了」不能只看状态接口的空闲，Bot 等后台任务时就是空闲；② 对照实验先确认真的打断了（看会话时间线，不看状态）；③ bash 花括号组结束前要有分号；④ run_code 的 JS 模板串里连 bash 的 dollar+花括号都不能有（本轮因此白跑两次）；⑤ 正在跑的脚本不要改，改之前先 job_kill 并收干净引擎（pid 文件的进程先用 cmdline 核对）。
 - 没做：图形界面下连跑；Windows；独立审查（本会话仍派不了）。- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/21（合并提交 037bcece）
 - 合并后回测（main=037bcece）：soak-20.sh 用改好的汇总算法再完整跑一遍 SOAK RESULT: PASS（557.5 秒，20/20，正常单元中位数 16.3 秒，前 6 个 7.2 秒、后 6 个 10.3 秒）；pytest 52 passed；model_check_test 10/10；fresh-boot exit 0；残留引擎 0。证据 `evidence/m3-soak-20-2026-12-08/soak-20-post-merge.txt`。
+
+## 2026-12-08 第 11 轮：安装器的版本门槛与安装记录（M1，K-032）
+
+- 做了什么：`provision.sh` 在动任何文件之前先读 DS-Bot 的版本（`--appimage` 时从 AppImage 里单独抽 package.json，约 0.03 秒），不在 `scripts/dsbot-provision/verified-versions.txt`（0.3.8、0.4.7）里就 exit 2、数据目录原样，并给出两条路（`--allow-unverified` 照装 / 换验证过的版本）；读不到版本时如实说「这次不核对」。装完把版本、状态、第一次装和最近一次装的时间、插件摘要、来源写进 profile 的 `.hivebot-install.json`（新工具 `install-record.mjs`；写不成只警告，不让已经装好的安装变成失败）。`uninstall.sh` 删它。`health-check.sh` 多了第一行 `[0/5 版本]`：拿记录对「监听这个端口的引擎命令行里那份 package.json」的版本，不一致时 RESULT 后面带提醒、退出码不变。Windows 增强包同一套：包里带同一份清单，`-AllowUnverified`，`install.ps1` 写 / `uninstall.ps1` 删同一个文件。`runtime.sh` 里两处写死的「0.3.8」提示改成版本无关。
+- 判据：`fresh-boot.sh` 新增 A1.7 / A1.8；pytest 新增 `install_record_test.py`（含「调用方传参顺序」守卫）、`dsbot_version_test.py`；端到端 `evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh`（G0 到 G11）；Windows 等价验证新增 W6b、W6c。
+- 实测：version-gate-check RESULT: PASS——9.9.9 被拦下且 852 个文件逐字节不变；`--allow-unverified` 放行并记成 unverified；装回 0.4.7 后记录变回 verified、第一次安装时间不变；`--appimage` 读出版本、临时目录清干净；PATH 运行时读不到版本时记 unknown；health-check 一致 / 不一致 / 没有记录三种输出；0.3.8 引擎跑 0.4.7 目录报「版本不一致」其余全绿；uninstall 删记录；改之前的安装器（HEAD）遇到 9.9.9 不打招呼照装。verify-overlay-linux pass=101 fail=0（W0 包里有同一份清单、W1 安装记录、W4 撤销删记录、W6b 9.9.9 被拦下且 profile 目录都没建、-AllowUnverified 放行并如实记成 unverified、W6c 读不到版本时记 unknown）；pytest 82 passed；model_check_test 10/10；headless-engine_test pass=11 fail=0。
+- 单测和端到端各抓到一个真 bug：`paste -d` 把多字节的「、」只取第一个字节当分隔符（输出不是合法 UTF-8）；`provision.sh` 调 `install-record.mjs` 时把 `file` 和子命令的顺序写反了（单测全绿，端到端一跑安装器在最后一步 exit 2）。另外我自己的两处笔误：抽 package.json 那一行没进临时目录，解到了仓库根下（已删）；health-check 从引擎命令行截出来的是 resources 的上一级，版本文件要再往下找一层。
+- 设计取舍：默认拒绝而不是警告——README 本来就钉死 0.4.7 加 sha256，照着做的人碰不到门槛；要试新版本的人多敲一个开关，并且被明确告知没验证过。记录写不成不让安装失败：它只是排查用的元数据。
+- 没做：Windows 上没有健康检查脚本（记录写了，但没人读）；没验证过的版本真的去跑一遍（0.4.8 跟不跟仍待定，见 PLAN）；独立审查（本会话仍派不了）。
+- 教训：① JS 模板串里不能有反引号和 dollar+花括号——Markdown 内容用占位符再替换，本轮因此整段零副作用地白跑了四五回；② 新工具的调用方也要进单测（传参顺序写反时工具自己的单测全绿）；③ 对照脚本的辅助函数要转发参数（ps1_at 漏了转发，把「放行后成功」误报成 6 条失败）；④ 给子进程传环境变量，名字要和被测脚本读的一致（DSBOT_HOME 写成了 DSH_HOME，白跑一趟 3 分钟）。

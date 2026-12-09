@@ -57,6 +57,7 @@
 - `fresh-boot.sh` 新增 A1.6（源码重建后重装，已装文件必须跟着变）、A5（Chief 会话权限等于 profile 默认）与 A8（插件自己的预设不出现在预设列表里）。
 - `scripts/tests/model_check_test.sh`：`model-check.sh` 的 10 条用例（假网关按 key 给不同回答）。
 - A2.5 现在从 Chief 出现起计时，超过 10 秒没绑上判失败；每次回归都在装完增强包后、启动引擎前删掉 `bot/`，按「先装后首启」的时序跑。
+- `fresh-boot.sh` 新增 A1.7（安装记录写了装的时候的 DS-Bot 版本）与 A1.8（没验证过的版本被拦下、什么都不动；`--allow-unverified` 才照装并如实记成 unverified）；`scripts/tests/install_record_test.py`、`dsbot_version_test.py` 共 30 条。`health-check.sh` 多了第一行 `[0/5 版本]`。Windows 等价验证新增 W6b、W6c（版本门槛两条路径）。
 
 ### Chief 会话不再被插件接管；本地消息只记账
 
@@ -82,6 +83,13 @@
 两种恢复形态：**正常退出**后 worker 自己接着干，不要人点（实测重开后 77 秒结果落盘）；**崩溃**后出一条暂停的委派，要点 Continue（点完 55 到 61 秒落盘）。两种都是把这件活从头再做一遍。
 
 判据与证据：`work/p10-product-polish/evidence/m3-soak-20-2026-12-08/`。
+
+### 安装器的版本门槛与安装记录
+
+- 安装器动手之前先读 DS-Bot 的版本。不在验证过的清单里（`scripts/dsbot-provision/verified-versions.txt`，现在是 0.3.8、0.4.7）就停下、什么都不动，并给出两条路：加 `--allow-unverified` 照装，或换用验证过的版本。读不到版本时（没带 `--appimage` / `--app-dir`，也没有正在运行的引擎）如实写「这次不核对」。
+- 装完把「装的时候 DS-Bot 是哪个版本、验证过没有、什么时候装的」记进 profile 的 `.hivebot-install.json`。`scripts/health-check.sh` 第一行 `[0/5 版本]` 拿它和正在运行的版本比：不一致时在 RESULT 后面提醒（其余读数正常时退出码不变）。撤销时记录一并删掉。
+- Windows 增强包同一套语义：包里带同一份清单，开关是 `-AllowUnverified`，`install.ps1` 写、`uninstall.ps1` 删同一个记录文件。
+- 实测（DS-Bot 0.4.7，证据 `work/p10-product-polish/evidence/m1-version-gate-2026-12-08/`）：假的 9.9.9 被拦下，数据目录 850 多个文件前后逐字节相同；放行后记录如实写成 unverified；0.4.7 上装好的目录用 0.3.8 引擎启动，健康检查第一行报不一致、其余读数全绿。
 
 ## 2026-11-24 · 安装收口：桌面形态可装、可验、可撤销
 

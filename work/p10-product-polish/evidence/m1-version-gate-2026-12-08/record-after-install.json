@@ -1,0 +1,9 @@
+{
+  "dsBotVersion": "0.4.7",
+  "versionState": "verified",
+  "installedAt": "2026-12-09T02:19:13Z",
+  "updatedAt": "2026-12-09T02:19:15Z",
+  "pluginDigest": "9081832cf37c2b4ebde7d264dbf5b7b8805cc33ce211b20901030184507f3147",
+  "source": "app-dir:/tmp/bot-demo-047/vg/squashfs-root/resources/app",
+  "platform": "linux"
+}

@@ -133,6 +133,10 @@ if [ -d "${STAGE}" ] || [ -d "${STAGE}.new" ]; then
   echo "  plugin:  removed ${STAGE}"
 fi
 
+# 安装记录（provision.sh 写的「装的时候是哪个版本」）一并删掉——撤销后数据目录回到接入前的样子。
+RECORD="$PROFILE_DIR/.hivebot-install.json"
+if [ -f "$RECORD" ]; then rm -f "$RECORD"; echo "  record:  removed $RECORD"; fi
+
 # 6) profile 里已经没有任何依赖时，把接入时 pnpm add 留下的 node_modules / pnpm-lock.yaml 也清掉——
 #      回到引擎自己建的骨架（首启后的骨架里没有这两样；引擎之后装插件会按需重建）。
 if "$NODE_BIN" -e 'const m=JSON.parse(require("fs").readFileSync(process.argv[1],"utf8"));process.exit(Object.keys(m.dependencies||{}).length?1:0)' "$PROFILE_DIR/package.json"; then

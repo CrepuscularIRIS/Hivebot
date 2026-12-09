@@ -114,6 +114,21 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 
 发了消息没回、或者对话里出现红点卡片时，再跑 `scripts/model-check.sh`（第 8 步）——它直接问网关，分清是网关停了、key 不对，还是网关上没有这个模型。
 
+### 5b. 走一遍主路径：建一个成员，建一个群，让它干活
+
+装好、验证过之后，照下面走一遍，确认整个链路是通的（2026-12-09 在 DS-Bot 0.4.7 上照这四步实测三次都通；自动走这条路的脚本和读数见 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`）。
+
+1. **建成员。** 侧栏底部 **New…** → **Create new Bot** → 名字框预填「New Bot」，改成你要的名字（下面以 `Recorder-A` 为例）→ **Create**。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
+2. **建群。** **New…** → **Create group chat** → 在列表里点 **Chief** 和 `Recorder-A`（各成一个可以叉掉的小标签）→ **Create group chat**。下面那个输入框留空——填了字就会当成这个群的第一条消息发出去。Chief 会先打一句招呼。
+3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**，接着打任务，发送（发送键或回车）。例：「请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」Chief 刚打完招呼时发送键暂时是「Stop generating」，等它说完再发。
+4. **看结果。** 团队工作区（`~/DS Bot/`）里出现 `classroom-A.txt`；群里 `Recorder-A` 回复文件名，Chief 核对后收尾。
+
+三点说明：
+
+- 新建的成员开场那一轮会向你提一个问题，侧栏标着「Waiting for your answer」；不用回答，它照样接群里的活。
+- **这一步里 Hivebot 的插件不做任何事**：派活、写文件、回群都是 DS-Bot 自己的 Chief 和 TEAM_TOOLS。插件在后台只监听 Chief 会话；它做没做事，看第 5 步的健康检查里「插件认出了 Chief 会话」那一行。
+- 这一段只验「通不通」。要留下可复核的证据，用 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh`（需要一个走完第 1 到 5 步的全新 home）。
+
 ### 6. 以后
 
 - **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装；已装的插件文件会整个换成新的并核对摘要，装好的文件被删改过也会重装）。

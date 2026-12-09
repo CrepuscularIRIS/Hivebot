@@ -10,7 +10,7 @@
 
 | 编号 | 结论 | 怎么验（命令） | 证据（`work/p10-product-polish/evidence/` 下） | source | 复跑人 |
 |---|---|---|---|---|---|
-| AC-1 干净安装 | **部分通过** | 安装段：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`（照教程从 clone 走到健康检查，判据 W1–W9）；主路径段（建 bot、群聊派活、拿到结果）还没有照文档走的脚本 | `m1-clean-install-2026-12-09/`：两次 PASS，从 clone 到 SuperAgent 就绪 142 秒 / 134 秒 | 安装器、教程 Hivebot；被测基座 DS-Bot 上游 | 主 agent |
+| AC-1 干净安装 | **部分通过** | 安装段：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`；主路径段：`… bash work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh <试验目录> <走完安装段的全新 home> :95 9335 <输出目录>`（建成员、建群、提及 Chief 派活、拿到结果，页面判据加会话文件八项） | `m1-clean-install-2026-12-09/`（三次 PASS，clone 到 SuperAgent 就绪 142 到 143 秒）；`m1-main-path-2026-12-09/`（三次 PASS，启动到拿到结果 68 到 141 秒） | 安装器、教程、判据 Hivebot；被测基座与主路径行为是 DS-Bot 上游的 | 主 agent |
 | AC-2 主路径零回灌 | **通过** | `fresh-boot.sh` 的 A6、A7；负向：旧版插件（a6e2ed46）跑同一脚本必须变红 | `m1-chief-native-2026-12-08/`；此后每次回归的 `evidence:` 行 | 插件 Hivebot；Chief 会话是 DS-Bot 的 | 主 agent |
 | AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
 | AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
@@ -26,7 +26,8 @@
 ### AC-1 干净安装（部分通过）
 
 - **过了的是安装段**（2026-12-09）：在模拟的干净机器上（全新的 HOME、PATH 里没有 node / pnpm、不继承 DSH 变量、没有 DBus、自己的 Xvfb；系统还是开发机的 Ubuntu 24.04.5），一个脚本照 `scripts/dsbot-provision/README.md` 从 `git clone` 走到第 5 步，只跑教程里写的命令；界面上的点击由 CDP 代替人手。两次都 `RESULT: PASS on DS-Bot 0.4.7（repo 88e63db）`：clone 58 秒、缺 FUSE 后解包 7 秒、首次安装（含构建插件）27 秒、点模型后 11 秒 / 10 秒出开场，从 clone 到「SuperAgent 就绪」142 秒 / 134 秒，不含下载 AppImage。
-- **为什么只算部分通过**：① 主路径里 Chief 开场之后的几步没有照文档走，主线上的文档也没写这几步；② 不是新装的系统，只隔离了 HOME、PATH、DBus 和显示；③ 没有托盘、没有窗口管理器，退出用调试接口代替托盘菜单；④ 走的人是作者本人，找东西的时间没有代表性；⑤ 没有独立复跑（AC-10）。
+- **主路径段也过了**（2026-12-09 第 19 轮）：建成员 → 建群 → 提及 Chief 派活 → 拿到结果，照 `classroom/START-HERE.md` 第 2 节的操作在图形界面里走，三次 `RESULT: PASS on DS-Bot 0.4.7`；后两次从启动到拿到结果 67.6 / 67.9 秒，第一次 141 秒。判据里「插件投进来的消息 = 0」「Chief 主会话仍是原生的」都成立。界面上具体怎么点写进了教程第 5b 节。证据 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/`。
+- **为什么仍只算部分通过**：① 走的人是作者本人，路径是照 0.4.7 的界面摸出来的，真新手照文档走没有验证；② 不是新装的系统，只隔离了 HOME、PATH、DBus 和显示；③ 没有托盘、没有窗口管理器，退出用调试接口代替托盘菜单；④ 主路径的界面点击由调试接口代替人手，真实鼠标键盘没有验证；⑤ 没有独立复跑（AC-10）。
 - 这一路撞到并已写回教程的五处：缺 FUSE（干净的 Ubuntu 24.04 第一次运行就遇到）、怎么才算完全退出（关窗口不算，K-042）、sha256 在哪个目录核对、隐私框点 Turn all off 就关、更新框的版本号会变。详见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
 
 ### AC-2 主路径零回灌（通过）
@@ -100,6 +101,7 @@
 | `m3-a4-flake-2026-12-08` | K-019（A4-worker 偶发失败） | 0.4.7（每次都带版本行） |
 | `m6-uninstall-restore-2026-12-09` | AC-6；K-040、K-041 | 0.4.7（每次都带版本行） |
 | `m1-clean-install-2026-12-09` | AC-1（安装段）；K-042、K-043 | 0.4.7（repo 88e63db；RESULT 行里带版本） |
+| `m1-main-path-2026-12-09` | AC-1（主路径段）；K-044 | 0.4.7（repo d380723b；RESULT 行里带版本） |
 
 ## 5. 建这张表时发现并处理的问题
 

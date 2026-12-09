@@ -1,0 +1,34 @@
+[05:51:08 T+.0089s] P0 守卫：被测的 DS-Bot 版本
+[05:51:08 T+.0161s] base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/ac1-run4/home；repo d380723b）
+[05:51:08 T+.0192s] P0.2 前提：这个 home 已接入、给 Chief 选过模型、现在没在运行
+[05:51:08 T+.1346s] P1 启动（教程第 4 步：从带着 key 的同一个终端启动 DS-Bot）
+[05:51:12 T+4.211s]   NOTE 对话框：Not now=False Turn all off=False
+[05:51:14 T+5.410s] P2 建成员：New… → Create new Bot → 名字填 Recorder-A → Create → 在它的设置里把职责填进 Instructions
+[05:51:21 T+12.52s]   OK   建好了：点 Create 后 3/10 秒侧栏出现 Recorder-A；职责保存提示 6 秒后出现；这一步共 7.111 秒
+[05:51:21 T+12.57s]   OK   落盘核对：state.json 里 Recorder-A 的 instructions 就是「记录验收结果」
+[05:51:21 T+12.68s] P3 建群：New… → Create group chat → 选 Chief 和 Recorder-A → Create group chat（输入框留空）
+[05:51:24 T+16.10s]   OK   建好了：群「You, Chief, Recorder-A」；这一步 3.418 秒
+[05:51:26 T+18.25s] P4 在群里用成员选择器提及 Chief，发演示数据 A
+[05:51:30 T+22.16s]   OK   发出去了：成员选择器 1 毫秒里出现 Chief；输入框里是「@Chief 请派 Recorder-A…」
+[05:51:30 T+22.16s] P5 等结果：团队工作区里的 classroom-A.txt
+[05:53:04 T+116.2s]   OK   文件落盘：发出后 97.98 秒（/tmp/ac1-run4/home/DS Bot/classroom-A.txt）
+[05:53:04 T+116.2s]   OK   文件内容就是「HIVEBOT-A-OK」（13 字节）
+[05:53:28 T+139.9s]   OK   群里安静了：发出后 121.7 秒时已连着 8 秒没人在干活
+[05:53:28 T+140.0s]   OK   页面上 classroom-A.txt 出现 8 次（我发的那句、成员的回复、Chief 的收尾）
+[05:53:28 T+140.0s]   OK   页面上没有报错字样
+[05:53:28 T+140.1s] P6 会话文件里的证据（mp_evidence.py）
+[05:53:28 T+140.1s]   OK   八项全过（writer / delegated / reported / wrapup / plugin / native / human / toolerr）
+main-path writer=ok  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=1 段
+main-path delegated=ok  Chief 的 delegate_work=1 次；群=You, Chief, Recorder-A
+main-path reported=ok  成员发过带文件名的回复=True
+main-path wrapup=ok  Chief 发过带文件名的收尾=2 条
+main-path plugin=ok  插件投进来的消息=0
+main-path native=ok  Chief 主会话原生=ok
+main-path human=ok  Chief 群会话里带文件名的转投=1 条，重复=0
+main-path toolerr=ok  isError 的工具结果=0
+main-path RESULT: PASS
+[05:53:28 T+140.1s] 收尾：退出应用（Browser.close，等同托盘菜单的 Quit DS Bot）
+[05:53:29 T+141.1s]   OK   应用和引擎都退干净了
+[05:53:29 T+141.1s] TIMES 建成员=135.7秒 建群=128.4秒 发出到文件落盘=97.97秒 发出到群里安静=122.8秒
+[05:53:29 T+141.1s] RESULT: PASS on DS-Bot 0.4.7（repo d380723b；试验目录 /tmp/ac1-run4/home；home /tmp/ac1-run4/home）
+mp rc=0

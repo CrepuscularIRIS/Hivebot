@@ -1,0 +1,1 @@
+update:  **注意** DS-Bot 已下载 DS-Bot 0.4.9，下次退出 DS-Bot 时会自动换上——这个版本没验证过。想留在验证过的 0.4.7：退出 DS-Bot 前在 Settings → About DS Bot 里关掉 Automatic updates（实测关掉后退出不替换）。

@@ -11,14 +11,15 @@
 | K-013 | SuperAgent 在 DS-Bot 里现在只记账：界面上看不到它做了什么，主路径里它没有任何存在感 | 「插件做的事在界面上看得见」这条验收还没达标 | 待定（三个方向：只记账加只读面板 / 给 Chief 一小组兜底工具默认关 / 都要） | 0.3.8 走查 F08；0.4.7 走查「主路径零插件卡片」；PLAN §6 |
 | K-014 | 第 3 轮起的改动都没有经过独立审查：这个会话的审查通道在第 4 轮超时后被判为已用过，上一目标遗留的 12 条未核实项还挂在台账上 | 结论只有作者自己的实测和变异测试背书 | 待定（换新会话再派，或用户侧安排人复核） | work/LOG.md 第 4、5 轮；PLAN §6 |
 | K-015 | Windows 增强包没在 Windows 上跑过：等价验证用的是 Linux 上的 pwsh 7.4.6；目标机的 PowerShell 5.1、注册表找安装目录、`DS Bot.exe` 以 Node 模式跑合并脚本都没验 | Windows 上可能装不上或行为不同 | 未修（排在 M4，需要 Windows 虚拟机） | work/p10-product-polish/evidence/m1-win-package-2026-12-08/README.md |
-| K-016 | 模型的 key 靠环境变量 `DSH_LITELLM_API_KEY`。桌面启动的 DS-Bot 看不到它时，首屏只有「Sign in to DeepSeek / Open settings…」，没有任何提示；安装器会在结尾提示，但界面里仍然没有 | 第一次用最容易卡住的一步 | 未修（界面内提示做不到，只能靠文档）；`scripts/model-check.sh` 能一句话报出「没有 key」 | 0.3.8 走查 F03；0.4.7 走查 N03 |
-| K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过。首次安装还需要联网构建（仓库里没带构建产物时），外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | 别人照教程自装时可能卡在网关或构建 | 未修 | 安装器 README 排障表；work/LOG.md |
 | K-018 | 被 0.4.7 写过的数据目录换回 0.3.8：无界面引擎上起过一次，健康检查全绿；图形界面上没试。0.4.8 也还没跟 | 回退优先还是回到「升级前备份」那个目录 | 未修 | 安装器 README「升级 DS-Bot」；evidence/m3-fault-injection-2026-12-08/README.md |
 | K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 到第 7 轮为止 14 次里失败 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里；0.4.7 上到第 14 轮为止，连跑 12 次加此前的各次都没再出现）：结果文件在，但会话记录里认不出是谁写的。原因没查清——那两次的现场没有留下来 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式（cp、mv、python 这类写法现有规则确实认不出，12 次里模型没这么写过） | 未修（低频、未复现）。第 13、14 轮起回归在 A4-worker 不是 PASS 时保留现场并逐会话打印原因，再出现时能直接定位 | work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/README.md；那次失败的输出 evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail-038.txt |
 | K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/ |
 | K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上 |
 | K-043 | Linux 上没有发行包：要装只能 `git clone` 整个仓库。clone 下来 0.5 GB 上下（`work/` 324 MB、`app/` 90 MB、`.git` 135 MB，2026-12-09 本机量），其中真正装进 DS-Bot 的插件只有 1.3 MB 左右；本机 clone 用了 58 秒 | 网慢的人光 clone 就要好几分钟，也不像个产品该有的分发方式。Windows 那边已经是「下载增强包 zip」 | 待定（要你拍板：要不要给 Linux 也发一个增强包 zip，仓库只留源码和证据） | AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md` |
 | K-046 | 判据脚本在前提不成立时可能打出通过或退出码 0：`main-path-walk.sh` 缺 key、参数个数不对时明明说了原因，退出码却是 0（自动化里会被当成通过）。独立调查（只读源码）还指出三处同类写法：`mp_evidence.py` 异常退出时不记失败、崩溃恢复判据 C8「忙时被拒」那一支没验到只打 WARN、演示脚本不检查「应用退干净了」的返回值。另外 `version-gate-check.sh` 不带参数或试验目录不存在时会带着空路径继续跑（建、删根目录下的名字；在默认的试验目录上真跑一遍回归） | 前提不成立的判据结果被当成通过；空变量落到根目录和默认路径上 | 修了一部分（第 21 轮）：新增共用判定库 `scripts/lib/verdict.sh`（RESULT 行、EXIT trap、退出码只由它出），`scripts/demo/demo-run.sh`、`main-path-walk.sh`、`crash-recovery-check.sh` 三份已接入，负向矩阵前后对照留证；`version-gate-check.sh` 只加了参数和目录的守卫（止血）。**其余七份判据脚本和 `fresh-boot.sh` 还没接入**，清单见证据 README 第 6 节。没有独立审查 | `work/p10-product-polish/evidence/m7-verdict-2026-12-09/README.md` |
+| K-047 | 新 clone 的仓库里插件没有构建产物，首次安装必须联网下载开发依赖；外网中断时 pnpm 报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`（从 K-017 拆出来，现象没变） | 网络不通的人第一次装不上 | 未修（排障表里有说法；根治要么仓库带构建产物，要么发增强包 zip，见 K-043） | 安装器 README 排障表；work/LOG.md |
+| K-049 | 「不带环境变量、在 DS-Bot 设置里粘 key、验收方自带网关」这条路第 23 轮是人手（经调试接口点界面）走通的，没有做成能重放的判据脚本；两种给法里只有「带环境变量」那一种有判据（ac1-walk.sh、main-path-walk.sh、fresh-boot.sh） | 这一种再回归时只能靠人手重走 | 未修 | AC-1；work/p10-product-polish/evidence/m9-first-run-2026-12-09/ |
+| K-048 | DS-Bot 0.4.7 自带自动更新，直接运行 AppImage（机器上有 FUSE）时第一次启动后约 15 秒就自动下载新版本、退出时换上：实测 0.4.7 的 AppImage 被删、原地换成 0.4.9（没验证过，安装器会拒绝）；解包后用 AppRun 启动不换、只弹更新框。我们所有的图形界面判据都设了 `DS_BOT_HOME`，从没走到这条路 | 照教程装好的人可能不知不觉换了基座，下次重跑安装器被版本门槛拦下 | 修了一部分（第 23 轮）：只提醒、不拦——安装器结尾一行 `update:`（已下载了没验证过的版本时是 **注意**），健康检查一行 `[更新]`（读法在 `scripts/lib/dsbot_update.sh`，只认 0.4.7 的文件布局）；教程新增 6b「自动更新」（第一次启动前关、下载后关、已被换三种情况都实测）。没做：安装器替用户关掉它（改的是 DS-Bot 的偏好文件，要你拍板） | work/p10-product-polish/evidence/m9-first-run-2026-12-09/ |
 
 ## 二、归 DS-Bot 的限制与行为说明（不是我们能修的；演示和验收时要绕开或说明，其中写明「不是缺陷」的只是行为记录）
 
@@ -30,7 +31,7 @@
 | K-023 | 引擎重启后 DS-Bot 自动续跑被打断的 turn（往会话里插一句「DeepSeek Harness restarted while you were working on this…」）；同一个 TEAM_TOOLS turn 被重启打断 3 次后不再自动续跑。`/new-part` 只在 Bot 空闲时可用：它忙着时被拒（`Wait for the current turn to finish before starting a new part`），空下来后实测可用（第 8 轮）。第 6 轮在一个 10 分钟内被重启 6 次的数据目录上看到的「一直被拒、重试 120 秒也是」那一次没有复现，原因仍未查 | work/p10-product-polish/evidence/m3-startup-convergence-2026-12-08/README.md；work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md |
 | K-024 | 每个 Bot 一条连续会话：它忙着时，后发的话先排队，等这一轮说完才进会话 | 同上（startup-race） |
 | K-025 | 0.3.8 上看到、0.4.7 上没有复测的两条：Bot 没资料时会编日期；要求回一行却回两行 | 0.3.8 走查 F11 |
-| K-026 | 上游出了新版本时，每次启动几秒后都弹「DS Bot x.y.z is out」更新对话框，焦点在 Download 上；点 Not now 只关这一次（2026-12-08 发布 0.4.8 后 0.4.7 上实测，三次启动三次弹） | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/README.md；0.3.8 走查 F01 |
+| K-026 | 上游出了新版本时，每次启动几秒后都弹「DS Bot x.y.z is out」更新对话框，焦点在 Download 上；点 Not now 只关这一次（2026-12-08 发布 0.4.8 后 0.4.7 上实测，三次启动三次弹） | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/README.md；0.3.8 走查 F01；直接运行 AppImage 时不止弹框，还会自动换版本，见 K-048 |
 | K-027 | Bot 详情的 Agent preset 下拉里，Minimal mode 的说明文字（红字）和上一项挤在一起；去掉插件的预设后依然如此 | 同上，截图 shots/03-bot-preset-dropdown.png |
 | K-028 | 设置窗口里点左栏的 Plugins，整个设置窗口会关掉（要点底栏的插头才能进 Plugins）。用 CDP 真鼠标点击复现两次，人工点没试 | 同上（待复核） |
 | K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md。**更正（2026-12-09）**：这是引擎被杀时正有工具调用在跑的形态；没有在跑的工具调用时，Try again 后 worker 自己接着干，不出现这张卡片（K-033） |
@@ -58,6 +59,8 @@
 | K-011 | 插件在 Plugins 页的描述还是「监听一个 GitHub 仓库…」 | PR #15（名字 SuperAgent、描述改成现在做的事；「没有版本号」是上游列表的样式，所有插件都不显示，不算缺陷） |
 | K-012 | `health-check.sh` 的 `[1/4 引擎] processes=N` 数的是全机的引擎进程 | PR #15：只数监听选中端口的进程 |
 | K-032 | 安装器不检查 DS-Bot 的版本：对没验证过的版本照装，也不记录「装的时候是哪个版本」 | 第 11 轮：动手之前先读版本，不在验证过的清单里就停下、什么都不动（放行开关 Linux 是 `--allow-unverified`、Windows 是 `-AllowUnverified`）；装完把版本记进 profile 的 `.hivebot-install.json`，健康检查第一行 `[0/5 版本]` 拿它和运行中的版本比。证据 work/p10-product-polish/evidence/m1-version-gate-2026-12-08/ |
+| K-016 | 模型的 key 靠环境变量 `DSH_LITELLM_API_KEY`。桌面启动的 DS-Bot 看不到它时，首屏只有「Sign in to DeepSeek / Open settings…」，没有任何提示；安装器会在结尾提示，但界面里仍然没有 | 第 23 轮改成不用配环境变量也能走通：实测在 DS-Bot 自己的 Settings → Models → LiteLLM (local) 里粘 key 即可（存进 `~/.ds-bot/.credentials.yaml`，不用重启），教程第 2 步把它列为第一种给法，根 README 与安装器结尾同步改；`scripts/model-check.sh` 环境里没有 key 时改读 DS-Bot 存的那条（单测 5 条）。界面里「我们的模型缺 key」仍然没有任何提示——那是 DS-Bot 的界面，我们不改（出处：0.3.8 走查 F03；0.4.7 走查 N03；work/p10-product-polish/evidence/m9-first-run-2026-12-09/） |
+| K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过 | 第 23 轮走过：另起一个 LiteLLM 当「验收方自带的网关」（地址 127.0.0.1:4002、模型名 hb-review-model），照教程带 `--base-url` / `--model` 从空 home 走到第 5 步、再走主路径，都通过。work/p10-product-polish/evidence/m9-first-run-2026-12-09/。原条目里「首次安装要联网构建，外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION`」仍成立，挪到 K-047（出处：安装器 README 排障表；work/LOG.md） |
 | K-035 | 回归脚本 `fresh-boot.sh` 不写明跑在哪个 DS-Bot 版本上：第 7 到 10 轮的合并后回测实际跑在 0.3.8 引擎上，证据被标成 0.4.7 | 第 11 轮：加基线守卫——试验目录里的版本不是 `verified-versions.txt` 的最后一个（当前基线）就直接判失败，第一行和最后一行都写明版本；六份标错的证据改名为 `-038.txt` 并在各目录 README 里更正。证据同上 |
 | K-037 | 回归里 A4-worker 判失败时不保留现场、不说明是哪一种情况，只能重跑碰运气（K-019 因此一直没抓到） | 第 13、14 轮：失败时把会话记录存到试验目录的 `a4-fail-scenes/`，并逐会话打印原因（counted / orchestration-in-session / not-recognized / no-marker-call）；6 条单测；证据 work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/ |
 | K-038 | 两份图形界面判据（崩溃恢复、等后台任务）的输出不写被测的 DS-Bot 版本，留证事后核对不了版本；另外四处毛病：中止时按「不通过数 0」误报 PASS、探针打印完不退出、引擎刚重启时读状态立刻报错、按侧栏文字猜在不在干活 | 第 14 轮：加基线守卫（第一行写版本，不是基线就拒绝）；没跑完只报 ABORTED；探针显式退出、轮询容错；改看 ds-bot 自己的侧栏标记。两份都在 0.4.7 上重跑通过，输出带版本行，见 evidence/m3-crash-recovery-2026-12-08/ 与 evidence/m2-idle-look-2026-12-08/ |
@@ -67,6 +70,7 @@
 ## 四、说明
 
 - 「已修」的依据是作者自己的实测加对照（把修复拿掉或换回旧构建，判据必须变红），没有第二家人复核过（见 K-014）。
+- K-016、K-017 的「已修」和 K-048 的提醒都只有作者本人的实测（自带网关是一条 LiteLLM 配置，不是别家的网关产品；自动更新用的是 AppImage 运行时的 `APPIMAGE_EXTRACT_AND_RUN=1` 代替 FUSE 挂载，最后一步换文件在真 FUSE 下没有实测）。
 - K-046 的修复同样没有第二个人复核：调查是独立子代理做的（只读源码，没有运行复现），判定库、三份迁移和负向矩阵都是执行者本人做的。
 - 这份清单随每轮更新；演示脚本里对 K-021、K-022、K-023、K-026、K-029、K-033 要有对应的说法或绕法。第 20 轮起逐条写在 `docs/product/DEMO-SCRIPT.md` 第 7 节，连同 K-031、K-042、K-044。
 - 这几张表每一行的列数由 `scripts/tests/product_docs_tables_test.py` 核对（第 20 轮加，是 pytest 的一部分）。加它的时候查出本文件有 3 行不对，已改正：K-036、K-039、K-044 比 3 格的表头多出单元格，渲染时「出处」一列跟着错位，多出的内容并回了「现象」。K-030、K-031 补上了行尾的竖线（不算错，求整齐）。

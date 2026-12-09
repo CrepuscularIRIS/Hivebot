@@ -19,14 +19,14 @@ SuperAgent 作为 dsh 插件与其同 profile 共存：Chief 仍是 DS-Bot 原�
 git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
 APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径，记得 chmod +x；下载地址与 sha256 见教程
 "$APPIMAGE"                    # ① 首启一次（弹出 Help improve DS Bot 就点 Continue），窗口出来后完全退出
-# ② 让 DS-Bot 进程看得到网关 key DSH_LITELLM_API_KEY——做法见 scripts/dsbot-provision/README.md 第 2 步
+# ② key 交给 DS-Bot 的办法见 scripts/dsbot-provision/README.md 第 2 步——最省事是在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去（第 ④ 步启动后做）
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
 "$APPIMAGE"                    # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
 DSBOT_HOME="$HOME" scripts/health-check.sh            # ⑤ 期望末行 RESULT: SuperAgent 就绪
-scripts/model-check.sh                               # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型（要先 export 第 ② 步的变量）
+scripts/model-check.sh                               # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型
 ```
 
-需要：Linux x64、DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key（默认 `http://127.0.0.1:4001/v1` + `glm-5.3-flash`）、能访问 npm registry。用 `--appimage` 不用另装 Node / pnpm。② 做漏了，首屏就没有模型按钮。
+需要：Linux x64、DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key（默认 `http://127.0.0.1:4001/v1` + `glm-5.3-flash`）、能访问 npm registry。用 `--appimage` 不用另装 Node / pnpm。② 做漏了（DS-Bot 还不知道 key），首屏就没有模型按钮。
 
 逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包按 DS-Bot 0.4.7 制作：`setup.bat` 一键，`uninstall.ps1` 撤销；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
 

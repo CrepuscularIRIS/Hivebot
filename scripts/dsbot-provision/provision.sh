@@ -20,8 +20,11 @@
 #       pnpm-workspace.yaml / cordis.patch.yml）——步骤 2 的 pnpm add 与步骤 3 的 bundle 注册都写在骨架上。
 # 前置：能访问 npm registry（依赖按 pnpm-lock.yaml 下载；构建与安装两步默认都走 npmmirror 镜像，
 #       换源设环境变量 NPM_CONFIG_REGISTRY）。
-# 前置：网关 key 环境变量 DSH_LITELLM_API_KEY 要对 DS-Bot 进程本身可见——本脚本不读它的值，只把
-#       变量名写进模型路由；桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见同目录 README.md 第 2 步。
+# 前置：网关 key 要交给 DS-Bot（二选一，见同目录 README.md 第 2 步）：A) 启动后在 DS-Bot 的 Settings → Models →
+#       LiteLLM (local) 里粘进去；B) 环境变量 DSH_LITELLM_API_KEY 对 DS-Bot 进程本身可见——本脚本不读它的值，只把
+#       变量名写进模型路由（桌面启动的 DS-Bot 看不到终端里临时 export 的值）。
+# 更新：DS-Bot 0.4.7 自带自动更新，直接运行 AppImage 时会自动换成没验证过的版本——安装器只在结尾提醒，不拦
+#       （读法在 scripts/lib/dsbot_update.sh；怎么留在验证过的版本见 README.md「自动更新」）。
 # 运行时：优先用 DS-Bot 自带的 node + pnpm——给 --appimage / --app-dir；都没给时从正在运行的引擎的
 #       命令行里找；都没有才退到 PATH 上的 node / pnpm（此时 pnpm 主版本必须与 profile 的 store 一致）。详见 runtime.sh。
 # 版本门槛：先读 DS-Bot 的版本（--appimage / --app-dir 指的那一份；都没给时从正在运行的引擎找）。不在验证过的清单里
@@ -39,6 +42,8 @@ REPO_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 TEMPLATE="$REPO_ROOT/scripts/dsbot-provision/cordis.patch.template.yml"
 MERGE="$REPO_ROOT/scripts/dsbot-provision/patch-merge.mjs"
 source "$REPO_ROOT/scripts/dsbot-provision/runtime.sh"
+# 读 DS-Bot 自动更新状态的两个函数：只在结尾提醒时用；库文件不在就不提醒。
+[ -r "$REPO_ROOT/scripts/lib/dsbot_update.sh" ] && . "$REPO_ROOT/scripts/lib/dsbot_update.sh"
 
 HOME_DIR=""
 STATE_DIR=""
@@ -80,8 +85,8 @@ STATE_DIR="${STATE_DIR%/}"
 case "$DSH_HOME_DIR" in "$STATE_DIR"|"$STATE_DIR"/*)
   echo "FAIL: --state-dir 不能是 .ds-bot 本身或它的上级目录: $STATE_DIR" >&2; exit 2 ;;
 esac
-# 这里不检查 DSH_LITELLM_API_KEY：模型路由里只写环境变量名（apiKeyEnv），key 由 DS-Bot 进程启动时自己读。
-# 真正要保证的是这个变量对 DS-Bot 进程可见（桌面启动看不到终端里临时 export 的值），见 README.md 第 2 步。
+# 这里不检查 key：模型路由里只写环境变量名（apiKeyEnv）。key 有两种给法（README.md 第 2 步）——环境变量对 DS-Bot 进程
+# 可见（桌面启动看不到终端里临时 export 的值），或在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去。
 if [ ! -f "$PROFILE_DIR/package.json" ]; then
   echo "FAIL: DS-Bot profile skeleton missing: $PROFILE_DIR/package.json" >&2
   echo "  -> 先用这个 home 启动一次 DS-Bot（桌面双击 AppImage），窗口出来后完全退出，再重跑本脚本。" >&2
@@ -129,7 +134,30 @@ else
   echo "FAIL: DS-Bot $DSBOT_VERSION 还没验证过（验证过：$(dsbot_verified_list)）——什么都没动。" >&2
   echo "  -> 想继续试：加 --allow-unverified 重跑；装完跑 scripts/health-check.sh，读数不对就换回验证过的版本。" >&2
   echo "  -> 想稳妥：换用验证过的 DS-Bot（下载地址和核对命令见 scripts/dsbot-provision/README.md「准备」）。" >&2
+  echo "  -> 如果是被 DS-Bot 的自动更新换了版本：想留在验证过的版本，见 README.md「自动更新」。" >&2
   exit 2
+fi
+
+# 更新提醒（p10 第 23 轮，2026-12-09）：DS-Bot 0.4.7 带自动更新——直接运行 AppImage 时，第一次启动后就会自动下载新版本、
+# 退出时换上（实测 0.4.7 → 0.4.9：原 AppImage 被删）；解包后用 AppRun 启动只弹更新框、不换。已下载的那份如果没验证过，
+# 换上以后接入就没有在这个版本上跑过。只提醒，不拦：关不关自动更新由使用者定（README.md「自动更新」）。
+# 读法见 scripts/lib/dsbot_update.sh；库文件不在（只拷了本目录）就不提醒。
+UPDATE_NOTE=""
+if declare -F dsbot_update_auto >/dev/null 2>&1; then
+  UPDATE_AUTO="$(dsbot_update_auto "$HOME_DIR")"
+  UPDATE_PENDING="$(dsbot_update_pending "$HOME_DIR")"
+  KEEP="现在这个版本"; [ "$VERSION_STATE" = verified ] && KEEP="验证过的 $DSBOT_VERSION"
+  if [ -n "$UPDATE_PENDING" ]; then
+    if [ "$UPDATE_AUTO" = off ]; then
+      UPDATE_NOTE="update:  DS-Bot 下载过 DS-Bot $UPDATE_PENDING；Automatic updates 已关，退出时不替换（实测）。"
+    elif dsbot_verified "$UPDATE_PENDING"; then
+      UPDATE_NOTE="update:  DS-Bot 已下载 DS-Bot $UPDATE_PENDING（验证过），下次退出 DS-Bot 时自动换上。"
+    else
+      UPDATE_NOTE="update:  **注意** DS-Bot 已下载 DS-Bot $UPDATE_PENDING，下次退出 DS-Bot 时会自动换上——这个版本没验证过。想留在$KEEP：退出 DS-Bot 前在 Settings → About DS Bot 里关掉 Automatic updates（实测关掉后退出不替换）。"
+    fi
+  elif [ "$UPDATE_AUTO" = on ]; then
+    UPDATE_NOTE="update:  DS-Bot 的 Automatic updates 开着：直接运行 AppImage 时，它会自动下载新版本、退出时换上（换上的版本多半没验证过）；解包启动不换，只弹更新框。想留在$KEEP：第一次启动前关掉它，做法见 scripts/dsbot-provision/README.md「自动更新」。"
+  fi
 fi
 
 # npm registry：构建（devDependencies）与安装（插件依赖）两步统一用它。npm 直连不通，默认 npmmirror 镜像。
@@ -381,9 +409,12 @@ echo "  plugin:  $PROFILE_DIR/node_modules/dsh-superagent"
 echo "  state:   $STATE_DIR"
 if [ -z "${RECORD_WARN:-}" ]; then echo "  record:  $RECORD"; fi
 if [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
-  echo "提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY。key 不写进任何文件，DS-Bot 进程启动时自己读它——"
-  echo "      桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见 scripts/dsbot-provision/README.md 第 2 步。"
+  echo "提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY——不影响安装。给 DS-Bot key 有两种办法（scripts/dsbot-provision/README.md 第 2 步）："
+  echo "      A) 启动后在 DS-Bot 的 Settings → Models → LiteLLM (local) → API key 里粘进去，不用配环境变量"
+  echo "         （0.4.7 实测：明文存在 ~/.ds-bot/.credentials.yaml，权限 600）；"
+  echo "      B) 让 DS-Bot 进程看到环境变量 DSH_LITELLM_API_KEY（桌面启动看不到终端里临时 export 的值）。"
 fi
-echo "next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），"
-echo "      2) 启动 DS-Bot（home: $HOME_DIR），在界面里给 Chief 选模型「$MODEL_ID · LiteLLM (local)」，"
-echo "      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。"
+[ -n "$UPDATE_NOTE" ] && echo "$UPDATE_NOTE"
+echo "next: 1) 启动 DS-Bot（home: $HOME_DIR）；环境里没有 DSH_LITELLM_API_KEY 时，在 Settings → Models → LiteLLM (local) 里粘 key，"
+echo "      2) 在界面里给 Chief 选模型「$MODEL_ID · LiteLLM (local)」，"
+echo "      3) 开发验收跑 scripts/fresh-boot.sh（它要的是方法 B 的环境变量）；撤销接入跑 scripts/dsbot-provision/uninstall.sh。"

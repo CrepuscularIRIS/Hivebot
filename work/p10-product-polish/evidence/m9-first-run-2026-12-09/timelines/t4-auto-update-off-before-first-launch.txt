@@ -1,0 +1,10 @@
+12:14:23  == 开始：先写好偏好文件：{"autoUpdate":false}；home 里的 AppImage：DS-Bot-0.4.7-linux-x86_64.AppImage 424589857 9b6162a6e42b1505;
+12:14:23  == 第一次启动（直接运行 AppImage；APPIMAGE_EXTRACT_AND_RUN=1 代替 FUSE 挂载）
+12:14:31  窗口页出现 8 秒
+12:14:35  [T+0s] 更新框= 下载目录=无
+12:17:39  == 退出
+12:17:41  进程退净
+12:17:47  退出后 home 里的 AppImage：DS-Bot-0.4.7-linux-x86_64.AppImage 424589857 9b6162a6e42b1505;；下载目录=
+12:17:47  日志里和更新有关的行（0 行）：
+12:17:47  偏好文件还在吗：{"autoUpdate":false}
+12:17:47  RESULT: T4 走完

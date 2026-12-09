@@ -1,0 +1,4 @@
+网关: http://127.0.0.1:4002/v1   模型: hb-review-model
+[1/3 网关] 能连上（http 500）
+[2/3 key]   环境变量 DSH_LITELLM_API_KEY 是空的
+RESULT: 没有 key。桌面启动的 DS-Bot 看不到你的模型（首屏没有「hb-review-model · LiteLLM (local)」这个按钮）。把变量设给 DS-Bot 进程，做法见 scripts/dsbot-provision/README.md 第 2 步。

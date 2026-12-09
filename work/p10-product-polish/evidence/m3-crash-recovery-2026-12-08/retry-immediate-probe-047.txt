@@ -1,0 +1,38 @@
+# 补充观察（2026-12-09 00:17 到 00:19，DS-Bot 0.4.7）：失败页出现后立刻点 Try again，引擎和团队窗口会不会回来。
+# 起因：00:15 那次重跑（crash-recovery-check-rerun2-c3-race-047.txt）在 C3 判失败——点完 Try again 后第一次读状态，页面里的 fetch 就抛了 Failed to fetch，
+#       判据当时不容错，立刻判失败；应用日志里还有一行「Failed to load URL … ERR_CONNECTION_RESET」。要分清是产品没恢复，还是判据读得太早。
+# 做法：起界面 → 杀引擎 → 失败页一出现就点 Try again → 之后 60 秒每几秒记一次引擎进程数和 CDP 里的页面。手工步骤，控制台输出原样转录如下。
+
+gui up after 1s
+nothing-to-dismiss
+engine pids: 2225905 at 00:17:53
+failure-page after 1s: {"seen":true,"text":"The local engine stopped\n"}
+clicked
+retry clicked at 00:17:55
++2s engines=1 pages: file:///tmp/bot-demo-047/squashfs-root/resou | http://127.0.0.1:46229/
++6s engines=1 pages: http://127.0.0.1:46229/
++12s engines=1 pages: http://127.0.0.1:46229/
++20s engines=1 pages: http://127.0.0.1:46229/
++30s engines=1 pages: http://127.0.0.1:46229/
++45s engines=1 pages: http://127.0.0.1:46229/
++60s engines=1 pages: http://127.0.0.1:46229/
+
+# 怎么读：点完 Try again 约 2 秒引擎就回来了（engines=1），启动窗口让位给团队窗口（+6 秒起只剩 http 页面）。这次没有出现 ERR_CONNECTION_RESET。
+#       所以 00:15 那次 C3 的失败，至少有一部分是判据读得太早（引擎重启的那两秒里读状态）；有没有「偶尔点了也回不来」的情况，这一次观察排除不了，
+#       00:15 那次留下的事实只有应用日志里的那一行。判据已改成容错轮询（等到期限），见 README 第 14 轮一节。
+
+# 应用日志（gui.log，token 已打码）里从启动到恢复结束的末尾：
+#   DS Bot: start window: engine took 2079 ms
+#   [2225763:1209/001757.342931:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/dsbot-trial/home-fresh/run/no-bus: No such file or directory
+#   [2225763:1209/001757.343584:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+#   [2225763:1209/001757.381793:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/dsbot-trial/home-fresh/run/no-bus: No such file or directory
+#   [2225763:1209/001757.382586:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+#   DS Bot: start window: team took 206 ms
+#   DS Bot: start window: the whale lands at 103.5, 72 (60 px)
+#   [2225763:1209/001757.397939:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+#   DS Bot: start window: handoffShow at ready + 861 ms
+#   DS Bot: start window: the team page did not say it drew the whale
+#   DS Bot: start window: cross-fade at ready + 1011 ms
+#   DS Bot: start window: handoffDone at handoffShow + 260 ms
+#   DS Bot: start window: team window shown (focused) at ready + 1240 ms
+#   

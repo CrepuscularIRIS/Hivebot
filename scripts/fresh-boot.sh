@@ -305,7 +305,18 @@ case "$EVID" in *A3=PASS*) ;; *)
 esac
 # 判据自己崩了时 EVID 是空串：上面已经按 NOT PASS 记了，这里指一下怎么看报错。
 [ -n "$EVID" ] || echo "  (evidence 行是空的：判据自己崩了。手动跑 DSBOT_TRIAL=$TRIAL python3 $REPO/scripts/fresh_boot_evidence.py 看报错)"
-echo "$EVID" | grep -q 'A4-worker=PASS' || RC=1
+if ! echo "$EVID" | grep -q 'A4-worker=PASS'; then
+  RC=1
+  # K-019：结果文件在而认不出是谁写的——先保留现场（下一次运行会重建 home），再逐会话说清是哪一种情况，不要直接重跑。
+  SCENE_BASE="$TRIAL/a4-fail-scenes/$(date +%Y%m%d-%H%M%S)"
+  mkdir -p "$TRIAL/a4-fail-scenes" 2>/dev/null || true
+  cp -a "$FRESH/.ds-bot/sessions" "$SCENE_BASE-sessions" 2>/dev/null || true
+  cp "$FRESH/.ds-bot/bot/state.json" "$SCENE_BASE-state.json" 2>/dev/null || true
+  echo "A4-worker 不是 PASS：现场保留在 $SCENE_BASE-sessions"
+  echo "逐会话诊断（reason 的含义见 scripts/fresh_boot_evidence.py 的 a4_trace）："
+  probe --a4-trace | sed 's/^/  /'
+  echo "  -> 一条 counted 都没有时：not-recognized = 判据漏认了写入方式；orchestration-in-session 出现在 main=true 的会话 = Chief 自己动了手，出现在 worker 会话 = worker 顺手调了团队工具（判据过严）。"
+fi
 echo "$EVID" | grep -q 'A4-chief=PASS' || RC=1
 if [ "$KEEP" = "--keep" ]; then
   # 保留环境供走查：引擎重新起来（上面的终局证据是停着读的），地址在 $ENGINE_URLF

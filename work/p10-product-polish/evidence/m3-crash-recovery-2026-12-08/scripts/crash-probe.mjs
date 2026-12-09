@@ -47,7 +47,10 @@ const clickText = async (text) => {
 }
 const STATE = '(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state " + JSON.stringify(j).slice(0, 120)); return j.value })()'
 const ORCH = '(async () => { const r = await fetch("/orchestrator/api/state", {headers:{"x-orchestrator-request":"1"}}); const j = await r.json(); const p = j.permissions || {}; const m = (p.sessions || []).find(s => s.role === "master" && s.sessionId === j.masterId) || null; return { status: r.status, masterId: j.masterId, runtime: j.health && j.health.runtime && j.health.runtime.state, master: m && (m.sandbox + "/" + m.approval + "/decorated=" + m.decorated), def: p.default && (p.default.sandbox + "/" + p.default.approval), leaked: (j.presets && j.presets.leaked) || null, paused: !!j.paused } })()'
-const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;) { const v = await evaluate(expr); if (v !== null && v !== undefined && v !== false) return v; if (Date.now() > end) return null; await new Promise(r => setTimeout(r, 1000)) } }
+// 轮询要容错：引擎刚被杀、刚重启的那一两秒里，页面里的 fetch("/api/bot") 会抛 Failed to fetch；以前这会直接变成 ERR 让判据立刻判失败（2026-12-09 00:15 那次 C3 就是这样），
+// 现在当作「还没好」继续等到期限，超时时带上最后一次的出错内容。
+let lastPollErr = ''
+const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;) { let v = null; try { v = await evaluate(expr); lastPollErr = '' } catch (e) { lastPollErr = String(e && e.message ? e.message : e).slice(0, 120) } if (v !== null && v !== undefined && v !== false) return v; if (Date.now() > end) return null; await new Promise(r => setTimeout(r, 1000)) } }
 let out
 try {
   if (cmd === 'dismiss') {
@@ -71,8 +74,27 @@ try {
   else if (cmd === 'continue') { await clickText('Continue'); out = 'clicked' }
   else if (cmd === 'paused') {
     const t0 = Date.now(); const v = await poll('(async () => { const v = await ' + STATE + '; const p = (v.work && v.work.paused) || []; return p.length ? { ref: p[0].ref, reason: p[0].reason, kind: p[0].kind, from: p[0].fromName, to: p[0].toName } : null })()', a1 || 60000)
-    out = v ? Object.assign(v, { secs: Math.round((Date.now() - t0) / 1000) }) : 'timeout'; if (!v) process.exitCode = 4
+    out = v ? Object.assign(v, { secs: Math.round((Date.now() - t0) / 1000) }) : 'timeout' + (lastPollErr ? '（最后一次页面求值出错：' + lastPollErr + '）' : ''); if (!v) process.exitCode = 4
+  } else if (cmd === 'busy') {
+    // 侧栏里某个 Bot 现在在不在干活（true / false；侧栏里找不到这一行回 none）。依据同 idle-look 命令的说明。
+    out = await evaluate('(() => { const b = [...document.querySelectorAll("button[data-session-id], button[data-bot-id]")].find(e => (e.getAttribute("data-session-id") || e.getAttribute("data-bot-id")) === ' + JSON.stringify(a1) + '); if (!b) return "none"; const label = b.getAttribute("aria-label") || ""; const status = b.getAttribute("data-status") || b.getAttribute("title") || ""; return /(^|,\\s*)Working(\\s*,|$)/.test(label) || status.split("\\n").some(l => /…$/.test(l.trim())) ? "true" : "false" })()')
+  } else if (cmd === 'activity') { out = await evaluate('(async () => { const v = await ' + STATE + '; const a = (v.activity || {})[' + JSON.stringify(a1) + ']; return a === undefined ? "undefined" : String(a) })()') }
+  else if (cmd === 'recover') {
+    // Try again 之后等两种恢复形态之一（2026-12-09 实测两种都出现过，取决于引擎死的那一刻有没有工具调用正在进行）：
+    //   paused = 委派被暂停、等人决定（work.paused 有条目；见过 reason 是 interrupted_tools）
+    //   auto   = 没有要人决定的委派，worker 自己开了新一轮（turn 编号超过被杀时的那一轮）
+    // 用法：recover <worker Bot id> <被杀时 worker 的 turn 编号> [上限毫秒=60000]
+    const t0 = Date.now()
+    const v = await poll('(async () => { const v = await ' + STATE + '; const p = (v.work && v.work.paused) || []; if (p.length) return { form: "paused", ref: p[0].ref, reason: p[0].reason, kind: p[0].kind, from: p[0].fromName, to: p[0].toName }; const a = (v.exchangeTurns || {})[' + JSON.stringify(a1) + ']; const t = Array.isArray(a) ? a[a.length - 1] : (a || 0); return t > ' + String(Number(a2 || 0)) + ' ? { form: "auto", turn: t } : null })()', a3 || 60000)
+    out = v ? Object.assign(v, { secs: Math.round((Date.now() - t0) / 1000) }) : 'timeout' + (lastPollErr ? '（最后一次页面求值出错：' + lastPollErr + '）' : ''); if (!v) process.exitCode = 4
   } else if (cmd === 'paused-count') out = String(await evaluate('(async () => { const v = await ' + STATE + '; return ((v.work && v.work.paused) || []).length })()'))
+  else if (cmd === 'card') {
+    // 等团队窗口里出现带 Continue 的卡片（暂停的委派），回按钮文字和卡片上的一段话；期限内没出现回 timeout。
+    // 用法：card [上限毫秒=30000]。状态里有暂停的委派不等于界面上看得到：Try again 之后头几秒团队窗口还在启动画面里。
+    const t0 = Date.now()
+    const v = await poll('(() => { const vis = e => e.getClientRects().length > 0; const b = [...document.querySelectorAll("button")].filter(vis).find(e => /^(Continue|继续)/.test((e.innerText || "").trim())); return b ? { button: b.innerText.trim().slice(0, 60), card: ((b.closest("div, section, article") || b).innerText || "").replace(/\\s+/g, " ").slice(0, 200) } : null })()', a1 || 30000)
+    out = v ? Object.assign(v, { secs: Math.round((Date.now() - t0) / 1000) }) : 'timeout' + (lastPollErr ? '（最后一次页面求值出错：' + lastPollErr + '）' : ''); if (!v) process.exitCode = 4
+  }
   else if (cmd === 'chief') out = await evaluate('(async () => { const v = await ' + STATE + '; const c = (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0]) || {}; return { sessionId: c.sessionId, latestTurn: c.latestTurn, preview: String(c.preview || "").slice(0, 110) } })()')
   else if (cmd === 'orch') out = await evaluate(ORCH)
   else if (cmd === 'newpart') out = await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"new-part", payload:{botId:' + JSON.stringify(a1) + ', manual:true}})}); return (await r.text()).slice(0, 160) })()')
@@ -88,4 +110,7 @@ try {
   else { out = 'usage'; process.exitCode = 2 }
 } catch (e) { out = 'ERR ' + String(e.message).slice(0, 200); process.exitCode = 3 }
 console.log(typeof out === 'string' ? out : JSON.stringify(out))
+// 显式退出：只调 ws.close() 时进程会等关闭握手或保活连接，拖到外层 timeout 才返回（第 12 轮在 idle-look 那份副本里修过）。
 ws.close()
+setTimeout(() => process.exit(process.exitCode || 0), 200).unref?.()
+process.exit(process.exitCode || 0)

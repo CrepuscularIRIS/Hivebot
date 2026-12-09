@@ -1,0 +1,17 @@
+# 中止路径的实测（2026-12-09 00:02，DS-Bot 0.4.7）：判据跑到 C1 之后给脚本发 SIGTERM。期望：收尾照样关掉应用，最后一行是 RESULT: ABORTED，不是 PASS。
+# 背景：第一次重跑时我中止了卡住的脚本，它的收尾按当时的不通过数 0 打出了「RESULT: PASS」——判据没跑完却被记成通过。已修（DONE 标记）。
+# 注意 C2、C3 两行是中止瞬间正在跑的步骤留下的，不作数。
+
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: nothing-to-dismiss
+chief=session-6ae1097a-8d80-4783-b465-0ed47c6bd284 worker=session-061f1b0d-9344-402a-95ba-5351d349da21（TEAM_TOOLS，last turn 6）
+  C1 OK: worker 开始干活（turn 6 → 7）
+kill: SIGKILL 2059239 at 00:02:55
+  C2 OK: 引擎停掉 0 秒后启动窗口出现失败页
+  C3 FAIL: 60 秒内没看到暂停的委派: ERR js: TypeError: Failed to fetch
+    at <anonymous>:1:63
+    at <anonymous>:1:320
+    at <anonymous>:1:488
+after-close: app=0 engines=0 lock=0
+RESULT: ABORTED on DS-Bot 0.4.7（试验目录 /tmp/dsbot-trial）——判据没有跑完，只到上面最后一行为止；这一行不能当通过
+exit=由 SIGTERM 引起，未单独记录

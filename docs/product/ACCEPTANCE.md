@@ -4,21 +4,21 @@
 >
 > **版本行**：基座 DS-Bot **0.4.7**（AppImage sha256 `9b6162a6…cef0`）· 内嵌 DSH **0.2.2-rc.5** · 插件 dsh-superagent **0.1.0** · 安装器与脚本：仓库 `main`，提交 **b9d13f2a**（本表建立时；之后每次合并的回测记在 work/LOG.md）。
 >
-> **复跑人**：表里每一行现在都是执行者本人（主 agent，模型 GLM）。**没有任何一行经过独立复核**（AC-10 未做，原因见 K-014）。本表里的「通过」只是作者自测的结论，不是验收方的结论。
+> **复跑人**：Linux 初稿由原执行者复跑；12 月 9 日的 Windows 增补由 Codex 在 Windows 客机执行。**没有任何一行经过独立复核**（AC-10 未做，原因见 K-014）。本表里的「通过」只是作者自测的结论，不是验收方的结论。
 
 ## 1. 总表
 
 | 编号 | 结论 | 怎么验（命令） | 证据（`work/p10-product-polish/evidence/` 下） | source | 复跑人 |
 |---|---|---|---|---|---|
-| AC-1 干净安装 | **未验** | 空 home 计时实走脚本还没建 | 无（p10 里没有新基线上的计时实走） | Hivebot | — |
+| AC-1 干净安装 | **待新手计时** | Windows 11 空盘实跑已留证，需陌生使用者按 README 在两平台独立计时 | [Windows 实跑](../../work/p10-product-polish/evidence/m4-windows-2026-12-09/README.md) | 基座 DS-Bot；接入 Hivebot | 执行者 |
 | AC-2 主路径零回灌 | **通过** | `fresh-boot.sh` 的 A6、A7；负向：旧版插件（a6e2ed46）跑同一脚本必须变红 | `m1-chief-native-2026-12-08/`；此后每次回归的 `evidence:` 行 | 插件 Hivebot；Chief 会话是 DS-Bot 的 | 主 agent |
 | AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
 | AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
 | AC-5 稳 | **部分通过** | 回归、20 单元、故障注入、崩溃恢复四份判据，见 §2 | `m3-*` 四个目录、`m1-version-gate-2026-12-08/` | Hivebot 判据；被测行为多是 DS-Bot 的 | 主 agent |
 | AC-6 卸载逐字节还原 | **未验** | 清单比对脚本还没建；口径见 SPEC §10 | 只有相邻证据：`m1-installer-upgrade`、`m1-version-gate` 的 G2 / G10 | Hivebot | — |
-| AC-7 Windows | **部分通过** | `verify-overlay-linux.sh`（Linux 上用 PowerShell 7 等价验证） | `m1-win-package-2026-12-08/`（pass=81）、`m1-version-gate-2026-12-08/`（pass=101） | Hivebot | 主 agent |
-| AC-8 演示 | **未做** | 演示脚本还没写 | 无 | Hivebot | — |
-| AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档 | SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md 本轮建了草稿；KNOWN-ISSUES.md、RELEASE-NOTES.md 持续更新；DEMO-SCRIPT 待写。版本行五份一致，演示脚本还没有 | Hivebot | — |
+| AC-7 Windows | **技术自测通过，独立验收待签** | Windows 11 安装、原生桌面群聊与真实模型、结果文件、重装和卸载；Windows Server CI 复跑安装链路 | [Windows 实跑及命令](../../work/p10-product-polish/evidence/m4-windows-2026-12-09/README.md) | 基座 DS-Bot；增强包 Hivebot | 执行者 |
+| AC-8 演示 | **待三遍无人演示** | 按[计时脚本](../../work/p10-product-polish/classroom/mvp1-demo-script.md)执行并留证 | 脚本、数据及回滚已备 | Hivebot | — |
+| AC-9 文档 | **待外组复核** | 核对六类文档、基线及归属 | [交付索引](../../work/p10-product-polish/DELIVERY.md) | Hivebot | — |
 | AC-10 独立复核 | **未做** | 非执行者按脚本复跑并署名 | 无；审查通道不可用（K-014） | — | — |
 
 ## 2. 逐项明细
@@ -54,7 +54,7 @@
 
 - 命令：`bash scripts/win-package/build-win-package.sh`，然后 `PWSH=<pwsh 路径> bash scripts/win-package/verify-overlay-linux.sh`。
 - 读数：pass=101 fail=0（第 11 轮）；包 sha256 db98e89f…。
-- 没做的：0.4.7 的包没在 Windows 上跑过（上一版 2026-11-22 在 Win11 上跑过一次）；等价验证用的是 PowerShell 7.4.6，目标机是 5.1；Windows 上没有健康检查脚本；安装中途断电没注入。
+- 12 月 9 日在 Windows 11 Pro 26100、Windows PowerShell 5.1 复跑，并补充 Windows 健康检查。核对了默认审批、真实文件及撤销后原配置摘要。Windows 长跑、四类故障 GUI、安装中断电和外组复核待验。
 
 ## 3. 每次合并都跑的回归
 

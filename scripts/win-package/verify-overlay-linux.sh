@@ -24,8 +24,7 @@ ENGINE_NODE="$RT"
 ENGINE_APP="$APP"
 ENGINE_URLF="$SIM/engine.url"
 ENGINE_LOG="$SIM/engine.log"
-DSH_LITELLM_API_KEY="$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" 2>/dev/null | cut -d= -f2 | tr -d '\"'\''')"
-export DSH_LITELLM_API_KEY npm_config_registry=https://registry.npmmirror.com
+export npm_config_registry=https://registry.npmmirror.com
 . "$REPO/scripts/lib/headless-engine.sh"
 
 pass=0; fail=0
@@ -106,13 +105,13 @@ console.log("chief=" + (chiefId ? chiefId.slice(0, 8) : "-") + " orch=" + status
 EOF
 
 echo "== W0: 包内容 =="
-for f in install.ps1 uninstall.ps1 hivebot-common.ps1 patch-merge.mjs cordis.patch.win.yml setup.bat README.md verified-versions.txt "DS-Bot-$VERSION-win-x64.exe"; do
+for f in install.ps1 uninstall.ps1 hivebot-common.ps1 patch-merge.mjs cordis.patch.win.yml setup.bat README.md verified-versions.txt setup.ps1 health-check.ps1; do
   [ -f "$PKG/$f" ] && ok "zip 里有 $f" || no "zip 里缺 $f"
 done
 for f in install.ps1 uninstall.ps1 hivebot-common.ps1; do
   chk "$(head -c 3 "$PKG/$f" | od -An -tx1 | tr -d ' ')" "efbbbf" "$f 带 UTF-8 BOM"
 done
-chk "$(sha "$PKG/DS-Bot-$VERSION-win-x64.exe")" "d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e" "官方安装器 sha256"
+if [ -e "$PKG/DS-Bot-$VERSION-win-x64.exe" ]; then no "混入基座安装器"; else ok "基座由用户自取"; fi
 chk "$(sha "$PKG/overlay/dsh-superagent/lib/index.js")" "$(sha "$REPO/app/superagent/lib/index.js")" "包里的插件 = 仓库当前构建"
 chk "$(sha "$PKG/patch-merge.mjs")" "$(sha "$REPO/scripts/dsbot-provision/patch-merge.mjs")" "包里的合并脚本 = Linux 用的那份"
 chk "$(sha "$PKG/verified-versions.txt")" "$(sha "$REPO/scripts/dsbot-provision/verified-versions.txt")" "包里的版本清单 = Linux 安装器的那份"

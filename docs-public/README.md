@@ -1,71 +1,18 @@
 # Hivebot
 
-桌面 AI bot 工作台——基于 **DS-Bot（独立 AppImage）+ DSH SuperAgent 双插件**的
-多 bot 编排产品。内部代号 pbots。
+Hivebot 把桌面上的 AI 成员组织成一个团队。启动 DS-Bot，给 Chief 选模型，在群聊中交给成员一个任务，再到工作区核对它交回的文件。当前交付基线是 DS-Bot 0.4.7、内嵌 DSH 0.2.2-rc.5 和 SuperAgent 0.1.0。
 
-> 2026-11-20 集成转向：砍掉自建 Grok Bot 复刻 UI 树，改为在开源 DS-Bot 基底上
-> 以零 fork 双插件形态接入 DSH SuperAgent（用户已拍板，路径 A）。历史复刻体系
-> 归档于 tag `archive/grokbot-replica-final`。
+## 试用
 
-```
-┌────────────────────────── Hivebot（当前形态）──────────────────────────┐
-│  DS-Bot AppImage   独立桌面 app（Electron 壳 + pinned DSH 0.2.2 引擎） │
-│  dsh-superagent    监工插件：盯住 Chief 主 bot 会话，只做 watch 记账       │
-│  ds-bot            原生插件：TEAM_TOOLS 30 个多 bot 编排工具          │
-│  scripts/          provision.sh 一键安装 / uninstall.sh 撤销 / 验收回归   │
-└────────────────────────────────────────────────────────────────────────┘
-```
+使用者从上游获取基座，同时准备**自己的网关地址、模型 ID 和 API key**。Windows 在安装向导隐藏输入 key；Linux 在本机 Bash 隐藏输入并导出 `DSH_LITELLM_API_KEY`。安装器合并模型与插件设置。运行健康检查可核对 SuperAgent 与 Chief 的绑定及默认审批。[上游 0.4.7 安装包](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.7)
 
-## 一键开始（Linux 桌面）
+- **Windows 11 x64**：解压 Hivebot 增强包，将上游 x64 exe 放在 setup.bat 旁并运行向导。[外组自动配置与群聊体验](https://github.com/CrepuscularIRIS/Hivebot/blob/81cd7d48/work/p10-product-polish/classroom/START-HERE.md)
+- **Linux x64**：首启 AppImage 并退出，按教程用自己的网关配置运行 provision.sh，从同一终端启动。[Linux 安装与撤销](https://github.com/CrepuscularIRIS/Hivebot/tree/codex/mvp1-classroom-report/scripts/dsbot-provision)
 
-```bash
-git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
-APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径，下载地址与 sha256 见教程
-"$APPIMAGE"          # ① 首启一次（弹出 Help improve DS Bot 就点 Continue），窗口出来后完全退出
-# ② 让 DS-Bot 进程看得到网关 key DSH_LITELLM_API_KEY——做法见 scripts/dsbot-provision/README.md 第 2 步
-scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
-"$APPIMAGE"          # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
-DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAgent 就绪
-scripts/model-check.sh                       # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型
-```
+## 产品与开发
 
-需要 DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key、能访问 npm registry；不用另装 Node / pnpm。
-逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包按 DS-Bot 0.4.7 制作：`setup.bat` 一键，`uninstall.ps1` 撤销；Windows 真机实测还没做，目前只在 Linux 上等价验证）。更新说明：`RELEASE-NOTES.md`。
+DS-Bot 提供桌面、Chief、成员、群聊、TEAM_TOOLS 及本地 Agent 的 ACP 接口。Hivebot 的 SuperAgent 作为 DSH 插件跟随 Chief 会话记账，团队维护配置合并、Windows 增强包、健康检查和自动回归。[交付清单与实测记录](https://github.com/CrepuscularIRIS/Hivebot/blob/81cd7d48/work/p10-product-polish/DELIVERY.md)
 
-## 架构（路径 A：零 fork 双插件）
+团队早期研究过 GrokBot 并实现了自建原型；隔离试跑后选择了已有 Chief 和团队界面的 DS-Bot。现行开发流程采用 DSH 原生 PTC 与 Autopilot Dev：Wish 补充用户可能遗漏的需求，顾问跟进实现、提出验证建议，Worker 完成代码和测试，非平凡代码任务接受独立只读审查。开发者在自己的开发 profile 配置顾问；试用桌面产品时只需完成上面的安装。[项目迭代史](https://github.com/CrepuscularIRIS/Hivebot/blob/81cd7d48/work/p10-product-polish/classroom/README.md) · [Autopilot Dev](https://github.com/CrepuscularIRIS/autopilot-dev)
 
-- **主 bot（Chief）**：ds-bot 原生 Main Bot。SuperAgent 经 `watchLocalMaster`
-  盯住 Chief 会话（masterId 自动发现 + 换段即时重绑 + 崩溃自愈）做 watch 记账——
-  不替换、不改名（keepTitle），也不换 Chief 的系统提示、不收它的工具、不往它的对话里投卡片（2026-12-08 起）。
-- **多 bot 编排**：ds-bot TEAM_TOOLS（create_bot/message_bot/post_to_group 等 30 个）
-  为主执行层；模型自然选择（R13 实证）；SuperAgent 只做 watch 记账（开工单、
-  派 worker 的那套只在独立部署时启用）。
-- **kickoff 人格**：建 bot 即主动开场（roster kickoff→waitForModel→applyModel 路径），
-  UI 选模型后释放——「打开进入会先回复我」原生满足。
-- **崩溃自愈**：proper-lockfile stale 语义 + mtime 强制过期（强杀后立即重启可恢复）。
-
-## 组件
-
-| 路径 | 作用 |
-|---|---|
-| `app/superagent/` | DSH SuperAgent 插件（orchestrator 引擎：trigger/eval/ticket/executor） |
-| `scripts/dsbot-provision/` | 安装器（patch 模板 + provision.sh / uninstall.sh） |
-| `scripts/fresh-boot.sh` | 验收回归（A1-A4 结构化断言） |
-| `scripts/health-check.sh` | 四段健康读数（引擎/web/Chief/orchestrator） |
-| `scripts/model-check.sh` | 模型链路自检：一条命令分清网关停、key 不对、网关上没有这个模型 |
-| `app/ui` `app/sdk` `app/launcher` | 历史自建体系（归档态，见 tag archive/grokbot-replica-final） |
-
-## 已验证能力（2026-11-20，证据见 work/integration-rebuild/STATUS-2026-11-20.md）
-
-接入与自动发现（R1/R5）· kickoff 人格（R8/R11）· 多 bot 编排真任务（R6/R9/R13/R16）·
-崩溃恢复（R17 纠错轮）· provision 干净安装（纠错轮）· fresh-boot 结构化验收（纠错轮）
-
-2026-11-24：桌面形态端到端（AppImage 首启 → provision → 选模型 → Chief 开场 → 编排面 200）、
-安装/撤销往返、运行中引擎守卫、fresh-boot 全过——证据见 work/retest-4b922fde/evidence/provision-runtime/。
-
-2026-12-08：基座换到 DS-Bot 0.4.7（安装器与插件原样可用，旧 home 不重跑安装器、原地升级通过）；
-插件不再把 Chief 会话放宽成完全访问；修复重跑安装器不更新已装插件——证据见 work/p10-product-polish/evidence/。
-
-## License
-
-见 `LICENSE` 与 `LICENSE-SCOPE.md`（0.18 移植树等法律排除边界）。
+授权范围见随发布树提供的 LICENSE 和 LICENSE-SCOPE.md。

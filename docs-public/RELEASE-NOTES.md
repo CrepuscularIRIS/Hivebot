@@ -2,6 +2,10 @@
 
 按主题记录 main 上的变化；逐条提交见 `CHANGELOG.md`（由 git log 生成）。
 
+## 2026-12-09 · Windows 11 增强包
+
+DS-Bot 0.4.7 / DSH 0.2.2-rc.5 / SuperAgent 0.1.0。增强包单独下载，上游 exe 由使用者获取。安装向导检查摘要并隐藏输入 key。针对 Windows 官方 ASAR 布局，安装器通过可执行文件识别基座版本，使用随基座安装的 node.exe 和随增强包提供的 YAML 完成配置合并。新增健康检查和 Windows 安装、重装及撤销回归。[交付清单](../work/p10-product-polish/DELIVERY.md)
+
 ## 2026-12-08 · 基座换到 DS-Bot 0.4.7；权限与安装器修复
 
 范围：自 `cbcb8dc2`（2026-12-08，上次推送）以来的提交。证据在 `work/p10-product-polish/evidence/`。

@@ -50,7 +50,9 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 ```sh
 mkdir -p ~/.config/environment.d
-(umask 077; printf 'DSH_LITELLM_API_KEY=%s\n' '<你的 key>' > ~/.config/environment.d/50-hivebot.conf)
+(umask 077; touch ~/.config/environment.d/50-hivebot.conf)
+chmod 600 ~/.config/environment.d/50-hivebot.conf
+# 用本机编辑器打开此文件，填一行 DSH_LITELLM_API_KEY=你自己的key 并保存
 ls -l ~/.config/environment.d/50-hivebot.conf    # 权限应是 -rw-------
 # 注销后重新登录
 ```
@@ -75,6 +77,8 @@ for p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\0' '\n' < /proc/"$p
 ```sh
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"
 ```
+
+自己的网关或模型与默认值不同，在上面的安装命令末尾加 `--base-url "https://你的网关/v1" --model "你的模型ID"`，两处都替换为提供方给你的值。密钥仍只通过当前用户环境传入。
 
 它做五件事：往 `cordis.patch.yml` 里并入三项（LiteLLM 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir；接入前的原文件备份成 `cordis.patch.yml.pre-hivebot`，已有旧备份时先改名留档、不覆盖）→ 把插件源复制到 `~/.ds-bot/superagent-src` 并装进 profile → 注册进 `package.json` 的 `dsh.profile.bundles` → 把「装的时候 DS-Bot 是哪个版本」记进 profile 的 `.hivebot-install.json` → 打印结果。重复跑是安全的：插件源码变了就原地重装，patch 只更新安装器自己写的那三项。patch 是最后一步才替换的——前面任何一步失败，原文件都不动。
 
@@ -135,7 +139,10 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 只从环境变量读，不打印。
 
 ```sh
-DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
+# 在同一 Bash 终端使用自己的网关 key
+read -rsp '自己的网关 API key: ' DSH_LITELLM_API_KEY; echo
+export DSH_LITELLM_API_KEY
+scripts/model-check.sh
 ```
 
 不给参数时，它从 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 读安装器写的网关地址和模型；退出码：0 通、2 网关连不上、3 没有 key、4 key 不对、5 网关上没有这个模型、6 试发一句话失败。2026-12-08 在本机网关上实测：通 1.3 秒；key 错时直接点出下面第二行那句「No connected db.」就是 key 的问题。
@@ -210,7 +217,7 @@ uninstall.sh <home> [--appimage FILE | --app-dir DIR] [--purge-state]
 
 ```sh
 mkdir -p /tmp/dsbot-trial && cd /tmp/dsbot-trial && "$APPIMAGE" --appimage-extract && cd -
-scripts/fresh-boot.sh                 # 网关 key 取 app/ui/.env 的 LITELLM_MASTER_KEY，或先 export DSH_LITELLM_API_KEY
+scripts/fresh-boot.sh                 # 从当前终端继承你自己导出的 DSH_LITELLM_API_KEY（此回归使用 PLAN 的网关和模型）
 python3 -m pytest -q scripts/tests   # 判据脚本的回归
 ```
 
@@ -232,7 +239,7 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 - **插件自带的两个内部预设不再出现在预设选择器里（2026-12-08）。** 此前「dsh-superagent 执行器」「dsh-superagent 主 Session」出现在 Settings → Agent presets 和每个 Bot 的 Agent preset 下拉里，选了会让 Bot 失去 DS-Bot 的原生工具。DS-Bot 0.4.7 的预设登记处没有「内部、别列出」的标记，所以插件启动时把登记处的列表换成滤掉这两个的版本；会话照常按 id 领用预设。登记处换实现、不让改时，插件退回原样（界面照旧列出）并在引擎日志里告警；`scripts/fresh-boot.sh` 的 A8 会报出来。界面上的实测脚本在 `work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/`。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 
-Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
+Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 11 实测记录见 work/p10-product-polish/DELIVERY.md）。
 
 ## 环境地雷（开发笔记）
 

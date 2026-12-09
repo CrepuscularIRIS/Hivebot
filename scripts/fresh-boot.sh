@@ -50,9 +50,11 @@ if [ "$APP_V" != "$BASE_V" ]; then echo "注意：这次回归跑在 DS-Bot $APP
 # 无界面起 / 等 / 停引擎（引擎进程由 scripts/engine-host.mjs 拉，同 DS-Bot 桌面壳的方式）
 . "$REPO/scripts/lib/headless-engine.sh"
 PIDFILE=$TRIAL/engine.pids   # --ui 留下的引擎 pid（下次重跑 kill_own 清）
-# LLM key 一次性导出（A1 引擎与 A1.5 provision 共用）
-DSH_LITELLM_API_KEY="${DSH_LITELLM_API_KEY:-$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" 2>/dev/null | cut -d= -f2)}"
-export DSH_LITELLM_API_KEY
+# 真模型回归只使用调用者显式提供的凭据；--ui 也可用于观察没有模型的首屏。
+if [ "$UI" = 0 ] && [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
+  echo '请先隐藏输入并导出你自己的 DSH_LITELLM_API_KEY，再运行真模型回归。' >&2
+  exit 3
+fi
 
 # 只停本脚本起的引擎（纠错轮 Codex 审查 #1：ps 全匹配会误杀宿主上其他 dsbot 实例）
 spawn_engine() {

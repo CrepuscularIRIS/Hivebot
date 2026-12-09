@@ -61,7 +61,8 @@ function Find-DsBotDir([string]$Hint) {
     }
     foreach ($c in $cands) {
         if ($null -eq $c -or $c -eq '') { continue }
-        if (Test-Path -LiteralPath (P @($c, 'resources', 'app', 'package.json'))) {
+        if ((Test-Path -LiteralPath (P @($c, 'resources', 'app', 'package.json'))) -or
+            ((Test-Path -LiteralPath (P @($c, 'resources', 'app.asar'))) -and (Test-Path -LiteralPath (P @($c, 'DS Bot.exe'))))) {
             return (Resolve-Path -LiteralPath $c).Path
         }
     }
@@ -70,7 +71,7 @@ function Find-DsBotDir([string]$Hint) {
 
 # 跑 patch-merge.mjs 要有 Node 和 DS-Bot 自带的 yaml 库：
 #   -NodeExe 指了可执行文件就用它（目标机自己装了 Node 时的退路，也是 Linux 等价测试的入口）；
-#   否则在 Windows 上用 DS Bot.exe——设 ELECTRON_RUN_AS_NODE=1 它就是 Node（DS-Bot 自己也是这样跑引擎的）。
+#   Windows 优先使用 primary-runtime 自带的 node.exe。旧布局可用 DS Bot.exe 的 Node 模式。
 # 找不到时 $script:Runner 留空：调用方只在「现有配置需要合并」时才报错停下，不覆盖任何文件。
 # 结果：$script:Runner、$script:RunnerAsNode、$script:DsBotDir、$script:AppDir（传给 patch-merge 的 <app-dir>，找不到 DS-Bot 时是 '-'）
 function Resolve-Runner([string]$NodeExe, [string]$InstallDir) {
@@ -80,11 +81,16 @@ function Resolve-Runner([string]$NodeExe, [string]$InstallDir) {
     $script:NodeErr = ''
     $script:DsBotDir = Find-DsBotDir $InstallDir
     $script:AppDir = '-'
-    if ($null -ne $script:DsBotDir) { $script:AppDir = P @($script:DsBotDir, 'resources', 'app') }
+    if ($null -ne $script:DsBotDir) {
+        $unpacked = P @($script:DsBotDir, 'resources', 'app')
+        if (Test-Path -LiteralPath (Join-Path $unpacked 'package.json')) { $script:AppDir = $unpacked }
+    }
     if ($NodeExe -ne '') {
         if (-not (Test-Path -LiteralPath $NodeExe)) { Fail "参数 -NodeExe 指的文件不存在：$NodeExe" 2 }
         $script:Runner = (Resolve-Path -LiteralPath $NodeExe).Path
     } elseif ($env:OS -eq 'Windows_NT' -and $null -ne $script:DsBotDir) {
+        $node = P @($script:DsBotDir, 'resources', 'primary-runtime', 'dependencies', 'node', 'bin', 'node.exe')
+        if (Test-Path -LiteralPath $node) { $script:Runner = $node; return }
         $exe = P @($script:DsBotDir, 'DS Bot.exe')
         if (Test-Path -LiteralPath $exe) { $script:Runner = $exe; $script:RunnerAsNode = $true }
     }
@@ -144,10 +150,14 @@ function Get-VerifiedList {
 }
 
 # DS-Bot 的版本：<安装目录>\resources\app\package.json 顶层的 version（文件里 "version" 只出现这一次）。读不到回空串。
-function Get-AppVersion([string]$AppDir) {
-    if ($null -eq $AppDir -or $AppDir -eq '-') { return '' }
-    $pkg = P @($AppDir, 'package.json')
-    if (-not (Test-Path -LiteralPath $pkg)) { return '' }
+function Get-AppVersion([string]$Dir) {
+    if (!$Dir) { return '' }
+    $pkg = P @($Dir, 'resources', 'app', 'package.json')
+    if (-not (Test-Path -LiteralPath $pkg)) {
+        $exe = P @($Dir, 'DS Bot.exe')
+        if (Test-Path -LiteralPath $exe) { return (Get-Item -LiteralPath $exe).VersionInfo.FileVersion }
+        return ''
+    }
     $m = [regex]::Match([System.IO.File]::ReadAllText($pkg), '"version"\s*:\s*"([^"]*)"')
     if ($m.Success) { return $m.Groups[1].Value }
     return ''

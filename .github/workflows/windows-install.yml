@@ -1,0 +1,53 @@
+name: Windows installer
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  installer:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify and unpack the delivery
+        shell: powershell
+        run: |
+          $zip = Get-Item downloads/dsbot-superagent-0.4.7-win-x64.zip
+          $expected = ((Get-Content downloads/SHA256SUMS) -split '\s+')[0]
+          if ((Get-FileHash $zip).Hash -ne $expected) { throw 'Unexpected overlay hash' }
+          Expand-Archive $zip.FullName "$env:RUNNER_TEMP\Hivebot QA"
+          foreach ($name in 'install.ps1','uninstall.ps1','setup.ps1','hivebot-common.ps1','health-check.ps1') {
+            $source = [IO.File]::ReadAllText((Join-Path "$pwd\scripts\win-package" $name)).Replace("`r`n","`n")
+            $packed = [IO.File]::ReadAllText((Join-Path "$env:RUNNER_TEMP\Hivebot QA" $name)).Replace("`r`n","`n")
+            if ($source -cne $packed) { throw "Rebuild the overlay for $name" }
+          }
+      - name: Install pinned upstream base
+        shell: powershell
+        run: |
+          $exe = "$env:RUNNER_TEMP\DS-Bot-0.4.7-win-x64.exe"
+          curl.exe --fail --location --retry 2 https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-win-x64.exe -o $exe
+          if ($LASTEXITCODE -or (Get-FileHash $exe).Hash -ne 'd07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e') { throw 'Upstream download failed verification' }
+          $p = Start-Process $exe -ArgumentList '/S' -PassThru
+          $p.WaitForExit()
+          if ($p.ExitCode) { throw "Upstream installer exit $($p.ExitCode)" }
+      - name: Verify install, reinstall and rollback on Windows PowerShell
+        shell: powershell
+        run: |
+          & .\scripts\win-package\tests\lifecycle-smoke.ps1 -Package "$env:RUNNER_TEMP\Hivebot QA"
+      - name: Verify interactive entry reports rejected input
+        shell: powershell
+        run: |
+          $variable = 'DSH_LITELLM_API_KEY'
+          $prior = [Environment]::GetEnvironmentVariable($variable, 'User')
+          $env:HIVEBOT_NO_PAUSE = '1'
+          try {
+            [Environment]::SetEnvironmentVariable($variable, 'offline-ci-fixture', 'User')
+            & "$env:RUNNER_TEMP\Hivebot QA\setup.bat" -UseSavedKey -BaseUrl http://127.0.0.1:4001/v1 -Model "invalid model containing spaces"
+            if ($LASTEXITCODE -ne 2) { throw "Expected rejection (2), got $LASTEXITCODE" }
+          } finally {
+            [Environment]::SetEnvironmentVariable($variable, $prior, 'User')
+          }
+          exit 0

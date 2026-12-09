@@ -1791,3 +1791,24 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
   5. 时间盒超了很多：这一轮在两份判据上重跑了十来次、约两个半小时。下次同一份判据连续两次不过就先停，按「同一张单失败两次就重规划」办，把现象记下来再决定。
   6. 共用工作区里提交：不用 `git add <目录>`，用临时索引加明确路径；别人的未提交改动第一次看到就记下，提交前核对暂存清单里没有它们。
 - **收尾**：main=origin/main=7cee8eb9；引擎 0、应用 0、Xvfb 0（`:96` 用 `bot-reap` 清掉）；真实的 `~/.ds-bot` 不存在。工作区只剩另一个会话的未提交改动。本条随 PR #32 入库。
+
+## 2026-12-09 · MVP1 课堂交叉验收材料
+
+- [简报、现场脚本与外组验收表](p10-product-polish/classroom/README.md)对应主线 b9d13f2a。核对旧原型归档、DS-Bot 的 ACP 接入位、DSH 插件注册方式和 Linux 关键实验；第 13–14 轮未合入材料单列。
+- 重新运行 b9d13f2a 的脚本测试（82 项）和工作区版本（88 项），两边假网关测试各 10 项通过；健康读数、空 home 结果和界面截图见[核查记录](p10-product-polish/classroom/verification.md)。本轮整理课堂材料，外组签字、Windows 实走与无人演示待补。
+
+## 2026-12-09 Windows 11 安装、群聊与交付文档
+
+- 实物包发现两处兼容问题。官方 Windows 版用 app.asar 和 primary-runtime 下的 Node，Windows PowerShell 5.1 的内层脚本退出码需要显式传回 setup.bat。修正后在 Windows 11 Pro x64 和 GitHub windows-2022 上验证。
+- 新增独立增强包、详细教程、Windows 健康检查与 CI，整理[交付文档](p10-product-polish/DELIVERY.md)。[记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)列出空盘安装时间、群聊与文件交叉核对、插件权限、重装和撤销结果。历史证据的一个非法文件名和五个末尾含空格的目录改名后，Windows runner 已能检出完整仓库。
+- Linux 脚本单测 88 项通过，模拟网关 10 项通过。课堂的验收方签名留空，由外组复跑时填写。
+- 第二台空盘 Windows 从公开地址取得最终 ZIP 及上游 exe，交互安装 348.1 秒。在群聊输入框发任务后核对文件、完成消息和权限。另用新 profile 复跑唯一完成回执；两个输出均为 14 字节。无效模型由 setup.bat 返回 2。日志、截图与文件 SHA-256 见同一 Windows 证据目录。
+
+## 2026-12-09 课堂外组自动配置交接
+
+- [外组交接单](p10-product-polish/classroom/START-HERE.md)复用发布包的 setup.bat，整理首次配置、沿用当前用户 key、真实群聊作业、取证、签字及课后复查。[课堂简报](p10-product-polish/classroom/README.md)补入 11 月的模板、选型和集成提交。Windows 桌面行为沿用[同一包的原始实跑记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)；此轮变更限于文档。
+
+## 2026-12-09 开发规范迁移到 DSH，接收者自备模型凭据
+
+- README 与 CLAUDE.md 对照 Autopilot Dev a1a3602 重写。早期模板保留历史引用，现行开发按 DSH PTC、Wish、异步顾问、长期 Goal 和独立 Lite 审查执行。产品继续使用 DS-Bot 内嵌 DSH + SuperAgent。
+- 修复真模型回归、演示及历史实验复跑自动取团队开发 .env 的行为，发布同步排除本地凭据；安装教程改为使用接收者自己的网关、模型和 key。验证范围、命令及对照见[本轮记录](p10-product-polish/evidence/dsh-workflow-credentials-2026-12-09/README.md)。

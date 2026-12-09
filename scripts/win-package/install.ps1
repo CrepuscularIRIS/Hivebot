@@ -6,7 +6,7 @@
 #      原文件第一次接入时备份为 cordis.patch.yml.pre-hivebot。合并脚本是与 Linux 同一份 patch-merge.mjs，用 DS-Bot 自带的
 #      yaml 库——所以要有 DS-Bot 的安装目录（自动找；找不到时用 -InstallDir 或 -NodeExe 指定），找不到就停下，不覆盖配置。
 #   3. profile 的 package.json：dsh.profile.bundles 注册 dsh-superagent（漏了插件静默不激活）
-#   4. -ApiKey 写进用户环境变量 DSH_LITELLM_API_KEY（key 不落任何文件）
+#   4. -ApiKey 写进用户环境变量 DSH_LITELLM_API_KEY（Windows 按当前用户持久保存）
 #   5. 安装记录 profile\.hivebot-install.json：装的时候 DS-Bot 是哪个版本、验证过没有、什么时候装的（排查时对照用）
 # 版本门槛：先读 DS-Bot 的版本（安装目录里 resources\app\package.json）。不在验证过的清单里（同目录 verified-versions.txt，
 #      与 Linux 安装器同一份）就停下、什么都不动——加 -AllowUnverified 才照装，并如实记成 unverified。
@@ -55,7 +55,7 @@ foreach ($f in @($Overlay, $Template, $Merge)) {
 Resolve-Runner $NodeExe $InstallDir
 if (-not (Test-Path -LiteralPath (P @($PSScriptRoot, 'verified-versions.txt')))) { Fail '缺文件: verified-versions.txt（请在解压后的完整目录里运行）' }
 # 版本门槛（2026-12-08，已知缺陷 K-032）：这个 DS-Bot 版本没验证过就不装。放在动任何文件之前——走到 FAIL 那一步时数据目录原样。
-$DsBotVersion = Get-AppVersion $AppDir
+$DsBotVersion = Get-AppVersion $DsBotDir
 $VersionState = Assert-DsBotVersion $DsBotVersion ([bool]$AllowUnverified)
 if ($DsBotVersion -eq '') { $DsBotVersion = 'unknown' }
 $RecordSource = ''
@@ -242,7 +242,7 @@ Write-Host "  插件:   $PluginDst"
 Write-Host "  配置:   $Patch"
 Write-Host "  状态:   $StateDir"
 Write-Host "  记录:   $(P @($ProfileDir, '.hivebot-install.json'))（装的时候 DS-Bot 是哪个版本）"
-if ($null -ne $DsBotDir) { Write-Host "  合并用: $DsBotDir（DS-Bot 自带的运行环境和 yaml 库）" }
+if ($null -ne $DsBotDir) { Write-Host "  合并用: $DsBotDir（DS-Bot 自带运行时）" }
 Write-Host ''
 Write-Host '下一步：'
 Write-Host '  1. 启动 DS-Bot。第一次启动弹出「Help improve DS-Bot」时点 Continue（不想参与匿名统计就点 Turn all off）。'

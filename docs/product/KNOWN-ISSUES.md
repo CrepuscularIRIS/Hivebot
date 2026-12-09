@@ -10,7 +10,6 @@
 |---|---|---|---|---|
 | K-013 | SuperAgent 在 DS-Bot 里现在只记账：界面上看不到它做了什么，主路径里它没有任何存在感 | 「插件做的事在界面上看得见」这条验收还没达标 | 待定（三个方向：只记账加只读面板 / 给 Chief 一小组兜底工具默认关 / 都要） | 0.3.8 走查 F08；0.4.7 走查「主路径零插件卡片」；PLAN §6 |
 | K-014 | 第 3 轮起的改动都没有经过独立审查：这个会话的审查通道在第 4 轮超时后被判为已用过，上一目标遗留的 12 条未核实项还挂在台账上 | 结论只有作者自己的实测和变异测试背书 | 待定（换新会话再派，或用户侧安排人复核） | work/LOG.md 第 4、5 轮；PLAN §6 |
-| K-015 | Windows 增强包没在 Windows 上跑过：等价验证用的是 Linux 上的 pwsh 7.4.6；目标机的 PowerShell 5.1、注册表找安装目录、`DS Bot.exe` 以 Node 模式跑合并脚本都没验 | Windows 上可能装不上或行为不同 | 未修（排在 M4，需要 Windows 虚拟机） | work/p10-product-polish/evidence/m1-win-package-2026-12-08/README.md |
 | K-016 | 模型的 key 靠环境变量 `DSH_LITELLM_API_KEY`。桌面启动的 DS-Bot 看不到它时，首屏只有「Sign in to DeepSeek / Open settings…」，没有任何提示；安装器会在结尾提示，但界面里仍然没有 | 第一次用最容易卡住的一步 | 未修（界面内提示做不到，只能靠文档）；`scripts/model-check.sh` 能一句话报出「没有 key」 | 0.3.8 走查 F03；0.4.7 走查 N03 |
 | K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过。首次安装还需要联网构建（仓库里没带构建产物时），外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | 别人照教程自装时可能卡在网关或构建 | 未修 | 安装器 README 排障表；work/LOG.md |
 | K-018 | 被 0.4.7 写过的数据目录换回 0.3.8：无界面引擎上起过一次，健康检查全绿；图形界面上没试。0.4.8 也还没跟 | 回退优先还是回到「升级前备份」那个目录 | 未修 | 安装器 README「升级 DS-Bot」；evidence/m3-fault-injection-2026-12-08/README.md |
@@ -57,6 +56,7 @@
 | K-035 | 回归脚本 `fresh-boot.sh` 不写明跑在哪个 DS-Bot 版本上：第 7 到 10 轮的合并后回测实际跑在 0.3.8 引擎上，证据被标成 0.4.7 | 第 11 轮：加基线守卫——试验目录里的版本不是 `verified-versions.txt` 的最后一个（当前基线）就直接判失败，第一行和最后一行都写明版本；六份标错的证据改名为 `-038.txt` 并在各目录 README 里更正。证据同上 |
 | K-037 | 回归里 A4-worker 判失败时不保留现场、不说明是哪一种情况，只能重跑碰运气（K-019 因此一直没抓到） | 第 13、14 轮：失败时把会话记录存到试验目录的 `a4-fail-scenes/`，并逐会话打印原因（counted / orchestration-in-session / not-recognized / no-marker-call）；6 条单测；证据 work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/ |
 | K-038 | 两份图形界面判据（崩溃恢复、等后台任务）的输出不写被测的 DS-Bot 版本，留证事后核对不了版本；另外四处毛病：中止时按「不通过数 0」误报 PASS、探针打印完不退出、引擎刚重启时读状态立刻报错、按侧栏文字猜在不在干活 | 第 14 轮：加基线守卫（第一行写版本，不是基线就拒绝）；没跑完只报 ABORTED；探针显式退出、轮询容错；改看 ds-bot 自己的侧栏标记。两份都在 0.4.7 上重跑通过，输出带版本行，见 evidence/m3-crash-recovery-2026-12-08/ 与 evidence/m2-idle-look-2026-12-08/ |
+| K-015 | Windows PowerShell 5.1 与官方 ASAR 布局此前缺少验证，增强包会找不到 DS-Bot | 2026-12-09 在 Windows 11 上修复并实跑。独立新手、Windows 长跑与故障矩阵继续跟踪，见[实跑记录](../../work/p10-product-polish/evidence/m4-windows-2026-12-09/README.md)。 |
 
 ## 四、说明
 

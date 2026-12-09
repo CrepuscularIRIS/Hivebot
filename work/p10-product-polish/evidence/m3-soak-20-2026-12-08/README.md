@@ -90,7 +90,7 @@ bash work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh /
 python3 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-timeline.py <home> 20:26:00 20:28:10
 ```
 
-网关 key 默认从仓库的 `app/ui/.env` 读（`DSBOT_KEYFILE` 可换），只进环境变量，不进命令行参数、不打印。
+复跑时自行导出 DSH_LITELLM_API_KEY，或用 DSBOT_KEYFILE 显式指定自己的测试凭据文件。
 
 ## 六次运行怎么走到最终这一次
 

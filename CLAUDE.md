@@ -1,90 +1,24 @@
-# Bot（Hivebot）· 项目主控文件
+# Hivebot 开发约定
 
-中文交流。目标：做到和 Grok Bot 同级体验，优先拼接、打磨 dsh + SuperAgent 现有能力。
-**用户主导**：需求、方案取舍、节奏由用户定。接手先读 `work/HANDOFF.md`。
+本仓库使用 DSH 原生 PTC 和 Autopilot Dev 进行开发。工作流、角色路由与触发条件由开发者 DSH profile 中启用的插件负责。本文保留 Hivebot 的产品约束和交付要求。接手先读 [README](README.md)、[当前 PLAN](work/p10-product-polish/PLAN.md) 和对应轮次的证据。`work/tickets/` 与 `.claude/agents/` 留存了早期工单和角色定义，仅供查历史。
 
-## 1. 角色（2026-11-05 起，改编自 yanauto/opus-manager）
+## 开发者的 DSH 配置
 
-| 角色 | 谁 | 做什么 |
-|---|---|---|
-| 施工 + 调度 | **主 agent，GLM 5.3**（当前会话） | 记需求、按工单写测试和代码、写回执、按节点派经理和审查、验收通过后合并 |
-| 经理 | **`manager`**（Opus 5.5，subagent） | 立项拆单、定验收；亲自重跑验收、逐条核实审查意见、决定通过或返修；重规划；阶段报告 |
-| 审查 | **`reviewer`**（6.1 Sol，subagent，另一家厂商） | 一批工单施工完后只读审查，只找真问题，每条附行号与证据 |
-| 逆向 | 用户级 `reverse-engineer` | 行为只存在于闭源产物时才派 |
+在独立的**开发 profile** 中，按 Autopilot Dev 上游说明安装 Wish Specializer 插件，启用原生 PTC、Wish 和所需顾问。从已在自己 DSH 中配置的 provider/model 选择解释器、顾问、调查和审查模型；主会话使用当前选中的模型。开发者自己在本机 provider 中填写自己的 API key。产品安装器面向 DS-Bot 的独立 profile，只接入 Hivebot SuperAgent 和用户选择的模型。两种 profile 用途不同。[上游安装说明](https://github.com/CrepuscularIRIS/autopilot-dev/blob/a1a36020b667ff6af759b0d19b834e6a2e0ba2b1/README.md) · [角色配置示例](https://github.com/CrepuscularIRIS/autopilot-dev/blob/a1a36020b667ff6af759b0d19b834e6a2e0ba2b1/examples/profile.patch.yml)
 
-为什么这样分：写代码最耗 token，交给最便宜的 GLM 在主会话里做；Opus 的额度只花在判断上（拆单、验收、核实审查意见）。经理和审查每次都是全新的小上下文，只看文件，所以便宜也干净。**不用 fork**（fork 继承主会话整段上下文、且只能用主会话同一个模型）。
+## 一次变更怎样推进
 
-subagent 不能再派 subagent，所以调度由主 agent 按下面的节点做。两个 agent 的模型在 frontmatter 锁死，派发时不传 model。旧的多 agent 编排已归档到 `docs/harness/archive/`。
+1. **Wish 补充需求。** 保留用户原话，另列使用场景、成功条件和仍需确认的选择。顾问可以代用户提出值得考虑的需求；新增范围、品味选择和不可逆操作仍由用户决定，需确认时走 DSH 原生确认入口。
+2. **Worker 实现并验证。** 先查原版、上游和现有实现，优先复用。遇到故障先复现，再做能区分原因的最小实验。异步提议顾问随任务进展提出遗漏、风险和检验方法；Worker 用代码、运行结果或用户决定核实建议。
+3. **长任务用 Goal 校准。** 当前上游的原生 Goal 满 10 小时后才可能触发自动长程顾问。重大分歧或反复失败也可以显式请求只读调查。实际触发、建议与投递情况可在 Wish 顾问面板核对。
+4. **完成非平凡代码任务后做一次独立 Lite 审查。** 审查员读需求、diff 和受影响的代码，给出问题、位置及证据。Worker 核实、整改、复测并记录 Goal 状态。PR 留实际审查和复验结果；课堂的人工裁决、外组复查与签字分别留给相应人员。
 
-模型 slot（`~/.claude-kimi/CLAUDE.md`）：`fable`=Opus 5.5，`opus`=GLM 5.3，`sonnet`=6.1 Sol，`haiku` 不用。
+上游规范基准为 Autopilot Dev `0.9.1-autopilot.4`（`a1a3602`）。变更角色或触发条件时先核对所用版本。[顾问契约](https://github.com/CrepuscularIRIS/autopilot-dev/blob/a1a36020b667ff6af759b0d19b834e6a2e0ba2b1/po06/ADVISOR.md) · [异步与长程触发](https://github.com/CrepuscularIRIS/autopilot-dev/blob/a1a36020b667ff6af759b0d19b834e6a2e0ba2b1/po06/META-SUPERVISOR.md)
 
-## 2. 工作流程（工单制）
+## Hivebot 的交付边界
 
-工单目录 `work/tickets/`：`open/ doing/ done/ blocked/ dropped/`，回执与审查报告在 `receipts/`，顺序在 `queue.md`，模板在 `_templates/`。
-
-1. **需求入文档**：用户提出需求或修改，主 agent 先写进 `work/<slug>/BRIEF.md`（用户原话 + 日期），不直接开写代码。
-2. **立项**：派 `manager`（任务 A），它定方案、写工单进 `open/`、排 `queue.md`；要用户拍板的写进 `QUESTIONS.md`。纯机械的小改（改一行配置、合一个现成提交）可以由主 agent 直接按模板写单，跳过这一步。
-3. **施工**：主 agent 把工单挪到 `doing/`、填 `claimed`；在单的分支（大改动用 worktree `/tmp/bot-wt/T<N>`）上先写失败测试看它红，再最小实现到绿；写回执 `receipts/T<N>.receipt.md`，贴原样命令与输出。**主 agent 不自己宣布完成，不挪到 `done/`。**
-4. **审查**：一批（约 3～6 张单）或任何安全 / 协议 / 存储 / 鉴权单施工完后，派 `reviewer`，给它工单、回执和 commit 区间。
-5. **验收**：审查报告出来后派 `manager`（任务 B）：它重跑验收命令、查改动范围、逐条核实审查意见；通过的挪到 `done/`，不通过的写修复单 `T<N>b`。
-6. **合并**：只合并 `done/` 里的单：`git merge --no-ff`，合并后马上跑定向回测（用户要求：每完成一个 change 都回测），结果记 `work/LOG.md`，对应 PLAN 行改状态。
-7. **卡住**：同一张单失败两次，派 `manager`（任务 C）重规划，不换名重开。
-8. **阶段结束**：派 `reviewer` 审整段分支一次，再派 `manager`（任务 D）写阶段报告并更新 `work/HANDOFF.md`，然后换新会话。
-
-**控上下文**：额度主要耗在「请求次数 × 上下文大小」。主 agent 读文件按需读片段、测试输出只看尾部；长测试 `run_in_background` 跑一次等通知，不轮询；不建 cron。
-
-**问用户的边界**：只问需求与范围、品味偏好、越过硬约束的授权。行为与语义类问题按「原版即规格」——先查 0.18 源码 / 0.78.1 产物，按原版定，写明锚点。
-
-## 3. 方法论
-
-- 先写测试，先找根因再修，先有证据再宣布完成。非平凡逻辑改动行覆盖 ≥80%。
-- 复用 > 标准库 > 已装依赖 > 最少新代码。
-- 作者不自评：代码由 `reviewer` 审、`manager` 验收；回执只是说法，不是证据。
-- UI 改动：真实浏览器截图（`playwright-cli` skill，只截目标窗口），对照 0.78.1 参考图；截图要亲眼打开确认内容。
-- 外部事实（竞品、API、依赖现状）先查（GitHub MCP / WebSearch / 本地 `repos/`），不凭记忆。
-
-## 4. 搬运阶梯（用户 2026-11-01）
-
-别人在维护的项目比自己写的更可靠。任何能力开写前从上往下找，停在第一级能用的：
-1. **直接依赖在维护中的上游**：npm 包、dsh 插件、MCP server、现成组件库。版本锁定
-2. **整仓集成**：workspace 链接或 submodule，不改上游代码，用插件 / 配置 / 包装层补
-3. **复制改造**：只搬用到的文件进 `app/`，文件头和 commit 正文写 `来源: <url>@<sha>:<path>`
-4. **逆向**：行为只存在于闭源产物
-5. **自建**：写明上面每一级为什么不行，并留下检索记录
-
-「在维护」= 最近 6 个月有 commit 或 release 且 issue 有人回应。要深读或搬代码的仓 `git clone --depth 1` 到 `repos/<owner>__<name>`（只读），在 `repos/MANIFEST.tsv` 记一行；拉之前先查 MANIFEST。
-
-## 5. 硬约束
-
-**许可证**：私用不分发，开源代码与资产可直接复用，commit 正文注明出处。对外分发前整体重审。
-
-**安全反例，不得照抄**：
-- slopus/happy：凭公钥即可领取 token
-- openclaw：exec 默认不审批
-- `allowed_tools` 中的工具会绕过 `can_use_tool`
-- 弱隔离环境下使用 `bypassPermissions`
-
-**逆向**：本机已有产物（deb / AppImage / 已安装应用）可以拆，资产可复用。不读 `~/.grokbot` 等目录里的凭证文件内容。
-
-**其他**：
-- 凭证不进模型，也不进容器
-- `repos/` 下参考仓只读；要改造就复制进 `app/`
-- 合并不得整树覆盖；分支与主线同改的文件必须三方合并
-- 多 worktree 期间禁 `git stash`；不对外 push / 发布 / 自动合并，除非用户明确授权
-- **严禁重启机器或注销用户会话**（reboot / shutdown / poweroff / loginctl terminate-\* / systemctl isolate）。需要重启的验证改为服务级模拟，真重启步骤交给用户
-- 不用 `pkill -f`、killall、按父进程批量杀；清自己的进程用 `~/bot/scripts/bot-reap <PID...>`；只动自己产生的进程和文件
-- 不用 sudo；测试走隔离 HOME / TMPDIR，DBus 指向不存在路径，不弹前台、不动真实桌面
-- 机器在跑 GPU 训练：盯 load 和 iowait，负载高时暂停全量回归，两套全量不要同时跑
-
-## 6. 目录
-
-| 路径 | 内容 |
-|---|---|
-| `work/HANDOFF.md` | 接手入口：当前状态、待办顺序、踩过的坑 |
-| `work/<slug>/` | 每个需求：BRIEF（需求）/ PLAN（任务索引与状态）/ LOG / evidence |
-| `work/tickets/` | 工单、回执、审查报告、队列、模板 |
-| `work/QUESTIONS.md`、`work/LEARNINGS.md`、`work/LOG.md` | 待用户拍板的问题、跨需求经验、全局日志 |
-| `.claude/agents/` | `manager`（Opus 5.5）、`reviewer`（6.1 Sol） |
-| `.claude/hooks/process_guard.py` | 进程安全拦截 hook |
-| `docs/harness/archive/` | 停用的旧编排（agents、grok-orchestrate、panel、PROTOCOL、MODELS 等） |
-| `app/`、`repos/` | 产品代码、只读参考仓 |
+- DS-Bot 提供桌面、Chief、TEAM_TOOLS 和内嵌 DSH；Hivebot 提供 SuperAgent、安装器、Windows 增强包和健康检查。保持 Chief 的 `workspace-write / ask`，保留审批。使用者从上游取得基座；分发第三方文件前核对许可证。
+- 产品与开发凭据由各自使用者填写。模型用例从显式环境或用户自己的配置取 key。禁止用团队网关的 master key 兜底，禁止将凭据、配对码、个人会话或带 token 的链接写入提交、截图、日志或交付包。
+- 用隔离的 HOME、测试用户或虚拟机验证，保留用户真实数据、会话及机器上其他任务；只清理本次启动的进程和产生的文件。宿主保持运行和登录；服务故障注入限定在测试实例，系统重启验证使用隔离虚拟机。基座更新单独一轮，记录版本、网关、系统、机器及回滚方法。
+- 每轮通过 PR 留痕。将命令、平台、退出码、健康读数及相关截图放在 `work/p10-product-polish/`，在 [开发日志](work/LOG.md) 记录。区分历史原型、无界面回归、Linux 等价测试、Windows 桌面自测和独立用户实走。检查同一时刻的界面与文件，以实际回执判断完成；界面等待、进程重启和在途任务恢复分别验证。
+- PR 的绿色 CI 只作为对应自动检查的证据。缺少独立审查、人工裁决或外组签字时如实留空；修复后联系原验收方复查。[团队 AI 误判案例](work/p10-product-polish/classroom/ai-hallucination-log.md) · [验收表](work/p10-product-polish/classroom/mvp1-acceptance.md)

@@ -5,7 +5,7 @@
 #   隔离 home 已经装好插件，安装时 --base-url 指向 http://127.0.0.1:<代理端口>/v1，Chief 已选模型
 #   （做法：先跑 scripts/fresh-boot.sh 建出 home，再用这个地址重跑一次 scripts/dsbot-provision/provision.sh）。
 #   环境变量：F3=1 加做「断网」（约 7 分钟）；GATEWAY（默认 127.0.0.1:4001）；
-#             DSBOT_KEYFILE（默认 <仓库>/app/ui/.env，取其中的 LITELLM_MASTER_KEY 当 DSH_LITELLM_API_KEY）。
+#             DSH_LITELLM_API_KEY（使用者提供）；DSBOT_KEYFILE 可显式指定测试凭据文件。
 # 做法：真正的网关不动。本脚本在 <代理端口> 上起一个可开关的转发（gateway-proxy.mjs，只用 node）到 GATEWAY——
 #   「网关停」= 关掉监听并断开已有连接（新连接被拒）；「断网」= 接受连接但永不应答（相当于数据包被丢弃）。
 # 判据：
@@ -58,7 +58,8 @@ reply_is_pong() { [ "$1" != timeout ] && [ "$(echo "$1" | jget prev)" = PONG ]; 
 
 say "base: DS-Bot $(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$T/squashfs-root/resources/app/package.json"), home=$H, gateway=$GATEWAY via 127.0.0.1:$PP"
 if [ "$(app_count)" != 0 ]; then say "FAIL 已经有一个 DS-Bot 在跑，先退出它"; echo "RESULT: FAIL (1)"; exit 1; fi
-GOOD="$(printenv DSBOT_KEYFILE || echo "$REPO/app/ui/.env")"
+GOOD="${DSBOT_KEYFILE:-}"
+[ -n "$GOOD" ] || [ -n "${DSH_LITELLM_API_KEY:-}" ] || { echo '请提供自己的测试 key'; exit 3; }
 
 # G0 对照
 proxy_start

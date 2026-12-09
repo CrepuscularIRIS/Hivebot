@@ -11,8 +11,8 @@ de2eda8033f831a2120e740598d34aef50ce7d45b6fa0f3725e446cd38786086  ./health-check
 2aaee14d6617980b03637f560ffca2b152b54afaffdc394730d3ceae0e7155ed  ./pytest.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 87f08f5c2a6406d6dba99cb5bd4b6955d27bda32ee10c64c66b8cfab08d14c01  ./scripts/gui-footprint-check.sh
-33bd578feab302d3a94ec1d76b693a64ccb69190631c7944fea366c83f26ab14  ./scripts/gui-up.sh
-a166117ff1a8515c12ec8521b98ed0e416d03a89f4a4133fa691b2cd14f33f16  ./scripts/health-check-two-engines.sh
+0bd721caf05efc158dce53fe71471700d6c851f676616fdf3105e7a0ac7e1000  ./scripts/gui-up.sh
+f90c0376918a3a6625e72901911542236fae41e574b5f2407af268b12c87f579  ./scripts/health-check-two-engines.sh
 4ed150d9f429803862913eaf2b0d99504f05e41c2dd12c7e1ae773ebb0966127  ./scripts/ui-probe.mjs
 dcd84327151c4d2d5dfb1a99b04efdc5e985ae6c503cc9d3253df326cb729259  ./shots-old-plugin/01-agent-presets.png
 2b02e8102d27c567e1676ba8b8b070d45e939cddb66ce9263356e41c5af25b29  ./shots-old-plugin/02-plugins.png

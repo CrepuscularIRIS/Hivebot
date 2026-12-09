@@ -1,0 +1,10 @@
+242d14462c830a99e2ac24a8e808e75f545e3d4420dd5764d30a4cfa5d1ca364  ./README.md
+e038144c132bcf57324b55d9e38e33bbccd97640985ed814c7bbe7634e3468d7  ./runs/walk-run1-fail3.txt
+90f10a2f5ed858e35fcc9934dd648e6fd89f5ebd51e6cb37fd0cb18053677690  ./runs/walk-run2-pass.txt
+816880454ef867d0b8775472fb1e1fab7bf5c0ef4a4ad7e95d365667224dbbe6  ./scripts/run-stored-key-walk.sh
+0f2120e40f1b8a0bad4d3206a985234d43d7181fd2b6203f322ede0b2de53cc8  ./shots/01-first-launch-no-env-key.png
+1bbc46a4dc4ee723e641a8fe815ce456a6a09dd286c2adf62f7a781c3e2f1b61  ./shots/02-after-set-key.png
+fc9909ba370d0163c8f9fdbd55aadab854eaea3fa64facf535363c6c9965ff6b  ./shots/03-chief-opening.png
+40a67f504c90a0858c659bebc23a112095e67d0f0644c43273ea85b533d33f00  ./shots/04-group-result.png
+d924beae8190c0064bd6259ac3e20af745317dc3217220ed33dba63ee3fb40de  ./shots/05-after-uninstall.png
+c7b3c7d3a2d66f1bda89ded6888ba6f111cd210cd722193e54770c21ee11608b  ./shots/06-after-reprovision.png

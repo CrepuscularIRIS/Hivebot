@@ -1,0 +1,30 @@
+start 17:40:37
+17:40:39 base: DS-Bot 0.4.7，home=/tmp/r27-walk-home2，网关 127.0.0.1:4001 经 127.0.0.1:4032，显示 :92，调试端口 56217，模型 glm-5.3-flash
+17:40:44   OK   S1  不带 DSH_LITELLM_API_KEY 首启：首屏「I don't have a model yet」；引擎环境里有这个变量的进程数 0
+17:40:55   OK   S2  provision rc=0（--model glm-5.3-flash，网关经转发）
+17:41:18   OK   S3  装好插件、不带 key 启动：首屏仍是「I don't have a model yet」+ Open settings to set up a custom model
+17:41:23   OK   S4  设置里粘 key：Key set；回到聊天后首屏变成「Pick a model for me first」（4.4 秒）
+grep: /tmp/dsbot-trial/gui-s3.log: No such file or directory
+17:41:23   OK   S4b  key 存进了 DS-Bot 自己的凭据文件（.credentials.yaml，0.4.7 是明文，权限 600）；应用日志里没有 key
+17:41:23   OK   S5  点首屏的模型按钮（glm-5.3-flash · LiteLLM (local)）后 Chief 开场
+17:41:24   OK   S6a  建成员 Recorder-A（213 毫秒；职责存进了状态）
+17:41:28   OK   S6b  建群 Chief + Recorder-A（164 毫秒）
+17:41:33   OK   S6c  群里 @Chief 派活
+17:42:03   OK   S6d  文件落盘（30 秒）：DS Bot/classroom-A.txt = HIVEBOT-A-OK 
+17:42:03   OK   S6e  文件内容对（HIVEBOT-A-OK）
+17:42:19   OK   S6f  Chief 回话、侧栏空下来（16062 毫秒）
+17:42:19   OK   S6g  群聊文字里看得到文件名 classroom-A.txt
+17:42:20   OK   S7a  health-check（终端里没有 key）rc=0：RESULT: SuperAgent 就绪（绑定一致性未核对）
+17:42:23   OK   S7b  model-check（终端里没有 key）rc=0：[2/3 key]   用的是DS-Bot 设置里存的那条（读自 /tmp/r27-wa
+17:42:47   OK   S8a  重启后 Chief 空下来了（idle 1.0s）
+17:42:53   OK   S8b  不用再粘 key：重启后给 Chief 发一句，5 秒回 PONG
+17:42:54   OK   S9a  uninstall rc=0
+17:43:17   OK   S9b  撤销后 profile 里没有 litellm provider（patch 已还原）
+17:43:17   OK   S9c  profile 里没有 key
+17:43:17   OK   S9d  撤销后界面上没有 LiteLLM (local) 的模型按钮
+17:43:19   OK   S10a  重新接入 provision rc=0
+17:43:47   OK   S10b  重新接入后 Chief 直接可用：3 秒回 PONG（key 和它选过的模型都还在）
+17:43:48   OK   收尾  应用 0、引擎 0、转发已退出、state.lock 不在
+17:43:48 key 的去向：这次用的转发进程（已退出）、/tmp/dsbot-trial/sk-key（600，现在删）、DS-Bot 自己的 /tmp/r27-walk-home2/.ds-bot/.credentials.yaml（隔离 home 里；0.4.7 是明文）
+17:43:52 RESULT: PASS on DS-Bot 0.4.7（repo a8d89922；试验目录 /tmp/dsbot-trial）
+walk rc=0 end 17:43:52

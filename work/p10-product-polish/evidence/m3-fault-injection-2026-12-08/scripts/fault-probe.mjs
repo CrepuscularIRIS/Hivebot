@@ -11,6 +11,10 @@
 //   dismiss                     关首启隐私框（Turn all off）与更新框（Not now）
 //   pick-model <模型名> <毫秒>     等 Chief 出现并给它选模型（update-bot）；输出 Chief 的会话 id 或 timeout（退出码 4）
 //   has-model                   Chief 现在用的模型名（没有就空串）
+//   set-key <key 文件> <毫秒>     第 27 轮（K-049）：不带环境变量时，在 DS-Bot 自己的设置里粘 key：首屏 Open settings → Models → LiteLLM (local) → API key 里打 key、回车；
+//                                输出 {steps, saved, masked, first, secs}；key 只从文件读，不进命令行、不打印
+//   first-screen [毫秒=20000]    第 27 轮：首屏是哪种样子：no-model / pick / ready / other:<前 60 字>
+//   open-chat                   第 27 轮：从设置回到 Chief 的聊天（点侧栏里的 Chief）；输出 back 或 not-found（退出码 4）
 const [port, cmd, a1, a2, a3] = process.argv.slice(2)
 const pages = await (await fetch('http://127.0.0.1:' + port + '/json/list', { signal: AbortSignal.timeout(5000) })).json()
 const page = pages.filter(p => p.type === 'page' && /^http:\/\/127\.0\.0\.1/.test(p.url))[0]
@@ -83,6 +87,65 @@ try {
   } else if (cmd === 'has-model') {
     // Chief 现在用的模型名（没有就空串）
     out = String(await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); const v = j.value || {}; const c = (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0]); return (c && c.model) || "" })()'))
+  } else if (cmd === 'set-key') {
+  // 第 27 轮（K-049）：在 DS-Bot 自己的设置里粘 key。首屏 Open settings → Models → LiteLLM (local) → API key 里打 key、回车。key 只从文件读（a1），不进命令行、不打印。
+  // 输出 {steps, saved, masked, first, secs}：steps = 每一步点到了什么（真鼠标）；saved = 界面上出现「Key set」；masked = 输入框打码显示了这把 key；
+  // first = 关掉设置后首屏变成「Pick a model for me first」（不用重启）。找元素按看得见的文字，和 gh.mjs 同一种办法。
+  const { readFileSync } = await import('node:fs')
+  const key = readFileSync(a1, 'utf8').trim()
+  const NL = String.fromCharCode(10)
+  const textOf = () => evaluate('(() => document.body.innerText)()')
+  const clickText = async (want) => { const p = await evaluate('(() => { const want = ' + JSON.stringify(want) + '; const seen = (el) => el.getClientRects().length > 0; const norm = (s) => s.split(new RegExp(String.fromCharCode(32) + "{2,}", "g")).join(" ").trim();' +
+    ' const els = [...document.querySelectorAll("button,[role=button],[role=tab],[role=menuitem],a[href],label")].filter(seen);' +
+    ' const text = (el) => norm(el.innerText || el.value || el.getAttribute("aria-label") || "");' +
+    ' const same = els.filter((el) => text(el) === want); const part = same.length ? same : els.filter((el) => text(el).includes(want));' +
+    ' if (!part.length) return null; part.sort((x, y) => { const a = x.getBoundingClientRect(); const b = y.getBoundingClientRect(); return (a.width * a.height) - (b.width * b.height) });' +
+    ' const el = part[0]; el.scrollIntoView({ block: "center" }); const r = el.getBoundingClientRect(); return { x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), text: text(el).slice(0, 60) } })()')
+    if (!p) return 'no:' + want
+    await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: p.x, y: p.y, button: 'none' })
+    await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: p.x, y: p.y, button: 'left', buttons: 1, clickCount: 1 })
+    await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: p.x, y: p.y, button: 'left', buttons: 0, clickCount: 1 })
+    await sleep(800)
+    return 'ok:' + p.text
+  }
+  const pressEnter = async () => { await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: String.fromCharCode(13), unmodifiedText: String.fromCharCode(13) }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 }) }
+  const steps = []; const t0 = Date.now()
+  if (/Open settings to set up a custom model/.test(await textOf())) steps.push(await clickText('Open settings to set up a custom model'))
+  steps.push(await clickText('Models'))
+  steps.push(await clickText('LiteLLM (local)'))
+  const field = await evaluate('(() => { const f = [...document.querySelectorAll("input")].filter((i) => i.getClientRects().length > 0 && /Paste the API key/.test(i.placeholder || ""))[0]; if (!f) return null; f.scrollIntoView({ block: "center" }); f.focus(); return { placeholder: f.placeholder, type: f.type } })()')
+  if (!field) { out = { steps, field: null }; process.exitCode = 4 } else {
+    await send('Input.insertText', { text: key }); await sleep(300)
+    const len = await evaluate('(() => document.activeElement && document.activeElement.value ? document.activeElement.value.length : 0)()')
+    steps.push('typed:' + len)
+    await pressEnter()
+    const saved = Boolean(await poll('(() => /Key set/.test(document.body.innerText))()', Number(a2 || 20000)))
+    const masked = await evaluate('(() => { const v = [...document.querySelectorAll("input")].map((i) => i.value).find((x) => x && x.length > 8 && /[^0-9a-zA-Z]/.test(x)); return v ? v.replace(/[0-9A-Za-z]/g, "x").length : 0 })()')
+    await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await sleep(600)
+    const first = Boolean(await poll('(() => { const t = document.body.innerText; return /Pick a model for me first/.test(t) })()', Number(a2 || 20000)))
+    out = { steps, saved, maskedLen: masked, first, secs: ((Date.now() - t0) / 1000).toFixed(1) }
+  }
+  } else if (cmd === 'first-screen') {
+  // 第 27 轮：首屏是哪种样子。no-model = 「I don't have a model yet」；pick = 「Pick a model for me first」；ready = Chief 已开场（Chief of Staff）；
+  // other:<前 60 字>。a1 = 最多等多少毫秒（默认 20000）：等到三种里的一种出现，或超时（超时就按当时的文字判）。
+  const end = Date.now() + Number(a1 || 20000); let v = 'other:'
+  for (;;) {
+    const t = await evaluate('(() => document.body.innerText)()')
+    if (/I don.t have a model yet/.test(t)) { v = 'no-model'; break }
+    if (/Pick a model for me first/.test(t)) { v = 'pick'; break }
+    if (/Chief of Staff/.test(t)) { v = 'ready'; break }
+    v = 'other:' + t.replace(/\s+/g, ' ').slice(0, 60)
+    if (Date.now() > end) break
+    await sleep(300)
+  }
+  out = v
+  } else if (cmd === 'open-chat') {
+  // 第 27 轮：从设置回到 Chief 的聊天。先试 Escape，再点侧栏里的 Chief。输出 back 或 not-found（退出码 4）。
+  await send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 }); await send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 })
+  await sleep(500)
+  const has = await evaluate('(() => { const t = document.body.innerText; return /Pick a model for me first|I don.t have a model yet|Message Chief/.test(t) })()')
+  out = has ? 'back' : 'not-found'
+  if (!has) process.exitCode = 4
   } else if (cmd === 'close') { await send('Browser.close'); await sleep(1000); out = 'Browser.close sent' }
   else { out = 'unknown command'; process.exitCode = 2 }
 } catch (e) { console.log('ERR ' + String(e && e.message ? e.message : e).slice(0, 200)); process.exit(3) }

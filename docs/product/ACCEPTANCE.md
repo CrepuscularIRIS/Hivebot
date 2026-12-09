@@ -49,6 +49,7 @@
 |---|---|---|---|---|
 | 判据脚本前提不成立时不假通过 | 通过（四份已迁移；六份待迁（第 26 轮起含 `scripts/fault-injection.sh`），K-046） | `bash m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 之前（main 76295631）：`main-path-walk.sh` 缺 key、多一个参数都是退出码 0；之后：退出码 3、2，最后一行 `RESULT: REFUSED`。迁移后正例：演示 1 遍、崩溃恢复判据都是 `RESULT: PASS on DS-Bot 0.4.7`，退出码 0 | `m7-verdict-2026-12-09/` |
 | 等 DS-Bot 团队窗口时只认真正的团队窗口页 | 部分通过（新判据已改，K-053） | `scripts/fault-injection.sh` 全遍 | 第 26 轮：只认「类型是 page、地址以 `http://127.0.0.1` 开头」；旧判据和 `gui-up.sh` 仍是宽条件，没出过事，没改 | `m12-fault-injection-verdict-2026-12-09/` |
+| 新手不给环境变量、在 DS-Bot 设置里粘 key（K-049） | 通过（只在 0.4.7 上） | `bash scripts/stored-key-walk.sh <试验目录> <隔离 home>`（第 27 轮起，约 3 分钟；key 不进 DS-Bot 进程的环境） | 第 27 轮：从全新的 home 24 项通过，`RESULT: PASS`；整遍 3 分 08 秒；粘完 key 4.4 秒后首屏变成「Pick a model for me first」；撤销接入后 profile 里没有 litellm provider、界面上没有我们的模型按钮，Chief 仍可用；重新接入后 3 秒回 PONG | `m13-stored-key-walk-2026-12-09/` |
 | 回归每次合并都跑 | 通过 | `fresh-boot.sh` | 77 到 110 秒；基线守卫后输出带 `RESULT: PASS on DS-Bot 0.4.7（repo …）` | 各轮 `fresh-boot-post-merge-047.txt`；第 7 到 10 轮的那几次实为 0.3.8，已更正（K-035） |
 | 连续 20 个主路径单元 | 通过 | `m3-soak-20-2026-12-08/scripts/soak-20.sh <试验目录>` | 20/20，632 秒，中途 1 次正常退出、2 次崩溃、3 次轮转；合并后再跑 557.5 秒也通过 | `m3-soak-20-2026-12-08/` |
 | 网关停、key 错、断网 | 通过 | `F3=1 bash scripts/fault-injection.sh <试验目录> <隔离 home>`（第 26 轮起；不带 F3 约 3 分钟，带 F3 约 8 分钟）。旧入口 `…/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh` 留作历史 | 第 26 轮带断网整遍 13 项通过：网关停 17.1 秒出卡片、点 Retry 后 5 秒回话；key 错 0.0 秒出卡片；断网 300.6 秒才出第一行提示、恢复后 4 秒自动回话；空 home 首启一遍、同一个 home 再跑一遍也过 | `m12-fault-injection-verdict-2026-12-09/`（第 26 轮）；`m3-fault-injection-2026-12-08/`（第 9 轮） |
@@ -89,8 +90,8 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 183 条全过（第 26 轮；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 4 条、`fault_injection_test.py` 9 条；含文档表格与幻觉日志计数的一致性检查） |
-| `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的三份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 191 条全过（第 27 轮；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 4 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条；含文档表格与幻觉日志计数的一致性检查） |
+| `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的几份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
 | `app/superagent` 的 vitest | 插件源码变了 | 129 条（第 7 轮） |
@@ -123,6 +124,7 @@
 | `m9-first-run-2026-12-09` | AC-1（不带环境变量、设置里粘 key、自带网关）；K-016、K-017、K-048 | 0.4.7（repo 0f78106f；人手走，没有 RESULT 行） |
 | `m11-upstream-049-eval-2026-12-09` | 上游 0.4.9 能不能当基线的评估（只读；基线没换）；K-051、K-052 | 0.4.9（repo fc48740c 加第 25 轮的改动；首启回归 PASS，崩溃恢复一遍 PASS 一遍 FAIL，主路径 FAIL，故障注入没跑成） |
 | `m12-fault-injection-verdict-2026-12-09` | 故障注入判据接到判定库（空 home 可跑、前提不成立不假通过）；K-046 | 0.4.7（repo b985da9b + 第 26 轮改动；带断网整遍 13 项通过） |
+| `m13-stored-key-walk-2026-12-09` | 「不带环境变量、在 DS-Bot 设置里粘 key」这条路的可重放判据；K-049 | 0.4.7（repo a8d89922 + 第 27 轮改动；从全新的 home 24 项通过） |
 | `m10-auto-update-trap-2026-12-09` | AC-1（装了 FUSE 的机器不被自动更新换成没验证过的版本）；K-048 | 0.4.7（repo 4ed12485 加第 24 轮的改动；真机 13 项全过，RESULT: PASS on T6（13/13）） |
 
 ## 5. 建这张表时发现并处理的问题

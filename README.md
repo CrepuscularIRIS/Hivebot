@@ -32,6 +32,8 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 
 ## Windows 11 x64
 
+**课堂交叉验收从这里开始**：[外组 Windows 自动配置与体验单](work/p10-product-polish/classroom/START-HERE.md)。
+
 下载 [Hivebot 增强包](downloads/dsbot-superagent-0.4.7-win-x64.zip)，解压后将自己从上游取得的 DS-Bot 0.4.7 官方安装器放在 setup.bat 旁，双击 setup.bat。向导会询问网关地址、模型和 key。安装后从开始菜单打开 DS Bot，给 Chief 选模型。[Windows 分步安装、健康检查与撤销](scripts/win-package/README.md) · [交付清单与实测记录](work/p10-product-polish/DELIVERY.md)
 
 

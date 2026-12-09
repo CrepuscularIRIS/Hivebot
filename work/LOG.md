@@ -1803,3 +1803,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 新增独立增强包、详细教程、Windows 健康检查与 CI，整理[交付文档](p10-product-polish/DELIVERY.md)。[记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)列出空盘安装时间、群聊与文件交叉核对、插件权限、重装和撤销结果。历史证据的一个非法文件名和五个末尾含空格的目录改名后，Windows runner 已能检出完整仓库。
 - Linux 脚本单测 88 项通过，模拟网关 10 项通过。课堂的验收方签名留空，由外组复跑时填写。
 - 第二台空盘 Windows 从公开地址取得最终 ZIP 及上游 exe，交互安装 348.1 秒。在群聊输入框发任务后核对文件、完成消息和权限。另用新 profile 复跑唯一完成回执；两个输出均为 14 字节。无效模型由 setup.bat 返回 2。日志、截图与文件 SHA-256 见同一 Windows 证据目录。
+
+## 2026-12-09 课堂外组自动配置交接
+
+- [外组交接单](p10-product-polish/classroom/START-HERE.md)复用发布包的 setup.bat，整理首次配置、沿用当前用户 key、真实群聊作业、取证、签字及课后复查。[课堂简报](p10-product-polish/classroom/README.md)补入 11 月的模板、选型和集成提交。Windows 桌面行为沿用[同一包的原始实跑记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)；此轮变更限于文档。

@@ -4,6 +4,8 @@
 
 课堂汇报可直接使用[开发简报和版本迭代史](classroom/README.md)。早期 GrokBot 自建原型 B1–B45 已归档，当前产品复用 DS-Bot 的原生团队与 ACP 驱动接口，并在其 DSH profile 中加载 SuperAgent。课堂简报保留每个阶段对应的提交和证据。
 
+直接发给验收组的入口是[Windows 自动配置与课堂交接单](classroom/START-HERE.md)，其中有下载、安装命令、群聊作业、签字和联系原验收方复查的步骤。
+
 ## 安装与交接
 
 | 使用者 | 需要的材料 | 完成时应看到 |

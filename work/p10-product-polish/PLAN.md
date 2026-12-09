@@ -67,8 +67,8 @@
 |---|---|---|
 | 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 草稿（第 13 轮）：来源标注、功能与非功能需求、验收表摘录；AC-3 锚点等未定项列在 §10 |
 | 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，第 16 轮 41 条，第 17 轮仍 41 条、K-040 转入已修，第 18 轮 43 条，第 19 轮 44 条，随每轮更新） |
-| 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 草稿（第 13 轮建立，随每轮更新；第 18 轮核对过总数）：十项里 3 项通过（AC-2、AC-4、AC-6）、4 项部分通过（AC-1、AC-5、AC-7、AC-9），AC-3 未通过（没做），AC-8、AC-10 未做；复跑人全是执行者本人（AC-10 未做） |
-| 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 未开始 |
+| 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 草稿（第 13 轮建立，随每轮更新；第 18 轮核对过总数，第 20 轮更新）：十项里 4 项通过（AC-2、AC-4、AC-6、AC-8）、4 项部分通过（AC-1、AC-5、AC-7、AC-9），AC-3 未通过（没做），AC-10 未做；复跑人全是执行者本人（AC-10 未做） |
+| 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 草稿（第 20 轮）：同一串步骤 S1 到 S8 的人工版和自动版、演示数据 A/B/C、回滚三层、出问题时怎么说、已知缺陷的说法或绕法，每一步标 [DS-Bot] 或 [Hivebot]；配套的 `scripts/demo/demo-run.sh` 在全新 home 上连跑 3 遍通过（AC-8，证据 `evidence/m5-demo-2026-12-09/`） |
 | AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 草稿（第 13、14 轮）：21 条、五类，每条带出处；由犯错的同一个 AI 自行整理，不是独立审计 |
 | 更新说明 | docs-public/RELEASE-NOTES.md | 已有，持续更新 |
 
@@ -101,6 +101,7 @@
 - [x] M1：安装器的版本门槛（K-032，第 11 轮）。动手之前先读 DS-Bot 的版本；不在验证过的清单（`verified-versions.txt`：0.3.8、0.4.7）里就拒绝、什么都不动，放行开关 `--allow-unverified` / `-AllowUnverified`；「装的时候是哪个版本」记进 profile 的 `.hivebot-install.json`；health-check 第一行 `[0/5 版本]` 发现运行中的版本和它不一样就提醒；Windows 包同一套语义（W6b、W6c）。端到端判据 12 步全过（含 0.3.8 引擎跑 0.4.7 目录的真跨版本对照、旧安装器不打招呼照装的对照）。证据 evidence/m1-version-gate-2026-12-08/。
 - [x] M3：AC-6 卸载逐字节还原——判据建好并跑通（第 16 轮）。安装器管的位置（`profiles/ds-bot`）A = B；查出并修掉 `package.json` 差一个空对象（pnpm remove 删掉空的 `dependencies` 键，K-041：第一次接入时备份原件、撤销时放回）。保留意见：撤销后 `.ds-bot` 里仍留着插件自建会话的文件（K-040，未修，不阻塞）。证据 evidence/m6-uninstall-restore-2026-12-09/。第 17 轮：K-040 修掉——插件不再在 Chief 出现前自建兜底会话，撤销后整个 `.ds-bot` 与接入前逐字节相同（12 = 12），保留意见解除；`fresh-boot.sh` 加 A9。
 - [ ] M2：AC-1 干净安装——安装段（第 18 轮）和主路径段（第 19 轮：建成员 → 建群 → 提及 Chief 派活 → 拿到结果，判据 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh`，三次 PASS，启动到拿到结果 68 秒两遍、141 秒一遍；教程加了第 5b 节「界面怎么走」）都照文档走通了。安装加主路径加下载约 6 分半到 7 分半。还差：真新装的系统和带托盘的真实桌面；**真新手照文档走**（现在是作者自测）；独立复跑（AC-10）。K-043（Linux 没有发行包、clone 0.5 GB）要你拍板
+- [x] AC-8 演示（第 20 轮）。`scripts/demo/demo-run.sh` 在全新 home 上连跑 3 遍：RESULT: PASS × 3 on DS-Bot 0.4.7（repo 62ac381），退出码 0，每遍 132 到 147 秒。三处保留意见见 ACCEPTANCE §2（没有独立复跑；自动版在 Xvfb 里跑，真桌面上的人工演练没做；仓库只 clone 一次，「首次安装含构建」只走了第 1 遍）。人工版怎么点、怎么说写在 `docs/product/DEMO-SCRIPT.md`。
 - [ ] M2（要你拍板）：断网时多久判超时（K-031）。上游默认 5 分钟；可以把我们模型路由的 `streamIdleTimeoutMs` 调到 2 到 3 分钟，代价是慢加载或长静默的回答会被打断重发。默认不动。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）
@@ -125,5 +126,5 @@
 - 改写后采纳：「镜像预置 node / pnpm / FUSE 视为不合格」改写为「实测机是原装系统加 git，不预装我们自己的东西」（AppImage 解包运行本就不需要 FUSE）。
 - 暂不定稿：界面三个锚点，等 M2 查清客户端插槽在 DS-Bot 里能不能用再定。
 - [x] M3：Bot 在等后台任务时界面上像不像卡住（第 12 轮复核，第 10 轮顺带发现）。不像卡住：worker 等后台任务时侧栏那一行写「On it…」，它的会话页有带计时的状态行和停止键；Chief 派完活自己的页面是空闲的样子，留有委派标记和说明；活干完侧栏换回原样。状态接口的 `activity` 两种读数都见过（图形界面里是 working、无界面引擎上是空闲），不能当判据（记为 K-036）。判据 `evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh` 在 0.4.7 图形界面上三次通过，留证 run14 带等待中的截图。判据脚本前 11 次运行都因为自己的毛病没成，原因记在该目录 README 里。
-- [ ] M5：演示脚本里不要在 worker 干活途中退出应用（K-033：恢复后从头重做）。
+- [x] M5：演示脚本里不要在 worker 干活途中退出应用（K-033：恢复后从头重做）。第 20 轮：自动版等结果落盘、群安静之后才退出（主路径判据的 settle 一步），撤销和再次启动都在那之后；人工版在 DEMO-SCRIPT 第 4 节 S6 写成「别做的事」。
 - [x] M1：回归只认基线版本（第 11 轮顺带修，K-035）。`fresh-boot.sh` 第一行写明「base: DS-Bot x.y.z」，试验目录里不是 `verified-versions.txt` 的最后一个版本就直接判失败，最后一行 `RESULT: … on DS-Bot …`。起因：第 7 到 10 轮的合并后回测跑在默认试验目录的 0.3.8 引擎上、被标成 0.4.7；六份证据已改名 `-038.txt` 并更正。main=e6fb0872 在 0.4.7 上的 fresh-boot 完整通过（evidence/m1-version-gate-2026-12-08/fresh-boot-post-merge-047.txt）。

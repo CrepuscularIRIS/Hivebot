@@ -1,0 +1,1 @@
+缺 key：请 DSH_LITELLM_API_KEY=<你自己的 key> 放进环境变量再跑（不读仓库里的任何文件）

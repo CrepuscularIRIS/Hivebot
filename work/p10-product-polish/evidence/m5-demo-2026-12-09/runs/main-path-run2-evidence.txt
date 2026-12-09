@@ -1,0 +1,9 @@
+main-path writer=ok  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=1 段
+main-path delegated=ok  Chief 的 delegate_work=1 次；群=You, Chief, Recorder-A
+main-path reported=ok  成员发过带文件名的回复=True
+main-path wrapup=ok  Chief 发过带文件名的收尾=3 条
+main-path plugin=ok  插件投进来的消息=0
+main-path native=ok  Chief 主会话原生=ok
+main-path human=ok  Chief 群会话里带文件名的转投=1 条，重复=0
+main-path toolerr=ok  isError 的工具结果=0
+main-path RESULT: PASS

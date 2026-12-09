@@ -1,0 +1,19 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  version: DS-Bot 0.4.7（验证过）
+building superagent (lib/ missing)
+  deps:   pnpm install --frozen-lockfile
+  bundle:  backed up the original package.json to package.json.pre-hivebot
+  plugin:  installed dsh-superagent from /tmp/demo-final/run-1/home/Hivebot/app/superagent (source 2fa4044853949b555fc2f8f9de695e82810c3aa451ce12f58078db5e879f23b6)
+  plugin:  source staged to /tmp/demo-final/run-1/home/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/demo-final/run-1/home/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+  record:  wrote /tmp/demo-final/run-1/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+provisioned: /tmp/demo-final/run-1/home
+  patch:   /tmp/demo-final/run-1/home/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/demo-final/run-1/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/demo-final/run-1/home/.ds-bot/superagent-state
+  record:  /tmp/demo-final/run-1/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），
+      2) 启动 DS-Bot（home: /tmp/demo-final/run-1/home），在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

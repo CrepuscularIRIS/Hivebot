@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-09（第 19 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9，都还没跟）。
+更新到 2026-12-09（第 20 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9，都还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -15,8 +15,8 @@
 | K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过。首次安装还需要联网构建（仓库里没带构建产物时），外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | 别人照教程自装时可能卡在网关或构建 | 未修 | 安装器 README 排障表；work/LOG.md |
 | K-018 | 被 0.4.7 写过的数据目录换回 0.3.8：无界面引擎上起过一次，健康检查全绿；图形界面上没试。0.4.8 也还没跟 | 回退优先还是回到「升级前备份」那个目录 | 未修 | 安装器 README「升级 DS-Bot」；evidence/m3-fault-injection-2026-12-08/README.md |
 | K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 到第 7 轮为止 14 次里失败 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里；0.4.7 上到第 14 轮为止，连跑 12 次加此前的各次都没再出现）：结果文件在，但会话记录里认不出是谁写的。原因没查清——那两次的现场没有留下来 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式（cp、mv、python 这类写法现有规则确实认不出，12 次里模型没这么写过） | 未修（低频、未复现）。第 13、14 轮起回归在 A4-worker 不是 PASS 时保留现场并逐会话打印原因，再出现时能直接定位 | work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/README.md；那次失败的输出 evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail-038.txt |
-| K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/
-| K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上
+| K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/ |
+| K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上 |
 | K-043 | Linux 上没有发行包：要装只能 `git clone` 整个仓库。clone 下来 0.5 GB 上下（`work/` 324 MB、`app/` 90 MB、`.git` 135 MB，2026-12-09 本机量），其中真正装进 DS-Bot 的插件只有 1.3 MB 左右；本机 clone 用了 58 秒 | 网慢的人光 clone 就要好几分钟，也不像个产品该有的分发方式。Windows 那边已经是「下载增强包 zip」 | 待定（要你拍板：要不要给 Linux 也发一个增强包 zip，仓库只留源码和证据） | AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md` |
 
 ## 二、归 DS-Bot 的限制与行为说明（不是我们能修的；演示和验收时要绕开或说明，其中写明「不是缺陷」的只是行为记录）
@@ -34,11 +34,11 @@
 | K-028 | 设置窗口里点左栏的 Plugins，整个设置窗口会关掉（要点底栏的插头才能进 Plugins）。用 CDP 真鼠标点击复现两次，人工点没试 | 同上（待复核） |
 | K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md。**更正（2026-12-09）**：这是引擎被杀时正有工具调用在跑的形态；没有在跑的工具调用时，Try again 后 worker 自己接着干，不出现这张卡片（K-033） |
 | K-033 | 活做到一半时引擎重启（正常退出或崩溃），worker 恢复后是把整件事从头再做一遍，不是接着断点做：先等 40 秒的活会重新等 40 秒；有副作用的步骤可能执行两次 | 第 10 轮 `evidence/m3-soak-20-2026-12-08/README.md`（时间线 `timeline-run4-units-11-16.txt`）。第 14 轮看到恢复的另一种形态：引擎被杀时没有工具调用在跑，Try again 后 worker 自己开了新一轮接着干（会话里写「DeepSeek Harness restarted while you were working…」），先花约 50 秒弄清进度，再把 sleep 从头做一遍；有工具调用在跑时才变成要人点 Continue 的暂停卡片（K-029） |
-| K-036 | Bot 在等后台任务（`job_output wait`）时，状态接口 `/api/bot` 的 `activity` 不能当「它在不在干活」的判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲（键为空）。界面上的「On it…」不是从它来的；这段时间界面上并不像卡住——侧栏写「On it…」、会话页有带计时的状态行和停止键（第 12 轮复核）。另：等待期间状态行有时只写笼统的「On it…」，不说在等什么；Chief 派完活自己的页面上没有「正在等谁」的常驻标记，只有委派标记和它的说明 | 归 DS-Bot，不是缺陷；写自动判据时看侧栏文字或会话事件，不看 `activity` | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md |
-| K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活 | 用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记） | 说明（归 DS-Bot，模型的开场行为，我们不改） | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
+| K-036 | Bot 在等后台任务（`job_output wait`）时，状态接口 `/api/bot` 的 `activity` 不能当「它在不在干活」的判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲（键为空）。界面上的「On it…」不是从它来的；这段时间界面上并不像卡住——侧栏写「On it…」、会话页有带计时的状态行和停止键（第 12 轮复核）。另：等待期间状态行有时只写笼统的「On it…」，不说在等什么；Chief 派完活自己的页面上没有「正在等谁」的常驻标记，只有委派标记和它的说明。**说明**：归 DS-Bot，不是缺陷；写自动判据时看侧栏文字或会话事件，不看 `activity` | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md |
+| K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活。**影响与处置**：用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记）。归 DS-Bot，模型的开场行为，我们不改 | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
 | K-042 | Linux 上 DS-Bot 没有应用菜单，也没有退出的快捷键：关窗口只是把它藏起来（留在系统托盘），引擎照常在跑；退出只能走托盘菜单的 Quit DS Bot。桌面上没有托盘图标时（有的 GNOME 桌面默认不显示），只能结束进程——给主进程发 SIGTERM 后约 10 秒引擎自己收干净、不留 `state.lock`（2026-12-09 实测一次） | 上游 `resources/app/src/main.mjs`:2398（非 macOS 上 `Menu.setApplicationMenu(null)`）、`shell.mjs`:331–332（«The app stays in the tray: a closed window is not a closed app»）、`tray.mjs`:220；AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。教程第 1 步已写明 |
-| K-044 | 用 New… → Create new Bot 新建的成员，开场那一轮会向用户提一个问题（`ask_user`，每次问的不一样），侧栏标着「Waiting for your answer」和问号；没人回答时这个标记一直挂着。它照样接群里派来的活（三次实测） | 想让成员安静待命的人会以为它卡住了；要消掉问号得去它的私聊里回一句 | 归 DS-Bot 的行为，不改。教程第 5b 节写明了 | `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`（`shots/02-new-bot.png`） |
+| K-044 | 用 New… → Create new Bot 新建的成员，开场那一轮会向用户提一个问题（`ask_user`，每次问的不一样），侧栏标着「Waiting for your answer」和问号；没人回答时这个标记一直挂着。它照样接群里派来的活（三次实测）。**影响与处置**：想让成员安静待命的人会以为它卡住了；要消掉问号得去它的私聊里回一句。归 DS-Bot 的行为，不改。教程第 5b 节写明了 | `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`（`shots/02-new-bot.png`） |
 
 ## 三、已经修掉的（留档）
 
@@ -66,4 +66,5 @@
 ## 四、说明
 
 - 「已修」的依据是作者自己的实测加对照（把修复拿掉或换回旧构建，判据必须变红），没有第二家人复核过（见 K-014）。
-- 这份清单随每轮更新；演示脚本里对 K-021、K-022、K-023、K-026、K-029、K-033 要有对应的说法或绕法。
+- 这份清单随每轮更新；演示脚本里对 K-021、K-022、K-023、K-026、K-029、K-033 要有对应的说法或绕法。第 20 轮起逐条写在 `docs/product/DEMO-SCRIPT.md` 第 7 节，连同 K-031、K-042、K-044。
+- 这几张表每一行的列数由 `scripts/tests/product_docs_tables_test.py` 核对（第 20 轮加，是 pytest 的一部分）。加它的时候查出本文件有 3 行不对，已改正：K-036、K-039、K-044 比 3 格的表头多出单元格，渲染时「出处」一列跟着错位，多出的内容并回了「现象」。K-030、K-031 补上了行尾的竖线（不算错，求整齐）。

@@ -17,8 +17,8 @@
 | AC-5 稳 | **部分通过** | 回归、20 单元、故障注入、崩溃恢复四份判据，见 §2 | `m3-*` 四个目录、`m1-version-gate-2026-12-08/` | Hivebot 判据；被测行为多是 DS-Bot 的 | 主 agent |
 | AC-6 卸载逐字节还原 | **通过** | `m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh <试验目录> <输出目录>`：首启记清单 A → 安装 → 重装 → 起停 → 卸载 → 清单 B，比 `profiles/ds-bot`（R3），其余位置不多出东西（R3b）；旧安装器、旧插件必红 | `m6-uninstall-restore-2026-12-09/`：新安装器 PASS（rc=0），main 4990d772 的旧安装器 FAIL（rc=1，差的正是 `package.json`）；第 17 轮带修复的插件 PASS（rc=0，12 = 12），main 3f8b263c 的旧插件 FAIL（rc=1，R3b 多出 9 项） | Hivebot（被撤销的是我们的接入） | 主 agent |
 | AC-7 Windows | **部分通过** | `verify-overlay-linux.sh`（Linux 上用 PowerShell 7 等价验证） | `m1-win-package-2026-12-08/`（pass=81）、`m1-version-gate-2026-12-08/`（pass=101） | Hivebot | 主 agent |
-| AC-8 演示 | **未做** | 演示脚本还没写 | 无 | Hivebot | — |
-| AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档 | SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md 本轮建了草稿；KNOWN-ISSUES.md、RELEASE-NOTES.md 持续更新；DEMO-SCRIPT 待写。版本行五份一致，演示脚本还没有 | Hivebot | — |
+| AC-8 演示 | **通过**（三处保留意见，见 §2） | `DSH_LITELLM_API_KEY=<key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot-0.4.7-linux-x86_64.AppImage> 3` | `m5-demo-2026-12-09/`：`runs/demo-run-final.txt`，RESULT: PASS × 3，退出码 0；三遍各 146.7、137.5、131.7 秒 | Hivebot（脚本）；被演示的界面、Chief、成员是 DS-Bot 的 | 主 agent |
+| AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档；`scripts/tests/product_docs_tables_test.py` 核对 `docs/product/*.md` 里表格的列数 | 六份都有了：SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md（第 13 轮起），DEMO-SCRIPT.md（第 20 轮），KNOWN-ISSUES.md、RELEASE-NOTES.md。写到的版本号互不矛盾。还差的：根 README 没有逐项标来源的那句说明（重写版在 PR #29 里，没合并）；六份都是草稿，没有独立复核 | Hivebot | 主 agent（自查） |
 | AC-10 独立复核 | **未做** | 非执行者按脚本复跑并署名 | 无；审查通道不可用（K-014） | — | — |
 
 ## 2. 逐项明细
@@ -71,6 +71,17 @@
 - 读数：pass=101 fail=0（第 11 轮）；包 sha256 db98e89f…。
 - 没做的：0.4.7 的包没在 Windows 上跑过（上一版 2026-11-22 在 Win11 上跑过一次）；等价验证用的是 PowerShell 7.4.6，目标机是 5.1；Windows 上没有健康检查脚本；安装中途断电没注入。
 
+### AC-8 演示（通过）
+
+- 命令：`DSH_LITELLM_API_KEY=<key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot-0.4.7-linux-x86_64.AppImage> 3`。
+- 读数：`RESULT: PASS × 3 on DS-Bot 0.4.7（repo 62ac381；Ubuntu 24.04.5 LTS；运行目录 /tmp/demo-final）`，退出码 0。三遍各 146.7、137.5、131.7 秒；clone 58.01 秒，整次 486.3 秒（不含下载 AppImage）。
+- 每一遍是一个全新的 home，走 S1 到 S8：首启并退出 → 安装 → 选模型出开场 → 健康检查与模型检查 → 建成员、建群、@Chief 派活、拿到结果 → 撤销 → 撤销后再启动。界面上该人点的地方由调试接口代替，更新框和隐私框由脚本点掉，没有人工步骤。
+- 没通过时的样子也留了一份：判据写错的那次（`runs/demo-run1-before-fix.txt`）是 `RESULT: FAIL (1)`、退出码 1，没有被打成通过。
+- 被拒绝时的样子也留了：调试口被占、这台机器上已有 DS-Bot 在运行 → 退出码 2，什么都不启动；没给 key → 3；AppImage 的 sha256 对不上 → 4，并打「RESULT: ABORTED」（证据目录 `runs/neg-*.txt`）。
+- 三处保留意见：①复跑人是执行者本人，没有独立复跑（AC-10）。②自动版在 Xvfb 里跑，退出用调试接口代替托盘菜单；它说明这条路上没有需要人来解决的步骤，不代替真桌面上的人工演练，那件事还没做。③仓库只 clone 一次、三遍共用，「首次安装含构建插件」只走了第 1 遍。
+- 没进「每次合并都跑的回归」：要用真模型，每遍两三分钟。
+- 驱动脚本的版本：跑出这 3 遍读数的脚本是提交之前的一版（sha256 前 16 位 718e4dea130caa82，比提交里的那一版早一处改动：撤销后启动时先点掉更新框再截图）；提交里的 `scripts/demo/demo-run.sh`（前 16 位 68c4d8a34afafef6）合并后在全新 clone 上只跑了 1 遍作回测，读数记在 `work/LOG.md` 第 20 轮。
+
 ## 3. 每次合并都跑的回归
 
 | 命令 | 什么时候跑 | 最近一次 |
@@ -102,6 +113,7 @@
 | `m6-uninstall-restore-2026-12-09` | AC-6；K-040、K-041 | 0.4.7（每次都带版本行） |
 | `m1-clean-install-2026-12-09` | AC-1（安装段）；K-042、K-043 | 0.4.7（repo 88e63db；RESULT 行里带版本） |
 | `m1-main-path-2026-12-09` | AC-1（主路径段）；K-044 | 0.4.7（repo d380723b；RESULT 行里带版本） |
+| `m5-demo-2026-12-09` | AC-8 | 0.4.7（repo 62ac381；RESULT 行里带版本；驱动脚本是提交之前的一版，见 README「驱动脚本的版本」） |
 
 ## 5. 建这张表时发现并处理的问题
 

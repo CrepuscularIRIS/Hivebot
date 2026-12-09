@@ -13,7 +13,9 @@ def code(path):
 
 def walk(*args, env=None, key="not-a-real-key"):
     e = dict(os.environ, DSH_LITELLM_API_KEY=key)
-    e.pop("DSBOT_KEYFILE", None)
+    # 环境变量为空时判据会去读默认的 key 文件（<仓库>/app/ui/.env——开发机的主工作区里真的有）。测试不能碰它：
+    # 一律指到一个不存在的文件；要用 key 文件的用例自己再改 DSBOT_KEYFILE。
+    e["DSBOT_KEYFILE"] = str(pathlib.Path(__file__).resolve().parent / "no-such-key-file")
     if env:
         e.update(env)
     return subprocess.run(["bash", str(WALK), *args], env=e, capture_output=True, text=True, timeout=60)

@@ -1737,4 +1737,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 回测：pytest 52 passed；model_check_test 10/10（本轮没有改仓库里的脚本和插件代码）。
 - 脚本跑了六遍才对（key 没传给引擎、exchangeTurns 不是轮次计数、activity 假忙、中断落在活干完之后、等后台任务时显示空闲导致两次误判）——都记在证据 README 里。
 - 教训：① 判「停住了」不能只看状态接口的空闲，Bot 等后台任务时就是空闲；② 对照实验先确认真的打断了（看会话时间线，不看状态）；③ bash 花括号组结束前要有分号；④ run_code 的 JS 模板串里连 bash 的 dollar+花括号都不能有（本轮因此白跑两次）；⑤ 正在跑的脚本不要改，改之前先 job_kill 并收干净引擎（pid 文件的进程先用 cmdline 核对）。
-- 没做：图形界面下连跑；Windows；独立审查（本会话仍派不了）。
+- 没做：图形界面下连跑；Windows；独立审查（本会话仍派不了）。- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/21（合并提交 037bcece）
+- 合并后回测（main=037bcece）：soak-20.sh 用改好的汇总算法再完整跑一遍 SOAK RESULT: PASS（557.5 秒，20/20，正常单元中位数 16.3 秒，前 6 个 7.2 秒、后 6 个 10.3 秒）；pytest 52 passed；model_check_test 10/10；fresh-boot exit 0；残留引擎 0。证据 `evidence/m3-soak-20-2026-12-08/soak-20-post-merge.txt`。

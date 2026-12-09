@@ -1,0 +1,11 @@
+# 基线守卫的拒绝路径：试验目录里的 squashfs-root 指向 DS-Bot 0.3.8 的解包目录（<试验目录>/squashfs-root -> /tmp/bot-demo-047/squashfs-root-038）。两份图形界面判据都应当在起界面之前就退出 1。
+$ bash m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh <试验目录> /nonexistent :96 9445 /tmp/none
+base: DS-Bot 0.3.8（基线 0.4.7；试验目录 <试验目录>）
+FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 0.3.8（<试验目录>/squashfs-root）——换了版本的结论不作数。换回基线的解包目录，或用 DSBOT_EXPECT_BASE=<版本> 放行（结论只对该版本成立）。
+exit=1
+
+$ bash m2-idle-look-2026-12-08/scripts/idle-look-check.sh <试验目录> /nonexistent :96 9445 /tmp/none
+base: DS-Bot 0.3.8（基线 0.4.7；试验目录 <试验目录>）
+FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 0.3.8（<试验目录>/squashfs-root）——换了版本的结论不作数。换回基线的解包目录，或用 DSBOT_EXPECT_BASE=<版本> 放行（结论只对该版本成立）。
+exit=1
+

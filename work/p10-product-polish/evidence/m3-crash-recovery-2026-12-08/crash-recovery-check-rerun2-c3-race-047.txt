@@ -1,0 +1,17 @@
+# 第 14 轮重跑：加了基线守卫、修了探针不退出和中止时误报 PASS 之后，在 DS-Bot 0.4.7 的图形界面上重跑崩溃恢复判据，留一份带版本行的输出。
+# 命令：env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR -u ELECTRON_RUN_AS_NODE bash work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh /tmp/dsbot-trial /tmp/dsbot-trial/home-fresh :96 9445 /tmp/crash-shots-r13
+# home：/tmp/dsbot-trial/home-fresh（重跑前刚用 fresh-boot.sh 重建：evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS）。上一次重跑用的是被中止过几次的 home，worker 排着没做完的活，C1 没过
+# 开始 2026-12-09 00:14:45
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: privacy-off
+chief=session-7d906768-3acb-4e02-8392-c70a882ddeaf worker=session-f255133e-74b3-44fe-a4c3-ba2d4fdf2ba9（TEAM_TOOLS，last turn 3）
+  C1 OK: worker 开始干活（turn 3 → 4）
+kill: SIGKILL 2196273 at 00:15:20
+  C2 OK: 引擎停掉 2 秒后启动窗口出现失败页
+  C3 FAIL: 60 秒内没看到暂停的委派: ERR js: TypeError: Failed to fetch
+    at <anonymous>:1:63
+    at <anonymous>:1:320
+    at <anonymous>:1:488
+after-close: app=0 engines=0 lock=0
+RESULT: FAIL (1) on DS-Bot 0.4.7（试验目录 /tmp/dsbot-trial）
+exit=1 结束 2026-12-09 00:15:24

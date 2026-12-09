@@ -1,0 +1,14 @@
+# 诊断演示（手工搭的假会话文件，不是真实回归）：worker 用 cp 写结果文件——_writes_marker 认不出这种写法，A4-worker 判 FAIL；逐会话诊断要把它指出来。
+# 搭法：<home>/.ds-bot/sessions/s1/session-chief/ 里只有一次 create_bot 调用（state.json 的 mainBotIds = [session-chief]）；
+#       session-w1 里只有一次 bash 调用：echo ok > /tmp/x && cp /tmp/x boot-check.txt
+
+DSBOT_TRIAL=<试验目录> python3 scripts/fresh_boot_evidence.py
+A3=SKIP A3-reason=no-opening-evidence A4-worker=FAIL A4-chief=PASS
+
+DSBOT_TRIAL=<试验目录> python3 scripts/fresh_boot_evidence.py --a4-trace
+{"main": true, "marker_calls": [], "orchestration": ["create_bot"], "reason": "no-marker-call", "session": "<试验目录>/home-fresh/.ds-bot/sessions/s1/session-chief/session.v4.jsonl.zstd", "tools": {"create_bot": 1}, "writes_marker": false}
+{"main": false, "marker_calls": [{"args_head": "{\"command\": \"echo ok > /tmp/x && cp /tmp/x boot-check.txt\"}", "name": "bash", "recognized": false}], "orchestration": [], "reason": "not-recognized", "session": "<试验目录>/home-fresh/.ds-bot/sessions/s1/session-w1/session.v4.jsonl.zstd", "tools": {"bash": 1}, "writes_marker": false}
+
+fresh-boot.sh 里的失败分支会接着打印（节选）：
+A4-worker 不是 PASS：现场保留在 <试验目录>/a4-fail-scenes/<时间戳>-sessions
+  -> 一条 counted 都没有时：not-recognized = 判据漏认了写入方式；…

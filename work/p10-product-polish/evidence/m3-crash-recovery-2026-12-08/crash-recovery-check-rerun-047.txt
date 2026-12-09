@@ -1,0 +1,24 @@
+# 第 14 轮重跑：加了基线守卫，修了探针不退出、中止时误报 PASS、轮询不容错，判据改成认两种恢复形态、派活前按侧栏标记核对 worker 空闲、暂停的形态要等界面上出现带 Continue 的卡片之后，在 DS-Bot 0.4.7 的图形界面上重跑崩溃恢复判据，留一份带版本行的输出。
+# 命令：env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR -u ELECTRON_RUN_AS_NODE bash work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh /tmp/dsbot-trial /tmp/dsbot-trial/home-fresh :96 9445 /tmp/crash-shots-r13
+# home：/tmp/dsbot-trial/home-fresh（重跑前刚用 fresh-boot.sh 重建）。开始 2026-12-09 01:08:57
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: privacy-off
+chief=session-9fc413e8-5fd7-4257-a2c5-ccc8a66d55f4 worker=session-8ad8a7e5-f406-4623-b2b0-eaa5b1a49c68（TEAM_TOOLS，last turn 3）
+  C1 OK: worker 开始干活（turn 3 → 4）
+kill: SIGKILL 2825210 at 01:09:53
+  C2 OK: 引擎停掉 2 秒后启动窗口出现失败页
+  C3 OK: Try again 后引擎回来（引擎进程 1 个），委派被暂停、等人决定: {"form":"paused","ref":"W2","reason":"interrupted_tools","kind":"needs_verification","from":"Chief","to":"TEAM_TOOLS","secs":3}
+  界面（等了 0 秒）：团队窗口里出现带 Continue 的卡片：Cancel View chat Continue
+  C4 OK: 20 秒后仍在暂停（1 条），等人决定
+  C5 OK: 点 Continue 后 64 秒结果文件落盘：done
+chief: {"sessionId":"session-9fc413e8-5fd7-4257-a2c5-ccc8a66d55f4","latestTurn":6,"preview":"✅ TEAM_TOOLS 完成了 #W2：先完整跑完 sleep 45（第一次被 DSH 重启打断，它重跑了整整 45 秒，退出码 0），然后在工作区创建了 crash-1796796567.txt，内容为 `done`"}
+  C6 OK: 插件绑在 Chief 当前会话段上
+  C6 OK: 编排面 ready
+  C6 OK: Chief 权限 = profile 默认、没被装饰
+  C6 OK: 内部预设没泄露
+  C7 OK: health-check: RESULT: SuperAgent 就绪（绑定一致性未核对）
+  C8 OK: Chief 忙时 new-part 被拒：busy=thinking {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+  C8 OK: Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-04235486-2ebd-4abf-917e-807da596ec51"}}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a；试验目录 /tmp/dsbot-trial）
+exit=0 结束 2026-12-09 01:12:06

@@ -42,9 +42,20 @@
 - `health-check.sh` 的 `[1/4 引擎] processes=N` 只数监听选中端口的进程；此前数的是全机的引擎，机器上还有别的 DS-Bot 时读数偏大。
 - 已知：上游出了新版本时（2026-12-08 发布 0.4.8），0.4.7 每次启动都会弹更新对话框，点 Not now 只关这一次。演示和走查脚本要把它点掉。
 
+### 模型出故障时界面怎么说（实测）；新增 model-check
+
+- 实测（DS-Bot 0.4.7，Linux 图形界面；判据脚本能重放，见 `work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/`）：
+  - 网关停：发消息后约 20 秒出现「Could not reach the model service.」和 Retry 按钮，Chief 停下来等你；网关恢复后点 Retry，6 秒回话，不用重启。
+  - key 错：1 秒左右出现「LiteLLM (local) refused this request (400). No connected db.」。这句是网关的原话，实际意思是 key 不对；改对 key、重启 DS-Bot 后点 Retry，5 秒回话。
+  - 断网（请求没有回音）：头像旁只有计时，每 5 分钟才判一次超时并显示「Retried (n/5)」，最多 5 次；网络恢复后自动接上（实测 4 秒回话），也可以随时点停止。
+  - DS-Bot 版本和装插件时不同：在 0.4.7 上装好的数据目录用 0.3.8 的引擎启动，健康检查全绿。
+- 新增 `scripts/model-check.sh`：一条命令分清「网关连不上 / 没有 key / key 不对 / 网关上没有这个模型」，最后真发一句话。只读，key 不打印。用例 `scripts/tests/model_check_test.sh`（10 条，用假网关，不碰真实网关和真实 home）。
+- 教程新增第 8 步「发了消息没回：先分清是哪一种」，排障表补三行；写明 `streamIdleTimeoutMs`（断网时多久判超时）的改法与代价——默认值没有改。
+
 ### 回归
 
 - `fresh-boot.sh` 新增 A1.6（源码重建后重装，已装文件必须跟着变）、A5（Chief 会话权限等于 profile 默认）与 A8（插件自己的预设不出现在预设列表里）。
+- `scripts/tests/model_check_test.sh`：`model-check.sh` 的 10 条用例（假网关按 key 给不同回答）。
 - A2.5 现在从 Chief 出现起计时，超过 10 秒没绑上判失败；每次回归都在装完增强包后、启动引擎前删掉 `bot/`，按「先装后首启」的时序跑。
 
 ### Chief 会话不再被插件接管；本地消息只记账

@@ -1,0 +1,78 @@
+// fault-probe.mjs <CDP 端口> <命令> [参数] —— 故障注入判据用的小探针（Node 22，自带 WebSocket）。每个命令只输出一行。
+//   state                      {chief, turn, act, prev, paused}：Chief 的会话、最新 turn 号、忙碌状态、最后一条消息、暂停的委派数
+//   send <会话> <文本>          给这个会话发一句话（和界面的输入框走同一个接口）
+//   tail [字数]                 团队窗口界面文字的末尾（默认 800 字）
+//   wait-text <子串> <毫秒>      等界面文字里出现这个子串；输出 found <秒> 或 timeout（退出码 4）
+//   count-text <子串>            界面文字里这个子串现在出现几次
+//   wait-text-count <子串> <次数> <毫秒>   等出现次数超过这个数（用来只认新出现的文字）；输出 found <秒> 或 timeout（退出码 4）
+//   wait-reply <turn 号> <毫秒>  等 Chief 的 turn 号超过这个值且空闲；输出 {turn, prev, secs} 或 timeout（退出码 4）
+//   wait-idle <毫秒>             等 Chief 空下来（没有在进行的一轮）；输出 idle <秒> 或 busy→idle <秒> 或 timeout（退出码 4）
+//   click-last <按钮文字>        用真实鼠标点最后一个可见的同名按钮；输出 clicked 或 not-found（退出码 4）
+//   dismiss                     关首启隐私框（Turn all off）与更新框（Not now）
+const [port, cmd, a1, a2, a3] = process.argv.slice(2)
+const pages = await (await fetch('http://127.0.0.1:' + port + '/json/list', { signal: AbortSignal.timeout(5000) })).json()
+const page = pages.filter(p => p.type === 'page' && /^http:\/\/127\.0\.0\.1/.test(p.url))[0]
+if (!page) { console.log('ERR no page'); process.exit(3) }
+const ws = new WebSocket(page.webSocketDebuggerUrl)
+await new Promise((res, rej) => { const t = setTimeout(() => rej(new Error('ws open timeout')), 8000); ws.onopen = () => { clearTimeout(t); res() }; ws.onerror = () => { clearTimeout(t); rej(new Error('ws')) } })
+let id = 0; const pending = new Map()
+ws.onmessage = ev => { const m = JSON.parse(ev.data); const h = pending.get(m.id); if (h) { pending.delete(m.id); h(m) } }
+const send = (method, params = {}) => new Promise((res, rej) => { const i = ++id; pending.set(i, m => m.error ? rej(new Error(method)) : res(m.result)); ws.send(JSON.stringify({ id: i, method, params })) })
+const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('CDP timeout ' + ms + 'ms')), ms))])
+const evaluate = async expression => {
+  const r = await within(send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true }), 45000)
+  if (r.exceptionDetails) throw new Error('js: ' + String(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text).slice(0, 200))
+  return r.result.value
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms))
+const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;) { const v = await evaluate(expr); if (v !== null && v !== undefined && v !== false) return v; if (Date.now() > end) return null; await sleep(1000) } }
+const STATE = '(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state not ok"); const v = j.value; const chief = (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0]); const sid = chief && chief.sessionId; return { chief: sid, turn: chief && chief.latestTurn, act: (v.activity || {})[sid] || "-", prev: String((chief && chief.preview) || "").slice(0, 200), paused: ((v.work && v.work.paused) || []).length } })()'
+const LAST = '(s) => { const b = [...document.querySelectorAll("button")].filter(e => e.getClientRects().length && e.innerText.trim() === s); const e = b[b.length - 1]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }'
+let out
+try {
+  if (cmd === 'state') out = await evaluate(STATE)
+  else if (cmd === 'send') out = await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"send", payload:{sessionId:' + JSON.stringify(a1) + ', text:' + JSON.stringify(a2) + '}})}); return (await r.text()).slice(0, 80) })()')
+  else if (cmd === 'tail') out = await evaluate('document.body.innerText.slice(-' + Number(a1 || 800) + ')')
+  else if (cmd === 'wait-text') {
+    const t0 = Date.now(); const v = await poll('document.body.innerText.includes(' + JSON.stringify(a1) + ')', a2)
+    out = v ? 'found ' + ((Date.now() - t0) / 1000).toFixed(1) + 's' : 'timeout'; if (!v) process.exitCode = 4
+  } else if (cmd === 'count-text') out = String(await evaluate('document.body.innerText.split(' + JSON.stringify(a1) + ').length - 1'))
+  else if (cmd === 'wait-text-count') {
+    const t0 = Date.now()
+    const v = await poll('document.body.innerText.split(' + JSON.stringify(a1) + ').length - 1 > ' + Number(a2), a3)
+    out = v ? 'found ' + ((Date.now() - t0) / 1000).toFixed(1) + 's' : 'timeout'; if (!v) process.exitCode = 4
+  } else if (cmd === 'wait-reply') {
+    const t0 = Date.now()
+    const v = await poll('(async () => { const v = await ' + STATE + '; return v.turn > ' + Number(a1) + ' && v.act === "-" ? v : null })()', a2)
+    out = v ? JSON.stringify({ turn: v.turn, prev: v.prev, secs: Math.round((Date.now() - t0) / 1000) }) : 'timeout'; if (!v) process.exitCode = 4
+  } else if (cmd === 'wait-idle') {
+    // 引擎忙的时候页面里的 state 接口会慢好几秒，所以每次读都单独等；只在两次读数都空闲时才算空下来。
+    const t0 = Date.now(); const end = Date.now() + Number(a1); let was = '-'; let calm = 0
+    for (;;) {
+      const v = await evaluate(STATE).catch(() => null)
+      if (v && v.act === '-') { calm++ } else { calm = 0; if (v) was = v.act }
+      if (calm >= 2) { out = (was === '-' ? 'idle ' : 'busy(' + was + ')->idle ') + ((Date.now() - t0) / 1000).toFixed(1) + 's'; break }
+      if (Date.now() > end) { out = 'timeout'; process.exitCode = 4; break }
+      await sleep(1000)
+    }
+  } else if (cmd === 'click-last') {
+    const q = await evaluate('(' + LAST + ')(' + JSON.stringify(a1) + ')')
+    if (!q) { out = 'not-found'; process.exitCode = 4 } else {
+      await send('Page.bringToFront')
+      await send('Input.dispatchMouseEvent', { type: 'mouseMoved', x: q.x, y: q.y, buttons: 0 }); await sleep(80)
+      await send('Input.dispatchMouseEvent', { type: 'mousePressed', x: q.x, y: q.y, button: 'left', buttons: 1, clickCount: 1 }); await sleep(80)
+      await send('Input.dispatchMouseEvent', { type: 'mouseReleased', x: q.x, y: q.y, button: 'left', buttons: 0 })
+      out = 'clicked'
+    }
+  } else if (cmd === 'dismiss') {
+    out = 'nothing-to-dismiss'; const end = Date.now() + 20000
+    while (Date.now() < end) {
+      const did = await evaluate('(() => { const b = s => [...document.querySelectorAll("button")].find(e => e.getClientRects().length && e.innerText.trim() === s); if (b("Turn all off")) { b("Turn all off").click(); return "privacy-off" } if (b("Not now")) { b("Not now").click(); return "update-not-now" } return "" })()')
+      if (did) { out = did; break }
+      await sleep(1000)
+    }
+  } else if (cmd === 'close') { await send('Browser.close'); await sleep(1000); out = 'Browser.close sent' }
+  else { out = 'unknown command'; process.exitCode = 2 }
+} catch (e) { console.log('ERR ' + String(e && e.message ? e.message : e).slice(0, 200)); process.exit(3) }
+if (out !== undefined && out !== null) console.log(typeof out === 'string' ? out : JSON.stringify(out))
+ws.close(); process.exit(process.exitCode || 0)

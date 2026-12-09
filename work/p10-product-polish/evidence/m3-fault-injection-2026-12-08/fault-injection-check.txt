@@ -1,0 +1,16 @@
+19:06:04 base: DS-Bot 0.4.7, home=/tmp/bot-demo-047/fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4103
+19:06:31 OK   G0 Chief 空下来了（等了 idle 1.0s）
+19:06:35 OK   G0 对照：正常时 Chief 回 PONG（3 秒）
+19:06:36 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
+19:06:52 OK   F1b 界面出现「Could not reach the model service.」：found 16.1s
+19:06:53 OK   F1c Chief 停下来等用户，没有假装回答
+19:06:54 OK   F1d 卡片上有 Retry 和 Technical details
+19:07:00 OK   F1f 恢复转发后点 Retry：5 秒回 PONG，不用重启
+19:07:27 OK   F2a 带错误的 key：found 1.0s 出现新的「…refused this request」卡片
+19:07:27 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
+19:07:56 OK   F2c 换回正确的 key 重启后点 Retry：3 秒回 PONG
+19:13:23 OK   F3a 断网：found 300.6s 才出现第一行重试提示（上游每等 5 分钟判一次超时，最多重试 5 次）
+19:13:31 OK   F3b 路由恢复后不点任何东西：6 秒自动回 PONG
+19:13:32 OK   收尾：应用 0、转发已退出、state.lock 不在
+RESULT: PASS（13 项通过）
+exit=0

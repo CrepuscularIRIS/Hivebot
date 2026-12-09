@@ -26,6 +26,7 @@ APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage �
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
 "$APPIMAGE"          # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
 DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAgent 就绪
+scripts/model-check.sh                       # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型
 ```
 
 需要 DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key、能访问 npm registry；不用另装 Node / pnpm。
@@ -51,6 +52,7 @@ DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAg
 | `scripts/dsbot-provision/` | 安装器（patch 模板 + provision.sh / uninstall.sh） |
 | `scripts/fresh-boot.sh` | 验收回归（A1-A4 结构化断言） |
 | `scripts/health-check.sh` | 四段健康读数（引擎/web/Chief/orchestrator） |
+| `scripts/model-check.sh` | 模型链路自检：一条命令分清网关停、key 不对、网关上没有这个模型 |
 | `app/ui` `app/sdk` `app/launcher` | 历史自建体系（归档态，见 tag archive/grokbot-replica-final） |
 
 ## 已验证能力（2026-11-20，证据见 work/integration-rebuild/STATUS-2026-11-20.md）

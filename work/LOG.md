@@ -1717,3 +1717,12 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 独立审查：本会话仍派不了（见第 4、5 轮）。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/17（合并提交 c094416f）
 - 合并后回测（main=c094416f）：fresh-boot exit 0（77 秒，A2.5 绑定 513 毫秒，A8 OK，A3 / A4 / A6 全过）；pytest 52 passed。本轮没改代码，没有重打 Windows 包。
+
+## 2026-12-08 第 9 轮：四种故障注入（AC-5）+ model-check
+
+- 起止 18:13–19:20，类别=AC-5 故障注入。起点 main=348636d0。
+- 实测（DS-Bot 0.4.7 图形界面，真正的网关没动，故障做在自己起的可开关转发上）：网关停 → 约 16 秒出「Could not reach the model service.」+ Retry，恢复后点 Retry 5 秒回话；key 错 → 1 秒出「refused this request (400). No connected db.」（网关原话，实际是 key 不对），改对 key 重启后 3 秒回话；断网 → 300.6 秒才出第一行「Retried (1/5)」，路由恢复后 6 秒自动回话；基座版本不符（0.4.7 的目录用 0.3.8 引擎起）健康检查全绿。
+- 新增 `scripts/model-check.sh`（只读；key 走 curl 标准输入配置，不进命令行、不打印）与 `scripts/tests/model_check_test.sh`（10 条，假网关）。真实网关上五种情况退出码 0/2/3/4/5。
+- 判据 `evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh` 最终一次 RESULT: PASS（13 项，7.5 分钟）。文档：安装器 README 第 8 步与排障三行、根 README、docs-public、RELEASE-NOTES、KNOWN-ISSUES（K-016、K-018 更新；新增 K-030 误导的 No connected db.、K-031 断网 5 分钟、K-032 安装器不查版本）。
+- 教训：①socat 的监听进程被杀后已建立的连接还活着，做「网关停」必须连已有连接一起断；②`cd X && cmd & echo $!` 会多 fork 一层，pid 文件记下的是立刻退出的进程，且写到了当前目录；③外层 timeout 不能掐掉要等几分钟的探针；④界面文字末尾是侧栏，卡片在前面；⑤用过的 home 里有旧卡片，要按出现次数判新反馈；⑥正在跑的 bash 脚本不能改——又犯了两次。
+- 没做：断网默认时限没改（等拍板）；安装器版本门槛；AC-5 其余（SIGTERM 对照、连续崩溃、20 单元、无界面判据）；独立审查仍派不了。

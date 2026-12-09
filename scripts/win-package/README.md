@@ -32,6 +32,7 @@
 | `-DataRoot` | `%USERPROFILE%\.ds-bot` | 只在 DS-Bot 里把数据目录挪过位置时才需要传 |
 | `-InstallDir` | 自动找 | DS-Bot 的安装目录（里面有 `resources\app`）。自动找不到时传它 |
 | `-NodeExe` | 不用 | 机器上装了 Node 的话，可以让它来跑配置合并（不用 DS-Bot 自带的运行环境） |
+| `-AllowUnverified` | 不加 | 你的 DS-Bot 版本不在验证过的清单里（包里的 `verified-versions.txt`，与 Linux 安装器同一份）时照装。默认是停下、什么都不动 |
 
 安装目录的自动查找顺序：注册表里 DS-Bot 的「卸载程序」项 → `%LOCALAPPDATA%\Programs\DS Bot` → `%ProgramFiles%\DS Bot`。
 
@@ -44,7 +45,9 @@
 - 用户环境变量 `DSH_LITELLM_API_KEY`（传了 `-ApiKey` 时）
 
 DS-Bot 还没启动过就装增强包时，会按 DS-Bot 0.4.7 首次启动自己生成的骨架原样建好 profile，再装上面这些。
-所以**本包只配 0.4.7**：DS-Bot 换了版本，骨架可能不一样，要重新制作增强包。
+所以**本包只配 0.4.7**：DS-Bot 换了版本，骨架可能不一样，要重新制作增强包。`install.ps1` 动手之前会核对版本，不在清单里的版本直接停下（退出码 2）。
+
+- `…\profiles\ds-bot\.hivebot-install.json`——安装记录：装的时候 DS-Bot 是哪个版本、验证过没有、什么时候装的。撤销时一并删掉。
 
 ## 撤销 SuperAgent（回到原生 DS-Bot）
 
@@ -69,6 +72,7 @@ powershell -ExecutionPolicy Bypass -File uninstall.ps1 -PurgeKey      # 连用�
 - **安装器说「需要 DS-Bot 自带的运行环境」**：profile 里已经有配置、需要合并，但没找到 DS-Bot 的安装目录。
   什么都没改。用 `-InstallDir` 指过去（非默认安装位置），或用 `-NodeExe` 指一个 node.exe。
 - **安装器说「DS Bot 正在运行」**：从托盘图标完全退出后重跑。这是有意的：引擎运行时会和安装器对写同一个文件。
+- **安装器说「DS-Bot x.y.z 还没验证过（验证过：0.3.8、0.4.7）——什么都没动」**：你的 DS-Bot 版本我们还没验证过。想稳妥就换用 0.4.7；想试试加 `-AllowUnverified` 重跑，装完先用一阵，不对就换回验证过的版本。
 - **日志里出现 `declares no dsh.bundle`**：bundle 注册没生效 → 看 `profiles\ds-bot\package.json` 的 `dsh.profile.bundles` 里有没有 `dsh-superagent`，没有就重跑 `install.ps1`。
 - **模型 401 / 连不上**：key 或 `-BaseUrl` 不对，或网关没起。
 
@@ -79,6 +83,8 @@ powershell -ExecutionPolicy Bypass -File uninstall.ps1 -PurgeKey      # 连用�
 | 安装 | `scripts/dsbot-provision/provision.sh` | `install.ps1` |
 | 撤销 | `scripts/dsbot-provision/uninstall.sh` | `uninstall.ps1` |
 | 配置的条目级合并 / bundle 注册 | `patch-merge.mjs` | 同一份 `patch-merge.mjs`（用 DS-Bot 自带的 yaml 库） |
+| 版本门槛 | `verified-versions.txt`、`--allow-unverified` | 同一份 `verified-versions.txt`、`-AllowUnverified` |
+| 安装记录（装的时候是哪个版本） | `install-record.mjs` 写 `.hivebot-install.json` | `install.ps1` 写同一个文件、同一组键 |
 | 插件怎么装 | pnpm 从源码副本安装 | 预构建目录整个换入（目标机不需要 pnpm） |
 | 配置里的 key | 环境变量（自己写进 `~/.profile` 等） | 用户环境变量（`-ApiKey`） |
 | 自动回归 | `scripts/fresh-boot.sh` | `verify-overlay-linux.sh`（在 Linux 上用 pwsh 跑本包的真脚本） |

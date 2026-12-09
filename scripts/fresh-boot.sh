@@ -6,6 +6,8 @@
 #   A1    干净 home + 干净插件 state 起引擎（经 scripts/engine-host.mjs；带 token 的地址在 $TRIAL/engine.url）
 #   A1.5  provision 后重启引擎仍可达
 #   A1.6  源码重建后重跑 provision，已装的插件文件跟着更新（再装回正式构建）
+#   A1.7  安装记录写了「装的时候 DS-Bot 是哪个版本」（.hivebot-install.json，验证过）
+#   A1.8  版本门槛：没验证过的版本安装器停下且什么都不动；--allow-unverified 才照装并记成 unverified（再装回正式版本）
 #   A2    state.json 的 mainBotIds[0] 解析出 Chief
 #   A2.5  /orchestrator/api/state 路由 200 且 masterId=Chief（首启是 paused/setupPending，不是 ready）；Chief 出现后 10 秒内绑上
 #   A2.7  经 /api/bot update-bot 给 Chief 选模型，等 kickoff 释放、Chief 在首条人类消息前开口
@@ -87,6 +89,30 @@ grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" || { echo "A1.6 FAIL: �
 "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" > "$TRIAL/upgrade-2.out" 2>&1 || { echo "A1.6 FAIL: 回到正式构建失败"; exit 1; }
 grep -q 'fresh-boot upgrade marker' "$INST/lib/index.js" && { echo "A1.6 FAIL: 回到正式构建后旧标记还在"; exit 1; }
 echo "A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）"
+# A1.7 安装记录：provision 把「装的时候 DS-Bot 是哪个版本」写进 <profile>/.hivebot-install.json，health-check 拿它和运行中的版本比。
+REC=$FRESH/.ds-bot/profiles/ds-bot/.hivebot-install.json
+APPV="$(grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$APP/package.json" | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/')"
+if grep -q "\"dsBotVersion\": \"$APPV\"" "$REC" 2>/dev/null && grep -q '"versionState": "verified"' "$REC" 2>/dev/null; then
+  echo "A1.7 OK: 安装记录写了 DS-Bot $APPV（验证过）"
+else echo "A1.7 FAIL: 安装记录缺失或不对（$REC）"; cat "$REC" 2>/dev/null; exit 1; fi
+# A1.8 版本门槛：假装有一份 9.9.9 的 DS-Bot（只换 package.json，pnpm 指向真的）。不带开关必须 exit 2 且记录不变；
+#      带 --allow-unverified 照装并记成 unverified；最后用正式版本装回去，记录跟着变回来、第一次安装时间不变。
+FAKE=$TRIAL/app-unverified
+rm -rf "$FAKE" && mkdir -p "$FAKE/node_modules" && ln -s "$APP/node_modules/pnpm" "$FAKE/node_modules/pnpm" && ln -s "$APP/node_modules/yaml" "$FAKE/node_modules/yaml"
+printf '{ "name": "dsbot", "version": "9.9.9" }\n' > "$FAKE/package.json"
+cp "$REC" "$TRIAL/record.before"
+if "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$FAKE" --state-dir "$TRIAL/sa-state-fresh" > "$TRIAL/gate-1.out" 2>&1; then
+  echo "A1.8 FAIL: 没验证过的版本（9.9.9）安装器没有停下"; exit 1
+fi
+grep -q '还没验证过' "$TRIAL/gate-1.out" || { echo "A1.8 FAIL: 停下了但没说明是版本没验证过"; tail -n 8 "$TRIAL/gate-1.out"; exit 1; }
+cmp -s "$REC" "$TRIAL/record.before" || { echo "A1.8 FAIL: 版本门槛拦下后安装记录却变了"; exit 1; }
+if "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$FAKE" --state-dir "$TRIAL/sa-state-fresh" --allow-unverified > "$TRIAL/gate-2.out" 2>&1; then :; else tail -n 8 "$TRIAL/gate-2.out"; echo "A1.8 FAIL: --allow-unverified 重装失败"; exit 1; fi
+if grep -q '"dsBotVersion": "9.9.9"' "$REC" && grep -q '"versionState": "unverified"' "$REC"; then :; else echo "A1.8 FAIL: 放行后安装记录没有如实记成 9.9.9 / unverified"; cat "$REC"; exit 1; fi
+FIRST_AT="$(grep '"installedAt"' "$REC")"
+if "$REPO/scripts/dsbot-provision/provision.sh" "$FRESH" --app-dir "$APP" --state-dir "$TRIAL/sa-state-fresh" > "$TRIAL/gate-3.out" 2>&1; then :; else tail -n 8 "$TRIAL/gate-3.out"; echo "A1.8 FAIL: 装回 $APPV 失败"; exit 1; fi
+if grep -q "\"dsBotVersion\": \"$APPV\"" "$REC" && grep -q '"versionState": "verified"' "$REC"; then :; else echo "A1.8 FAIL: 装回后安装记录不对"; cat "$REC"; exit 1; fi
+[ "$(grep '"installedAt"' "$REC")" = "$FIRST_AT" ] || { echo "A1.8 FAIL: 重装把第一次安装时间刷掉了"; exit 1; }
+echo "A1.8 OK: 没验证过的版本被拦下（什么都没动）；--allow-unverified 放行并记成 unverified；装回 $APPV 后记录跟着变回来"
 # p10（2026-12-08）：下面这次启动按「没启动过就装」的首启来——Windows 一键流程是先装增强包再第一次启动 DS-Bot，那时 bot/ 目录
 # 还不存在（DS-Bot 在引擎起来约 1.6 秒后才建）。A1 那次启动已经建过 bot/，这里删掉它来还原这个时序；此时 Chief 还没生成，目录里没有要保留的东西。
 rm -rf "$FRESH/.ds-bot/bot"

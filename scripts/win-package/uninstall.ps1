@@ -2,7 +2,7 @@
 # 只动安装器写过的东西：
 #   profile\cordis.patch.yml      只摘安装器写的键；接入前就有的值按备份放回；接入后你在 DS-Bot 设置界面里改的其它条目照留
 #   profile\package.json           去掉 dsh.profile.bundles 里的 dsh-superagent
-#   profile\node_modules\dsh-superagent、接入前的备份 cordis.patch.yml.pre-hivebot
+#   profile\node_modules\dsh-superagent、接入前的备份 cordis.patch.yml.pre-hivebot、安装记录 profile\.hivebot-install.json
 #   可选：SuperAgent 状态目录（-PurgeState）、用户环境变量 DSH_LITELLM_API_KEY（-PurgeKey）
 # 不碰 DS-Bot 本体、会话、记忆。
 #
@@ -137,6 +137,12 @@ try {
     if (Test-Path -LiteralPath $PluginDst) {
         Remove-Item -LiteralPath $PluginDst -Recurse -Force
         Write-Host "  plugin:  removed $PluginDst"
+    }
+    # 安装记录（install.ps1 写的「装的时候是哪个版本」）一并删掉——撤销后 profile 回到接入前的样子。
+    $RecordPath = P @($ProfileDir, '.hivebot-install.json')
+    if (Test-Path -LiteralPath $RecordPath) {
+        Remove-Item -LiteralPath $RecordPath -Force
+        Write-Host "  record:  removed $RecordPath"
     }
     # node_modules 空了也删掉，回到 DS-Bot 首启骨架的样子（首启后的骨架里没有 node_modules）
     $ModulesDir = Split-Path -Parent $PluginDst

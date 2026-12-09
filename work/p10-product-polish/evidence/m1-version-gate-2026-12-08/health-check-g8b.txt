@@ -1,0 +1,7 @@
+[0/5 版本] 没有安装记录（没装插件，或是旧安装器装的）；现在运行的 DS-Bot 0.4.7
+[1/4 引擎] processes=1
+[2/4 web] port=38053 code=401
+[3/4 面板] chief=OK 1c2f7750
+[4/4 SuperAgent] orchestrator=ready masterId=1c2f7750 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康

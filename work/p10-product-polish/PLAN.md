@@ -98,7 +98,7 @@
 - [x] M3：图形界面里的 Paused delegation 卡片就是上面这条路径的正常结果（设计如此，记为 K-029）；恢复两步（Try again → Continue）写进安装器 README 第 7 步。
 - [x] M3（AC-5 四种故障）：网关停、key 错、断网在 0.4.7 图形界面上实测并做成可重放判据（`evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh`，断网用 `F3=1` 打开；最终一次 13 项通过）；基座版本不符实测一次（0.4.7 装好的目录用 0.3.8 引擎起，健康检查全绿）。新增 `scripts/model-check.sh` 一条命令分清原因，教程第 8 步。第 9 轮。
 - [x] M3（AC-5 其余）：无界面引擎上连跑 20 个主路径单元（中间 1 次正常退出、2 次崩溃、3 次轮转）全部通过；正常退出后 worker 自己续跑、不要人点，崩溃后出暂停的委派要点 Continue；两种都是从头重做。判据 `evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh`，最终一次 632 秒。顺带记下 K-033（重做一遍）、K-034（/new-part 刚空下来会被拒，等 10 秒）。
-- [ ] M1：安装器的版本门槛（K-032）：读 DS-Bot 的版本，没验证过的版本先警告或拒绝（留显式放行的开关），把「装的时候是哪个版本」记进安装状态；health-check 发现运行中的版本和它不一样就提示；Windows 包同一套语义。
+- [x] M1：安装器的版本门槛（K-032，第 11 轮）。动手之前先读 DS-Bot 的版本；不在验证过的清单（`verified-versions.txt`：0.3.8、0.4.7）里就拒绝、什么都不动，放行开关 `--allow-unverified` / `-AllowUnverified`；「装的时候是哪个版本」记进 profile 的 `.hivebot-install.json`；health-check 第一行 `[0/5 版本]` 发现运行中的版本和它不一样就提醒；Windows 包同一套语义（W6b、W6c）。端到端判据 12 步全过（含 0.3.8 引擎跑 0.4.7 目录的真跨版本对照、旧安装器不打招呼照装的对照）。证据 evidence/m1-version-gate-2026-12-08/。
 - [ ] M2（要你拍板）：断网时多久判超时（K-031）。上游默认 5 分钟；可以把我们模型路由的 `streamIdleTimeoutMs` 调到 2 到 3 分钟，代价是慢加载或长静默的回答会被打断重发。默认不动。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）

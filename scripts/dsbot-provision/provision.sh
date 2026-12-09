@@ -14,6 +14,7 @@
 #     --model           默认模型 id（默认 glm-5.3-flash）
 #     --superagent-src  superagent 包源（默认 <repo>/app/superagent）
 #                       安装时按包的 files 清单复制到 <home>/.ds-bot/superagent-src，profile 引用这份副本（挪走仓库不影响）
+#     --allow-unverified  DS-Bot 的版本不在验证过的清单里（scripts/dsbot-provision/verified-versions.txt）时照装；默认停下、什么都不动
 #
 # 前置：DS-Bot 用这个 home 启动过一次并已完全退出（profile 骨架：package.json /
 #       pnpm-workspace.yaml / cordis.patch.yml）——步骤 2 的 pnpm add 与步骤 3 的 bundle 注册都写在骨架上。
@@ -23,6 +24,9 @@
 #       变量名写进模型路由；桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见同目录 README.md 第 2 步。
 # 运行时：优先用 DS-Bot 自带的 node + pnpm——给 --appimage / --app-dir；都没给时从正在运行的引擎的
 #       命令行里找；都没有才退到 PATH 上的 node / pnpm（此时 pnpm 主版本必须与 profile 的 store 一致）。详见 runtime.sh。
+# 版本门槛：先读 DS-Bot 的版本（--appimage / --app-dir 指的那一份；都没给时从正在运行的引擎找）。不在验证过的清单里
+#       （verified-versions.txt）就停下，什么都不动——加 --allow-unverified 才照装。装完把「装的时候是哪个版本」写进
+#       <profile>/.hivebot-install.json（install-record.mjs），scripts/health-check.sh 拿它和正在运行的版本比；uninstall.sh 删掉它。
 # 幂等：重跑安全。源码变了会原地重装插件：lib/ 缺失、或 src/ 与构建输入比 lib/index.js 新（git pull 之后）
 #       时先重建再装；已装目录里的包文件和源码对不上（被删改过）也重装。每次重装都把源码副本整个换入
 #       node_modules/dsh-superagent 并核对摘要（pnpm 只负责依赖与锁文件，见步骤 2）。cordis.patch.yml 只并入/
@@ -41,6 +45,8 @@ STATE_DIR=""
 BASE_URL="http://127.0.0.1:4001/v1"
 MODEL_ID="glm-5.3-flash"
 SUPERAGENT_SRC="$REPO_ROOT/app/superagent"
+ALLOW_UNVERIFIED=0
+RECORD_TOOL="$REPO_ROOT/scripts/dsbot-provision/install-record.mjs"
 
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -48,6 +54,7 @@ while [ $# -gt 0 ]; do
     --base-url)       BASE_URL="$2"; shift 2 ;;
     --model)          MODEL_ID="$2"; shift 2 ;;
     --superagent-src) SUPERAGENT_SRC="$2"; shift 2 ;;
+    --allow-unverified) ALLOW_UNVERIFIED=1; shift ;;
     --appimage)       runtime_set_appimage "$2"; shift 2 ;;
     --app-dir)        runtime_set_app_dir "$2"; shift 2 ;;
     -*) echo "unknown flag: $1" >&2; exit 2 ;;
@@ -105,6 +112,25 @@ runtime_resolve || {
   echo "FAIL: 找不到可用的 node + pnpm——加 --appimage <DS-Bot 的 AppImage 路径> 用它自带的运行时，或 npm i -g pnpm@11" >&2
   exit 2; }
 runtime_describe
+
+# 版本门槛（2026-12-08，已知缺陷 K-032）：没在这个 DS-Bot 版本上验证过就不装。放在动任何文件之前——走到 FAIL 那一步时
+# 数据目录原样。清单在 verified-versions.txt；要试没验证过的版本加 --allow-unverified（装完跑 health-check，读数不对就换回）。
+DSBOT_VERSION="$(dsbot_version "$APP_DIR")"
+VERSION_STATE="unknown"
+if [ -z "$DSBOT_VERSION" ]; then
+  echo "  version: 没读到 DS-Bot 的版本（没给 --appimage / --app-dir，也没有正在运行的引擎）——这次不核对；下次带上其中一个就能核对"
+elif dsbot_verified "$DSBOT_VERSION"; then
+  VERSION_STATE="verified"
+  echo "  version: DS-Bot $DSBOT_VERSION（验证过）"
+elif [ "$ALLOW_UNVERIFIED" = 1 ]; then
+  VERSION_STATE="unverified"
+  echo "  version: DS-Bot $DSBOT_VERSION（没验证过；--allow-unverified 放行——装完跑 scripts/health-check.sh，读数不对就换回验证过的版本）"
+else
+  echo "FAIL: DS-Bot $DSBOT_VERSION 还没验证过（验证过：$(dsbot_verified_list)）——什么都没动。" >&2
+  echo "  -> 想继续试：加 --allow-unverified 重跑；装完跑 scripts/health-check.sh，读数不对就换回验证过的版本。" >&2
+  echo "  -> 想稳妥：换用验证过的 DS-Bot（下载地址和核对命令见 scripts/dsbot-provision/README.md「准备」）。" >&2
+  exit 2
+fi
 
 # npm registry：构建（devDependencies）与安装（插件依赖）两步统一用它。npm 直连不通，默认 npmmirror 镜像。
 # 2026-11-24 实测：此前只有 pnpm add 带了镜像，首次构建的 pnpm install 直连 registry.npmjs.org（国内 2–47 KiB/s）。
@@ -324,10 +350,25 @@ rm -f "$PATCH_TMP"
 # 6) 崩溃自愈前置：清 stale 锁（kill -9 残留——runtime.ts 已有重试，这里双保险）
 rm -f "$DSH_HOME_DIR/bot/state.lock" 2>/dev/null || true
 
+# 安装记录：装的时候 DS-Bot 是哪个版本。第一次装的时间沿用旧记录里的（重跑、升级安装器不会把它刷成今天）。
+RECORD="$PROFILE_DIR/.hivebot-install.json"
+NOW="$(date -u +%Y-%m-%dT%H:%M:%SZ)"
+FIRST="$("$NODE_BIN" "$RECORD_TOOL" "$RECORD" get installedAt 2>/dev/null || true)"
+if [ -n "$APPIMAGE" ]; then RECORD_SOURCE="appimage:$APPIMAGE"; elif [ -n "$APP_DIR" ]; then RECORD_SOURCE="app-dir:$APP_DIR"; else RECORD_SOURCE=""; fi
+# 记录只是给 health-check 对照用的，写不成不算安装失败（上面几步都已落盘）：打警告、退出码不变。
+if "$NODE_BIN" "$RECORD_TOOL" "$RECORD" set "dsBotVersion=${DSBOT_VERSION:-unknown}" "versionState=$VERSION_STATE" "installedAt=${FIRST:-$NOW}" "updatedAt=$NOW" \
+     "pluginDigest=$DIGEST" "source=$RECORD_SOURCE" "platform=linux"; then
+  echo "  record:  wrote $RECORD"
+else
+  RECORD_WARN=1
+  echo "  record:  WARN 没写成 $RECORD（不影响安装；health-check 的 [0/5 版本] 会显示没有安装记录）" >&2
+fi
+
 echo "provisioned: $HOME_DIR"
 echo "  patch:   $PROFILE_DIR/cordis.patch.yml ($(grep -c 'id:' "$PROFILE_DIR/cordis.patch.yml") id refs)"
 echo "  plugin:  $PROFILE_DIR/node_modules/dsh-superagent"
 echo "  state:   $STATE_DIR"
+if [ -z "${RECORD_WARN:-}" ]; then echo "  record:  $RECORD"; fi
 if [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
   echo "提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY。key 不写进任何文件，DS-Bot 进程启动时自己读它——"
   echo "      桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见 scripts/dsbot-provision/README.md 第 2 步。"

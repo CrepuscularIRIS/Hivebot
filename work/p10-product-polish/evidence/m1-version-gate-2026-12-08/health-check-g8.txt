@@ -1,0 +1,7 @@
+[0/5 版本] **不一致**：装插件时 DS-Bot 0.3.8，现在运行的是 0.4.7——出问题先换回 0.3.8，或在现在这个版本上重跑安装器
+[1/4 引擎] processes=1
+[2/4 web] port=38053 code=401
+[3/4 面板] chief=OK 1c2f7750
+[4/4 SuperAgent] orchestrator=ready masterId=1c2f7750 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康（注意：现在运行的 DS-Bot 是 0.4.7，装插件时是 0.3.8——版本不一致，见上面 [0/5 版本]）

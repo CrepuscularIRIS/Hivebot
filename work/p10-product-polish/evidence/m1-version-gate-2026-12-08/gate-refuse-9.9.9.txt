@@ -1,0 +1,4 @@
+  runtime: DS-Bot 自带 node v22.23.4 / pnpm 11.7.0
+FAIL: DS-Bot 9.9.9 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。
+  -> 想继续试：加 --allow-unverified 重跑；装完跑 scripts/health-check.sh，读数不对就换回验证过的版本。
+  -> 想稳妥：换用验证过的 DS-Bot（下载地址和核对命令见 scripts/dsbot-provision/README.md「准备」）。

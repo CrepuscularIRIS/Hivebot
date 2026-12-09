@@ -20,6 +20,29 @@ RUNTIME_PATH="$PATH"  # 跑 pnpm 时用的 PATH（用自带 node 时把它所在
 PNPM=()               # pnpm 命令（数组）
 RUNTIME_KIND=""
 
+# DS-Bot 的版本：<resources/app>/package.json 顶层的 version（0.3.8 与 0.4.7 的文件里 "version" 只出现这一次）。
+# 读不到回空串。只用 grep / sed，不依赖 node：health-check.sh 在没装 node 的机器上也要读。
+dsbot_version() {
+  [ -f "$1/package.json" ] || return 0
+  grep -oE '"version"[[:space:]]*:[[:space:]]*"[^"]*"' "$1/package.json" 2>/dev/null | head -n 1 | sed 's/.*"\([^"]*\)"$/\1/'
+  return 0
+}
+
+# 验证过的版本清单：本目录的 verified-versions.txt（每行一个，# 开头是注释）。Windows 增强包带的是同一份文件。
+PROVISION_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VERIFIED_FILE="$PROVISION_DIR/verified-versions.txt"
+# 清单的人类可读形式（0.3.8、0.4.7）；清单读不到时回「（读不到清单）」。
+dsbot_verified_list() {
+  local out
+  # 不用 paste -d：它把多字节的「、」只取第一个字节当分隔符（2026-12-08 单测抓到）。
+  out="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | awk '{ if (NR > 1) printf "%s", "、"; printf "%s", $0 }' || true)"
+  printf '%s' "${out:-（读不到清单）}"
+}
+# 这个版本在不在清单里。清单读不到一律算没验证过。
+dsbot_verified() {
+  grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | grep -qxF -- "$1"
+}
+
 # --appimage <文件>：AppImage 自带的解包器只依赖它自己（不需要 FUSE / libfuse2），
 # 只抽出 node、pnpm 和 yaml 库三棵子树（约 135 MB）到临时目录，脚本退出时删除（调用方在 runtime_resolve 之前装 EXIT trap）。
 # yaml 是 DS-Bot 自己读写 cordis.patch.yml 用的库：patch-merge.mjs 借它做条目级合并（2026-11-24 只读审查 #1）。
@@ -79,10 +102,13 @@ runtime_resolve() {
         && "$APPIMAGE" --appimage-extract 'resources/primary-runtime/dependencies/node/*' >/dev/null 2>&1 \
         && "$APPIMAGE" --appimage-extract 'resources/app/node_modules/yaml/*' >/dev/null 2>&1 ) \
       || { echo "FAIL: 无法从 AppImage 里取出自带运行时: $APPIMAGE" >&2
-           echo "  -> 确认它是 DS-Bot 0.3.8 的 AppImage 且有执行权限（chmod +x）；或改用 --app-dir 指向解包目录" >&2
+           echo "  -> 确认它是 DS-Bot 的 AppImage 且有执行权限（chmod +x）；或改用 --app-dir 指向解包目录" >&2
            echo "     （先跑「<AppImage> --appimage-extract」，再指到 squashfs-root）。" >&2; exit 2; }
+    # 版本号要读 resources/app/package.json，它不在上面三棵子树里，单独抽一次（约 0.03 秒）。
+    # 抽不出来不影响安装，只是这次核对不了版本。
+    ( cd "$RUNTIME_TMP" && "$APPIMAGE" --appimage-extract 'resources/app/package.json' >/dev/null 2>&1 ) || true
     if ! _runtime_probe "$RUNTIME_TMP/squashfs-root"; then
-      echo "FAIL: $APPIMAGE 里没有自带的 pnpm（resources/app/node_modules/pnpm/bin/pnpm.mjs）——不是 DS-Bot 0.3.8 的 AppImage？" >&2
+      echo "FAIL: $APPIMAGE 里没有自带的 pnpm（resources/app/node_modules/pnpm/bin/pnpm.mjs）——不是 DS-Bot 的 AppImage？" >&2
       exit 2
     fi
   elif [ -n "$APP_DIR" ]; then

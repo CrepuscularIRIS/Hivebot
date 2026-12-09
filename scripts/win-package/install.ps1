@@ -7,6 +7,9 @@
 #      yaml 库——所以要有 DS-Bot 的安装目录（自动找；找不到时用 -InstallDir 或 -NodeExe 指定），找不到就停下，不覆盖配置。
 #   3. profile 的 package.json：dsh.profile.bundles 注册 dsh-superagent（漏了插件静默不激活）
 #   4. -ApiKey 写进用户环境变量 DSH_LITELLM_API_KEY（key 不落任何文件）
+#   5. 安装记录 profile\.hivebot-install.json：装的时候 DS-Bot 是哪个版本、验证过没有、什么时候装的（排查时对照用）
+# 版本门槛：先读 DS-Bot 的版本（安装目录里 resources\app\package.json）。不在验证过的清单里（同目录 verified-versions.txt，
+#      与 Linux 安装器同一份）就停下、什么都不动——加 -AllowUnverified 才照装，并如实记成 unverified。
 # DS-Bot 还没启动过（profile 不存在）时，按它 0.4.7 首启自己生成的骨架原样建好 profile，再装上面这些。
 # 模板 cordis.patch.win.yml 里的占位符：__STATE_DIR__（<DataRoot>\superagent-state）、__DATA_DIR__（<DataRoot>）、
 # __BASE_URL__（参数 -BaseUrl）、__MODEL_ID__（参数 -Model，模型清单里的 id 和默认模型都用它）。
@@ -20,10 +23,12 @@
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -DataRoot D:\dsbot-data         # 数据目录挪过位置时
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -InstallDir 'D:\Apps\DS-Bot'    # DS-Bot 装在非默认位置、自动找不到时
 #   powershell -ExecutionPolicy Bypass -File install.ps1 -NodeExe 'C:\Program Files\nodejs\node.exe'   # 或：用自己装的 Node 跑合并脚本
+#   powershell -ExecutionPolicy Bypass -File install.ps1 -ApiKey sk-xxx -AllowUnverified      # DS-Bot 的版本没验证过时照装（默认停下）
 #
 # 幂等：重复运行收敛到同一状态。能失败的步骤都在旁边先做完，最后一步才换入；中途失败就重跑。
 # DS-Bot 正在运行时拒绝执行（引擎启动时会把 profile 重新整理一遍，和这里对写会互相覆盖）——先从托盘图标完全退出。
-# 退出码：0 成功；1 DS-Bot 在运行 / 文件缺失 / 拷贝不完整；2 需要 DS-Bot 的安装目录（或 Node）而没找到——什么都没改。
+# 退出码：0 成功；1 DS-Bot 在运行 / 文件缺失 / 拷贝不完整；2 需要 DS-Bot 的安装目录（或 Node）而没找到、或 DS-Bot 的版本没验证过
+#      （加 -AllowUnverified 放行）——这两种都是什么都没改。
 [CmdletBinding()]
 param(
     [string]$ApiKey = '',
@@ -31,7 +36,8 @@ param(
     [string]$Model = 'glm-5.3-flash',
     [string]$DataRoot = (Join-Path $env:USERPROFILE '.ds-bot'),
     [string]$InstallDir = '',
-    [string]$NodeExe = ''
+    [string]$NodeExe = '',
+    [switch]$AllowUnverified = $false
 )
 . (Join-Path $PSScriptRoot 'hivebot-common.ps1')
 
@@ -47,6 +53,13 @@ foreach ($f in @($Overlay, $Template, $Merge)) {
     if (-not (Test-Path -LiteralPath $f)) { Fail "缺文件: $f（请在解压后的完整目录里运行）" }
 }
 Resolve-Runner $NodeExe $InstallDir
+if (-not (Test-Path -LiteralPath (P @($PSScriptRoot, 'verified-versions.txt')))) { Fail '缺文件: verified-versions.txt（请在解压后的完整目录里运行）' }
+# 版本门槛（2026-12-08，已知缺陷 K-032）：这个 DS-Bot 版本没验证过就不装。放在动任何文件之前——走到 FAIL 那一步时数据目录原样。
+$DsBotVersion = Get-AppVersion $AppDir
+$VersionState = Assert-DsBotVersion $DsBotVersion ([bool]$AllowUnverified)
+if ($DsBotVersion -eq '') { $DsBotVersion = 'unknown' }
+$RecordSource = ''
+if ($null -ne $DsBotDir) { $RecordSource = 'install-dir:' + $DsBotDir } elseif ($Runner -ne '') { $RecordSource = 'node-exe:' + $Runner }
 
 $DataRoot   = [System.IO.Path]::GetFullPath($DataRoot)
 $ProfileDir = P @($DataRoot, 'profiles', 'ds-bot')
@@ -60,6 +73,7 @@ $OldDir      = $PluginDst + '.old'
 $TmpRendered = $Patch + '.hivebot-rendered'
 $TmpMerged   = $Patch + '.hivebot-merged'
 $TmpPkg      = $PkgPath + '.hivebot-tmp'
+$TmpRecord   = P @($ProfileDir, '.hivebot-install.json.hivebot-tmp')
 $NewLine = [Environment]::NewLine
 
 # DS-Bot 0.4.7 首次启动时自己会在 profiles\ds-bot 下建这四个文件（2026-12-08 版本 0.4.7 实测，逐字照抄，只多注册一个 bundle）。
@@ -108,7 +122,7 @@ autoInstallPeers: false
 
 try {
     # 上次中途失败留下的临时目录 / 临时文件先清掉
-    foreach ($stale in @($NewDir, $OldDir, $TmpRendered, $TmpMerged, $TmpPkg)) {
+    foreach ($stale in @($NewDir, $OldDir, $TmpRendered, $TmpMerged, $TmpPkg, $TmpRecord)) {
         Remove-Item -LiteralPath $stale -Recurse -Force -ErrorAction SilentlyContinue
     }
 
@@ -214,8 +228,10 @@ try {
             Write-Warning '未传 -ApiKey，用户环境变量里也没有 DSH_LITELLM_API_KEY：DS-Bot 界面里不会出现我们的模型。重跑本脚本时带上 -ApiKey。'
         }
     }
+
+    Write-InstallRecord $ProfileDir $DsBotVersion $VersionState $OverlayDigest $RecordSource
 } finally {
-    foreach ($tmp in @($NewDir, $TmpRendered, $TmpMerged, $TmpPkg)) {
+    foreach ($tmp in @($NewDir, $TmpRendered, $TmpMerged, $TmpPkg, $TmpRecord)) {
         Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
     }
 }
@@ -225,6 +241,7 @@ Write-Host '安装完成。落盘位置：'
 Write-Host "  插件:   $PluginDst"
 Write-Host "  配置:   $Patch"
 Write-Host "  状态:   $StateDir"
+Write-Host "  记录:   $(P @($ProfileDir, '.hivebot-install.json'))（装的时候 DS-Bot 是哪个版本）"
 if ($null -ne $DsBotDir) { Write-Host "  合并用: $DsBotDir（DS-Bot 自带的运行环境和 yaml 库）" }
 Write-Host ''
 Write-Host '下一步：'

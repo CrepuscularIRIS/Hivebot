@@ -1,0 +1,13 @@
+== python3 -m pytest -q scripts/tests (2026-12-08 21:29)
+..........                                                               [100%]
+82 passed in 1.16s
+
+== bash scripts/tests/model_check_test.sh
+ok   没有 /models 的网关加 --no-chat：只报能连上（rc=0）
+pass=10 fail=0
+
+== bash scripts/tests/headless-engine_test.sh
+ok      engine_wait：地址连不上时返回 1 并清空 URL、PORT
+pass=11 fail=0
+
+== node: v22.23.4  pwsh: 7.4.6

@@ -1,0 +1,5 @@
+# 安装器验证过的 DS-Bot 版本，每行一个。验证过 = 在这个版本上 fresh-boot 全过、图形界面走查过，证据在 work/p10-product-polish/。
+# 版本不在这个清单里时安装器会停下（什么都不动），加 --allow-unverified 才照装；Windows 增强包带的是同一份文件，开关是 -AllowUnverified。
+# 新版本先单独测，通过了再加进来，并在 work/LOG.md 留证据。
+0.3.8
+0.4.7

@@ -4,7 +4,7 @@ r"""证据目录里的 SHA256SUMS 必须跟着仓库走、并且一直是准的�
 `sha256sum -c` 全是「No such file or directory」。另外 7 个早先的证据目录，在第 21 轮改过判据脚本、加过文件、
 去掉过日志之后没有重新生成清单，在 main 上校验不过或漏登记文件——一直没有工具查。
 这里对 work/p10-product-polish/evidence 下每一份 SHA256SUMS 查三件事：路径都是相对它自己目录的；
-在本目录里校验通过；目录里没有漏登记的文件（符号链接按它指向的文件算）。
+在本目录里校验通过；目录里入库的文件没有漏登记的（本地没入库的日志不算）。
 
 生成或更新清单，在证据目录里跑（临时文件不要放在本目录，否则 find 会把它也列进去）：
   find . \( -type f -o -type l \) ! -name 'SHA256SUMS*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > /tmp/某处/sum
@@ -50,14 +50,20 @@ def test_every_manifest_verifies_inside_its_own_directory():
     assert failed == [], failed
 
 
-def test_no_evidence_file_is_left_out_of_its_manifest():
+def tracked_files(directory):
+    """git 跟踪的文件。清单管的是入库的文件；本地没入库、被 .gitignore 挡着的日志不算（主工作区里就有）。"""
+    r = subprocess.run(["git", "ls-files", "-z", "--", "."], cwd=directory, capture_output=True)
+    assert r.returncode == 0, r.stderr
+    return [p for p in r.stdout.decode("utf-8").split("\0") if p]
+
+
+def test_no_tracked_evidence_file_is_left_out_of_its_manifest():
     left_out = []
     for m in MANIFESTS:
         listed = listed_paths(m)
-        for f in m.parent.rglob("*"):
-            if not f.is_file() or f == m or f.name.startswith("SHA256SUMS") or "__pycache__" in f.parts:
+        for rel in tracked_files(m.parent):
+            if pathlib.PurePosixPath(rel).name.startswith("SHA256SUMS"):
                 continue
-            rel = f.relative_to(m.parent).as_posix()
             if rel not in listed:
                 left_out.append((str(m.relative_to(REPO)), rel))
     assert left_out == [], left_out

@@ -42,11 +42,17 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 首启会生成 profile 骨架（上面三个文件），第 3 步就写在这份骨架上。跳过会报 `FAIL: DS-Bot profile skeleton missing`。
 
+**第一次启动之前，建议先关掉 DS-Bot 的自动更新**（一条命令；原因见「自动更新」一节）：直接运行 AppImage 的机器上，它会在你第一次退出时把 AppImage 换成没验证过的新版本、删掉旧的，第 3 步里的 `$APPIMAGE` 就指向一个不存在的文件了。
+
+```sh
+bash scripts/dsbot-provision/auto-update.sh off      # 只写 DS-Bot 的一个设置文件；想打开用 on，看状态用 status
+```
+
 **「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程：`pkill -TERM -f squashfs-root/dsbot`（这条在解包运行的方式下实测过；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`。退出后跑上面那行 `ls`，三个文件都在就对了。
 
 0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**（0.4.7 上点完对话框就关了，不用再点 Continue）；以后可以在 Settings → About DS Bot → Privacy 改。
 
-上游出了新版本时，0.4.7 每次启动还会在几秒后弹一个「DS Bot x.y.z is out」更新对话框（2026-12-09 是 0.4.9，上游出了新版就会变；焦点在 **Download** 上，别直接回车），点 **Not now** 关掉——只关这一次，下次启动还会弹。
+上游出了新版本时，0.4.7 每次启动还会在几秒后弹一个「DS Bot x.y.z is out」更新对话框（2026-12-09 是 0.4.9，上游出了新版就会变；焦点在 **Download** 上，别直接回车），点 **Not now** 关掉——只关这一次，下次启动还会弹。这是解包启动时的样子；直接运行 AppImage 时它还会自己下载并换上新版本（见「自动更新」）。
 
 > 还在用 0.3.8：首启弹的是「DS Bot 0.3.10 is out」更新对话框（默认焦点在 **Download** 上，别直接回车），点 **Not now** 关掉。
 
@@ -157,9 +163,9 @@ DS-Bot 0.4.7 带自动更新，而且**两种启动方式行为不一样**（202
 
 **想留在验证过的版本**（推荐；新版本先单独测，通过了才加进 `verified-versions.txt`）：
 
-1. **第一次启动之前**就关掉自动更新：建文件 `~/.config/DS Bot/update-prefs.json`，内容 `{"autoUpdate": false}`（实测这样第一次启动就不会下载：等了 180 秒没有更新框、没有下载目录，退出后 AppImage 原样）。
+1. **第一次启动之前**就关掉自动更新：`bash scripts/dsbot-provision/auto-update.sh off`（只写 DS-Bot 的一个设置文件 `~/.config/DS Bot/update-prefs.json`，内容 `{"autoUpdate": false}`，和 DS-Bot 自己写的格式相同；DS-Bot 开着的时候它不肯改——先完全退出。实测这样第一次启动就不会下载：等了 180 秒没有更新框、没有下载目录，退出后 AppImage 原样）。看当前状态：`… auto-update.sh status`；想打开：`… auto-update.sh on`。
 2. **已经下载了才想起来**：打开 DS-Bot → 侧栏底部 **Account** → **Settings** → 跳过新手引导（**Skip**）→ 左栏 **About DS Bot** → **Updates** 下面的 **Automatic updates** 开关关掉。实测关掉后退出：日志写「Update will not be installed on quit because autoInstallOnAppQuit is set to false.」，AppImage 没被换。
-3. 已经被换了版本：重新下载验证过的那份（见「准备」），换成它的文件名；数据目录不用动。
+3. 已经被换了版本（目录里只剩 `DS-Bot-0.4.9-…AppImage`；照旧文件名跑第 3 步会报 `FAIL: --appimage 文件不存在`，安装器会提示同一目录里有一份新版本）：先做第 1 条关掉自动更新（不关的话换回去还会被换掉），再重新下载验证过的那份（见「准备」），`APPIMAGE` 换成它的文件名，重跑第 3 步；数据目录不用动。
 
 安装器结尾会打印一行 `update:`（已下载了没验证过的版本时是 **注意**），健康检查也多了一行 `[更新]`。这两个读数来自 DS-Bot 的偏好文件和下载目录，上游改了名字就不准——以界面为准。
 
@@ -220,7 +226,7 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | `FAIL: superagent install (原 patch 未动)` | 插件依赖没装上（多半是网络或 registry；你按了 Ctrl-C 也是这句）——输出尾部有 pnpm 的报错；原 patch 没动，恢复后重跑 |
 | `FAIL: 已装插件文件与源码不一致（原 patch 未动）` / `FAIL: 插件文件换入失败（原 patch 未动）` | 换入后核对摘要没过。原配置没动，旧包还在——重跑第 3 步；仍失败时把这行报错连同 `node_modules/dsh-superagent` 目录里有什么一起反馈给我们 |
 | `FAIL: 合并 cordis.patch.yml 失败——原文件没动。`（后面提示加 `--appimage`） | 没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里已经有 DS-Bot 设置界面写入的条目——条目级合并要借 DS-Bot 自带的 yaml 库，带上再跑 |
-| `FAIL: --appimage 文件不存在` / `…没有执行权限` | `--appimage` 的路径写错（相对路径按当前目录算）或忘了 `chmod +x` |
+| `FAIL: --appimage 文件不存在` / `…没有执行权限` | `--appimage` 的路径写错（相对路径按当前目录算）或忘了 `chmod +x`。如果后面还跟着「同一个目录里有一份 DS-Bot：DS-Bot-x.y.z-…AppImage」，是被 DS-Bot 的自动更新换了版本（直接运行 AppImage 时，第 1 步首启后退出就会发生）——按「自动更新」一节第 3 条处理 |
 | `FAIL: 无法从 AppImage 里取出自带运行时` | 它不是 DS-Bot 的 AppImage（实证到 0.4.7），或没有执行权限；也可以解包后用 `--app-dir ./squashfs-root` |
 | `FAIL: 没法只摘安装器写的条目——什么都没动，cordis.patch.yml 原样。`（后面提示加 `--appimage`） | 撤销时没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里有别的条目——撤销也要做条目级合并，带上再跑 |
 | `nothing to undo: …/profiles/ds-bot not found` | 这个 home 还没用 DS-Bot 启动过（没有 profile 目录），没有可撤销的东西 |

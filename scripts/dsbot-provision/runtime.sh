@@ -49,8 +49,29 @@ dsbot_verified() {
 runtime_set_appimage() {
   # 相对路径在这里就补成绝对路径：解包前会先 cd 进临时目录，到那时相对路径就找不到了（2026-11-24 只读审查 #4）
   case "$1" in /*) APPIMAGE="$1" ;; *) APPIMAGE="$(pwd)/$1" ;; esac
-  [ -f "$APPIMAGE" ] || { echo "FAIL: --appimage 文件不存在: $1" >&2; exit 2; }
+  if [ ! -f "$APPIMAGE" ]; then
+    echo "FAIL: --appimage 文件不存在: $1" >&2
+    _runtime_appimage_siblings "$APPIMAGE"
+    exit 2
+  fi
   [ -x "$APPIMAGE" ] || { echo "FAIL: --appimage 文件没有执行权限——先 chmod +x：$APPIMAGE" >&2; exit 2; }
+}
+
+# --appimage 指的文件不在时，看看同一个目录里是不是有别的 DS-Bot AppImage，有就多说几句（p10 第 24 轮，2026-12-09）：
+# 直接运行 AppImage 时，DS-Bot 的自动更新会在退出时把 AppImage 换成新版本、删掉旧文件，README 里写的文件名就对不上了。
+# 只认文件名 DS-Bot-<版本>-linux-<架构>.AppImage，最多列 3 个。说的是「如果是」——也可能是路径写错了。
+_runtime_appimage_siblings() {
+  local f n=0
+  for f in "$(dirname -- "$1")"/DS-Bot-*-linux-*.AppImage; do
+    [ -e "$f" ] || continue
+    n=$((n + 1))
+    [ "$n" -le 3 ] && echo "  同一个目录里有一份 DS-Bot：$(basename -- "$f")" >&2
+  done
+  [ "$n" -gt 0 ] || return 0
+  echo "  -> 如果是被 DS-Bot 的自动更新换了版本（直接运行 AppImage 时，它退出时会把 AppImage 换成新的，旧文件就没了）：" >&2
+  echo "     想留在验证过的版本：先关掉自动更新（bash scripts/dsbot-provision/auto-update.sh off），再重新下载验证过的 DS-Bot（scripts/dsbot-provision/README.md「自动更新」）；" >&2
+  echo "     想试新版本：把 --appimage 换成上面这个文件，再加 --allow-unverified（这个版本没验证过）。" >&2
+  return 0
 }
 
 # --app-dir <目录>：AppImage 解包目录（squashfs-root）、resources 目录或 resources/app 本身。

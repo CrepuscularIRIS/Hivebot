@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-08（第 12 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
+更新到 2026-12-08（第 14 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -14,11 +14,11 @@
 | K-016 | 模型的 key 靠环境变量 `DSH_LITELLM_API_KEY`。桌面启动的 DS-Bot 看不到它时，首屏只有「Sign in to DeepSeek / Open settings…」，没有任何提示；安装器会在结尾提示，但界面里仍然没有 | 第一次用最容易卡住的一步 | 未修（界面内提示做不到，只能靠文档）；`scripts/model-check.sh` 能一句话报出「没有 key」 | 0.3.8 走查 F03；0.4.7 走查 N03 |
 | K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过。首次安装还需要联网构建（仓库里没带构建产物时），外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | 别人照教程自装时可能卡在网关或构建 | 未修 | 安装器 README 排障表；work/LOG.md |
 | K-018 | 被 0.4.7 写过的数据目录换回 0.3.8：无界面引擎上起过一次，健康检查全绿；图形界面上没试。0.4.8 也还没跟 | 回退优先还是回到「升级前备份」那个目录 | 未修 | 安装器 README「升级 DS-Bot」；evidence/m3-fault-injection-2026-12-08/README.md |
-| K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 约 12 次里 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里，0.4.7 的回归输出里还没见到）：结果文件在，但会话记录里认不出是谁写的。原因没查清 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式 | 未修 | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail.txt |
+| K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 到第 7 轮为止 14 次里失败 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里；0.4.7 上到第 14 轮为止，连跑 12 次加此前的各次都没再出现）：结果文件在，但会话记录里认不出是谁写的。原因没查清——那两次的现场没有留下来 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式（cp、mv、python 这类写法现有规则确实认不出，12 次里模型没这么写过） | 未修（低频、未复现）。第 13、14 轮起回归在 A4-worker 不是 PASS 时保留现场并逐会话打印原因，再出现时能直接定位 | work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/README.md；那次失败的输出 evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail-038.txt |
 | K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/
 | K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上
 
-## 二、还没修的（归 DS-Bot，演示和验收时要绕开或说明）
+## 二、归 DS-Bot 的限制与行为说明（不是我们能修的；演示和验收时要绕开或说明，其中写明「不是缺陷」的只是行为记录）
 
 | 编号 | 现象 | 出处 |
 |---|---|---|
@@ -31,9 +31,10 @@
 | K-026 | 上游出了新版本时，每次启动几秒后都弹「DS Bot x.y.z is out」更新对话框，焦点在 Download 上；点 Not now 只关这一次（2026-12-08 发布 0.4.8 后 0.4.7 上实测，三次启动三次弹） | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/README.md；0.3.8 走查 F01 |
 | K-027 | Bot 详情的 Agent preset 下拉里，Minimal mode 的说明文字（红字）和上一项挤在一起；去掉插件的预设后依然如此 | 同上，截图 shots/03-bot-preset-dropdown.png |
 | K-028 | 设置窗口里点左栏的 Plugins，整个设置窗口会关掉（要点底栏的插头才能进 Plugins）。用 CDP 真鼠标点击复现两次，人工点没试 | 同上（待复核） |
-| K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md |
-| K-033 | 活做到一半时引擎重启（正常退出或崩溃），worker 恢复后是把整件事从头再做一遍，不是接着断点做：先等 40 秒的活会重新等 40 秒；有副作用的步骤可能执行两次 | 第 10 轮 `evidence/m3-soak-20-2026-12-08/README.md`（时间线 `timeline-run4-units-11-16.txt`） |
+| K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md。**更正（2026-12-09）**：这是引擎被杀时正有工具调用在跑的形态；没有在跑的工具调用时，Try again 后 worker 自己接着干，不出现这张卡片（K-033） |
+| K-033 | 活做到一半时引擎重启（正常退出或崩溃），worker 恢复后是把整件事从头再做一遍，不是接着断点做：先等 40 秒的活会重新等 40 秒；有副作用的步骤可能执行两次 | 第 10 轮 `evidence/m3-soak-20-2026-12-08/README.md`（时间线 `timeline-run4-units-11-16.txt`）。第 14 轮看到恢复的另一种形态：引擎被杀时没有工具调用在跑，Try again 后 worker 自己开了新一轮接着干（会话里写「DeepSeek Harness restarted while you were working…」），先花约 50 秒弄清进度，再把 sleep 从头做一遍；有工具调用在跑时才变成要人点 Continue 的暂停卡片（K-029） |
 | K-036 | Bot 在等后台任务（`job_output wait`）时，状态接口 `/api/bot` 的 `activity` 不能当「它在不在干活」的判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲（键为空）。界面上的「On it…」不是从它来的；这段时间界面上并不像卡住——侧栏写「On it…」、会话页有带计时的状态行和停止键（第 12 轮复核）。另：等待期间状态行有时只写笼统的「On it…」，不说在等什么；Chief 派完活自己的页面上没有「正在等谁」的常驻标记，只有委派标记和它的说明 | 归 DS-Bot，不是缺陷；写自动判据时看侧栏文字或会话事件，不看 `activity` | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md |
+| K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活 | 用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记） | 说明（归 DS-Bot，模型的开场行为，我们不改） | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
 
 ## 三、已经修掉的（留档）
@@ -54,6 +55,8 @@
 | K-012 | `health-check.sh` 的 `[1/4 引擎] processes=N` 数的是全机的引擎进程 | PR #15：只数监听选中端口的进程 |
 | K-032 | 安装器不检查 DS-Bot 的版本：对没验证过的版本照装，也不记录「装的时候是哪个版本」 | 第 11 轮：动手之前先读版本，不在验证过的清单里就停下、什么都不动（放行开关 Linux 是 `--allow-unverified`、Windows 是 `-AllowUnverified`）；装完把版本记进 profile 的 `.hivebot-install.json`，健康检查第一行 `[0/5 版本]` 拿它和运行中的版本比。证据 work/p10-product-polish/evidence/m1-version-gate-2026-12-08/ |
 | K-035 | 回归脚本 `fresh-boot.sh` 不写明跑在哪个 DS-Bot 版本上：第 7 到 10 轮的合并后回测实际跑在 0.3.8 引擎上，证据被标成 0.4.7 | 第 11 轮：加基线守卫——试验目录里的版本不是 `verified-versions.txt` 的最后一个（当前基线）就直接判失败，第一行和最后一行都写明版本；六份标错的证据改名为 `-038.txt` 并在各目录 README 里更正。证据同上 |
+| K-037 | 回归里 A4-worker 判失败时不保留现场、不说明是哪一种情况，只能重跑碰运气（K-019 因此一直没抓到） | 第 13、14 轮：失败时把会话记录存到试验目录的 `a4-fail-scenes/`，并逐会话打印原因（counted / orchestration-in-session / not-recognized / no-marker-call）；6 条单测；证据 work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/ |
+| K-038 | 两份图形界面判据（崩溃恢复、等后台任务）的输出不写被测的 DS-Bot 版本，留证事后核对不了版本；另外四处毛病：中止时按「不通过数 0」误报 PASS、探针打印完不退出、引擎刚重启时读状态立刻报错、按侧栏文字猜在不在干活 | 第 14 轮：加基线守卫（第一行写版本，不是基线就拒绝）；没跑完只报 ABORTED；探针显式退出、轮询容错；改看 ds-bot 自己的侧栏标记。两份都在 0.4.7 上重跑通过，输出带版本行，见 evidence/m3-crash-recovery-2026-12-08/ 与 evidence/m2-idle-look-2026-12-08/ |
 
 ## 四、说明
 

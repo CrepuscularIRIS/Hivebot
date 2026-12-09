@@ -73,6 +73,7 @@ bash work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/scripts/a4-flake-hu
 | `runs/run1-trace.jsonl … run12-trace.jsonl` | 每次跑完后对同一个 home 的逐会话诊断 |
 | `diagnosis-demo.txt` | 手工搭的假会话：worker 用 cp 写，诊断指出 not-recognized |
 | `scripts/a4-flake-hunt.sh` | 连跑脚本 |
+| `fresh-boot-post-merge-047.txt` | PR #30 合并后在 main 上重跑回归的输出（回归脚本自己改过，所以要重跑） |
 | `SHA256SUMS` | 本目录全部文件的校验和 |
 
 ## 没做的、要注意的

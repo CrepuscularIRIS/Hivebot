@@ -32,7 +32,7 @@
 | `bind-latency-before-fix.txt` | 旧实现、`bot/` 晚于插件初始化出现：Chief 出现后 **57,809 毫秒**才绑上 |
 | `bind-latency-normal-flow.txt` | 旧实现、README 的流程：首启 318 毫秒，重启 3 毫秒（所以 Linux 教程流程里看不出问题） |
 | `fresh-boot-047.txt` | 改后完整回归：exit 0；A2.5「bound 259ms after Chief appeared」；A3、A4、A5、A6、A7 全过 |
-| `fresh-boot-old-watcher-mutant.txt` | 把 `master-id.ts` 换回旧版的构建跑同一份回归：A2.5 FAIL，exit 1（已装入口的摘要与变异构建一致） |
+| `fresh-boot-old-watcher-mutant.txt` | 把 `master-id.ts` 换回旧版的构建跑同一份回归：A2.5 FAIL（已装入口的摘要与变异构建一致）。**输出文件里没有留退出码行**，exit 1 是按 `fresh-boot.sh` 的逻辑（A2.5 FAIL 即退出 1）写的，没有原始输出支撑；以后重跑时补 |
 | `health-check-after-engine-start-rotated-home.txt` | 引擎刚起来就查，而且这个 home 的 Chief 已换过一段：`bind=CONSISTENT`、权限 OK、全链健康、rc=0，用时 212 毫秒 |
 | `stale-eval-upgrade-fixed.txt` | 旧版本 a6e2ed46 在评估进行中被退出 → 装新版 → 重启：**44 毫秒**重判完；Chief 空下来后新发的话 362 毫秒记账 |
 | `stale-eval-upgrade-without-fix.txt` | 同一场景，构建里去掉启动时重排这一行：**105,904 毫秒**后才重判 |
@@ -40,7 +40,7 @@
 
 ## 复现
 
-- 绑定延迟：`scripts/bind-latency.sh`（先启动再装）与 `scripts/bind-latency-2.sh`（启动前删掉 `bot/`）；探针是 `scripts/bind-latency.mjs`。
+- 绑定延迟：`scripts/bind-latency.sh`（先启动再装）与 `scripts/bind-latency-2.sh`（启动前删掉 `bot/`）；探针是 `scripts/bind-latency.mjs`。这两个脚本写死了 `DSBOT_TRIAL=/tmp/bot-demo-047`，并且调用的是 `/tmp/bot-demo-047/bind-latency.mjs`——复跑前要先把探针拷到那里，或改掉路径。
 - 升级场景：`scripts/stale-eval-upgrade.sh <新插件源码目录> <标签>`。它先用 `git archive a6e2ed46` 构建旧版，装上、发一句要派活的话，等插件库里出现进行中的评估就退出引擎，再装新版并重启计时。`bot-idle.mjs` 用来等 Chief 空下来。
 - 换段后的读数：`scripts/rotate.mjs <地址文件>`（调 `new-part`），再跑 `scripts/health-check.sh`。
 - 变异：`scripts/` 之外，旧监听的构建是「新源码 + HEAD 版 `src/app/master-id.ts`」，去掉重排的构建是把 `runtime.ts` 里那一行调用改成不调用。

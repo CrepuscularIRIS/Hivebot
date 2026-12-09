@@ -66,11 +66,11 @@
 
 | 文档 | 位置 | 状态 |
 |---|---|---|
-| 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 未开始 |
-| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮，24 条，随每轮更新） |
-| 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 未开始 |
+| 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 草稿（第 13 轮）：来源标注、功能与非功能需求、验收表摘录；AC-3 锚点等未定项列在 §10 |
+| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，随每轮更新） |
+| 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 草稿（第 13 轮）：十项里 2 项通过、2 项部分通过，其余未验或未做；复跑人全是执行者本人（AC-10 未做） |
 | 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 未开始 |
-| AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 未开始 |
+| AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 草稿（第 13、14 轮）：21 条、五类，每条带出处；由犯错的同一个 AI 自行整理，不是独立审计 |
 | 更新说明 | docs-public/RELEASE-NOTES.md | 已有，持续更新 |
 
 ## 6. 现在做什么
@@ -95,7 +95,7 @@
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
 - [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04 第 7 轮已做（插件启动时滤掉预设登记处列表里的两个内部预设；界面实测脚本 evidence/m2-ui-footprint-2026-12-08/，旧构建必红）；N05 是上游下拉自身的排版问题（Minimal mode 的说明文字也挤），与插件无关；N06 Chief 建 bot 要 85 秒；N11 第 7 轮已做（只数监听选中端口的进程）；N10 描述已改，「没有版本号」是上游列表的样式，所有插件都不显示；N12 Models 页扫的是真实机器的 PATH。
 - [ ] M1：上游在 2026-12-08 发布了 DS-Bot 0.4.8（v0.4.8，19:19Z；更新框文案：统一的模型与本地 CLI Agent 切换器、配额探测）。按「用户可见收益对比升级成本」决定跟不跟；换基座单独一轮、可回退。换之前 0.4.7 每次启动都会弹更新框（演示脚本和走查脚本先点 Not now）。
-- [ ] M3：`fresh-boot.sh` 的 A4-worker 偶发 FAIL（2026-12-08 约 12 次里 1 次：marker 文件在，但会话记录里认不出是谁写的）。查清是判据漏认某种写入方式，还是时序；查清之前回归里看到 A4-worker FAIL 先重跑一次留现场。
+- [ ] M3：`fresh-boot.sh` 的 A4-worker 偶发 FAIL（2026-12-08 约 12 次里 1 次：marker 文件在，但会话记录里认不出是谁写的）。查清是判据漏认某种写入方式，还是时序；查清之前回归里看到 A4-worker FAIL 先重跑一次留现场。 **第 13、14 轮进展：没复现（0.4.7 上连跑 12 次全过，worker 每次都用 `write` 写）；回归加了现场保留和逐会话诊断（K-037），再出现时能直接定位；K-019 降为低频、未复现，不关闭。证据 evidence/m3-a4-flake-2026-12-08/。**
 - [x] M3：图形界面里的 Paused delegation 卡片就是上面这条路径的正常结果（设计如此，记为 K-029）；恢复两步（Try again → Continue）写进安装器 README 第 7 步。
 - [x] M3（AC-5 四种故障）：网关停、key 错、断网在 0.4.7 图形界面上实测并做成可重放判据（`evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh`，断网用 `F3=1` 打开；最终一次 13 项通过）；基座版本不符实测一次（0.4.7 装好的目录用 0.3.8 引擎起，健康检查全绿）。新增 `scripts/model-check.sh` 一条命令分清原因，教程第 8 步。第 9 轮。
 - [x] M3（AC-5 其余）：无界面引擎上连跑 20 个主路径单元（中间 1 次正常退出、2 次崩溃、3 次轮转）全部通过；正常退出后 worker 自己续跑、不要人点，崩溃后出暂停的委派要点 Continue；两种都是从头重做。判据 `evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh`，最终一次 632 秒。顺带记下 K-033（重做一遍）、K-034（/new-part 刚空下来会被拒，等 10 秒）。

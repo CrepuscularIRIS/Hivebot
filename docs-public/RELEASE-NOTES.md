@@ -58,6 +58,10 @@
 - `scripts/tests/model_check_test.sh`：`model-check.sh` 的 10 条用例（假网关按 key 给不同回答）。
 - A2.5 现在从 Chief 出现起计时，超过 10 秒没绑上判失败；每次回归都在装完增强包后、启动引擎前删掉 `bot/`，按「先装后首启」的时序跑。
 - `fresh-boot.sh` 新增 A1.7（安装记录写了装的时候的 DS-Bot 版本）与 A1.8（没验证过的版本被拦下、什么都不动；`--allow-unverified` 才照装并如实记成 unverified）；`scripts/tests/install_record_test.py`、`dsbot_version_test.py` 共 30 条。`health-check.sh` 多了第一行 `[0/5 版本]`。Windows 等价验证新增 W6b、W6c（版本门槛两条路径）。
+- `fresh-boot.sh` 的 A4-worker 判失败时现在会保留现场（会话记录存到试验目录的 `a4-fail-scenes/`），并逐会话打印原因（`scripts/fresh_boot_evidence.py --a4-trace`：counted / orchestration-in-session / not-recognized / no-marker-call），不再只能重跑碰运气；`scripts/tests/fresh_boot_evidence_test.py` 多 6 条。2026-12-08 在 0.4.7 上连跑 12 次全过（每次 91 到 137 秒），此前那次偶发失败没有复现（K-019 仍未关）。
+- 崩溃恢复和「等后台任务」两份图形界面判据加了和 `fresh-boot.sh` 相同的基线守卫：第一行写明被测的 DS-Bot 版本，不是基线就拒绝出结论；两份都在 DS-Bot 0.4.7 上重跑通过，留了带版本行的输出。
+- 同一次顺带修了这两份判据的四处毛病，都是这轮重跑时自己撞上的：**中途被中止时会按「不通过数是 0」打出 RESULT: PASS**（现在没跑完只报 ABORTED、退出码 2，中止路径实测过）；探针打印完不退出，每次调用拖到 120 秒；引擎刚重启那一两秒读状态会抛错、判据立刻判失败；按侧栏文字猜 Bot 在不在干活（现在看 DS-Bot 自己写在按钮上的标记：`aria-label` 里的 Working、以「…」结尾的状态行，只在英文界面下验过）。
+- 崩溃恢复判据现在认两种恢复形态，两种都实测到过：引擎被杀时正有工具调用在跑，Try again 后这条委派暂停、等人点 Continue（`interrupted_tools`）；没有工具调用在跑时，worker 自己开了新一轮接着干。判据对暂停的形态还要求界面上看得到带 Continue 的卡片（状态里有、屏幕上还是启动画面的情况出现过，所以等卡片出现再等 5 秒才截图）。完成标准里「引擎崩溃后能自动恢复」按哪种说法验收，仍待定。
 
 ### Chief 会话不再被插件接管；本地消息只记账
 
@@ -92,6 +96,13 @@
 - Windows 增强包同一套语义：包里带同一份清单，开关是 `-AllowUnverified`，`install.ps1` 写、`uninstall.ps1` 删同一个记录文件。
 - 实测（DS-Bot 0.4.7，证据 `work/p10-product-polish/evidence/m1-version-gate-2026-12-08/`）：假的 9.9.9 被拦下，数据目录 850 多个文件前后逐字节相同；放行后记录如实写成 unverified；0.4.7 上装好的目录用 0.3.8 引擎启动，健康检查第一行报不一致、其余读数全绿。
 - **更正**：`fresh-boot.sh` 现在只认当前基线版本，试验目录里不是它就直接判失败（第一行和最后一行都写明版本）。加这一条时发现，第 7 到 10 轮各自合并后的 fresh-boot 回测实际跑在 DS-Bot 0.3.8 的引擎上（本机默认试验目录里是 0.3.8 的解包目录，输出里没写版本），那六份证据已改名为 `-038.txt` 并更正。那些轮次的改动在 0.4.7 上的其它证据不受影响；0.4.7 上完整的 fresh-boot 在 main=037bcece 和 main=e6fb0872 各通过一次。
+
+### 文档集：规格说明、验收记录、AI 幻觉日志（草稿）
+
+- `docs/product/SPEC.md`：产品是什么、哪些是 DS-Bot 的哪些是我们的（逐项标来源）、运行形态、功能与非功能需求、验收标准摘录；AC-3 的界面锚点等没定的事项列在 §10。
+- `docs/product/ACCEPTANCE.md`：十项验收的结论、命令、证据、来源、复跑人。目前 2 项通过（主路径零回灌、最小权限）、2 项部分通过（稳、Windows），其余未验或未做；**复跑人全是执行者本人，没有独立复核**。
+- `docs/product/AI-HALLUCINATION-LOG.md`：AI 助手在打磨过程中说错、判错、做错的 21 条记录，分五类，每条带出处和纠正办法；由犯错的同一个 AI 自行整理，不是独立审计。
+- 整理验收表时核出十处读不通或互相矛盾的地方，八处已在证据说明里更正（见 ACCEPTANCE.md §5），包括：崩溃恢复的留证此前不写被测版本；一份被引用的输出文件其实是空的。
 
 ## 2026-11-24 · 安装收口：桌面形态可装、可验、可撤销
 

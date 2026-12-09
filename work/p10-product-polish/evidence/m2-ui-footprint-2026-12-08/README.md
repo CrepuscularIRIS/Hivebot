@@ -73,7 +73,7 @@ bash work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/health-
 
 ## 没做的
 
-- A4-worker 偶发 FAIL 的原因没查清：之后用带现场保留的副本（A4-worker 不是 PASS 就把会话记录打包）连跑 10 次全部 PASS（`flake-loop.txt`），没有抓到现场。当天带 A4 的回归一共 14 次，失败 1 次。
+- A4-worker 偶发 FAIL 的原因没查清：之后用带现场保留的副本（A4-worker 不是 PASS 就把会话记录打包）连跑 10 次全部 PASS，没有抓到现场。**更正（第 13 轮）：`flake-loop.txt` 是空文件，「连跑 10 次」只有 work/LOG.md 里的一句记录，没有原始输出支撑。** 到第 7 轮为止当天带 A4 的回归一共 14 次，失败 1 次（KNOWN-ISSUES 的 K-019 写「约 12 次」是写那条时的估计）。第 13 轮给回归加了现场保留和逐会话诊断，并在 0.4.7 上重做了 12 次连跑，见 `../m3-a4-flake-2026-12-08/README.md`。
 - 设置窗口里点 Plugins 会关窗口这条只有 CDP 点击的复现，人工点没试。
 - 「Custom」分区在没有任何自定义预设时仍显示标题，是不是上游本来就这样没有核对（没有装任何插件的 0.4.7 上没看）。
 

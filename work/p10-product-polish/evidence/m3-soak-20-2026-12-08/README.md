@@ -103,7 +103,8 @@ python3 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-time
 
 ## 顺带发现
 
-- Bot 在等后台任务时状态接口的 `activity` 是空闲。界面上这时候显示什么没有核对；如果界面上也像空闲，用户会以为卡住了。
+- Bot 在等后台任务时状态接口的 `activity` 是空闲。界面上这时候显示什么没有核对；如果界面上也像空闲，用户会以为卡住
+  了。**更正（第 12 轮）：「activity 是空闲」不是规律**——图形界面里等待中途两次读到 working；界面上看得出在干活（侧栏「On it…」、带计时的状态行、停止键），不像卡住。见 K-036 和 `../m2-idle-look-2026-12-08/README.md`。
 - DS-Bot 自己会往会话里插系统性质的话（「[Work #Wn from Chief …]」「[Work #Wn completed by … · closed; reply …]」「DeepSeek Harness restarted while you were working on this…」）。它们不是插件插的；作者判据和 no-echo 判据都把它们与插件消息分开。
 - 崩溃后 `state.lock` 留在磁盘上，下次启动直接接管，不需要人工清锁；正常退出 0.2 到 5 秒退净，锁被清掉。
 - 崩溃后launcher（engine-host.mjs）以退出码 1 结束；正常退出是 0。

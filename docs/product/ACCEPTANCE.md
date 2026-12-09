@@ -1,0 +1,101 @@
+# 测试与验收记录（ACCEPTANCE）
+
+> **状态：草稿**（2026-12-08 第 13 轮起草，随每轮更新）。验收项的定义以 `work/p10-product-polish/PLAN.md` §1 为准；规格见 `docs/product/SPEC.md`；已知缺陷见 `docs/product/KNOWN-ISSUES.md`。
+>
+> **版本行**：基座 DS-Bot **0.4.7**（AppImage sha256 `9b6162a6…cef0`）· 内嵌 DSH **0.2.2-rc.5** · 插件 dsh-superagent **0.1.0** · 安装器与脚本：仓库 `main`，提交 **b9d13f2a**（本表建立时；之后每次合并的回测记在 work/LOG.md）。
+>
+> **复跑人**：表里每一行现在都是执行者本人（主 agent，模型 GLM）。**没有任何一行经过独立复核**（AC-10 未做，原因见 K-014）。本表里的「通过」只是作者自测的结论，不是验收方的结论。
+
+## 1. 总表
+
+| 编号 | 结论 | 怎么验（命令） | 证据（`work/p10-product-polish/evidence/` 下） | source | 复跑人 |
+|---|---|---|---|---|---|
+| AC-1 干净安装 | **未验** | 空 home 计时实走脚本还没建 | 无（p10 里没有新基线上的计时实走） | Hivebot | — |
+| AC-2 主路径零回灌 | **通过** | `fresh-boot.sh` 的 A6、A7；负向：旧版插件（a6e2ed46）跑同一脚本必须变红 | `m1-chief-native-2026-12-08/`；此后每次回归的 `evidence:` 行 | 插件 Hivebot；Chief 会话是 DS-Bot 的 | 主 agent |
+| AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
+| AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
+| AC-5 稳 | **部分通过** | 回归、20 单元、故障注入、崩溃恢复四份判据，见 §2 | `m3-*` 四个目录、`m1-version-gate-2026-12-08/` | Hivebot 判据；被测行为多是 DS-Bot 的 | 主 agent |
+| AC-6 卸载逐字节还原 | **未验** | 清单比对脚本还没建；口径见 SPEC §10 | 只有相邻证据：`m1-installer-upgrade`、`m1-version-gate` 的 G2 / G10 | Hivebot | — |
+| AC-7 Windows | **部分通过** | `verify-overlay-linux.sh`（Linux 上用 PowerShell 7 等价验证） | `m1-win-package-2026-12-08/`（pass=81）、`m1-version-gate-2026-12-08/`（pass=101） | Hivebot | 主 agent |
+| AC-8 演示 | **未做** | 演示脚本还没写 | 无 | Hivebot | — |
+| AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档 | SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md 本轮建了草稿；KNOWN-ISSUES.md、RELEASE-NOTES.md 持续更新；DEMO-SCRIPT 待写。版本行五份一致，演示脚本还没有 | Hivebot | — |
+| AC-10 独立复核 | **未做** | 非执行者按脚本复跑并署名 | 无；审查通道不可用（K-014） | — | — |
+
+## 2. 逐项明细
+
+### AC-2 主路径零回灌（通过）
+
+- 命令：`env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR -u ELECTRON_RUN_AS_NODE bash scripts/fresh-boot.sh`，期望 exit 0，输出 `A6 first run: no-echo=ok plugin_messages=0`、`A7.1 … chief-native=ok`、`evidence: A3=PASS … A4-worker=PASS A4-chief=PASS`。
+- 读数（m1-chief-native，0.4.7）：110 秒；插件投进 Chief 会话的消息 0 条；trigger 2 条、各 1 个 watchOnly 判定、工单 0；Chief 最新一次请求 19,801 字、51 个工具（原生）。旧版插件的构建跑同一脚本：A6、A7 FAIL，exit 1。两个曾被旧版接管的 home 升级后回到原生（见 §5 第 3 条的核实）。
+- 局限（README 明说的）：系统提示没做逐字节等值比较；独立部署只有单测。
+
+### AC-4 最小权限（通过）
+
+- 命令：同上，看 `A5 OK: chief permission workspace-write/ask = profile default`；负向：把 `permissionPresets.set` 加回去再跑，A5 FAIL、exit 1。
+- 读数（m1-permissions，0.4.7）：修后 98 秒 exit 0；旧 home 重装后全权被收回；当时单测 103 条全过。
+- 没测的三处：重启后、换段后的权限读数；worker 越界写入在界面上的样子；「旧 home」是同一试验目录里由变异构建建出来的，不是真实使用过的 home。
+
+### AC-5 稳（部分通过）
+
+| 子项 | 结论 | 命令 | 读数 | 证据 |
+|---|---|---|---|---|
+| 回归每次合并都跑 | 通过 | `fresh-boot.sh` | 77 到 110 秒；基线守卫后输出带 `RESULT: PASS on DS-Bot 0.4.7（repo …）` | 各轮 `fresh-boot-post-merge-047.txt`；第 7 到 10 轮的那几次实为 0.3.8，已更正（K-035） |
+| 连续 20 个主路径单元 | 通过 | `m3-soak-20-2026-12-08/scripts/soak-20.sh <试验目录>` | 20/20，632 秒，中途 1 次正常退出、2 次崩溃、3 次轮转；合并后再跑 557.5 秒也通过 | `m3-soak-20-2026-12-08/` |
+| 网关停、key 错、断网 | 通过 | `F3=1 bash …/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh …`（不带 F3 约 2 分钟，带 F3 约 8 分钟） | 13 项通过：网关停 16 秒出卡片、Retry 后 5 秒回话；key 错 1 秒出卡片；断网 300.6 秒才出第一行提示 | `m3-fault-injection-2026-12-08/` |
+| 基座版本不符 | 部分 | `version-gate-check.sh` 的 G2、G3、G9 | 安装器拒绝未验证过的版本、数据目录 852 个文件逐字节不变；放行后记 unverified；健康检查提示不一致。**界面上的样子只在无界面引擎上验过一次**（界面无异常、健康检查全绿） | `m1-version-gate-2026-12-08/` |
+| 正常退出后恢复 | 通过 | 同 20 单元 | 退出后 worker 自己续跑，不需要人点 | `m3-soak-20-2026-12-08/` |
+| 引擎崩溃后恢复 | **口径待定** | `crash-recovery-check.sh` | 引擎被杀后不会自己重启：启动窗口出失败页，点 Try again 约 2 秒回来；被打断的委派要点 Continue，并且从头重做。第 14 轮在 **DS-Bot 0.4.7** 上重跑通过（`crash-recovery-check-rerun-047.txt`：Try again 后 3 秒出现暂停的委派、界面上看得到带 Continue 的卡片、20 秒后仍暂停，点 Continue 后 64 秒结果落盘；C6 到 C8 全过）。另一种形态不用点——worker 重启后自己接着干——判据已认，但在通过的运行里还没走到过 | `m3-crash-recovery-2026-12-08/`（第 12 轮之前的输出没记版本） |
+
+- 崩溃恢复与完成标准的字面不一致：标准写的是「引擎崩溃后能自动恢复」，实测是两个动作都要人点一下（DS-Bot 的行为，K-029、K-033）。按哪个说法验收，等用户定。 另：恢复有两种形态——引擎被杀时正有工具调用在跑，委派暂停等人点 Continue；没有在跑的工具调用时 worker 自己接着干（K-029、K-033）。
+- 崩溃恢复的留证输出没有版本行：第 14 轮判据脚本加了基线守卫，并在 DS-Bot 0.4.7 上重跑，留证换成带版本行的（`crash-recovery-check-rerun-047.txt`）。
+- 局限：20 单元和故障注入都跑在无界面引擎上；崩溃恢复只在 Xvfb 的图形界面上跑过，连续两次以上崩溃、多 worker 并行、慢网关没做；断网超时是上游默认的 5 分钟（K-031）。
+
+### AC-7 Windows（部分通过）
+
+- 命令：`bash scripts/win-package/build-win-package.sh`，然后 `PWSH=<pwsh 路径> bash scripts/win-package/verify-overlay-linux.sh`。
+- 读数：pass=101 fail=0（第 11 轮）；包 sha256 db98e89f…。
+- 没做的：0.4.7 的包没在 Windows 上跑过（上一版 2026-11-22 在 Win11 上跑过一次）；等价验证用的是 PowerShell 7.4.6，目标机是 5.1；Windows 上没有健康检查脚本；安装中途断电没注入。
+
+## 3. 每次合并都跑的回归
+
+| 命令 | 什么时候跑 | 最近一次 |
+|---|---|---|
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 88 条全过（第 13 轮） |
+| `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
+| `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
+| `app/superagent` 的 vitest | 插件源码变了 | 129 条（第 7 轮） |
+
+复跑须知：试验目录（默认 `/tmp/dsbot-trial`）里要有当前基线的 `squashfs-root`；图形界面判据从仓库 `app/ui/.env` 的 `LITELLM_MASTER_KEY` 取网关 key（只进进程环境，不落文件）；机器在跑 GPU 训练，负载高时不要跑全量；核对残留进程用 `pgrep -f 'resources/app/src/host[.]mjs'`（不带方括号的写法会匹配到命令自己）。
+
+## 4. 证据目录索引
+
+| 目录 | 对应的验收项 / 缺陷 | 留证那次跑在哪个版本上 |
+|---|---|---|
+| `m1-headless-engine-2026-12-08` | 回归底座（无界面起引擎） | 0.4.7 |
+| `m1-permissions-2026-12-08` | AC-4 | 0.4.7 |
+| `m1-installer-upgrade-2026-12-08` | K-004、K-008（重跑安装器会更新已装文件） | 0.4.7 |
+| `m1-chief-native-2026-12-08` | AC-2；K-002、K-003 | 0.4.7 |
+| `m1-win-package-2026-12-08` | AC-7（部分） | 0.4.7，Linux 上等价验证 |
+| `m1-version-gate-2026-12-08` | K-032、K-035；AC-5 的版本不符 | 0.4.7（另拿 0.3.8 做对照） |
+| `m2-ui-footprint-2026-12-08` | 插件在界面上的样子；K-010 到 K-012 | 界面判据 0.4.7；三份 `-038.txt` 是 0.3.8 |
+| `m3-startup-convergence-2026-12-08` | K-005 到 K-007（启动后两处收敛） | 0.4.7 |
+| `m3-crash-recovery-2026-12-08` | AC-5 崩溃恢复；K-029 | 第 12 轮之前的留证没记版本（§5 第 1 条）；第 14 轮重跑的 `crash-recovery-check-rerun-047.txt` 是 DS-Bot 0.4.7 |
+| `m3-fault-injection-2026-12-08` | AC-5 四种故障；K-030、K-031 | 0.4.7 |
+| `m3-soak-20-2026-12-08` | AC-5 连续 20 单元；K-033、K-034 | 0.4.7 |
+| `m2-idle-look-2026-12-08` | 等 bot 干活时像不像卡住；K-036、K-039 | 第 12 轮的 run14 没记版本；第 14 轮重跑的 `idle-look-check-047.txt` 是 DS-Bot 0.4.7 |
+| `m3-a4-flake-2026-12-08` | K-019（A4-worker 偶发失败） | 0.4.7（每次都带版本行） |
+
+## 5. 建这张表时发现并处理的问题
+
+整理人是一个只读子代理（只读文件，没有复跑任何东西）。它报了十处读不通或互相矛盾的地方，逐条处置如下；没有处置的写明留给哪一轮。
+
+1. **崩溃恢复的留证没记版本**（`m3-crash-recovery`）：第 11 轮的更正里写「被测的 home 是 fresh-boot 在 0.3.8 上建好再装的」，但那个试验目录已经不在，这句话核实不了；图形界面和建 home 的回归读的是同一个 `squashfs-root`，更可能本来就是一个版本。处置：判据脚本加基线守卫，在 0.4.7 上重跑留证；更正里的那句话改掉。 第 14 轮：已加守卫、已重跑，输出带版本行。
+2. **`m2-ui-footprint` 引的 `flake-loop.txt` 是空文件**，「连跑 10 次全部 PASS」没有原始输出支撑，只有 work/LOG.md 的一句记录；次数也有 14 次和 12 次两种说法。处置：README 写明；第 13 轮重做了 12 次连跑（`m3-a4-flake`）。
+3. **`m1-chief-native/upgrade-check-047.txt` 里 `no-echo=fail`**：README 只写「都回到原生」，没解释。第 13 轮读会话文件核实：home 里那 1 条插件消息（seq 34）是旧插件在升级前约 2.6 小时投进去的；升级后那句话（seq 52）之后没有任何插件消息；两个 home 里「0 个判定」的 trigger 也都是升级前留下的。处置：README 补一句。
+4. `m3-soak-20` 的「前 6 个 10.2 秒、后 6 个 14.3 秒」不在原始输出里：README 已说明那是发现驱动脚本的算法写错之后从 soak.json 重算的，原始汇总行的 9.2 秒对 16.3 秒不作数。不用改。
+5. `m2-idle-look` 复现命令里有一个反引号笔误（``S` 应为 `$S`），基线写的解包目录和复现用的不是同一个路径（都是 0.4.7，后者是软链）。处置：改 README。
+6. `m3-startup-convergence` 的变异运行输出里没有退出码行（README 写 exit 1）；`bind-latency.sh` 写死了试验目录、探针要先拷过去，README 没说。处置：README 写明；退出码留给以后重跑时补。
+7. `m3-crash-recovery` 的 C7：健康检查桌面模式的原文是「SuperAgent 就绪（绑定一致性未核对）」，README 记成 OK。处置：README 改成原话。
+8. 故障注入的 F1e 只在失败时才打印，所以通过时的输出里没有它，13 项对得上。不用改。
+9. PLAN §5 写已知缺陷「24 条」，现在是 36 条；KNOWN-ISSUES 第二节叫「还没修」，里面有两条写明「不是缺陷」。处置：本轮改。
+10. AC-5「引擎崩溃后能自动恢复」与实测不一致：见 §2，等用户定口径。

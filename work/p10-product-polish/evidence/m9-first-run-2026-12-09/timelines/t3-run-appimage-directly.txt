@@ -1,0 +1,59 @@
+11:54:54  == 开始：home 里的 AppImage：DS-Bot-0.4.7-linux-x86_64.AppImage 424589857 9b6162a6e42b1505;
+11:54:54  == 第一次启动（直接运行 AppImage；用 APPIMAGE_EXTRACT_AND_RUN=1 代替 FUSE 挂载）
+11:55:03  窗口页出现 9 秒
+11:55:03  应用进程 1774539 的启动环境：
+11:55:07  [第一次启动 T+0s] 更新框= 下载目录=无
+11:55:18  [第一次启动 T+12s] 更新框= 下载目录=0
+11:55:23  [第一次启动 T+16s] 更新框= 下载目录=17231134
+11:55:25  [第一次启动 T+19s] 更新框= 下载目录=185926832
+11:55:27  [第一次启动 T+21s] 更新框= 下载目录=206911311
+11:55:30  [第一次启动 T+24s] 更新框= 下载目录=207615850
+11:55:32  [第一次启动 T+26s] 更新框= 下载目录=210202272
+11:55:35  [第一次启动 T+28s] 更新框= 下载目录=210554836
+11:55:37  [第一次启动 T+31s] 更新框= 下载目录=211029963
+11:55:39  [第一次启动 T+33s] 更新框= 下载目录=211310661
+11:55:42  [第一次启动 T+35s] 更新框= 下载目录=211795827
+11:55:44  [第一次启动 T+38s] 更新框= 下载目录=212258282
+11:55:46  [第一次启动 T+40s] 更新框= 下载目录=212543756
+11:55:48  [第一次启动 T+42s] 更新框= 下载目录=244009968
+11:55:51  [第一次启动 T+44s] 更新框= 下载目录=244199992
+11:55:53  [第一次启动 T+47s] 更新框= 下载目录=245073080
+11:55:55  [第一次启动 T+49s] 更新框= 下载目录=245384385
+11:55:58  [第一次启动 T+51s] 更新框= 下载目录=245744815
+11:56:00  [第一次启动 T+54s] 更新框= 下载目录=246143853
+11:56:02  [第一次启动 T+56s] 更新框= 下载目录=246438747
+11:56:04  [第一次启动 T+58s] 更新框= 下载目录=246808141
+11:56:07  [第一次启动 T+60s] 更新框= 下载目录=407692696
+11:56:09  [第一次启动 T+63s] 更新框= 下载目录=423840370
+11:56:11  [第一次启动 T+65s] 更新框= 下载目录=424168050
+11:56:14  [第一次启动 T+67s] 更新框= 下载目录=424457860
+11:56:16  [第一次启动 T+70s] 更新框=has finished downloading. 下载目录=425147536
+11:56:16  更新框全文：DS Bot 0.4.9 has finished downloading./Restart now to update; if you don’t, it installs the next time you quit./Restart now/Not now/
+11:56:16  日志：
+2026-12-09T16:55:02.978Z [main] Checking for update
+2026-12-09T16:55:17.686Z [main] Downloading update from DS-Bot-0.4.9-linux-x86_64.AppImage, DS-Bot-0.4.9-linux-amd64.deb
+2026-12-09T16:55:17.686Z [main] updater cache dir: ~/.cache/dsbot-updater
+2026-12-09T16:56:14.940Z [main] New version 0.4.9 has been downloaded to ~/.cache/dsbot-updater/pending/DS-Bot-0.4.9-linux-x86_64.AppImage
+2026-12-09T16:56:14.941Z [main] DS Bot: update 0.4.9 downloaded
+11:56:16  == 点 Not now（有才点得到）
+11:56:22  点 Not now 之后：下载目录=425147536
+11:56:22  == 退出（Browser.close 代替托盘 Quit）
+11:56:25  进程退净
+11:56:31  退出后 home 里的 AppImage：DS-Bot-0.4.9-linux-x86_64.AppImage 425147356 13f010e7f8bab6d3;
+11:56:31  退出后下载目录=180；临时解包目录还在吗：1
+11:56:31  退出时的日志：
+2026-12-09T16:55:02.978Z [main] Checking for update
+2026-12-09T16:55:17.686Z [main] Downloading update from DS-Bot-0.4.9-linux-x86_64.AppImage, DS-Bot-0.4.9-linux-amd64.deb
+2026-12-09T16:55:17.686Z [main] updater cache dir: ~/.cache/dsbot-updater
+2026-12-09T16:56:14.940Z [main] New version 0.4.9 has been downloaded to ~/.cache/dsbot-updater/pending/DS-Bot-0.4.9-linux-x86_64.AppImage
+2026-12-09T16:56:14.941Z [main] DS Bot: update 0.4.9 downloaded
+2026-12-09T16:56:22.393Z [main] Auto install update on quit
+2026-12-09T16:56:24.906Z [main]     at AppImageUpdater.doInstall (~/tmp/appimage_extracted_ff143f9e95b9c2f6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/AppImageUpdater.js:112:46)
+2026-12-09T16:56:24.906Z [main]     at AppImageUpdater.install (~/tmp/appimage_extracted_ff143f9e95b9c2f6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/BaseUpdater.js:58:25)
+2026-12-09T16:56:24.906Z [main]     at ~/tmp/appimage_extracted_ff143f9e95b9c2f6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/BaseUpdater.js:88:18
+2026-12-09T16:56:24.906Z [main]     at EventEmitter.<anonymous> (~/tmp/appimage_extracted_ff143f9e95b9c2f6f18e112fab46b79d/resources/app/node_modules/electron-updater/out/ElectronAppAdapter.js:38:48)
+2026-12-09T16:56:24.906Z [main] DS Bot: update failed: spawnSync ~/DS-Bot-0.4.9-linux-x86_64.AppImage ENOBUFS
+11:56:31  == 再启动一次（同一个文件名），最多等 90 秒
+11:58:34  ABORTED：第二次启动没出窗口
+nohup: failed to run command '/tmp/k017/t3/home/DS-Bot-0.4.7-linux-x86_64.AppImage': No such file or directory
+11:58:34  RESULT: T3 走完（第一次启动下载出现=1）

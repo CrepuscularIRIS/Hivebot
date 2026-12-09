@@ -1,0 +1,4 @@
+网关: http://127.0.0.1:4002/v1   模型: hb-review-model
+[1/3 网关] 能连上（http 500）
+[2/3 key]   网关回了「No connected db.」（http 400）——LiteLLM 没配数据库时，对不认识的 key 就回这一句
+RESULT: key 不对。DS-Bot 界面上的「refused this request (400). No connected db.」说的就是这个：核对 DSH_LITELLM_API_KEY 的值，改完重启 DS-Bot。

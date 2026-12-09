@@ -6,6 +6,7 @@
 #     两者的 token 都拿不到（日志里是 <hidden>），进不了 /api/bot，只查到 SuperAgent 编排面：DSBOT_HOME=<DS-Bot 运行时的 home> scripts/health-check.sh
 # [0/5 版本]：装插件时记下的 DS-Bot 版本（安装器写的 .hivebot-install.json）对上正在运行的版本；不一致只在 RESULT 后面提醒。
 set -u
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
 DSBOT_HOME="${DSBOT_HOME:-$HOME}"
 # 引擎数只数监听选中端口的进程。按全机数会把别的数据目录的引擎也算进来（2026-12-08 走查 N11）；机器上没有 ss 时退回全机数并标明。
@@ -67,6 +68,23 @@ elif [ "$REC_VER" = "$RUN_VER" ]; then
 else
   echo "[0/5 版本] **不一致**：装插件时 DS-Bot $REC_VER，现在运行的是 $RUN_VER——出问题先换回 $REC_VER，或在现在这个版本上重跑安装器"
   VERSION_NOTE="（注意：现在运行的 DS-Bot 是 $RUN_VER，装插件时是 $REC_VER——版本不一致，见上面 [0/5 版本]）"
+fi
+# [更新]（p10 第 23 轮，2026-12-09）：DS-Bot 自己的自动更新会把 AppImage 换成没验证过的版本（直接运行 AppImage 时，
+# 第一次启动后自动下载、退出时换上）。只提醒，不改退出码。读法见 scripts/lib/dsbot_update.sh；库文件不在就不出这一行。
+if [ -r "$HERE/lib/dsbot_update.sh" ]; then
+  . "$HERE/lib/dsbot_update.sh"
+  UPDATE_AUTO="$(dsbot_update_auto "$DSBOT_HOME")"; UPDATE_PENDING="$(dsbot_update_pending "$DSBOT_HOME")"
+  if [ -n "$UPDATE_PENDING" ]; then
+    if [ "$UPDATE_AUTO" = off ]; then
+      echo "[更新] DS-Bot 已下载 DS-Bot $UPDATE_PENDING；Automatic updates 已关，退出时不替换"
+    else
+      echo "[更新] **注意** DS-Bot 已下载 DS-Bot $UPDATE_PENDING，下次退出 DS-Bot 时会自动换上${REC_VER:+（装插件时是 $REC_VER）}——想留在验证过的版本：退出前在 Settings → About DS Bot 里关掉 Automatic updates"
+    fi
+  elif [ "$UPDATE_AUTO" = on ]; then
+    echo "[更新] Automatic updates 开着（直接运行 AppImage 时会自动下载新版本、退出时换上；解包启动只弹更新框）"
+  else
+    echo "[更新] Automatic updates 已关"
+  fi
 fi
 echo "[1/4 引擎] processes=$(engine_listeners)"
 echo "[2/4 web] port=$PORT code=$CODE"

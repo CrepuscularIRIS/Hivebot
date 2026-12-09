@@ -1,0 +1,9 @@
+11:48:27  == 准备：解包（教程排障第一行②）
+11:48:35  == 第一次启动（AppRun，不设 DS_BOT_HOME）
+11:48:36  窗口页出现 1 秒
+11:48:41  首屏文字：[Chief — DS Bot | http://127.0.0.1:34751/] Chief/Memory updated/Hi, I'm Chief. I don't have a model yet. How do you want to set one up?/Sign in to DeepSeek/Open settings to set up a custom model/DS 
+11:48:41  [第一次启动 T+0s] 更新框= 下载目录=无
+11:48:43  [第一次启动 T+2s] 更新框=DS Bot 0.4.9 is out 下载目录=无
+11:54:12  更新框全文：
+11:54:12  330 秒内没有出现「下载完成」
+11:54:14  RESULT: T1 走完（下载出现=0）

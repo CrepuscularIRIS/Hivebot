@@ -7,6 +7,8 @@
 >
 > 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量）照本页从 clone 走到第 5 步，从 clone 到健康检查通过 142 秒（clone 58 秒、缺 FUSE 后解包 7 秒、首次安装含构建插件 27 秒、点模型后 11 秒出开场）；换一次重跑 134 秒。这一路撞到的几处别扭已经改进本页：怎么退出（第 1 步）、缺 FUSE（准备与排障第一行）、sha256 在哪个目录核对。证据与可重放的判据脚本见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
 >
+> 2026-12-09（第二轮）：**不带任何环境变量**、在 DS-Bot 自己的设置里粘 key（第 2 步的「另一种给法」）、网关换成验收方自带的另一个 OpenAI 兼容网关（地址、模型名都和默认不一样），从第 1 步走到第 5 步通过，再走第 5b 步主路径通过（建成员、建群、派活，30 秒落盘）。同一天查清了自动更新的行为（见「自动更新」一节）。证据在 `work/p10-product-polish/evidence/m9-first-run-2026-12-09/`。
+>
 > 2026-12-08：换成 DS-Bot 0.4.7 AppImage 重走——空 home 从第 1 步走到第 5 步通过，0.3.8 的旧 home 不重跑安装器、直接用 0.4.7 启动也通过；证据在 `work/p10-product-polish/evidence/`（`base-eval-2026-12-08/`、`m1-installer-upgrade-2026-12-08/`）。本页按 0.4.7 写，和 0.3.8 不一样的地方单独标出。
 
 ## 准备
@@ -48,9 +50,14 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 > 还在用 0.3.8：首启弹的是「DS Bot 0.3.10 is out」更新对话框（默认焦点在 **Download** 上，别直接回车），点 **Not now** 关掉。
 
-### 2. 让 DS-Bot 进程看得到网关 key
+### 2. 把网关 key 交给 DS-Bot（两种给法，选一种）
 
-模型路由里只写了「key 从环境变量 `DSH_LITELLM_API_KEY` 取」，所以这个变量得在 **DS-Bot 进程**的环境里。终端里临时 `export` 的值，桌面图标启动的 DS-Bot 是看不到的——这步没做对，第 4 步的首屏就没有模型按钮。
+key 有两种给法，**选一种**就行：
+
+- **在 DS-Bot 的设置里粘进去（不用配环境变量；第 3 步之后、第 4 步启动后再做也来得及）。** 打开 DS-Bot → 首屏的 **Open settings to set up a custom model**（或侧栏底部的齿轮 → **Models**）→ **LiteLLM (local)** → **API key** 里粘进 key、回车，出现 **● Key set** 和 **✓ Saved** 即可，不用重启。0.4.7 把它存在 `~/.ds-bot/.credentials.yaml`（权限 600；文件里是明文，别把这个文件给别人）。
+- **用环境变量** `DSH_LITELLM_API_KEY`（模型路由里写的就是「从这个变量取」）。这个变量得在 **DS-Bot 进程**的环境里；终端里临时 `export` 的值，桌面图标启动的 DS-Bot 是看不到的。开发验收（文末）走的是这一种。
+
+用环境变量的话，做法如下：
 
 方法 A —— 写进 systemd 用户环境，重新登录后对整个桌面会话生效（一次设好，推荐）：
 
@@ -98,6 +105,8 @@ DS-Bot 必须已完全退出，否则脚本会拒绝：`FAIL: DS-Bot 正在这�
 "$APPIMAGE"    # 用了方法 A 的话，桌面图标启动也行
 ```
 
+用环境变量的话，装好后的第一次首屏是「Hi, I'm Chief. I don't have a model yet. How do you want to set one up?」——点 **Open settings to set up a custom model** 粘完 key、关掉设置后立刻变成下面这句（不用重启）；或者完全退出 DS-Bot，带着变量重新打开。
+
 Chief 首屏是「Hi, I'm Chief. Pick a model for me first. You can change it later in my details.」，输入框提示「Pick a model and Chief can start.」——点这句话下面「LiteLLM (local)」分组里的 **glm-5.3-flash** 按钮，约 7 到 11 秒出开场（2026-12-09 三次实测 8 到 11 秒）。没带 key 时首屏写的是「Hi, I'm Chief. I don't have a model yet. How do you want to set one up?」，只有 Sign in to DeepSeek 这类官方按钮。看不到这个分组（只剩 Sign in to DeepSeek、Open settings to set up a custom model 这类按钮）= 第 2 步没生效，见排障第一行。
 
 > 0.3.8：首屏是「Pick a model for me first」，先点 **Not now** 关掉更新对话框，再点 **glm-5.3-flash · LiteLLM (local)**。
@@ -134,7 +143,25 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎
 - **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装；已装的插件文件会整个换成新的并核对摘要，装好的文件被删改过也会重装）。
 - **撤销**：`scripts/dsbot-provision/uninstall.sh "$HOME" --appimage "$APPIMAGE"`——从 `cordis.patch.yml` 里摘掉安装器写的那些键（接入前就有的值按备份放回；接入后你在 DS-Bot 设置界面里改的其它键照留）、注销 bundle、删插件。编排数据（watch 记账 / ticket / 评估库）默认保留，加 `--purge-state` 一并删。撤销同样要借 DS-Bot 自带的 yaml 库（见第 3 步下面的说明），所以也带 `--appimage`。
 - **换网关或模型**：重跑第 3 步，带 `--base-url` / `--model`。
+- **留在验证过的版本**：见下面「自动更新」一节——关掉 DS-Bot 自己的自动更新。
 - **升级 DS-Bot**：换新版 AppImage 前先备份数据目录（`cp -a ~/.ds-bot ~/.ds-bot.bak-$(date +%F)`），完全退出后直接用新版启动，不用重跑安装器——0.3.8 → 0.4.7 实证：插件、模型路由、Chief 选过的模型都保留。新版若改了目录结构，以 `scripts/health-check.sh` 的读数为准。回退 = 还原那份备份并换回旧版 AppImage（旧数据被新版写过之后再降级，没有实测）。
+
+### 6b. 自动更新：DS-Bot 会自己换版本
+
+DS-Bot 0.4.7 带自动更新，而且**两种启动方式行为不一样**（2026-12-09 在 0.4.7 上实测，上游是 0.4.9；证据 `work/p10-product-polish/evidence/m9-first-run-2026-12-09/`）：
+
+| 启动方式 | 它会做什么 | 后果 |
+|---|---|---|
+| 直接运行 AppImage（机器上有 FUSE） | 第一次启动后约 15 秒**自动下载**新版本，弹「DS Bot 0.4.9 has finished downloading. Restart now to update; if you don't, it installs the next time you quit.」；点 **Not now** 也没用——**退出时自动换上** | `DS-Bot-0.4.7-…AppImage` 被删，原地只剩 `DS-Bot-0.4.9-…AppImage`。装好的插件多半还能用，但 0.4.9 没在我们这里验证过，安装器会拒绝对它安装 |
+| 解包后用 `Squashfs-root/AppRun` 启动（排障表第一行的做法） | 每次启动几秒后弹「DS Bot x.y.z is out. This version can't update itself…」 | 不下载、不换版本；点 **Not now** 关掉即可 |
+
+**想留在验证过的版本**（推荐；新版本先单独测，通过了才加进 `verified-versions.txt`）：
+
+1. **第一次启动之前**就关掉自动更新：建文件 `~/.config/DS Bot/update-prefs.json`，内容 `{"autoUpdate": false}`（实测这样第一次启动就不会下载：等了 180 秒没有更新框、没有下载目录，退出后 AppImage 原样）。
+2. **已经下载了才想起来**：打开 DS-Bot → 侧栏底部 **Account** → **Settings** → 跳过新手引导（**Skip**）→ 左栏 **About DS Bot** → **Updates** 下面的 **Automatic updates** 开关关掉。实测关掉后退出：日志写「Update will not be installed on quit because autoInstallOnAppQuit is set to false.」，AppImage 没被换。
+3. 已经被换了版本：重新下载验证过的那份（见「准备」），换成它的文件名；数据目录不用动。
+
+安装器结尾会打印一行 `update:`（已下载了没验证过的版本时是 **注意**），健康检查也多了一行 `[更新]`。这两个读数来自 DS-Bot 的偏好文件和下载目录，上游改了名字就不准——以界面为准。
 
 ### 7. 引擎崩溃或被强制退出之后
 
@@ -153,7 +180,7 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 
 ### 8. 发了消息没回：先分清是哪一种
 
-Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 只从环境变量读，不打印。
+Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 先看环境变量，环境里没有就读 DS-Bot 设置里存的那条（第 2 步第一种给法；`~/.ds-bot/.credentials.yaml` 的 `refs` 里的 `DSH_LITELLM_API_KEY`，不打印）。环境变量读，不打印。
 
 ```sh
 DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
@@ -178,7 +205,9 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | 现象 | 原因与处理 |
 |---|---|
 | 运行 `"$APPIMAGE"` 后没出窗口，终端打印 `dlopen(): error loading libfuse.so.2` 和 `AppImages require FUSE to run.`（双击是没反应） | 系统缺 FUSE：Ubuntu 23.04 起默认不装，干净的 24.04 第一次运行就会这样。两条路。① 装上它：Ubuntu 24.04 是 `sudo apt install libfuse2t64`，22.04 / 23.x 是 `sudo apt install libfuse2`，之后照旧。② 不装，解包一次再用：在**下载目录**里跑 `"$APPIMAGE" --appimage-extract`（别在仓库目录里跑，会多出 1.4 GB 的 `squashfs-root/`），之后用 `"$HOME/squashfs-root/AppRun"` 代替 `"$APPIMAGE"` 启动；安装器照旧带 `--appimage`，或改带 `--app-dir "$HOME/squashfs-root"` |
-| 首屏没有模型按钮（只有 Sign in to DeepSeek 等） | 第 2 步的变量没传到 DS-Bot 进程——跑自检，输出 `0` 就重做第 2 步 |
+| 首屏没有模型按钮（只有 Sign in to DeepSeek 等），或「Hi, I'm Chief. **I don't have a model yet.**」 | DS-Bot 还不知道 key：第 2 步的两种给法都没做；或用环境变量时没传到 DS-Bot 进程（跑自检，输出 `0`） | 最省事：点首屏的 **Open settings to set up a custom model** 粘 key；用环境变量就重做第 2 步后完全退出再打开 |
+| 用的是 0.4.9（或别的没验证过的版本），安装器停下 `FAIL: DS-Bot x.y.z 还没验证过` | 多半是被 DS-Bot 的自动更新换了版本（直接运行 AppImage 时会这样） | 按「自动更新」一节处理：关掉 Automatic updates，换回验证过的那份 AppImage 再重跑第 3 步；想试试新版加 `--allow-unverified` |
+| 安装器结尾打印 `update:  **注意** DS-Bot 已下载 DS-Bot x.y.z` | DS-Bot 已经下载了新版本，下次退出会自动换上 | 想留在验证过的版本：退出 DS-Bot 前到 Settings → About DS Bot 关掉 **Automatic updates** |
 | `FAIL: DS-Bot profile skeleton missing` | 还没用这个 home 启动过 DS-Bot——做第 1 步 |
 | `FAIL: DS-Bot 正在这个 home 上运行` | DS-Bot 还在跑，多半是只关了窗口（它留在托盘里）。托盘图标 → **Quit DS Bot**；看不到托盘图标时见第 1 步。退干净后重跑 |
 | `FAIL: DS-Bot x.y.z 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。` | 你拿到的 DS-Bot 版本我们还没在上面验证过（比如刚发布的 0.4.8）。想稳妥：换用「准备」一节里的那个版本。想试试：加 `--allow-unverified` 重跑，装完跑第 5 步，读数不对就换回验证过的版本 |

@@ -5,6 +5,7 @@ set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 CHECK="$REPO/scripts/model-check.sh"
 TMP=$(mktemp -d /tmp/bot-modelcheck-XXXXXX)
+export DSBOT_HOME="$TMP/no-home"   # 任何用例都不去读真实 home 里 DS-Bot 的凭据文件（<DSBOT_HOME>/.ds-bot/.credentials.yaml）
 PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
 PORT2=$((PORT + 1))
 cat > "$TMP/gateway.mjs" <<'JS'
@@ -48,6 +49,19 @@ run() {
 DEAD="http://127.0.0.1:$((PORT + 7))/v1"
 run "网关连不上 → 2" 2 "网关没起来" env DSH_LITELLM_API_KEY=good "$CHECK" --base-url "$DEAD" --no-chat
 run "没有 key → 3" 3 "没有 key" env -u DSH_LITELLM_API_KEY "$CHECK" --base-url "$B" --no-chat
+# 环境里没有 key 时，读 DS-Bot 设置里存的那条（<DSBOT_HOME>/.ds-bot/.credentials.yaml 的 refs；0.4.7 是明文）：
+# 一行流式写法（排第一、不排第一）和多行的块式写法都要认；存的是别家的 key 不算；环境变量优先于设置里存的。
+mkdir -p "$TMP/home/.ds-bot"
+printf '%s\n' 'version: 1' 'records: {}' 'refs: { DSH_LITELLM_API_KEY: good, DEEPSEEK_API_KEY: x }' > "$TMP/home/.ds-bot/.credentials.yaml"
+run "环境里没有 key、DS-Bot 设置里存了（流式，排第一）→ 0" 0 "用的是DS-Bot 设置里存的那条" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --model m-ok
+printf '%s\n' 'version: 1' 'records: {}' 'refs: { DEEPSEEK_API_KEY: x, DSH_LITELLM_API_KEY: good }' > "$TMP/home/.ds-bot/.credentials.yaml"
+run "DS-Bot 设置里存的 key（流式，不排第一）→ 0" 0 "模型链路通" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --model m-two
+printf '%s\n' 'version: 1' 'records: {}' 'refs:' '  DEEPSEEK_API_KEY: x' '  DSH_LITELLM_API_KEY: bad-db' > "$TMP/home/.ds-bot/.credentials.yaml"
+run "DS-Bot 设置里存的 key 不对（块式）→ 4" 4 "key 不对" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --no-chat
+printf '%s\n' 'version: 1' 'records: {}' 'refs: { DEEPSEEK_API_KEY: good }' > "$TMP/home/.ds-bot/.credentials.yaml"
+run "DS-Bot 设置里存的是别家的 key → 3" 3 "没有 key" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --no-chat
+printf '%s\n' 'version: 1' 'records: {}' 'refs: { DSH_LITELLM_API_KEY: bad-db }' > "$TMP/home/.ds-bot/.credentials.yaml"
+run "环境变量里的 key 优先于设置里存的 → 0" 0 "用的是环境变量 DSH_LITELLM_API_KEY" env DSH_LITELLM_API_KEY=good "$CHECK" --base-url "$B" --model m-ok --no-chat
 run "key 错（网关回 No connected db.）→ 4" 4 "key 不对" env DSH_LITELLM_API_KEY=bad-db "$CHECK" --base-url "$B"
 run "key 错（网关回 401）→ 4" 4 "拒绝了这个 key（http 401）" env DSH_LITELLM_API_KEY=nope "$CHECK" --base-url "$B" --no-chat
 run "网关上没有这个模型 → 5" 5 "现有：m-ok m-two" env DSH_LITELLM_API_KEY=good "$CHECK" --base-url "$B" --model nope --no-chat

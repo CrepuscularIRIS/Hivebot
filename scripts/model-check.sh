@@ -3,11 +3,13 @@
 # DS-Bot 在模型出错时只转述网关的原话（实测：网关停 →「Could not reach the model service.」；
 # key 错 →「LiteLLM (local) refused this request (400). No connected db.」），新手看不出是哪一种。
 # 本脚本不经过 DS-Bot，直接问网关三句：连得上吗、认不认这个 key、有没有这个模型；最后真发一句话。
-# 只读：不改任何文件。key 只从环境变量 DSH_LITELLM_API_KEY 读，经 curl 的标准输入配置传入——不进命令行参数、不打印。
+# 只读：不改任何文件。key 先读环境变量 DSH_LITELLM_API_KEY；环境里没有时读 DS-Bot 自己存的那条（在 DS-Bot 的
+#   Settings → Models → LiteLLM (local) 里粘进去的；0.4.7 把它明文放在 <home>/.ds-bot/.credentials.yaml 的 refs 里）。
+#   key 经 curl 的标准输入配置传入——不进命令行参数、不打印。
 # 用法：DSH_LITELLM_API_KEY=… scripts/model-check.sh [--base-url URL] [--model ID] [--no-chat]
 #   不给参数时，从 $DSBOT_HOME/.ds-bot/profiles/ds-bot/cordis.patch.yml 读安装器写入的 baseURL 与 model
 #   （DSBOT_HOME 就是启动 DS-Bot 时用的 home，默认 $HOME）。
-# 退出码：0 通；2 网关连不上；3 没有 key；4 key 不对；5 网关上没有这个模型；6 试发一句话失败。
+# 退出码：0 通；2 网关连不上；3 没有 key（环境变量和 DS-Bot 设置里都没有）；4 key 不对；5 网关上没有这个模型；6 试发一句话失败。
 set -u
 DSBOT_HOME="${DSBOT_HOME:-$HOME}"
 PATCH="$DSBOT_HOME/.ds-bot/profiles/ds-bot/cordis.patch.yml"
@@ -25,7 +27,13 @@ if [ -z "$BASE" ] && [ -f "$PATCH" ]; then BASE=$(grep -E '^[[:space:]]+baseURL:
 if [ -z "$MODEL" ] && [ -f "$PATCH" ]; then MODEL=$(grep -E '^[[:space:]]+model:' "$PATCH" | head -n 1 | sed -E 's/^[[:space:]]+model:[[:space:]]*//'); fi
 BASE="${BASE:-http://127.0.0.1:4001/v1}"; BASE="${BASE%/}"
 MODEL="${MODEL:-glm-5.3-flash}"
-KEY="${DSH_LITELLM_API_KEY:-}"
+KEY="${DSH_LITELLM_API_KEY:-}"; KEY_FROM="环境变量 DSH_LITELLM_API_KEY"
+CRED="$DSBOT_HOME/.ds-bot/.credentials.yaml"
+if [ -z "$KEY" ]; then
+  # DS-Bot 0.4.7 的 refs 有两种写法：一行流式「refs: { DSH_LITELLM_API_KEY: …, … }」（不一定排第一）或多行的块式。只取这一条。
+  KEY=$(sed -n -e 's/^[[:space:]]*DSH_LITELLM_API_KEY:[[:space:]]*//p' -e 's/^[^:]*:[[:space:]]*[{].*[{ ,]DSH_LITELLM_API_KEY:[[:space:]]*\([^], }]*\).*$/\1/p' "$CRED" 2>/dev/null | head -n 1)
+  [ -n "$KEY" ] && KEY_FROM="DS-Bot 设置里存的那条（读自 $CRED，不打印）"
+fi
 echo "网关: $BASE   模型: $MODEL"
 CODE=$(curl -s -o /dev/null -w '%{http_code}' --max-time 5 "$BASE/models")
 if [ "$CODE" = 000 ]; then
@@ -34,12 +42,13 @@ if [ "$CODE" = 000 ]; then
   exit 2
 fi
 NO_MODELS=0
-case "$CODE" in 404|405) NO_MODELS=1; echo "[1/3 网关] 能连上（http $CODE：这个网关没有 /models 接口，key 与模型改用试发一句话来判断）" ;; *) echo "[1/3 网关] 能连上（http $CODE）" ;; esac
+case "$CODE" in 404|405) NO_MODELS=1; echo "[1/3 网关] 能连上（http $CODE：这个网关没有 /models 接口，key 与模型改用试发一句话来判断）" ;; 401) echo "[1/3 网关] 能连上（没带 key 时网关回 http 401，正常）" ;; 500) echo "[1/3 网关] 能连上（没带 key 时网关回 http 500——LiteLLM 没配数据库时就这样；key 对不对看下一行）" ;; *) echo "[1/3 网关] 能连上（http $CODE）" ;; esac
 if [ -z "$KEY" ]; then
-  echo "[2/3 key]   环境变量 DSH_LITELLM_API_KEY 是空的"
-  echo "RESULT: 没有 key。桌面启动的 DS-Bot 看不到你的模型（首屏没有「$MODEL · LiteLLM (local)」这个按钮）。把变量设给 DS-Bot 进程，做法见 scripts/dsbot-provision/README.md 第 2 步。"
+  echo "[2/3 key]   环境变量 DSH_LITELLM_API_KEY 是空的，$CRED 里也没有 DSH_LITELLM_API_KEY"
+  echo "RESULT: 没有 key——DS-Bot 还不知道该用哪把 key，首屏不会出现「$MODEL · LiteLLM (local)」这个按钮。两种给法（scripts/dsbot-provision/README.md 第 2 步）：启动后在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进 API key；或让 DS-Bot 进程看到环境变量 DSH_LITELLM_API_KEY。"
   exit 3
 fi
+echo "[2/3 key]   用的是$KEY_FROM"
 KEY_WRONG="RESULT: key 不对。核对 DSH_LITELLM_API_KEY 的值（多空格、带引号、没复制全都会这样）；改完要重启 DS-Bot 才读到新值。"
 # 带 key 的请求都这样发：配置从标准输入给，ps 里看不到 key。$1 路径  $2 超时秒  $3 可选请求头  $4 可选请求体
 ask() { printf 'header = "Authorization: Bearer %s"\n' "$KEY" | curl -s -m "$2" --config - ${3:+-H "$3"} ${4:+-d "$4"} -w '\n%{http_code}' "$BASE$1"; }

@@ -1,0 +1,21 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  version: DS-Bot 0.4.7（验证过）
+building superagent (lib/ missing)
+  deps:   pnpm install --frozen-lockfile
+  bundle:  backed up the original package.json to package.json.pre-hivebot
+  plugin:  installed dsh-superagent from /tmp/k017/e1/home/Hivebot/app/superagent (source 2fa4044853949b555fc2f8f9de695e82810c3aa451ce12f58078db5e879f23b6)
+  plugin:  source staged to /tmp/k017/e1/home/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/k017/e1/home/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+  record:  wrote /tmp/k017/e1/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+provisioned: /tmp/k017/e1/home
+  patch:   /tmp/k017/e1/home/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/k017/e1/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/k017/e1/home/.ds-bot/superagent-state
+  record:  /tmp/k017/e1/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY。key 不写进任何文件，DS-Bot 进程启动时自己读它——
+      桌面启动的 DS-Bot 看不到终端里临时 export 的值，做法见 scripts/dsbot-provision/README.md 第 2 步。
+next: 1) 确认 DS-Bot 进程能看到环境变量 DSH_LITELLM_API_KEY（看不到时界面里没有我们的模型，先看上面有没有那条提示），
+      2) 启动 DS-Bot（home: /tmp/k017/e1/home），在界面里给 Chief 选模型「hb-review-model · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

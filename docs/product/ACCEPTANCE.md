@@ -10,7 +10,7 @@
 
 | 编号 | 结论 | 怎么验（命令） | 证据（`work/p10-product-polish/evidence/` 下） | source | 复跑人 |
 |---|---|---|---|---|---|
-| AC-1 干净安装 | **部分通过** | 安装段：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`；主路径段：`… bash work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh <试验目录> <走完安装段的全新 home> :95 9335 <输出目录>`（建成员、建群、提及 Chief 派活、拿到结果，页面判据加会话文件八项） | `m1-clean-install-2026-12-09/`（三次 PASS，clone 到 SuperAgent 就绪 142 到 143 秒）；`m1-main-path-2026-12-09/`（三次 PASS，启动到拿到结果 68 到 141 秒） | 安装器、教程、判据 Hivebot；被测基座与主路径行为是 DS-Bot 上游的 | 主 agent |
+| AC-1 干净安装 | **部分通过** | 安装段（带环境变量）：`DSH_LITELLM_API_KEY=… bash work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh <运行目录> <0.4.7 AppImage>`；不带环境变量、在设置里粘 key、自带网关：人手照教程走（判据脚本没有重放这一种，见 K-049）；主路径段：`… bash work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh <试验目录> <走完安装段的全新 home> :95 9335 <输出目录>`（建成员、建群、提及 Chief 派活、拿到结果，页面判据加会话文件八项） | `m1-clean-install-2026-12-09/`（三次 PASS，clone 到 SuperAgent 就绪 142 到 143 秒）；`m1-main-path-2026-12-09/`（三次 PASS，启动到拿到结果 68 到 141 秒） | 安装器、教程、判据 Hivebot；被测基座与主路径行为是 DS-Bot 上游的 | 主 agent |
 | AC-2 主路径零回灌 | **通过** | `fresh-boot.sh` 的 A6、A7；负向：旧版插件（a6e2ed46）跑同一脚本必须变红 | `m1-chief-native-2026-12-08/`；此后每次回归的 `evidence:` 行 | 插件 Hivebot；Chief 会话是 DS-Bot 的 | 主 agent |
 | AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
 | AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
@@ -27,6 +27,7 @@
 
 - **过了的是安装段**（2026-12-09）：在模拟的干净机器上（全新的 HOME、PATH 里没有 node / pnpm、不继承 DSH 变量、没有 DBus、自己的 Xvfb；系统还是开发机的 Ubuntu 24.04.5），一个脚本照 `scripts/dsbot-provision/README.md` 从 `git clone` 走到第 5 步，只跑教程里写的命令；界面上的点击由 CDP 代替人手。两次都 `RESULT: PASS on DS-Bot 0.4.7（repo 88e63db）`：clone 58 秒、缺 FUSE 后解包 7 秒、首次安装（含构建插件）27 秒、点模型后 11 秒 / 10 秒出开场，从 clone 到「SuperAgent 就绪」142 秒 / 134 秒，不含下载 AppImage。
 - **主路径段也过了**（2026-12-09 第 19 轮）：建成员 → 建群 → 提及 Chief 派活 → 拿到结果，照 `classroom/START-HERE.md` 第 2 节的操作在图形界面里走，三次 `RESULT: PASS on DS-Bot 0.4.7`；后两次从启动到拿到结果 67.6 / 67.9 秒，第一次 141 秒。判据里「插件投进来的消息 = 0」「Chief 主会话仍是原生的」都成立。界面上具体怎么点写进了教程第 5b 节。证据 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/`。
+- **换一种给法也过了**（2026-12-09 第 23 轮，work/p10-product-polish/evidence/m9-first-run-2026-12-09/）：**不带任何环境变量**，装完后在 DS-Bot 自己的 Settings → Models → LiteLLM (local) 里粘 key；网关换成另起的一个 LiteLLM（127.0.0.1:4002，模型名 hb-review-model，带 `--base-url` / `--model`）。第 1 步到第 5 步通过（health-check `RESULT: SuperAgent 就绪`），第 5b 步主路径通过（建成员、建群、提及 Chief 派活，发出后 30 秒文件落盘、22 秒后群里回复），完全退出再打开后 Chief 用存下来的 key 照常回话（9 秒）。同一天查清自动更新：解包启动只弹框；直接运行 AppImage（用 `APPIMAGE_EXTRACT_AND_RUN=1` 代替 FUSE 挂载）15 秒自动下载、退出时把 0.4.7 换成 0.4.9；第一次启动前关掉或下载后关掉 Automatic updates 都不换（各一次）。这些脚本改动与读数的单测 7 条、model-check 15 条。
 - **为什么仍只算部分通过**：① 走的人是作者本人，路径是照 0.4.7 的界面摸出来的，真新手照文档走没有验证；② 不是新装的系统，只隔离了 HOME、PATH、DBus 和显示；③ 没有托盘、没有窗口管理器，退出用调试接口代替托盘菜单；④ 主路径的界面点击由调试接口代替人手，真实鼠标键盘没有验证；⑤ 没有独立复跑（AC-10）。
 - 这一路撞到并已写回教程的五处：缺 FUSE（干净的 Ubuntu 24.04 第一次运行就遇到）、怎么才算完全退出（关窗口不算，K-042）、sha256 在哪个目录核对、隐私框点 Turn all off 就关、更新框的版本号会变。详见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
 
@@ -87,7 +88,7 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 151 条全过（第 21 轮；其中判定库 `verdict_library_test.py` 24 条） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 158 条全过（第 23 轮；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 7 条） |
 | `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的三份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
@@ -118,6 +119,7 @@
 | `m5-demo-2026-12-09` | AC-8 | 0.4.7（repo 62ac381；RESULT 行里带版本；驱动脚本是提交之前的一版，见 README「驱动脚本的版本」） |
 | `m7-verdict-2026-12-09` | K-046；判据脚本的收尾（判定库、负向矩阵） | 0.4.7（正例的 RESULT 行里带版本） |
 | `m8-upstream-049-2026-12-09` | 上游 0.4.9 预评（只读；要不要升基线待定） | 0.4.9（repo 76295631） |
+| `m9-first-run-2026-12-09` | AC-1（不带环境变量、设置里粘 key、自带网关）；K-016、K-017、K-048 | 0.4.7（repo 0f78106f；人手走，没有 RESULT 行） |
 
 ## 5. 建这张表时发现并处理的问题
 

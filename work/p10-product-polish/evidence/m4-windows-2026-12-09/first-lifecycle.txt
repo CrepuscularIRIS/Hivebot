@@ -1,0 +1,5 @@
+Windows PowerShell transcript excerpts; original SHA256 7babc13810e8383c7bf4b9be341fd3bdc6f9c2430d2755a42926292cfdfeecaa
+Start time: 20261208221830
+PASS install, reinstall, uninstall; config SHA256 2D4E09DC4DA5C1509D860965C3A201C42F82CBDF77B7A83E82BDAE50190C2F41
+PASS actual profile uninstalled, DS-Bot native state retained
+End time: 20261208221857

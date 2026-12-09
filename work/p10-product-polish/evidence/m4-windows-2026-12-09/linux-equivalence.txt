@@ -1,0 +1,2 @@
+pass=102 fail=0
+== PASS: Windows 增强包的安装 / 合并 / 卸载语义在 Linux 等价环境验证通过（未覆盖：注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本）==

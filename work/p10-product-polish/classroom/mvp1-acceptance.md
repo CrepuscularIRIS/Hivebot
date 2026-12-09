@@ -22,7 +22,7 @@
 | 4 最小权限 | DS-Bot profile；Hivebot 插件 | 作者 A5 通过，恢复旧权限设置可使判据变红。[权限实测](../evidence/m1-permissions-2026-12-08/README.md) | ____ |
 | 5 稳定与故障 | DS-Bot 运行与反馈；Hivebot 驱动和诊断 | [20/20 委派](../evidence/m3-soak-20-2026-12-08/README.md)、[三类网关故障](../evidence/m3-fault-injection-2026-12-08/README.md)、[版本门槛](../evidence/m1-version-gate-2026-12-08/README.md)；补桌面自动恢复、完整 20 轮、版本不符 GUI 与每次合并的回归记录 | ____ |
 | 6 撤销与还原 | Hivebot | [升级与中断对照](../evidence/m1-installer-upgrade-2026-12-08/README.md)；另验完整文件清单与摘要、默认及清状态两种撤销 | ____ |
-| 7 Windows | DS-Bot Windows 基座；Hivebot 增强包 | Linux pwsh 等价验证有记录，待 Windows 干净系统实走 | ____ |
+| 7 Windows | DS-Bot Windows 基座；Hivebot 增强包 | [Windows 11 干净虚拟机实走](../evidence/m4-windows-2026-12-09/README.md)；新手独立计时与现场签字待补 | ____ |
 | 8 演示 | DS-Bot 团队界面；Hivebot 流程、脚本和数据 | 本目录有计时脚本；三遍无人演示待跑 | ____ |
 | 9 文档 | Hivebot | 核规格、已知缺陷、验收记录、演示、幻觉日志与更新说明的版本、归属、链接和合入状态 | ____ |
 | 10 独立复核 | 外组 | 核对复跑者与执行者身份，附现场命令、输出与签字 | ____ |

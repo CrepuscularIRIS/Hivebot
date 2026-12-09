@@ -71,3 +71,7 @@
 - 每轮收尾：新的错误和更正先记进 `work/LOG.md` 对应的轮次条目（带「怎么发现的」）。
 - 本表每几轮同步一次：从 LOG 和各证据目录的更正小节里抽，**每条都要有能读到的出处**；没有出处的不要写进来。
 - 修掉一条之后，在「防再犯措施」里写明是落成了工具还是只靠纪律。
+
+## Windows 复验补记（2026-12-09）
+
+从 Linux 包的目录结构推断 Windows 能沿用版本与 Node 探测，导致安装器漏认官方安装。Windows 0.4.7 实物是 app.asar，自带 node.exe 位于 primary-runtime/dependencies。以官方 exe 及 SHA-256 锁定输入，在 Windows PowerShell 5.1 重新安装、读取版本并撤销。[反证、修复及复验](../../work/p10-product-polish/evidence/m4-windows-2026-12-09/README.md)

@@ -28,7 +28,12 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 
 需要：Linux x64、DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key（默认 `http://127.0.0.1:4001/v1` + `glm-5.3-flash`）、能访问 npm registry。用 `--appimage` 不用另装 Node / pnpm。② 做漏了，首屏就没有模型按钮。
 
-逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包按 DS-Bot 0.4.7 制作：`setup.bat` 一键，`uninstall.ps1` 撤销；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
+[Linux 安装与排障](scripts/dsbot-provision/README.md)。
+
+## Windows 11 x64
+
+下载 [Hivebot 增强包](downloads/dsbot-superagent-0.4.7-win-x64.zip)，解压后将自己从上游取得的 DS-Bot 0.4.7 官方安装器放在 setup.bat 旁，双击 setup.bat。向导会询问网关地址、模型和 key。安装后从开始菜单打开 DS Bot，给 Chief 选模型。[Windows 分步安装、健康检查与撤销](scripts/win-package/README.md) · [交付清单与实测记录](work/p10-product-polish/DELIVERY.md)
+
 
 ## 结构速览
 
@@ -39,7 +44,7 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 | `scripts/fresh-boot.sh` | 干净 home 回归（A1 引擎→A1.5 预配置→A1.6 升级→A2 Chief→A5 权限→A3 kickoff→A4 编排） |
 | `scripts/health-check.sh` | 健康读数（引擎/web/Chief/orchestrator；桌面安装走到编排面） |
 | `scripts/model-check.sh` | 模型链路自检：一条命令分清网关停、key 不对、网关上没有这个模型 |
-| `scripts/win-package/` | Windows 增强包（官方安装器 + SuperAgent overlay，`setup.bat` 一键） |
+| `scripts/win-package/` | Windows 增强包（SuperAgent overlay 与安装向导；官方安装器另取） |
 | `work/integration-rebuild/` | 状态汇总（STATUS-2026-11-20.md）、试跑记录、功能对照 |
 
 ## 文档
@@ -48,6 +53,6 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 - Windows：`scripts/win-package/README.md`
 - 更新说明：`docs-public/RELEASE-NOTES.md`
 - 配置指南：`docs/CONFIG-GUIDE.md`
-- 当前状态与证据：`work/integration-rebuild/STATUS-2026-11-20.md`
+- 历史集成交接：`work/integration-rebuild/STATUS-2026-11-20.md`
 - 打磨计划、验收标准与证据：`work/p10-product-polish/PLAN.md`
 - 公开 README（发布树）：`docs-public/README.md`

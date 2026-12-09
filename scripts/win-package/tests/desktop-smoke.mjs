@@ -1,5 +1,5 @@
 // Run in a disposable Windows account with DS Bot open on localhost CDP port 9325.
-// The desktop handles first-run prompts and model selection. Team operations use its own UI API.
+// Model selection and group messaging use the visible desktop. Create the fixture via the desktop's team API.
 import assert from 'node:assert/strict'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -16,20 +16,25 @@ async function until(fn, timeout, description) {
   }
   throw Error('Timed out waiting for ' + description)
 }
-async function evaluate(page, expression) {
+async function command(page, method, params) {
   const ws = new WebSocket(page.webSocketDebuggerUrl)
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => { ws.close(); reject(Error('Desktop response timeout')) }, 30000)
-    ws.onopen = () => ws.send(JSON.stringify({id: 1, method: 'Runtime.evaluate', params: {expression, awaitPromise: true, returnByValue: true}}))
+    ws.onopen = () => ws.send(JSON.stringify({id: 1, method, params}))
     ws.onerror = () => { clearTimeout(timer); reject(Error('Desktop connection failed')) }
     ws.onmessage = ev => {
       const m = JSON.parse(ev.data)
       if (m.id !== 1) return
       clearTimeout(timer); ws.close()
-      if (m.error || m.result.exceptionDetails) reject(Error(m.result?.exceptionDetails?.exception?.description || 'Desktop evaluation failed'))
-      else resolve(m.result.result.value)
+      if (m.error) reject(Error(method + ' failed'))
+      else resolve(m.result)
     }
   })
+}
+async function evaluate(page, expression) {
+  const result = await command(page, 'Runtime.evaluate', {expression, awaitPromise: true, returnByValue: true})
+  if (result.exceptionDetails) throw Error(result.exceptionDetails.exception?.description || 'Desktop evaluation failed')
+  return result.result.value
 }
 const pages = async () => {
   try { return (await (await fetch('http://127.0.0.1:'+port+'/json/list')).json()).filter(p => p.type === 'page') }
@@ -65,8 +70,22 @@ const worker = await call('create-bot',{name,role:'Record classroom results',mod
 const room = await call('create-room',{name:'Classroom '+id,members:[chief.id,worker.id],admin:chief.id})
 console.log('PASS created member and group', name, room.name)
 const text = '@'+name+' please use your file writing tool to create '+filename+' in the shared team workspace. Write exactly '+token+' on a single line. Reply in this group with the file name when done.'
-await call('send',{sessionId:room.sessionId || room.id,text})
-console.log('PASS group request accepted')
+await until(() => evaluate(page, click(room.name)), 30000, 'group in sidebar')
+await until(() => evaluate(page, `(() => {
+  const editor = [...document.querySelectorAll('[contenteditable="true"], textarea')].find(e => e.getClientRects().length)
+  if (!editor) return false
+  editor.focus()
+  return true
+})()`), 20000, 'group composer')
+await command(page, 'Input.insertText', {text})
+for (const type of ['keyDown','keyUp']) {
+  await command(page, 'Input.dispatchKeyEvent', {type, key:'Enter', code:'Enter', windowsVirtualKeyCode:13})
+}
+await until(async () => {
+  const history = await call('room-chat',{roomId:room.id})
+  return history.items.some(m => m.kind === 'user' && m.text === text)
+}, 30000, 'durable group message from the composer')
+console.log('PASS sent task in visible group composer')
 const target = path.join(process.env.HIVEBOT_TEST_WORKSPACE || path.join(os.homedir(),'DS Bot'), filename)
 await until(async () => (await fs.readFile(target,'utf8').catch(()=>'' )).trim() === token,210000,'exact worker result file')
 const msg = await until(async () => {

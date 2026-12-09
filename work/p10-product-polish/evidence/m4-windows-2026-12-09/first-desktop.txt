@@ -1,0 +1,12 @@
+Windows PowerShell transcript excerpts; original SHA256 8d7ee52b8941e979790f05fb5d6548408ae6d66b06d6b38c8a6b1e8f10d1978d
+Start time: 20261208221624
+Baseline preference for this disposable profile: autoUpdate=false
+PASS model selected in desktop
+PASS Chief opened before any user request: Hey! I'm Chief — I'll run your Bot team: setting up specialists, handing out
+PASS created member and group Recorderbe73ea Classroom be73ea
+PASS group request accepted
+PASS group member replied and result verified classroom-be73ea.txt HIVEBOT-be73ea
+Chief 权权限限 workspace-write / ask
+RESULT: SuperAgent ready
+PASS desktop
+End time: 20261208221714

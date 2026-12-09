@@ -24,7 +24,7 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 | SuperAgent 插件（dsh-superagent） | Hivebot | `app/superagent/`；现在只监听并记账（FR-5） |
 | 安装器（provision / uninstall / runtime）、补丁合并、安装记录、版本清单 | Hivebot | `scripts/dsbot-provision/` |
 | 健康检查、模型链路自检 | Hivebot | `scripts/health-check.sh`、`scripts/model-check.sh` |
-| Windows 增强包（setup.bat、install.ps1、uninstall.ps1） | Hivebot | `scripts/win-package/`；包里带上游的官方安装器，分发前核实许可证 |
+| Windows 增强包（setup.bat、install.ps1、uninstall.ps1） | Hivebot | `scripts/win-package/`；增强包只分发自研接入层及所需依赖。用户自行从上游获取同版本官方安装器 |
 | 回归与判据脚本 | Hivebot | `scripts/fresh-boot.sh` 及 `work/p10-product-polish/evidence/*/scripts/` |
 
 ## 3. 运行形态
@@ -59,7 +59,7 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 | FR-7 撤销 | `uninstall.sh <home>`：patch 里只摘掉安装器写的那些键（接入前就有的值按备份放回，使用者后来在设置界面里做的改动照留）、去掉 bundle 注册与依赖、删插件与源副本、删安装记录；没有别的依赖时清掉 `node_modules` 和 `pnpm-lock.yaml`。插件状态默认保留，`--purge-state` 才删 | Hivebot | AC-6、AC-7 |
 | FR-8 健康检查 | `health-check.sh` 不依赖 node，依次读：安装版本与运行版本是否一致、引擎端口、web、Chief、SuperAgent（是否就绪、绑定是否一致）、会话权限是否等于 profile 默认；末行 `RESULT:` | Hivebot | AC-2、AC-4 |
 | FR-9 模型链路自检 | `model-check.sh` 一条命令分清：网关停了、key 不对、网关上没有这个模型 | Hivebot | AC-5 |
-| FR-10 Windows 增强包 | 官方安装器加 overlay，`setup.bat` 一键；安装、合并、撤销、版本门槛、安装记录与 Linux 同一套语义 | Hivebot | AC-7 |
+| FR-10 Windows 增强包 | 使用者准备官方安装器及 Hivebot 增强包，`setup.bat` 一键；安装、合并、撤销、版本门槛、安装记录与 Linux 同一套语义 | Hivebot | AC-7 |
 | FR-11 崩溃与重启 **[DS-Bot]** | 引擎崩溃后启动窗口给失败页，点 Try again 约 2 秒恢复；被打断的委派显示 Paused delegation 卡片，点 Continue 继续（任务从头重做，K-033）。我们负责把这些写进说明并做成判据 | DS-Bot | AC-5 |
 | FR-12 等 bot 干活时看得出在忙 **[DS-Bot]** | worker 等后台任务时侧栏写「On it…」，会话页有带计时的状态行和停止键 | DS-Bot | —（第 12 轮复核） |
 
@@ -119,4 +119,4 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 - AC-3 的三个界面锚点没有定稿：插件现在只记账，界面上看不到它做了什么（等用户在 PLAN §6 的 A / B / C 里拍板）。
 - AC-6「逐字节还原」的口径：撤销保留使用者在接入之后于 DS-Bot 设置界面里做的改动（见 FR-7），所以清单 A 等于清单 B 只在「安装 → 操作 → 卸载」期间没有改过 DS-Bot 设置时成立；验收脚本要按这个口径写，并在证据里写明。
 - 文档集的「版本号」现在用第 0 节的版本行（基线四元组加提交号）；要不要给安装器单独定版本号，冻结前再定。
-- Windows 的验收（AC-7）要在真机或虚拟机上做，目前只有 Linux 上用 PowerShell 的等价验证。
+- Windows 的验收（AC-7）要在真机或虚拟机上做，已完成 Windows 11 Pro 空盘实走，独立新手计时与外组签字待办。[Windows 记录](../../work/p10-product-polish/evidence/m4-windows-2026-12-09/README.md)。

@@ -1796,3 +1796,9 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 
 - [简报、现场脚本与外组验收表](p10-product-polish/classroom/README.md)对应主线 b9d13f2a。核对旧原型归档、DS-Bot 的 ACP 接入位、DSH 插件注册方式和 Linux 关键实验；第 13–14 轮未合入材料单列。
 - 重新运行 b9d13f2a 的脚本测试（82 项）和工作区版本（88 项），两边假网关测试各 10 项通过；健康读数、空 home 结果和界面截图见[核查记录](p10-product-polish/classroom/verification.md)。本轮整理课堂材料，外组签字、Windows 实走与无人演示待补。
+
+## 2026-12-09 Windows 11 安装、群聊与交付文档
+
+- 实物包发现两处兼容问题。官方 Windows 版用 app.asar 和 primary-runtime 下的 Node，Windows PowerShell 5.1 的内层脚本退出码需要显式传回 setup.bat。修正后在 Windows 11 Pro x64 和 GitHub windows-2022 上验证。
+- 新增独立增强包、详细教程、Windows 健康检查与 CI，整理[交付文档](p10-product-polish/DELIVERY.md)。[记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)列出空盘安装时间、群聊与文件交叉核对、插件权限、重装和撤销结果。历史证据的一个非法文件名和五个末尾含空格的目录改名后，Windows runner 已能检出完整仓库。
+- Linux 脚本单测 88 项通过，模拟网关 10 项通过。课堂的验收方签名留空，由外组复跑时填写。

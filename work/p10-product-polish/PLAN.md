@@ -12,9 +12,11 @@
 | SuperAgent 依赖 | peerDependencies 全在 ^0.2.1-alpha.2 线（cordis 4.0.5-alpha.1） |
 | AppImage 自带运行时 | node v24.21.0 / pnpm 11.7.0 |
 | 模型网关 | 本机 OpenAI 兼容网关 http://127.0.0.1:4001/v1 + glm-5.3-flash（私有，不入库） |
-| 实测机 | Linux：本机 Ubuntu 24.04.5 LTS x64（原装系统加 git，不预装我们自己的东西）；Windows：本机 QEMU/KVM 虚拟机（待建） |
-| 机器型号采样 | 2026-12-09 读取本机 DMI：Gigabyte Technology Co., Ltd. Z790 EAGLE AX，x86_64；Windows 环境尚未建立。核查见 [课堂取证记录](classroom/verification.md)。 |
+| 实测机 | Linux：本机 Ubuntu 24.04.5 LTS x64（原装系统加 git，不预装我们自己的东西）；Windows：QEMU/KVM q35，6 vCPU、8 GiB、空 72 GiB 虚拟磁盘；Windows 11 Pro x64 build 26100，Windows PowerShell 5.1.26100.1 |
+| 机器型号采样 | 2026-12-09 读取本机 DMI：Gigabyte Technology Co., Ltd. Z790 EAGLE AX，x86_64；Windows 客机使用同一宿主的 q35 虚拟硬件。核查见 [课堂取证记录](classroom/verification.md)。 |
 | 仓库起点 | cbcb8dc2 |
+
+Windows 交付基线使用上游官方 x64 exe（SHA-256 `d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e`）及[独立增强包摘要](../../downloads/SHA256SUMS)。Windows 客机以隔离的测试凭据经宿主代理访问同一 LiteLLM 和 glm-5.3-flash。新系统由空盘安装，另有 build 26200 的工程排障副本。各次试验、包版本和证据见[Windows 实跑记录](evidence/m4-windows-2026-12-09/README.md)。
 
 ## 1. 完成标准 → 可核查的验收项
 
@@ -91,7 +93,7 @@
 - [x] M3：崩溃恢复这条路径实测清楚并写成判据（第 8 轮）：引擎被 SIGKILL 后启动窗口给失败页（The local engine stopped… Try again）；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），被打断的委派进「暂停的委派」（reason interrupted_tools），不点 Continue 不续跑；点 Continue 后 worker 接着做完并汇报（16 到 76 秒后结果落盘）；插件的绑定、权限、预设读数全对；`/new-part` 忙时被拒、空闲可用。见 evidence/m3-crash-recovery-2026-12-08/README.md。
 - [x] M1（P1）：重跑安装器不更新已经装着的插件文件。pnpm 把 file: 依赖当成已满足、不重新拷贝；现在包文件由安装器整体换入并核对摘要，装好的文件被删改过也会重装，换目录被打断时放回旧目录。fresh-boot 新增 A1.6（旧安装器必红）；pnpm add 途中 Ctrl-C 实测旧包原样。安装器结尾先讲 DSH_LITELLM_API_KEY（走查 N03）。证据 evidence/m1-installer-upgrade-2026-12-08/。
 - [x] M1：Windows 包换 0.4.7，并对齐语义。包里是 0.4.7 的官方安装器（sha256 d07bc293…）；install.ps1 重写：配置只并入安装器管的三项（与 Linux 同一个 patch-merge.mjs）、第一次接入时备份、运行中拒绝、插件目录先备好再换入、DS-Bot 没启动过时按 0.4.7 骨架逐字预建 profile（旧脚本写的是 0.3.8 的清单）；新增 uninstall.ps1（只摘安装器的、没改过配置时逐字节还原、-PurgeState / -PurgeKey）；patch-merge.mjs 新增 bundle-add / bundle-remove、标记行措辞改成安装器无关。验证：verify-overlay-linux.sh 在 Linux 上用 pwsh 跑包里的真脚本，pass=81 fail=0（含 DS-Bot 0.4.7 引擎首启激活、撤销后 404）；fresh-boot exit 0（98 秒）；pytest 52、fixtures 通过。证据 evidence/m1-win-package-2026-12-08/。
-- [ ] M4：Windows 虚拟机里实测 0.4.7 增强包——setup.bat 一键全流程、注册表找安装目录、DS Bot.exe 以 Node 模式跑合并脚本（Windows 上没有独立的 node.exe）、Windows PowerShell 5.1 下的实际行为（等价测试用的是 7.4.6）、host-port.json 的位置、Chief 选模型开场、卸载还原。
+- [x] M4 技术实跑：Windows 11 Pro 26100 / PowerShell 5.1 上实测 0.4.7 增强包、原生桌面、群聊结果与卸载；独立新手计时和外组复核尚待进行。详见 [Windows 实跑记录](evidence/m4-windows-2026-12-09/README.md)。
 - [x] M1：在 0.4.7 上重做一次实机走查。报告 evidence/product-audit-047-2026-12-08/REPORT.md（发现 N01 到 N12、给 README 用的事实、F01 到 F12 复核）。
 - [ ] M2：走查发现逐条处置。N01 群里同时 @ 两个 bot 实际串行（先确认是不是上游可配置的）；N03 已做（安装器结尾先讲 DSH_LITELLM_API_KEY，当前终端没有这个变量时多一行提示）；N04 第 7 轮已做（插件启动时滤掉预设登记处列表里的两个内部预设；界面实测脚本 evidence/m2-ui-footprint-2026-12-08/，旧构建必红）；N05 是上游下拉自身的排版问题（Minimal mode 的说明文字也挤），与插件无关；N06 Chief 建 bot 要 85 秒；N11 第 7 轮已做（只数监听选中端口的进程）；N10 描述已改，「没有版本号」是上游列表的样式，所有插件都不显示；N12 Models 页扫的是真实机器的 PATH。
 - [ ] M1：上游在 2026-12-08 发布了 DS-Bot 0.4.8（v0.4.8，19:19Z；更新框文案：统一的模型与本地 CLI Agent 切换器、配额探测）。按「用户可见收益对比升级成本」决定跟不跟；换基座单独一轮、可回退。换之前 0.4.7 每次启动都会弹更新框（演示脚本和走查脚本先点 Not now）。

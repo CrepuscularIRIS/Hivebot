@@ -37,3 +37,9 @@ scripts/dsbot-provision/uninstall.sh "$HOME" --appimage "$APPIMAGE"
 ```
 
 **故障口径。** 网关停后恢复服务并点 Retry；key 错应更正进程环境、完全退出重开再 Retry；静默断网的首次重试提示实测约 5 分钟；版本不符应回到已验证的包，保留安装器和健康检查的原始提示。见[故障截图与日志](../evidence/m3-fault-injection-2026-12-08/README.md)及[版本门槛](../evidence/m1-version-gate-2026-12-08/README.md)。
+
+### Windows 11 课堂场次
+
+沿用相同的 S1–S7 和演示数据。课前准备一份 Windows 11 x64 快照，在桌面放置[增强包和独立取得的官方安装器](../../../scripts/win-package/README.md)。S1 记录 Windows build、包摘要以及是否预装，从开始菜单打开 DS Bot。S2 在新 PowerShell 中运行解压目录的 health-check.ps1。S3–S5 继续在原生界面操作，在团队工作区（默认 %USERPROFILE%\DS Bot）打开同编号文件。S7 从系统托盘退出 DS Bot，运行解压目录的 uninstall.ps1，重新启动检查会话。使用 PowerShell 命令时见[实跑记录与复现命令](../evidence/m4-windows-2026-12-09/README.md)。
+
+记录接单路径。Windows 开发自测点名的是 Recorder；课堂数据 A 要求点名 Chief 让它委派。请将实际的派活人、回报人和文件内容一起填进验收表。

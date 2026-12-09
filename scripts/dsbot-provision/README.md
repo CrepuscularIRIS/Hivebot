@@ -232,7 +232,7 @@ DSBOT_APP_DIR=/tmp/dsbot-trial/squashfs-root/resources/app bash scripts/dsbot-pr
 - **插件自带的两个内部预设不再出现在预设选择器里（2026-12-08）。** 此前「dsh-superagent 执行器」「dsh-superagent 主 Session」出现在 Settings → Agent presets 和每个 Bot 的 Agent preset 下拉里，选了会让 Bot 失去 DS-Bot 的原生工具。DS-Bot 0.4.7 的预设登记处没有「内部、别列出」的标记，所以插件启动时把登记处的列表换成滤掉这两个的版本；会话照常按 id 领用预设。登记处换实现、不让改时，插件退回原样（界面照旧列出）并在引擎日志里告警；`scripts/fresh-boot.sh` 的 A8 会报出来。界面上的实测脚本在 `work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/`。
 - **「源码比产物新就重建」按 mtime 判断。** 系统时钟回拨、或 `lib/index.js` 的 mtime 在未来时会漏重建；现成的 `lib/` 也会被无条件信任。要保险就删掉 `app/superagent/lib` 再跑安装器。
 
-Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
+Windows 见 `scripts/win-package/README.md`（按 DS-Bot 0.4.7 制作：`setup.bat` 一键装官方安装器加增强包，`uninstall.ps1` 撤销，合并配置用的是同一个 `patch-merge.mjs`；Windows 11 实测记录见 work/p10-product-polish/DELIVERY.md）。
 
 ## 环境地雷（开发笔记）
 

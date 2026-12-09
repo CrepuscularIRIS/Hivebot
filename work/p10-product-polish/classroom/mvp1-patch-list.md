@@ -8,7 +8,7 @@
 | P0 · K-014 审查与复查链缺口 | 交叉验收结论待签 | 找到评审、人工裁决、整改、复查四份对应记录；第 6 节由外组签署 | [抽查 #21](https://github.com/CrepuscularIRIS/Hivebot/pull/21) | ____ / ____ / 待补证 |
 | P1 · 在途委派崩溃恢复 | 旧记录需点击；带版本的桌面复跑出现过 C3 超时 | 保存失败后界面、任务和文件时间线、审批次数与结果作者，区分自动恢复、人工续跑及测试误判 | [恢复记录](../evidence/m3-crash-recovery-2026-12-08/README.md) · [现场摘录](verification.md) | ____ / ____ / 待复验 |
 | P1 · K-013、K-016 新手看不到模型或插件工作 | Linux 首次独立计时和插件界面待验 | 从干净系统按 README 做到群聊返回文件；留耗时、截图、记账变化 | [已知缺陷](../../../docs/product/KNOWN-ISSUES.md) | ____ / ____ / 待整改 |
-| P1 · 卸载和 Windows | 有升级与等价测试，平台终验待做 | Linux 先做安装前后清单比对；Windows 随后在干净机器按相同语义重跑 | [升级](../evidence/m1-installer-upgrade-2026-12-08/README.md) · [Windows](../evidence/m1-win-package-2026-12-08/README.md) | ____ / ____ / 待实走 |
+| P1 · 卸载和 Windows | Windows 11 已实测安装、重装及撤销；完整清单待比对 | 两平台比对安装前后完整清单，再请新手独立计时 | [升级](../evidence/m1-installer-upgrade-2026-12-08/README.md) · [Windows 11 实跑](../evidence/m4-windows-2026-12-09/README.md) | ____ / ____ / 待外组复查 |
 | P2 · 版本口径及演示 | 演示草案已备，三遍自动演示与最终文档核对待做 | 各遍用全新 home、记录版本和实际人工操作，核对每步来源 | [计时脚本](mvp1-demo-script.md) | ____ / ____ / 待复演 |
 
 现场新增 ____　修复提交 ____　联系验收方日期 ____　复查证据 ____　外组签字 ____

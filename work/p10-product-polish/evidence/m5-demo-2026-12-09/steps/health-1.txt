@@ -1,0 +1,6 @@
+[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7
+[1/4 引擎] processes=1
+[2/4 web] port=35095 code=401
+[3/4 面板] 跳过（桌面安装拿不到 token；Chief 在不在场看界面）
+[4/4 SuperAgent] http=200 orchestrator=ready masterId=8cf7584b
+RESULT: SuperAgent 就绪（绑定一致性未核对）

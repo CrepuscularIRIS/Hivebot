@@ -1,0 +1,34 @@
+[07:36:20 T+.0078s] P0 守卫：被测的 DS-Bot 版本
+[07:36:20 T+.0147s] base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/demo-final/run-3/home；repo 62ac381）
+[07:36:20 T+.0180s] P0.2 前提：这个 home 已接入、给 Chief 选过模型、现在没在运行
+[07:36:20 T+.1241s] P1 启动（教程第 4 步：从带着 key 的同一个终端启动 DS-Bot）
+[07:36:29 T+9.181s]   NOTE 对话框：Not now=False Turn all off=False
+[07:36:29 T+9.401s] P2 建成员：New… → Create new Bot → 名字填 Recorder-A → Create → 在它的设置里把职责填进 Instructions
+[07:36:32 T+12.82s]   OK   建好了：点 Create 后 2/10 秒侧栏出现 Recorder-A；职责保存提示 2 秒后出现；这一步共 3.414 秒
+[07:36:32 T+12.86s]   OK   落盘核对：state.json 里 Recorder-A 的 instructions 就是「记录验收结果」
+[07:36:32 T+12.92s] P3 建群：New… → Create group chat → 选 Chief 和 Recorder-A → Create group chat（输入框留空）
+[07:36:36 T+16.30s]   OK   建好了：群「You, Chief, Recorder-A」；这一步 3.379 秒
+[07:36:38 T+18.44s] P4 在群里用成员选择器提及 Chief，发演示数据 A
+[07:36:44 T+24.37s]   OK   发出去了：成员选择器 0 毫秒里出现 Chief；等发送键回来 56/10 秒（有人在回话时它是「Stop generating」）；输入框里是「@Chief 请派 Recorder-A…」
+[07:36:44 T+24.37s] P5 等结果：团队工作区里的 classroom-A.txt
+[07:37:06 T+46.39s]   OK   文件落盘：发出后 27.94 秒（/tmp/demo-final/run-3/home/DS Bot/classroom-A.txt）
+[07:37:06 T+46.40s]   OK   文件内容就是「HIVEBOT-A-OK」（13 字节）
+[07:37:23 T+63.60s]   OK   群里安静了：发出后 45.15 秒时已连着 8 秒没人在干活
+[07:37:23 T+63.68s]   OK   页面上 classroom-A.txt 出现 8 次（我发的那句、成员的回复、Chief 的收尾）
+[07:37:23 T+63.75s]   NOTE Recorder-A 开场那一轮提了一个问题（见 02-new-bot.png），这次没人回答，它照样接了群里的活
+[07:37:23 T+63.75s]   OK   页面上没有报错字样
+[07:37:23 T+63.83s] P6 会话文件里的证据（mp_evidence.py）
+[07:37:23 T+63.88s]   OK   八项全过（writer / delegated / reported / wrapup / plugin / native / human / toolerr）
+main-path writer=ok  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=1 段
+main-path delegated=ok  Chief 的 delegate_work=1 次；群=You, Chief, Recorder-A
+main-path reported=ok  成员发过带文件名的回复=True
+main-path wrapup=ok  Chief 发过带文件名的收尾=2 条
+main-path plugin=ok  插件投进来的消息=0
+main-path native=ok  Chief 主会话原生=ok
+main-path human=ok  Chief 群会话里带文件名的转投=1 条，重复=0
+main-path toolerr=ok  isError 的工具结果=0
+main-path RESULT: PASS
+[07:37:23 T+63.88s] 收尾：退出应用（Browser.close，等同托盘菜单的 Quit DS Bot）
+[07:37:24 T+64.83s]   OK   应用和引擎都退干净了
+[07:37:24 T+64.84s] TIMES 建成员=3.420秒 建群=3.384秒 发出到文件落盘=27.94秒 发出到群里安静=45.10秒 从启动到拿结果共 64.84秒
+[07:37:24 T+64.84s] RESULT: PASS on DS-Bot 0.4.7（repo 62ac381；试验目录 /tmp/demo-final/run-3/home；home /tmp/demo-final/run-3/home）

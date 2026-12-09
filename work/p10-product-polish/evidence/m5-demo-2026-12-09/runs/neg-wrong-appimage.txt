@@ -1,0 +1,6 @@
+[07:28:29 T+.0035s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+[07:28:30 T+1.097s] D1 取仓库：git clone（公开仓库 CrepuscularIRIS/Hivebot；各遍共用）
+[07:29:28 T+59.72s]   OK   clone 好了（58.61 秒；提交 62ac381）
+sha256sum: WARNING: 1 computed checksum did NOT match
+[07:29:29 T+59.99s]   FAIL sha256 对不上 rc=1：DS-Bot-0.4.7-linux-x86_64.AppImage: FAILED 
+rc=4

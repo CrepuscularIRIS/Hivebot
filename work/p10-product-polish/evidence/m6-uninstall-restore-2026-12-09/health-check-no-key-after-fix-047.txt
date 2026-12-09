@@ -1,0 +1,15 @@
+# 合并 PR #34 之后在 main 780df771 上做的补充核对（2026-12-09 04:11–04:14，DS-Bot 0.4.7，无界面引擎，Linux x64）。
+# 场景：不带模型 key 的已接入 home（相当于首次设置还没做完）。做法：空 home 首启并退出 → provision.sh → 再起引擎 → scripts/health-check.sh（DSBOT_HOME 指向这个 home，DSBOT_TRIAL 指向放 engine.url 的目录）。
+# 读法：DS-Bot 首启就把 Chief 建出来了（没 key 只是模型不可用），插件绑在 Chief 上；会话库里只有 Chief 一个会话，没有插件自建的兜底会话。
+# 这份读数推翻了 PR #34 正文和注释里「还没选模型时整个首次设置期间它都当自己是主会话」的说法（H-25）。
+
+[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7
+[1/4 引擎] processes=1
+[2/4 web] port=36533 code=401
+[3/4 面板] chief=OK 14011cd1
+[4/4 SuperAgent] orchestrator=ready masterId=14011cd1 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+
+会话目录：session-14011cd1-181e-479f-a28a-386d7df54b2d （只有 Chief 的 session-…；没有 orchestrator-…）
+判据：fallback-residue=ok paths=[]（对这个 home 跑 fresh_boot_evidence.py --fallback-residue）

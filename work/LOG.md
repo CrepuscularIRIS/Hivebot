@@ -1802,3 +1802,28 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - **写判据时白跑的**：`set -u` 下把 `ENGINE_URLF` 等赋值写在只在一条命令里有效的变量前缀里，后面读不到（两趟）；`[ … ] || { …; fi }` 写错（语法错，零副作用）；对照副本少带 `engine-host.mjs` / `verified-versions.txt`（报的是别的失败）。合计约 6 趟，约 15 分钟。
 - **时间盒**：本轮 02:34 起，到写这条为止约 40 分钟用在审 PR、约 45 分钟用在 AC-6。
 - **收尾**：带着安装器改动跑空 home 回归 PASS on DS-Bot 0.4.7（rc=0，安装日志里有「backed up the original package.json」一行）；pytest 96 passed；证据目录 SHA256SUMS 9/9、密钥扫描 0。引擎 0、应用 0、Xvfb 0；真实的 ~/.ds-bot 不存在。另一个会话留在主工作区的未提交改动（CLAUDE.md、PLAN、LOG 各一处和 classroom/ 七个文件）是它 PR #29 较早的草稿，原样没动。
+
+## 2026-12-09 第 17 轮：K-040——插件在 Chief 出现前自建了一个没人用的会话；修掉，两条判据开始计分（合并后更正了一句没核实的话）
+
+- **起点**：main=origin/main=3f8b263c（03:22）。选 K-040 做本轮：不依赖用户拍板，不碰 PR #29 改的文件。在干净 worktree 里做（分支 p10-r17-fallback-master）。
+- **先核对第 16 轮留下的疑问（是不是只在「没选模型」时才有）**：主路径上也有。01:18 那次空 home 回归留下的 home（有 Chief、有 worker）里就有 `sessions/--…sa-state-fresh--/orchestrator-16d4…/`。会话目录的创建时间（取 DS-Bot 自己的 `bot/state.json` 认归属）：插件的兜底会话 01:18:59.217，Chief 的会话 01:19:00.890——**插件早 1.673 秒**；本轮 fresh-boot 对照里再测一次，早 0.222 秒。
+- **成因是时序**：引擎起来约 0.3 秒插件初始化完（`scheduler.now()` 首次 300 毫秒后跑，接着 `sessions.ensure(ownMasterId, stateDir, …, 'orchestrator')`），DS-Bot 还没建 Chief，`readDsBotMainBotId` 读不到主 bot，`masterId` 回落成兜底 id，ensure 就真的把它建了出来（工作区登记里一条指向状态目录的工作区 + 一个三百多字节的空会话）。Chief 出现后巡检改绑，空会话留下，撤销也不清。
+- **修复（032614d9）**：`master-id.ts` 新增 `ensuresMaster()`；`runtime.ts` 两处 ensure 改走 `ensureMaster()`。配了发现目录（安装器写的 `dataDir`）就不建兜底会话；独立部署、已发现 / 已存 / 钉定的主会话照旧。
+- **判据**：`fresh-boot.sh` 加 A9（`fresh_boot_evidence.py --fallback-residue`：会话库 `sessions/*/orchestrator-*` + 工作区登记里指向状态目录的那条）；AC-6 判据 R3b 从观察项改成计分。
+- **实测（DS-Bot 0.4.7，无界面引擎）**：
+
+  | | 旧插件 main 3f8b263c | 新插件 032614d9 |
+  |---|---|---|
+  | fresh-boot（真模型） | A9 之前全过，A9 FAIL → RESULT: FAIL（rc=1） | A9 通过 → RESULT: PASS（rc=0）；A2.5 绑定 514 毫秒，没变慢 |
+  | AC-6 判据 | R3b 多出 9 项 → FAIL (1)（rc=1），清单 20 ≠ 12 | R3b 为空 → PASS（rc=0），清单 12 = 12 |
+
+- **测试**：插件 vitest 22 个文件 134 passed（新增 5 条；变异后 1 条变红），tsc 0，tsdown 构建通过；scripts/tests pytest 101 passed（新增 5 条；变异后 2 条变红）。
+- **入库**：PR #34（032614d9 + 6ec3b7e0，21 个文件）→ 合并 780df771。合并后在 main 上：vitest 134 passed、tsc 0、pytest 101 passed、fresh-boot RESULT: PASS on DS-Bot 0.4.7（rc=0，含 A9）、AC-6 判据 RESULT: PASS（rc=0）。两份输出存 `fresh-boot-post-merge-047.txt`、`uninstall-restore-check-post-merge-047.txt`。
+- **合并后补的一次核对，推翻了我自己的一句话（H-25）**：PR #34 的注释、KNOWN-ISSUES、README 和正文里写了「还没选模型时更久：整个首次设置期间它都当自己是主会话」——那是第 16 轮标着「待核对」的假设，这一轮没核对就当事实往下写了。合并后在「不带 key 的已接入 home」上跑 `health-check.sh`：**全链健康**，`[4/4 SuperAgent] orchestrator=ready masterId=<Chief> bind=CONSISTENT`，会话库里只有 Chief。也就是 DS-Bot 首启就建 Chief（没 key 只是模型不可用），空窗只在引擎起来后的头一两秒，与选没选模型无关。五处文字已在 PR #35 改掉，PR #34 正文也改了；提交说明改不了。
+- **顺带发现并更正（H-24）**：第 16 轮往 KNOWN-ISSUES 加 K-040、K-041 两行时都追加在了表格外面（前面留了空行），K-040 还落在第二节「归 DS-Bot」下面，而当时的汇报和 PLAN 写的是「第一节新增」。本轮接回表格，K-040 移到第三节（已修）。
+- **查过、不是问题**：怀疑「检出里已有 `lib/` 时重跑安装器会装进旧构建」。实测 `provision.sh` 在 src 比 `lib/index.js` 新时会重建（`building superagent (source newer than lib/index.js)`），装进去的是新构建。没有记成缺陷。
+- **没有做的**：旧 home 里已经建出来的空会话不自动清（不去动 DS-Bot 的会话库）；Windows 增强包等 PR #29 合并后用新插件重打；等 Chief 出现的一两秒里状态接口仍显示 ready、`masterId` 是兜底 id（与修之前一样）；没有独立审查。
+- **别的观察**：网关 `GET /health` 回 500（`/health/liveliness`、`/health/readiness` 200，真模型请求 2 秒 200）——不挡回归，没去追。`fresh-boot.sh` 的引擎日志里收不到插件的 logger 输出，修复生效的证据是文件层面的。
+- **白跑的**：本轮第一条命令又犯了「echo 字符串里写撇号加转义引号」——上一轮刚记过；一次调用漏了 description；文档脚本两处锚点没照原文抄（「本插件的痕迹」原文是「本插件留下的」），第一次运行改到一半停下；把清理用的 `rm` 用分号接在可能失败的链后面，脚本被删只好重写；时间线脚本第一版用了 Linux 上 Python 没有的 `st_birthtime`；手工起引擎忘了给 `headless-engine.sh` 设 `REPO`、跑 health-check 时 `DSBOT_TRIAL` 指错了目录，白跑两趟。
+- **时间盒**：03:22 起，到合并完 #35 约 65 分钟。
+- **收尾**：worktree、对照检出、试验目录已删；引擎 0；真实 ~/.ds-bot 不存在。

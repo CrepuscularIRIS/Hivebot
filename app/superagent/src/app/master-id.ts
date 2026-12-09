@@ -19,8 +19,8 @@ export function resolveMasterId(pin: string | undefined, discovered: string | un
  *
  * 背景：没发现主 bot 时 masterId 回落成插件自己的兜底会话 id（`orchestrator-<stateDir 摘要>`），ensure 会真的把它建出来——
  * 在 DSH 的会话库里建一个会话、在工作区登记里加一条指向插件状态目录的工作区。独立部署要的就是它。
- * 接入 DS-Bot 时（安装器配了 dataDir）不要：DS-Bot 建好 Chief 之前有一段空窗（2026-12-09 实测 1.7 秒；还没选模型时
- * 是整个首次设置期间），这段里建出来的兜底会话在 Chief 出现、插件改绑之后再没人用，却一直留在会话库里，撤销后也在。
+ * 接入 DS-Bot 时（安装器配了 dataDir）不要：DS-Bot 建好 Chief 之前有一段空窗（2026-12-09 实测 0.2 到 1.7 秒；与有没有 key、
+ * 选没选模型无关——DS-Bot 首启就会建 Chief），这段里建出来的兜底会话在 Chief 出现、插件改绑之后再没人用，却一直留在会话库里，撤销后也在。
  * 所以：配了发现目录 = 主会话归外部主程序，没发现就等着（巡检发现后改绑），不建兜底会话。
  * 已经发现的 / 上次记下的 / 钉定的主会话照旧 ensure（被监听的主会话在 sessions.ensure 里只 attach，不建）。
  */

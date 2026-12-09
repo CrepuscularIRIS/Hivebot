@@ -107,6 +107,8 @@ bash work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/un
 | `fresh-boot-before-fix-047.txt` | 第 17 轮对照：带 A9 的 `fresh-boot.sh` 跑在 main 3f8b263c（旧插件）上——A9 之前的各项全过，A9 FAIL，RESULT: FAIL（rc=1） |
 | `fresh-boot-after-fix-047.txt` | 第 17 轮：带修复的 032614d9——A9 通过，RESULT: PASS on DS-Bot 0.4.7（rc=0） |
 | `fallback-session-timeline.txt` | 三个 home 里每个会话目录的创建时间与归属（`scripts/fallback_session_timeline.py` 生成） |
+| `health-check-no-key-after-fix-047.txt` | 合并后在 main 780df771 上：不带 key 的已接入 home，`health-check.sh` 全链健康、插件绑在 Chief 上、没有兜底会话（04:14） |
+| `fresh-boot-post-merge-047.txt`、`uninstall-restore-check-post-merge-047.txt` | 合并后在 main 780df771 上的回测：两份都 PASS（rc=0） |
 | `scripts/fallback_session_timeline.py` | 生成上面那份时间线的脚本 |
 | `scripts/uninstall-restore-check.sh` | 判据脚本（第 17 轮：R3b 计分） |
 | `SHA256SUMS` | 本目录文件的校验和 |
@@ -118,7 +120,7 @@ bash work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/un
 
 - 第 16 轮的判据不带模型 key，所以当时以为这是「没选模型时才会有的」。本轮先核对主路径：01:18 那次空 home 回归留下的 home（有 Chief、有 worker）里同样有 `sessions/--…sa-state-fresh--/orchestrator-16d4…/`——**主路径上也有**。
 - 时序（`fallback-session-timeline.txt`）：插件的兜底会话目录创建于 01:18:59.217，Chief 的会话 01:19:00.890，**插件早 1.673 秒**；03:43 的对照里早 0.222 秒。引擎起来约 0.3 秒插件就初始化完了（`runtime.ts` 的 `scheduler.now()` 首次在 300 毫秒后跑，接着 `sessions.ensure(ownMasterId, stateDir, …, 'orchestrator')`），DS-Bot 还没建 Chief，`readDsBotMainBotId` 读不到主 bot，`masterId` 回落成兜底 id，ensure 就真的把它建了出来：工作区登记里加一条指向状态目录的工作区，外加一个空会话（三百多字节）。Chief 出现后巡检改绑过去，空会话再没人用，却一直留着；撤销接入不会清它。
-- 还没选模型时更久：整个首次设置期间，插件都当这个空会话是自己的主会话。
+- 有没有 key、选没选模型不影响这段空窗：DS-Bot 首启就会把 Chief 建出来（没 key 只是模型不可用）。实测（新插件、不带 key 的无界面引擎，main 780df771）：`health-check.sh` **全链健康**（`[4/4 SuperAgent] orchestrator=ready masterId=<Chief> bind=CONSISTENT`），会话库里只有 Chief 一个会话，没有兜底会话（`health-check-no-key-after-fix-047.txt`）。
 
 ### 修复（`app/superagent`，提交 032614d9）
 
@@ -144,7 +146,7 @@ bash work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/un
 
 - 已经用旧插件接入过的 home 里，那个空会话和工作区登记不会自动清：不去做「删会话」这件事（那是 DS-Bot 的会话库）。
 - Windows 增强包（PR #29 里的 zip）还是旧插件；要等 #29 合并后用新插件重打，重打之前那边仍有这个空会话。
-- 等 Chief 出现的那段时间里，状态接口仍显示 `ready`、`masterId` 是兜底 id（与修之前一样），没有单列「在等主程序」的状态。还没选模型时一直是这个读数。
+- 等 Chief 出现的那段时间里，状态接口仍显示 `ready`、`masterId` 是兜底 id（与修之前一样），没有单列「在等主程序」的状态。
 - 插件跳过时打的那行 info，在 `fresh-boot.sh` 的引擎日志（`host-fresh-r15.log`）里找不到——这份日志不收插件的 logger 输出，没有再追。修复生效的证据是文件层面的（会话目录不存在）。
 - 没有独立审查（K-014）。
 
@@ -152,6 +154,7 @@ bash work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/un
 
 - 第 16 轮把 K-040 这一行追加在了 KNOWN-ISSUES 第二节表格的后面（隔着空行，不属于任何一张表），当时的汇报和 PLAN 都写成「第一节新增」。本轮移到第三节（已修），记 H-24。
 - 第 16 轮 README「R3b」一节里「得先查上游有没有删会话的正规接口」这个方向作废：要改的不是「撤销时去清」，而是「一开始就别建」。
+- 本节初稿（PR #34）里写了「还没选模型时更久：整个首次设置期间，插件都当这个空会话是自己的主会话」——那是没核实的推断，同时写进了代码注释、单测注释、KNOWN-ISSUES 和 PR 正文。合并后在「不带 key」的 home 上跑了一次 health-check，读数与它对不上：DS-Bot 首启就建了 Chief，插件几秒内绑上去。五处文字已改（PR #35），记 H-25。
 
 ### 复现
 

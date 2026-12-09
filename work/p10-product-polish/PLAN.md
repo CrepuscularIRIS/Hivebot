@@ -66,7 +66,7 @@
 | 文档 | 位置 | 状态 |
 |---|---|---|
 | 规格说明（含验收项） | docs/product/SPEC.md，验收项以本文件 §1 为准 | 草稿（第 13 轮）：来源标注、功能与非功能需求、验收表摘录；AC-3 锚点等未定项列在 §10 |
-| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，第 16 轮 41 条，第 17 轮仍 41 条、K-040 转入已修，第 18 轮 43 条，随每轮更新） |
+| 已知缺陷清单 | docs/product/KNOWN-ISSUES.md | 草稿已建（第 6 轮 24 条，第 14 轮 39 条，第 16 轮 41 条，第 17 轮仍 41 条、K-040 转入已修，第 18 轮 43 条，第 19 轮 44 条，随每轮更新） |
 | 测试与验收记录 | docs/product/ACCEPTANCE.md（验收表：编号、命令、结果、证据、source、复跑人） | 草稿（第 13 轮建立，随每轮更新；第 18 轮核对过总数）：十项里 3 项通过（AC-2、AC-4、AC-6）、4 项部分通过（AC-1、AC-5、AC-7、AC-9），AC-3 未通过（没做），AC-8、AC-10 未做；复跑人全是执行者本人（AC-10 未做） |
 | 演示脚本（计时 + 回滚） | docs/product/DEMO-SCRIPT.md，配套脚本放 scripts/demo/ | 未开始 |
 | AI 幻觉日志 | docs/product/AI-HALLUCINATION-LOG.md（取材 work/LOG.md 的踩坑记录和两轮审查） | 草稿（第 13、14 轮）：21 条、五类，每条带出处；由犯错的同一个 AI 自行整理，不是独立审计 |
@@ -100,7 +100,7 @@
 - [x] M3（AC-5 其余）：无界面引擎上连跑 20 个主路径单元（中间 1 次正常退出、2 次崩溃、3 次轮转）全部通过；正常退出后 worker 自己续跑、不要人点，崩溃后出暂停的委派要点 Continue；两种都是从头重做。判据 `evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh`，最终一次 632 秒。顺带记下 K-033（重做一遍）、K-034（/new-part 刚空下来会被拒，等 10 秒）。
 - [x] M1：安装器的版本门槛（K-032，第 11 轮）。动手之前先读 DS-Bot 的版本；不在验证过的清单（`verified-versions.txt`：0.3.8、0.4.7）里就拒绝、什么都不动，放行开关 `--allow-unverified` / `-AllowUnverified`；「装的时候是哪个版本」记进 profile 的 `.hivebot-install.json`；health-check 第一行 `[0/5 版本]` 发现运行中的版本和它不一样就提醒；Windows 包同一套语义（W6b、W6c）。端到端判据 12 步全过（含 0.3.8 引擎跑 0.4.7 目录的真跨版本对照、旧安装器不打招呼照装的对照）。证据 evidence/m1-version-gate-2026-12-08/。
 - [x] M3：AC-6 卸载逐字节还原——判据建好并跑通（第 16 轮）。安装器管的位置（`profiles/ds-bot`）A = B；查出并修掉 `package.json` 差一个空对象（pnpm remove 删掉空的 `dependencies` 键，K-041：第一次接入时备份原件、撤销时放回）。保留意见：撤销后 `.ds-bot` 里仍留着插件自建会话的文件（K-040，未修，不阻塞）。证据 evidence/m6-uninstall-restore-2026-12-09/。第 17 轮：K-040 修掉——插件不再在 Chief 出现前自建兜底会话，撤销后整个 `.ds-bot` 与接入前逐字节相同（12 = 12），保留意见解除；`fresh-boot.sh` 加 A9。
-- [ ] M2：AC-1 干净安装——安装段已过（第 18 轮：照教程实走的判据 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh`，两次 PASS，从 clone 到 SuperAgent 就绪 142 秒 / 134 秒，不含下载 AppImage；教程照实走改了五处）。还差：主路径段（建 bot、群聊派活、拿到结果）照文档走；真新装的系统和带托盘的真实桌面；独立复跑（AC-10）。K-043（Linux 没有发行包、clone 0.5 GB）要你拍板
+- [ ] M2：AC-1 干净安装——安装段（第 18 轮）和主路径段（第 19 轮：建成员 → 建群 → 提及 Chief 派活 → 拿到结果，判据 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh`，三次 PASS，启动到拿到结果 68 秒两遍、141 秒一遍；教程加了第 5b 节「界面怎么走」）都照文档走通了。安装加主路径加下载约 6 分半到 7 分半。还差：真新装的系统和带托盘的真实桌面；**真新手照文档走**（现在是作者自测）；独立复跑（AC-10）。K-043（Linux 没有发行包、clone 0.5 GB）要你拍板
 - [ ] M2（要你拍板）：断网时多久判超时（K-031）。上游默认 5 分钟；可以把我们模型路由的 `streamIdleTimeoutMs` 调到 2 到 3 分钟，代价是慢加载或长静默的回答会被打断重发。默认不动。
 
 ## 附录 A：goal objective 全文（2026-12-08 第 2 版）

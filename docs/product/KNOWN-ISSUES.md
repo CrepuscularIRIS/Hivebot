@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-09（第 18 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9，都还没跟）。
+更新到 2026-12-09（第 19 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9，都还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -38,6 +38,7 @@
 | K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活 | 用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记） | 说明（归 DS-Bot，模型的开场行为，我们不改） | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
 | K-042 | Linux 上 DS-Bot 没有应用菜单，也没有退出的快捷键：关窗口只是把它藏起来（留在系统托盘），引擎照常在跑；退出只能走托盘菜单的 Quit DS Bot。桌面上没有托盘图标时（有的 GNOME 桌面默认不显示），只能结束进程——给主进程发 SIGTERM 后约 10 秒引擎自己收干净、不留 `state.lock`（2026-12-09 实测一次） | 上游 `resources/app/src/main.mjs`:2398（非 macOS 上 `Menu.setApplicationMenu(null)`）、`shell.mjs`:331–332（«The app stays in the tray: a closed window is not a closed app»）、`tray.mjs`:220；AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。教程第 1 步已写明 |
+| K-044 | 用 New… → Create new Bot 新建的成员，开场那一轮会向用户提一个问题（`ask_user`，每次问的不一样），侧栏标着「Waiting for your answer」和问号；没人回答时这个标记一直挂着。它照样接群里派来的活（三次实测） | 想让成员安静待命的人会以为它卡住了；要消掉问号得去它的私聊里回一句 | 归 DS-Bot 的行为，不改。教程第 5b 节写明了 | `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`（`shots/02-new-bot.png`） |
 
 ## 三、已经修掉的（留档）
 

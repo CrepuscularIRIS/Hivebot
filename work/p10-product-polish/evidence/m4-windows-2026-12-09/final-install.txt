@@ -1,0 +1,9 @@
+Windows PowerShell transcript excerpts; original SHA256 f800cf152131696e1dfe99570fdf056e396510778ccd8017aa3d197f39264281
+Start time: 20261208222854
+OS=Microsoft Windows 11 Pro build=26100 PS=5.1.26100.1 profileBefore=False baseBefore=False
+ZIP SHA256=E6ED475F65DC9D35182A8C310F4183A566EB437C3845F963DB728A0DB9ABC9F3
+EXE SHA256=D07BC29336B4A44BC8578B01F1BF83D5CF8CAC7EF3B362C44F97E4D880076E0E
+ENTRY: setup.bat (interactive wizard, empty saved key)
+registered=0.4.7 platform=windows verified=verified digest=5b1b2d4594c7ddfc
+PASS setup elapsed=348.1s
+End time: 20261208223442

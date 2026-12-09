@@ -1,0 +1,4 @@
+Windows PowerShell transcript excerpts; original SHA256 9a5b02beca407ab0d060aa011101963bd3d4c2664f894435cbb292f8bbfd84e9
+Start time: 20261208223644
+PASS new profile installed for strict completion receipt
+End time: 20261208223652

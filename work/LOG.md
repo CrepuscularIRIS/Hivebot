@@ -1802,3 +1802,4 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 实物包发现两处兼容问题。官方 Windows 版用 app.asar 和 primary-runtime 下的 Node，Windows PowerShell 5.1 的内层脚本退出码需要显式传回 setup.bat。修正后在 Windows 11 Pro x64 和 GitHub windows-2022 上验证。
 - 新增独立增强包、详细教程、Windows 健康检查与 CI，整理[交付文档](p10-product-polish/DELIVERY.md)。[记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)列出空盘安装时间、群聊与文件交叉核对、插件权限、重装和撤销结果。历史证据的一个非法文件名和五个末尾含空格的目录改名后，Windows runner 已能检出完整仓库。
 - Linux 脚本单测 88 项通过，模拟网关 10 项通过。课堂的验收方签名留空，由外组复跑时填写。
+- 第二台空盘 Windows 从公开地址取得最终 ZIP 及上游 exe，交互安装 348.1 秒。在群聊输入框发任务后核对文件、完成消息和权限。另用新 profile 复跑唯一完成回执；两个输出均为 14 字节。无效模型由 setup.bat 返回 2。日志、截图与文件 SHA-256 见同一 Windows 证据目录。

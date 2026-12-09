@@ -10,6 +10,16 @@
 | 增强层 | Hivebot SuperAgent 0.1.0。最终 ZIP 的 SHA-256 为 e6ed475f65dc9d35182a8c310f4183a566eb437c3845f963db728a0db9abc9f3。[下载清单](../../../../downloads/SHA256SUMS) |
 | 模型 | LiteLLM / glm-5.3-flash，客机通过仅供本次测试的宿主代理连接真实模型。个人凭据独立于安装包和记录。 |
 
+## 第二台空盘 Windows 11，最终发布包
+
+在另一块空白虚拟磁盘重新安装 Windows，从 GitHub 下载增强包、从上游下载 347 MiB 的 exe。两份摘要核对通过；安装前检查基座与用户目录均不存在。通过 setup.bat 走官方图形向导，选择当前用户目录，取消向导结束时启动 DS Bot，回到安装窗口输入网关、模型和隐藏 key。下载开始至生成 verified 安装记录共 **348.1 秒（5 分 48 秒）**，含网络传输和向导交互。计时起点位于 Windows 已装好的桌面。客机时区的日志日期为 12 月 8 日晚，对应宿主东部时间 12 月 9 日。[安装摘要](final-install.txt) · [官方安装向导截图](final-install-wizard.png)
+
+随后首次进入原生桌面、选择模型并等待 Chief 自主开场。脚本用桌面的产品接口创建成员与群，在界面上进入群、聚焦输入框、输入任务并按回车发送。群里有一条该编号的用户消息。Recorderdb8fa7 确认创建 classroom-db8fa7.txt，工作区文件内容为 HIVEBOT-db8fa7。截图同时显示 worker 的「正在创建」和完成回报，另有一张运行中的截图。健康检查返回 SuperAgent ready 和 workspace-write / ask。[桌面记录](final-desktop.txt) · [进行中](final-group-working.png) · [完成消息与改动文件](final-group.png)
+
+退出桌面后，用保存的测试 key 提交故意带空格的无效模型名。内层校验报错，setup.bat 向调用方返回预期的 2。日志中该行 FAIL 属于输入拒绝用例，英文系统转录的部分中文显示为问号。随后安装两次，检查插件摘要、首次安装时间和唯一的 bundle 注册，再撤销并比对原配置的 SHA-256。实际会话目录撤销后仍保留原生 state.json。[负向测试、重装与回滚](final-lifecycle.txt)
+
+在同一 Windows 安装上留存上述会话、另建空白 profile，重新选择模型并走完整桌面路径。把“成员说出文件名”的断言收紧为唯一完成回执，避免把“我现在开始写文件”算成完成。该次群聊实际显示 DONE-76cf60 classroom-76cf60.txt，两个场次的输出均由 Windows 再次读取，各为恰好 14 字节。两个文件 SHA-256 各自与对应的单行文本一致。这个补测使用同一台系统上的新 profile。[重装](receipt-setup.txt) · [主路径及权限](receipt-desktop.txt) · [回执截图](receipt-group.png) · [磁盘文件核对](result-files.txt)
+
 ## 第一台空盘 Windows 11
 
 1. 首次运行时原生可执行文件及用户数据目录均不存在。实测带缓存的上游 exe、静默安装、预先提供测试 key 的路径，从取测试包到生成 verified 安装记录用时 **136.7 秒**。此轮增强包为开发构建 2d20755f…，最终 ZIP 单独复验。[安装摘要](first-install.txt)

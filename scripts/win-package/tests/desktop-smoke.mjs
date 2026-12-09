@@ -69,7 +69,8 @@ const filename = 'classroom-'+id+'.txt'
 const worker = await call('create-bot',{name,role:'Record classroom results',model})
 const room = await call('create-room',{name:'Classroom '+id,members:[chief.id,worker.id],admin:chief.id})
 console.log('PASS created member and group', name, room.name)
-const text = '@'+name+' please use your file writing tool to create '+filename+' in the shared team workspace. Write exactly '+token+' on a single line. Reply in this group with the file name when done.'
+const receipt = 'DONE-'+id+' '+filename
+const text = '@'+name+' please use your file writing tool to create '+filename+' in the shared team workspace. Write exactly '+token+' on a single line. After the file has been written, reply in this group with this exact line: '+receipt
 await until(() => evaluate(page, click(room.name)), 30000, 'group in sidebar')
 await until(() => evaluate(page, `(() => {
   const editor = [...document.querySelectorAll('[contenteditable="true"], textarea')].find(e => e.getClientRects().length)
@@ -87,13 +88,16 @@ await until(async () => {
 }, 30000, 'durable group message from the composer')
 console.log('PASS sent task in visible group composer')
 const target = path.join(process.env.HIVEBOT_TEST_WORKSPACE || path.join(os.homedir(),'DS Bot'), filename)
-await until(async () => (await fs.readFile(target,'utf8').catch(()=>'' )).trim() === token,210000,'exact worker result file')
+await until(async () => {
+  const contents = await fs.readFile(target, 'utf8').catch(() => '')
+  return [token, token+'\n', token+'\r\n'].includes(contents)
+}, 210000, 'exact worker result file')
 const msg = await until(async () => {
   const history = await call('room-chat',{roomId:room.id})
-  return history.items.find(m => m.kind === 'bot' && (m.botId === worker.id || m.name === name) && m.text?.includes(filename))
+  return history.items.find(m => m.kind === 'bot' && (m.botId === worker.id || m.name === name) && m.text?.includes(receipt))
 }, 90000,'member reply in group')
 assert.ok(msg)
 const history = await call('room-chat',{roomId:room.id})
 assert.equal(history.items.filter(m => m.kind === 'user' && m.text === text).length,1)
-await evaluate(page, click(room.name))
+console.log('PASS completion receipt from member:',receipt)
 console.log('PASS group member replied and result verified',filename,token)

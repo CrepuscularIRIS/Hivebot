@@ -37,11 +37,11 @@
 | `gui-footprint-check-old-plugin.txt` | 同一个脚本，home 里装的是合并前的插件（提交 546febf9 的构建） | R1 FAIL（两个预设都在、5 张卡片）、R2 FAIL（旧描述）、R3 FAIL（下拉 7 项，含两个内部预设） |
 | `shots/01-agent-presets.png`、`02-plugins.png`、`03-bot-preset-dropdown.png` | 新构建的三张截图 | 已亲眼核对 |
 | `shots-old-plugin/` 同名三张 | 旧构建 | 已亲眼核对（下拉里能看到两个中文预设） |
-| `fresh-boot-047.txt` | 仓库构建上的全流程回归 | exit 0，72 秒，A8 OK（登记处列的是 standard、ptc、minimal、cordis） |
+| `fresh-boot-038.txt` | 仓库构建上的全流程回归 | exit 0，72 秒，A8 OK（登记处列的是 standard、ptc、minimal、cordis） |
 | `fresh-boot-old-plugin-mutant.txt` | 同一脚本、旧插件构建（`git archive 546febf9 app/superagent` 重新构建） | A8 FAIL: state has no presets readout，exit 1 |
 | `health-check-engine-count.txt` | 机器上同时有 3 个引擎（两个是试验起的）时跑新旧两版 health-check | 新：processes=1；旧：processes=3 |
 | `typecheck-vitest-build.txt`、`pytest.txt` | typecheck 0、vitest 21 个文件 129 条、build 0；pytest 52 passed | |
-| `fresh-boot-a4-worker-fail.txt` | 2026-12-08 16:11 的一次回归：marker 在，A4-worker 判 FAIL（偶发，见下） | 没查清，KNOWN-ISSUES K-019 |
+| `fresh-boot-a4-worker-fail-038.txt` | 2026-12-08 16:11 的一次回归：marker 在，A4-worker 判 FAIL（偶发，见下） | 没查清，KNOWN-ISSUES K-019 |
 
 ## 复现
 
@@ -59,7 +59,7 @@ bash work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/health-
 
 - Windows 增强包重新构建：exit 0（58 秒），zip sha256 见 `zip.sha256.post-merge`（包里的插件是构建时打进去的，插件源码一变就要重打）。
 - `verify-overlay-linux.sh`：pass=81 fail=0（118 秒，`verify-overlay-linux-post-merge.txt`）。它要先 `PWSH=<Linux 版 pwsh 路径>`，没设会直接退出 2——我第一次就忘了。
-- `fresh-boot.sh`：exit 0，58 秒，A2.5「bound 514ms after Chief appeared」，A8 OK，A3 / A4 / A6 / A7 全过（`fresh-boot-post-merge-047.txt`）。
+- `fresh-boot.sh`：exit 0，58 秒，A2.5「bound 514ms after Chief appeared」，A8 OK，A3 / A4 / A6 / A7 全过（`fresh-boot-post-merge-038.txt`）。
 - pytest `scripts/tests`：52 passed；`headless-engine_test.sh` pass=11 fail=0。
 
 ## 顺带发现
@@ -76,3 +76,15 @@ bash work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/health-
 - A4-worker 偶发 FAIL 的原因没查清：之后用带现场保留的副本（A4-worker 不是 PASS 就把会话记录打包）连跑 10 次全部 PASS（`flake-loop.txt`），没有抓到现场。当天带 A4 的回归一共 14 次，失败 1 次。
 - 设置窗口里点 Plugins 会关窗口这条只有 CDP 点击的复现，人工点没试。
 - 「Custom」分区在没有任何自定义预设时仍显示标题，是不是上游本来就这样没有核对（没有装任何插件的 0.4.7 上没看）。
+
+## 更正（2026-12-08 第 11 轮）：本目录里三次 fresh-boot 跑在 DS-Bot 0.3.8 上，不是 0.4.7
+
+`fresh-boot-038.txt`（原文件名 `fresh-boot-047.txt`）、`fresh-boot-post-merge-038.txt`、`fresh-boot-a4-worker-fail-038.txt` 这三份输出，跑的都是 **DS-Bot 0.3.8** 的引擎。原因：这三次用的是默认试验目录 `/tmp/dsbot-trial`，那里的 `squashfs-root` 在 12 月 8 日 10:45 被实机走查重建成 0.3.8；而当时的 fresh-boot 输出里没有一行写明版本，证据就按惯例标成了 0.4.7。第 11 轮给安装器加版本门槛后，回归的第一行打出了「DS-Bot 0.3.8」，这才发现。
+
+辨认依据：输出里 `A7.1 first boot: … prompt_chars=17464 tools=53` 是 0.3.8 的 Chief（0.4.7 是 19801 / 51），`provisioned: /tmp/dsbot-trial/…` 是那个试验目录。
+
+这一轮改动本身在 0.4.7 上的证据不受影响：界面三处核对（`gui-footprint-check.txt`，图形界面用的是 0.4.7 的 AppRun）、旧插件对照那次 fresh-boot（`fresh-boot-old-plugin-mutant.txt`，试验目录 /tmp/bot-demo-047，0.4.7）、插件单测和变异。受影响的只是「合并后 fresh-boot 回测」这一条：它在 0.4.7 上等于没跑。0.4.7 上完整的 fresh-boot 在第 10 轮（soak-20.sh 内含，main=037bcece）和第 11 轮（main=e6fb0872）各通过一次。
+
+A4-worker 偶发失败（K-019）的那一次和后面 10 次循环重跑，也都是在 0.3.8 的回归里观察到的。
+
+以后不会再这样：`fresh-boot.sh` 现在遇到不是基线版本的试验目录直接判失败（第一行和最后一行都写明版本），见 `scripts/fresh-boot.sh` 头注释。

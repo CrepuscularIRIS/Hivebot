@@ -1,5 +1,8 @@
-ac40c29c924f15296ff23b51944ce88a8656975b3c5b86cc98f11b5a4f857a5c  ./README.md
+72353f99a9b98cd69f74d568d8d7f836108ef6ca643315ad616981cbe67aa660  ./README.md
 c84b984834c415e9068af02f84bf785c87290102907d3b06fdf7b1046ff8dc69  ./fresh-boot-047.txt
+e0a77d1c9bbac3134a3e386e75e1bcd837496854d0598480bf84445b71861ddc  ./fresh-boot-post-merge-047.txt
+c682eaa4c5cf0d3d630ba1a9022ed9c7fb292bfd7f0caefd4d21534a7a982ddf  ./fresh-boot-wrong-base-not-refused.txt
+5ac2a9d5bc89a8aea6b6443525215a0fb11cd818f2bb35d588745162cbe93fdb  ./fresh-boot-wrong-base-refused.txt
 2f6ff3116c4a2e9be9d152845d74ae6c72401c0d47172a1d54ea02ccfbe9895a  ./gate-refuse-9.9.9.txt
 56ca8bc11cd74af8208ea8c0e55e67b2a53ccbe449de19f15097a24adc0ac0c4  ./health-check-g7.txt
 2ded77d461408428009cb75a0c36c713e6f7458118b3b56ae91aee749d85b816  ./health-check-g8.txt

@@ -28,6 +28,7 @@
 | `scripts/tests/dsbot_version_test.py`（15 条） | `runtime.sh` 的三个函数：格式不同的 package.json、缺文件时不触发 set -e、清单里的注释和空行、清单读不到、入库的清单等于基线 |
 | `scripts/tests/install_record_test.py`（15 条） | 记录工具的 get / set / rm：键序、并入、损坏文件当空、坏参数退出 2 且不写文件、不留临时文件；以及「调用方传参的顺序必须是 file 在前」 |
 | `scripts/version-gate-check.sh`（端到端，G0 到 G11） | 见下表 |
+| `fresh-boot.sh` 基线守卫 | 试验目录里的 DS-Bot 不是当前基线（`verified-versions.txt` 的最后一个版本）就直接判失败；第一行 `base: DS-Bot …`、最后一行 `RESULT: … on DS-Bot …` 都写明版本。`DSBOT_EXPECT_BASE=<版本>` 可以显式换版本 |
 | `verify-overlay-linux.sh` | W0 包里有同一份清单；W1 安装记录四个字段和来源；W4 撤销删记录；W6b 9.9.9 被拦下且 profile 目录都没建、`-AllowUnverified` 放行并如实记成 unverified、撤销后记录已删；W6c 只给 Node 时读不到版本、记 unknown |
 
 ## 实测结果
@@ -66,6 +67,9 @@ Windows 等价验证（Linux 上的 pwsh 7.4.6 跑包里的真脚本）：**pass
 | `win-package-build.txt` | 增强包重新构建的输出 |
 | `unit-tests.txt` | pytest、model_check_test、headless-engine_test |
 | `scripts/version-gate-check.sh` | 端到端判据脚本 |
+| `fresh-boot-post-merge-047.txt` | 合并后（main=e6fb0872）在基线 DS-Bot 0.4.7 上的 fresh-boot：RESULT: PASS（A1.6 到 A8 全过，Chief 的系统提示 19801 字、51 个工具） |
+| `fresh-boot-wrong-base-not-refused.txt` | 加守卫之前，同一个 main 用默认试验目录跑：引擎是 DS-Bot 0.3.8，照样 exit 0 |
+| `fresh-boot-wrong-base-refused.txt` | 加守卫之后，同一个目录：第一行写明 0.3.8，直接 FAIL、exit 1 |
 
 ## 复现
 
@@ -86,6 +90,15 @@ PWSH=/path/to/pwsh bash scripts/win-package/verify-overlay-linux.sh
 - 我的笔误：抽 package.json 那一行没进临时目录，解到了仓库根下（多出一个 `squashfs-root/`，已删，提交前核对过 `git status`）；health-check 从引擎命令行截出来的是 resources 的上一级，版本文件要再往下找一层。
 - 判据脚本自己的错：给 health-check 传环境变量时把 `DSBOT_HOME` 写成了 `DSH_HOME`（白跑一趟）；`ps1_at` 辅助函数先漏了转发参数、又漏了 `shift`（把 Windows 上「放行后成功」误报成失败）；profile 文件清单的排序要加 `LC_ALL=C`。
 - 「什么都不给」那条路径（G6）不能在接入过的 home 上测：并入现有 patch 要 DS-Bot 自带的 yaml 库，这是原有行为、和门槛无关。改在一个只启动过一次的空骨架 home 上测。
+
+## 顺带发现并更正：第 7 到 10 轮的合并后回测跑在 DS-Bot 0.3.8 上
+
+给回归加 A1.7（打印安装记录里的版本）之后，合并后回测的第一行打出「DS-Bot 0.3.8」——fresh-boot 默认的试验目录 `/tmp/dsbot-trial` 里，`squashfs-root` 是实机走查在 12 月 8 日 10:45 重建的 **0.3.8**；而第 7 轮起我的合并后回测都是不带 `DSBOT_TRIAL` 直接跑的。输出里原来没有任何一行写版本，证据就按惯例标成了 0.4.7。
+
+- 受影响的证据（已改名为 `-038.txt`，各目录 README 加了更正）：`m2-ui-footprint` 的 `fresh-boot-038.txt`、`fresh-boot-post-merge-038.txt`、`fresh-boot-a4-worker-fail-038.txt`；`m3-crash-recovery`、`m3-fault-injection`、`m3-soak-20` 各自的 `fresh-boot-post-merge-038.txt`。辨认依据：0.3.8 的 Chief 是 `prompt_chars=17464 tools=53`，0.4.7 是 `19801 / 51`；`provisioned: /tmp/dsbot-trial/…`。
+- 不受影响的：第 1 到 6 轮和第 11 轮的全部开发证据（试验目录都是 /tmp/bot-demo-047，0.4.7）；第 7 到 9 轮的图形界面判据（0.4.7 的 AppRun）；第 10 轮的 20 单元判据（自己的试验目录，0.4.7）。
+- 也就是说，第 7、8、9、10 轮各自合并后的那次 fresh-boot 回测，在 0.4.7 上等于没跑。补上的证据：main=037bcece（第 10 轮，soak-20.sh 内含的 fresh-boot）和 main=e6fb0872（本轮，`fresh-boot-post-merge-047.txt`）在 0.4.7 上各完整通过一次。
+- 修法：`fresh-boot.sh` 加基线守卫（见上表）。本机默认试验目录里的 0.3.8 解包目录已挪到 `/tmp/bot-demo-047/squashfs-root-038`，`/tmp/dsbot-trial/squashfs-root` 现在是指向 0.4.7 的软链。
 
 ## 没做的
 

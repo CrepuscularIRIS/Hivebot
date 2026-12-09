@@ -1,0 +1,4 @@
+base: DS-Bot 0.3.8（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+FAIL: 这份回归要跑在 DS-Bot 0.4.7 上，试验目录里的是 0.3.8（/tmp/dsbot-trial/squashfs-root）——换了版本的结论不作数。
+  -> 把试验目录里的 squashfs-root 换成基线版本的解包目录（<AppImage> --appimage-extract），或用 DSBOT_TRIAL 指到这样的目录；
+     确实要在别的版本上跑：DSBOT_EXPECT_BASE=<那个版本>（输出里会标明不是基线）。

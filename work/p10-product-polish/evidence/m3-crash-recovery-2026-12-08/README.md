@@ -55,7 +55,7 @@ C8 那一行：整跑时探针发完消息立刻调 `new-part`，6 次都没赶�
 
 ## 合并后回测（main=c094416f，PR #17 的合并提交）
 
-- `fresh-boot.sh`：exit 0，77 秒，A1.6、A2.5（Chief 出现后 513 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-047.txt`）。本轮没有改插件和安装器的代码，所以没有重打 Windows 包、没有重跑 `verify-overlay-linux.sh`。
+- `fresh-boot.sh`：exit 0，77 秒，A1.6、A2.5（Chief 出现后 513 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-038.txt`）。本轮没有改插件和安装器的代码，所以没有重打 Windows 包、没有重跑 `verify-overlay-linux.sh`。
 - pytest `scripts/tests`：52 passed。残留引擎 0。
 
 ## 复现
@@ -90,3 +90,9 @@ bash $E/scripts/crash-recovery-check.sh $T $T/home-fresh :96 9445 /tmp/crash-sho
 4. C8 的判法一开始写成「输出里含 refused 就算过」，把 `never-refused` 也判成了通过（第一次运行就是这样）。现在认 `bot/refused` 原文，`never-refused` 只算没验到。
 6. 把「发完消息立刻连着调」改成「等 Chief 忙起来再调」时，把发消息那一步删掉了，结果永远是 `never-refused`。改完探针要在真界面上单跑一次（`c8-live-verification.txt` 就是那一次）。
 5. 第一次手工脚本在 120 秒处被 run_code 的默认超时切断——长命令要在 run_code 这一层设 `timeoutMs`，或者放后台跑。
+
+## 更正（2026-12-08 第 11 轮）：合并后回测的 fresh-boot 跑在 DS-Bot 0.3.8 上，不是 0.4.7
+
+`fresh-boot-post-merge-038.txt`（原文件名 `fresh-boot-post-merge-047.txt`）跑的是 **DS-Bot 0.3.8** 的引擎：用的是默认试验目录 `/tmp/dsbot-trial`，那里的 `squashfs-root` 是 0.3.8，输出里又没写版本。辨认依据：`prompt_chars=17464 tools=53`（0.4.7 是 19801 / 51）、`provisioned: /tmp/dsbot-trial/…`。
+
+本轮的崩溃恢复判据不受影响：那是图形界面脚本，界面和引擎用的是 0.4.7 的 AppRun；被测的 home 是 fresh-boot 在 0.3.8 上建好再装的，交给 0.4.7 的界面跑。本轮没有改插件和安装器代码。0.4.7 上完整的 fresh-boot 见第 10 轮（main=037bcece）和第 11 轮（main=e6fb0872）。`fresh-boot.sh` 现在遇到非基线版本直接判失败。

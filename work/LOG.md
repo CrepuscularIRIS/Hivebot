@@ -1728,3 +1728,13 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 没做：断网默认时限没改（等拍板）；安装器版本门槛；AC-5 其余（SIGTERM 对照、连续崩溃、20 单元、无界面判据）；独立审查仍派不了。
 - PR：https://github.com/CrepuscularIRIS/Hivebot/pull/19（合并提交 e52b039a）
 - 合并后回测（main=e52b039a）：fresh-boot exit 0（58 秒，A2.5 绑定 260 毫秒，A8 OK，A3 / A4 / A6 全过）；pytest 52 passed；model_check_test 10/10。本轮没改代码，没有重打 Windows 包。
+
+## 2026-12-08 第 10 轮：AC-5 连续 20 个主路径单元（M3）
+
+- 做了什么：写了无界面驱动的判据 `evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh`（fresh-boot 建干净 home → 20 个「派活 → 落盘」单元，中途 1 次正常退出、2 次 SIGKILL、3 次 /new-part → 健康检查 → 文件层证据）。最终一次 SOAK RESULT: PASS（632 秒）：20/20，4 次引擎启动，3 次轮转插件约 0.5 秒跟上，state.json 2147 → 3131 字节，trigger 2 → 23（发的每句话各一条），ticket 0、effect 0、无回灌，20 份文件都是 worker 写的，Chief 仍原生。
+- 实测到的两种恢复形态：正常退出后 worker 自己续跑（重开后 76.8 秒落盘，不要人点）；崩溃后立刻出暂停的委派（interrupted_tools），Continue 后 61.0 秒和 55.1 秒落盘。都是从头重做。
+- 文档：安装器 README 第 7 步（正常退出、/new-part 要等 10 秒）；KNOWN-ISSUES 新增 K-033、K-034；RELEASE-NOTES 新增一节；PLAN §6。
+- 回测：pytest 52 passed；model_check_test 10/10（本轮没有改仓库里的脚本和插件代码）。
+- 脚本跑了六遍才对（key 没传给引擎、exchangeTurns 不是轮次计数、activity 假忙、中断落在活干完之后、等后台任务时显示空闲导致两次误判）——都记在证据 README 里。
+- 教训：① 判「停住了」不能只看状态接口的空闲，Bot 等后台任务时就是空闲；② 对照实验先确认真的打断了（看会话时间线，不看状态）；③ bash 花括号组结束前要有分号；④ run_code 的 JS 模板串里连 bash 的 dollar+花括号都不能有（本轮因此白跑两次）；⑤ 正在跑的脚本不要改，改之前先 job_kill 并收干净引擎（pid 文件的进程先用 cmdline 核对）。
+- 没做：图形界面下连跑；Windows；独立审查（本会话仍派不了）。

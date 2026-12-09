@@ -1,0 +1,75 @@
+== 1/5 fresh-boot：建干净 home ==
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+A2 OK: chief session-adaa28f2-4598-4600-9d46-ea5ce14c091f
+A2.5 OK: orchestrator activated, masterId=chief (bound 258ms after Chief appeared; limit 10000ms)
+A5 OK: chief permission workspace-write/ask = profile default; chief session left native (plugin did not decorate it)
+A8 OK: internal presets left out of the preset list (dsh-superagent-worker, dsh-superagent-router); registry lists 4: standard, ptc, minimal, cordis
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+== 2/5 soak.mjs：主路径单元 ==
+20:22:49 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+20:22:51 engine 初始：2092ms 就绪（第 1 次启动）
+20:22:53 检查点「开始」：Chief 会话 session-adaa28f2，插件 masterId session-adaa28f2（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2147 字节，会话目录 3 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+20:22:53 Bot 名单：session-adaa28f2-4598-4600-9d46-ea5ce14c091f:Chief | session-cd1d85d1-9090-462e-a13a-92e0bdd2c061:TEAM_TOOLS；worker：TEAM_TOOLS
+20:22:54 清场：取消了这个 home 上遗留的暂停委派 1 条（repeated_restart_interruption）
+20:23:28 暖场：Chief 4.0 秒 回了 PONG
+20:23:53 单元 1/20（normal）：OK — 结果文件 24.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+20:24:03 单元 2/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 3.0 秒，Chief 2 轮，worker 1 轮
+20:24:13 单元 3/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 2.0 秒，Chief 2 轮，worker 1 轮
+20:24:22 单元 4/20（normal）：OK — 结果文件 8.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 1 轮
+20:24:35 单元 5/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 7.1 秒，Chief 3 轮，worker 1 轮
+20:24:44 单元 6/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+20:24:55 单元 7/20（normal）：OK — 结果文件 10.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 1 轮
+20:25:26   轮转第 1 次没成：{"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+20:25:37 轮转 1：Chief 会话 session-adaa28f2 → session-fa6fd99e（new-part ok），插件 507ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+20:25:48 单元 8/20（normal）：OK — 结果文件 10.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+20:25:58 单元 9/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 3.0 秒，Chief 2 轮，worker 1 轮
+20:26:11 单元 10/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 6.1 秒，Chief 3 轮，worker 1 轮
+20:26:34 正常退出 （单元 11，worker 开工后 2.6 秒）：200ms，launcher {"code":0,"signal":null}，state.lock 已清
+20:26:37 engine 正常退出之后：3010ms 就绪（第 2 次启动）
+20:27:55   单元 11：重启后没有暂停的委派，结果文件 76.8 秒 自己落盘了（活被自动续跑完）
+20:27:56 单元 11/20（graceful-stop）：OK — 结果文件 76.8 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 2 轮；重启后活被自动续跑（没有要人点的 Continue）
+20:27:56 检查点「单元 11 之后」：Chief 会话 session-fa6fd99e，插件 masterId session-fa6fd99e（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2532 字节，会话目录 4 个，插件库 {"kv":2,"trigger":14,"disposition":14,"thread":2,"ticket":0,"decision":14,"outbox":0,"trigger_thread":14,"effect":0}
+20:28:07 单元 12/20（normal）：OK — 结果文件 10.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 1 轮
+20:28:15 单元 13/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 1 轮
+20:28:27 单元 14/20（normal）：OK — 结果文件 10.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 1 轮
+20:28:58   轮转第 1 次没成：{"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+20:29:09 轮转 2：Chief 会话 session-fa6fd99e → session-f3c4a781（new-part ok），插件 506ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+20:29:47 崩溃 （单元 15，worker 开工后 18.2 秒）：SIGKILL 引擎 pid 3705005 → launcher {"code":1,"signal":null}（200ms），state.lock 留着（下次启动接管）
+20:29:50 engine 崩溃之后：3010ms 就绪（第 3 次启动）
+20:30:54 单元 15/20（crash）：OK — 结果文件 61.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 2 轮；重启后 0.0 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+20:30:54 检查点「单元 15 之后」：Chief 会话 session-f3c4a781，插件 masterId session-f3c4a781（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2830 字节，会话目录 5 个，插件库 {"kv":2,"trigger":18,"disposition":18,"thread":3,"ticket":0,"decision":18,"outbox":0,"trigger_thread":18,"effect":0}
+20:31:23 崩溃 （单元 16，worker 开工后 8.1 秒）：SIGKILL 引擎 pid 3743087 → launcher {"code":1,"signal":null}（200ms），state.lock 留着（下次启动接管）
+20:31:25 engine 崩溃之后：2150ms 就绪（第 4 次启动）
+20:32:22 单元 16/20（crash）：OK — 结果文件 55.1 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 2 轮；重启后 0.0 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+20:32:23 检查点「单元 16 之后」：Chief 会话 session-f3c4a781，插件 masterId session-f3c4a781（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2836 字节，会话目录 5 个，插件库 {"kv":2,"trigger":19,"disposition":19,"thread":3,"ticket":0,"decision":19,"outbox":0,"trigger_thread":19,"effect":0}
+20:32:39 单元 17/20（normal）：OK — 结果文件 15.0 秒，Chief 空下来 1.1 秒，Chief 2 轮，worker 1 轮
+20:32:56 单元 18/20（normal）：OK — 结果文件 10.0 秒，Chief 空下来 7.1 秒，Chief 3 轮，worker 1 轮
+20:33:05 单元 19/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 2.0 秒，Chief 1 轮，worker 1 轮
+20:33:20 单元 20/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 8.1 秒，Chief 3 轮，worker 1 轮
+20:33:21 轮转 3：Chief 会话 session-f3c4a781 → session-8a945dc3（new-part ok），插件 507ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+20:33:21 检查点「结束」：Chief 会话 session-8a945dc3，插件 masterId session-8a945dc3（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3131 字节，会话目录 6 个，插件库 {"kv":2,"trigger":23,"disposition":23,"thread":3,"ticket":0,"decision":23,"outbox":0,"trigger_thread":23,"effect":0}
+20:33:21 汇总：20 个单元里 20 个通过；引擎启动 4 次；轮转 3 次；总耗时 632.3 秒；正常单元耗时中位数 11.2 秒（前 6 个 9.2 秒，后 6 个 16.3 秒）；正常退出后自动续跑 1/1，崩溃后出现暂停的委派 2/2；state.json 2147 → 3131 字节；会话目录 3 → 6；插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0} → {"kv":2,"trigger":23,"disposition":23,"thread":3,"ticket":0,"decision":23,"outbox":0,"trigger_thread":23,"effect":0}
+20:33:21 RESULT: PASS
+soak.mjs exit=0，耗时 632 秒
+== 3/5 health-check（引擎还开着）==
+[1/4 引擎] processes=1
+[2/4 web] port=43104 code=401
+[3/4 面板] chief=OK adaa28f2
+[4/4 SuperAgent] orchestrator=ready masterId=8a945dc3 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+== 收引擎 ==
+launcher=3762028 alive=no state.lock=已清 engines=0（应为 no 已清 0）
+== 4/5 文件层证据（引擎已收）==
+no-echo=ok plugin_messages=0 triggers=23 tickets=0 effects=0 problems=[]
+chief-native=ok problems=[] requests=8 prompt_chars=19801 tools=51
+worker-wrote: 20 files
+chief-wrote: none
+no-author: none
+AUTHORSHIP: PASS
+soak-1.txt=ok-1 soak-2.txt=ok-2 soak-3.txt=ok-3 soak-4.txt=ok-4 soak-5.txt=ok-5 soak-6.txt=ok-6 soak-7.txt=ok-7 soak-8.txt=ok-8 soak-9.txt=ok-9 soak-10.txt=ok-10 soak-11.txt=ok-11 soak-12.txt=ok-12 soak-13.txt=ok-13 soak-14.txt=ok-14 soak-15.txt=ok-15 soak-16.txt=ok-16 soak-17.txt=ok-17 soak-18.txt=ok-18 soak-19.txt=ok-19 soak-20.txt=ok-20 
+== 5/5 汇总 ==
+fresh-boot=0 soak=0 health-check=0 no-echo=0 chief-native=0 authorship=0
+SOAK RESULT: PASS

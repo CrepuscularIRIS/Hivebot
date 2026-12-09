@@ -14,8 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fresh_boot_evidence as evidence  # noqa: E402
-from fresh_boot_evidence import (a4_trace, chief_view, judge_native, judge_sessions, judge_store,  # noqa: E402
-                                 main_bot_ids, trace_lines)
+from fresh_boot_evidence import (a4_trace, chief_view, fallback_residue, judge_native, judge_sessions,  # noqa: E402
+                                 judge_store, main_bot_ids, trace_lines)
 
 
 def assistant(text):
@@ -587,6 +587,65 @@ class ChiefNativeAndNoEcho(unittest.TestCase):
         self.assertEqual(judge_store(None, {"chief"})["state"], "fail")
         self.assertEqual(judge_store("/nonexistent-dir-for-test", {"chief"})["state"], "fail")
 
+
+class FallbackResidue(unittest.TestCase):
+    """K-040（fresh-boot.sh 的 A9）：接入 DS-Bot 时，插件不该留下自己建的主会话。
+
+    实机（2026-12-09 01:18:59，DS-Bot 0.4.7）：引擎起来 0.3 秒后插件初始化，那时 DS-Bot 还没把 Chief 建出来（晚 1.7 秒），
+    插件就按独立部署在会话库里建了一个空的 orchestrator-<摘要> 会话，工作区登记里多了一条指向插件状态目录的记录。
+    Chief 出现后插件改绑过去，这个空会话一直留着，撤销接入后也在。
+    """
+
+    def home(self, fallback=False, state_registered=False):
+        import shutil
+        import tempfile
+        trial = tempfile.mkdtemp(prefix="fallback-")
+        self.addCleanup(shutil.rmtree, trial, True)
+        base = os.path.join(trial, "home-fresh", ".ds-bot")
+        sessions = [os.path.join(base, "sessions", "--home-fresh-.ds-bot-bot-workspace--", "session-chief", "session.v4.jsonl.zstd")]
+        if fallback:
+            sessions.append(os.path.join(base, "sessions", "--tmp-sa-state--", "orchestrator-16d4eddf", "session.v4.jsonl.zstd"))
+        for path in sessions:
+            os.makedirs(os.path.dirname(path))
+            Path(path).write_bytes(b"")
+        workspaces = [os.path.join(base, "bot", "workspace")] + ([os.path.join(trial, "sa-state-fresh")] if state_registered else [])
+        os.makedirs(os.path.join(base, "storages"))
+        Path(os.path.join(base, "storages", "workspace.json")).write_text(json.dumps(
+            {"unit": "x", "global": {}, "tables": {"workspaces": [{"id": "w%d" % i, "path": p} for i, p in enumerate(workspaces)]}}))
+        return trial
+
+    def test_clean_home_lists_nothing(self):
+        # 只有 DS-Bot 自己的 Chief 会话和 bot 工作区：不算残留
+        trial = self.home()
+        self.assertEqual(fallback_residue(os.path.join(trial, "home-fresh"), os.path.join(trial, "sa-state-fresh")), [])
+
+    def test_the_fallback_session_is_listed_and_chief_is_not(self):
+        trial = self.home(fallback=True)
+        self.assertEqual(fallback_residue(os.path.join(trial, "home-fresh"), os.path.join(trial, "sa-state-fresh")),
+                         ["sessions/--tmp-sa-state--/orchestrator-16d4eddf"])
+
+    def test_a_workspace_pointing_at_the_state_dir_is_listed(self):
+        trial = self.home(state_registered=True)
+        self.assertEqual(fallback_residue(os.path.join(trial, "home-fresh"), os.path.join(trial, "sa-state-fresh")),
+                         ["storages/workspace.json: workspace " + os.path.join(trial, "sa-state-fresh")])
+
+    def test_both_and_the_session_only_lookup(self):
+        trial = self.home(fallback=True, state_registered=True)
+        fresh = os.path.join(trial, "home-fresh")
+        self.assertEqual(len(fallback_residue(fresh, os.path.join(trial, "sa-state-fresh"))), 2)
+        # 不知道状态目录在哪（没传）时只查会话库，不能把「没查」说成「干净」——这里至少报出会话那一条
+        self.assertEqual(fallback_residue(fresh, ""), ["sessions/--tmp-sa-state--/orchestrator-16d4eddf"])
+
+    def test_subcommand_exit_codes_and_line(self):
+        import contextlib
+        import io
+        from unittest import mock
+        for kwargs, code, word in ((dict(fallback=True, state_registered=True), 5, "fail"), (dict(), 0, "ok")):
+            trial = self.home(**kwargs)
+            out = io.StringIO()
+            with mock.patch.dict(os.environ, {"DSBOT_TRIAL": trial, "DSBOT_STATE": os.path.join(trial, "sa-state-fresh")}), contextlib.redirect_stdout(out):
+                self.assertEqual(evidence.main(["--fallback-residue"]), code)
+            self.assertTrue(out.getvalue().startswith("fallback-residue=" + word + " paths=["), out.getvalue())
 
 
 if __name__ == "__main__":

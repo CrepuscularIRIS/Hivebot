@@ -15,7 +15,7 @@ import { mkdirSync , watch as fsWatch } from 'node:fs'
 import { join } from 'node:path'
 import { acquireStateLock } from './lock.js'
 import { Engine, key, reasonText, type EngineForSettings, type ReceiveResult, type Ticket, type Trigger } from '../core/index.ts'
-import { readDsBotMainBotId, readDsBotBotIdentity, readDiscoveredMasterId, resolveMasterId, watchBotsMeta, resolveLiveMasterId, dsBotStateWatcher, createRebindScheduler } from './master-id.ts'
+import { readDsBotMainBotId, readDsBotBotIdentity, readDiscoveredMasterId, resolveMasterId, watchBotsMeta, resolveLiveMasterId, dsBotStateWatcher, createRebindScheduler, ensuresMaster } from './master-id.ts'
 import { watchLocalMaster, type LocalMasterWatch } from '../sources/local.ts'
 import { allowedSender, settingsPolicy } from '../policy.ts'
 import { SourceRegistry } from '../sources/registry.ts'
@@ -267,7 +267,7 @@ export class Runtime extends Service implements SourceHost {
     }
     this.sessions.install()
     this.executor.install()
-    await this.sessions.ensure(this.masterId, this.machine.stateDir, 'dsh-superagent orchestrator', 'orchestrator', { keepTitle: true })
+    await this.ensureMaster(this.masterId)
     for (const id of this.settings.syncable()) await this.settings.sync(id).catch(() => { /* sync() records its failure in health. */ })
     // If stop() was called while awaiting setup, session creation, or policy sync, do not start background loops.
     if (this.closing()) return
@@ -281,6 +281,19 @@ export class Runtime extends Service implements SourceHost {
    * 漂移则一次完成 监听切到新段（补记换段窗口内先到的用户消息）→ 新段 ensure（keepTitle）→ masterId/KV 回写。任何一步失败
    * 抛给调用方（初始化=致命；巡检=吞掉下轮再试），不产生半切换的中间稳定态。
    */
+  /**
+   * p10（2026-12-09，K-040）：主会话的 ensure 都走这里。接入 DS-Bot（配了发现目录）时，主会话还没出现的那段里
+   * 不建插件自己的兜底会话——否则 DS-Bot 的会话库里会永久留下一个没人用的空会话和一个指向状态目录的工作区
+   * （理由与实测见 master-id.ts 的 ensuresMaster）。等 DS-Bot 把 Chief 建出来，巡检会改绑过去。
+   */
+  private async ensureMaster(id: string): Promise<void> {
+    const discoveryDir = this.machine.dataDir ?? process.env.PBOTS_DATA_DIR
+    if (!ensuresMaster({ pinned: !!this.machine.masterSessionId?.trim(), discoveryDir, masterId: id, fallbackId: this.ownMasterId })) {
+      this.ctx.logger.info('dsh-superagent: the host app has no main bot yet; not creating a fallback orchestrator session (will bind when it appears)')
+      return
+    }
+    await this.sessions.ensure(id, this.machine.stateDir, 'dsh-superagent orchestrator', 'orchestrator', { keepTitle: true })
+  }
   private async rebindMasterIfNeeded(): Promise<void> {
     const sc = this.ctx.sessionController as unknown as { list: (...a: unknown[]) => Promise<{ items?: Array<{ sessionId?: string; updatedAt?: number }> }> }
     const dataDir = this.machine.dataDir ?? process.env.PBOTS_DATA_DIR
@@ -296,7 +309,7 @@ export class Runtime extends Service implements SourceHost {
     // 纠错轮三自审：ensure 必须在 masterId/KV 提交之前——否则 ensure 失败时 watch/KV 已切到新段，
     // 下一轮 early-return（live===masterId）永不重试 ensure，留下「新段无 decorate」的半切换稳定态。
     if (this.setup.configured()) {
-      await this.sessions.ensure(live, this.machine.stateDir, 'dsh-superagent orchestrator', 'orchestrator', { keepTitle: true })
+      await this.ensureMaster(live)
     }
     this.masterId = live
     this.store.set(KV.runtime.masterId, live)

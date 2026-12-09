@@ -17,6 +17,8 @@
 #   A6    零回灌：插件没往 Chief 会话投任何消息；用户消息在插件库里只记账（ignore / watchOnly），没有工单
 #   A7    重启引擎再跟 Chief 说一句话：它实际用的系统提示和工具清单还是 DS-Bot 原生的
 #   A8    插件自己的两个预设不出现在人的预设选择器里（state 的 presets.leaked 为空；界面实测见证据目录）
+#   A9    插件没有在 DS-Bot 里自建主会话（K-040）：Chief 出现前的那段空窗里也不建——会话库里没有 orchestrator-* 会话，
+#        工作区登记里没有指向插件状态目录的那条（判据：fresh_boot_evidence.py --fallback-residue）
 # 基线守卫：试验目录里的 DS-Bot 不是当前基线（scripts/dsbot-provision/verified-versions.txt 的最后一个版本）就直接判失败。
 #       2026-12-08 第 7 到 10 轮的合并后回测跑在默认的 /tmp/dsbot-trial 上，那里其实是 DS-Bot 0.3.8，输出里又没写版本，
 #       证据被标成了 0.4.7。现在第一行就写明版本，最后一行也带。确实要在别的版本上跑：DSBOT_EXPECT_BASE=<版本>。
@@ -294,6 +296,11 @@ echo "evidence: $EVID"
 OUT=$(probe --no-echo); RC6=$?
 echo "A6 final: $OUT"
 [ "$RC6" -eq 0 ] || { echo "A6 FAIL: 重启后那轮里插件往 Chief 会话投了东西，或记账不对（见上面 problems）"; RC=1; }
+# A9 插件没有自建主会话（K-040，2026-12-09）：引擎每次起来后的头一两秒 DS-Bot 还没建 Chief，旧插件趁这段建了一个没人用的
+# 兜底会话。判据在 fresh_boot_evidence.py --fallback-residue（会话库 + 工作区登记）。
+OUT=$(probe --fallback-residue); RC9=$?
+echo "A9 final: $OUT"
+[ "$RC9" -eq 0 ] || { echo "A9 FAIL: 插件在 DS-Bot 的会话库 / 工作区登记里留下了自己建的编排会话（撤销后也还在；见上面 paths）"; RC=1; }
 # A3 只有 PASS 算过。SKIP 的四种成因——主 bot 身份没解析到 / 没有主 bot 的会话文件 /
 # kickoff relay 投了但 Chief 没在首条人类消息前开口 / 连 kickoff relay 都没有——都不是通过。
 # 旧版放行 kickoff-not-released（理由：无 UI 流程里未释放）已被 r21 证伪：纯 API 流程选了模型，

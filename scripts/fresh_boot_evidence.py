@@ -408,6 +408,34 @@ def judge_store(state_dir, main_ids):
     return {"state": "ok" if not problems else "fail", "problems": problems, "triggers": len(triggers), "tickets": tickets, "effects": effects}
 
 
+# ---- p10（2026-12-09，K-040 / AC-6）：接入 DS-Bot 时，插件不自建「兜底主会话」 ----
+def fallback_residue(fresh, state_dir):
+    """插件在 DS-Bot 里自己建的主会话留下的东西（K-040）。接入 DS-Bot 时应为空。
+
+    两处：会话库 sessions/*/<orchestrator-…>/（插件兜底会话的目录，放在以它的工作区——插件状态目录——命名的分区下）；
+    工作区登记 storages/workspace.json 里 path 指向插件状态目录的那条。DS-Bot 自己的会话叫 session-<uuid>，不会命中。
+    返回相对 <fresh>/.ds-bot 的路径清单（去重排序）；空 = 干净。state_dir 为空时只查会话库。
+    """
+    base = os.path.join(fresh, ".ds-bot")
+    found = [os.path.relpath(path, base) for path in sorted(glob.glob(os.path.join(base, "sessions", "*", "orchestrator-*")))]
+    if state_dir:
+        want = os.path.realpath(state_dir)
+
+        def registered(node):
+            if isinstance(node, dict):
+                if isinstance(node.get("path"), str):
+                    yield node["path"]
+                for value in node.values():
+                    yield from registered(value)
+            elif isinstance(node, list):
+                for value in node:
+                    yield from registered(value)
+
+        for path in registered(_read_json(os.path.join(base, "storages", "workspace.json"))):
+            if os.path.realpath(path) == want:
+                found.append("storages/workspace.json: workspace " + path)
+    return sorted(set(found))
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     fresh = os.environ.get("DSBOT_TRIAL", "/tmp/dsbot-trial") + "/home-fresh"
@@ -435,6 +463,12 @@ def main(argv=None):
         for line in trace_lines(a4_trace(*load_evidence(fresh))):
             print(line)
         return 0
+    if argv[:1] == ["--fallback-residue"]:
+        # K-040（fresh-boot.sh 的 A9）：接入 DS-Bot 时插件没有自建主会话。退出码：0 干净；5 有残留（见 paths）。
+        state_dir = os.environ.get("DSBOT_STATE", os.path.join(os.path.dirname(fresh.rstrip("/")), "sa-state-fresh"))
+        found = fallback_residue(fresh, state_dir)
+        print("fallback-residue={} paths=[{}]".format("ok" if not found else "fail", "; ".join(found[:6]) + (" …" if len(found) > 6 else "")))
+        return 0 if not found else 5
     if argv[:1] == ["--no-echo"]:
         sessions, main_ids = load_evidence(fresh)
         view = chief_view(sessions, main_ids)

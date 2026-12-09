@@ -14,6 +14,21 @@ export function resolveMasterId(pin: string | undefined, discovered: string | un
   return fallback
 }
 
+/**
+ * p10（2026-12-09，K-040）：初始化和改绑时，要不要给这个主会话 id 调 sessions.ensure。
+ *
+ * 背景：没发现主 bot 时 masterId 回落成插件自己的兜底会话 id（`orchestrator-<stateDir 摘要>`），ensure 会真的把它建出来——
+ * 在 DSH 的会话库里建一个会话、在工作区登记里加一条指向插件状态目录的工作区。独立部署要的就是它。
+ * 接入 DS-Bot 时（安装器配了 dataDir）不要：DS-Bot 建好 Chief 之前有一段空窗（2026-12-09 实测 1.7 秒；还没选模型时
+ * 是整个首次设置期间），这段里建出来的兜底会话在 Chief 出现、插件改绑之后再没人用，却一直留在会话库里，撤销后也在。
+ * 所以：配了发现目录 = 主会话归外部主程序，没发现就等着（巡检发现后改绑），不建兜底会话。
+ * 已经发现的 / 上次记下的 / 钉定的主会话照旧 ensure（被监听的主会话在 sessions.ensure 里只 attach，不建）。
+ */
+export function ensuresMaster(opts: { pinned: boolean; discoveryDir: string | undefined; masterId: string; fallbackId: string }): boolean {
+  if (opts.pinned || opts.masterId !== opts.fallbackId) return true
+  return !opts.discoveryDir
+}
+
 /** 读 ds-bot 的 $dataDir/bot/state.json 的 mainBotIds[0]（DS-Bot 基底的目标 0acebfbf 接缝）。 */
 export function readDsBotMainBotId(dataDir: string | undefined): string | undefined {
   try {

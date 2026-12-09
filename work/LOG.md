@@ -2051,3 +2051,44 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 **收尾。** 本小节走 PR #47。合并前已删 /tmp/r24/t6（约 2.7G）、/tmp/r24-demo（约 2.5G）；合并后删 /tmp/r24、worktree `/tmp/bot-wt/r24` 和分支 p10-r24-autoupdate / p10-r24-log。留着 /tmp/bot-demo-047、/tmp/bot-demo-049、/tmp/dsbot-trial。
 
 **合并后补记（证据目录的清单）。** 在 main 上核对 m10 的 `SHA256SUMS` 时发现 7 条都打不开：清单是我在 worktree 里用绝对路径生成的（H-57）。顺手给所有证据目录的清单加了单测（`scripts/tests/evidence_checksums_test.py`：路径必须相对、在本目录校验通过、没有漏登记的文件），第一次跑就红：21 份里 9 份不准——除 m10 外还有 8 份早先的：第 21 轮改过的判据脚本所在的 4 个目录清单没跟上，m2-idle-look 漏了两个符号链接的脚本，m3-a4-flake 和 m3-soak-20 的清单里登记着没入库的本地日志，m3-startup-convergence 漏了后来加的 README（H-58）。都按现在的文件重新生成，新旧差别逐个列在 `work/p10-product-polish/evidence/SHA256SUMS-2026-12-09-regenerated.md`，旧清单在 git 历史里。生成时还踩了一次：把输出直接写进证据目录，find 把正在写的那个文件也列了进去——单测当场拦下，改成先写到别处再拷回来。pytest 171 passed。走 PR #48。 这条单测在 worktree 里全绿，合并后我在主工作区跑全量却红了一条：「没有漏登记的文件」比的是目录里实际存在的文件，而主工作区的证据目录里有本地没入库、被 .gitignore 挡着的旧日志——测试的范围写宽了（H-59）。改成只比 git 跟踪的文件，走 PR #49。
+
+## 2026-12-09 第 25 轮：上游 0.4.9 评过了，现在不升基线——两条原因写进了已知缺陷
+
+**选题依据。** 第 24 轮收尾时把「是否把上游 0.4.9 升为基线」列给用户，没等到答复。goal 的范围与纪律写着「之后按用户可见收益对比升级成本跟进上游；换基座单独一轮、可回退」，而且 DS-Bot 的自动更新已经把直接运行 AppImage 的人推到了 0.4.9。这一轮不换基线（换基线要用户定），只做评估和评估顺带查出的小修。
+
+**评估前的准备。** worktree `/tmp/bot-wt/r25`（分支 p10-r25-baseline-049，基于 origin/main fc48740c）。上游 0.4.9 的 AppImage 和解包目录用第 21 轮留下的 `/tmp/bot-demo-049`（sha256 与上游 SHA256SUMS.txt 一致）；试验目录 `/tmp/dsbot-trial-049`（squashfs-root 是软链）。对比两版源码：`src/` 18 个文件有改动，内嵌的 342 个 dsh 包版本完全相同；`update-prefs.mjs` 多了更新通道。
+
+**逐项读数（DS-Bot 0.4.9，Ubuntu 24.04.5，Xvfb，网关 127.0.0.1:4001）。**
+
+- 首启回归（临时把 0.4.9 加进 verified-versions.txt 的最后）：`RESULT: PASS on DS-Bot 0.4.9`，A2.5 绑定 262 毫秒，A7 重启前后提示 19801 字、53 个工具。
+- 崩溃恢复判据：第 1 遍 PASS（Try again 后 worker 自己开了新一轮，54 秒结果落盘）；第 2 遍 FAIL (2)——状态里委派被暂停（W3，interrupted_tools），30 秒内界面上没有带 Continue 的卡片，180 秒内结果没落盘。之后在这个 home 上逐个试：给 Chief 发不相关的话、明确请它续做、给 worker 自己的会话发话，paused 都是 1；Chief 的原话「#W3 is paused mid-run and can't be resumed in place from my side」「my toolset has no direct resume for that state; the harness only offers dropping it with cancel_work, then re-delegating as a new work item」；请它「取消 #W3 再原样重派」后 61 秒结果落盘。
+- 主路径判据：两遍都 `RESULT: FAIL (1)`，停在建成员（填完职责后 30 秒内没等到「Profile updated」；落盘核对是 OK）。探索：手工走同样的步骤，填完职责后状态里的 instructions 立刻是新值，页面上没有提示；给这个 Bot 发一句话之后它的聊天里才出现「Profile updated」。上游代码（`node_modules/ds-bot/src/host/roster.js`）：改资料的知会是 `rt.deliver({ …, role: 'update', wake: false, … })`，0.4.7 没有 `wake: false`；`delivery.js` 里 `wake === false` 的消息只记进会话、不唤醒 Bot。
+- 故障注入判据：没跑成。我为它准备的 home（复制 home-fresh 再重新接入到转发口）在接入那一步失败——复制的 home 带着旧 store 位置，pnpm 拒绝在别的位置用这份 store；控制组 G0 没通过，判据按设计停下。这是我的准备工作不对，不是 0.4.9 的问题。
+
+**结论。** 不建议现在升。两条原因记成 K-051（被打断的委派在界面上看不见、也续不上）和 K-052（改完资料不再当场显示「Profile updated」），都是上游 0.4.9 的行为，归 DS-Bot，等用户定。证据目录 `work/p10-product-polish/evidence/m11-upstream-049-eval-2026-12-09/`（56 个文件）。
+
+**顺带修的（不依赖换基线）。**
+
+- `scripts/dsbot-provision/auto-update.sh`：认得 0.4.9 新增的更新通道（channel：stable / alpha），改 autoUpdate 时保留它，提示里印的是文件里实际写下的内容；`scripts/lib/dsbot_update.sh` 加 `dsbot_update_channel`。
+- 实走脚本不再把 AppImage 的文件名写死成 0.4.7：`ac1-lib.sh` 按传进来的文件名给 APP 和 sha256（0.4.7、0.4.9 各一条），不认识的文件名拒绝（ac1-walk 退出码 3，demo-run 是 REFUSED）；`demo-run.sh` 拿教程「准备」一节的 sha256 和它对一下，不一样记一笔。
+- 崩溃恢复判据的 C3 失败信息里点明 0.4.9 的差别；教程第 7 节补 0.4.9 的绕法。
+- 文档：KNOWN-ISSUES 第 25 轮（51 条：新增 K-051、K-052）；ACCEPTANCE pytest 174 条、索引加 m11；PLAN；RELEASE-NOTES 顶部新一节（顺手去掉第 24 轮重复贴了一遍的整节）。
+
+**这一轮出的错（AI 幻觉日志 H-60 到 H-64）。** 评估的驱动脚本和补丁脚本多次整段解析失败；补丁脚本的引号转义写错，`ac1-walk.sh` 被改成语法错（bash -n 拦下，没有跑）；auto-update.sh 的提示先是少左花括号、改的时候又把 `tr` 的换行转义写成了字母 n（单测红了我才发现）；主路径判据第二次调用忘了先换成员名，被它自己的前提检查拒绝；故障注入的 home 我复制了带 pnpm store 的目录。
+
+**独立审查没做成（K-014）。** 没有派人。
+
+**入库前的检查。** pytest scripts/tests 174 passed（worktree；主工作区见合并后补记）；bash -n 全部改过的脚本；m11、m1-clean-install、m3-crash-recovery 三份清单重新生成并在各自目录里 `sha256sum -c` 全过；按真实 key 的值扫改动的文件 0 处；m11 里 48 位十六进制串只有清单摘要、源码摘要和 AppImage 的 sha256；无可执行位、无 .log。
+
+**提交与合并。** 见本节末尾的补记。
+
+**等用户定。** 升不升 0.4.9（现在不升；升的话 K-051 只有绕法、K-052 的主路径判据要改对）、K-048 余下（安装器要不要默认替用户关掉自动更新）、其余判据脚本要不要接入判定库、K-043、PR #29、第 11 轮事故、崩溃恢复口径、A/B/C、断网超时、独立审查、Windows 虚拟机。
+
+**教训。**
+
+- 评估「换不换」之前先查两处最容易被版本影响的地方：判据脚本里写死的版本与文件名；上游有没有把判据依赖的界面文字拿掉。这次两条都是跑红之后才去查的。
+- 「没通过」先分成「产品的问题」「判据的问题」「我的准备不对」三类再下结论：这次三类各有一条。
+- 复制的 home 不能直接重跑安装器（pnpm store 的位置记在目录里）；要另建 home 就从空目录开始。
+- 复述别人的话（Chief 的回答、界面的文字）从工具输出里抄，不凭印象写。
+
+**收尾。** `/tmp/r25`、`/tmp/dsbot-trial-049`（squashfs-root 是软链，删目录不删 0.4.9 的解包目录）、worktree 与分支在合并后删；`/tmp/bot-demo-047`、`/tmp/bot-demo-049`、`/tmp/dsbot-trial` 留着。

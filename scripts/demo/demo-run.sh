@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # demo-run.sh —— Linux x64 上的计时版演示（照 docs/product/DEMO-SCRIPT.md 走），一条命令从头到尾，没有人工步骤。
 # 每一步都是真操作：真的 clone 仓库、真的装、真的在图形界面里建成员建群派活、真的拿文件、真的撤销；界面上该人点的地方由 CDP 代替人手。
-# 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <已下载的 DS-Bot-0.4.7-linux-x86_64.AppImage> [遍数=1]
+# 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本）> [遍数=1]
 #   key 只进进程环境，不落文件、不打印（不读仓库里的任何 .env）。AppImage 由使用者自己从上游下载（AC-1 的口径：下载不计时）。
 #   每一遍用一个全新的 home；仓库只 clone 一次、三遍共用。
 # 退出码：0 每一遍都通过；1 跑完了、有判据不过；2 用法或前提不成立（包括这台机器上已经有 DS-Bot 在运行、调试口被占用）；3 缺 key 或缺文件；4 中途没跑完（不能当通过）。
@@ -16,7 +16,7 @@ RUN="${1:-}"
 APPIMAGE="${2:-}"
 . "$REPO/scripts/lib/verdict.sh" || { printf '找不到 %s/scripts/lib/verdict.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？\n' "$REPO" >&2; exit 2; }
 verdict_init "演示"   # 用法、前提不成立时的拒绝也要有 RESULT 行和非零退出码
-if [ $# -lt 2 ]; then printf '用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <0.4.7 AppImage> [遍数=1]\n' >&2; v_refuse 2 "参数不够：要 <运行目录> <AppImage> [遍数]"; fi
+if [ $# -lt 2 ]; then printf '用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot AppImage> [遍数=1]\n' >&2; v_refuse 2 "参数不够：要 <运行目录> <AppImage> [遍数]"; fi
 
 N="${3:-1}"
 [ -f "$APPIMAGE" ] || { v_refuse 3 "缺文件：找不到 AppImage：$APPIMAGE（请从上游下载后把路径传进来）"; }
@@ -61,7 +61,7 @@ NODE_BIN="${NODE:-$(command -v node || true)}"
 [ -n "$NODE_BIN" ] || { v_refuse 2 "缺工具：找不到 node（给 NODE=<路径>）"; }
 FFMPEG_BIN="${FFMPEG:-$(command -v ffmpeg || true)}"
 [ -n "$FFMPEG_BIN" ] || { v_refuse 2 "缺工具：找不到 ffmpeg（给 FFMPEG=<路径>）"; }
-APP=DS-Bot-0.4.7-linux-x86_64.AppImage
+# AppImage 的文件名（APP）和它的 sha256（APP_SHA）由 ac1-lib.sh 按第 2 个参数的文件名给出，不写死版本。
 # 开头先确认这台机器上没有别的 DS-Bot、两个调试口都没被占。脚本靠进程名和端口找自己起的那个——连错了就是别人的
 # （第 19 轮踩过：9222 被本机一个 Chrome 占着，探针连到了别人的页面）。被拒绝时什么都不启动。
 [ -z "$(app_pids)$(engine_pids)" ] || { v_refuse 2 "前提不成立：这台机器上已经有 DS-Bot 在运行。先完全退出它再跑——脚本靠进程名认自己起的那个，分不清别人的。"; }
@@ -77,6 +77,7 @@ CDP_PORT="$PORT"; NODE="$NODE_BIN"; FFMPEG="$FFMPEG_BIN"; AC1="$RUN"
 . "$REPO/work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-lib.sh"
 DISP="$MY_DISP"   # ac1-lib 把 DISP 设成了它的默认值（:95）；改回本脚本的（Xvfb 就起在这个显示号上）
 [ "$CDP_PORT" = "$PORT" ] && [ "$NODE" = "$NODE_BIN" ] || v_refuse 4 "内部错误：ac1-lib 改掉了 CDP_PORT / NODE（$CDP_PORT / $NODE）"
+[ -n "$APP_SHA" ] || v_refuse 3 "不认识这个 AppImage 的文件名（$APP）：验证过的版本我才记得 sha256——换用教程「准备」一节里那个版本"
 SIM_HOME="$RUN/home0"; STEPS="$RUN/steps"; LOG="$RUN/demo.log"
 mkdir -p "$STEPS" "$RUN/shots"
 mark() { printf '[%s T+%ss] %s\n' "$(date +%T)" "$(since "$T_ALL")" "$*" | tee -a "$LOG"; }
@@ -109,8 +110,11 @@ CLONE_DIR="$CLONE_HOME/Hivebot"
 WALK="$CLONE_DIR/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh"
 [ -f "$WALK" ] || { bad "clone 下来的仓库里没有主路径判据（$WALK）"; v_abort "准备阶段失败，后面的步骤没法走"; }
 # 照教程：在下载目录里核对 sha256（期望值取教程里写的那个）
-APP_SHA="$(grep -oE '[0-9a-f]{64}' "$CLONE_DIR/scripts/dsbot-provision/README.md" | head -n 1)"
-[ -n "$APP_SHA" ] || { bad "教程里读不到 AppImage 的 sha256"; v_abort "准备阶段失败，后面的步骤没法走"; }
+# sha256 由 ac1-lib.sh 按文件名给出（和教程「准备」一节里的值一致）。教程里写的那个只拿来对一下：不一样就记一笔（教程换了版本，
+# 或者你给的是另一个验证过的版本）——W1 按你给的这个文件核对。
+README_SHA="$(grep -oE '[0-9a-f]{64}' "$CLONE_DIR/scripts/dsbot-provision/README.md" | head -n 1)"
+[ -n "$README_SHA" ] || mark "  NOTE 教程里读不到 AppImage 的 sha256（不影响 W1：它按文件名核对的那个）"
+[ "$README_SHA" = "$APP_SHA" ] || mark "  NOTE 教程「准备」里写的 sha256（${README_SHA:0:12}…）和你给的 AppImage 的（${APP_SHA:0:12}…）不是同一个版本"
 uo "$STEPS/01-appimage.txt" 'cd "$1" && chmod +x "./$2" && echo "$3  $2" | sha256sum -c' "$CLONE_HOME" "$APP" "$APP_SHA"; rc=$?
 if [ "$rc" = 0 ] && grep -q ': OK' "$STEPS/01-appimage.txt"; then ok "在下载目录里核对 sha256 对得上"; else bad "sha256 对不上 rc=$rc：$(tail -n 2 "$STEPS/01-appimage.txt" | tr '\n' ' ' | cut -c1-160)"; v_abort "准备阶段失败，后面的步骤没法走"; fi
 

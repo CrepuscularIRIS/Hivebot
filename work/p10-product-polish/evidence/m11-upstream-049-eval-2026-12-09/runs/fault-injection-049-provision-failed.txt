@@ -1,0 +1,13 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  version: DS-Bot 0.4.9（验证过）
+FAIL: superagent install (原 patch 未动) —— pnpm add 输出尾部：
+[ERR_PNPM_UNEXPECTED_STORE] Unexpected store location
+
+The dependencies at "/tmp/dsbot-trial-049/home-fi/.ds-bot/profiles/ds-bot/node_modules" are currently linked from the store at "/tmp/dsbot-trial-049/home-fresh/.local/share/pnpm/store/v11".
+
+pnpm now wants to use the store at "/tmp/dsbot-trial-049/home-fi/.local/share/pnpm/store/v11" to link dependencies.
+
+If you want to use the new store location, reinstall your dependencies with "pnpm install".
+
+You may change the global store location by running "pnpm config set store-dir <dir> --global".
+(This error may happen if the node_modules was installed with a different major version of pnpm)

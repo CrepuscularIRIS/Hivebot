@@ -54,6 +54,15 @@ def test_auto_is_off_only_when_the_file_says_false(tmp_path):
     assert read("dsbot_update_auto", tmp_path) == "on"
 
 
+def test_channel_is_reported_only_when_the_file_names_a_valid_one(tmp_path):
+    assert read("dsbot_update_channel", tmp_path) == ""
+    put(tmp_path, PREF, '{\n  "autoUpdate": false\n}\n')
+    assert read("dsbot_update_channel", tmp_path) == ""
+    put(tmp_path, PREF, '{\n  "autoUpdate": false,\n  "channel": "alpha"\n}\n')
+    assert read("dsbot_update_channel", tmp_path) == "alpha"
+    put(tmp_path, PREF, '{\n  "autoUpdate": true,\n  "channel": "beta"\n}\n')
+    assert read("dsbot_update_channel", tmp_path) == ""
+
 def test_pending_reports_only_a_downloaded_appimage_version(tmp_path):
     assert read("dsbot_update_pending", tmp_path) == ""
     put(tmp_path, PEND / "DS-Bot-0.4.9-linux-amd64.deb", "x")

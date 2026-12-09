@@ -1,0 +1,12 @@
+mp start 15:02:55
+[15:02:55 T+.0088s] P0 守卫：被测的 DS-Bot 版本
+[15:02:55 T+.0165s] base: DS-Bot 0.4.9（基线 0.4.9；试验目录 /tmp/dsbot-trial-049；repo fc48740c）
+[15:02:55 T+.0201s] P0.2 前提：这个 home 已接入、给 Chief 选过模型、现在没在运行
+[15:02:55 T+.1202s] P1 启动（教程第 4 步：从带着 key 的同一个终端启动 DS-Bot）
+[15:03:05 T+10.69s]   NOTE 对话框：Not now=False Turn all off=False
+[15:03:06 T+10.91s] P2 建成员：New… → Create new Bot → 名字填 Recorder-A → Create → 在它的设置里把职责填进 Instructions
+[15:03:36 T+41.55s]   FAIL 建成员没走完：Profile updated not seen after setting Instructions
+[15:03:36 T+41.60s]   OK   落盘核对：state.json 里 Recorder-A 的 instructions 就是「记录验收结果」
+[15:03:40 T+45.73s] RESULT: FAIL (1) on DS-Bot 0.4.9（repo fc48740c；试验目录 /tmp/dsbot-trial-049；home /tmp/dsbot-trial-049/home-fresh）
+mp rc=1 end 15:03:40
+leftover after mp: apps=0 engines=0

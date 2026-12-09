@@ -1960,3 +1960,59 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 入库前：m7、m8 两个证据目录的 SHA256SUMS 各 68、10 个文件，核对通过；这次提交改动的 95 个文件按真实 key 的值扫过一遍，0 处。清理：/tmp/r21-demo、/tmp/r21-demo4、/tmp/r21-ac1、/tmp/r21-post-demo、/tmp/dsbot-trial-049、/tmp/r21-nope-home 已删；远端分支 p10-r21-verdict 已删；worktree /tmp/bot-wt/r21 和 /tmp/r21 在这条记录合并之后删除。留着：/tmp/bot-demo-047（0.4.7 基线）、/tmp/bot-demo-049（0.4.9 的 AppImage 和解包目录，备升基线）、/tmp/dsbot-trial（回归用的试验目录）。
 
 等用户定。本轮新增两条：① 要不要把上游 0.4.9 升为基线；② 其余七份判据脚本和 `fresh-boot.sh` 要不要也接入判定库（K-046 余下）。之前挂着没定的：K-043；PR #29 是否合并；第 11 轮事故（配对码作废、改写历史）；崩溃恢复口径；A/B/C；断网多久判超时；独立审查（含这次想派没派成的）；Windows 虚拟机。
+
+## 2026-12-09 第 23 轮：第一次上手——key 可以粘在 DS-Bot 的设置里、自带网关走通、自动更新说清楚
+
+**选题依据。** 没有新的用户指令，待定的几项都还没答。这一轮挑三件不用拍板的事：K-017（实证一直用本机的私有网关，验收方自带网关这条路没走过）、AC-1 的保留意见①（真新手照文档走没有验证）、K-016（key 靠环境变量，第一次用最容易卡住）。做法是把自己当成新手：全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量、没有 DBus、自己的 Xvfb，照公开仓库 main（0f78106f）的教程走，每一步只跑教程里写的命令。
+
+**读到的事实（动之前）。** 教程第 2 步只有「环境变量」一种给法；`scripts/model-check.sh` 只读环境变量。读 DS-Bot 0.4.7 的源码（只读）：它的 Settings → Models 本来就能给 provider 存 key（`credentials.set`，落在 `~/.ds-bot/.credentials.yaml`，权限 600）；它的更新器在 `startUpdates()` 里遇到 `Boolean(process.env.DS_BOT_HOME)` 就直接返回——**我们所有的图形界面判据都设了 DS_BOT_HOME，从来没有走到自动更新这条路**。
+
+**实测（E1，证据 `evidence/m9-first-run-2026-12-09/`）。** 这一路没有判据脚本、没有 RESULT 行：界面是我经调试接口发真实鼠标键盘事件点出来的，读数是步骤输出和截图。
+- clone 公开仓库：59.00 秒、487 MB、HEAD 0f781066；机器没有 libfuse2，直接运行报 `dlopen(): error loading libfuse.so.2`，照排障表第一行解包（7.1 秒），用 `squashfs-root/AppRun` 启动。
+- 第 3 步：`provision.sh "$HOME" --appimage "$APPIMAGE" --base-url http://127.0.0.1:4002/v1 --model hb-review-model`，**终端里没有 key**：退出码 0，27.95 秒（含首次构建），`version: DS-Bot 0.4.7（验证过）`。网关是另起的一个 LiteLLM（端口 4002，模型名 hb-review-model，上游是开发机的网关），当「验收方自带的网关」——地址、模型名、key 都和默认不一样，协议还是 OpenAI 兼容，不是别家的网关产品。
+- 给 key：首屏 **Open settings to set up a custom model** → Models → **LiteLLM (local)** → API key 里粘进去、回车 → **● Key set / ✓ Saved**。不用重启：关掉设置，首屏立刻从「I don't have a model yet」变成「Pick a model for me first」+ 分组 **LiteLLM (local)** + 按钮 **hb-review-model**。点它 10.7 秒出开场。
+- 第 5 步：`DSBOT_HOME="$HOME" scripts/health-check.sh` → `RESULT: SuperAgent 就绪`，退出码 0。
+- 第 5b 步主路径：建 Recorder-A → 建 Chief + Recorder-A 的群 → 群里 @Chief 派活 → `classroom-A.txt` 发出后 30 秒落盘（内容 HIVEBOT-A-OK），22 秒后群里出现 Recorder-A 的回复和 Chief 的核对。
+- 完全退出（app=0 engines=0 lock=0）后不带任何变量重开：引擎进程的环境里 `DSH_LITELLM_API_KEY` 的个数是 0，给 Chief 发一句话，9 秒回话——用的是 DS-Bot 自己存下来的 key。
+- 第 6 步撤销：退出码 0（无依赖清理、patch 从接入前备份还原、state 保留）；重装、再撤销各一次都 0。
+- `model-check.sh` 改之前的实况：同一个 home、终端里没有 key → 退出码 3「环境变量是空的 → 没有 key」，其实 DS-Bot 设置里已经存了。改之后：`[2/3 key] 用的是DS-Bot 设置里存的那条` → `RESULT: 模型链路通`（试发 1619 毫秒），退出码 0。
+
+**自动更新（T1、T3、T4、T5，同一证据目录）。** 读上游代码得到两条路，再各实测一次。这台机器没有 libfuse2，T3、T4、T5 用 AppImage 运行时自带的 `APPIMAGE_EXTRACT_AND_RUN=1` 代替 FUSE 挂载（运行时照常设 APPIMAGE）。
+- T1 解包启动：启动后约 13 秒弹「DS Bot 0.4.9 is out. This version can't update itself…」；330 秒内没有下载。
+- T3 直接运行：日志 16:55:02Z Checking for update → 16:55:17Z **Downloading update**（我没点任何东西，只关了隐私框）→ T+70 秒下载到 425,147,536 字节 → 对话框「…Restart now to update; if you don't, it installs the next time you quit.」→ 点 Not now → 退出时 `Auto install update on quit` → **home 里只剩 DS-Bot-0.4.9-linux-x86_64.AppImage（425,147,356 字节，sha256 13f010e7f8bab6d3…），0.4.7 的 AppImage 被删**；按原文件名再启动：No such file or directory。
+- T4 第一次启动**之前**就关：先写 `~/.config/DS Bot/update-prefs.json` 为 `{"autoUpdate": false}` → 180 秒内没有更新框、没有下载目录、日志里和更新有关的行 0 行；退出后 AppImage 原样。
+- T5 下载完**才**关：Account → Settings → Skip → About DS Bot → 关 **Automatic updates** → 退出：日志 `Update will not be installed on quit because autoInstallOnAppQuit is set to false.`，AppImage 原样；已下载的那份留在缓存里。
+- 没测到的：真 FUSE 下换文件之后新 AppImage 的第一次启动（模拟方式下这一步报 `spawnSync … ENOBUFS`，是解包运行把文件清单打进输出造成的，但文件已经被换掉）；Windows 包不走 AppImage，没碰。
+- 更正一处自己的测量：T3 之前我在 E1 上看到「什么都没点就自动下载」，以为解包启动也会下载。查明是我的 `user.sh` 把 APPIMAGE 当**环境变量**导出了（教程里它只是 shell 变量），DS-Bot 主进程因此走了 electron-updater 那条路。改成不导出后 T1 证实解包启动不下载。
+
+**做了什么。**
+- `scripts/lib/dsbot_update.sh`（新，只读）：`dsbot_update_auto <home>`（on / off）、`dsbot_update_pending <home>`（已下载的版本号或空）。只认 0.4.7 的文件布局。
+- `scripts/dsbot-provision/provision.sh`：版本门槛拦下时多指一条路（可能是被自动更新换了版本）；结尾多一行 `update:`——已下载了没验证过的版本时是 **注意**；结尾提示改成「key 的两种给法」。`scripts/health-check.sh`：多一行 `[更新]`。两处都只提醒、不改退出码；库文件不在就不出这一行（把库拿走实测：health-check 照常出读数、没有 `[更新]` 行）。安装器**不替**用户关自动更新——那是 DS-Bot 的偏好文件，要你拍板。
+- `scripts/model-check.sh`：环境里没有 key 时读 DS-Bot 存的那条（`~/.ds-bot/.credentials.yaml` 的 `refs` 里的 `DSH_LITELLM_API_KEY`；流式和块式两种写法都认；环境变量优先；不打印）；`[1/3 网关]` 对 401、500 多一句解释；「没有 key」的说法改成「两种给法」。
+- 测试：`scripts/tests/dsbot_update_test.py`（新，7 条，只用临时目录、不起 DS-Bot、不联网）；`model_check_test.sh` 10 → 15 条（新增的 5 条都显式把 DSBOT_HOME 指到临时 home，任何用例都不去读真实 home 的凭据文件）。
+- 文档：教程第 2 步改成「两种给法，选一种」、第 4 步补两种首屏、新增 6b「自动更新」（一张表 + 三种情况）、第 8 步一句、排障表三行（改一行、加两行）；根 README 第 ② 步和 ⑥；KNOWN-ISSUES——K-016、K-017 转已修，新增 K-047（首次安装要联网构建，从 K-017 拆出）、K-048（自动更新）、K-049（这一种走法没有判据脚本），共 48 条；ACCEPTANCE（AC-1 加一段、总表一行、pytest 行、索引 m9）；PLAN 计数；RELEASE-NOTES 新一节；AI-HALLUCINATION-LOG 新增 H-45 到 H-51（共 51 条）。
+
+**独立审查没做成。** 本 goal 的终审名额在第 21 轮已经试过一次（`final-review-already-attempted`），没有再试。本轮的结论同样只有作者本人的实测背书（K-014）。
+
+**入库前的检查。** m9 证据目录 31 个文件（README、11 份步骤输出、4 份时间线、10 张截图、4 个脚本、SHA256SUMS）；无 `*.log`、无可执行位。改动的 44 个文件按替身网关 key 和开发网关 key 的值扫描，0 处。替身网关用完即弃：已停、key 文件已删、存进试验 home 的凭据文件已删。
+
+**提交与合并。** 提交 a4b809f4（44 个文件，+796 −35）→ PR #44（MERGEABLE / CLEAN）→ `gh pr merge --merge` → main 86e9616f；远端分支已删。
+
+**合并后回测（main 86e9616f）。** `python3 -m pytest -q scripts/tests` 158 passed；`model_check_test.sh` pass=15 fail=0；m9 的 SHA256SUMS 30 条核对通过。首启回归：`scripts/fresh-boot.sh` → `RESULT: PASS on DS-Bot 0.4.7（repo 86e9616f；试验目录 /tmp/dsbot-trial）`，退出码 0（A1.6、A1.7、A1.8；A2；A2.5 绑定 511 毫秒；A5；A8；A2.7；A4；A6；A7.1；A7.2；A9 全过）。演示 1 遍：演示 1 遍：第一次**没过**——`RESULT: FAIL (5) on DS-Bot 0.4.7 × 1（repo 86e9616）`。第一处是 `model-check rc=4：key 不对`（网关回「No connected db.」），后面四处（Chief 的开场不在页面上、主路径没走通、撤销后找不到 Recorder-A 和 classroom-A.txt）是它的连锁。原因在我的回测驱动，不在产品：驱动里取网关 key 的那一行写成了 `tr -d '\\042\\047 '`（两个反斜杠），tr 把反斜杠和数字 0、2、4、7 也删了，43 个字符的 key 变成 35 个。直接问网关核实：这把坏 key → http 400，取对的 key → http 200。改用 python 取 key 后重跑：`RESULT: PASS on DS-Bot 0.4.7 × 1（repo 86e9616；Ubuntu 24.04.5 LTS；运行目录 /tmp/r23-demo2）`，退出码 0；这一遍 151.6 秒（首启并退出 17.0、安装 27.3、选模型到开场 10.1、主路径 67.0、撤销 1.7、撤销后启动 9.6），整次 216.6 秒。两遍结束时应用和引擎都退干净——没过的那一遍也退干净了。。
+
+**事故：快进主工作区时冲掉了另一个会话没提交的改动（H-52）。** 把主工作区快进到 86e9616f 时，我的脚本最后一步写的是 `git checkout "$NEW" -- .`——对所有路径生效。另一个会话没提交的 CLAUDE.md（第 7 节，9 行）和本文件（「MVP1 课堂交叉验收材料」小节，5 行）在 origin/main 上没有变，于是工作区被写回了 HEAD 的版本；PLAN.md 那一行因为两边都改过、先做过三方合并，留下来了。发现：快进后 `git status` 只剩 PLAN.md。恢复：CLAUDE.md 第 7 节按本会话早先收到的「CLAUDE.md 已更新」通知重写（9 行，文件监视器随后发回的内容逐字一致）；本文件那 5 行从 DSH 的回退快照（`~/.dsh/rewind-snapshots/…/versions/…@v5`，02:12，唯一含这个小节的版本）逐字取回。恢复后 `git diff --stat` 回到事故前的读数（CLAUDE.md +9、本文件 +5、PLAN.md +1）。脚本已改成只动「新提交改过的路径」。**说不准的一处**：如果那个会话在 02:12 之后又改过那 5 行，我无从知道——请那个会话核对一下。
+
+**更正（H-53）。** 随 PR #44 合进 main 的 AI-HALLUCINATION-LOG 里，分类计数表把「工具误用」写成 16（七条新增里工具误用是三条，应为 15），表里相加 52、实际 51 行。本条改正，并加一条单测：分类计数表必须等于主表里各类的实际行数（先看它红、再改绿）。RELEASE-NOTES 里的条数改成 53，ACCEPTANCE 的 pytest 行改成 159 条。
+
+**等用户定。** 本轮新增：③ 安装器要不要替用户关掉 DS-Bot 的自动更新（写的是 DS-Bot 自己的偏好文件 `~/.config/DS Bot/update-prefs.json`）。之前挂着没定的照旧：要不要把上游 0.4.9 升为基线；其余七份判据脚本和 `fresh-boot.sh` 要不要接入判定库（K-046 余下）；K-043（Linux 发不发增强包）；PR #29 是否合并；第 11 轮事故（配对码作废 / 改写历史）；崩溃恢复口径；A / B / C；断网多久判超时；独立审查；Windows 虚拟机。
+
+**教训。**
+1. 快进共享工作区时只能动「新提交改过的路径」。对所有路径做 checkout 等于把别人没提交的改动清掉。动之前先 `git diff --name-only` 记下别人的文件，动完对照；这次对照了才当场发现。
+2. 截图要逐张打开看过再写进清单。按字节扫描查不出图片里的字——两张带明文 key 的截图就是这样漏进证据目录的，目视才发现。
+3. 把 bash、Python 文本写进 JS 模板串，这一轮又错了七次（美元花括号、反引号、换行转义、引号嵌套）。一律先用写文件工具落盘，`bash -n` 过了再跑。
+4. 数进程用行首锚定的模式：`pgrep -f` 会把承载命令的外壳数进去（「网关 2 个」「应用 1 个」都是假象）。停进程前先列出 pid、父进程、cwd、启动时间再动手。
+5. 测量之前先看自己的工具有没有改变被测对象：导出的 APPIMAGE 让 DS-Bot 走了另一条更新路径，白查了一阵。
+6. 补丁脚本要可重入（已打过就跳过），跑完 grep 一遍占位符；变量名的全文一致性放进单测（这次就是它抓出我手滑写错的环境变量名）。
+7. 回测驱动自己也会错：取出来的 key 先问一次网关（要 http 200）再往下跑；单引号里的 tr 转义只认一个反斜杠。演示没过时先分清是产品的问题还是驱动的问题——这次是拿两把 key 直接问网关分清的。
+
+**收尾。** /tmp/k017（6.2G）、/tmp/r23-demo（2.5G）、/tmp/r23-demo2（1.1G）已删；/tmp/r23 和 worktree /tmp/bot-wt/r23 在本条合并后删。引擎 0、应用 0、Xvfb 0、替身网关 0。主工作区里另一个会话没提交的 15 行（CLAUDE.md 9、本文件 5、PLAN.md 1）和未跟踪的 `classroom/` 原样保留。本条随 PR # 入库。

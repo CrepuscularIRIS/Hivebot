@@ -1,0 +1,26 @@
+# 基座版本不符：在 DS-Bot 0.4.7 上装好插件的数据目录，改用 0.3.8 的引擎启动（无界面，2026-12-08 18:48–18:50）
+
+## 第一次：起引擎、看 bundle 列表
+038 app version: 0.3.8
+047 app version: 0.4.7
+engine up: url file has 74 bytes
+state: 401
+orch: dsh web authentication required; reopen the URL printed by dsh web.
+--- plugin lines in host log
+--- bundles after 0.3.8 start
+['@deepseek-ai/dsh-base', '@deepseek-ai/dsh-web-app', '@deepseek-ai/dsh-experimental-voice-input-bundle', 'ds-bot', 'dsh-superagent']
+engines after stop: 0
+F4-DONE
+
+## 第二次：引擎起着时跑 scripts/health-check.sh（带 token 的地址行已去掉）
+up
+[1/4 引擎] processes=1
+[2/4 web] port=36585 code=401
+[3/4 面板] chief=OK cbbc3a53
+[4/4 SuperAgent] orchestrator=ready masterId=cbbc3a53 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+--- host log (dsh-superagent / errors)
+--- log lines: $(wc -l < $ENGINE_LOG)
+engine: ready port=36585 (url-file written)
+engines after stop: 0

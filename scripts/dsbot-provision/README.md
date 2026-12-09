@@ -102,6 +102,8 @@ DSBOT_HOME="$HOME" scripts/health-check.sh
 
 DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎在、web 在、编排面回 200、插件认出了 Chief 会话、Chief 会话的权限等于 profile 默认（`[5/5 权限]` 一行）。
 
+发了消息没回、或者对话里出现红点卡片时，再跑 `scripts/model-check.sh`（第 8 步）——它直接问网关，分清是网关停了、key 不对，还是网关上没有这个模型。
+
 ### 6. 以后
 
 - **更新**：`git pull` 后完全退出 DS-Bot，重跑第 3 步（源码比构建产物新时会自动重建插件再装；已装的插件文件会整个换成新的并核对摘要，装好的文件被删改过也会重装）。
@@ -118,6 +120,28 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 
 然后跑一遍第 5 步的健康检查。这条路径的判据脚本是 `work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh`（2026-12-08 在 0.4.7 上实测通过）。
 
+### 8. 发了消息没回：先分清是哪一种
+
+Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 只从环境变量读，不打印。
+
+```sh
+DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
+```
+
+不给参数时，它从 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 读安装器写的网关地址和模型；退出码：0 通、2 网关连不上、3 没有 key、4 key 不对、5 网关上没有这个模型、6 试发一句话失败。2026-12-08 在本机网关上实测：通 1.3 秒；key 错时直接点出下面第二行那句「No connected db.」就是 key 的问题。
+
+界面上的文字和它真正的意思（2026-12-08 在 DS-Bot 0.4.7 上逐个实测；判据脚本能重放，见 `work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/`）：
+
+| 界面上看到的 | 实际原因 | 怎么办 |
+|---|---|---|
+| 「Could not reach the model service.」，上面一条「Retried (5/5) after 8s」；Technical details 里是 `TRANSPORT`、`connect ECONNREFUSED` | 网关没起来，或地址写错。发消息后约 20 秒出现，Chief 停下来等你 | 把网关启动好，回到对话点 **Retry**（实测 6 秒回话，不用重启 DS-Bot） |
+| 「LiteLLM (local) refused this request (400).」，下面一行「No connected db.」 | **key 不对**。LiteLLM 没配数据库时，对不认识的 key 就回这一句，DS-Bot 原样转述。发消息后 1 秒左右出现 | 核对 `DSH_LITELLM_API_KEY`；改完要**完全退出再打开 DS-Bot**（它只在启动时读这个变量），再点 Retry（实测 5 秒回话） |
+| 头像一直转，下面只有「Working out a plan… 3m 5s」这样的计时，没有报错 | 请求发出去没有回音（断网，或网关卡住）。DS-Bot 每等 5 分钟才判一次超时，然后显示「Retried (1/5)」接着再等，最多 5 次 | 网络恢复后它自己接上，不用点任何东西（实测恢复后 4 秒回话）；不想等就点输入框右边的停止按钮。想让它早点报错，看下面 |
+| 首屏没有「glm-5.3-flash · LiteLLM (local)」这个按钮 | DS-Bot 进程没读到 key（第 2 步没生效）。注意这和「key 错」不是一回事 | 做第 2 步，完全退出后重新打开 |
+
+**断网要多久才报错。** 这是 DS-Bot 的上游默认：模型这一路 5 分钟没有收到任何数据才算超时（`streamIdleTimeoutMs`，默认 300000）。想改，在 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 里 `litellm` 那一项下、和 `baseURL` 平级加一行 `streamIdleTimeoutMs: 120000`，重启 DS-Bot 生效（实测写成 60000 时，61 秒出现第一行重试提示）。代价要说清楚：模型加载慢、或者一连几分钟不出字的那种长回答，也会被这个时限打断重发。我们没有替你改默认值。
+
+第四种故障是 DS-Bot 的版本和装插件时不一样：实测在 0.4.7 上装好的数据目录，换 0.3.8 的引擎启动，健康检查仍然全绿（`RESULT: 全链健康`）；反过来 0.3.8 → 0.4.7 见第 6 步「升级 DS-Bot」。安装器目前不检查版本（已知缺陷 K-032），换版本后以第 5 步的读数为准。
 ## 排障
 
 | 现象 | 原因与处理 |
@@ -137,7 +161,9 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 | `FAIL: 没法只摘安装器写的条目——什么都没动，cordis.patch.yml 原样。`（后面提示加 `--appimage`） | 撤销时没带 `--appimage` / `--app-dir`，而 `cordis.patch.yml` 里有别的条目——撤销也要做条目级合并，带上再跑 |
 | `nothing to undo: …/profiles/ds-bot not found` | 这个 home 还没用 DS-Bot 启动过（没有 profile 目录），没有可撤销的东西 |
 | 撤销时打出 `patch:   注意——接入前的备份里还有东西不在当前文件里，没自动放回：…` | 这份 patch 被更早的安装器整份覆盖过：接入前的原件 `cordis.patch.yml.pre-hivebot` 还留着，里面有条目或键不在当前文件里。安装器分不清它们是被覆盖掉的还是你后来删的，所以不自动放回——要的话照提示手工并回 `cordis.patch.yml`；不要了就删掉那个备份 |
-| 发消息报模型 401 | key 不对，或 key 没传到进程（同第一行） |
+| 发消息后出现红点卡片「Could not reach the model service.」 | 网关没起来或地址不对——见第 8 步 |
+| 发消息后出现红点卡片「…refused this request (400). No connected db.」 | key 不对（LiteLLM 没配数据库时对不认识的 key 就回这句）——见第 8 步 |
+| 发了消息，头像一直转，几分钟没反应 | 请求没有回音：上游每等 5 分钟才判一次超时——见第 8 步 |
 | `RESULT: SuperAgent 未就绪`（编排面回了 200） | 还没给 Chief 选模型——做第 4 步 |
 | `RESULT: 路由 404 = 插件没激活` | `package.json` 的 `dsh.profile.bundles` 里没有 `dsh-superagent`——重跑第 3 步后重启 DS-Bot |
 | AppImage 双击/运行没反应（系统缺 FUSE） | `"$APPIMAGE" --appimage-extract` 解包一次，之后运行 `./squashfs-root/AppRun`；安装器照旧用 `--appimage`，或 `--app-dir ./squashfs-root` |
@@ -151,6 +177,7 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 | `uninstall.sh` | 撤销上面三步：只摘安装器写进 patch 的那些键（接入前就有的值按备份放回），其余只动 provision 写过的东西 |
 | `patch-merge.mjs` | 把安装器写的三项并入 / 摘出 `cordis.patch.yml`，其余条目原样保留（内部用，不单独执行） |
 | `runtime.sh` | 找 node + pnpm：`--appimage` / `--app-dir` → 正在运行的引擎的命令行 → `PATH` |
+| `../../scripts/model-check.sh` | 模型链路自检（第 8 步）：网关连得上吗、认不认这个 key、有没有这个模型，最后真发一句话。只读；key 不打印 |
 
 ```
 provision.sh <home> [--appimage FILE | --app-dir DIR] [--state-dir DIR] [--base-url URL] [--model ID] [--superagent-src DIR]

@@ -1726,3 +1726,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 判据 `evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh` 最终一次 RESULT: PASS（13 项，7.5 分钟）。文档：安装器 README 第 8 步与排障三行、根 README、docs-public、RELEASE-NOTES、KNOWN-ISSUES（K-016、K-018 更新；新增 K-030 误导的 No connected db.、K-031 断网 5 分钟、K-032 安装器不查版本）。
 - 教训：①socat 的监听进程被杀后已建立的连接还活着，做「网关停」必须连已有连接一起断；②`cd X && cmd & echo $!` 会多 fork 一层，pid 文件记下的是立刻退出的进程，且写到了当前目录；③外层 timeout 不能掐掉要等几分钟的探针；④界面文字末尾是侧栏，卡片在前面；⑤用过的 home 里有旧卡片，要按出现次数判新反馈；⑥正在跑的 bash 脚本不能改——又犯了两次。
 - 没做：断网默认时限没改（等拍板）；安装器版本门槛；AC-5 其余（SIGTERM 对照、连续崩溃、20 单元、无界面判据）；独立审查仍派不了。
+- PR：https://github.com/CrepuscularIRIS/Hivebot/pull/19（合并提交 e52b039a）
+- 合并后回测（main=e52b039a）：fresh-boot exit 0（58 秒，A2.5 绑定 260 毫秒，A8 OK，A3 / A4 / A6 全过）；pytest 52 passed；model_check_test 10/10。本轮没改代码，没有重打 Windows 包。

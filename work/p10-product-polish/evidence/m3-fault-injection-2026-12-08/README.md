@@ -40,6 +40,11 @@
 
 最终一次（全新 home，`fault-injection-check.txt`）：`RESULT: PASS（13 项通过）`，19:06:04 到 19:13:32，退出码 0。截图 `shots/01` 到 `04`（03、04 亲眼核对过；01、02 与手工那轮的同一画面一致）。
 
+## 合并后回测（main=e52b039a，PR #19 的合并提交）
+
+- `fresh-boot.sh`：exit 0，58 秒，A1.6、A2.5（Chief 出现后 260 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-047.txt`）。残留引擎 0。
+- pytest `scripts/tests`：52 passed；`scripts/tests/model_check_test.sh`：10 条全过。本轮没有改插件和安装器的代码，所以没有重打 Windows 包、没有重跑 `verify-overlay-linux.sh`。
+
 ## 复现
 
 ```sh

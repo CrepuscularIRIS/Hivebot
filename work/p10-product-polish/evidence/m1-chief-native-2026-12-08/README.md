@@ -25,7 +25,7 @@
 | `baseline-sessions-before-fix.txt` | `session-dump.py` 读三个旧版插件留下的 home | 首启原生但被投卡；重启后被接管 |
 | `fresh-boot-047.txt` | 提交版的构建（源码摘要 7d44d36c…）跑 `fresh-boot.sh`（A1–A7） | exit 0，110 秒；A5 OK、A6 OK（插件消息 0、trigger 2 条各 1 个 watchOnly 判定、工单 0、待投递 0）、A7 重启后 19,801 字 / 51 个工具 |
 | `mutation-old-plugin-a6-a7-fail.txt` | 旧版插件（a6e2ed46 原样构建）跑同一份 `fresh-boot.sh` | exit 1：A6 FAIL（投了 1 张卡、没有 watchOnly 判定）、A7 FAIL（重启后被接管） |
-| `upgrade-check-047.txt` | 两个曾被接管的旧 home：装新版 → 重启 → 跟 Chief 说一句话 | 都回到原生（19,801 字、51 个工具）；`upgrade-check.sh` 可复现。这两次用的构建摘要 8afb78fc…，与提交版只差一处注释的措辞 |
+| `upgrade-check-047.txt` | 两个曾被接管的旧 home：装新版 → 重启 → 跟 Chief 说一句话 | 都回到原生（19,801 字、51 个工具）；`upgrade-check.sh` 可复现。这两次用的构建摘要 8afb78fc…，与提交版只差一处注释的措辞。输出里步骤 3 的 `no-echo=fail` 来自升级前的历史记录：home 里那 1 条插件消息（seq 34）是旧插件在升级前约 2.6 小时投进会话的，升级后那句话（seq 52）之后没有任何插件消息；两个 home 里「0 个判定」的 trigger 也都是升级前留下的（2026-12-08 第 13 轮读会话文件的时间戳核实） |
 | `upgrade-drain-047.txt` | 升级前卡在进行中的 explicit 评估 | 下一次运行里超时后并入一条 `ignore / watchOnly`（两条 trigger），不再投卡 |
 | `unit-tests.txt` | vitest 19 个文件 113 条（新增 `tests/b-chief-native.spec.ts` 10 条）、typecheck、build、pytest 52 条（新增 12 条判据反例） | 全过 |
 | `moved-home-recovery.txt` | home 被挪到别的路径后安装器报 `ERR_PNPM_UNEXPECTED_STORE` | 删 profile 的 `node_modules` 与 `pnpm-lock.yaml` 后重跑即恢复；已写进教程排障表 |
@@ -52,3 +52,7 @@ TRIAL=/tmp/bot-demo-047 bash work/p10-product-polish/evidence/m1-chief-native-20
 - 方案顾问的后半段意见没拿到；「给不给 Chief 一小组兜底工具」留作 M2 的产品问题（见 PLAN §6）。
 - 升级后旧版本卡住的 explicit 评估要等 120 秒超时才并入 watchOnly，没有改成启动时立即重判（PLAN §6 的 M3）。
 - 独立审查留到 M1 出口时一起做。
+
+## 更正（2026-12-08 第 13 轮）：校验和文件里有一行是它自己的校验和
+
+`SHA256SUMS` 原来第 2 行列的是 `SHA256SUMS` 自己——一个文件不可能含有自己的校验和，那一行永远校验失败（第 5 轮重生成时带进去的）。已去掉，现为 13 条，`sha256sum -c` 全部通过。本轮还改了上面文件表里 `upgrade-check-047.txt` 那一行的说明（见 ACCEPTANCE.md §5 第 3 条）。

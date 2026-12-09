@@ -2080,7 +2080,9 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 
 **入库前的检查。** pytest scripts/tests 174 passed（worktree；主工作区见合并后补记）；bash -n 全部改过的脚本；m11、m1-clean-install、m3-crash-recovery 三份清单重新生成并在各自目录里 `sha256sum -c` 全过；按真实 key 的值扫改动的文件 0 处；m11 里 48 位十六进制串只有清单摘要、源码摘要和 AppImage 的 sha256；无可执行位、无 .log。
 
-**提交与合并。** 见本节末尾的补记。
+**提交与合并。** 提交 cd382090（74 个文件，+824 −41）→ PR #50 → 合并 52cc2817（20:31Z）。主工作区用快进脚本快进，另一个会话没提交的 15 行（CLAUDE.md +9、work/LOG.md +5、PLAN.md +1）与 classroom/ 原样。
+
+**合并后回测（main 52cc2817）。** pytest scripts/tests 174 passed；22 份证据清单在各自目录 sha256sum -c 全过；首启回归 `RESULT: PASS on DS-Bot 0.4.7（repo 52cc2817；试验目录 /tmp/dsbot-trial）`（A2.5 绑定 517 毫秒）；演示 1 遍 `RESULT: PASS on DS-Bot 0.4.7 × 1（repo 52cc281；Ubuntu 24.04.5 LTS；运行目录 /tmp/r25-demo）`，rc=0，整次 236.6 秒（clone 60 秒；这台机器没有 FUSE，按教程排障第一行解包启动）；进程 app / engines / Xvfb 都是 0。
 
 **等用户定。** 升不升 0.4.9（现在不升；升的话 K-051 只有绕法、K-052 的主路径判据要改对）、K-048 余下（安装器要不要默认替用户关掉自动更新）、其余判据脚本要不要接入判定库、K-043、PR #29、第 11 轮事故、崩溃恢复口径、A/B/C、断网超时、独立审查、Windows 虚拟机。
 

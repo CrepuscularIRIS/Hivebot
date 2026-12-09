@@ -13,6 +13,7 @@
 | AppImage 自带运行时 | node v24.21.0 / pnpm 11.7.0 |
 | 模型网关 | 本机 OpenAI 兼容网关 http://127.0.0.1:4001/v1 + glm-5.3-flash（私有，不入库） |
 | 实测机 | Linux：本机 Ubuntu 24.04.5 LTS x64（原装系统加 git，不预装我们自己的东西）；Windows：本机 QEMU/KVM 虚拟机（待建） |
+| 机器型号采样 | 2026-12-09 读取本机 DMI：Gigabyte Technology Co., Ltd. Z790 EAGLE AX，x86_64；Windows 环境尚未建立。核查见 [课堂取证记录](classroom/verification.md)。 |
 | 仓库起点 | cbcb8dc2 |
 
 ## 1. 完成标准 → 可核查的验收项

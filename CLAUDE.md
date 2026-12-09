@@ -88,3 +88,12 @@ subagent 不能再派 subagent，所以调度由主 agent 按下面的节点做�
 | `.claude/hooks/process_guard.py` | 进程安全拦截 hook |
 | `docs/harness/archive/` | 停用的旧编排（agents、grok-orchestrate、panel、PROTOCOL、MODELS 等） |
 | `app/`、`repos/` | 产品代码、只读参考仓 |
+
+## 7. Hivebot 集成线的 AI 开发与验收规则
+
+- 当前产品依据根 README 和 p10 PLAN。引用归档测试数时写明归档标签；说明界面、Chief、TEAM_TOOLS、DSH 插件与安装器各自的来源。
+- 给通过结论时附平台、实测版本、退出码和原始输出。空 home、无界面驱动、Linux PowerShell、Windows 真机分别记录；基线不符时保留失败记录，换环境后另存证据。
+- 界面结论须核对同一时刻的界面和任务结果；崩溃后分开核对进程、会话、在途任务及人工确认。保持 Chief 的默认沙箱和审批策略。
+- PR 附 Agent 评审、人工裁决和整改复查记录；有缺项就登记。课堂结论只由外组署名。提交前逐文件核查证据，排除凭证、配对码、带 token 的地址和个人会话。
+
+对应的反例见[课堂幻觉日志](work/p10-product-polish/classroom/ai-hallucination-log.md)。

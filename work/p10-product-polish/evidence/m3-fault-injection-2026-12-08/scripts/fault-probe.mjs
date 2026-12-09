@@ -9,6 +9,8 @@
 //   wait-idle <毫秒>             等 Chief 空下来（没有在进行的一轮）；输出 idle <秒> 或 busy→idle <秒> 或 timeout（退出码 4）
 //   click-last <按钮文字>        用真实鼠标点最后一个可见的同名按钮；输出 clicked 或 not-found（退出码 4）
 //   dismiss                     关首启隐私框（Turn all off）与更新框（Not now）
+//   pick-model <模型名> <毫秒>     等 Chief 出现并给它选模型（update-bot）；输出 Chief 的会话 id 或 timeout（退出码 4）
+//   has-model                   Chief 现在用的模型名（没有就空串）
 const [port, cmd, a1, a2, a3] = process.argv.slice(2)
 const pages = await (await fetch('http://127.0.0.1:' + port + '/json/list', { signal: AbortSignal.timeout(5000) })).json()
 const page = pages.filter(p => p.type === 'page' && /^http:\/\/127\.0\.0\.1/.test(p.url))[0]
@@ -71,6 +73,16 @@ try {
       if (did) { out = did; break }
       await sleep(1000)
     }
+  } else if (cmd === 'pick-model') {
+    // 等 Chief 出现（最多 a2 毫秒），再用 update-bot 给它选模型（和界面里点选是同一条产品通道；模型名 a1）。输出 Chief 的会话 id 或 timeout（退出码 4）
+    const sid = await poll('(async () => { const v = await ' + STATE + '; return v.chief || null })()', Number(a2))
+    if (!sid) { out = 'timeout'; process.exitCode = 4 } else {
+      const r = await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"update-bot", payload:{id:' + JSON.stringify(sid) + ', model:' + JSON.stringify(a1) + '}})}); return (await r.text()).slice(0, 120) })()')
+      console.error('pick-model -> ' + r); out = sid
+    }
+  } else if (cmd === 'has-model') {
+    // Chief 现在用的模型名（没有就空串）
+    out = String(await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); const v = j.value || {}; const c = (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0]); return (c && c.model) || "" })()'))
   } else if (cmd === 'close') { await send('Browser.close'); await sleep(1000); out = 'Browser.close sent' }
   else { out = 'unknown command'; process.exitCode = 2 }
 } catch (e) { console.log('ERR ' + String(e && e.message ? e.message : e).slice(0, 200)); process.exit(3) }

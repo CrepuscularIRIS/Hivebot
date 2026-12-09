@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# 第 26 轮（2026-12-09）起这份判据由仓库的 scripts/fault-injection.sh 接替（接到判定库上：前提不成立时不假通过，空的隔离 home 也能跑）。
+# 这里留作当时实走用的原样脚本；探针 fault-probe.mjs、转发 gateway-proxy.mjs 仍由新脚本使用。
 # fault-injection-check.sh —— 三种模型故障（网关停、key 错、断网）在 DS-Bot 图形界面上的反馈与恢复（AC-5）。
 # 用法：fault-injection-check.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <代理端口> <截图目录>
 #   试验目录里有 squashfs-root（DS-Bot 0.4.7 解包）。

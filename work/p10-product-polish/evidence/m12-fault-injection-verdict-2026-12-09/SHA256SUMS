@@ -1,0 +1,9 @@
+c09195139c1f4c7d61924fde88720ce242c7517af2e1b95f5e246537dfce7b0e  ./README.md
+025d838ae784e6d7a2e62309c87c301d7153aec090be0b1b0893a76b2e7c4bff  ./runs/fresh-home-gateway-key.txt
+f169589c9b7be61feb03c1a26919334f7823a36dee48f16c8948e749edc46626  ./runs/same-home-gateway-key.txt
+7265a5bb347fd3b3f1dd8bd7da6249ba8f8ca4418ab9d12238454cb73c1675e8  ./runs/same-home-with-offline.txt
+f1a1cd1621e32fcb945d1080e52d1d36bc3d8dc221fa2356f182295eebb215ac  ./scripts/run-fault-injection.sh
+5498f40ea1db22f81515495d96ee39ba416ffe6adbb5d38b4d23b25b0f5dddc5  ./shots/fi-01-gateway-down.png
+6651fbdd252b1f6105d2d5e5507d9f9523464ca61b95fb50cab4038a1c1a7064  ./shots/fi-02-gateway-back-retry.png
+b1b2f639f647cfed4659db5ca9e98ee0e20f9475ef748fe67e931a5ebaa02832  ./shots/fi-03-wrong-key.png
+e9c8461625f6463bb9ce45abf4813cfeec66bd43bd1bb6f91bdd7d1181f69263  ./shots/fi-04-offline.png

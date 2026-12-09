@@ -16,6 +16,9 @@
 #   G10 uninstall.sh 删掉安装记录；重装后记录回来
 #   G11 对照：改之前的安装器（git HEAD）遇到 9.9.9 不打招呼照装
 set -u
+# 参数个数不对、目录不存在就停（第 21 轮止血）：下面两行的 $1 $2 是在 $( ) 里展开的，set -u 只杀掉子 shell，脚本会带着空的 T、REPO 继续跑，
+# 把 /vg-logs、/home-g6、/app-unverified 这些根目录下的路径当成试验目录去建、去删；试验目录不存在时 DSBOT_TRIAL 是空的，fresh-boot.sh 会落到它默认的 /tmp/dsbot-trial 上真跑一遍。完整接入判定库待迁。
+[ "$#" = 2 ] && [ -d "$1" ] && [ -d "$2" ] || { echo "用法：bash version-gate-check.sh <试验目录（里面有 squashfs-root）> <仓库>——参数个数不对，或这两个目录不存在，就什么都不做（再往下会把空路径当成根目录，还会在默认的试验目录上真跑一遍回归）。" >&2; exit 2; }
 T="$(cd "$1" && pwd)"; REPO="$(cd "$2" && pwd)"
 APP="$T/squashfs-root/resources/app"
 PROV="$REPO/scripts/dsbot-provision/provision.sh"; UNIN="$REPO/scripts/dsbot-provision/uninstall.sh"

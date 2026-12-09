@@ -1,0 +1,1 @@
+/home/lingxufeng/bot/scripts/demo/demo-run.sh: line 15: 1: 用法: demo-run.sh <运行目录> <0.4.7 AppImage> [遍数]

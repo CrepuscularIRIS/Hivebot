@@ -46,6 +46,7 @@
 
 | 子项 | 结论 | 命令 | 读数 | 证据 |
 |---|---|---|---|---|
+| 判据脚本前提不成立时不假通过 | 通过（三份已迁移；七份待迁，K-046） | `bash m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 之前（main 76295631）：`main-path-walk.sh` 缺 key、多一个参数都是退出码 0；之后：退出码 3、2，最后一行 `RESULT: REFUSED`。迁移后正例：演示 1 遍、崩溃恢复判据都是 `RESULT: PASS on DS-Bot 0.4.7`，退出码 0 | `m7-verdict-2026-12-09/` |
 | 回归每次合并都跑 | 通过 | `fresh-boot.sh` | 77 到 110 秒；基线守卫后输出带 `RESULT: PASS on DS-Bot 0.4.7（repo …）` | 各轮 `fresh-boot-post-merge-047.txt`；第 7 到 10 轮的那几次实为 0.3.8，已更正（K-035） |
 | 连续 20 个主路径单元 | 通过 | `m3-soak-20-2026-12-08/scripts/soak-20.sh <试验目录>` | 20/20，632 秒，中途 1 次正常退出、2 次崩溃、3 次轮转；合并后再跑 557.5 秒也通过 | `m3-soak-20-2026-12-08/` |
 | 网关停、key 错、断网 | 通过 | `F3=1 bash …/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh …`（不带 F3 约 2 分钟，带 F3 约 8 分钟） | 13 项通过：网关停 16 秒出卡片、Retry 后 5 秒回话；key 错 1 秒出卡片；断网 300.6 秒才出第一行提示 | `m3-fault-injection-2026-12-08/` |
@@ -86,7 +87,8 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 88 条全过（第 13 轮） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 151 条全过（第 21 轮；其中判定库 `verdict_library_test.py` 24 条） |
+| `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的三份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
 | `app/superagent` 的 vitest | 插件源码变了 | 129 条（第 7 轮） |
@@ -114,6 +116,8 @@
 | `m1-clean-install-2026-12-09` | AC-1（安装段）；K-042、K-043 | 0.4.7（repo 88e63db；RESULT 行里带版本） |
 | `m1-main-path-2026-12-09` | AC-1（主路径段）；K-044 | 0.4.7（repo d380723b；RESULT 行里带版本） |
 | `m5-demo-2026-12-09` | AC-8 | 0.4.7（repo 62ac381；RESULT 行里带版本；驱动脚本是提交之前的一版，见 README「驱动脚本的版本」） |
+| `m7-verdict-2026-12-09` | K-046；判据脚本的收尾（判定库、负向矩阵） | 0.4.7（正例的 RESULT 行里带版本） |
+| `m8-upstream-049-2026-12-09` | 上游 0.4.9 预评（只读；要不要升基线待定） | 0.4.9（repo 76295631） |
 
 ## 5. 建这张表时发现并处理的问题
 

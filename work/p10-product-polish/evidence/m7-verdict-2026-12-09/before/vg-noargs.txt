@@ -1,0 +1,39 @@
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 19: $1: unbound variable
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 19: $2: unbound variable
+mkdir: cannot create directory ‘/vg-logs’: Permission denied
+== 建干净 home（fresh-boot.sh，含 A1.7 / A1.8） ==
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 43: /fresh-boot.out: Permission denied
+grep: /fresh-boot.out: No such file or directory
+G0 fresh-boot: FAIL — exit=1；
+== G1 验证过的版本（--app-dir 0.4.7） ==
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 37: /vg-logs/g1.out: No such file or directory
+grep: /vg-logs/g1.out: No such file or directory
+grep: /vg-logs/g1.out: No such file or directory
+G1: FAIL — rc=1；；记录 dsBotVersion=<missing> versionState=<missing> installedAt=<missing> source=<missing>
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 33: cd: /home-fresh/.ds-bot: No such file or directory
+== G2 没验证过的版本（假的 9.9.9），不带开关 ==
+mkdir: cannot create directory ‘/app-unverified’: Permission denied
+ln: failed to create symbolic link '/app-unverified/node_modules/pnpm': No such file or directory
+ln: failed to create symbolic link '/app-unverified/node_modules/yaml': No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 56: /app-unverified/package.json: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 57: /vg-logs/before.snap: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 37: /vg-logs/g2.out: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 59: /vg-logs/after.snap: No such file or directory
+grep: /vg-logs/g2.out: No such file or directory
+grep: /vg-logs/g2.out: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 60: /vg-logs/before.snap: No such file or directory
+G2: FAIL — rc=1（要 2）；；；数据目录文件数 ，前后逐字节相同=NO
+== G3 9.9.9 + --allow-unverified ==
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 37: /vg-logs/g3.out: No such file or directory
+grep: /vg-logs/g3.out: No such file or directory
+G3: FAIL — rc=1；；记录 dsBotVersion=<missing> versionState=<missing> installedAt=<missing>（不变=yes）
+== G4 装回 0.4.7 ==
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 37: /vg-logs/g4.out: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 33: cd: /home-fresh/.ds-bot: No such file or directory
+G4: FAIL — rc=1；记录 dsBotVersion=<missing> versionState=<missing>；已装插件文件与 G1 相同=yes
+== G6 什么都不给（PATH 上的 node / pnpm）：在一个只启动过一次的空骨架 home 上 ==
+mkdir: cannot create directory ‘/home-g6’: Permission denied
+mkdir: cannot create directory ‘/home-g6’: Permission denied
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 86: /scripts/lib/headless-engine.sh: No such file or directory
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 88: engine_start: command not found
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 90: ENGINE_PIDS: unbound variable

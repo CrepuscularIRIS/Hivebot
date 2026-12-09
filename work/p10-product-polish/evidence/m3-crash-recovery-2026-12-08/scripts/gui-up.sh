@@ -9,8 +9,13 @@ TRIAL="$1"; H="$2"; DISP="$3"; PORT="$4"; LOG="$5"
 REPO="${HIVEBOT_REPO:-/home/lingxufeng/bot}"
 KEYFILE="${DSBOT_KEYFILE:-$REPO/app/ui/.env}"
 mkdir -p "$H/tmp" "$H/run"
-K="$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$KEYFILE').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))")"
-pgrep -f "[X]vfb $DISP " >/dev/null || { setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 > /dev/null 2>&1 & }
+K="${DSH_LITELLM_API_KEY:-}"   # 环境里已经带了 key 就用它（调用方 crash-recovery-check.sh 本来就要求有）；没带才去读开发机的 app/ui/.env
+[ -n "$K" ] || K="$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$KEYFILE').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))" 2>/dev/null || true)"
+[ -n "$K" ] || { echo "gui-up.sh：读不到网关 key（环境里没有 DSH_LITELLM_API_KEY；$KEYFILE 不存在，或里面没有 LITELLM_MASTER_KEY）。不带 key 起界面，Chief 会报「没有 API key」，判据要等很久才失败——所以这里直接停。" >&2; exit 3; }
+if pgrep -f "^Xvfb $DISP( |$)" >/dev/null; then :; else   # 这个显示号上还没有 Xvfb 才起；起了的话把进程号记下来，调用方收尾时清（第 21 轮：判据跑完 Xvfb 留在了那里）
+  setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 > /dev/null 2>&1 &
+  if [ -n "${XVFB_PIDFILE:-}" ]; then sleep 1; pgrep -f "^Xvfb $DISP( |$)" | head -n 1 > "$XVFB_PIDFILE"; fi
+fi
 sleep 1
 cd "$TRIAL"
 env -u ELECTRON_RUN_AS_NODE -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR DS_BOT_HOME="$H/.ds-bot" DS_BOT_WORKSPACE="$H/DS Bot" HOME="$H" TMPDIR="$H/tmp" XDG_RUNTIME_DIR="$H/run" DBUS_SESSION_BUS_ADDRESS=unix:path="$H/run/no-bus" DISPLAY="$DISP" DSH_LITELLM_API_KEY="$K" setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT" --no-sandbox > "$LOG" 2>&1 < /dev/null &

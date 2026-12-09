@@ -1,0 +1,27 @@
+repo: 76295631（/tmp/bot-wt/r21）；2026-12-09 10:42:28
+--- 1) 不带参数（用法）
+mp-noargs        rc=2   PASS行=0 last: [10:42:28 T+.0697s] RESULT: REFUSED on 主路径（退出码 2）——前提不成立，不能当通过
+il-noargs        rc=1   PASS行=0 last: /tmp/bot-wt/r21/work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh: line 16: $1: unboun
+cr-noargs        rc=2   PASS行=0 last: RESULT: REFUSED on 崩溃恢复（退出码 2）——前提不成立，不能当通过
+ur-noargs        rc=1   PASS行=0 last: /tmp/bot-wt/r21/work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh: lin
+vg-noargs        rc=2   PASS行=0 last: 用法：bash version-gate-check.sh <试验目录（里面有 squashfs-root）> <仓库>——参数个数不对，或这两个目录不存在，就什么都不做（再往下会把空路径当成根目录，还会在默认的试验目录上真跑一遍回归）。
+ac-noargs        rc=1   PASS行=0 last: /tmp/bot-wt/r21/work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh: line 10: 1: 用法: ac1-wa
+dm-noargs        rc=2   PASS行=0 last: RESULT: REFUSED on 演示（退出码 2）——前提不成立，不能当通过
+--- 2) 参数个数对、但缺 DSH_LITELLM_API_KEY
+mp-nokey         rc=3   PASS行=0 last: [10:42:29 T+.0672s] RESULT: REFUSED on 主路径（退出码 3）——前提不成立，不能当通过
+ac-nokey         rc=3   PASS行=0 last: FAIL: 找不到 AppImage：/tmp/negmatrix-nope/x.AppImage
+dm-nokey         rc=3   PASS行=0 last: RESULT: REFUSED on 演示（退出码 3）——前提不成立，不能当通过
+--- 3) 参数个数对、带一个假 key，但试验目录 / AppImage 不存在（守卫应当拒绝）
+mp-badtrial      rc=1   PASS行=0 last: [10:42:29 T+.0925s] RESULT: REFUSED on 主路径（退出码 1）——前提不成立，不能当通过
+il-badtrial      rc=1   PASS行=0 last: FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 读不到（/tmp/negmatrix-nope/trial/squashfs-root）——换了版本的结论不作数。换回基线的解包目录，或用 DSBOT_EXPECT_
+cr-badtrial      rc=1   PASS行=0 last: RESULT: REFUSED on DS-Bot 读不到（repo 76295631；试验目录 /tmp/negmatrix-nope/trial）（退出码 1）——前提不成立，不能当通过
+ur-badtrial      rc=1   PASS行=0 last: RESULT: FAIL (1) on DS-Bot （repo 76295631；试验目录 /tmp/negmatrix-nope/trial）
+vg-badtrial      rc=2   PASS行=0 last: 用法：bash version-gate-check.sh <试验目录（里面有 squashfs-root）> <仓库>——参数个数不对，或这两个目录不存在，就什么都不做（再往下会把空路径当成根目录，还会在默认的试验目录上真跑一遍回归）。
+ac-badapp        rc=3   PASS行=0 last: FAIL: 找不到 AppImage：/tmp/negmatrix-nope/x.AppImage
+dm-badapp        rc=3   PASS行=0 last: RESULT: REFUSED on 演示（退出码 3）——前提不成立，不能当通过
+--- 4) 多一个参数
+mp-6args         rc=2   PASS行=0 last: [10:42:30 T+.0818s] RESULT: REFUSED on 主路径（退出码 2）——前提不成立，不能当通过
+--- 5) 判定库所在的仓库是空的（只对接入了判定库的脚本）
+mp-nolib         rc=2   PASS行=0 last: 找不到 /tmp/negmatrix-nope/empty-repo/scripts/lib/verdict.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？
+cr-nolib         rc=2   PASS行=0 last: 找不到 /tmp/negmatrix-nope/empty-repo/scripts/dsbot-provision/runtime.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？
+--- 进程核对：leftover=0  真实 ~/.ds-bot=0

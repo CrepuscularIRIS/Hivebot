@@ -1883,3 +1883,69 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 5. 写文档时引用缺陷编号要回 KNOWN-ISSUES 查，不凭印象写（这一轮两次写错：K-022/K-026 张冠李戴、凭空写了一个 K-045，定稿前都改了）。
 
 **收尾。** PR #40（828b94a5）合并到 f8da3099。合并后在 main 上：pytest 127 passed、`bash -n scripts/demo/demo-run.sh` 通过、证据目录 SHA256SUMS 53/53、密钥扫描 0。从 main 的全新 clone（f8da309）用提交里的脚本（sha256 前 16 位 68c4d8a34afafef6）跑 1 遍 demo-run.sh 的回测：`RESULT: PASS × 1 on DS-Bot 0.4.7（repo f8da309；Ubuntu 24.04.5 LTS；运行目录 /tmp/demo-post/run）`，退出码 0；这一遍 146.8 秒，clone 59.17 秒，整次 211.0 秒。S8 改动后 5 号截图（after-uninstall-1.png，我打开看过）更新框已经不在了，Chief、群和 Recorder-A 都看得到。清理：/tmp/demo-r1、/tmp/demo-3、/tmp/demo-v4、/tmp/demo-final-pre、/tmp/demo-final、/tmp/demo-post、/tmp/r20 和 worktree /tmp/bot-wt/r20 在这个补丁合并后删除。没有独立审查（K-014）。PR #29 没动，仍是开着的。
+
+## 2026-12-09 第 21 轮：K-046——判据脚本不再假通过（共用判定库、负向矩阵、三份脚本迁移）；上游 0.4.9 预评
+
+**选题依据。** 验收表（docs/product/ACCEPTANCE.md）的每一项和每个证据目录，依据都是判据脚本的最后一行和退出码。而「事情没做成却打出 RESULT: PASS、或退出码是 0」在这个 goal 里已经出了 4 次，每次都是事后才发现，而且只修了出事的那一份：H-18（第 9 轮，崩溃恢复判据被中途中止，收尾按「不通过数 0」打出 PASS）、H-22（第 16 轮，卸载还原判据被基线守卫拒绝后照样 PASS）、H-27（第 18 轮，计时读数是空的照样 PASS）、H-33（第 20 轮，演示脚本中止时的退出码被收尾从 4 盖成 1）。缺的是结构上的控制，不是再补一行。
+
+**独立调查怎么来的。** 想用 `subagent` 另派一个只读审查员，被策略拒绝（返回「REJECTED: 独立调查请使用 consult_task(advisorRoute="investigate", entry="rework")」；改走 code 专项也被拒：local-verification-only、invocationSucceeded=false）。于是走 consult_task（advisorRoute=investigate，entry=rework，mode=diagnose_failure；08:17；约 5.2 万字符、32 次只读工具调用）。它只读源码、没有运行，结论 REWORK：仍有 3 条假通过路径和 1 条假 OK。
+- ① `main-path-walk.sh` 的收尾按「失败数」算退出码，用法不对的 exit 2、缺 key 的 exit 3 都被改成 0。
+- ② `mp_evidence.py` 非零退出时，只有输出里有 `=FAIL  ` 才记失败，异常退出就会 PASS。
+- ③ `crash-recovery-check.sh` 的 C8「忙时被拒」没验到只打 WARN，照样 PASS。
+- ④ `demo-run.sh` 不等应用退干净就打「首启后完全退出 OK」。
+
+我在 main 76295631 上用负向矩阵实测确认了 ①（mp-nokey、mp-6args 都是退出码 0）；②③④ 没有构造现场复现，只改了写法。记为 K-046。
+
+**合并前的独立审查没有做成。** 按项目规则，合并前要由另一家模型的审查员看一次。派 `subagent` 被策略拒绝；`consult_task(advisorRoute="review", scope="general")` 返回 `ok=false`、`reason=final-review-already-attempted`（这个 goal 的终审名额已经用过），没有审成。它带回来的 12 条未结项（C27、C30、C33 到 C39，状态都是 unverified）是上一个目标留下的，路径在 work/retest-4b922fde/、app/superagent/、scripts/fresh-boot.sh、scripts/fresh_boot_evidence.py，和这一轮的改动无关，仍然挂着。所以这一轮的判定库、迁移和单测只有执行者本人看过；要不要补一次独立审查，等你定（K-014）。
+
+**做了什么。**
+- 新增共用判定库 `scripts/lib/verdict.sh`（94 行，只用 bash 内建，set -u 和 set -e 下都能用）。RESULT 行、EXIT trap 和最终退出码只由它出：脚本没有显式走到末尾（v_done）→ `RESULT: ABORTED`、退出码 4（被信号打断也一样）；前提不成立（v_refuse）→ `RESULT: REFUSED`、保留给定的退出码，永远不会是 0；有失败 → `RESULT: FAIL (n)`、退出码 1；v_require 登记的必需检查没有结论 → `RESULT: INCOMPLETE`、退出码 1；跑完了却没有记录任何失败、脚本却以非零结束 → `RESULT: FAIL`；以上都不是才是 `RESULT: PASS on <标签>`。kill -9 管不到（退出码 137、没有 RESULT 行）。
+- 迁移三份：① `scripts/demo/demo-run.sh`——用法不对、缺 AppImage、缺 key、缺工具、机器上已有 DS-Bot、端口被占，都走 v_refuse（退出码 2 / 3）；三处「首启后完全退出」都检查 wait_gone 的返回值，中途没退干净记失败并停下这一遍（④）；八个计时读数有空值或不是数字记失败；收尾登记给判定库。② `m1-main-path-2026-12-09/scripts/main-path-walk.sh`——用法不对 2、没有 key 3、基线不对 1，都保留原退出码（①）；`mp_evidence.py` 异常退出用 v_rc 记一条失败（②）。③ `m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh`——`v_require C8-busy`：忙时被拒这一条没验到就是 INCOMPLETE，不能再 PASS（③）；拒绝和中止的 RESULT 行也带版本与试验目录；收尾会清掉它自己起的 Xvfb。`gui-up.sh` 优先用环境里的 key，读不到就以退出码 3 停下、什么都不启动。
+- 结论行的形状因此变了：判定库打的是 `RESULT: <结论> on <标签>`。演示脚本的最后一行现在是 `RESULT: PASS on DS-Bot <版本> × N（repo …）`（之前是 `RESULT: PASS × N on DS-Bot …`）。之前证据目录里的旧形状是历史读数，没有回头改。
+- 负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh`：21 行「前提不成立」（不带参数、没有 key、试验目录不对、AppImage 不在、参数多一个、判定库找不到），在 main 76295631 上跑一遍「之前」，在迁移后跑一遍「之后」，每行的完整输出都留着。之前：mp-nokey、mp-6args 是退出码 0（假成功）；mp-noargs 是 `$1: unbound variable`。之后：21 行全部非零，已迁移的三份最后一行都是 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；前后都没有留下进程。
+- 单测 `scripts/tests/verdict_library_test.py`（22 条）：判定库的行为 14 条（只有走到末尾、失败数 0、必需检查都有结论才 PASS；set -e 下死掉、被信号打断、kill -9 各是什么）；迁移过的脚本过静态检查（恰好 verdict_init 一次、恰好登记一次收尾函数、不许 trap、不许自己打 RESULT、不许 exit 0）；真脚本的拒绝路径 5 条；判定库找不到必须立刻退出；所有判据脚本不带参数必须在 10 秒内以非零退出。另有一张 PENDING 清单：哪一份判据脚本接入了判定库，就要从里面删掉。`python3 -m pytest -q scripts/tests`：149 passed（127 + 22）。
+- 顺带止血：`m1-version-gate-2026-12-08/scripts/version-gate-check.sh` 不带参数时要跑 62 秒才退出，输出里有 `mkdir: cannot create directory '/vg-logs': Permission denied`。原因：开头在 `$( )` 里展开 `$1`、`$2`，`set -u` 只杀掉子 shell，脚本带着空的试验目录和仓库继续跑——建、删根目录下的名字；试验目录不存在时还在默认的 /tmp/dsbot-trial 上真跑了一遍回归（两分钟）。开发机上是 非 root、根目录下没有那些名字，什么都没动到；两个检出的 git 状态和 /tmp/dsbot-trial 都核对过没变。已加守卫（参数不是 2 个、或目录不存在，就打用法、退出码 2、什么都不做）。它是 root 下就是真事故。
+- 上游 0.4.9 预评（只读，`evidence/m8-upstream-049-2026-12-09/`）：上游 2026-12-09 03:15Z 发了 0.4.9（0.4.8 的紧急修复：去掉重启后挡住聊天区的暂停卡片）。AppImage sha256 13f010e7…fc63，与上游清单一致；内嵌的 DSH 和全部 dsh-* 包与 0.4.7 相同（0.2.2-rc.5）；安装器的版本门槛对它生效（退出码 2，什么都没动）；用 fresh-boot.sh 的临时副本加 `--allow-unverified` 放行，首启回归在 0.4.9 上 `RESULT: PASS on DS-Bot 0.4.9`；已接入的 home 上首屏没有更新框。**没有升为基线**（等用户定）；升了之后崩溃恢复判据 C3 的口径要重写（暂停卡片没了）。
+- 文档：KNOWN-ISSUES 新增 K-046（现在 45 条）并在第四节注明「修复同样没有第二个人复核」；ACCEPTANCE 的 pytest 行、负向矩阵一行、AC-5 新行「判据脚本前提不成立时不假通过｜通过（三份已迁移；七份待迁，K-046）」、证据索引加 m7、m8；PLAN §6 加「[x] K-046（第 21 轮）」和「[ ] K-046 余下」并把 0.4.9 预评补在 M1；RELEASE-NOTES 新增「判据脚本不再假通过（第 21 轮）」；DEMO-SCRIPT 的「怎么读结果」改成新形状并说明 REFUSED；AI-HALLUCINATION-LOG 加 H-35 到 H-41（现在 41 条）。
+
+**读数（DS-Bot 0.4.7，repo 76295631 上的工作区，Ubuntu 24.04.5，开发机 Xvfb，真模型）。**
+
+| 正例 | 结果 |
+|---|---|
+| 演示 1 遍（它第 6 步调的是 clone 下来的公开仓库 main 上的旧版主路径判据——这次提交合并之前还没迁移） | `RESULT: PASS on DS-Bot 0.4.7 × 1（repo 7629563；Ubuntu 24.04.5 LTS；运行目录 /tmp/r21-demo4）`，退出码 0；最后那一遍 148.2 秒（clone 58.85、安装 28.65），整次 212.0 秒；里面主路径一步（旧版判据）：建成员 8.861 秒、建群 3.444 秒、发出到文件落盘 17.24 秒、发出到群里安静 37.40 秒、共 62.77 秒 |
+| 主路径判据（这份检出里迁移后的那一份，直接跑；home 照教程走完第 1 到 5 步，ac1-walk.sh 建的） | 第一次用错了 home（拿了 fresh-boot.sh 建的那个）：`RESULT: FAIL (1)`，退出码 1——成员把文件写到了 `<home>/.ds-bot/bot/workspace/`，而判据照教程在 `<home>/DS Bot/` 等，5 分钟没等到；没有假通过。之后在教程式的 home 上 `RESULT: PASS on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/r21-ac1/home；home /tmp/r21-ac1/home）`，退出码 0：建成员 6.548 秒、建群 3.401 秒、发出到文件落盘 38.85 秒、发出到群里安静 59.53 秒、共 83.37 秒；八项会话证据全过 |
+| 首启回归（它自己还没接入判定库） | `RESULT: PASS on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial）`，退出码 0，两次（09:37:20、09:51:08） |
+| 崩溃恢复判据 | 第一次 **ABORTED**（退出码 4，C1 没等到 worker 开工，见下面的错）；第二次 PASS，但留了一个 Xvfb；第三次（09:59）PASS，收尾干净；最后那一遍（10:40，改掉「按子串认进程」之后）`RESULT: PASS on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial）`，退出码 0：引擎被杀后 1 秒出现失败页；Try again 后委派被暂停等人决定（W4）；点 Continue 后 56 秒结果文件落盘；C8-busy 验到了（bot/refused）；收尾后应用、引擎、Xvfb 都是 0 |
+| 中止路径上的收尾（空的临时 home） | `FAIL C0 这个 home 里没有 worker Bot` → `RESULT: ABORTED`，退出码 4；它起的 Xvfb 被收尾清掉 |
+
+完整输出、负向矩阵前后对照、截图都在 `evidence/m7-verdict-2026-12-09/`（README 里写明了正例各跑在脚本的哪一版上）。
+
+**这轮自己犯的错（H-35 到 H-44）。**
+- H-35：main-path-walk.sh 的收尾把拒绝的退出码改成 0（第 13 到 20 轮写下，本轮由独立调查发现、我实测确认）。
+- H-36：手工跑迁移到一半的崩溃恢复判据，没带 HIVEBOT_REPO。它用了主工作区（那里还没有判定库），守卫不生效，真的去起 Xvfb 探调试口，两分钟后才停。
+- H-37：把崩溃恢复判据接入判定库时删了原来的 trap cleanup EXIT，却没有登记收尾函数。正例第一次中止后界面没关，留下 8 个进程；单测当时全绿。
+- H-38：正例驱动脚本把 HIVEBOT_REPO 指到一个没有 app/ui/.env 的检出，gui-up.sh 读不到 key 不出声，界面带着空 key 起来。我先把 C1 失败当成判据的问题去查，读到那个还开着的窗口才看清。
+- H-39：version-gate-check.sh 里以为 set -u 会拦住（第 12 轮写下，本轮发现）。
+- H-40：用整段的字符串替换和切片改脚本和测试，十几次把文件改坏（花括号组少分号、引号多一个、切片重复了 4 行丢了 1 行）；写进证据目录的矩阵脚本第一版少一个引号。
+- H-41：第一版负向矩阵「带假 key」那一节补丁没生效就跑了；leftover=1 我先说成「grep 把自己数了进去」，那只是推测——改了计数方式后重跑是 0 才算证实。
+- H-42（收尾时发现）：证据 README 初稿写「演示 1 遍……所以主路径判据的正例也在这里」。其实演示脚本调的是 clone 下来的公开仓库 main 上的旧版判据，迁移后的主路径判据一直没有正例。
+- H-43（第 12 轮写下，收尾时发现）：几份判据按「命令行里含有 squashfs-root/dsbot」认应用进程。全量单测第五遍偶发失败 1 条，失败输出没留下来；逐个脚本计时才复现：祖先进程的命令行里带着这段字时，崩溃恢复判据不带参数要等 20.9 秒、还打 after-close: app=1，主路径判据等 45 秒并打「没退干净」。五份文件改成看命令行的开头，加两条单测。
+- H-44（收尾时犯，当场发现）：把 `work/LOG.md` 读成两段再拼回去写文件，读文件的工具对这份长行的文件只返回了前 246 行（我要了 1886 行），我没有核对拿到的行数就写了——日志从 1885 行变成 307 行。发现于写完之后数行数。用 `git show HEAD:work/LOG.md` 还原（这份检出里的日志只有我追加的小节没提交），再把刚追加的小节接回去；`git diff --stat` 是 61 行新增、0 行删除，和截断之前一致。
+
+另外：主路径判据第一次直接跑时我用错了 home（拿了 fresh-boot.sh 建的那个；判据开头写明要教程式的 home），判失败、没有假通过，照教程建 home 之后重跑通过。写证据生成器和文档补丁脚本时，前置断言错了十来次（把健康检查子结果里的 RESULT: 当成结论行、pytest --collect-only 最后一行的格式记错、负向矩阵的节标题对不上、截图路径记错），都断在写文件之前。
+
+**教训。**
+1. 判据脚本的结论只能有一个出口。各自手写的收尾，换一份脚本就会换一种漏法；这次独立调查看的是「现在还在的」，不是「出过事的」。
+2. 正例和负向要一起跑：只跑负向，收尾改坏了也会「什么都是 REFUSED」；只跑正例，漏登记收尾这种错要等中止时才暴露。
+3. `set -u` 拦不住 `$( )` 里展开的未定义变量。参数和目录在脚本开头显式守卫。
+4. 辅助脚本读到空值不能不出声地继续（key、路径）；默认仓库不要写死某个检出。
+5. 迁移收尾时逐行对 diff：删掉的 trap 必须有交接；静态检查要查「恰好登记一次」。
+6. 脚本马上要被别的任务跑到的时候不要改它。矩阵开跑 8 秒后我改了 version-gate-check.sh，那一行的读数跑在旧文件上，整份只能重跑。
+7. 改完文件立刻 bash -n 并回读 diff；单测只看结果，文件被改坏成「结果碰巧一样」它发现不了。
+8. cut -c 按字节切，会把多字节字符切成半个，grep 就把整份输出当二进制；要截断显示用 bash 的字符串切片。
+9. 「X 的正例也在这里」要回去读那一行调用：调的是哪个检出里的哪一份文件。
+10. 单跑能过的偶发失败不能记成「偶发」就算了：把现场留下来、逐个计时复现；这次复现出的是一个真毛病（按子串认进程），不是负载问题。
+11. 跑判据之前读它开头写的前提（哪种 home、哪一步之后）；拿别的判据用的 home 去跑，失败的是仪器。
+12. 读文件的工具对长文件会少给行（这份日志要 1886 行只给了 246 行，不报错）。把读出来的片段拼回文件之前，先核对各片段的行数之和等于原文件的行数；能定点改的用定点替换，不整份重写。
+
+**收尾。** 合并后补记在本节末尾。

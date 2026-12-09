@@ -1,0 +1,7 @@
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: privacy-off
+  FAIL C0  这个 home 里没有 worker Bot（先跑一遍 fresh-boot.sh）
+ABORTED：home 里没有 worker Bot
+after-close: app=0 engines=0 lock=0
+RESULT: ABORTED on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial）——判据没跑完，只到上面最后一行为止；不能当通过
+rc=4

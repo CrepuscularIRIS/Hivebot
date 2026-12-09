@@ -37,7 +37,8 @@ shot() {   # shot <文件名>
 wait_pages() {   # 等 CDP 上出现窗口页
   local i; for i in $(seq 1 120); do curl -s "http://127.0.0.1:$CDP_PORT/json/list" 2>/dev/null | grep -q '"page"' && return 0; sleep 0.5; done; return 1
 }
-app_pids() { for p in $(pgrep -u "$(id -u)" -f 'squashfs-root/dsbot' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" != bash ] && echo "$p"; done | tr '\n' ' '; }
+# 认应用进程看命令行的开头（/…/squashfs-root/dsbot）。以前按「命令行里含有这几个字」找：跑测试的外壳、计时器的命令行里带着这段字时，会被数成没退干净的应用（第 21 轮收尾时查到）
+app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | tr '\n' ' '; }
 engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }
 wait_gone() {   # 等应用和引擎都没了
   local i; for i in $(seq 1 60); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1

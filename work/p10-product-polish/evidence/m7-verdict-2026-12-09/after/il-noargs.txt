@@ -1,0 +1,1 @@
+/tmp/bot-wt/r21/work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh: line 16: $1: unbound variable

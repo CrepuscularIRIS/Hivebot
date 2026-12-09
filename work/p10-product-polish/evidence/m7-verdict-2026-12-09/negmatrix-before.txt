@@ -1,0 +1,24 @@
+repo: 76295631（/home/lingxufeng/bot）；2026-12-09 09:43:43
+--- 1) 不带参数（用法）
+mp-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 15: $1: un
+il-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh: line 16: $1: u
+cr-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh: line
+ur-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh
+vg-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh: line 90:
+ac-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh: line 10: 1: 用�
+dm-noargs        rc=1   PASS行=0 last: /home/lingxufeng/bot/scripts/demo/demo-run.sh: line 15: 1: 用法: demo-run.sh <运行目录> <0.4.7 AppImage> [遍数]
+--- 2) 参数个数对、但缺 DSH_LITELLM_API_KEY
+mp-nokey         rc=0   PASS行=0 last: 没有 DSH_LITELLM_API_KEY：从你自己的网关取一个 key 放进环境变量再跑（不读任何文件）。
+ac-nokey         rc=3   PASS行=0 last: FAIL: 找不到 AppImage：/tmp/negmatrix-nope/x.AppImage
+dm-nokey         rc=3   PASS行=0 last: 缺文件：找不到 AppImage：/tmp/negmatrix-nope/x.AppImage（请从上游下载后把路径传进来）
+--- 3) 参数个数对、带一个假 key，但试验目录 / AppImage 不存在（守卫应当拒绝）
+mp-badtrial      rc=1   PASS行=0 last: [09:44:46 T+.0163s]   FAIL 这份判据只认 DS-Bot 0.4.7，试验目录里的是 ''（/tmp/negmatrix-nope/trial/squash
+il-badtrial      rc=1   PASS行=0 last: FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 读不到（/tmp/negmatrix-nope/trial/squashfs-root
+cr-badtrial      rc=1   PASS行=0 last: FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 读不到（/tmp/negmatrix-nope/trial/squashfs-root
+ur-badtrial      rc=1   PASS行=0 last: RESULT: FAIL (1) on DS-Bot （repo 76295631；试验目录 /tmp/negmatrix-nope/trial）
+vg-badtrial      rc=14  PASS行=0 last: RESULT: FAIL (14)
+ac-badapp        rc=3   PASS行=0 last: FAIL: 找不到 AppImage：/tmp/negmatrix-nope/x.AppImage
+dm-badapp        rc=3   PASS行=0 last: 缺文件：找不到 AppImage：/tmp/negmatrix-nope/x.AppImage（请从上游下载后把路径传进来）
+--- 4) 多一个参数
+mp-6args         rc=0   PASS行=0 last: 用法：DSH_LITELLM_API_KEY=… bash main-path-walk.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <输出目
+--- 进程核对：leftover=0  真实 ~/.ds-bot=0

@@ -1,0 +1,7 @@
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: privacy-off
+chief=session-05c4b370-e0e7-49ec-bad4-e1acaea486ef worker=session-28fa0681-b2fa-4383-aaa9-480217044ac3（TEAM_TOOLS，last turn 3）
+  FAIL C1  90 秒内 worker 没有开始新的 turn
+ABORTED：worker 没有开始干活，后面的步骤没法走
+RESULT: ABORTED on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial）——判据没跑完，只到上面最后一行为止；不能当通过
+crash rc=4

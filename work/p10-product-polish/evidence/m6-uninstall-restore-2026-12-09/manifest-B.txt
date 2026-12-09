@@ -1,0 +1,20 @@
+600 644bcdbf9e7a64e0a2c725d9d57df33a75b654f90741e02588116908a25cd74b .credentials.yaml
+664 6239b444071d5aaf41517d67bce3b25d7ea5be9b002cdca2edf629fdb99d1efa bot/state.json
+664 ef189a8c27db6d63930aa3046a3040482e952eafcb7487c644d508e8d461f027 profiles/ds-bot/cordis.patch.yml
+664 c300dcf2ebc5f02062d6591268d29d3db6fe45e0cb138f5467276fe2ba06076e profiles/ds-bot/cordis.yml
+664 a5e7f9a2d6887fb3ea901c15f3a7aa823c43c1267e9747f6db1d308dbe11db50 profiles/ds-bot/package.json
+664 ae7c5b68e2f157528e62885804e69e88583897b775e03c86fcbe52feaf498aba profiles/ds-bot/pnpm-workspace.yaml
+664 e9dcbda10205c18ada673ed6123d93fbb356a6b4d3d69be35826ce4e7fc86c45 profiles/office.patch.yml
+664 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 sessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e2203ae7d2b3d6f2247130/session.lock
+600 9ce72c264306f4d45985d63429b25d60e48d5f91842273203ddbb01d13b82ce9 sessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e2203ae7d2b3d6f2247130/session.v4.jsonl.zstd
+600 b719720e1635dda873ea7d82fae5051a84efa5c5cd434ce86383f8d69ac98378 storages/session_projcache/sessions/orchestrator-c3556f87e9e2203ae7d2b3d6f2247130.json
+600 a5286710f084cc1d338c08712d83e7d5374b6a1a3b699bd8e5790391966e82f9 storages/workspace.json
+dstorages/
+dstorages/session_projcache/
+dstorages/session_projcache/sessions/
+dbot/
+dprofiles/
+dprofiles/ds-bot/
+dsessions/
+dsessions/--tmp-r16-trial-sa-state-restore--/
+dsessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e2203ae7d2b3d6f2247130/

@@ -15,7 +15,7 @@
 | AC-3 插件看得见 | **未通过（没做）** | 三个界面锚点没定稿；插件现在只记账，界面上看不到它 | `m2-ui-footprint-2026-12-08/`（只说明了现状） | Hivebot | — |
 | AC-4 最小权限 | **通过**（有三处没测，见 §2） | `fresh-boot.sh` 的 A5；负向：把权限设置加回去，A5 必须变红 | `m1-permissions-2026-12-08/` | Hivebot | 主 agent |
 | AC-5 稳 | **部分通过** | 回归、20 单元、故障注入、崩溃恢复四份判据，见 §2 | `m3-*` 四个目录、`m1-version-gate-2026-12-08/` | Hivebot 判据；被测行为多是 DS-Bot 的 | 主 agent |
-| AC-6 卸载逐字节还原 | **未验** | 清单比对脚本还没建；口径见 SPEC §10 | 只有相邻证据：`m1-installer-upgrade`、`m1-version-gate` 的 G2 / G10 | Hivebot | — |
+| AC-6 卸载逐字节还原 | **通过（安装器管的位置）；有一处保留意见** | `m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh <试验目录> <输出目录>`：首启记清单 A → 安装 → 重装 → 起停 → 卸载 → 清单 B，只比 `profiles/ds-bot`；旧安装器必红 | `m6-uninstall-restore-2026-12-09/`：新安装器 PASS（rc=0），main 4990d772 的旧安装器 FAIL（rc=1，差的正是 `package.json`） | Hivebot（被撤销的是我们的接入） | 主 agent |
 | AC-7 Windows | **部分通过** | `verify-overlay-linux.sh`（Linux 上用 PowerShell 7 等价验证） | `m1-win-package-2026-12-08/`（pass=81）、`m1-version-gate-2026-12-08/`（pass=101） | Hivebot | 主 agent |
 | AC-8 演示 | **未做** | 演示脚本还没写 | 无 | Hivebot | — |
 | AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档 | SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md 本轮建了草稿；KNOWN-ISSUES.md、RELEASE-NOTES.md 持续更新；DEMO-SCRIPT 待写。版本行五份一致，演示脚本还没有 | Hivebot | — |
@@ -49,6 +49,13 @@
 - 崩溃恢复与完成标准的字面不一致：标准写的是「引擎崩溃后能自动恢复」，实测是两个动作都要人点一下（DS-Bot 的行为，K-029、K-033）。按哪个说法验收，等用户定。 另：恢复有两种形态——引擎被杀时正有工具调用在跑，委派暂停等人点 Continue；没有在跑的工具调用时 worker 自己接着干（K-029、K-033）。
 - 崩溃恢复的留证输出没有版本行：第 14 轮判据脚本加了基线守卫，并在 DS-Bot 0.4.7 上重跑，留证换成带版本行的（`crash-recovery-check-rerun-047.txt`）。
 - 局限：20 单元和故障注入都跑在无界面引擎上；崩溃恢复只在 Xvfb 的图形界面上跑过，连续两次以上崩溃、多 worker 并行、慢网关没做；断网超时是上游默认的 5 分钟（K-031）。
+
+### AC-6 卸载逐字节还原（通过；保留意见见下）
+
+- 口径：SPEC §10——「逐字节」比的是**安装器管的位置**（`<home>/.ds-bot/profiles/ds-bot` 整个目录：内容与权限）；`sessions/`、`storages/` 是 DS-Bot 与插件运行时的数据，不在口径内。期间不改 DS-Bot 设置。
+- 读数（2026-12-09，DS-Bot 0.4.7，无界面引擎）：`profiles/ds-bot` 下 4 个文件、2 个目录，A = B；安装痕迹一个不剩；状态目录默认保留、`--purge-state` 才删；撤销后引擎照常起停。
+- 这一轮查出并修掉 K-041（`package.json` 差一个空对象）：判据先红（旧安装器 FAIL）后绿。
+- **保留意见**：撤销后 `.ds-bot` 里仍留着插件自建会话的文件（K-040）。`sessions/`、`storages/`、`workspace.json` 里有它的痕迹。按口径不计分，但与「回到接入前的状态」的字面不符，清它之前 AC-6 不宜对外说成「完全还原」。
 
 ### AC-7 Windows（部分通过）
 

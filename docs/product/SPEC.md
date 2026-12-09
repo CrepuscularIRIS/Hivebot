@@ -40,6 +40,7 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 | `<home>/.ds-bot/superagent-state/` | 插件的状态库（`orchestrator.sqlite` 等） | 插件运行时 |
 | `<home>/.ds-bot/profiles/ds-bot/.hivebot-install.json` | 安装记录：装的时候 DS-Bot 是哪个版本、验证过没有、插件摘要、来源 | 安装器 |
 | `<home>/.ds-bot/profiles/ds-bot/cordis.patch.yml.pre-hivebot` | 接入前 `cordis.patch.yml` 的备份 | 安装器（第一次接入时） |
+| `<home>/.ds-bot/profiles/ds-bot/package.json.pre-hivebot` | 接入前 `package.json` 的原件备份（撤销时逐字节放回；你接入后改过别的条目则保留并留档） | 安装器（第一次接入时，Linux） |
 | `<home>/.ds-bot/bot/`、`<home>/.ds-bot/sessions/` | bot 身份、会话记录、团队工作区 | DS-Bot |
 
 安装器并入 `cordis.patch.yml` 的只有三项：模型路由（provider `litellm`，`apiKeyEnv: DSH_LITELLM_API_KEY`）、默认模型（`agent-default-model`）、插件的 `stateDir` / `dataDir`。这个文件 DS-Bot 自己也在写（设置界面、插件启停），所以安装器只做条目级合并，不整份覆盖。

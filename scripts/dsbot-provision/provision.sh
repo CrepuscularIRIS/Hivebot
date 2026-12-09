@@ -215,6 +215,17 @@ else
   cp "$PATCH_TMP" "$PATCH_MERGED"; chmod 600 "$PATCH_MERGED"; PATCH_STATE="skeleton"
 fi
 
+# 1.5) package.json 的原件备份（给 uninstall.sh 逐字节还原用，2026-12-09 AC-6）：下面第 2 步的 pnpm add 会往里写
+#      dependencies，撤销时 pnpm remove 把（空的）dependencies 键整个删掉——语义相同、字节不同。只在「还没有备份、文件里也没有
+#      我们加的东西」时备份（= 第一次接入，所以必须排在 pnpm add 之前）；已有备份不覆盖（uninstall.sh 留下它，是因为使用者接入后
+#      改过别的东西，见 manifest-restore.mjs）。cp 失败不算安装失败：只是撤销时没法逐字节还原。
+PKG_BACKUP="$PROFILE_DIR/package.json.pre-hivebot"
+if [ -f "$PROFILE_DIR/package.json" ] && [ ! -e "$PKG_BACKUP" ] \
+   && ! grep -q '"dsh-superagent"' "$PROFILE_DIR/package.json"; then
+  { cp -p "$PROFILE_DIR/package.json" "$PKG_BACKUP" && echo "  bundle:  backed up the original package.json to package.json.pre-hivebot"; } \
+    || echo "  warn: package.json 的原件没备份成——撤销时只能按条目摘除，不能逐字节还原" >&2
+fi
+
 # 2) 安装/升级 superagent 插件包进 profile（registry 同上：默认 npmmirror）
 #    触发安装：已装目录里的包文件和源码的摘要对不上（没装过、git pull / 重新构建之后、装好的文件被删改过）。
 #    分工：pnpm add 只负责解析插件依赖、写锁文件；包文件由本脚本把源码副本（STAGE）整个换入已装目录，再核对摘要。

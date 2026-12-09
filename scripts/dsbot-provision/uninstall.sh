@@ -3,7 +3,8 @@
 #   bundle 注册（profile package.json 的 dsh.profile.bundles）、插件包（node_modules/dsh-superagent
 #   及 package.json 里的依赖键）、插件源副本（.ds-bot/superagent-src）、patch（只摘掉安装器写的那些键，接入前
 #   就有的值按备份放回——你在 DS-Bot 设置界面里做的改动、插件启停开关写的条目照留；见 patch-merge.mjs）、以及可选的
-#   SuperAgent 状态目录。不碰 DS-Bot 本体、会话、凭证。
+#   SuperAgent 状态目录。package.json 尽量逐字节回到接入前（接入时留了原件备份 package.json.pre-hivebot；你接入后
+#   改过别的条目就保留现在的文件，见 manifest-restore.mjs）。不碰 DS-Bot 本体、会话、凭证。
 #
 # 用法：uninstall.sh <home> [--appimage FILE | --app-dir DIR] [--purge-state]
 #   <home>          当初传给 provision.sh 的那个 home
@@ -121,6 +122,16 @@ if (Array.isArray(m.dsh?.profile?.bundles) && m.dsh.profile.bundles.includes("ds
 if (m.dependencies && "dsh-superagent" in m.dependencies) { delete m.dependencies["dsh-superagent"]; changed = true; }
 if (changed) fs.writeFileSync(p, JSON.stringify(m, undefined, 2) + "\n", { mode: 0o600 });
 console.log(changed ? "  bundle:  unregistered dsh-superagent" : "  bundle:  was not registered");' "$PROFILE_DIR/package.json"
+# 3b) 逐字节还原（2026-12-09 AC-6）：接入前的原件备份还在、而且现在的文件去掉我们加的两处后与它相同 → 放回原件；
+#     使用者接入后改过别的东西 → 保留现在的文件、备份留着并提示；没有备份（旧版安装器接入的 / DS-Bot 没启动过就装的）→ 什么都不做。
+PKG_BACKUP="$PROFILE_DIR/package.json.pre-hivebot"
+PKG_RESTORE="$("$NODE_BIN" "$REPO_ROOT/scripts/dsbot-provision/manifest-restore.mjs" restore "$PROFILE_DIR/package.json" "$PKG_BACKUP" 2>&1)" || {
+  echo "FAIL: package.json 没法逐字节还原——$PKG_RESTORE" >&2; exit 2; }
+case "$PKG_RESTORE" in
+  *state=restored*) echo "  bundle:  restored $PROFILE_DIR/package.json from package.json.pre-hivebot（逐字节回到接入前）" ;;
+  *state=kept*)     echo "  bundle:  package.json 里有接入后改过的别的条目，保留现在的文件（接入前的备份在 $PKG_BACKUP，要的话手工对照）" ;;
+  *)                : ;;
+esac
 
 # 4) 插件目录兜底删除（pnpm remove 成功时它已经不在了）
 rm -rf "$INSTALLED"

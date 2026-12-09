@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # build-win-package.sh —— 组装 DS-Bot 0.4.7 + DSH SuperAgent 的 Windows 增强包（一个 zip）
 # 产物：dist/dsbot-superagent-0.4.7-win-x64.zip
-#   ├── DS-Bot-0.4.7-win-x64.exe      官方安装器（sha256 钉死防漂移）
+#   官方安装器由用户另行下载，包内只含增强层。
 #   ├── setup.bat                     一键：官方安装向导 → install.ps1
 #   ├── install.ps1                   增强包安装器：插件 + 配置合并 + bundle 注册 + key（幂等；与 Linux 的 provision.sh 同语义）
 #   ├── uninstall.ps1                 撤销接入（与 Linux 的 uninstall.sh 同语义：按条目摘除、逐字节还原接入前的配置）
@@ -21,26 +21,11 @@ SRC="$REPO_ROOT/app/superagent"
 HERE="$REPO_ROOT/scripts/win-package"
 MERGE_SRC="$REPO_ROOT/scripts/dsbot-provision/patch-merge.mjs"
 OUT_DIR="$REPO_ROOT/dist/win-package"
-CACHE="$OUT_DIR/cache"
 STAGE="$OUT_DIR/stage"
 DSBOT_VERSION="0.4.7"
 ZIP="$REPO_ROOT/dist/dsbot-superagent-$DSBOT_VERSION-win-x64.zip"
 
-EXE_NAME="DS-Bot-$DSBOT_VERSION-win-x64.exe"
-EXE_URL="https://github.com/Fei-Craft/DS-Bot/releases/download/v$DSBOT_VERSION/$EXE_NAME"
-EXE_SHA256="d07bc29336b4a44bc8578b01f1bf83d5cf8cac7ef3b362c44f97e4d880076e0e"  # v0.4.7 官方 release（2026-12-08 下载实测，363,747,294 字节）
-
-# 1) 官方安装器：缓存优先（dist/win-package/cache 或 ~/.cache/hivebot-demo），缺则下载，sha256 校验防上游漂移
-mkdir -p "$CACHE"
-if [ ! -f "$CACHE/$EXE_NAME" ] && [ -f "$HOME/.cache/hivebot-demo/$EXE_NAME" ]; then
-  cp "$HOME/.cache/hivebot-demo/$EXE_NAME" "$CACHE/$EXE_NAME"
-fi
-if [ ! -f "$CACHE/$EXE_NAME" ]; then
-  echo "downloading $EXE_URL ..."
-  curl -fL --retry 3 -o "$CACHE/$EXE_NAME" "$EXE_URL"
-fi
-echo "$EXE_SHA256  $CACHE/$EXE_NAME" | sha256sum -c - || {
-  echo "FAIL: $EXE_NAME sha256 不匹配（上游 release 变了？更新 EXE_SHA256 并重验插件兼容性）" >&2; exit 1; }
+# 官方安装器由使用者从上游下载，setup.ps1 在执行前核对 SHA-256。
 
 # 2) 插件构建校验（同 provision.sh 步骤 0）：lib/ 缺失、或 src/ 与构建输入比 lib/index.js 新，就重建——
 #    否则 git pull 之后打出来的包里还是旧构建。只认 mtime，没动过的 checkout 不会多构建。
@@ -74,23 +59,30 @@ FILES="$(cd "$SRC" && node -e 'console.log((require("./package.json").files || [
 (
   cd "$STAGE/overlay/dsh-superagent"
   # --legacy-peer-deps：npm 默认会自动装全部 @deepseek-ai/* peer（alpha 版、错误来源），必须跳过
+  node -e 'const fs = require("node:fs"); const { dependencies } = require("./package.json"); fs.writeFileSync("package.json", JSON.stringify({ private: true, dependencies }))'
   npm install --omit=dev --legacy-peer-deps --ignore-scripts --no-audit --no-fund \
-    --registry="${NPM_CONFIG_REGISTRY:-https://registry.npmmirror.com}" >/dev/null 2>&1 \
+    --registry="${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}" >/dev/null 2>&1 \
     || { echo "FAIL: vendor runtime deps" >&2; exit 1; }
   [ -f node_modules/proper-lockfile/package.json ] && [ -f node_modules/zod/package.json ] \
     || { echo "FAIL: vendored deps missing" >&2; exit 1; }
+  cp "$SRC/package.json" package.json
   rm -f package-lock.json
 )
 
+# Windows 发行版将 app 装进 ASAR。配置合并用同版本 YAML，跟包附带 MIT 许可证。
+npm install --prefix "$STAGE" --no-save --no-package-lock --ignore-scripts --no-audit --no-fund \
+  --registry="${NPM_CONFIG_REGISTRY:-https://registry.npmjs.org}" yaml@2.9.1
+test -f "$STAGE/node_modules/yaml/LICENSE"
+
 # 4) 组装 zip 根
-cp "$CACHE/$EXE_NAME" "$STAGE/$EXE_NAME"
+
 cp "$HERE/cordis.patch.win.yml" "$HERE/README.md" "$MERGE_SRC" "$STAGE/"
 # 验证过的 DS-Bot 版本清单：与 Linux 安装器同一份文件（install.ps1 的版本门槛用）。
 cp "$REPO_ROOT/scripts/dsbot-provision/verified-versions.txt" "$STAGE/"
 sed -e 's/$/\r/' "$HERE/setup.bat" > "$STAGE/setup.bat"
 # PowerShell 脚本加 UTF-8 BOM：PS5.1 对无 BOM 文件按 ANSI 解码，中文里的 UTF-8 字节会被当成
 # 弯引号截断字符串导致解析失败（2026-11-22 Win11 26200 实测）；BOM 后按 UTF-8 读，无此问题。
-for ps in install.ps1 uninstall.ps1 hivebot-common.ps1; do
+for ps in setup.ps1 install.ps1 uninstall.ps1 hivebot-common.ps1 health-check.ps1; do
   printf '\xef\xbb\xbf' > "$STAGE/$ps"; cat "$HERE/$ps" >> "$STAGE/$ps"
 done
 
@@ -100,8 +92,8 @@ rm -f "$ZIP"
 unzip -l "$ZIP" > "$OUT_DIR/zip-listing.txt"
 sha256sum "$ZIP" > "$OUT_DIR/zip.sha256"
 check() { grep -q "$1" "$OUT_DIR/zip-listing.txt" || { echo "FAIL: zip 缺 $1" >&2; exit 1; }; }
-check "$EXE_NAME"
-for f in install.ps1 uninstall.ps1 hivebot-common.ps1 setup.bat patch-merge.mjs cordis.patch.win.yml README.md verified-versions.txt; do check "$f"; done
+if unzip -Z1 "$ZIP" | grep -Ei '[.]exe$' > /dev/null; then echo "FAIL: 增强包包含 exe"; exit 1; fi
+for f in setup.ps1 install.ps1 uninstall.ps1 hivebot-common.ps1 health-check.ps1 setup.bat patch-merge.mjs cordis.patch.win.yml README.md verified-versions.txt; do check "$f"; done
 check 'overlay/dsh-superagent/lib/index.js'
 check 'overlay/dsh-superagent/cordis.patch.yml'
 check 'overlay/dsh-superagent/node_modules/proper-lockfile/package.json'
@@ -109,7 +101,7 @@ check 'overlay/dsh-superagent/node_modules/zod/package.json'
 # 模板首行必须是标记（uninstall.ps1 靠 hivebot-provision 认出安装器写的文件）
 head -n 1 "$HERE/cordis.patch.win.yml" | grep -q '^# hivebot-provision' || { echo "FAIL: 模板首行缺 hivebot-provision 标记" >&2; exit 1; }
 # 编码自检：ps1 必须 BOM 开头（PS5.1 ANSI 解码坑），setup.bat 必须 CRLF（cmd goto 兼容）
-for ps in install.ps1 uninstall.ps1 hivebot-common.ps1; do
+for ps in setup.ps1 install.ps1 uninstall.ps1 hivebot-common.ps1 health-check.ps1; do
   head -c 3 "$STAGE/$ps" | od -An -tx1 | grep -q 'ef bb bf' || { echo "FAIL: $ps 缺 UTF-8 BOM" >&2; exit 1; }
 done
 grep -q $'\r' "$STAGE/setup.bat" || { echo "FAIL: setup.bat 缺 CRLF" >&2; exit 1; }

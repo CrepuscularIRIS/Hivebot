@@ -1,94 +1,60 @@
-# DS-Bot 0.4.7 · DSH SuperAgent 增强包（Windows）
+# Hivebot Windows 安装教程
 
-一个包 = 官方 DS-Bot 0.4.7 Windows 安装器 + DSH SuperAgent 插件 + 增强包安装器。
-**exe 本身是官方原版安装器，不带 SuperAgent**——SuperAgent 由其后的增强包安装（`setup.bat` 会把两步串起来）。
-装完后 Chief 仍是 DS-Bot 原生主 bot，多 bot 协作走 DS-Bot 原生的 TEAM_TOOLS；SuperAgent 在旁边监听、记账，不替 Chief 派活，也不往 Chief 的对话里插话。
-安装、合并、撤销的语义与 Linux 版（`scripts/dsbot-provision/`）是同一套，合并配置用的是同一份 `patch-merge.mjs`。
+适用于 Windows 11 x64、DS-Bot **0.4.7**（内嵌 DSH **0.2.2-rc.5**）和 Hivebot SuperAgent **0.1.0**。你会用 DS-Bot 的原生 Chief 和群聊完成一件小任务，并用 Hivebot 的工具确认插件已经就绪。
 
-## 安装（推荐：一键）
+## 1. 准备两份下载和一个模型账户
 
-1. 解压后双击 `setup.bat`：输入 LiteLLM ApiKey（直接回车 = 沿用已经保存的）→ 官方安装向导 → 完全退出自动启动的 DS-Bot（托盘图标 → Exit）→ 按任意键 → 自动装增强包 → 完成。
-2. 启动 DS-Bot。第一次启动弹出「Help improve DS Bot」时点 Continue（不想参与匿名统计就点 Turn all off）。
-3. Chief 的第一句话下面点 `glm-5.3-flash`（LiteLLM (local) 分组）给 Chief 选模型——选了它才能开口。之后就可以正常用了。
+1. 从 Hivebot 交付目录下载 [Windows 增强包](../../downloads/dsbot-superagent-0.4.7-win-x64.zip)，在资源管理器选“全部解压”。请在解压后的文件夹操作。若你在读包内的 README，此步已完成。
+2. 到[DS-Bot 上游 v0.4.7 下载页](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.7)获取 **DS-Bot-0.4.7-win-x64.exe**，原文件名放在 **setup.bat** 旁。该目录里还应有 setup.ps1、install.ps1、health-check.ps1、uninstall.ps1 和 overlay 文件夹。已装同版本的用户可直接运行增强包。
+3. 准备一个能从这台 Windows 访问的 OpenAI 兼容模型网关，向提供方索取 **Base URL、模型 ID 和 key**。本机网关的示例为 `http://127.0.0.1:4001/v1`、`glm-5.3-flash`。如果网关在另一台机器，填写提供方给你的地址；Windows 上的 127.0.0.1 指 Windows 自己。传输真实 key 时优先使用 HTTPS 或受信任的本地连接。
+4. 如有旧会话，先完全退出 DS-Bot，将数据目录（默认 `%USERPROFILE%\.ds-bot`）复制到单独的备份目录，记下原基座版本。初次使用可直接继续。安装增强包不需要单独安装 Git、Node、npm 或 pnpm。
 
-## 手动安装（等价三步）
-
-1. **装 DS-Bot**：双击 `DS-Bot-0.4.7-win-x64.exe`（官方安装向导，可选安装目录）。
-2. **装增强包**：在本目录右键 `install.ps1` →「使用 PowerShell 运行」，或：
-   ```powershell
-   powershell -ExecutionPolicy Bypass -File install.ps1 -ApiKey <你的网关key> `
-       -BaseUrl http://<网关地址>/v1 -Model glm-5.3-flash
-   ```
-   DS-Bot 装好以后，先启动过一次还是没启动过都可以（重复运行收敛到同一状态）。
-3. **启动 DS-Bot**，按上面第 2、3 步做。
-
-## 参数（install.ps1）
-
-| 参数 | 默认 | 说明 |
-|---|---|---|
-| `-ApiKey` | 无 | 网关 key，写进**用户环境变量** `DSH_LITELLM_API_KEY`（key 不落任何文件；DS-Bot 进程启动时自己读） |
-| `-BaseUrl` | `http://127.0.0.1:4001/v1` | 网关地址（Windows 本机要有网关，或指向局域网内的网关） |
-| `-Model` | `glm-5.3-flash` | 模型 id（网关里要存在；模型清单里的 id 和默认模型都用它） |
-| `-DataRoot` | `%USERPROFILE%\.ds-bot` | 只在 DS-Bot 里把数据目录挪过位置时才需要传 |
-| `-InstallDir` | 自动找 | DS-Bot 的安装目录（里面有 `resources\app`）。自动找不到时传它 |
-| `-NodeExe` | 不用 | 机器上装了 Node 的话，可以让它来跑配置合并（不用 DS-Bot 自带的运行环境） |
-| `-AllowUnverified` | 不加 | 你的 DS-Bot 版本不在验证过的清单里（包里的 `verified-versions.txt`，与 Linux 安装器同一份）时照装。默认是停下、什么都不动 |
-
-安装目录的自动查找顺序：注册表里 DS-Bot 的「卸载程序」项 → `%LOCALAPPDATA%\Programs\DS Bot` → `%ProgramFiles%\DS Bot`。
-
-## 装了什么
-
-- `%USERPROFILE%\.ds-bot\profiles\ds-bot\node_modules\dsh-superagent\`——预构建插件（目标机**不需要** Node/npm/pnpm）
-- `…\profiles\ds-bot\cordis.patch.yml`——只并入安装器管的三项：模型路由（litellm）、默认模型、SuperAgent 的 stateDir/dataDir。
-  这个文件里原有的其它条目与键（你在 DS-Bot 设置界面里改的）原样保留；第一次接入时的原文件备份为 `cordis.patch.yml.pre-hivebot`
-- `…\profiles\ds-bot\package.json` 的 `dsh.profile.bundles` 注册 `dsh-superagent`（漏了插件静默不激活）
-- 用户环境变量 `DSH_LITELLM_API_KEY`（传了 `-ApiKey` 时）
-
-DS-Bot 还没启动过就装增强包时，会按 DS-Bot 0.4.7 首次启动自己生成的骨架原样建好 profile，再装上面这些。
-所以**本包只配 0.4.7**：DS-Bot 换了版本，骨架可能不一样，要重新制作增强包。`install.ps1` 动手之前会核对版本，不在清单里的版本直接停下（退出码 2）。
-
-- `…\profiles\ds-bot\.hivebot-install.json`——安装记录：装的时候 DS-Bot 是哪个版本、验证过没有、什么时候装的。撤销时一并删掉。
-
-## 撤销 SuperAgent（回到原生 DS-Bot）
+可在解压目录的 PowerShell 窗口用下列命令核对上游 exe。setup.bat 也会在首次运行安装向导前自动校验。
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File uninstall.ps1                # 配置、注册、插件目录；状态目录和 key 默认保留
-powershell -ExecutionPolicy Bypass -File uninstall.ps1 -PurgeState    # 连 SuperAgent 状态目录（watch 记账 / ticket / 评估库）一起删
-powershell -ExecutionPolicy Bypass -File uninstall.ps1 -PurgeKey      # 连用户环境变量 DSH_LITELLM_API_KEY 一起删
+Get-FileHash .\DS-Bot-0.4.7-win-x64.exe -Algorithm SHA256
+# D07BC29336B4A44BC8578B01F1BF83D5CF8CAC7EF3B362C44F97E4D880076E0E
 ```
 
-撤销前先完全退出 DS-Bot。你接入之后在 DS-Bot 设置界面里加的东西照留；接入前就有的值按备份放回——
-没改过配置的话，`cordis.patch.yml` 逐字节回到接入前。`-DataRoot` / `-InstallDir` / `-NodeExe` 含义同安装。
+## 2. 双击安装
 
-## 验证与排查
+1. 双击 **setup.bat**。若还没装 DS-Bot，按上游安装向导操作。若向导结束时启动了程序，在系统托盘找到 DS-Bot，选择 **Exit**。回安装窗口按回车。
+2. 按提示依次填网关地址、模型 ID、key。前两项可以按回车采用上述默认值。key 采用隐藏输入，已保存到当前 Windows 用户环境时可直接回车。增强包把 key 保存为当前用户的环境变量 `DSH_LITELLM_API_KEY`；同一用户的其他程序可能读取它。
+3. 等到窗口显示“安装完成”，记下其打印的数据目录和安装记录路径。从开始菜单重新打开 **DS Bot**。首次隐私设置按个人意愿选择，再进入团队窗口。课堂需固定 0.4.7 时，在 DS-Bot 的设置 → About 中关闭 Automatic updates，再核对版本。Windows 可在后台下载新版并在退出时安装；“稍后”只会关闭这次弹窗。
+4. 在 Chief 首屏找到 **LiteLLM (local)** 下的模型，点击你配置的模型 ID，等 Chief 先开口。选择模型后长时间没回复时，按第 5 节排查。
+5. 回到解压目录，地址栏输入 `powershell` 并回车，然后运行：
 
-- **插件激活了吗**：DS-Bot 运行中，在 PowerShell 里执行（端口在 `%APPDATA%\DS Bot\host-port.json` 的 `port` 里；0.4.x 不再往日志里打印地址）：
-  ```powershell
-  $port = (Get-Content "$env:APPDATA\DS Bot\host-port.json" -Raw | ConvertFrom-Json).port
-  Invoke-WebRequest -Uri "http://127.0.0.1:$port/orchestrator/api/state" -Headers @{"x-orchestrator-request"="1"} -UseBasicParsing | Select-Object -ExpandProperty StatusCode
-  ```
-  200 = 已激活；404 = 没激活 → 完全退出 DS-Bot，重跑 `install.ps1`（幂等修复），再启动。不带这个头恒为 403，不能当判据。
-- **Chief 下面没有 LiteLLM 模型**：DS-Bot 进程没读到 `DSH_LITELLM_API_KEY`。重跑 `install.ps1 -ApiKey …`，然后从开始菜单重新启动 DS-Bot（已经开着的进程读不到新变量）。
-- **安装器说「需要 DS-Bot 自带的运行环境」**：profile 里已经有配置、需要合并，但没找到 DS-Bot 的安装目录。
-  什么都没改。用 `-InstallDir` 指过去（非默认安装位置），或用 `-NodeExe` 指一个 node.exe。
-- **安装器说「DS Bot 正在运行」**：从托盘图标完全退出后重跑。这是有意的：引擎运行时会和安装器对写同一个文件。
-- **安装器说「DS-Bot x.y.z 还没验证过（验证过：0.3.8、0.4.7）——什么都没动」**：你的 DS-Bot 版本我们还没验证过。想稳妥就换用 0.4.7；想试试加 `-AllowUnverified` 重跑，装完先用一阵，不对就换回验证过的版本。
-- **日志里出现 `declares no dsh.bundle`**：bundle 注册没生效 → 看 `profiles\ds-bot\package.json` 的 `dsh.profile.bundles` 里有没有 `dsh-superagent`，没有就重跑 `install.ps1`。
-- **模型 401 / 连不上**：key 或 `-BaseUrl` 不对，或网关没起。
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\health-check.ps1
+```
 
-## 和 Linux 版的对应关系
+末行为 `RESULT: SuperAgent ready` 表示本机插件状态接口有就绪的主会话，权限匹配默认的 `workspace-write / ask`。模型是否能回复，须由实际对话验证。这里的 ExecutionPolicy 参数只作用于新启动的 PowerShell 进程。
 
-| 事情 | Linux | Windows（本包） |
-|---|---|---|
-| 安装 | `scripts/dsbot-provision/provision.sh` | `install.ps1` |
-| 撤销 | `scripts/dsbot-provision/uninstall.sh` | `uninstall.ps1` |
-| 配置的条目级合并 / bundle 注册 | `patch-merge.mjs` | 同一份 `patch-merge.mjs`（用 DS-Bot 自带的 yaml 库） |
-| 版本门槛 | `verified-versions.txt`、`--allow-unverified` | 同一份 `verified-versions.txt`、`-AllowUnverified` |
-| 安装记录（装的时候是哪个版本） | `install-record.mjs` 写 `.hivebot-install.json` | `install.ps1` 写同一个文件、同一组键 |
-| 插件怎么装 | pnpm 从源码副本安装 | 预构建目录整个换入（目标机不需要 pnpm） |
-| 配置里的 key | 环境变量（自己写进 `~/.profile` 等） | 用户环境变量（`-ApiKey`） |
-| 自动回归 | `scripts/fresh-boot.sh` | `verify-overlay-linux.sh`（在 Linux 上用 pwsh 跑本包的真脚本） |
+## 3. 用群聊完成第一个任务
 
-**验证状态（如实）**：本包的安装 / 合并 / 撤销语义已在 Linux 等价环境逐项断言（`scripts/win-package/verify-overlay-linux.sh`）；
-Windows 真机上只实测过上一版（按 DS-Bot 0.3.8 制作，2026-11-22 一次）。0.4.7 包在 Windows 上的实测还没做，
-没覆盖的两处是：注册表里找安装目录、用 `DS Bot.exe` 以 Node 模式跑合并脚本。
+在原生团队界面选择添加成员，取名 **Recorder**，职责填“记录验收结果”。新建群聊，将 Chief 和 Recorder 都加入。在群聊中通过成员选择器提及 Recorder，发送“请在团队工作区写一份 classroom-A.txt，内容为 HIVEBOT-A-OK，写完后在本群回复文件名”。在团队工作区（Windows 默认位置为 `%USERPROFILE%\DS Bot`）打开文件核对内容，在群里核对回复。需由 Chief 协调时，在群里点名 Chief，让它指派 Recorder，记录实际接单人。
+
+桌面、Chief、群聊、成员和工具调用来自 DS-Bot。Hivebot 的插件在后台跟随 Chief 记账，安装器负责配置合并，健康检查读取插件状态。以上任务可用于课堂计时，结果与截图应由验收者自己保存。
+
+## 4. 升级、撤销与回滚
+
+- **重装或升级同一基座的增强包**。完全退出应用。解压新的增强包，重新运行 setup.bat，用原来的网关地址与模型，key 可沿用。安装器检查插件摘要，保留其他配置，更新安装记录。
+- **撤销增强包**。先退出 DS-Bot，然后在解压目录运行下方命令。默认保留会话、记账状态和用户 key；重新打开 DS-Bot 可继续使用原生界面。卸载 DS-Bot 本体可另从 Windows“已安装的应用”操作。
+- **回滚基座或整个测试环境**。使用升级前保留的对应版本和数据备份；在虚拟机演示里可恢复课前快照。先把本次作业与证据另存，再恢复快照。仅在确定要删除插件状态或已弃用的用户 key 时，才分别给卸载脚本加 `-PurgeState` 或 `-PurgeKey`。
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\uninstall.ps1
+```
+
+## 5. 常见现场问题
+
+| 看到的情况 | 处理方法 |
+|---|---|
+| 找不到官方 exe、摘要不符或安装版本不对 | 从第 1 节的上游链接重新核对文件名和版本。准备好 0.4.7 后重跑。 |
+| 报 DS-Bot 正在运行 | 从托盘 Exit，等退出完成再重试。仅关闭团队窗口可能还留有后台进程。 |
+| Chief 看不到模型 | 核对地址、模型 ID 和 key。重跑 setup.bat 录入，然后完全退出并从开始菜单重开。模型按钮出现后再做首条对话。 |
+| 网关停、网络无响应、key 错误 | 先核实网关在线、该 key 有权限且模型在账户内。网关恢复后点 Retry；换 key 后重开应用。无响应时界面的首次重试提示可能需要数分钟。 |
+| 健康检查失败 | 按错误提示区分缺安装记录、引擎未启动与主会话尚未就绪。核对自定义数据目录、等待 Chief 开场再查。遇到权限差异保留读数，保持审批开启。 |
+| 数据放在自定义目录 | 完全退出后用 install.ps1 的 `-DataRoot` 指向实际目录；health-check.ps1 和 uninstall.ps1 同样传入该路径。非默认安装目录用 `-InstallDir` 指向含 DS Bot.exe 的目录。 |
+
+团队复查可从仓库的 `work/p10-product-polish/` 查看版本基线、Windows 证据和课堂署名表。分发的 zip 仅含 Hivebot 增强层及其运行依赖；基座安装器由使用者自行从上游获取。

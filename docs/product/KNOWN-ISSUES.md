@@ -14,7 +14,7 @@
 | K-016 | 模型的 key 靠环境变量 `DSH_LITELLM_API_KEY`。桌面启动的 DS-Bot 看不到它时，首屏只有「Sign in to DeepSeek / Open settings…」，没有任何提示；安装器会在结尾提示，但界面里仍然没有 | 第一次用最容易卡住的一步 | 未修（界面内提示做不到，只能靠文档）；`scripts/model-check.sh` 能一句话报出「没有 key」 | 0.3.8 走查 F03；0.4.7 走查 N03 |
 | K-017 | 实证用的是本机私有网关（127.0.0.1:4001）；验收方自带环境时要换成他们自己的 OpenAI 兼容网关和模型，这条路没有走过。首次安装还需要联网构建（仓库里没带构建产物时），外网中断会报 `ERR_PNPM_MINIMUM_RELEASE_AGE_VIOLATION` | 别人照教程自装时可能卡在网关或构建 | 未修 | 安装器 README 排障表；work/LOG.md |
 | K-018 | 被 0.4.7 写过的数据目录换回 0.3.8：无界面引擎上起过一次，健康检查全绿；图形界面上没试。0.4.8 也还没跟 | 回退优先还是回到「升级前备份」那个目录 | 未修 | 安装器 README「升级 DS-Bot」；evidence/m3-fault-injection-2026-12-08/README.md |
-| K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 约 12 次里 1 次）：结果文件在，但会话记录里认不出是谁写的。原因没查清 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式 | 未修 | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail.txt |
+| K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 约 12 次里 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里，0.4.7 的回归输出里还没见到）：结果文件在，但会话记录里认不出是谁写的。原因没查清 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式 | 未修 | work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail.txt |
 | K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/
 | K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上
 
@@ -52,6 +52,7 @@
 | K-011 | 插件在 Plugins 页的描述还是「监听一个 GitHub 仓库…」 | PR #15（名字 SuperAgent、描述改成现在做的事；「没有版本号」是上游列表的样式，所有插件都不显示，不算缺陷） |
 | K-012 | `health-check.sh` 的 `[1/4 引擎] processes=N` 数的是全机的引擎进程 | PR #15：只数监听选中端口的进程 |
 | K-032 | 安装器不检查 DS-Bot 的版本：对没验证过的版本照装，也不记录「装的时候是哪个版本」 | 第 11 轮：动手之前先读版本，不在验证过的清单里就停下、什么都不动（放行开关 Linux 是 `--allow-unverified`、Windows 是 `-AllowUnverified`）；装完把版本记进 profile 的 `.hivebot-install.json`，健康检查第一行 `[0/5 版本]` 拿它和运行中的版本比。证据 work/p10-product-polish/evidence/m1-version-gate-2026-12-08/ |
+| K-035 | 回归脚本 `fresh-boot.sh` 不写明跑在哪个 DS-Bot 版本上：第 7 到 10 轮的合并后回测实际跑在 0.3.8 引擎上，证据被标成 0.4.7 | 第 11 轮：加基线守卫——试验目录里的版本不是 `verified-versions.txt` 的最后一个（当前基线）就直接判失败，第一行和最后一行都写明版本；六份标错的证据改名为 `-038.txt` 并在各目录 README 里更正。证据同上 |
 
 ## 四、说明
 

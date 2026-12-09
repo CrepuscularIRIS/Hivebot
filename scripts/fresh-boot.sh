@@ -17,6 +17,9 @@
 #   A6    零回灌：插件没往 Chief 会话投任何消息；用户消息在插件库里只记账（ignore / watchOnly），没有工单
 #   A7    重启引擎再跟 Chief 说一句话：它实际用的系统提示和工具清单还是 DS-Bot 原生的
 #   A8    插件自己的两个预设不出现在人的预设选择器里（state 的 presets.leaked 为空；界面实测见证据目录）
+# 基线守卫：试验目录里的 DS-Bot 不是当前基线（scripts/dsbot-provision/verified-versions.txt 的最后一个版本）就直接判失败。
+#       2026-12-08 第 7 到 10 轮的合并后回测跑在默认的 /tmp/dsbot-trial 上，那里其实是 DS-Bot 0.3.8，输出里又没写版本，
+#       证据被标成了 0.4.7。现在第一行就写明版本，最后一行也带。确实要在别的版本上跑：DSBOT_EXPECT_BASE=<版本>。
 # 判定只在 fresh_boot_evidence.py；反例回归在 scripts/tests/fresh_boot_evidence_test.py。
 set -u
 TRIAL="${DSBOT_TRIAL:-/tmp/dsbot-trial}"
@@ -31,6 +34,19 @@ for a in "$@"; do case "$a" in --keep) KEEP=--keep;; --ui) UI=1;; esac; done
 ENGINE_NODE=$TRIAL/squashfs-root/resources/primary-runtime/dependencies/node/bin/node
 APP=$TRIAL/squashfs-root/resources/app
 ENGINE_APP=$APP
+# 基线守卫（见头注释）：基线 = verified-versions.txt 的最后一个版本。读版本用 runtime.sh 里安装器那同一个函数。
+. "$REPO/scripts/dsbot-provision/runtime.sh"
+BASE_V="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | tail -n 1)"
+APP_V="$(dsbot_version "$APP")"
+EXPECT_V="${DSBOT_EXPECT_BASE:-$BASE_V}"
+echo "base: DS-Bot ${APP_V:-读不到}（基线 ${BASE_V:-读不到}；试验目录 $TRIAL）"
+if [ -z "$APP_V" ] || [ "$APP_V" != "$EXPECT_V" ]; then
+  echo "FAIL: 这份回归要跑在 DS-Bot ${EXPECT_V:-?} 上，试验目录里的是 ${APP_V:-读不到}（$TRIAL/squashfs-root）——换了版本的结论不作数。"
+  echo "  -> 把试验目录里的 squashfs-root 换成基线版本的解包目录（<AppImage> --appimage-extract），或用 DSBOT_TRIAL 指到这样的目录；"
+  echo "     确实要在别的版本上跑：DSBOT_EXPECT_BASE=<那个版本>（输出里会标明不是基线）。"
+  exit 1
+fi
+if [ "$APP_V" != "$BASE_V" ]; then echo "注意：这次回归跑在 DS-Bot $APP_V 上，不是基线 $BASE_V（DSBOT_EXPECT_BASE 放行）——结论只对这个版本成立"; fi
 # 无界面起 / 等 / 停引擎（引擎进程由 scripts/engine-host.mjs 拉，同 DS-Bot 桌面壳的方式）
 . "$REPO/scripts/lib/headless-engine.sh"
 PIDFILE=$TRIAL/engine.pids   # --ui 留下的引擎 pid（下次重跑 kill_own 清）
@@ -297,4 +313,5 @@ if [ "$KEEP" = "--keep" ]; then
   spawn_engine
   engine_wait 45 && echo "kept: engine pid=$BOOT_PID（地址在 $ENGINE_URLF）"
 fi
+echo "RESULT: $([ "$RC" = 0 ] && echo PASS || echo FAIL) on DS-Bot $APP_V（repo $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)；试验目录 $TRIAL）"
 exit $RC

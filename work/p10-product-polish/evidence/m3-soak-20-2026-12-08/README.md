@@ -116,8 +116,14 @@ python3 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-time
 
 ## 合并后回测（main=037bcece，PR #21 的合并提交）
 
-用改好的脚本（耗时按时间先后比）又完整跑了一遍：`SOAK RESULT: PASS`，557.5 秒——20/20，4 次引擎启动，3 次轮转；正常单元中位数 16.3 秒（按时间先后，前 6 个 7.2 秒，后 6 个 10.3 秒）；正常退出后自动续跑 1/1，崩溃后出现暂停的委派 2/2；state.json 2149 → 3200 字节；会话目录 3 → 6；健康检查全链健康（`soak-20-post-merge.txt`）。同一轮：pytest 52 passed；model_check_test 10/10；`fresh-boot.sh` exit 0（`fresh-boot-post-merge-047.txt`）；残留引擎 0。本轮没有改插件和安装器代码，没有重打 Windows 包。
+用改好的脚本（耗时按时间先后比）又完整跑了一遍：`SOAK RESULT: PASS`，557.5 秒——20/20，4 次引擎启动，3 次轮转；正常单元中位数 16.3 秒（按时间先后，前 6 个 7.2 秒，后 6 个 10.3 秒）；正常退出后自动续跑 1/1，崩溃后出现暂停的委派 2/2；state.json 2149 → 3200 字节；会话目录 3 → 6；健康检查全链健康（`soak-20-post-merge.txt`）。同一轮：pytest 52 passed；model_check_test 10/10；`fresh-boot.sh` exit 0（`fresh-boot-post-merge-038.txt`）；残留引擎 0。本轮没有改插件和安装器代码，没有重打 Windows 包。
 
 ## 提交前改掉的一处判据写法
 
 最终一次运行之后发现驱动的「耗时退化」一行写错了：先把正常单元按耗时排序再取头尾各 6 个，比的是「最快的 6 个」对「最慢的 6 个」，和时间先后无关（所以那一次的汇总行写着「前 6 个 9.2 秒，后 6 个 16.3 秒」）。已改成按时间先后取（上面结论里的 10.2 秒对 14.3 秒就是按正确算法从同一次运行的 `soak.json` 算出来的）；门槛不变。合并后回测用改好的脚本又完整跑了一遍，结果在 `soak-20-post-merge.txt`。
+
+## 更正（2026-12-08 第 11 轮）：合并后回测里那一次 fresh-boot 跑在 DS-Bot 0.3.8 上，不是 0.4.7
+
+`fresh-boot-post-merge-038.txt`（原文件名 `fresh-boot-post-merge-047.txt`）跑的是 **DS-Bot 0.3.8** 的引擎（默认试验目录 `/tmp/dsbot-trial` 的 `squashfs-root` 是 0.3.8；辨认依据 `prompt_chars=17464 tools=53`）。
+
+20 单元判据本身不受影响：`soak-20.sh` 用自己的试验目录 `/tmp/bot-demo-047/soak`（squashfs-root 指向 0.4.7），里面的 fresh-boot 和 20 个单元都在 0.4.7 上（`prompt_chars=19801 tools=51`，见 `soak-20.txt` 和 `soak-20-post-merge.txt`）。`fresh-boot.sh` 现在遇到非基线版本直接判失败。

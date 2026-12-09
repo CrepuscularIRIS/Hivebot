@@ -206,7 +206,7 @@ uninstall.sh <home> [--appimage FILE | --app-dir DIR] [--purge-state]
 
 ## 开发验收（空 home 全链）
 
-`scripts/fresh-boot.sh` 在一个全新 home 上起 headless 引擎 → 预配置 → 等 Chief → 发首条委派 → 逐项断言，全过 exit 0（DS-Bot 0.4.7 实测 77 秒）。引擎经 `scripts/engine-host.mjs` 起：按 DS-Bot 桌面壳的方式拉 `host.mjs`，带 token 的地址写进 `<试验目录>/engine.url`，不往日志里打；停的时候等同用户退出应用。前提：
+`scripts/fresh-boot.sh` 在一个全新 home 上起 headless 引擎 → 预配置 → 等 Chief → 发首条委派 → 逐项断言，全过 exit 0（DS-Bot 0.4.7 上 1 到 2 分钟）。它只认当前基线版本：试验目录里的 DS-Bot 不是 `verified-versions.txt` 的最后一个版本就直接判失败，第一行（`base: DS-Bot x.y.z`）和最后一行（`RESULT: … on DS-Bot x.y.z`）都写明版本；确实要在别的版本上跑用 `DSBOT_EXPECT_BASE=<版本>`。引擎经 `scripts/engine-host.mjs` 起：按 DS-Bot 桌面壳的方式拉 `host.mjs`，带 token 的地址写进 `<试验目录>/engine.url`，不往日志里打；停的时候等同用户退出应用。前提：
 
 ```sh
 mkdir -p /tmp/dsbot-trial && cd /tmp/dsbot-trial && "$APPIMAGE" --appimage-extract && cd -

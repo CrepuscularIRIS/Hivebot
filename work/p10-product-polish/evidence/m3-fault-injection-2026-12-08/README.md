@@ -42,7 +42,7 @@
 
 ## 合并后回测（main=e52b039a，PR #19 的合并提交）
 
-- `fresh-boot.sh`：exit 0，58 秒，A1.6、A2.5（Chief 出现后 260 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-047.txt`）。残留引擎 0。
+- `fresh-boot.sh`：exit 0，58 秒，A1.6、A2.5（Chief 出现后 260 毫秒绑上）、A5、A8 全 OK，A3 / A4 PASS，A6 无回灌（`fresh-boot-post-merge-038.txt`）。残留引擎 0。
 - pytest `scripts/tests`：52 passed；`scripts/tests/model_check_test.sh`：10 条全过。本轮没有改插件和安装器的代码，所以没有重打 Windows 包、没有重跑 `verify-overlay-linux.sh`。
 
 ## 复现
@@ -86,3 +86,9 @@ bash scripts/tests/model_check_test.sh
 - 用过多次的 home 里留着上一轮的错误卡片，按「文字出现」判会把旧卡片当成新反馈；改成按出现次数判。
 - fresh-boot 刚跑完的 home 上 Chief 往往还在答上一句，这时发的话会排队；先等它空下来。
 - 正在跑的 bash 脚本不能改（bash 边读边执行）；这轮又犯了两次，都靠先停掉旧的一次运行、清干净再重跑收拾。
+
+## 更正（2026-12-08 第 11 轮）：合并后回测的 fresh-boot 跑在 DS-Bot 0.3.8 上，不是 0.4.7
+
+`fresh-boot-post-merge-038.txt`（原文件名 `fresh-boot-post-merge-047.txt`）跑的是 **DS-Bot 0.3.8** 的引擎：用的是默认试验目录 `/tmp/dsbot-trial`，那里的 `squashfs-root` 是 0.3.8，输出里又没写版本。辨认依据：`prompt_chars=17464 tools=53`（0.4.7 是 19801 / 51）。
+
+本轮的四种故障判据不受影响：那是图形界面脚本，界面和引擎用的是 0.4.7 的 AppRun；被测的 home 是 fresh-boot 在 0.3.8 上建好再装的。本轮没有改插件和安装器代码。0.4.7 上完整的 fresh-boot 见第 10 轮（main=037bcece）和第 11 轮（main=e6fb0872）。`fresh-boot.sh` 现在遇到非基线版本直接判失败。

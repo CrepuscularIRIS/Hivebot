@@ -2203,4 +2203,4 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 跑回测前先读一遍脚本的用法行；判据把参数不对拒绝掉是对的，但白跑一遍、多花了五分钟。
 - 别在主工作区里「顺手」重新生成清单：那里有别人的未提交改动。证据目录的改动一律在 worktree 里做。
 
-**收尾。** 修好的三处与日志走 PR #PRNUM；worktree `/tmp/bot-wt/r27`、`/tmp/bot-wt/r27b`、分支 `p10-r27-storedkey`、`p10-r27-log`、`/tmp/r27*`、`/tmp/r27post*` 在合并后删。进程：应用 0、引擎 0、Xvfb 0、转发 0。另一个会话在主工作区里没提交的 15 行和 `classroom/` 原样。
+**收尾。** 修好的三处与日志走 PR #55；worktree `/tmp/bot-wt/r27`、`/tmp/bot-wt/r27b`、分支 `p10-r27-storedkey`、`p10-r27-log`、`/tmp/r27*`、`/tmp/r27post*` 在合并后删。进程：应用 0、引擎 0、Xvfb 0、转发 0。另一个会话在主工作区里没提交的 15 行和 `classroom/` 原样。

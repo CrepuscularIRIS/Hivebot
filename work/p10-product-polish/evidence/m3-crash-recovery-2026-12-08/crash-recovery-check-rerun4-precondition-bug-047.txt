@@ -1,0 +1,10 @@
+# 第 14 轮重跑：加了基线守卫，修了探针不退出、中止时误报 PASS、轮询不容错，并把判据改成认两种恢复形态之后，在 DS-Bot 0.4.7 的图形界面上重跑崩溃恢复判据，留一份带版本行的输出。
+# 命令：env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR -u ELECTRON_RUN_AS_NODE bash work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh /tmp/dsbot-trial /tmp/dsbot-trial/home-fresh :96 9445 /tmp/crash-shots-r13
+# home：/tmp/dsbot-trial/home-fresh（重跑前刚用 fresh-boot.sh 重建）。开始 2026-12-09 00:32:09
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+C0 gui up (cdp 9445); dialogs: privacy-off
+chief=session-5406bf51-4afa-41c1-b4eb-a82651b4d7a2 worker=session-e5423af3-91f5-4185-ab92-cbee164634f4（Worker，last turn 2）
+  C0 FAIL: worker 现在不是空闲的（activity=usage，暂停的委派 0 条）——这个 home 里它还有没做完的活，用 fresh-boot.sh 刚建好的 home 再跑
+after-close: app=0 engines=0 lock=0
+RESULT: FAIL (1) on DS-Bot 0.4.7（试验目录 /tmp/dsbot-trial）
+exit=1 结束 2026-12-09 00:33:21

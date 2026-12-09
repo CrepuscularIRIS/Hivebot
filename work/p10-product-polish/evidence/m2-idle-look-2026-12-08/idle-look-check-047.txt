@@ -1,0 +1,25 @@
+# 第 14 轮重跑：加了基线守卫和中止标记，「在干活」改成看 ds-bot 自己的侧栏标记（aria-label 里的 Working、以「…」结尾的状态行）之后，在 DS-Bot 0.4.7 的图形界面上重跑，留一份带版本行的输出（第 12 轮留证的 run14 没有版本行）。
+# 命令：env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR -u ELECTRON_RUN_AS_NODE bash work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh /tmp/dsbot-trial /tmp/dsbot-trial/home-fresh :96 9444 /tmp/idle-shots-r13
+# home：/tmp/dsbot-trial/home-fresh（当天 00:50 fresh-boot.sh 重建；崩溃恢复判据在上面那次输出里跑完后的同一个 home）
+# 开始 2026-12-09 00:57:15
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/dsbot-trial）
+L0 gui up (cdp 9444); dialogs: nothing-to-dismiss
+chief=session-f55d74c9-ced0-40c4-9b51-2a39c5cc0e95 worker=session-57f06cbe-a522-40aa-91c6-01a3f1e2c517（TEAM_TOOLS，last turn 6）
+  派活前侧栏：False TEAM_TOOLS Hi! Boot check done — `boot-check.txt` created with "ok" in | False Chief Chief of Staff
+  L1 OK: 00:57:49 侧栏里 worker 被标成在干活；这一行写着：TEAM_TOOLS On it…
+  L2 OK: 00:57:59 读页面，这时结果文件还没出现
+  等待中途读一次 state：用时 52 毫秒；activity worker/Chief = working/idle
+  worker 页（00:58:00，侧栏 TEAM_TOOLS On it…）: {"nav": true, "stop": ["Stop generating Stop generatin"], "label": null, "tail": "xt |  created with \"ok\" inside. ✅ |  | Where would |  | 12:52 AM | Stopped | Message from | Chief | Picked up its work after a restart | Message from | Chief | Message from | a Bot | Message from | Chief | NEW | Message from | Chief | Sleep 40 seconds and print exit code… | · 11s"}
+  L3 OK: worker 在等后台任务：侧栏标着在干活，这一行写着：TEAM_TOOLS On it…；会话页有 stop 按钮或带计时的工作状态行
+  chief  页（00:58:02）: {"nav":"clicked","busy":false,"label":null,"stop":false}
+  L4 观察: Chief 侧栏 Chief Chief of Staff；会话页是空闲的样子（没有 stop 按钮、没有 Working 类字样）
+  00:58:02 截完两张图；结果文件还没出现
+  侧栏在干活标记的时间序列（相对第 2 段起点秒 = worker ‖ Chief）: 0s busy ‖ idle | 43s idle ‖ busy
+  worker 不再被标成在干活于 00:58:46；最后一次读 state：用时 21 毫秒，activity worker/Chief = idle/thinking；页面求值延迟最大 1 毫秒；干完后侧栏：TEAM_TOOLS Hi! Boot check done — `boot-check.txt` created with "ok" in
+  L5 OK: 结果文件落盘（00:58:41）：done
+  L5 OK: 活干完后侧栏里 worker 不再标着在干活：TEAM_TOOLS Hi! Boot check done — `boot-check.txt` created with "ok" in
+  L5 OK: 活干完后 worker 会话页回到空闲
+chief: {"sessionId":"session-b610ad7c-4bb8-4a76-8084-f74fb3e28abf","latestTurn":4,"preview":"Delegated as #W4 — TEAM_TOOLS will sleep 40, then write `idle-look-1796795860.txt` with `done`. I'll report wh"}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a；试验目录 /tmp/dsbot-trial）
+exit=0 结束 2026-12-09 00:58:50

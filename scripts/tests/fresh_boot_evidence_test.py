@@ -14,7 +14,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 import fresh_boot_evidence as evidence  # noqa: E402
-from fresh_boot_evidence import chief_view, judge_native, judge_sessions, judge_store, main_bot_ids  # noqa: E402
+from fresh_boot_evidence import (a4_trace, chief_view, judge_native, judge_sessions, judge_store,  # noqa: E402
+                                 main_bot_ids, trace_lines)
 
 
 def assistant(text):
@@ -134,6 +135,72 @@ class A4Causality(unittest.TestCase):
 def json_string_if_needed():
     import json
     return json.dumps({"file_path": "/ws/boot-check.txt", "content": "ok"})
+
+
+class A4Trace(unittest.TestCase):
+    """K-019：A4-worker 偶发 FAIL 时要说得清是哪种情况——逐会话列出提到结果文件的调用、认不认得出、为什么没算数。"""
+
+    def entry(self, trace, key):
+        hits = [e for e in trace if e["session"] == key]
+        self.assertEqual(len(hits), 1, "trace 里应当恰有一条 {}：{}".format(key, trace))
+        return hits[0]
+
+    def test_delegation_pass_scene_is_explained(self):
+        trace = a4_trace({
+            "chief": [human("do it"), DELEGATE()],
+            "worker": [MARKER_WRITE()],
+        }, {"chief"})
+        chief, worker = self.entry(trace, "chief"), self.entry(trace, "worker")
+        self.assertTrue(chief["main"])
+        self.assertEqual(chief["reason"], "no-marker-call")
+        self.assertEqual(chief["orchestration"], ["create_bot"])
+        self.assertEqual(worker["reason"], "counted")
+        self.assertEqual(worker["marker_calls"][0]["name"], "write")
+        self.assertTrue(worker["marker_calls"][0]["recognized"])
+
+    def test_chief_wrote_itself_is_distinguishable(self):
+        # 反例：Chief 自己写了文件（编排与落盘在同一个会话）——诊断必须把它和「worker 没写」分开说
+        trace = a4_trace({"chief": [DELEGATE(), MARKER_WRITE()]}, {"chief"})
+        chief = self.entry(trace, "chief")
+        self.assertEqual(chief["reason"], "orchestration-in-session")
+        self.assertTrue(chief["writes_marker"])
+        self.assertFalse(any(e["reason"] == "counted" for e in trace))
+
+    def test_unrecognized_write_forms_are_visible(self):
+        # 判据漏认的写入方式：cp / python / mv——都没有重定向到结果文件，_writes_marker 认不出
+        for command in ("echo ok > /tmp/x && cp /tmp/x boot-check.txt",
+                        "python3 -c \"open('boot-check.txt','w').write('ok')\"",
+                        "echo ok > /tmp/x; mv /tmp/x ./boot-check.txt"):
+            trace = a4_trace({"w": [tool_call("bash", {"command": command})]}, {"chief"})
+            w = self.entry(trace, "w")
+            self.assertEqual(w["reason"], "not-recognized", command)
+            self.assertFalse(w["marker_calls"][0]["recognized"], command)
+            self.assertIn("boot-check.txt", w["marker_calls"][0]["args_head"])
+
+    def test_worker_that_also_used_a_team_tool_is_visible(self):
+        # worker 写了文件，但同一个会话里还调了团队工具——按现行判据这个会话不算数，诊断要写明原因
+        trace = a4_trace({"w": [tool_call("list_bots", {}), MARKER_WRITE()]}, {"chief"})
+        w = self.entry(trace, "w")
+        self.assertEqual(w["reason"], "orchestration-in-session")
+        self.assertEqual(w["orchestration"], ["list_bots"])
+        self.assertTrue(w["writes_marker"])
+
+    def test_sessions_without_tool_calls_are_left_out_and_counts_are_kept(self):
+        trace = a4_trace({
+            "quiet": [human("hello")],
+            "w": [MARKER_WRITE(), tool_call("read", {"file_path": "boot-check.txt"}), MARKER_WRITE()],
+        }, {"chief"})
+        self.assertEqual([e["session"] for e in trace], ["w"])
+        self.assertEqual(self.entry(trace, "w")["tools"], {"write": 2, "read": 1})
+        self.assertEqual(len(self.entry(trace, "w")["marker_calls"]), 3)
+
+    def test_trace_lines_are_one_json_object_per_line(self):
+        lines = trace_lines(a4_trace({"chief": [DELEGATE()]}, {"chief"}))
+        self.assertEqual(len(lines), 1)
+        row = json.loads(lines[0])
+        self.assertEqual(row["session"], "chief")
+        self.assertEqual(row["reason"], "no-marker-call")
+        self.assertEqual(sorted(row), ["main", "marker_calls", "orchestration", "reason", "session", "tools", "writes_marker"])
 
 
 class A3Kickoff(unittest.TestCase):

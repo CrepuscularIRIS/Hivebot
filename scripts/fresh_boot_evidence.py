@@ -187,6 +187,55 @@ def judge_sessions(sessions, main_ids=None):
     return {"A3": a3, "A3-reason": reason, "A4-worker": a4w, "A4-chief": a4c}
 
 
+def a4_trace(sessions, main_ids=None):
+    """K-019 诊断：A4-worker 不是 PASS 时，逐会话说清「谁提到了结果文件、这次写入认不认得出、为什么没算数」。
+
+    只读，不参与判定（判定只在 judge_sessions）。每个有过工具调用的会话出一行：
+      session / main（是不是主 bot 的会话）/ tools（工具名→次数）/ writes_marker（_writes_marker 认出了写入）
+      / orchestration（这个会话调过的编排工具）/ marker_calls（参数里提到结果文件的每一次调用：工具名、认没认出、参数开头）
+      / reason：
+        counted                   写了结果文件且没调编排工具——judge_sessions 就是靠它判 A4-worker 的；
+        orchestration-in-session  提到了结果文件，但同一个会话里调过编排工具（Chief 自己写就是这一种；
+                                  worker 顺手调了 list_bots 也是这一种——那是判据过严，不是产品问题）；
+        not-recognized            提到了结果文件，但没有一次写入被 _writes_marker 认出（判据漏认了写入方式：
+                                  cp / mv / python / node 等）；
+        no-marker-call            这个会话的工具调用都没提到结果文件。
+    一个都没有 counted 而 A4-worker=FAIL：看上面三种原因里出现了哪一种。
+    """
+    out = []
+    for key, evs in sessions.items():
+        calls = [e for e in evs if e.get("type") == "tool/call"]
+        if not calls:
+            continue
+        tools, marker_calls, orch = {}, [], set()
+        for e in calls:
+            name = e.get("data", {}).get("name", "")
+            tools[name] = tools.get(name, 0) + 1
+            raw = json.dumps(e.get("data", {}).get("arguments", ""), ensure_ascii=False)
+            if any(mk in raw for mk in WS_MARKERS):
+                marker_calls.append({"name": name, "recognized": bool(_writes_marker(e)), "args_head": raw[:200]})
+            if name in ORCHESTRATION_TOOLS:
+                orch.add(name)
+        writes = any(c["recognized"] for c in marker_calls)
+        if not marker_calls:
+            reason = "no-marker-call"
+        elif orch:
+            reason = "orchestration-in-session"
+        elif not writes:
+            reason = "not-recognized"
+        else:
+            reason = "counted"
+        out.append({"session": str(key), "main": _is_main_session(key, main_ids), "tools": tools,
+                    "writes_marker": writes, "orchestration": sorted(orch), "marker_calls": marker_calls,
+                    "reason": reason})
+    return out
+
+
+def trace_lines(entries):
+    """a4_trace 的结果压成一行一个 JSON 对象（键序固定），给 fresh-boot.sh 原样打印。"""
+    return [json.dumps(e, ensure_ascii=False, sort_keys=True) for e in entries]
+
+
 def _read_json(path):
     try:
         with open(path, encoding="utf-8") as fh:
@@ -381,6 +430,11 @@ def main(argv=None):
         view = chief_view(*load_evidence(fresh))
         print("requests={}".format(view["requests"]))
         return 0 if view["requests"] > need else 3
+    if argv[:1] == ["--a4-trace"]:
+        # K-019：A4-worker 不是 PASS 时打印逐会话诊断（见 a4_trace）。退出码恒 0——它只是说明，不是判据。
+        for line in trace_lines(a4_trace(*load_evidence(fresh))):
+            print(line)
+        return 0
     if argv[:1] == ["--no-echo"]:
         sessions, main_ids = load_evidence(fresh)
         view = chief_view(sessions, main_ids)

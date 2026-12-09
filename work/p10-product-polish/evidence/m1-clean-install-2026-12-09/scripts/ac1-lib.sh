@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# AC-1 实走的公共部分：一台「干净 Linux x64 机器」的模拟 + 计时。被 ac1-walk.sh source。
+# 模拟办法：全新的 HOME、只带系统目录的 PATH（没有 node / pnpm）、不继承任何 DSH_* 变量、没有 DBus、自己的 Xvfb。
+# 「用户」= 用 env -i 起一个不读配置文件的 bash，工作目录是 clone 下来的仓库，只跑 README 里写的命令。
+# 「测试员的手」= cdp.mjs（看窗口里的文字、点按钮）和 xwd 截图；node / ffmpeg 用开发机上的，不属于模拟机。
+set -u
+AC1="${AC1:-/tmp/ac1}"
+SIM_HOME="$AC1/home"
+DISP="${DISP:-:95}"
+CDP_PORT="${CDP_PORT:-9333}"
+NODE="${NODE:-$(command -v node)}"
+FFMPEG="${FFMPEG:-$(command -v ffmpeg)}"
+HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+T0_FILE="$AC1/t0"
+LOG="$AC1/walk.log"
+STEPS="$AC1/steps"
+mkdir -p "$STEPS" "$AC1/shots"
+FAILS=0
+BAD=0
+now() { date +%s.%N; }
+since() { echo "$(now) - $1" | bc -l | cut -c1-5; }
+mark() {   # mark <步骤名>：把 T+ 秒写进 walk.log
+  printf '%s\tT+%s\t%s\n' "$(date +%T)" "$(since "$(cat "$T0_FILE")" 2>/dev/null || echo 0)" "$*" | tee -a "$LOG"
+}
+pass() { mark "  OK   $*"; }
+bad() {  FAILS=$((FAILS + 1)); BAD=1; mark "  FAIL $*"; }
+note() { mark "  NOTE $*"; }
+user() {   # user <命令…>：以「用户终端」的身份执行（干净环境；带着第 2 步导出的 key，不打印）
+  env -i HOME="$SIM_HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 DISPLAY="$DISP" TMPDIR="$SIM_HOME/tmp" \
+      XDG_RUNTIME_DIR="$SIM_HOME/run" DBUS_SESSION_BUS_ADDRESS="unix:path=$SIM_HOME/run/no-bus" \
+      ${DSH_LITELLM_API_KEY+DSH_LITELLM_API_KEY="$DSH_LITELLM_API_KEY"} bash --noprofile --norc -c "$*"
+}
+hands() { "$NODE" "$HERE/cdp.mjs" "$CDP_PORT" "$@" 2>/dev/null; }
+shot() {   # shot <文件名>
+  xwd -root -silent -display "$DISP" | "$FFMPEG" -loglevel error -y -i - -frames:v 1 "$AC1/shots/$1"
+}
+wait_pages() {   # 等 CDP 上出现窗口页
+  local i; for i in $(seq 1 120); do curl -s "http://127.0.0.1:$CDP_PORT/json/list" 2>/dev/null | grep -q '"page"' && return 0; sleep 0.5; done; return 1
+}
+app_pids() { for p in $(pgrep -u "$(id -u)" -f 'squashfs-root/dsbot' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" != bash ] && echo "$p"; done | tr '\n' ' '; }
+engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }
+wait_gone() {   # 等应用和引擎都没了
+  local i; for i in $(seq 1 60); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1
+}
+APP='DS-Bot-0.4.7-linux-x86_64.AppImage'
+APP_SHA='9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0'

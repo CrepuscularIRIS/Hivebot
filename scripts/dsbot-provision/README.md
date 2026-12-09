@@ -5,14 +5,16 @@
 
 > 实证：2026-11-24，Ubuntu 24.04.5 + DS-Bot 0.3.8 AppImage，用本页命令从空 home 走通；证据在 `work/retest-4b922fde/evidence/provision-runtime/`。文中唯一没走到的一步（方法 A 重新登录）已单独标注。
 >
+> 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量）照本页从 clone 走到第 5 步，从 clone 到健康检查通过 142 秒（clone 58 秒、缺 FUSE 后解包 7 秒、首次安装含构建插件 27 秒、点模型后 11 秒出开场）；换一次重跑 134 秒。这一路撞到的几处别扭已经改进本页：怎么退出（第 1 步）、缺 FUSE（准备与排障第一行）、sha256 在哪个目录核对。证据与可重放的判据脚本见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
+>
 > 2026-12-08：换成 DS-Bot 0.4.7 AppImage 重走——空 home 从第 1 步走到第 5 步通过，0.3.8 的旧 home 不重跑安装器、直接用 0.4.7 启动也通过；证据在 `work/p10-product-polish/evidence/`（`base-eval-2026-12-08/`、`m1-installer-upgrade-2026-12-08/`）。本页按 0.4.7 写，和 0.3.8 不一样的地方单独标出。
 
 ## 准备
 
 | 项 | 说明 |
 |---|---|
-| 系统 | Linux x64 桌面（实证 Ubuntu 24.04.5） |
-| DS-Bot | 官方 0.4.7 AppImage（2026-12-04 发布，424,589,857 字节）：[DS-Bot-0.4.7-linux-x86_64.AppImage](https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage)。下载后核对：`echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" \| sha256sum -c`（应打印 `…: OK`）。上游仓库已从 Fei2411/DS-Bot 迁到 Fei-Craft/DS-Bot，旧链接会跳转。 |
+| 系统 | Linux x64 桌面（实证 Ubuntu 24.04.5）。提醒：Ubuntu 23.04 起默认不带 FUSE，AppImage 直接运行会报 `dlopen(): error loading libfuse.so.2`、不出窗口——干净的 24.04 上第一次运行就会遇到。两条路见排障表第一行 |
+| DS-Bot | 官方 0.4.7 AppImage（2026-12-04 发布，424,589,857 字节）：[DS-Bot-0.4.7-linux-x86_64.AppImage](https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage)。下载后在它的目录里核对：`echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" \| sha256sum -c`（应打印 `…: OK`）。上游仓库已从 Fei2411/DS-Bot 迁到 Fei-Craft/DS-Bot，旧链接会跳转。 |
 | 模型网关 | 任意 OpenAI 兼容网关及其 key。默认 `http://127.0.0.1:4001/v1` + 模型 `glm-5.3-flash`，不一样就用 `--base-url` / `--model` 指过去。网关不随本仓库分发。 |
 | 网络 | 能访问 npm registry（首次安装要先下载开发依赖构建插件，再下载插件依赖；都按锁文件走，默认 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`） |
 | Node / pnpm | 不用装——`--appimage` 让安装器临时借用 AppImage 自带的 node v24.21.0 / pnpm 11.7.0 |
@@ -25,20 +27,24 @@ chmod +x "$APPIMAGE"
 
 下文的 `$HOME` 就是启动 DS-Bot 时用的 home（数据在 `~/.ds-bot`）。
 
+仓库有 0.5 GB 上下（大半是历史证据和归档），clone 要一分钟上下；真正装进 DS-Bot 的插件只有 1.3 MB 左右。
+
 ## 安装
 
 ### 1. 首启 DS-Bot 一次，然后完全退出
 
 ```sh
-"$APPIMAGE"    # 窗口出来后完全退出 DS-Bot
+"$APPIMAGE"    # 窗口出来后完全退出 DS-Bot（关窗口不算退出，怎么退见下面）
 ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patch.yml}
 ```
 
 首启会生成 profile 骨架（上面三个文件），第 3 步就写在这份骨架上。跳过会报 `FAIL: DS-Bot profile skeleton missing`。
 
-0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**，再点 **Continue**；以后可以在 Settings → About DS Bot → Privacy 改。
+**「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程：`pkill -TERM -f squashfs-root/dsbot`（这条在解包运行的方式下实测过；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`。退出后跑上面那行 `ls`，三个文件都在就对了。
 
-上游出了新版本时，0.4.7 每次启动还会在几秒后弹一个「DS Bot x.y.z is out」更新对话框（2026-12-08 起是 0.4.8；焦点在 **Download** 上，别直接回车），点 **Not now** 关掉——只关这一次，下次启动还会弹。
+0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**（0.4.7 上点完对话框就关了，不用再点 Continue）；以后可以在 Settings → About DS Bot → Privacy 改。
+
+上游出了新版本时，0.4.7 每次启动还会在几秒后弹一个「DS Bot x.y.z is out」更新对话框（2026-12-09 是 0.4.9，上游出了新版就会变；焦点在 **Download** 上，别直接回车），点 **Not now** 关掉——只关这一次，下次启动还会弹。
 
 > 还在用 0.3.8：首启弹的是「DS Bot 0.3.10 is out」更新对话框（默认焦点在 **Download** 上，别直接回车），点 **Not now** 关掉。
 
@@ -92,7 +98,7 @@ DS-Bot 必须已完全退出，否则脚本会拒绝：`FAIL: DS-Bot 正在这�
 "$APPIMAGE"    # 用了方法 A 的话，桌面图标启动也行
 ```
 
-Chief 首屏是「Hi, I'm Chief. Pick a model for me first. You can change it later in my details.」，输入框提示「Pick a model and Chief can start.」——点这句话下面「LiteLLM (local)」分组里的 **glm-5.3-flash** 按钮，约 7 到 11 秒出开场。看不到这个分组（只剩 Sign in to DeepSeek、Open settings to set up a custom model 这类按钮）= 第 2 步没生效，见排障第一行。
+Chief 首屏是「Hi, I'm Chief. Pick a model for me first. You can change it later in my details.」，输入框提示「Pick a model and Chief can start.」——点这句话下面「LiteLLM (local)」分组里的 **glm-5.3-flash** 按钮，约 7 到 11 秒出开场（2026-12-09 三次实测 8 到 11 秒）。没带 key 时首屏写的是「Hi, I'm Chief. I don't have a model yet. How do you want to set one up?」，只有 Sign in to DeepSeek 这类官方按钮。看不到这个分组（只剩 Sign in to DeepSeek、Open settings to set up a custom model 这类按钮）= 第 2 步没生效，见排障第一行。
 
 > 0.3.8：首屏是「Pick a model for me first」，先点 **Not now** 关掉更新对话框，再点 **glm-5.3-flash · LiteLLM (local)**。
 
@@ -156,9 +162,10 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 
 | 现象 | 原因与处理 |
 |---|---|
+| 运行 `"$APPIMAGE"` 后没出窗口，终端打印 `dlopen(): error loading libfuse.so.2` 和 `AppImages require FUSE to run.`（双击是没反应） | 系统缺 FUSE：Ubuntu 23.04 起默认不装，干净的 24.04 第一次运行就会这样。两条路。① 装上它：Ubuntu 24.04 是 `sudo apt install libfuse2t64`，22.04 / 23.x 是 `sudo apt install libfuse2`，之后照旧。② 不装，解包一次再用：在**下载目录**里跑 `"$APPIMAGE" --appimage-extract`（别在仓库目录里跑，会多出 1.4 GB 的 `squashfs-root/`），之后用 `"$HOME/squashfs-root/AppRun"` 代替 `"$APPIMAGE"` 启动；安装器照旧带 `--appimage`，或改带 `--app-dir "$HOME/squashfs-root"` |
 | 首屏没有模型按钮（只有 Sign in to DeepSeek 等） | 第 2 步的变量没传到 DS-Bot 进程——跑自检，输出 `0` 就重做第 2 步 |
 | `FAIL: DS-Bot profile skeleton missing` | 还没用这个 home 启动过 DS-Bot——做第 1 步 |
-| `FAIL: DS-Bot 正在这个 home 上运行` | DS-Bot 没退干净——完全退出后重跑 |
+| `FAIL: DS-Bot 正在这个 home 上运行` | DS-Bot 还在跑，多半是只关了窗口（它留在托盘里）。托盘图标 → **Quit DS Bot**；看不到托盘图标时见第 1 步。退干净后重跑 |
 | `FAIL: DS-Bot x.y.z 还没验证过（验证过：0.3.8、0.4.7）——什么都没动。` | 你拿到的 DS-Bot 版本我们还没在上面验证过（比如刚发布的 0.4.8）。想稳妥：换用「准备」一节里的那个版本。想试试：加 `--allow-unverified` 重跑，装完跑第 5 步，读数不对就换回验证过的版本 |
 | 健康检查打出 `[0/5 版本] **不一致**：装插件时 DS-Bot 0.4.7，现在运行的是 0.3.8` | 装好之后换过 DS-Bot 的版本。读数都正常可以先用；出问题先换回装的时候那个版本，或在现在的版本上重跑第 3 步 |
 | `record:  WARN 没写成 …/.hivebot-install.json（不影响安装）` | 安装记录没写成（多半是 profile 目录没有写权限）。插件和配置都已经装好，只是健康检查里对不上「装的时候是哪个版本」 |
@@ -179,7 +186,6 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | 发了消息，头像一直转，几分钟没反应 | 请求没有回音：上游每等 5 分钟才判一次超时——见第 8 步 |
 | `RESULT: SuperAgent 未就绪`（编排面回了 200） | 还没给 Chief 选模型——做第 4 步 |
 | `RESULT: 路由 404 = 插件没激活` | `package.json` 的 `dsh.profile.bundles` 里没有 `dsh-superagent`——重跑第 3 步后重启 DS-Bot |
-| AppImage 双击/运行没反应（系统缺 FUSE） | `"$APPIMAGE" --appimage-extract` 解包一次，之后运行 `./squashfs-root/AppRun`；安装器照旧用 `--appimage`，或 `--app-dir ./squashfs-root` |
 
 ## 组件与参数
 

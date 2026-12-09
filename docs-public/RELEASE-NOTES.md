@@ -21,7 +21,8 @@
 - 修复「重跑安装器不更新已装插件」：源码重新构建后重跑 `provision.sh`，此前输出打了 installed、装进去的还是旧构建。现在每次重装都把已装目录整个换成源码副本并核对摘要；装好的文件被删改过也会重装。
 - 安装器结尾先讲 `DSH_LITELLM_API_KEY`；当前终端里没有这个变量时多一行提示。
 - 修复「撤销后 `package.json` 与接入前不逐字节相同」（2026-12-09）：`pnpm remove` 会把 DS-Bot 首启写下的空 `dependencies` 键整个删掉。现在第一次接入时把 `package.json` 原件备份成 `package.json.pre-hivebot`，撤销时只要文件里除我们加的两处外没变，就逐字节放回；你接入后改过别的条目则保留现在的文件并留档。Windows 增强包不走 pnpm，没有这个问题。判据与对照见 `work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/`。
-- 已知：撤销后 `.ds-bot` 里仍留着插件自建会话的文件（`sessions/`、`storages/`、`workspace.json` 各一处），不影响使用，清理办法另议（K-040）。
+- 已修（2026-12-09）：撤销后 `.ds-bot` 里留着插件自建会话文件的问题（K-040，见下面「Chief 会话不再被插件接管」一节）。撤销后整个 `.ds-bot` 与接入前逐字节相同（AC-6）。
+- 教程照着实走改了五处（2026-12-09）：第 1 步写明 Linux 上怎么才算完全退出——关窗口不算，要点托盘菜单的 Quit DS Bot；看不到托盘图标时怎么结束进程（K-042）。缺 FUSE 挪到排障第一行，写清 Ubuntu 24.04 的包名是 `libfuse2t64`，以及在下载目录里解包的办法。sha256 在下载目录里核对；隐私框点 Turn all off 就关，不用再点 Continue；更新框的版本号不再写死。实走记录在 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/`（两次通过，从 clone 到 SuperAgent 就绪 142 秒）。
 
 ### Windows 增强包（按 DS-Bot 0.4.7 重做；Windows 真机实测还没做）
 

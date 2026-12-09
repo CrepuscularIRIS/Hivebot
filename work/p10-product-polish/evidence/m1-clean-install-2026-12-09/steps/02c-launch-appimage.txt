@@ -1,0 +1,36 @@
+DS Bot 0.4.7 (linux x64), Electron 44.7.0
+[1111253:1209/045407.546834:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/ac1-run2/home/run/no-bus: No such file or directory
+
+DevTools listening on ws://127.0.0.1:9333/devtools/browser/95d4647e-c56d-43a5-b652-bb2d31b9ef89
+DS Bot: startup: whenReady took 60 ms
+[1111253:1209/045407.554409:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/ac1-run2/home/run/no-bus: No such file or directory
+DS Bot: startup: shell.install took 1 ms
+DS Bot: startup: setMenu took 0 ms
+DS Bot: startup: startWindow.open took 21 ms
+DS Bot: startup: loadModules took 104 ms
+DS Bot: startup: handleIpc took 1 ms
+DS Bot: startup: hostPort took 107 ms
+[1111253:1209/045407.703198:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+[1111253:1209/045407.703290:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/ac1-run2/home/run/no-bus: No such file or directory
+[1111253:1209/045407.709934:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+DS Bot: startup: proxyBridge took 136 ms
+DS Bot: start window: data took 158 ms
+[1111253:1209/045407.760683:ERROR:dbus/object_proxy.cc:572] Failed to call method: org.freedesktop.DBus.NameHasOwner: object_path= /org/freedesktop/DBus: unknown error type: 
+DS Bot: start window: the start page painted 412 ms after launch
+DS Bot: start window: first start window shown (painted) 422 ms after launch
+DS Bot: chatgpt: signIn init took 1 ms
+DS Bot: start window: engine took 1997 ms
+[1111253:1209/045409.984199:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/ac1-run2/home/run/no-bus: No such file or directory
+[1111253:1209/045409.985297:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+[1111253:1209/045410.455765:ERROR:dbus/bus.cc:406] Failed to connect to the bus: Failed to connect to socket /tmp/ac1-run2/home/run/no-bus: No such file or directory
+[1111253:1209/045410.456714:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+DS Bot: start window: team took 753 ms
+DS Bot: start window: the whale lands at 103.5, 72 (60 px)
+[1111253:1209/045410.465564:ERROR:ui/gfx/x/atom_cache.cc:236] Add _NET_RESTACK_WINDOW to kAtomsToCache
+[1111253:1209/045410.471017:ERROR:content/browser/browser_main_loop.cc:279] Gtk: gtk_widget_add_accelerator: assertion 'GTK_IS_ACCEL_GROUP (accel_group)' failed
+DS Bot: update 0.4.9 available
+DS Bot: start window: handoffShow at ready + 861 ms
+DS Bot: start window: the team page did not say it drew the whale
+DS Bot: start window: cross-fade at ready + 1012 ms
+DS Bot: start window: handoffDone at handoffShow + 260 ms
+DS Bot: start window: team window shown (focused) at ready + 1243 ms

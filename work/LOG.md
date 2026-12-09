@@ -1948,4 +1948,15 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 11. 跑判据之前读它开头写的前提（哪种 home、哪一步之后）；拿别的判据用的 home 去跑，失败的是仪器。
 12. 读文件的工具对长文件会少给行（这份日志要 1886 行只给了 246 行，不报错）。把读出来的片段拼回文件之前，先核对各片段的行数之和等于原文件的行数；能定点改的用定点替换，不整份重写。
 
-**收尾。** 合并后补记在本节末尾。
+**收尾。** 提交 cb6fb250，PR #42 合并到 3f71c1ed（2026-12-09 16:08Z）。合并后在 main（3f71c1ed）上的回测：
+- pytest：151 passed。
+- 负向矩阵（`negmatrix.sh`，开 NEGMATRIX_LIB）：20 行全部非零，没有 RESULT: PASS，没有留下进程。
+- 演示 1 遍（用 main 上的脚本。它第 6 步调的是 clone 下来的公开仓库 main 上的主路径判据——合并之后那一份也是接入判定库的版本，这是两份迁移后的脚本第一次合在一起跑）：`RESULT: PASS on DS-Bot 0.4.7 × 1（repo 3f71c1e；Ubuntu 24.04.5 LTS；运行目录 /tmp/r21-post-demo）`，退出码 0，整次 231.2 秒；主路径一步 `RESULT: PASS on DS-Bot 0.4.7（repo 3f71c1e；试验目录 /tmp/r21-post-demo/run-1/home；home /tmp/r21-post-demo/run-1/home）`，78.21 秒（建成员 5.315、建群 3.382、发出到文件落盘 31.84、发出到群里安静 56.01）。
+- 首启回归：`RESULT: PASS on DS-Bot 0.4.7（repo 3f71c1ed；试验目录 /tmp/dsbot-trial）`，退出码 0。
+- 结束后应用、引擎、Xvfb 都是 0。
+
+主工作区快进到 3f71c1ed 时，另一个会话没提交的改动（CLAUDE.md 9 行、本文件 5 行、PLAN.md 1 行，共 15 行）原样保留：本文件和 PLAN.md 两边都改过，先三方合并（`git merge-file`，没有冲突）再放回去，核对过对方的 5 行和 1 行都还在。
+
+入库前：m7、m8 两个证据目录的 SHA256SUMS 各 68、10 个文件，核对通过；这次提交改动的 95 个文件按真实 key 的值扫过一遍，0 处。清理：/tmp/r21-demo、/tmp/r21-demo4、/tmp/r21-ac1、/tmp/r21-post-demo、/tmp/dsbot-trial-049、/tmp/r21-nope-home 已删；远端分支 p10-r21-verdict 已删；worktree /tmp/bot-wt/r21 和 /tmp/r21 在这条记录合并之后删除。留着：/tmp/bot-demo-047（0.4.7 基线）、/tmp/bot-demo-049（0.4.9 的 AppImage 和解包目录，备升基线）、/tmp/dsbot-trial（回归用的试验目录）。
+
+等用户定。本轮新增两条：① 要不要把上游 0.4.9 升为基线；② 其余七份判据脚本和 `fresh-boot.sh` 要不要也接入判定库（K-046 余下）。之前挂着没定的：K-043；PR #29 是否合并；第 11 轮事故（配对码作废、改写历史）；崩溃恢复口径；A/B/C；断网多久判超时；独立审查（含这次想派没派成的）；Windows 虚拟机。

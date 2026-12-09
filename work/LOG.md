@@ -1882,4 +1882,4 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 4. 给已有的表加一列或改一句话时，顺手跑一遍列数核对（这一轮查出 7 行错位）。
 5. 写文档时引用缺陷编号要回 KNOWN-ISSUES 查，不凭印象写（这一轮两次写错：K-022/K-026 张冠李戴、凭空写了一个 K-045，定稿前都改了）。
 
-**收尾。** 待补（合并、回测、清理之后）。
+**收尾。** PR #40（828b94a5）合并到 f8da3099。合并后在 main 上：pytest 127 passed、`bash -n scripts/demo/demo-run.sh` 通过、证据目录 SHA256SUMS 53/53、密钥扫描 0。从 main 的全新 clone（f8da309）用提交里的脚本（sha256 前 16 位 68c4d8a34afafef6）跑 1 遍 demo-run.sh 的回测：`RESULT: PASS × 1 on DS-Bot 0.4.7（repo f8da309；Ubuntu 24.04.5 LTS；运行目录 /tmp/demo-post/run）`，退出码 0；这一遍 146.8 秒，clone 59.17 秒，整次 211.0 秒。S8 改动后 5 号截图（after-uninstall-1.png，我打开看过）更新框已经不在了，Chief、群和 Recorder-A 都看得到。清理：/tmp/demo-r1、/tmp/demo-3、/tmp/demo-v4、/tmp/demo-final-pre、/tmp/demo-final、/tmp/demo-post、/tmp/r20 和 worktree /tmp/bot-wt/r20 在这个补丁合并后删除。没有独立审查（K-014）。PR #29 没动，仍是开着的。

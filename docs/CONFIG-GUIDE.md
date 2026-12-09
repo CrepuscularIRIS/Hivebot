@@ -128,14 +128,6 @@ profile 层只补静态配置——preset 不要在 profile 里重复定义（�
 
 ---
 
-## 快速上手（一台干净机器）
+## 在干净机器上接入自己的模型
 
-完整六步见 `scripts/dsbot-provision/README.md`（首启 → 让 DS-Bot 进程看到 key → 安装 → 选模型 → 验证 → 更新/撤销）。最短形式：
-
-```sh
-APPIMAGE="$HOME/DS-Bot-0.3.8-linux-x86_64.AppImage"   # 换成你的 AppImage 路径
-"$APPIMAGE"                                            # 首启一次，窗口出来后完全退出
-scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"
-"$APPIMAGE"                                            # 启动，给 Chief 选模型
-DSBOT_HOME="$HOME" scripts/health-check.sh             # 期望末行 RESULT: SuperAgent 就绪
-```
+Linux 请按[安装教程](../scripts/dsbot-provision/README.md)准备已验证的 DS-Bot 0.4.7、自己的网关地址和模型 ID。用教程中的 Bash 隐藏输入自己的 key、导出 DSH_LITELLM_API_KEY，再从同一终端启动应用。Windows 请按[自动配置单](../work/p10-product-polish/classroom/START-HERE.md)在接收者自己的 Windows 账户中运行 setup.bat，跟随提示输入凭据。运行健康检查后，用实际的群聊任务确认模型可用。

@@ -14,6 +14,7 @@ RSYNC_EXCLUDES=(
   '--exclude=app/ui/renderer-grok/harness'       # 含上游产物的截图对照台
   '--exclude=app/ui/pet/assets'                  # 桌宠形象 CC BY-NC-SA（代码保留，资产 install.sh 拉）
   # ── 内部/体积排除 ──
+  '--exclude=.env' '--exclude=.env.*' '--exclude=.credentials.yaml' '--exclude=50-hivebot.conf'
   '--exclude=work'               # 工单/回执/证据（内部流程）
   '--exclude=docs'               # 内部文档
   '--exclude=repos'              # 只读参考仓

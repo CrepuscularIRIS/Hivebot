@@ -6,14 +6,14 @@
 # 一个复制出来的 home 会照着这份记录写回原来那个 home（2026-12-08 实测踩到）。
 set -u
 TRIAL="$1"; H="$2"; DISP="$3"; PORT="$4"; LOG="$5"
-REPO="${HIVEBOT_REPO:-/home/lingxufeng/bot}"
-KEYFILE="${DSBOT_KEYFILE:-$REPO/app/ui/.env}"
+REPO="${HIVEBOT_REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../../.." && pwd)}"
+. "$REPO/scripts/lib/replay-key.sh"
+load_replay_key || exit $?
 mkdir -p "$H/tmp" "$H/run"
-K="$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$KEYFILE').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))")"
 pgrep -f "[X]vfb $DISP " >/dev/null || { setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 > /dev/null 2>&1 & }
 sleep 1
 cd "$TRIAL"
-env -u ELECTRON_RUN_AS_NODE -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR DS_BOT_HOME="$H/.ds-bot" DS_BOT_WORKSPACE="$H/DS Bot" HOME="$H" TMPDIR="$H/tmp" XDG_RUNTIME_DIR="$H/run" DBUS_SESSION_BUS_ADDRESS=unix:path="$H/run/no-bus" DISPLAY="$DISP" DSH_LITELLM_API_KEY="$K" setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT" --no-sandbox > "$LOG" 2>&1 < /dev/null &
+env -u ELECTRON_RUN_AS_NODE -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR DS_BOT_HOME="$H/.ds-bot" DS_BOT_WORKSPACE="$H/DS Bot" HOME="$H" TMPDIR="$H/tmp" XDG_RUNTIME_DIR="$H/run" DBUS_SESSION_BUS_ADDRESS=unix:path="$H/run/no-bus" DISPLAY="$DISP" setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT" --no-sandbox > "$LOG" 2>&1 < /dev/null &
 for _ in $(seq 1 60); do curl -s "http://127.0.0.1:$PORT/json/list" | grep -q '"page"' && break; sleep 0.5; done
 for _ in $(seq 1 30); do curl -s "http://127.0.0.1:$PORT/json/list" | grep -q '127.0.0.1' && break; sleep 0.5; done   # 团队窗口页（url 带地址）要再等一下
 sleep 3

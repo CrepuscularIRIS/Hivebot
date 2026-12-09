@@ -24,8 +24,7 @@ ENGINE_NODE="$RT"
 ENGINE_APP="$APP"
 ENGINE_URLF="$SIM/engine.url"
 ENGINE_LOG="$SIM/engine.log"
-DSH_LITELLM_API_KEY="$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" 2>/dev/null | cut -d= -f2 | tr -d '\"'\''')"
-export DSH_LITELLM_API_KEY npm_config_registry=https://registry.npmmirror.com
+export npm_config_registry=https://registry.npmmirror.com
 . "$REPO/scripts/lib/headless-engine.sh"
 
 pass=0; fail=0

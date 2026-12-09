@@ -1,11 +1,11 @@
 // 人类模拟测试拉起器 v2：真模型（litellm glm-5.3-flash）+ CDP 端口 + 固定可复用目录。
 // 用法：env -u ELECTRON_RUN_AS_NODE node /tmp/demo-launch.mjs
 // 关键改进（对 v1）：
-//  - P2SDK_LLM_API_KEY/BASE_URL 从 app/ui/.env 注入（v1 漏传 key，runtime 静默落 mock）
+//  - P2SDK_LLM_API_KEY/BASE_URL 由当前使用者的进程环境提供（v1 漏传 key，runtime 静默落 mock）
 //  - Electron 加 --remote-debugging-port=9224（v1 无 CDP，ego/脚本看不见 UI 内部）
 //  - 固定 /tmp/hsim-{home,handoff,shell-home}（不 tmkdir，便于重复测试与状态检查）
 import { spawn } from 'node:child_process'
-import { writeFileSync, readFileSync, mkdirSync, rmSync } from 'node:fs'
+import { writeFileSync, mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 
@@ -13,11 +13,9 @@ const UI = '/home/lingxufeng/bot/app/ui'
 const SDK = join(UI, '..', 'sdk')
 const ROOT = '/tmp/hsim'
 
-// .env 解析（只取 LITELLM_*，凭证不落本文件不回显）
-const envLines = readFileSync(join(UI, '.env'), 'utf8').split('\n')
-const MASTER_KEY = (envLines.find((l) => l.startsWith('LITELLM_MASTER_KEY=')) ?? '').slice('LITELLM_MASTER_KEY='.length).trim()
-if (!MASTER_KEY) { console.error('FATAL: LITELLM_MASTER_KEY missing in app/ui/.env'); process.exit(1) }
-const LLM_BASE = 'http://127.0.0.1:4001'
+const apiKey = process.env.P2SDK_LLM_API_KEY || process.env.DSH_LITELLM_API_KEY
+if (!apiKey) { console.error('请先提供自己的 P2SDK_LLM_API_KEY 或 DSH_LITELLM_API_KEY'); process.exit(1) }
+const LLM_BASE = process.env.P2SDK_LLM_BASE_URL || 'http://127.0.0.1:4001'
 
 // 目录（复用前清）
 for (const d of ['fake', 'home', 'handoff']) rmSync(join(ROOT, d), { recursive: true, force: true })  // shell-home 保留：主 bot 状态跨重启
@@ -44,7 +42,7 @@ const runtime = spawn(process.execPath, [join(SDK, 'scripts', 'start.mjs')], {
   env: {
     ...process.env,
     P2SDK_PROVIDER: 'litellm',
-    P2SDK_LLM_API_KEY: MASTER_KEY,
+    P2SDK_LLM_API_KEY: apiKey,
     P2SDK_LLM_BASE_URL: LLM_BASE,
     P2SDK_HOME: home, P2SDK_HANDOFF: handoff, P2SDK_PORT: '0',
     P2SDK_PATCH: `${saPatch}`, P2SDK_READY_TIMEOUT_MS: '120000',

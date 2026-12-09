@@ -11,10 +11,10 @@ Linux 上，Chief 已能开场、创建成员并把工作交给 worker。团队�
 
 | 时间 | 当时留下的记录 | 课堂上能据此说明什么 |
 |---|---|---|
-| 11 月 11 日 | Autopilot Dev 的历史 README 列出 manager 调研上游、补规格和拆单，开发 Agent 写测试及回执，另一模型重跑和评审。Hivebot 的主控文件和归档工单也保留了这种分工。[当时的开发模板](https://github.com/CrepuscularIRIS/autopilot-dev/blob/8572e559b8a88538140a50081be5ff03f46b58e1/README.md) · [Hivebot 团队规则](../../../CLAUDE.md) · [历史工单验收样本](../../tickets/receipts/T11c.acceptance.md) | 团队用这套方法开发。外组安装 Hivebot 时，DS-Bot 已自带 DSH。 |
+| 11 月 11 日 | Autopilot Dev 的历史 README 列出 manager 调研上游、补规格和拆单，开发 Agent 写测试及回执，另一模型重跑和评审。Hivebot 的主控文件和归档工单也保留了这种分工。[当时的开发模板](https://github.com/CrepuscularIRIS/autopilot-dev/blob/8572e559b8a88538140a50081be5ff03f46b58e1/README.md) · [当时的 Hivebot 团队规则](https://github.com/CrepuscularIRIS/Hivebot/blob/81cd7d48/CLAUDE.md) · [历史工单验收样本](../../tickets/receipts/T11c.acceptance.md) | 团队用这套方法开发。外组安装 Hivebot 时，DS-Bot 已自带 DSH。 |
 | 11 月 20 日 | 旧 GrokBot 原型 B1–B45 封存。本地历史提交 `1c59b648` 记录两种候选的隔离试跑，`af7b5df1` 明确建议选 DS-Bot。公开集成快照 `4b922fde` 保留了两份原文。[试跑记录](https://github.com/CrepuscularIRIS/Hivebot/blob/4b922fde65374e8d3c83c549f266ae5697057bad/work/integration-rebuild/TRIAL-RESULT.md) · [选型建议和理由](https://github.com/CrepuscularIRIS/Hivebot/blob/4b922fde65374e8d3c83c549f266ae5697057bad/work/integration-rebuild/FEATURE-COMPARE.md) | 按团队回顾，继续逐项研究和重做原版行为成本较高；自动化调研提出了复用方案。可直接核对的依据是 DS-Bot 在当时环境跑通了桌面与真实模型，并已有 Chief 开场、成员和群聊；Tobs 的 Web 入口当时未能验证。 |
 | 11 月 20–22 日 | 集成交接记有用户选择由原生 TEAM_TOOLS 主导。随后 `de19fee3` 修复 DSH profile 的 bundle 注册，增加插件激活断言。[交接记录](../../integration-rebuild/STATUS-2026-11-20.md) · [插件接入修复](https://github.com/CrepuscularIRIS/Hivebot/commit/de19fee3) | 工具给出候选和证据，团队采纳后修改 Spec。交付边界也随之明确，桌面和团队协作复用上游，团队负责插件、安装与验收。 |
-| 11 月 26 日起 | Autopilot Dev 在 `58ea86f` 将早期模板替换为可移植的 DSH PTC 插件。[版本变化](https://github.com/CrepuscularIRIS/autopilot-dev/commit/58ea86f481aeb4ddfd8eef293a1fde2fa2aefb8c) | 讲 11 月 20 日的选型时引用历史模板与当日对照表。现有记录给出了推荐内容，未附可定位到某次具体顾问调用的逐条对话。 |
+| 11 月 26 日起 | Autopilot Dev 在 `58ea86f` 将早期模板替换为可移植的 DSH PTC 插件。[版本变化](https://github.com/CrepuscularIRIS/autopilot-dev/commit/58ea86f481aeb4ddfd8eef293a1fde2fa2aefb8c) | 讲 11 月 20 日的选型时引用历史模板与当日对照表。[现行 Hivebot 开发约定](../../../CLAUDE.md)随 DSH 工作流维护。现有记录给出了推荐内容，未附可定位到某次具体顾问调用的逐条对话。 |
 
 ## 我们为什么换了基座
 

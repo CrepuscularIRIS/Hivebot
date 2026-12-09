@@ -7,7 +7,7 @@ set -u
 REPO="${REPO:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../../../.." && pwd)}"
 TRIAL="${TRIAL:-/tmp/bot-demo-047}"
 H="${1:?用法: upgrade-check.sh <home>}"
-export DSH_LITELLM_API_KEY="${DSH_LITELLM_API_KEY:-$(grep LITELLM_MASTER_KEY "$REPO/app/ui/.env" | cut -d= -f2)}"
+: "${DSH_LITELLM_API_KEY:?请先导出你自己的模型网关 key}"
 PROBE=$TRIAL/upgrade-probe
 rm -rf "$PROBE"; mkdir -p "$PROBE"; ln -s "$H" "$PROBE/home-fresh"
 probe() { DSBOT_TRIAL="$PROBE" python3 "$REPO/scripts/fresh_boot_evidence.py" "$@" 2>&1 | sed -E 's/token=[^ ]+/token=<hidden>/g'; return "${PIPESTATUS[0]}"; }

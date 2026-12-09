@@ -4,7 +4,7 @@
 
 ## 1. 让安装器自动配好 DSH 和 SuperAgent
 
-1. 从模型网关提供方取得**这台 Windows 能访问的网关地址、模型 ID 和自己的 key**。地址形如 `https://你的网关/v1`。只有网关运行在这台 Windows 上时，才使用默认的 `127.0.0.1`。key 在安装窗口隐藏输入，保存在当前 Windows 用户下。
+1. 从模型网关提供方取得**这台 Windows 能访问的网关地址、模型 ID 和自己的 key**。地址形如 `https://你的网关/v1`。只有网关运行在这台 Windows 上时，才使用默认的 `127.0.0.1`。key 在安装窗口隐藏输入，保存在当前 Windows 用户下。交给外组时请用接收者自己的 Windows 账户或干净虚拟机，让对方自行输入；预装快照在录入凭据之前制作。
 2. 下载 [Hivebot Windows 增强包 ZIP](https://raw.githubusercontent.com/CrepuscularIRIS/Hivebot/0a0d833cada8893c68c6398985a53c44811377e8/downloads/dsbot-superagent-0.4.7-win-x64.zip)，右键选“全部解压”。自行从[上游 0.4.7 发布页](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.7)下载 **DS-Bot-0.4.7-win-x64.exe**，将它放在解压目录的 **setup.bat** 旁。若已有其他版本或个人会话，先按[完整教程](../../../scripts/win-package/README.md)备份并核对版本。
 3. 打开解压目录，在资源管理器地址栏输入 `powershell` 并回车，粘贴下方这一行。官方基座在当前用户下静默安装，Hivebot 向导接着询问网关地址、模型 ID 和 key。它会核对上游安装包、合并 DSH 配置、注册 SuperAgent 并写安装记录。验收机只需准备上述两份下载和模型账户。想看上游图形向导时可直接双击 setup.bat。
 
@@ -20,7 +20,7 @@
 
 模型没出现或没有回复时，核对网关是否能从 Windows 访问、模型 ID 和 key 是否属于同一账户。从系统托盘完全退出应用，重跑 setup.bat 更正输入，再从开始菜单打开。课堂固定 0.4.7 时，在应用设置 → About 核对版本及自动更新。[完整排障和撤销教程](../../../scripts/win-package/README.md)
 
-**教师预装多次复演时**，若这个 Windows 用户已经通过向导保存 key，可以在解压目录执行下面这段，按提示输入实际网关和模型；随后安装阶段自动运行。请先完全退出 DS Bot。这里的计时归入“预装演示”。
+**教师预装多次复演时**，若当前使用者已经在自己的 Windows 账户中通过向导保存了自己的 key，可以在解压目录执行下面这段，按提示输入实际网关和模型；随后安装阶段自动运行。请先完全退出 DS Bot。这里的计时归入“预装演示”。
 
 ```powershell
 $gateway = Read-Host '请输入这台 Windows 可访问的网关地址（含 /v1）'

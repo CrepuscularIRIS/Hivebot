@@ -16,12 +16,8 @@ OUT="$T/soak-out"; rm -rf "$OUT"; mkdir -p "$OUT"
 HIDE='s/token=[A-Za-z0-9_-]{8,}/token=<hidden>/g'
 
 # 模型网关的 key：引擎进程要从环境里读到 DSH_LITELLM_API_KEY（安装器只登记 provider 的 apiKeyEnv，不存 key）。
-# 默认从仓库的 app/ui/.env 读；也可以用 DSBOT_KEYFILE 指向别的文件（一行以 LITELLM_MASTER_KEY 开头），或事先 export DSH_LITELLM_API_KEY。
-if [ -z "${DSH_LITELLM_API_KEY:-}" ]; then
-  KEY=$(grep -E '^LITELLM_MASTER_KEY[ ]*=' "${DSBOT_KEYFILE:-$REPO/app/ui/.env}" 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d '"\r ')
-  [ -n "$KEY" ] || { echo "没有模型网关的 key：export DSH_LITELLM_API_KEY=… ，或用 DSBOT_KEYFILE 指一个文件"; exit 2; }
-  export DSH_LITELLM_API_KEY="$KEY"
-fi
+. "$REPO/scripts/lib/replay-key.sh"
+load_replay_key || exit $?
 
 echo "== 1/5 fresh-boot：建干净 home =="
 DSBOT_TRIAL="$T" bash "$REPO/scripts/fresh-boot.sh" > "$OUT/fresh-boot.out" 2>&1; FB=$?

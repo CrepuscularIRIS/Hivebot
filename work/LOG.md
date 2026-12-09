@@ -1807,3 +1807,8 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ## 2026-12-09 课堂外组自动配置交接
 
 - [外组交接单](p10-product-polish/classroom/START-HERE.md)复用发布包的 setup.bat，整理首次配置、沿用当前用户 key、真实群聊作业、取证、签字及课后复查。[课堂简报](p10-product-polish/classroom/README.md)补入 11 月的模板、选型和集成提交。Windows 桌面行为沿用[同一包的原始实跑记录](p10-product-polish/evidence/m4-windows-2026-12-09/README.md)；此轮变更限于文档。
+
+## 2026-12-09 开发规范迁移到 DSH，接收者自备模型凭据
+
+- README 与 CLAUDE.md 对照 Autopilot Dev a1a3602 重写。早期模板保留历史引用，现行开发按 DSH PTC、Wish、异步顾问、长期 Goal 和独立 Lite 审查执行。产品继续使用 DS-Bot 内嵌 DSH + SuperAgent。
+- 修复真模型回归、演示及历史实验复跑自动取团队开发 .env 的行为，发布同步排除本地凭据；安装教程改为使用接收者自己的网关、模型和 key。验证范围、命令及对照见[本轮记录](p10-product-polish/evidence/dsh-workflow-credentials-2026-12-09/README.md)。

@@ -18,7 +18,7 @@ f9de231778b619e4e9443d89283365c23fa38cd82eb07e91ca5457c62c8f80ba  ./retry-immedi
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 1eb4a5d73865c64a2d135ec4b1d0120cfaf47bd594a12348b8e14f3e56ac662f  ./scripts/crash-probe.mjs
 b65411ab40d1568f8d9d857d761307db8629276c4806d6cbe00aa7a1a2361ec1  ./scripts/crash-recovery-check.sh
-33bd578feab302d3a94ec1d76b693a64ccb69190631c7944fea366c83f26ab14  ./scripts/gui-up.sh
+0bd721caf05efc158dce53fe71471700d6c851f676616fdf3105e7a0ac7e1000  ./scripts/gui-up.sh
 32dafd8b038c8f902d01dba29d64f90b075d31336607981c13e7db6bfeba6374  ./shots-manual/00-before.png
 60bcdb09ce94a0b7ed653efce980b14f5b5b47257022be774e039a2c572ecce7  ./shots-manual/01-working.png
 61dc174ee38c0e665db5637d9fdf65abe8c9ffdf3598e97220d1a975358a56dc  ./shots-manual/02-engine-stopped.png

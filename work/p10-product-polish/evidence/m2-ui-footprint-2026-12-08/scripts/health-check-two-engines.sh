@@ -5,7 +5,7 @@ REPO="${HIVEBOT_REPO:-/home/lingxufeng/bot}"
 T="${1:?用法: health-check-two-engines.sh <试验目录> <旧版 health-check.sh>}"; OLD="$2"
 RT=$T/squashfs-root/resources/primary-runtime/dependencies/node/bin/node
 APP=$T/squashfs-root/resources/app
-export DSH_LITELLM_API_KEY="$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$REPO/app/ui/.env').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))")"
+: "${DSH_LITELLM_API_KEY:?请先导出你自己的模型网关 key}"
 mkdir -p "$T" && A="$(mktemp -d "$T/k012-a.XXXXXX")" && B="$(mktemp -d "$T/k012-b.XXXXXX")"
 ENGINE_NODE=$RT ENGINE_APP=$APP ENGINE_URLF=$A/engine.url ENGINE_LOG=$A/engine.log
 . $REPO/scripts/lib/headless-engine.sh

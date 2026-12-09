@@ -5,7 +5,7 @@ set -u
 NEW=$1; TAG=$2
 T=/tmp/bot-demo-047; REPO=/home/lingxufeng/bot; APP=$T/squashfs-root/resources/app
 H=$T/home-stale-$TAG; S=$T/sa-state-stale-$TAG; OLD=$T/mut-old
-export DSH_LITELLM_API_KEY=$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$REPO/app/ui/.env').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))")
+: "${DSH_LITELLM_API_KEY:?请先导出你自己的模型网关 key}"
 evals() { python3 -c "import sqlite3; c=sqlite3.connect('file:$S/orchestrator.sqlite?mode=ro',uri=True); print(sum(1 for (v,) in c.execute('select value from thread') if chr(34)+'evaluating'+chr(34) in v))" 2>/dev/null || echo "?"; }
 disp() { python3 -c "import sqlite3; c=sqlite3.connect('file:$S/orchestrator.sqlite?mode=ro',uri=True); print(c.execute('select count(*) from disposition').fetchone()[0])" 2>/dev/null || echo "?"; }
 if [ ! -f $OLD/app/superagent/lib/index.js ]; then

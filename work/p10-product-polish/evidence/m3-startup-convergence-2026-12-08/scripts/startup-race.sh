@@ -3,7 +3,7 @@
 set -u
 H=$1; S=$2; URF=$3; LOG=$4; SPEC=$5
 T=/tmp/bot-demo-047; export REPO=/home/lingxufeng/bot
-export DSH_LITELLM_API_KEY=$(python3 -c "import re;print(re.search(r'^LITELLM_MASTER_KEY[ ]*=(.*)$',open('$REPO/app/ui/.env').read(),re.M).group(1).strip().strip(chr(34)+chr(39)))")
+: "${DSH_LITELLM_API_KEY:?请先导出你自己的模型网关 key}"
 export ENGINE_NODE=$T/squashfs-root/resources/primary-runtime/dependencies/node/bin/node ENGINE_APP=$T/squashfs-root/resources/app ENGINE_URLF=$URF ENGINE_LOG=$LOG
 . $REPO/scripts/lib/headless-engine.sh
 ENGINE_PIDS=""

@@ -5,6 +5,7 @@ r"""证据目录里的 SHA256SUMS 必须跟着仓库走、并且一直是准的�
 去掉过日志之后没有重新生成清单，在 main 上校验不过或漏登记文件——一直没有工具查。
 这里对 work/p10-product-polish/evidence 下每一份 SHA256SUMS 查三件事：路径都是相对它自己目录的；
 在本目录里校验通过；目录里入库的文件没有漏登记的（本地没入库的日志不算）。
+清单里也不许列 git 忽略的东西（__pycache__、.pyc、没入库的文件）。
 
 生成或更新清单，在证据目录里跑（临时文件不要放在本目录，否则 find 会把它也列进去）：
   find . \( -type f -o -type l \) ! -name 'SHA256SUMS*' -print0 | LC_ALL=C sort -z | xargs -0 sha256sum > /tmp/某处/sum
@@ -56,6 +57,19 @@ def tracked_files(directory):
     assert r.returncode == 0, r.stderr
     return [p for p in r.stdout.decode("utf-8").split("\0") if p]
 
+
+def test_no_manifest_lists_what_git_ignores():
+    """清单只列入库的文件。跑 pytest 会在证据目录的 scripts/__pycache__ 里留下 .pyc（被 .gitignore 挡着），
+    重新生成清单时会被 find 列进去——合并以后别的检出里没有它，校验就红（第 27 轮合并后出过）。"""
+    bad = []
+    tracked = {str(m.relative_to(REPO)): set(tracked_files(m.parent)) for m in MANIFESTS}
+    for m in MANIFESTS:
+        for rel in sorted(listed_paths(m)):
+            if "__pycache__" in pathlib.PurePosixPath(rel).parts or rel.endswith((".pyc", ".log")):
+                bad.append((str(m.relative_to(REPO)), rel))
+            elif rel not in tracked[str(m.relative_to(REPO))]:
+                bad.append((str(m.relative_to(REPO)), rel + "（没有入库）"))
+    assert bad == [], bad
 
 def test_no_tracked_evidence_file_is_left_out_of_its_manifest():
     left_out = []

@@ -2153,3 +2153,54 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 入库的那份负向矩阵（第 21 轮的副本）还是 11 行全部非零、leftover=0；它不认新脚本，新脚本的拒绝路径见上一条。
 - 进程：应用 0、引擎 0、Xvfb 0、转发 0。临时文件已清：`/tmp/r26-fi-home`、`/tmp/dsbot-trial/fi-shots`、对照实验的四个日志和两个 home、这一轮的临时脚本。`/tmp/r26-post`（这次回测的输出）在补记入库后删。
 - worktree `/tmp/bot-wt/r26`、分支 `p10-r26-faults`（远端已随合并删掉）与 `p10-r26-log` 在补记入库后删。
+## 2026-12-09 第 27 轮：「在 DS-Bot 设置里粘 key」这条路有了能重放的判据（K-049）
+
+**选题依据。** 没有新的用户指令，待用户定的事项都没答。这一轮做 K-049：两种给 key 的办法里，只有「带环境变量」那种有判据；新手最省事的那种——启动后在 DS-Bot 自己的 Settings → Models → LiteLLM (local) 里粘进去——第 23 轮是人手经调试接口点界面走通的，再回归只能靠人。
+
+**读到的事实（动之前）。** 判定库（第 21 轮）、故障注入判据（第 26 轮）的骨架可以照搬；共用的手 `mp-hands.mjs`（m1-main-path）建成员时等的是「Profile updated」提示条，0.4.9 上那一行在 Bot 自己的聊天里（K-052）；`fault-probe.mjs` 没有往输入框打 key 的命令。
+
+**做了什么。** 新增 `scripts/stored-key-walk.sh`：照根 README「一键开始」的顺序，从全新的隔离 home 走一遍——不带 `DSH_LITELLM_API_KEY` 首启 → 安装 → 启动后在 DS-Bot 的设置里粘 key → 给 Chief 选模型 → 建成员、建群、派活、拿结果 → `health-check.sh`、`model-check.sh`（终端里不带 key）→ 完全退出再启动 → 撤销接入 → 重新接入。结论行与退出码由判定库出；七种前提不成立都拒绝且不建 home。key 只经转发进程和 DS-Bot 的输入框进去，不进它的进程环境。共用的手两处：建成员不再等提示条，改成读 `/api/bot state` 核对职责（0.4.7、0.4.9 都能用）；侧栏行的选择器加 0.4.9 的写法。探针加 `set-key`、`first-screen`。
+
+**验证（DS-Bot 0.4.7，Ubuntu 24.04.5，Xvfb，网关经转发；作者本人实测）。**
+
+- 判据：第二遍从全新的 home 24 项通过、`RESULT: PASS`、退出码 0，17:40:37–17:43:52（3 分 15 秒）。读数：粘完 key 4.4 秒后首屏变成「Pick a model for me first」；建成员 213 毫秒、建群 164 毫秒；文件 30 秒落盘；Chief 回话、侧栏空下来 16.1 秒；重启后 5 秒回 PONG；重新接入后 3 秒回 PONG。
+- 第一遍（17:14:07–17:18:31）`RESULT: FAIL (3)`，退出码 1——见下面「第一遍为什么没过」。
+- 单测：`stored_key_walk_test.py` 8 条；全量 `python3 -m pytest -q scripts/tests` 191 passed（合并前）。
+- 六张截图逐张打开看过，画面里没有 key；两份运行日志按真实 key 的值扫描 0 处。
+
+**第一遍为什么没过（都是我自己的错，H-65、H-66）。** S6a：改共用的手时把「把职责填进 Instructions」那一行一起删了，读状态的表达式里占位符又多包了一层引号（页面报 `SyntaxError: missing ) after argument list`）。S9b、S10b：判据把撤销后的样子想错了。撤销接入只还原我们的 profile，不动使用者的 Bot、会话、凭据；Chief 选过的模型存在 Bot 自己的资料里——实测撤销后 Chief 的聊天还在、仍能回话，重新接入后首屏直接可用。判据按真实行为改写：S9 看「我们的东西撤干净了」（profile 里没有 litellm provider、没有 key、界面上没有我们的模型按钮），S10 看「Chief 直接可用」。这是 DS-Bot 的行为，不是缺陷，证据 README 写明。
+
+**排障绕的路（H-67）。** 找 S6a 的原因花了二十多分钟：先怀疑选择器、又怀疑页面版本，逐条手工重放；最后给求值函数加一行 stderr 打印，一眼看到 `b.name === ""Recorder-E""`。改文件时补丁脚本连出五次错（JS 数组拼多行文本漏逗号、Python 一行里混了中文引号和转义、行号按 1 起算却按 0 起删、按行号删五行结果差一行、`src.index` 写成不存在的函数）。教训：改文件优先用 edit 工具做定点替换；想看脚本到底发了什么，先给它加打印，别手工重放。
+
+**独立审查没做成。** 仍受 K-014 限制，本轮没有第二家人看过。
+
+**入库前的检查。** `bash -n`、`node --check` 全过；清单：m13 10 条、m1-main-path 15 条、m3-fault-injection 18 条全过（后两份因为改了共用的探针和手而重新生成）；改动文件按真实 key 的值扫描 0 处。
+
+**提交与合并。** 提交 6790e6be（23 个文件 +606 −16）→ PR #54 → 合并 0185b2c6（22:52Z）。
+
+**合并后回测（main 0185b2c6）。** 回测驱动第一遍有两处是我的错（H-70）：`ac1-walk.sh` 没带 key（它要求先 export），`main-path-walk.sh` 只给了 2 个参数（要 5 个）——两条都被判据拒绝（退出码 1 / 2，没有假通过）；参数给对后重跑，结果见下。全量测试在主工作区红了两条——又是一次「worktree 里全绿、合并后才红」（和第 24 轮的 H-59 同一种）：
+
+- `stored_key_walk_test.py::test_refuses_without_a_key` 超时 60 秒：测试把 `DSH_LITELLM_API_KEY` 设成空串，判据把「设了但是空」当「没给」，去读默认的 key 文件 `<仓库>/app/ui/.env`——主工作区里这个文件真实存在，于是不拒绝、起了 Xvfb 和转发往下跑。worktree 里没有这个文件，所以是绿的。判据的回退行为是对的（真实用户靠它）；错在测试碰了真实文件。修法：测试一律把 `DSBOT_KEYFILE` 指到一个不存在的文件。
+- `evidence_checksums_test.py`：m1-main-path 的清单里多了一行 `./scripts/__pycache__/mp_evidence.cpython-313.pyc`——我在 worktree 里跑过 pytest，证据目录的 `scripts/__pycache__` 里留下 .pyc（被 .gitignore 挡着），重新生成清单时 `find` 把它列了进去。修法：清单去掉这一行（14 条全过）；单测加一条「清单里不许列 git 忽略的东西，也不许列没入库的文件」，反例（往清单里塞一行 `__pycache__/x.pyc`）确认会红。
+- 另外查明：PR #54 入库的重放脚本 `m13/scripts/run-stored-key-walk.sh` 把仓库根少算了一级（往上四层，应是六层），在 main 上一跑就报「没有网关 key」退出 3——入库前我只对它做了 `bash -n`，没有实走。已改，并加一条自检（找不到 `scripts/stored-key-walk.sh` 就停）。
+
+- 修好这三处之后（worktree r27b）：全量 192 passed（多一条清单守卫）；主工作区用同一份测试、同一份清单也过（13 passed，临时拷过去跑的，跑完还原）。
+- 新判据在 main 上用入库版重放脚本实走一遍（判据是 main 上的，重放脚本是修好的那份）：18:05:43–18:09:06，24 项通过、`RESULT: PASS on DS-Bot 0.4.7（repo 0185b2c6；试验目录 /tmp/dsbot-trial）`，退出码 0（3 分 23 秒）；粘完 key 4.4 秒后首屏变成「Pick a model」；文件 28 秒落盘；重启后 3 秒回 PONG；重新接入后 2 秒回 PONG。它不带 key、也不给 key 文件时拒绝（「没有网关 key」，没建 home）。
+- 负向矩阵（main）：21 行全部非零，leftover=0。
+- 首启回归 `fresh-boot.sh`：`RESULT: PASS on DS-Bot 0.4.7（repo 0185b2c6；试验目录 /tmp/dsbot-trial）`，退出码 0（A2.5 绑定 262 毫秒）。
+- 干净安装实走 `ac1-walk.sh`：`RESULT: PASS on DS-Bot 0.4.7（repo 0185b2c6；Ubuntu 24.04.5 LTS；运行目录 /tmp/r27post/ac1）`，退出码 0，140.1 秒。
+- 主路径判据 `main-path-walk.sh`（用的就是改过的手）：`RESULT: PASS on DS-Bot 0.4.7（repo 0185b2c6…）`，退出码 0；建成员 0.67 秒、建群 3.43 秒、发出到文件落盘 20.84 秒、从启动到拿结果 56.56 秒。
+- 进程：应用 0、引擎 0、Xvfb 0、转发 0。
+
+**等用户定。** 没有新增。仍挂着：升不升 0.4.9（建议不升）；安装器要不要默认替用户关掉自动更新；其余六份判据脚本和 `fresh-boot.sh` 要不要接入判定库；K-043；PR #29 是否合并；第 11 轮事故；崩溃恢复口径；A/B/C（K-013）；断网多久判超时（K-031）；独立审查；Windows 虚拟机。
+
+**教训。**
+
+- 测试不能碰开发机上才有的真实文件：凡脚本有「环境变量为空就读默认文件」的回退，测试要把那个文件指到不存在的路径。
+- 在 worktree 里跑过 pytest 再生成清单，先把 `__pycache__` 排除掉；生成清单的命令现在有单测守着。
+- 入库的脚本光做 `bash -n` 不算验证，要实走一遍（哪怕只是一条拒绝路径）。
+- 想知道脚本在页面上发了什么，给它加打印；手工重放慢且容易漏。
+- 跑回测前先读一遍脚本的用法行；判据把参数不对拒绝掉是对的，但白跑一遍、多花了五分钟。
+- 别在主工作区里「顺手」重新生成清单：那里有别人的未提交改动。证据目录的改动一律在 worktree 里做。
+
+**收尾。** 修好的三处与日志走 PR #PRNUM；worktree `/tmp/bot-wt/r27`、`/tmp/bot-wt/r27b`、分支 `p10-r27-storedkey`、`p10-r27-log`、`/tmp/r27*`、`/tmp/r27post*` 在合并后删。进程：应用 0、引擎 0、Xvfb 0、转发 0。另一个会话在主工作区里没提交的 15 行和 `classroom/` 原样。

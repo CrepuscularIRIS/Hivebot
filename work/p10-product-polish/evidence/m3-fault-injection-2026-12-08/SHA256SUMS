@@ -6,7 +6,7 @@
 d60f9b429393610d92afce7b1e1ce2cb46a233f46697eb48268c69401bb20d8e  ./model-check-real-gateway.txt
 e7cae9ea563921715affcf399772399709790996e2cd580e7e3cb2f6296b7fdb  ./model-check-test.txt
 d333680f18105949490f64704398fc714f71ab4e5781eadaaef803964711e0bd  ./scripts/fault-injection-check.sh
-7eaf1ba5965c61f05e9b28dc4c3fe24e6cde8e87a6c3f701ab24f0247dbe48ca  ./scripts/fault-probe.mjs
+d8c3012d4a17f16879de7b07a008ca6f44baac42292b9e96bb5395b2614fc639  ./scripts/fault-probe.mjs
 1eb90a0f4ebf5d876c9322f086d8177b8be2452c55d881602245a0f66de5632e  ./scripts/gateway-proxy.mjs
 33bd578feab302d3a94ec1d76b693a64ccb69190631c7944fea366c83f26ab14  ./scripts/gui-up.sh
 bc27e90cfb14e230dcde33336812ee83b222266ded7fbccdb2488068bf1da8c7  ./shots-manual/01-gateway-down-card.png

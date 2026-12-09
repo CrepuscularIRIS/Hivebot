@@ -1,0 +1,1 @@
+/tmp/bot-wt/r21/work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh: line 10: 1: 用法: ac1-walk.sh <运行目录> <已下载的 0.4.7 AppImage>

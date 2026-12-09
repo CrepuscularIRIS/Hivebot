@@ -1,0 +1,4 @@
+[pos5] start 10:43:14 head=76295631 mp=36e33373922ff009 ac1=9f42e4d8f5cea2e1 lib=12dab00af6107cfe
+[pos5] ac1 done 10:45:37 10:45:34	T+138.1	RESULT: PASS on DS-Bot 0.4.7（repo 7629563；Ubuntu 24.04.5 LTS；运行目录 /tmp/r21-ac1） ac1 rc=0 
+[pos5] mp done 10:47:07 [10:47:07 T+86.56s] RESULT: PASS on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/r21-ac1/home；home /tmp/r21-ac1/home） mp rc=0 
+[pos5] end 10:47:10 app=0 engines=0 xvfb9x=0

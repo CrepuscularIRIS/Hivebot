@@ -1,0 +1,4 @@
+base: DS-Bot ?（基线 0.4.7；试验目录 /tmp/negmatrix-nope/trial）
+注意：这次判据跑在 DS-Bot  上，不是基线 0.4.7——结论只对这个版本成立。
+  FAIL  试验目录里没有 DS-Bot 的 node / resources/app（/tmp/negmatrix-nope/trial/squashfs-root）
+RESULT: FAIL (1) on DS-Bot （repo 76295631；试验目录 /tmp/negmatrix-nope/trial）

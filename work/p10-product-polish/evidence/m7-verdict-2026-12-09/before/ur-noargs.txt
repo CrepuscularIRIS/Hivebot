@@ -1,0 +1,1 @@
+/home/lingxufeng/bot/work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh: line 18: 1: 用法: uninstall-restore-check.sh <试验目录> <输出目录>

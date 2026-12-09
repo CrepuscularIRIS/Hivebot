@@ -1,0 +1,12 @@
+ecf5389a841837b3feb8f4cfd63b1ef0c14c73f3f1349eac65f9b50a354836e1  DS-Bot-0.4.9-win-x64.exe
+ecf5389a841837b3feb8f4cfd63b1ef0c14c73f3f1349eac65f9b50a354836e1  DS-Bot-win-x64.exe
+32c2afa4432d9f8fd9af05336ac81cd5d69d267d149f64a477dc12507d36dbf1  DS-Bot-0.4.9-mac-arm64.zip
+32c2afa4432d9f8fd9af05336ac81cd5d69d267d149f64a477dc12507d36dbf1  DS-Bot-mac-arm64.zip
+4d7d548965d842fdf135524076b500bd6806afa0560ddcabfdf97dc7489d16f3  DS-Bot-0.4.9-mac-x64.zip
+4d7d548965d842fdf135524076b500bd6806afa0560ddcabfdf97dc7489d16f3  DS-Bot-mac-x64.zip
+13f010e7f8bab6d3c88f749f00a0305e8f5fddc5d662b6a0bec21116aff4fc63  DS-Bot-0.4.9-linux-x86_64.AppImage
+13f010e7f8bab6d3c88f749f00a0305e8f5fddc5d662b6a0bec21116aff4fc63  DS-Bot-linux-x86_64.AppImage
+60eddeeba1c8c2bcacdb97ea47d71d0e1f5c994761f277dbbec3fcecdf309a33  DS-Bot-0.4.9-linux-amd64.deb
+60eddeeba1c8c2bcacdb97ea47d71d0e1f5c994761f277dbbec3fcecdf309a33  DS-Bot-linux-amd64.deb
+3e0fd39679a1c9b042c7d40f400d080693256617ea8d441ee6d685b0d4cfef76  DS-Bot-0.4.9-android.apk
+3e0fd39679a1c9b042c7d40f400d080693256617ea8d441ee6d685b0d4cfef76  DS-Bot-android.apk

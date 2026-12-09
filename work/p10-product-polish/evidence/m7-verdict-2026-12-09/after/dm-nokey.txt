@@ -1,0 +1,2 @@
+REFUSED：缺文件：找不到 AppImage：/tmp/negmatrix-nope/x.AppImage（请从上游下载后把路径传进来）
+RESULT: REFUSED on 演示（退出码 3）——前提不成立，不能当通过

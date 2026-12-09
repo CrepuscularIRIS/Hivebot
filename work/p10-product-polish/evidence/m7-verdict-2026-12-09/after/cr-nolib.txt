@@ -1,0 +1,2 @@
+/tmp/bot-wt/r21/work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh: line 24: /tmp/negmatrix-nope/empty-repo/scripts/dsbot-provision/runtime.sh: No such file or directory
+找不到 /tmp/negmatrix-nope/empty-repo/scripts/dsbot-provision/runtime.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？

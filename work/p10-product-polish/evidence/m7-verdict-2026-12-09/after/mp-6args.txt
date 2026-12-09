@@ -1,0 +1,3 @@
+用法：DSH_LITELLM_API_KEY=… bash main-path-walk.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <输出目录>
+[10:42:30 T+.0033s] REFUSED：参数要 5 个，收到 6 个
+[10:42:30 T+.0818s] RESULT: REFUSED on 主路径（退出码 2）——前提不成立，不能当通过

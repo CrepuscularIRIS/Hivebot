@@ -1,0 +1,2 @@
+/tmp/bot-wt/r21/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 49: /tmp/negmatrix-nope/empty-repo/scripts/lib/verdict.sh: No such file or directory
+找不到 /tmp/negmatrix-nope/empty-repo/scripts/lib/verdict.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？

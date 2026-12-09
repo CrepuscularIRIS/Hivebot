@@ -1,0 +1,1 @@
+缺文件：找不到 AppImage：/tmp/negmatrix-nope/x.AppImage（请从上游下载后把路径传进来）

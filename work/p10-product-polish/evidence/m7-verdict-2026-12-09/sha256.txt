@@ -1,0 +1,9 @@
+8b9368a76d258eb90612a173adfb59fded6540e3c25503fdc4d5d7550bccc39b  scripts/demo/demo-run.sh
+36e33373922ff009dbfd38f147aab84211f378d77c4f309856325b7672f8c77b  work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh
+b22b4f37768fcbc49d8e166a3ba351f2c8d15bff90243f369e79f563d5ab0f3b  work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh
+475b8b79e8a361c70aa1037c96324453d12c83620e569d08285b05e6d56ed32c  work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/gui-up.sh
+12dab00af6107cfe130589b546d1d17d1312ae7c9fd0c5ea9a0a7cd66010fb38  work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-lib.sh
+9f42e4d8f5cea2e109c030cde0815d81b1ea013b3a8ff3ba4b7be2a5bd685b6c  work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh
+fa20a6b265e5b8737673911007faa4ce35c5ae20198b4cc41f5d0c6282806414  scripts/lib/verdict.sh
+ad1045d0bf99f0acedafaf917695e357022e77bc7cc804798277af75e326897e  work/p10-product-polish/evidence/m1-version-gate-2026-12-08/scripts/version-gate-check.sh
+25434ec91c550e49afc7ab2c1477dd3824d2bd527056c92f3de7830769614e0a  scripts/tests/verdict_library_test.py

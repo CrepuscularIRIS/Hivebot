@@ -1,0 +1,7 @@
+[pos4] start 10:30:22 head=76295631 dm=8b9368a76d258eb9 mp=36e33373922ff009 cr=b22b4f37768fcbc4 gui=475b8b79e8a361c7 lib=12dab00af6107cfe
+[pos4] demo done 10:33:57 [10:33:57 T+215.2s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 7629563；Ubuntu 24.04.5 LTS；运行目录 /tmp/r21-demo4） demo rc=0 
+[pos4] mp done 10:39:42 [10:39:42 T+341.7s] RESULT: FAIL (1) on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial；home /tmp/dsbot-trial/home-fresh） mp rc=1 
+[pos4] crash done 10:42:25 RESULT: PASS on DS-Bot 0.4.7（repo 76295631；试验目录 /tmp/dsbot-trial） crash rc=0 
+matrix-after(final) rc=0
+[pos4] matrix done 10:42:31 leftover=--- 进程核对：leftover=0  真实 ~/.ds-bot=0
+[pos4] end 10:42:31 app=0 engines=0 xvfb9x=0

@@ -1,0 +1,2 @@
+base: DS-Bot 读不到（基线 0.4.7；试验目录 /tmp/negmatrix-nope/trial）
+FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 读不到（/tmp/negmatrix-nope/trial/squashfs-root）——换了版本的结论不作数。换回基线的解包目录，或用 DSBOT_EXPECT_BASE=<版本> 放行（结论只对该版本成立）。

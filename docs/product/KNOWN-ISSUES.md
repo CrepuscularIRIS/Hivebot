@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-09（第 17 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，还没跟）。
+更新到 2026-12-09（第 18 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9，都还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -17,6 +17,7 @@
 | K-019 | 自动回归 `fresh-boot.sh` 的 A4-worker 偶发判失败（2026-12-08 到第 7 轮为止 14 次里失败 1 次；观察到的两次都在 DS-Bot 0.3.8 引擎的回归里；0.4.7 上到第 14 轮为止，连跑 12 次加此前的各次都没再出现）：结果文件在，但会话记录里认不出是谁写的。原因没查清——那两次的现场没有留下来 | 合并门禁偶尔要重跑；可能是判据漏认某种写入方式（cp、mv、python 这类写法现有规则确实认不出，12 次里模型没这么写过） | 未修（低频、未复现）。第 13、14 轮起回归在 A4-worker 不是 PASS 时保留现场并逐会话打印原因，再出现时能直接定位 | work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/README.md；那次失败的输出 evidence/m2-ui-footprint-2026-12-08/fresh-boot-a4-worker-fail-038.txt |
 | K-030 | key 不对时 DS-Bot 界面只转述网关的原话：「LiteLLM (local) refused this request (400). No connected db.」，看不出是 key 的问题（根子在网关：LiteLLM 不配数据库时，对不认识的 key 就回这一句） | 新手会以为是数据库、插件或 DS-Bot 的毛病 | 未修（根子不在我们；已加 `scripts/model-check.sh`、教程第 8 步和排障表） | evidence/m3-fault-injection-2026-12-08/
 | K-031 | 断网（请求发出去没有回音）时，DS-Bot 每 5 分钟才判一次超时，最多重试 5 次，最长约 25 分钟才出最终报错；期间只有计时和停止按钮 | 演示时像卡死 | 未修，要不要改默认值待定（我们模型路由的 `streamIdleTimeoutMs` 可以调小：实测 60000 时 61 秒出第一次重试提示；代价是慢加载、长静默的回答会被打断） | 同上
+| K-043 | Linux 上没有发行包：要装只能 `git clone` 整个仓库。clone 下来 0.5 GB 上下（`work/` 324 MB、`app/` 90 MB、`.git` 135 MB，2026-12-09 本机量），其中真正装进 DS-Bot 的插件只有 1.3 MB 左右；本机 clone 用了 58 秒 | 网慢的人光 clone 就要好几分钟，也不像个产品该有的分发方式。Windows 那边已经是「下载增强包 zip」 | 待定（要你拍板：要不要给 Linux 也发一个增强包 zip，仓库只留源码和证据） | AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md` |
 
 ## 二、归 DS-Bot 的限制与行为说明（不是我们能修的；演示和验收时要绕开或说明，其中写明「不是缺陷」的只是行为记录）
 
@@ -36,6 +37,7 @@
 | K-036 | Bot 在等后台任务（`job_output wait`）时，状态接口 `/api/bot` 的 `activity` 不能当「它在不在干活」的判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲（键为空）。界面上的「On it…」不是从它来的；这段时间界面上并不像卡住——侧栏写「On it…」、会话页有带计时的状态行和停止键（第 12 轮复核）。另：等待期间状态行有时只写笼统的「On it…」，不说在等什么；Chief 派完活自己的页面上没有「正在等谁」的常驻标记，只有委派标记和它的说明 | 归 DS-Bot，不是缺陷；写自动判据时看侧栏文字或会话事件，不看 `activity` | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md |
 | K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活 | 用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记） | 说明（归 DS-Bot，模型的开场行为，我们不改） | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
+| K-042 | Linux 上 DS-Bot 没有应用菜单，也没有退出的快捷键：关窗口只是把它藏起来（留在系统托盘），引擎照常在跑；退出只能走托盘菜单的 Quit DS Bot。桌面上没有托盘图标时（有的 GNOME 桌面默认不显示），只能结束进程——给主进程发 SIGTERM 后约 10 秒引擎自己收干净、不留 `state.lock`（2026-12-09 实测一次） | 上游 `resources/app/src/main.mjs`:2398（非 macOS 上 `Menu.setApplicationMenu(null)`）、`shell.mjs`:331–332（«The app stays in the tray: a closed window is not a closed app»）、`tray.mjs`:220；AC-1 实走 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。教程第 1 步已写明 |
 
 ## 三、已经修掉的（留档）
 

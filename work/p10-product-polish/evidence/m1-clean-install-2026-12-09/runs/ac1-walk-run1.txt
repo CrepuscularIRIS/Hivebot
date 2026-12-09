@@ -1,0 +1,41 @@
+	S0.1 准备：git clone（Ubuntu 24.04.5 LTS）
+	  OK   W1a git clone 成功（58.09 秒）
+	S0.2 chmod +x，在下载目录里核对 sha256
+	  OK   W1b sha256 对得上
+	S1.1 第 1 步："$APPIMAGE" 首启一次
+launched
+	  NOTE AppImage 直接启动没出窗口，第一行输出：dlopen(): error loading libfuse.so.2
+	S1.1b 按 README 排障「系统缺 FUSE」：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+extract rc=0
+	  NOTE 解包用时 6.567 秒，占盘 1.4G
+launched
+	  OK   W2b 首启后窗口出来了（启动到窗口页 1.012 秒）
+	  NOTE 更新对话框：点了 Not now（焦点原来在 Download 上）
+	  OK   W2c 隐私框：点了 Turn all off（对话框自己关了）
+	  NOTE 首屏文字：[Chief — DS Bot | http://127.0.0.1:33417/] Chief/Memory updated/Hi, I'm Chief. I don't have a model yet. How do you want to set one up?/Sign in to DeepSeek/Op
+	  NOTE 关窗口不等于退出：窗口关掉后应用和引擎都还在运行（上游设计：留在托盘里）
+	S1.2 完全退出（托盘菜单 Quit DS Bot；这里用 Browser.close 代替）
+Browser.close sent
+	  OK   W2e 退出后应用进程 0、引擎 0
+	  OK   W2f 第 1 步的 ls：profile 骨架三个文件都在
+	  OK   W2g 退出后没有 state.lock
+	S2 第 2 步：key 用方法 B（同一个终端里 export；本脚本从环境继承，不打印）
+	S3 第 3 步：provision.sh "$HOME" --appimage "$APPIMAGE"（首次安装含构建插件）
+	  OK   W4 安装成功（27.01 秒；含构建插件）
+	S4 第 4 步：同一个终端启动，给 Chief 选模型
+launched
+	  OK   W5a 启动到窗口页 1.012 秒
+	  OK   W5b 第 2 步的自检：引擎输出 1（变量传到了）
+	  OK   W6a 首屏有「LiteLLM (local)」分组和 glm-5.3-flash 按钮
+	  ..   点了 glm-5.3-flash，等开场
+	  OK   W6b 点了模型之后 9.569 秒出开场
+	S5 第 5 步：DSBOT_HOME="$HOME" scripts/health-check.sh
+	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
+	S8 第 8 步：scripts/model-check.sh（key 在环境里）
+	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+	收尾：退出应用
+Browser.close sent
+	  OK   W9 退出后应用进程 0、引擎 0
+(standard_in) 1: syntax error
+	TIMES clone=58.09 秒  provision=27.01 秒  出开场=9.569 秒  从 clone 到 SuperAgent 就绪合计= 秒（不含下载 AppImage；含测试员看界面的几秒）
+	RESULT: PASS on DS-Bot 0.4.7（repo 88e63db；Ubuntu 24.04.5 LTS；运行目录 /tmp/ac1-run）

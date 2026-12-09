@@ -1,0 +1,7 @@
+L0 gui up (cdp 9444); dialogs: nothing-to-dismiss
+chief=session-9471ec13-5870-49ea-ab82-25da8964c6a6 worker=session-a058223b-c690-4ba4-beab-248a47e07e66（TEAM_TOOLS，last turn 5）
+  L1 OK: worker 开始干活（turn 5 → 6）
+  L2 FAIL: 没等到「先忙后空闲、文件未出现」的窗口：{"busy":"working","idle":"idle","secs":23}
+after-close: app=0 engines=0 lock=0
+RESULT: FAIL (1)
+exit=1

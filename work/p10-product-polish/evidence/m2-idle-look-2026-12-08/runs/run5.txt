@@ -1,0 +1,9 @@
+L0 gui up (cdp 9444); dialogs: nothing-to-dismiss
+chief=session-9471ec13-5870-49ea-ab82-25da8964c6a6 worker=session-a058223b-c690-4ba4-beab-248a47e07e66（TEAM_TOOLS，last turn 9）
+  L1 OK: worker 开始干活（turn 9 → 10）
+  nav: ERR js: SyntaxError: Invalid regular expression: missing /
+  L2 OK: worker 的 activity 先是 working，22:29:43 变成空闲
+  L2 FAIL: 读到空闲时结果文件已经存在（mtime 22:29:40）——这次没碰到等后台任务的窗口
+after-close: app=0 engines=0 lock=0
+RESULT: FAIL (1)
+exit=1

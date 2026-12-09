@@ -1,0 +1,21 @@
+L0 gui up (cdp 9444); dialogs: nothing-to-dismiss
+chief=session-9471ec13-5870-49ea-ab82-25da8964c6a6 worker=session-a058223b-c690-4ba4-beab-248a47e07e66（TEAM_TOOLS，last turn 18）
+  L1 OK: 23:08:15 侧栏 worker 那行变成：'chief=Chief Chief of Staff', 'worker=TEAM_TOOLS On it…'
+  页面求值延迟：最大 252 毫秒；超过 500 毫秒 0 次、超过 2 秒 0 次（共 217 次）
+  L2 OK: 23:08:25 读页面，这时结果文件还没出现
+  worker 页（23:08:26，侧栏 'chief=Chief Chief of Staff', 'worker=TEAM_TOOLS On it…'）: {"nav": true, "stop": ["Stop generating Stop generatin"], "label": null, "tail": "ad earlier | Today 10:43 PM | Message from | Chief | Message from | Chief | Message from | Chief | Message from | Chief | Picked up its work after a restart | Message from | Chief | Message from | Chief | NEW | Message from | Chief | Wait 40 seconds before writing file… | · 11s"}
+  chief  页（23:08:27，侧栏 'chief=Chief Chief of Staff', 'worker=TEAM_TOOLS On it…'）: {"nav": true, "stop": [], "label": null, "tail": "y Bot: first run the shell command sleep 40, then create a file idle-look-1796789290.txt containing the word done in the team workspace. | 11:08 PM | Delegated to | TEAM_TOOLS |  | 已派出（工单 #W14）：先 sleep 40，再写 idle-look-1796789290.txt，完成后我汇报。 |  | 11:08 PM"}
+  侧栏文字的时间序列（相对探针起点秒 = worker ‖ Chief）: 17s TEAM_TOOLS On it… ‖ Chief Chief of Staff | 59s TEAM_TOOLS 你好！我是 TEAM_TOOLS，团队的工具执行 Bot，擅长用文件和命令直接干活。想从哪里开始？ ‖ Chief Chief of Staff
+  活干完后侧栏文字消失于 23:09:10
+  最后一次读 state：用时 8 毫秒；activity worker/Chief = idle/thinking；work.bots[worker] = null；live[worker] = null
+  等待中途读一次 state（读页面的同一时刻）：用时 8 毫秒；activity worker/Chief = working/idle
+  worker 的 bots 条目键: 
+  L3 OK: worker 在等后台任务：侧栏写着 On it…；会话页有 stop 按钮或 Working 类字样
+  L4 观察: Chief 侧栏 'chief=Chief Chief of Staff', 'worker=TEAM_TOOLS On it…'；会话页是空闲的样子（没有 stop 按钮、没有 Working 类字样）
+  L5 OK: 结果文件落盘（23:09:06）：done
+  L5 OK: 活干完后侧栏：BUTTON¦92¦66¦Chief Chief of Staff¦session-9471ec13-5870-49ea-ab82-25da8964c6a6 | BUTTON¦12¦199¦TEAM_TOOLS 你好！我是 TEAM_TOOLS，团队的工具执行 ¦session-a058223b-c690-4ba4-beab-248a47e07e66
+  L5 OK: 活干完后 worker 会话页回到空闲
+chief: {"sessionId":"session-9471ec13-5870-49ea-ab82-25da8964c6a6","latestTurn":30,"preview":"W14 完成：`sleep 40` 已跑（退出码 0），idle-look-1796789290.txt 已写入，内容 `done`。"}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS
+exit=0

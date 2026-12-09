@@ -1753,3 +1753,15 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 教训（续）：⑤ 回归输出必须写明被测对象的版本，否则「通过」没有主语——这正是我这轮给安装器加版本门槛的理由，先在自己的回归上应验了。
 - **事故（21:42 到 21:45，我的操作失误）**：PR #24 的提交用了 `git add scripts work docs docs-public`，把别的任务的未跟踪文件 `work/phone-link/pair-qr.png` 一并提交并推送；仓库 `CrepuscularIRIS/Hivebot` 是**公开**的（`gh api`：visibility public，之前一直当成私仓）。二维码内容是 `dsbot://` 开头、196 个字符、带一段 20 位以上随机串的配对链接（只看了结构，没有外传）。已做：PR #25（合并提交 ff424276）把它从仓库树里拿掉——在树里存在了约 3 分钟；随后 pull 把本地那份当成删除处理，已从提交 8578709a 里原样恢复（sha256 相同），`.git/info/exclude` 加了 `work/phone-link/`；`work/phone-link/APK-BUILD-NOTES.md` 和 `scripts/phone-link/` 是用户 11-21 自己提交的，与此无关。没做、等用户定：改写历史并 force-push（不可逆，而且 GitHub 上 PR #24 的引用和缓存副本要找 GitHub Support 才能彻底清掉）；真正有效的补救是让这个配对码失效。教训记在 `work/LEARNINGS.md`。
 - 收尾：main=ff424276；pytest 82 passed；引擎 0。
+
+## 2026-12-08 第 12 轮：复核「Bot 等后台任务时界面上像不像卡住」（M3）
+
+- 做了什么：把第 10 轮顺带发现的那条（worker 等 `job_output wait` 时状态接口的 `activity` 是空闲）拿到图形界面上核对。结论：不像卡住。worker 等后台任务时侧栏那一行写「On it…」，它的会话页底部有带计时的状态行（「On it… · 25s」「Wait 40 seconds before writing file… · 11s」）和停止键（Stop generating）；Chief 派完活自己的页面是空闲的样子，留有「Delegated to TEAM_TOOLS」标记和它自己的说明；活干完侧栏换回原样。页面没有卡：等待期间 217 次页面求值最慢 252 毫秒。
+- 状态接口的 `activity` 不能当判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲。查了上游实现（`ds-bot/src/host/turns.js` 的 `activityView`，按会话事件置位，空键就是没有），界面的「On it…」不是从它来的。记为 K-036。
+- 判据：`work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh`（L1 侧栏出现「在干活」、L2 读页面时结果文件还没出现、L3 worker 有可见的在干活指示、L4 Chief 页面观察项、L5 活干完回到空闲、收尾引擎 0 无锁）。探针 `crash-probe.mjs` 在崩溃恢复那份的基础上加了 `navdump`、`activity`、`uistate`、`idle-look`（两段：先读界面并停在 worker 页让脚本截图，再等侧栏变闲）。
+- 实测：0.4.7 图形界面上 run12、run13、run14 三次 PASS；留证 run14（输出 `idle-look-check.txt`，等待中的两张截图 `shots/02-worker-page.png`、`03-chief-page.png`，已目视核对）。14 次运行的输出都留着。
+- 如实说明：① 判据脚本前 11 次运行都没成，全是脚本自己的毛病（把 activity 当前提；探针打印后不退出，每次调用拖到 timeout 120 秒；把慢的调用排在读界面前面；侧栏按钮的属性没看清；几处括号、转义、匹配串的笔误）。② run12、run13 的截图是探针结束后截的，画面是空闲状态，所以把探针拆成两段才有 run14 等待中的画面。③ 留证的 run14 里 home 有前后两件活（上一次失败的尝试在报错前已把消息发出去，Chief 重启后自己核实并补派成 W15，这次的消息排成 W16）；读界面的时刻 worker 在等 W15 的后台任务，判据核对的是这次的文件，成立。顺带看到被重启打断的委派 Chief 会先核实再补派、不重做已落盘的。
+- 文档：KNOWN-ISSUES 加 K-036、标题改第 12 轮；PLAN 附录 B 那条打勾；RELEASE-NOTES 回归一节加一条。
+- 没做：真实显示器上人工看（只在 Xvfb 上看过）；「On it…」与具体状态行什么时候切换没查；Windows 上的健康检查脚本；0.4.8 跟不跟等用户答复。
+- 教训：① 观察性判据先把现场（时间线、侧栏文字的时间序列、截图）记下来，再谈通过不通过——这次定结论靠的是 `soak-timeline.py` 和截图，不是我先写的断言；② 别把上一轮的观察（activity=空闲）升级成前提，先看上游实现；③ 探针输出后要显式退出，否则「读界面」会悄悄晚十几秒；④ 页面表达式用真实的 JS 写再 `JSON.stringify` 嵌进字符串，别手写转义（这次正则的 ``n`、``b` 被吃掉、少半边括号，来回改了七八次）；⑤ 给探针加参数位次要同步改解构。
+- 收尾：见本条下面的 PR 记录。

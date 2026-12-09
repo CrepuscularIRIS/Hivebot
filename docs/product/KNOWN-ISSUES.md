@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-09（第 16 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，还没跟）。
+更新到 2026-12-09（第 17 轮），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -37,8 +37,6 @@
 | K-039 | Chief 新建的 worker 在开场那一轮会向用户提一个问题（`ask_user`，带选项）；没人回答时侧栏一直显示「Waiting for your answer Nm」和问号角标，计时一直在走。它照常接活 | 用户可能以为它在等自己回答；也让「看侧栏判断在不在干活」的自动化判据误判（我们自己的判据已改成看别处的标记） | 说明（归 DS-Bot，模型的开场行为，我们不改） | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md 第 14 轮（时间线 2026-12-09 00:31:32 的 ask_user） |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
 
-| K-040 | 撤销接入后，`<home>/.ds-bot` 里仍留着插件自建编排会话的文件：`sessions/--<状态目录>--/orchestrator-<hash>/`（session.lock、session.v4.jsonl.zstd）、`storages/session_projcache/sessions/orchestrator-<hash>.json`，`storages/workspace.json` 里多一条工作区记录（路径就是插件的状态目录）。这是插件启动时自己建的会话（`runtime.ts` 的 `sessions.ensure(ownMasterId, stateDir, …)`），不是使用者的数据 | 「卸载后回到接入前的状态」字面上不成立；DS-Bot 的会话列表 / 工作区里可能留一个看不见入口的条目。不影响再次接入和使用 | 未修。清它要动 DS-Bot 的会话库（`workspace.json`、`sessions/`），得先查上游有没有「删会话」的正规接口；SPEC §10 把「DS-Bot 自己的会话数据」排除在逐字节口径外，所以不阻塞 AC-6 | work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/README.md（R3b） |
-
 ## 三、已经修掉的（留档）
 
 | 编号 | 现象 | 修在 |
@@ -59,8 +57,8 @@
 | K-035 | 回归脚本 `fresh-boot.sh` 不写明跑在哪个 DS-Bot 版本上：第 7 到 10 轮的合并后回测实际跑在 0.3.8 引擎上，证据被标成 0.4.7 | 第 11 轮：加基线守卫——试验目录里的版本不是 `verified-versions.txt` 的最后一个（当前基线）就直接判失败，第一行和最后一行都写明版本；六份标错的证据改名为 `-038.txt` 并在各目录 README 里更正。证据同上 |
 | K-037 | 回归里 A4-worker 判失败时不保留现场、不说明是哪一种情况，只能重跑碰运气（K-019 因此一直没抓到） | 第 13、14 轮：失败时把会话记录存到试验目录的 `a4-fail-scenes/`，并逐会话打印原因（counted / orchestration-in-session / not-recognized / no-marker-call）；6 条单测；证据 work/p10-product-polish/evidence/m3-a4-flake-2026-12-08/ |
 | K-038 | 两份图形界面判据（崩溃恢复、等后台任务）的输出不写被测的 DS-Bot 版本，留证事后核对不了版本；另外四处毛病：中止时按「不通过数 0」误报 PASS、探针打印完不退出、引擎刚重启时读状态立刻报错、按侧栏文字猜在不在干活 | 第 14 轮：加基线守卫（第一行写版本，不是基线就拒绝）；没跑完只报 ABORTED；探针显式退出、轮询容错；改看 ds-bot 自己的侧栏标记。两份都在 0.4.7 上重跑通过，输出带版本行，见 evidence/m3-crash-recovery-2026-12-08/ 与 evidence/m2-idle-look-2026-12-08/ |
-
 | K-041 | 撤销接入后 profile 的 `package.json` 与接入前不逐字节相同：DS-Bot 首启写的文件里有 `"dependencies": {}`，Linux 接入用 `pnpm add`、撤销用 `pnpm remove`，pnpm 把空的 `dependencies` 键整个删掉（语义相同、字节不同；之后引擎再启动也不写回）。Windows 增强包不走 pnpm，没有这个问题 | 第 16 轮：`provision.sh` 第一次接入时把 `package.json` 原件备份成 `package.json.pre-hivebot`；`uninstall.sh` 用 `manifest-restore.mjs` 在「现在的文件去掉安装器加的两处后与备份内容相同」时放回原件，使用者接入后改过别的条目则保留现在的文件。判据：evidence/m6-uninstall-restore-2026-12-09（旧安装器必红，新安装器通过；8 条单测） |
+| K-040 | 接入 DS-Bot 时，插件在 DS-Bot 的会话库里自建了一个没人用的「编排」会话：`sessions/--<状态目录>--/orchestrator-<hash>/`（空的，三百多字节），`storages/workspace.json` 多一条指向插件状态目录的工作区。成因是时序：引擎起来约 0.3 秒插件就初始化完了，DS-Bot 要再过 0.2 到 1.7 秒才建好 Chief（两次实测），这段空窗里插件发现不到主 bot，就按独立部署在自己的状态目录里建会话；Chief 出现后改绑过去，空会话一直留着，撤销接入后也在（第 16 轮是从撤销后的残留发现它的）。还没选模型时更久：整个首次设置期间它都当自己是主会话。两次完整的主路径首启里都有（机制是确定性的时序），不是只在没选模型时才有 | 第 17 轮：`app/superagent/src/app/master-id.ts` 新增 `ensuresMaster()`，`runtime.ts` 初始化与改绑两处 ensure 改走 `ensureMaster()`——配了发现目录（安装器写的 `dataDir`）就不建兜底会话，等巡检改绑；独立部署（没配发现目录）、已发现 / 已存 / 钉定的主会话照旧。判据：`fresh-boot.sh` 的 A9（旧插件在 DS-Bot 0.4.7 上必红：`fallback-residue=fail`；新插件通过）与 AC-6 判据的 R3b（旧插件多出 9 项、FAIL (1)；新插件为空、PASS，撤销后整个 `.ds-bot` 12 个文件 A = B）；5 条单测。**没有做的**：已经用旧插件接入过的 home 里那个空会话不会自动清（不去动 DS-Bot 的会话库）；Windows 增强包要等 PR #29 合并后用新插件重打，重打前那边还是旧行为；等 Chief 出现的这段时间里状态接口仍显示 `ready`、`masterId` 是兜底 id（与修之前一样），没有单列「在等主程序」的状态。证据 work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/README.md（第 17 轮一节） |
 
 ## 四、说明
 

@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-08（第 11 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
+更新到 2026-12-08（第 12 轮），基座 DS-Bot 0.4.7（上游当天发布了 0.4.8，还没跟）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -33,6 +33,7 @@
 | K-028 | 设置窗口里点左栏的 Plugins，整个设置窗口会关掉（要点底栏的插头才能进 Plugins）。用 CDP 真鼠标点击复现两次，人工点没试 | 同上（待复核） |
 | K-029 | 引擎崩溃或被杀之后不会自己重启：启动窗口出现失败页「The local engine stopped … Try again」；点 Try again 约 2 秒引擎重新起来（实测 1.9 秒），干到一半的委派变成「Paused delegation … Paused for your decision」卡片，不点 Continue 不续跑（设计如此，不是缺陷）。演示时照「Try again → Continue」两步说法走，步骤见安装器 README 第 7 步 | work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/README.md |
 | K-033 | 活做到一半时引擎重启（正常退出或崩溃），worker 恢复后是把整件事从头再做一遍，不是接着断点做：先等 40 秒的活会重新等 40 秒；有副作用的步骤可能执行两次 | 第 10 轮 `evidence/m3-soak-20-2026-12-08/README.md`（时间线 `timeline-run4-units-11-16.txt`） |
+| K-036 | Bot 在等后台任务（`job_output wait`）时，状态接口 `/api/bot` 的 `activity` 不能当「它在不在干活」的判据：图形界面里等待中途两次读到 `working`，第 10 轮在无界面引擎上读到的是空闲（键为空）。界面上的「On it…」不是从它来的；这段时间界面上并不像卡住——侧栏写「On it…」、会话页有带计时的状态行和停止键（第 12 轮复核）。另：等待期间状态行有时只写笼统的「On it…」，不说在等什么；Chief 派完活自己的页面上没有「正在等谁」的常驻标记，只有委派标记和它的说明 | 归 DS-Bot，不是缺陷；写自动判据时看侧栏文字或会话事件，不看 `activity` | work/p10-product-polish/evidence/m2-idle-look-2026-12-08/README.md |
 | K-034 | Chief 刚空下来的几秒内 `/new-part` 被拒（Wait for the current turn to finish before starting a new part），等 10 秒重试即可。四次完整运行共 11 次轮转，第一下被拒 6 次，都紧跟在一个单元结束之后 | 同上；安装器 README 第 7 步已写 |
 
 ## 三、已经修掉的（留档）

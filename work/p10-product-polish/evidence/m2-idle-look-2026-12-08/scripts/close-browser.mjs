@@ -1,0 +1,1 @@
+../../m3-crash-recovery-2026-12-08/scripts/close-browser.mjs

@@ -1,0 +1,3 @@
+9a8dda7ca406ec67f602a22e3acfec8e7ebb4c0c6d822478c1670ef6a155b2da  shots/02-worker-page.png
+32c5b7781f63f203651ecb880c856109bb05d4a99a0c45b46f3173bb910b621e  shots/03-chief-page.png
+f5157f2ae8ea170e906baf27fbd9e9ef824fca174c9d8bc0da18d55d6c4a66cc  shots/04-idle-after.png

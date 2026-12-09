@@ -76,7 +76,7 @@ for p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\0' '\n' < /proc/"$p
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"
 ```
 
-它做五件事：往 `cordis.patch.yml` 里并入三项（LiteLLM 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir；接入前的原文件备份成 `cordis.patch.yml.pre-hivebot`，已有旧备份时先改名留档、不覆盖）→ 把插件源复制到 `~/.ds-bot/superagent-src` 并装进 profile → 注册进 `package.json` 的 `dsh.profile.bundles` → 把「装的时候 DS-Bot 是哪个版本」记进 profile 的 `.hivebot-install.json` → 打印结果。重复跑是安全的：插件源码变了就原地重装，patch 只更新安装器自己写的那三项。patch 是最后一步才替换的——前面任何一步失败，原文件都不动。
+它做五件事：往 `cordis.patch.yml` 里并入三项（LiteLLM 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir；接入前的原文件备份成 `cordis.patch.yml.pre-hivebot`，已有旧备份时先改名留档、不覆盖）→ 把插件源复制到 `~/.ds-bot/superagent-src` 并装进 profile → 注册进 `package.json` 的 `dsh.profile.bundles`（第一次接入时先把 `package.json` 原件备份成 `package.json.pre-hivebot`，撤销时逐字节放回）→ 把「装的时候 DS-Bot 是哪个版本」记进 profile 的 `.hivebot-install.json` → 打印结果。重复跑是安全的：插件源码变了就原地重装，patch 只更新安装器自己写的那三项。patch 是最后一步才替换的——前面任何一步失败，原文件都不动。
 
 > `cordis.patch.yml` 不只安装器在写：DS-Bot 的设置界面、插件启停开关写的也是这个文件。安装器只并入/更新自己那三项（`patch-merge.mjs`），重跑和撤销都不碰其余条目。做条目级合并要借 DS-Bot 自带的 yaml 库——**没带 `--appimage` / `--app-dir`** 而文件里已经有 DS-Bot 写入的条目时，安装和撤销都会拒绝并提示加 `--appimage`（首启的空骨架不受影响）。并入后的文件由 yaml 库重新排版（换行统一成 LF、超长行重排），内容不变，权限是 `0600`（里面有你自己 provider 的 key）；安装器那几个键上的行尾注释会随键的替换丢掉，写在别处的不受影响。
 
@@ -188,7 +188,8 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 | `cordis.patch.template.yml` | 模型路由 + 默认模型 + SuperAgent 的 stateDir/dataDir。插件条目和 worker / router preset 只定义在插件包内的 bundle 层，这里不重复。 |
 | `provision.sh` | 先核对 DS-Bot 的版本，再渲染并并入 patch、装插件、注册 bundle、写安装记录；patch 最后才替换，前面任何一步失败都不动原文件 |
 | `uninstall.sh` | 撤销上面这几步：只摘安装器写进 patch 的那些键（接入前就有的值按备份放回），其余只动 provision 写过的东西（含安装记录） |
-| `patch-merge.mjs` | 把安装器写的三项并入 / 摘出 `cordis.patch.yml`，其余条目原样保留（内部用，不单独执行） |
+| `patch-merge.mjs` | 把安装器写的三项并入 / 摘出 `cordis.patch.yml`，其余条目原样保留；Windows 增强包用它注册 / 摘除 bundle（内部用，不单独执行） |
+| `manifest-restore.mjs` | 撤销时让 profile 的 `package.json` 逐字节回到接入前：接入前的备份还在、且现在的文件去掉安装器加的两处后与它内容相同才放回；你接入后改过别的条目就保留现在的文件（内部用，不单独执行） |
 | `runtime.sh` | 找 node + pnpm：`--appimage` / `--app-dir` → 正在运行的引擎的命令行 → `PATH`；读 DS-Bot 的版本、查验证过的版本清单 |
 | `verified-versions.txt` | 验证过的 DS-Bot 版本清单，每行一个。不在这里面的版本安装器不装，除非加 `--allow-unverified`；Windows 增强包带的是同一份 |
 | `install-record.mjs` | 读写安装记录 `<profile>/.hivebot-install.json`：装的时候 DS-Bot 是哪个版本、验证过没有、第一次装和最近一次装的时间、插件摘要（内部用，不单独执行） |

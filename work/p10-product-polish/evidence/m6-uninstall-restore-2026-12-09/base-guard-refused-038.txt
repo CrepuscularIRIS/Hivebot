@@ -1,0 +1,4 @@
+base: DS-Bot 0.3.8（基线 0.4.7；试验目录 /tmp/r16-guard）
+FAIL: 这份判据要跑在 DS-Bot 0.4.7 上，试验目录里的是 0.3.8（/tmp/r16-guard/squashfs-root）。
+  -> 把 0.4.7 的 AppImage 解包到别的目录，把 squashfs-root 软链过去再跑；或 DSBOT_EXPECT_BASE=0.3.8 放行。
+RESULT: FAIL (1) on DS-Bot 0.3.8（repo 4990d772；试验目录 /tmp/r16-guard）

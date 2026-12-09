@@ -1,0 +1,32 @@
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r16-trial）
+  （删掉上一次的 /tmp/r16-trial/home-restore）
+  OK    引擎起来了（首启：端口 44653）
+  OK    首启并退出
+  清单 A：12 个文件
+  OK    provision.sh rc=0
+  OK    重装 rc=0（plugin:  up to date (source 9081832cf37c2b4ebde7d264dbf5b7b8805cc33ce211b20901030184507f3147)）
+  OK    引擎起来了（接入后：端口 35579）
+  OK    接入后的引擎退出干净（无 state.lock）
+  OK    uninstall.sh rc=0
+  清单 B：20 个文件
+  OK    R3 安装器管的位置逐字节还原：profiles/ds-bot 下 4 个文件、2 个目录，A = B
+  NOTE  R3b .ds-bot 其余位置撤销后多出来的（不计分，DS-Bot/插件运行时的数据；见 README「口径」）：
+        664 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855 sessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e220
+        600 9ce72c264306f4d45985d63429b25d60e48d5f91842273203ddbb01d13b82ce9 sessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e220
+        600 b719720e1635dda873ea7d82fae5051a84efa5c5cd434ce86383f8d69ac98378 storages/session_projcache/sessions/orchestrator-c3556f87e9e2203ae7d2b3
+        600 a5286710f084cc1d338c08712d83e7d5374b6a1a3b699bd8e5790391966e82f9 storages/workspace.json
+        dstorages/session_projcache/
+        dstorages/session_projcache/sessions/
+        dsessions/
+        dsessions/--tmp-r16-trial-sa-state-restore--/
+        dsessions/--tmp-r16-trial-sa-state-restore--/orchestrator-c3556f87e9e2203ae7d2b3d6f2247130/
+  OK    R4 卸载后安装痕迹清干净
+  OK    R5a 插件状态目录默认保留（/tmp/r16-trial/sa-state-restore）
+  OK    R5b 重新接入 rc=0
+  OK    R5c --purge-state 卸载 rc=0
+  OK    R5d --purge-state 删掉了状态目录
+  OK    引擎起来了（卸载后：端口 41575）
+  OK    R6 卸载后的引擎首启正常（清单 C 20 个文件；会话数据不在 A/B 口径内）
+  OK    R6b 卸载后 package.json 里没有 dsh-superagent
+RESULT: PASS on DS-Bot 0.4.7（repo 4990d772；试验目录 /tmp/r16-trial）
+rc=0

@@ -1791,3 +1791,14 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
   5. 时间盒超了很多：这一轮在两份判据上重跑了十来次、约两个半小时。下次同一份判据连续两次不过就先停，按「同一张单失败两次就重规划」办，把现象记下来再决定。
   6. 共用工作区里提交：不用 `git add <目录>`，用临时索引加明确路径；别人的未提交改动第一次看到就记下，提交前核对暂存清单里没有它们。
 - **收尾**：main=origin/main=7cee8eb9；引擎 0、应用 0、Xvfb 0（`:96` 用 `bot-reap` 清掉）；真实的 `~/.ds-bot` 不存在。工作区只剩另一个会话的未提交改动。本条随 PR #32 入库。
+## 2026-12-09 第 16 轮：审 PR #29；AC-6 卸载逐字节还原的判据、一处修复与一处保留意见
+
+- **先审了另一个会话的 PR #29**（f8f503b6；用户 02:12 来信：「我已经做了一份完整的测试与交付, 后续你继续打磨.」）。在临时 worktree 里独立重跑：pytest 91 passed、假网关 10/10、空 home 回归 PASS on DS-Bot 0.4.7、重新构建的 Windows 增强包与仓库里的 zip 1034 个文件 0 差异、Linux 等价验证 pass=102、6 个 PowerShell 脚本解析 0 错误、162 个相对链接 0 断链、密钥扫描 0。结论写在 PR 评论里（[issuecomment-7543975307](https://github.com/CrepuscularIRIS/Hivebot/pull/29#issuecomment-7543975307)）：主体可信；合并前请改三处文档（`classroom/verification.md` 停在最早那批提交；K-015 被改成 3 列却留在第一节；两份 SHA256SUMS 列了被 `.gitignore` 忽略的 `*.log`——后者是我第 13 轮留的）；另记两条隐患（`fault-injection-check.sh` 只 export 环境变量时 `GOOD` 为空——读代码的结论，没实跑；新 `CLAUDE.md` 不再写了 sudo / pkill / bot-reap / stash / GPU 负载 / push 授权 / repos 只读，而 `process_guard` 钩子只对 Claude Code 生效）。没有合并别人的 PR。
+- **AC-6**：判据 `work/p10-product-polish/evidence/m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh`（首启记清单 A → 安装 → 重装 → 起停 → 卸载 → 清单 B；只比 `profiles/ds-bot`；R4 痕迹、R5 状态目录、R6 撤销后能起）。第一次运行 R3 FAIL：`package.json` 差一个空对象，另有插件会话残留 4 个文件、5 个目录。
+- **查到并修掉 K-041**：DS-Bot 首启写的 `package.json` 里有 `"dependencies": {}`；Linux 的 `pnpm add` / `pnpm remove` 把空键整个删掉（对照：不接入只起停两次，文件不变；Windows 的 bundle-add / bundle-remove 逐字节回得去）。修：`provision.sh` 第一次接入、排在 `pnpm add` 之前，把原件备份成 `package.json.pre-hivebot`；`uninstall.sh` 调新工具 `scripts/dsbot-provision/manifest-restore.mjs`——去掉我们加的两处后与备份**内容**相同才放回（键序不比、空 dependencies 归一），使用者改过别的则保留并留档，没有备份则不动。单测 `scripts/tests/profile_manifest_restore_test.py` 8 条先红后绿（`pytest scripts/tests` 96 passed）。
+- **证据**：新安装器 RESULT: PASS on DS-Bot 0.4.7（rc=0）；同一脚本跑 main 4990d772 的旧安装器 RESULT: FAIL (1)（差的正是 `package.json`）；基线守卫拒绝 0.3.8。
+- **保留意见 K-040（未修）**：撤销后 `.ds-bot` 里仍留着插件自建编排会话的文件（`sessions/--<状态目录>--/orchestrator-<hash>/`、`storages/session_projcache/…`、`workspace.json` 多一条）。它是本插件 `runtime.ts` 启动时 `sessions.ensure(ownMasterId, stateDir…)` 留下的，不是使用者的数据；清它要动 DS-Bot 的会话库，得先查上游有没有「删会话」的正规接口。按 SPEC §10 不阻塞 AC-6，但对外不能说成「完全还原」。
+- **又一次假通过（H-22）**：判据的基线守卫拒绝后，收尾按「不通过数 0」打出 RESULT: PASS——是拿旧安装器做对照时自己对不上才发现的（对照副本少带版本清单 → 基线为空 → 守卫拒绝 → PASS）。与第 14 轮的 H-18 同一个毛病。守卫拒绝现在计一条不通过，拒绝路径实测。另记 H-23：第一次看到差异时把上游的会话存储也算进了要修的范围。
+- **写判据时白跑的**：`set -u` 下把 `ENGINE_URLF` 等赋值写在只在一条命令里有效的变量前缀里，后面读不到（两趟）；`[ … ] || { …; fi }` 写错（语法错，零副作用）；对照副本少带 `engine-host.mjs` / `verified-versions.txt`（报的是别的失败）。合计约 6 趟，约 15 分钟。
+- **时间盒**：本轮 02:34 起，到写这条为止约 40 分钟用在审 PR、约 45 分钟用在 AC-6。
+- **收尾**：带着安装器改动跑空 home 回归 PASS on DS-Bot 0.4.7（rc=0，安装日志里有「backed up the original package.json」一行）；pytest 96 passed；证据目录 SHA256SUMS 9/9、密钥扫描 0。引擎 0、应用 0、Xvfb 0；真实的 ~/.ds-bot 不存在。另一个会话留在主工作区的未提交改动（CLAUDE.md、PLAN、LOG 各一处和 classroom/ 七个文件）是它 PR #29 较早的草稿，原样没动。

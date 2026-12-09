@@ -1,0 +1,24 @@
+# 合并 PR #34 之后在 main 780df771 上的本判据（2026-12-09 04:08–04:09，rc=0）。
+
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r17-trial-restore）
+  （删掉上一次的 /tmp/r17-trial-restore/home-restore）
+  OK    引擎起来了（首启：端口 37005）
+  OK    首启并退出
+  清单 A：12 个文件
+  OK    provision.sh rc=0
+  OK    重装 rc=0（plugin:  up to date (source fe0dde4494863e0cde385dd081b791510f53afd6e3ab4c9784287792ae21de00)）
+  OK    引擎起来了（接入后：端口 38921）
+  OK    接入后的引擎退出干净（无 state.lock）
+  OK    uninstall.sh rc=0
+  清单 B：12 个文件
+  OK    R3 安装器管的位置逐字节还原：profiles/ds-bot 下 4 个文件、2 个目录，A = B
+  OK    R3b .ds-bot 其余位置没有多出来的文件/目录（插件没有留下自建的会话或工作区登记）
+  OK    R4 卸载后安装痕迹清干净
+  OK    R5a 插件状态目录默认保留（/tmp/r17-trial-restore/sa-state-restore）
+  OK    R5b 重新接入 rc=0
+  OK    R5c --purge-state 卸载 rc=0
+  OK    R5d --purge-state 删掉了状态目录
+  OK    引擎起来了（卸载后：端口 44035）
+  OK    R6 卸载后的引擎首启正常（清单 C 12 个文件；会话数据不在 A/B 口径内）
+  OK    R6b 卸载后 package.json 里没有 dsh-superagent
+RESULT: PASS on DS-Bot 0.4.7（repo 780df771；试验目录 /tmp/r17-trial-restore）

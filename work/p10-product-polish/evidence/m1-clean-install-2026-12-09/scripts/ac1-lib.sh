@@ -43,5 +43,11 @@ engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs'
 wait_gone() {   # 等应用和引擎都没了
   local i; for i in $(seq 1 60); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1
 }
-APP='DS-Bot-0.4.7-linux-x86_64.AppImage'
-APP_SHA='9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0'
+# AppImage 的文件名跟着传进来的那份走（ac1-walk.sh、demo-run.sh 的第 2 个参数），不写死版本；sha256 按文件名里的版本取，
+# 和教程「准备」一节里的值一致（verified-versions.txt 里的每个版本各一条）。不认识的文件名：APP_SHA 留空，调用方据此拒绝。
+APP="$(basename "${SRC:-$APPIMAGE}")"
+case "$APP" in
+  DS-Bot-0.4.9-linux-x86_64.AppImage) APP_SHA='13f010e7f8bab6d3c88f749f00a0305e8f5fddc5d662b6a0bec21116aff4fc63' ;;
+  DS-Bot-0.4.7-linux-x86_64.AppImage) APP_SHA='9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0' ;;
+  *) APP_SHA='' ;;
+esac

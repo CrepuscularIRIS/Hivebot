@@ -17,7 +17,7 @@ ab2d344eb1ba4d8106270bded023437cad1eaa1d417a581b64c8e1bbd7beb93a  ./crash-recove
 f9de231778b619e4e9443d89283365c23fa38cd82eb07e91ca5457c62c8f80ba  ./retry-immediate-probe-047.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 1eb4a5d73865c64a2d135ec4b1d0120cfaf47bd594a12348b8e14f3e56ac662f  ./scripts/crash-probe.mjs
-b22b4f37768fcbc49d8e166a3ba351f2c8d15bff90243f369e79f563d5ab0f3b  ./scripts/crash-recovery-check.sh
+bc749426e871e98fedcb64ec895349ab73440ce142695655322b05e9bbc4e950  ./scripts/crash-recovery-check.sh
 475b8b79e8a361c70aa1037c96324453d12c83620e569d08285b05e6d56ed32c  ./scripts/gui-up.sh
 32dafd8b038c8f902d01dba29d64f90b075d31336607981c13e7db6bfeba6374  ./shots-manual/00-before.png
 60bcdb09ce94a0b7ed653efce980b14f5b5b47257022be774e039a2c572ecce7  ./shots-manual/01-working.png

@@ -15,6 +15,9 @@ RUNTIME = REPO / "scripts" / "dsbot-provision" / "runtime.sh"
 PREF = pathlib.Path(".config/DS Bot/update-prefs.json")
 OFF = '{\n  "autoUpdate": false\n}\n'   # 与 DS-Bot 自己写的格式相同（update-prefs.mjs 的 writeAutoUpdate）
 ON = '{\n  "autoUpdate": true\n}\n'
+# 0.4.9 起这个文件里还可以有更新通道（channel）。下面两份是 DS-Bot 自己写出来的样子（update-prefs.mjs）。
+CHANNEL_OFF = '{\n  "autoUpdate": false,\n  "channel": "alpha"\n}\n'
+CHANNEL_ON = '{\n  "autoUpdate": true,\n  "channel": "alpha"\n}\n'
 
 
 def tool(*args, home):
@@ -148,3 +151,24 @@ def test_the_tool_only_touches_the_one_preferences_file():
     assert "rm -rf" not in code and "curl" not in code
     assert code.count('PREF_FILE="$HOME_DIR/.config/DS Bot/update-prefs.json"') == 1
     assert "runtime_engine_pids_on" in code
+
+# 0.4.9 起的更新通道：改 autoUpdate 时保留，两个键的顺序和 DS-Bot 自己写的一样
+def test_the_update_channel_is_kept_when_toggling(tmp_path):
+    (tmp_path / ".config/DS Bot").mkdir(parents=True)
+    (tmp_path / PREF).write_text(CHANNEL_ON, encoding="utf-8")
+    r = tool("status", home=tmp_path)
+    assert r.returncode == 0 and "更新通道：alpha" in r.stdout and "Automatic updates: on" in r.stdout
+    r = tool("off", home=tmp_path)
+    assert r.returncode == 0, r.stderr
+    assert (tmp_path / PREF).read_text(encoding="utf-8") == CHANNEL_OFF
+    assert '"channel": "alpha"' in r.stdout   # 提示里印的是文件里实际写下的内容
+    r = tool("on", home=tmp_path)
+    assert r.returncode == 0 and (tmp_path / PREF).read_text(encoding="utf-8") == CHANNEL_ON
+
+def test_an_unknown_channel_or_other_keys_are_left_alone(tmp_path):
+    (tmp_path / ".config/DS Bot").mkdir(parents=True)
+    for text in ('{\n  "autoUpdate": true,\n  "channel": "beta"\n}\n', '{\n  "autoUpdate": true,\n  "channel": "stable",\n  "other": 1\n}\n'):
+        (tmp_path / PREF).write_text(text, encoding="utf-8")
+        r = tool("off", home=tmp_path)
+        assert r.returncode == 1 and "我没动它" in r.stderr, (text, r)
+        assert (tmp_path / PREF).read_text(encoding="utf-8") == text

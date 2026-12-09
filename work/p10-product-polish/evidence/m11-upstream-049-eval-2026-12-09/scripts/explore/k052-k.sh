@@ -1,0 +1,8 @@
+set -u
+export HIVEBOT_REPO=/tmp/bot-wt/r25
+W=$HIVEBOT_REPO; G=$W/work/p10-product-polish/evidence/m9-first-run-2026-12-09/scripts/gh.mjs
+CDP=9447; S=/tmp/r25/k052; H=/tmp/dsbot-trial-049/home-fresh; ID=session-6a1c15b7-e337-4dda-ac95-d4b73fcbe6fa
+echo "state.json 里现在的 instructions：$(python3 -c "import json;d=json.load(open('$H/.ds-bot/bot/state.json'));print([b.get('instructions') for b in d['bots'].values() if b.get('id')=='$ID'])")"
+echo '--- 输入框里的值'; node $G $CDP eval - "(()=>{const f=[...document.querySelectorAll('textarea')].find(e=>(e.getAttribute('placeholder')||'').includes('responsible')); return f?JSON.stringify(f.value):'none'})()" | cut -c1-140
+echo '--- 详情面板里可见的按钮/开关（有没有 Save 之类）'; node $G $CDP eval - "JSON.stringify([...new Set([...document.querySelectorAll('button,[role=button],[role=switch],[role=tab]')].filter(e=>e.getClientRects().length&&e.closest('[class*=details],[class*=bot-details],[class*=settings],[class*=profile]')).map(e=>(e.innerText||e.getAttribute('aria-label')||'').trim().slice(0,30)).filter(Boolean))])" | cut -c1-600
+echo '--- 详情面板的类名'; node $G $CDP eval - "(()=>{const f=[...document.querySelectorAll('textarea')].find(e=>(e.getAttribute('placeholder')||'').includes('responsible')); let e=f, out=[]; for(let i=0;i<7&&e;i++){out.push(e.tagName.toLowerCase()+'.'+String(e.className).split(' ').slice(0,3).join('.')); e=e.parentElement} return out.join(' < ')})()" | cut -c1-500

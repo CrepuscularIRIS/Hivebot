@@ -104,7 +104,7 @@ case "$P" in
     ok C3 "Try again 后引擎回来（引擎进程 $(engines) 个），委派被暂停、等人决定: $P"; FORM=paused
     CARD=$($PROBE card 30000)   # 状态里有暂停的委派，不等于界面上看得到：等卡片出现再截图（新规则：界面结论要核对同一时刻的界面）
     case "$CARD" in '{"button"'*) row "  界面（等了 $(printf '%s' "$CARD" | jget - 'v["secs"]') 秒）：团队窗口里出现带 Continue 的卡片：$(printf '%s' "$CARD" | jget - 'v["card"]' | cut -c1-140)"; sleep 5; shot 03-paused-delegation;;   # 卡片在团队窗口的 DOM 里时，屏幕上可能还是启动画面的淡出（约 1.2 秒）：等 5 秒再截
-      *) bad C3 "状态里有暂停的委派，但 30 秒内界面上没看到带 Continue 的卡片：$CARD";; esac;;
+      *) bad C3 "状态里有暂停的委派，但 30 秒内界面上没看到带 Continue 的卡片：$CARD（0.4.7 上有这张卡片；上游 0.4.9 起去掉了它，被打断的委派在界面上看不见、也不能原地续做——见 docs/product/KNOWN-ISSUES.md K-051）";; esac;;
   '{"form":"auto"'*)
     ok C3 "Try again 后引擎回来（引擎进程 $(engines) 个），worker 自己开了新一轮，没有要人决定的委派: $P"; FORM=auto; sleep 6; shot 03-auto-resumed;;
   *) v_fail C3 "60 秒内既没有暂停的委派，worker 也没自己接着干: $P"; v_abort "两种恢复形态都没出现，后面的步骤没法走";;

@@ -1,0 +1,9 @@
+mp2 start 15:05:29
+[15:05:29 T+.0095s] P0 守卫：被测的 DS-Bot 版本
+[15:05:29 T+.0168s] base: DS-Bot 0.4.9（基线 0.4.9；试验目录 /tmp/dsbot-trial-049；repo fc48740c）
+[15:05:29 T+.0201s] P0.2 前提：这个 home 已接入、给 Chief 选过模型、现在没在运行
+[15:05:29 T+.1544s]   FAIL 这个 home 里已经有叫 Recorder-A 的成员——换一个全新的 home 再跑
+[15:05:29 T+.1576s] REFUSED：前提不成立（见上面的 FAIL）
+[15:05:30 T+.2211s] RESULT: REFUSED on DS-Bot 0.4.9（repo fc48740c；试验目录 /tmp/dsbot-trial-049；home /tmp/dsbot-trial-049/home-fresh）（退出码 2）——前提不成立，不能当通过
+mp2 rc=2 end 15:05:30
+leftover: apps=0 engines=0

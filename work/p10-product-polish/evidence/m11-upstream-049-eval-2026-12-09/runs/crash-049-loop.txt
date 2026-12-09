@@ -1,0 +1,4 @@
+=== run 2 start 14:44:48
+run 2 rc=1 |   OK   C3  Try again 后引擎回来（引擎进程 1 个），委派被暂停、等人决定: {"form":"paused","ref":"W3","reason":"interrupted_tools | RESULT: FAIL (3) on DS-Bot 0.4.9（repo fc48740c；试验目
+leftover: apps=0 engines=0 xvfb95=0
+end 14:51:13

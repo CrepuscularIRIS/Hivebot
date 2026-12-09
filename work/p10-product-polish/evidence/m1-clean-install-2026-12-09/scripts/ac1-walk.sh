@@ -3,17 +3,18 @@
 # 逐条只跑 README 里写的命令，计时并断言。模拟一台干净机器：全新 HOME、PATH 里没有 node / pnpm、不继承 DSH_*、没有 DBus、自己的 Xvfb。
 # 界面上的点击由 cdp.mjs 代替人手（只点 README 让点的按钮）；启动时多带的 --remote-debugging-port 是测试员的仪器，不是 README 的步骤。
 # 退出这一步：带托盘的桌面上要点托盘菜单的 Quit DS Bot；Xvfb 里没有托盘，用 Browser.close 代替（同一个 app.quit()）。
-# 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash ac1-walk.sh <运行目录> <已下载的 DS-Bot-0.4.7-linux-x86_64.AppImage>
+# 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本见 scripts/dsbot-provision/verified-versions.txt）>
 #       AppImage 由使用者自己从上游下载，不计时；可选：HIVEBOT_REPO=<开发机上的仓库>（收尾时用它的 scripts/bot-reap 清 Xvfb）
 # 退出码：0 全过；1 有判据不过；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
 set -u
-export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 0.4.7 AppImage>}"
-SRC="${2:?用法: ac1-walk.sh <运行目录> <已下载的 0.4.7 AppImage>}"
+export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
+SRC="${2:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 [ -f "$SRC" ] || { echo "FAIL: 找不到 AppImage：$SRC"; exit 3; }
 : "${DSH_LITELLM_API_KEY:?先 export DSH_LITELLM_API_KEY（README 第 2 步方法 B 的 read -rs）；不打印}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/ac1-lib.sh"
 rm -rf "$SIM_HOME"; mkdir -p "$SIM_HOME/tmp" "$SIM_HOME/run"; rm -f "$LOG"
+[ -n "$APP_SHA" ] || { echo "FAIL: 我不认识这个文件名（$APP）：验证过的版本我才知道 sha256（教程「准备」一节）" >&2; exit 3; }
 cp "$SRC" "$SIM_HOME/$APP"
 DONE=0
 cleanup() {

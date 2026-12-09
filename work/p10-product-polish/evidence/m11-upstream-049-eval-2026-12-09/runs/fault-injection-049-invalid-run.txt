@@ -1,0 +1,8 @@
+fi start 15:03:44
+provision(home-fi) rc=1
+15:03:45 base: DS-Bot 0.4.9, home=/tmp/dsbot-trial-049/home-fi, gateway=127.0.0.1:4001 via 127.0.0.1:9450
+15:04:12 OK   G0 Chief 空下来了（等了 idle 1.0s）
+15:04:12 FAIL G0 对照没通过（{"turn":7,"prev":"Reply with exactly the word PONG and nothing else. Do not use any tools.","secs":0}），后面的读数没有意义，停在这里
+RESULT: FAIL (1)
+fi rc=1 end 15:04:14
+leftover after fi: apps=0 engines=0 proxy9450=0

@@ -2142,4 +2142,14 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 改表格的补丁：先用探针把那一行的每一格打印出来，再改；写完跑表格列数单测。
 - 期望字符串不要手拼转义；生成脚本的每一步之后跑一次语法检查。
 
-**收尾。** 见本节末尾的「合并后补记」。
+**收尾。** 合并 42086f93（21:49Z）后主工作区快进，另一个会话没提交的 15 行与 `classroom/` 原样。
+
+**合并后补记（main 42086f93）。**
+
+- `python3 -m pytest -q scripts/tests` 183 passed。
+- `bash scripts/fresh-boot.sh`（试验目录 /tmp/dsbot-trial，DS-Bot 0.4.7）：`RESULT: PASS on DS-Bot 0.4.7（repo 42086f93；试验目录 /tmp/dsbot-trial）`，退出码 0；A2.5 绑定 262 毫秒；A7 重启前后 Chief 的系统提示 19801 字符、工具 51 个，没被装饰。16:50:59–16:52:47。
+- 新判据的拒绝路径在 main 上逐条走过：无参数、只给试验目录、相对路径的 home、试验目录不存在、目录里没有 `squashfs-root`、缺 key、多一个参数——退出码 2 / 3，没有 `RESULT: PASS`，home 没被建出来，没有起 Xvfb。
+- `F3=1 bash scripts/fault-injection.sh /tmp/dsbot-trial <空的隔离 home>`：从空的 home 一遍到底，13 项通过，`RESULT: PASS on DS-Bot 0.4.7（repo 42086f93；试验目录 /tmp/dsbot-trial）`，退出码 0（16:52:47–17:00:32）。G0 是 `busy(thinking)->idle 7.3s`（第一遍判错的那种输出，这次认了）；网关停 15.1 秒出卡片、Retry 后 4 秒回 PONG；key 错 0.0 秒；断网 300.6 秒、恢复后 5 秒自动回 PONG。
+- 入库的那份负向矩阵（第 21 轮的副本）还是 11 行全部非零、leftover=0；它不认新脚本，新脚本的拒绝路径见上一条。
+- 进程：应用 0、引擎 0、Xvfb 0、转发 0。临时文件已清：`/tmp/r26-fi-home`、`/tmp/dsbot-trial/fi-shots`、对照实验的四个日志和两个 home、这一轮的临时脚本。`/tmp/r26-post`（这次回测的输出）在补记入库后删。
+- worktree `/tmp/bot-wt/r26`、分支 `p10-r26-faults`（远端已随合并删掉）与 `p10-r26-log` 在补记入库后删。

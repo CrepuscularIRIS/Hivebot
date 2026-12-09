@@ -117,8 +117,10 @@ NB=$(wc -l < "$OUT/manifest-B.txt")
 row "  清单 B：$NB 个文件"
 # 比较口径（两层）：
 #   ① 安装器管的位置 = profile 目录（profiles/ds-bot）下的全部文件 + 目录：必须逐字节相同（内容与权限）。
-#   ② 其余（sessions/、storages/、bot/）是 DS-Bot 与插件运行时的数据：撤销后多出来的逐条列成观察项，不计分——
-#      SPEC §10 把「DS-Bot 自己的会话数据」排除在外；里面若有插件自建会话的残留，如实写进 README，另立处置。
+#   ② 其余位置（sessions/、storages/、bot/ 等）：期间引擎只起停、不选模型、不建 bot，DS-Bot 自己不往这里写
+#      （对照实验：不接入、只起停两次，清单差异 0 行）。所以撤销后多出来的只可能是插件留下的——2026-12-09 第 17 轮起计分
+#      （K-040：此前这里有插件自建的兜底编排会话，和一个指向插件状态目录的工作区登记）。
+#      使用者接入之后自己建的会话不在本判据口径里：这里不产生它们（见文首「口径」）。
 sub() { grep -v ' profiles/ds-bot/\|^dprofiles' "$1"; }
 if cmp -s <(grep ' profiles/ds-bot/\|^dprofiles' "$OUT/manifest-A.txt") <(grep ' profiles/ds-bot/\|^dprofiles' "$OUT/manifest-B.txt"); then
   ok "R3 安装器管的位置逐字节还原：profiles/ds-bot 下 $(grep -c ' profiles/ds-bot/' "$OUT/manifest-A.txt") 个文件、$(grep -c '^dprofiles' "$OUT/manifest-A.txt") 个目录，A = B"
@@ -127,9 +129,9 @@ else
   diff <(grep ' profiles/ds-bot/\|^dprofiles' "$OUT/manifest-A.txt") <(grep ' profiles/ds-bot/\|^dprofiles' "$OUT/manifest-B.txt") | head -n 12 | sed 's/^/        /'
 fi
 LEFT_OVER="$(diff <(sub "$OUT/manifest-A.txt") <(sub "$OUT/manifest-B.txt") | grep '^>' | sed 's/^> //' | cut -c1-140)"
-if [ -z "$LEFT_OVER" ]; then ok "R3b .ds-bot 其余位置没有多出来的文件/目录"; else
-  row "  NOTE  R3b .ds-bot 其余位置撤销后多出来的（不计分，DS-Bot/插件运行时的数据；见 README「口径」）："
-  printf '%s\n' "$LEFT_OVER" | sed 's/^/        /'
+if [ -z "$LEFT_OVER" ]; then ok "R3b .ds-bot 其余位置没有多出来的文件/目录（插件没有留下自建的会话或工作区登记）"; else
+  bad "R3b .ds-bot 其余位置撤销后多出来了 $(printf '%s\n' "$LEFT_OVER" | wc -l) 项（插件留下的会话 / 工作区登记；K-040）"
+  printf '%s\n' "$LEFT_OVER" | head -n 12 | sed 's/^/        /'
 fi
 
 # R4 安装期间多出来的东西一个都不剩

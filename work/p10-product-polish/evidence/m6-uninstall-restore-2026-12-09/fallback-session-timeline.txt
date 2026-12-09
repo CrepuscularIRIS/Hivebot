@@ -1,0 +1,28 @@
+# K-040 的成因：插件的兜底会话和 DS-Bot 的 Chief 谁先建出来（DS-Bot 0.4.7，Linux x64）
+# 会话目录的创建时间取 stat -c %w（文件系统的 birth time）；哪个会话属于哪个 Bot 取 DS-Bot 自己的登记 bot/state.json（id → name）。
+# 三次首启：前两次是旧插件（第 1 次是 main b9d13f2a 时期的代码，第 2 次是 main 3f8b263c，这段逻辑两版相同），第 3 次是修复后的 032614d9。
+## 1. 2026-12-09 01:18–01:20 那次空 home 回归留下的 home（旧插件；第 13、14 轮的图形界面判据也跑在它上面）
+
+  2026-12-09 01:18:59.217  orchestrator-16d4eddf906d827346e482784dd78f7b （不在 DS-Bot 的 Bot 登记里：插件自建）  ← 比 Chief 的会话早 1.673 秒
+  2026-12-09 01:19:00.890  session-721f73e5-7d49-41bf-a142-adfa49c46e92 Chief
+  2026-12-09 01:19:28.278  session-2ce6f539-c0ca-4a67-b001-d8ed6f029240 TEAM_TOOLS
+  插件兜底会话目录里的文件（字节）： {'session.v4.jsonl.zstd': 338, 'session.lock': 0}
+  判据：fallback-residue=fail paths=[sessions/--tmp-dsbot-trial-sa-state-fresh--/orchestrator-16d4eddf906d827346e482784dd78f7b; storages/workspace.json: workspace /tmp/dsbot-trial/sa-state-fresh]
+
+## 2. 2026-12-09 03:43–03:45 fresh-boot 对照（/tmp/r17-before-trial，旧插件 main 3f8b263c；完整输出见 fresh-boot-before-fix-047.txt）
+
+  2026-12-09 03:44:08.391  orchestrator-21ee1bb74638444d6482016399707442 （不在 DS-Bot 的 Bot 登记里：插件自建）  ← 比 Chief 的会话早 0.222 秒
+  2026-12-09 03:44:08.613  session-e391a48d-8da9-4e3b-b34e-4b324d522058 Chief
+  2026-12-09 03:44:36.248  session-47475be3-1c0c-44b6-b4d3-d2e6a35eb884 TEAM_TOOLS
+  插件兜底会话目录里的文件（字节）： {'session.v4.jsonl.zstd': 341, 'session.lock': 0}
+  判据：fallback-residue=fail paths=[sessions/--tmp-r17-before-trial-sa-state-fresh--/orchestrator-21ee1bb74638444d6482016399707442; storages/workspace.json: workspace /tmp/r17-before-trial/sa-state-fresh]
+
+## 3. 2026-12-09 03:45–03:46 fresh-boot 带修复（/tmp/r17-trial，032614d9；完整输出见 fresh-boot-after-fix-047.txt）
+
+  2026-12-09 03:45:47.086  session-50eb79bf-8de1-4a0b-ab56-76ebb1c599a6 Chief
+  2026-12-09 03:46:09.208  session-cac97a69-f3f5-442a-9346-bf3fb2d4b02f TEAM_TOOLS
+  判据：fallback-residue=ok paths=[]
+
+
+读法：旧插件那两次，orchestrator-… 目录都比 Chief 的会话早（约 1.7 秒 / 0.2 秒）。引擎起来约 0.3 秒插件就初始化完了，DS-Bot 那时还没建 Chief；
+      修复后只有 Chief 和它建的 worker 两个会话，没有 orchestrator-…，工作区登记里也没有指向插件状态目录的那条。

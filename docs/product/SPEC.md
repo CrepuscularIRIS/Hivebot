@@ -56,7 +56,7 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 | FR-3 运行中拒绝 | DS-Bot 正在这个 home 上运行时，安装和撤销都拒绝 | Hivebot | AC-1 |
 | FR-4 可重试、可升级 | 安装失败后重跑是安全的；重跑会把已装的插件文件更新成当前源码的构建并核对摘要（`up to date` 表示已是最新）；源码比构建新时自动重建 | Hivebot | AC-5、AC-6 |
 | FR-5 模型就绪 | 装好并启动后，Chief 首屏出现「glm-5.3-flash · LiteLLM (local)」按钮；前提是 DS-Bot 进程看得到环境变量 `DSH_LITELLM_API_KEY`（key 只经环境变量传给进程，安装器不把它写进任何文件）。默认网关 `http://127.0.0.1:4001/v1`、模型 `glm-5.3-flash`，可用 `--base-url` / `--model` 改 | Hivebot | AC-1 |
-| FR-6 插件只监听 | 插件盯住 Chief 的会话（Chief 出现后自动发现并绑定），对每条人类消息记一个 trigger 和一个判定（ignore / watchOnly）；不往 Chief 的对话里投消息，不替 Chief 派活，不设任何会话的权限。状态经 `/orchestrator/api/state` 可读 | Hivebot | AC-2、AC-4 |
+| FR-6 插件只监听 | 插件盯住 Chief 的会话（Chief 出现后自动发现并绑定），对每条人类消息记一个 trigger 和一个判定（ignore / watchOnly）；不往 Chief 的对话里投消息，不替 Chief 派活，不设任何会话的权限；也不在 DS-Bot 的会话库里自建任何主会话——Chief 出现前的那段空窗里也不建（第 17 轮，K-040）。状态经 `/orchestrator/api/state` 可读 | Hivebot | AC-2、AC-4、AC-6 |
 | FR-7 撤销 | `uninstall.sh <home>`：patch 里只摘掉安装器写的那些键（接入前就有的值按备份放回，使用者后来在设置界面里做的改动照留）、去掉 bundle 注册与依赖、删插件与源副本、删安装记录；没有别的依赖时清掉 `node_modules` 和 `pnpm-lock.yaml`。插件状态默认保留，`--purge-state` 才删 | Hivebot | AC-6、AC-7 |
 | FR-8 健康检查 | `health-check.sh` 不依赖 node，依次读：安装版本与运行版本是否一致、引擎端口、web、Chief、SuperAgent（是否就绪、绑定是否一致）、会话权限是否等于 profile 默认；末行 `RESULT:` | Hivebot | AC-2、AC-4 |
 | FR-9 模型链路自检 | `model-check.sh` 一条命令分清：网关停了、key 不对、网关上没有这个模型 | Hivebot | AC-5 |
@@ -118,6 +118,6 @@ Hivebot 是一个装在别人机器上的「开箱即用的桌面 AI bot 团队�
 ## 10. 还没定的
 
 - AC-3 的三个界面锚点没有定稿：插件现在只记账，界面上看不到它做了什么（等用户在 PLAN §6 的 A / B / C 里拍板）。
-- AC-6「逐字节还原」的口径：撤销保留使用者在接入之后于 DS-Bot 设置界面里做的改动（见 FR-7），所以清单 A 等于清单 B 只在「安装 → 操作 → 卸载」期间没有改过 DS-Bot 设置时成立；验收脚本要按这个口径写，并在证据里写明。
+- AC-6「逐字节还原」的口径：撤销保留使用者在接入之后于 DS-Bot 设置界面里做的改动（见 FR-7），所以清单 A 等于清单 B 只在「安装 → 操作 → 卸载」期间没有改过 DS-Bot 设置时成立；验收脚本要按这个口径写，并在证据里写明。安装器和插件自己留下的东西都算在内：撤销后 `sessions/`、`storages/` 下不该多出任何东西（第 17 轮起 R3b 计分）。
 - 文档集的「版本号」现在用第 0 节的版本行（基线四元组加提交号）；要不要给安装器单独定版本号，冻结前再定。
 - Windows 的验收（AC-7）要在真机或虚拟机上做，目前只有 Linux 上用 PowerShell 的等价验证。

@@ -1,0 +1,18 @@
+start 16:20:19
+16:20:20 base: DS-Bot 0.4.7，home=/tmp/r26-fi-home，网关 127.0.0.1:4001 经 127.0.0.1:4031，显示 :91，调试端口 41087
+16:20:21 首启：空的隔离 home 先让桌面壳自己起一次（建出 profile 骨架和团队工作区），然后完全退出
+16:20:25 provision：隔离 home 里还没有插件，现在装（--base-url http://127.0.0.1:4031/v1）
+16:21:00 已给 Chief（session-430e6bf5-1caf-41bb-9dfe-420e806bcdab）选模型 glm-5.3-flash
+16:21:09   FAIL G0  Chief 240 秒内没有空下来（busy(thinking)->idle 9.3s）
+16:21:12   OK   G0  对照：正常时 Chief 回 PONG（2 秒）
+16:21:13   OK   F1a  网关停：代理端口连接被拒（已有的长连接也断了）
+16:21:30   OK   F1b  界面出现「Could not reach the model service.」：found 17.0s
+16:21:32   OK   F1c  Chief 停下来等用户，没有假装回答
+16:21:32   OK   F1d  卡片上有 Retry 和 Technical details
+16:21:37   OK   F1f  恢复转发后点 Retry：4 秒回 PONG，不用重启
+16:22:01   OK   F2a  带错误的 key：found 0.0s 出现新的「…refused this request」卡片
+16:22:02   OK   F2b  卡片文字：「No connected db.」（网关对错误 key 的原话）
+16:22:28   OK   F2c  换回正确的 key 重启后点 Retry：3 秒回 PONG
+16:22:30   OK   收尾  应用 0、引擎 0、转发已退出、state.lock 不在
+16:22:34 RESULT: FAIL (1) on DS-Bot 0.4.7（repo b985da9b；试验目录 /tmp/dsbot-trial）
+fi rc=1 end 16:22:34

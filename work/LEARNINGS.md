@@ -226,3 +226,8 @@
 1. **根因**：DSH 桌面端会话里的 shell 继承 `DSH_HOME=/home/lingxufeng/.dsh`（还有 `DSH_PROFILE`、`DSH_PROFILE_DIR`）。走查子代理只改了 `HOME` 就裸起 `node host.mjs`，DS-Bot 0.3.8 的 host 就把真实 `~/.dsh` 当成自己的 DSH_HOME：建了 `profiles/ds-bot`、`profiles/app-onboarding.patch.yml`、`profiles/goal.patch.yml`、`bot/`、一个会话目录，并往 `storages/workspace.json` 加了一条工作区。Electron 方式启动不受影响（主进程自己设 DSH_HOME）；`scripts/fresh-boot.sh` 显式 export 了 DSH_HOME，也不受影响。
 2. **处置**：外来文件全部挪到 `~/.cache/hivebot-demo/leak-2026-12-08/`，`workspace.json` 只删那一条。没有用户的原有文件丢失，那个会话里没有任何对话。
 3. **通用教训**：从别的应用的会话里起「同款引擎」前，先用 `env | grep` 找出指向真实数据的变量（名字带 HOME、PROFILE、DIR 的），逐个显式覆盖；只改 `HOME` 不够。派子代理做这类事时，把这一条写进它的硬约束，并要求它启动后立刻核对目标目录里有没有多出东西。
+
+## 2026-12-08 · 回归跑错基座版本；误把别的任务的文件推到了公开仓库（p10 第 11 轮）
+
+1. **回归没有主语**：`fresh-boot.sh` 默认试验目录 `/tmp/dsbot-trial` 里的解包目录被走查重建成 DS-Bot 0.3.8，第 7 到 10 轮的合并后回测都在它上面跑，输出里没有一行写版本，证据按惯例标成 0.4.7。给安装器加版本门槛时，回归打印出「DS-Bot 0.3.8」才发现。**处置**：回归加基线守卫（不是 `verified-versions.txt` 的最后一个版本就 exit 1，首尾两行写明版本）；六份证据改名为 `-038.txt` 并更正（K-035）。**通用教训**：任何回归输出都要写明被测对象的版本，否则「通过」没有主语；换过机器状态（目录被别人重建）之后，先确认被测对象还是你以为的那个。
+2. **整目录 add 把别人的文件推上了公开仓库**：PR #24 的提交用了 `git add scripts work docs docs-public`，把别的任务的未跟踪文件 `work/phone-link/pair-qr.png` 一并提交并推送；仓库 `CrepuscularIRIS/Hivebot` 是**公开**的（之前一直当成私仓）。二维码是 `dsbot://` 开头、带一长串随机字符的配对链接。在树里存在了约 3 分钟（PR #25 撤掉），历史里还在。**处置**：本地文件被 pull 当成删除处理，已从提交里原样恢复；`.git/info/exclude` 加了 `work/phone-link/`；告知用户，请其让配对码失效，改写历史等用户授权。**通用教训**：① 这个仓库是公开的，提交前先确认仓库可见性，别凭记忆；② 永远不要 `git add <目录>`，只 add 明确的路径；③ commit 之前看一眼 `git diff --cached --name-status`，出现不是自己这次改的路径就停下；④ 别的任务的未跟踪文件，看到第一次就写进 `.git/info/exclude`。

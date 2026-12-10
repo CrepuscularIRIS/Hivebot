@@ -430,10 +430,15 @@ def test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits
     t0 = time.monotonic()
     r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'GUI_UP_WAIT_SECS': '2',
                                     'FAKE_APP': fake, 'STAND_IN': si}, free_port())
-    assert r.returncode == 4, (r.returncode, r.stderr, r.stdout)
-    assert '没等到团队窗口页' in r.stderr and 'Traceback' not in r.stderr, r.stderr
-    assert fake_app_pids(fake) == [], '替身进程还在：启动器没关掉自己起的应用'
-    assert time.monotonic() - t0 < 25
+    try:
+        assert r.returncode == 4, (r.returncode, r.stderr, r.stdout)
+        assert '没等到团队窗口页' in r.stderr and 'Traceback' not in r.stderr, r.stderr
+        assert fake_app_pids(fake) == [], '替身进程还在：启动器没关掉自己起的应用'
+        assert time.monotonic() - t0 < 25
+    finally:
+        # 断言失败时替身可能还活着（验收复验做变异检查时就留下过一个不理 SIGTERM 的）：先清掉，再报失败
+        for p in fake_app_pids(fake):
+            os.kill(p, signal.SIGKILL)
 
 
 def test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token(tmp_path, debug_port):
@@ -512,4 +517,84 @@ def test_settle_script_does_not_truncate_the_callers_record(tmp_path):
     text = out.read_text(encoding='utf-8')
     assert text.startswith('start 00:00:01\n'), '调用方记录的头一行被截掉了：' + text[:200]
     assert '没有 worker Bot' in text and text.rstrip().endswith('rc=1'), text
+
+
+def test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script():
+    """验收复验（N4）：崩溃恢复的「worker 现在不是空闲的」提示还是「用 fresh-boot.sh 刚建好的 home 再跑」，没提 settle-home.sh
+    （空闲观感那份第二轮返修时改了）。两份都要指向安顿脚本。"""
+    for rel in ('m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh', 'm2-idle-look-2026-12-08/scripts/idle-look-check.sh'):
+        lines = [l for l in (EVID / rel).read_text(encoding='utf-8').splitlines() if 'worker 现在不是空闲的' in l]
+        assert len(lines) == 1, (rel, len(lines))
+        assert 'settle-home.sh' in lines[0], (rel, lines[0][:200])
+
+
+def test_the_startup_timing_script_cleans_up_when_the_app_never_starts(tmp_path):
+    """验收复验（N5、N9）：采样脚本在「应用没有启动」那条路上直接 exit，不经过收尾，会留下 mktemp 建的临时目录。
+    现在哪条路退出都走收尾，启动器的退出码原样带出。用假的启动器（读不到 key，退出 3）把这条早退走一遍。
+    假的 close-browser.mjs 是空文件：这条测试不连任何调试口。"""
+    root = tmp_path / 'x'
+    m15, m3 = root / 'm15/scripts', root / 'm3-crash-recovery-2026-12-08/scripts'
+    m15.mkdir(parents=True)
+    m3.mkdir(parents=True)
+    shutil.copyfile(REPO / TIMING, m15 / 'startup-timing.sh')
+    (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\necho "启动器：三处都没有 key（退出码 3）" >&2\nexit 3\n', encoding='utf-8')
+    (m3 / 'close-browser.mjs').write_text('', encoding='utf-8')
+    tmp = tmp_path / 'tmp'
+    tmp.mkdir()
+    home = tmp_path / 'home-fresh'
+    home.mkdir()
+    r = subprocess.run(['bash', str(m15 / 'startup-timing.sh'), str(tmp_path), str(home)], env={'PATH': os.environ['PATH'], 'TMPDIR': str(tmp)},
+                       capture_output=True, text=True, timeout=60)
+    assert r.returncode == 3, (r.returncode, r.stdout, r.stderr)
+    assert '应用没有启动' in r.stdout and '退出码 3' in r.stdout and '收尾：' in r.stdout, r.stdout
+    assert list(tmp.iterdir()) == [], '临时目录没清：%s' % list(tmp.iterdir())
+
+
+@pytest.mark.parametrize('closes', [True, False], ids=['app-exited', 'app-still-alive'])
+def test_the_settle_script_fails_when_its_own_app_survives_the_close(tmp_path, closes):
+    """验收复验（N6）：settle-home.sh 第一版收尾之后应用还在时只报个数，退出码仍是 0。后面的判据还要在同一个 home 上跑，
+    留着的应用会搅局，所以改成退出 5。这里用假的启动器（起一个命令行像 DS-Bot 主进程、环境里带着这个 home 的 DS_BOT_HOME 的替身）、
+    假的探针（worker 空闲、没有暂停的委派）和假的 close-browser（关掉 / 不关替身）把成功那条路走一遍。"""
+    src = EVID / 'm15-wait-window-2026-12-09/scripts/settle-home.sh'
+    root = tmp_path / 'x'
+    m15, m3 = root / 'm15/scripts', root / 'm3-crash-recovery-2026-12-08/scripts'
+    m15.mkdir(parents=True)
+    m3.mkdir(parents=True)
+    shutil.copyfile(src, m15 / 'settle-home.sh')
+    (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\n'
+                                  'DS_BOT_HOME="$2/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
+                                  'echo "page: DS Bot file:///x/squashfs-root/resources/app/src/start/start.html"\n', encoding='utf-8')
+    (m3 / 'crash-probe.mjs').write_text('const cmd = process.argv[3];\n'
+                                        'process.stdout.write(cmd === "ready" ? JSON.stringify({chief: {id: "c"}, worker: "session-1"}) : cmd === "paused-count" ? "0" : "false");\n',
+                                        encoding='utf-8')
+    # 假的 close-browser.mjs：closes 时关掉替身。两点都是第一版踩过的：① .mjs 是 ESM，里面没有 require——第一版写了 require，
+    # 脚本一启动就出错（输出被脚本丢掉，看不见），替身没被关掉，「应用已退出」那一支误报失败；② 替身要等自己的 bash 起来之后才写
+    # PIDFILE，机器负载高的时候可能比前面几次 node 调用还慢，所以等到 PIDFILE 出来再关（最多 15 秒）。
+    (m3 / 'close-browser.mjs').write_text('' if not closes else
+                                          'import fs from "node:fs";\n'
+                                          'const end = Date.now() + 15000;\n'
+                                          'while (Date.now() < end) {\n'
+                                          '  let pid = 0;\n'
+                                          '  try { pid = Number(fs.readFileSync(process.env.PIDFILE, "utf8")) } catch (e) {}\n'
+                                          '  if (pid > 0) { try { process.kill(pid, "SIGKILL") } catch (e) {} break }\n'
+                                          '  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);\n'
+                                          '}\n', encoding='utf-8')
+    home = tmp_path / 'home-fresh'
+    home.mkdir()
+    fake = fake_app_name(tmp_path)
+    pidfile = tmp_path / 'standin.pid'
+    env = {'PATH': os.environ['PATH'], 'FAKE_APP': fake, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(pidfile),
+           'SETTLE_CLOSE_WAIT': '2'}
+    r = subprocess.run(['bash', str(m15 / 'settle-home.sh'), str(root), str(home)], env=env, capture_output=True, text=True, timeout=90)
+    try:
+        if closes:
+            assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
+            assert '安顿好了' in r.stdout and '应用和引擎=0 个' in r.stdout, r.stdout
+        else:
+            assert r.returncode == 5, (r.returncode, r.stdout, r.stderr)
+            assert '安顿好了' in r.stdout and '应用和引擎=1 个' in r.stdout, r.stdout
+            assert '还有 1 个应用或引擎没退' in r.stderr, r.stderr
+    finally:
+        for p in fake_app_pids(fake):      # 替身是我们起的：不管断言过没过都清掉
+            os.kill(p, signal.SIGKILL)
 

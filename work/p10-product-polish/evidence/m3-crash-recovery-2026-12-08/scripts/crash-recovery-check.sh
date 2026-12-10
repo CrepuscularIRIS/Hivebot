@@ -77,7 +77,7 @@ WT=$(printf '%s' "$R" | jget - 'v["workerTurn"][-1] if v["workerTurn"] else 0');
 row "chief=$CH worker=$WK（$WN，last turn $WT）"
 # 派活前 worker 应当是空闲的：它正在干活、或有暂停等人决定的委派时，重启后的读数说明不了问题——先让上一轮收完（work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh），或者换个 worker 空闲的 home。
 for _ in $(seq 1 30); do B0=$($PROBE busy "$WK"); N0=$($PROBE paused-count); [ "$N0" = 0 ] && [ "$B0" = false ] && break; sleep 2; done   # 应用刚起来时 Chief 常在收拾上一轮留下的暂停委派：最多等 60 秒
-if [ "$N0" != 0 ] || [ "$B0" != false ]; then v_fail C0 "worker 现在不是空闲的（侧栏在干活=$B0，暂停的委派 $N0 条）——这个 home 里它还有没做完的活，用 fresh-boot.sh 刚建好的 home 再跑"; v_abort "worker 不空闲"; fi
+if [ "$N0" != 0 ] || [ "$B0" != false ]; then v_fail C0 "worker 现在不是空闲的（侧栏在干活=$B0，暂停的委派 $N0 条）——这个 home 里它还有没做完的活。先让它把上一轮收完（work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh），或者换一个 fresh-boot.sh 刚建好的 home 再跑"; v_abort "worker 不空闲"; fi
 WS="$H/.ds-bot/bot/workspace"; [ -d "$WS" ] || WS="$H/DS Bot"
 TAG="crash-$(date +%s)"; FILE="$WS/$TAG.txt"
 # C1：派一件慢活，等 worker 开始干

@@ -131,9 +131,9 @@
 - [x] K-046（第 26 轮，再修一份）：故障注入判据接到判定库——`scripts/fault-injection.sh`，参数 / 工具 / key 逐项校验，空的隔离 home 也能跑（桌面壳自己首启 → 装插件 → 选模型），带断网整遍 13 项通过；`work/p10-product-polish/evidence/m12-fault-injection-verdict-2026-12-09/`。
 - [ ] K-046 余下：把另外六份判据脚本（`idle-look`、`uninstall-restore`、`version-gate`、`ac1-walk`、20 单元、`a4-flake-hunt`）和 `fresh-boot.sh` 接入判定库（要你拍板）。
 - [x] K-049（第 27 轮）：`scripts/stored-key-walk.sh` 从全新的 home 走通「在 DS-Bot 设置里粘 key」这条路；只在 0.4.7 上跑过，0.4.9 上没走。
-- [x] K-053（第 29 轮）：等 DS-Bot 团队窗口的写法收成 `scripts/lib/wait-window.sh`，只认真正的团队窗口页；起图形界面的四份 `gui-up.sh`、干净安装实走和演示脚本都改用它，50 条测试守着；合并后经只读审查（12 条意见）、整改复查（11 条）和验收（12 步重跑）返修两轮，返修后按入库的验收清单（`m15-wait-window-2026-12-09/scripts/accept.sh`，最后在 0f75a836 上）重跑全部通过。只在 0.4.7、Ubuntu、Xvfb 上跑过。
+- [x] K-053（第 29 轮）：等 DS-Bot 团队窗口的写法收成 `scripts/lib/wait-window.sh`，只认真正的团队窗口页；起图形界面的四份 `gui-up.sh`、干净安装实走和演示脚本都改用它，54 条测试守着；合并后经只读审查（12 条意见）、整改复查（11 条）和验收（12 步重跑）返修两轮，验收复验（通过，另提 9 条小问题）后再修一轮，返修后按入库的验收清单（`m15-wait-window-2026-12-09/scripts/accept.sh`，最后在 0f75a836 上）重跑全部通过。只在 0.4.7、Ubuntu、Xvfb 上跑过。
 - [ ] K-054（第 29 轮）：`fresh-boot.sh` 收尾前等 worker 空闲；在那之前，跑要求 worker 空闲的判据之前先安顿 home（`settle-home.sh`）。
-- [ ] K-055（第 29 轮）：清掉 `scripts/` 和 p10 各证据目录里剩下的 19 行写死的开发机路径。
+- [ ] K-055（第 29 轮）：清掉 `scripts/` 和 p10 各证据目录里剩下的 20 行写死的开发机路径（其中 `scripts/bot-reap:20` 是有意的白名单，不用改）。
 - [ ] K-056（第 29 轮）：归 DS-Bot 的行为（连续被打断两次后停下等人确认），演示和验收时要说明。
 - [x] K-048（第 24 轮，修了一部分）：装了 FUSE 的机器照一键开始走原本会在第 ③ 步失败——第 ① 步首启后退出时 DS-Bot 的自动更新已经把 AppImage 换成 0.4.9。现在一条命令可以在第一次启动之前关掉它（`scripts/dsbot-provision/auto-update.sh status|off|on`），`--appimage` 指的文件被换掉时安装器说清原因并给两条出路；真机 13 项全过，`work/p10-product-polish/evidence/m10-auto-update-trap-2026-12-09/`。
 - [ ] K-048 余下：安装器要不要默认替用户关掉自动更新（要你拍板）；真 FUSE 的机器上没有实测（现在用的是 `APPIMAGE_EXTRACT_AND_RUN=1` 模拟）。

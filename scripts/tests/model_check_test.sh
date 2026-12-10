@@ -6,7 +6,14 @@ HERE="$(cd "$(dirname "$0")" && pwd)"; REPO="$(cd "$HERE/../.." && pwd)"
 CHECK="$REPO/scripts/model-check.sh"
 TMP=$(mktemp -d /tmp/bot-modelcheck-XXXXXX)
 export DSBOT_HOME="$TMP/no-home"   # 任何用例都不去读真实 home 里 DS-Bot 的凭据文件（<DSBOT_HOME>/.ds-bot/.credentials.yaml）
-PORT=$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')
+# 第二个假网关用 PORT+1，所以挑一个「自己和下一个端口此刻都空着」的（复核时撞上过一次 PORT+1 被占，两条用例偶发失败）
+PORT=$(python3 -c 'import socket
+while True:
+    s=socket.socket(); s.bind(("127.0.0.1",0)); p=s.getsockname()[1]; s.close()
+    try:
+        t=socket.socket(); t.bind(("127.0.0.1",p+1)); t.close(); print(p); break
+    except OSError:
+        pass')
 PORT2=$((PORT + 1))
 cat > "$TMP/gateway.mjs" <<'JS'
 import http from 'node:http'

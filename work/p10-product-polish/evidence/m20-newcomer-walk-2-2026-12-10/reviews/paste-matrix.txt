@@ -1,0 +1,30 @@
+=== K1 一行·括号粘贴·照说明（粘行、回车、再粘 key、回车） ｜ 历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   [paste] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh<CR>\n<CR>'
+   [enter] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh<CR>\n<CR><CR>\n<CR>'
+   [key] ''
+   [enter] 'STUB model-check: key len=38<CR>\nbash-5.2$ '
+   [show] 'echo "AFTER=${#DSH_LITELLM_API_KEY}"<CR>\n<CR>AFTER=38<CR>\nbash-5.2$ '
+=== K2 一行·括号粘贴·没回车就粘 key ｜ 历史文件 3 行，含 key 的 1 行，含 read -rs 的 1 行
+   [paste] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh<CR>\n<CR>'
+   [key] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh<CR>\n<CR>DUMMY-KEY-abcdef0123456789'
+   [enter] '<CR>DUMMY-KEY-abcdef0123456789<CR>\n<CR>'
+   [show] 'STUB model-check: key len=36<CR>\nbash: DUMMY-KEY-abcdef0123456789: command not found<CR>\nbash-5.2$ '
+=== K3 两行·括号粘贴·照说明（粘两行、回车、再粘 key、回车） ｜ 历史文件 4 行，含 key 的 0 行，含 read -rs 的 1 行
+   [paste] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY<CR>\n<CR>scripts/model-check.sh'
+   [enter] '<CR>read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY<CR>\n<CR>scripts/model-check.sh<CR>\n<CR>'
+   [key] ''
+   [enter] 'STUB model-check: key len=38<CR>\nbash-5.2$ '
+   [show] 'echo "AFTER=${#DSH_LITELLM_API_KEY}"<CR>\n<CR>AFTER=38<CR>\nbash-5.2$ '
+=== K4 两行·括号粘贴·没回车就粘 key ｜ 历史文件 3 行，含 key 的 1 行，含 read -rs 的 1 行
+   [paste] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY<CR>\n<CR>scripts/model-check.sh'
+   [key] '<CR>read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY<CR>\n<CR>scripts/model-check.shDUMMY-KEY-abcdef0123456789'
+   [enter] '<CR>DUMMY-KEY-abcdef0123456789<CR>\n<CR>'
+   [show] 'bash: scripts/model-check.shDUMMY-KEY-abcdef0123456789: No such file or directory<CR>\nbash-5.2$ '
+=== K5 一行·逐键到达·照说明（到换行即执行，再给 key） ｜ 历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   [type] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh<CR>\n<CR>'
+   [key] 'STUB model-check: key len=26<CR>\nbash-5.2$ '
+   [show] 'echo "AFTER=${#DSH_LITELLM_API_KEY}"<CR>\n<CR>AFTER=26<CR>\nbash-5.2$ '
+=== K6 两行·逐键到达·照说明 ｜ 历史文件 4 行，含 key 的 1 行，含 read -rs 的 1 行
+   [type] 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY<CR>\n<CR>bash-5.2$ '
+   [key] 'DUMMY-KEY-abcdef0123456789<CR>\n<CR>bash: DUMMY-KEY-abcdef0123456789: command not found<CR>\nbash-5.2$ '
+   [show] 'echo "AFTER=${#DSH_LITELLM_API_KEY}"<CR>\n<CR>AFTER=22<CR>\nbash-5.2$ '

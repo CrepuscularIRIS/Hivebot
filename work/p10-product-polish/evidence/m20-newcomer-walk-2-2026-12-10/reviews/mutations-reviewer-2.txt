@@ -1,0 +1,23 @@
+审查者复核变异；仓库 /tmp/bot-wt/r34-review；头提交 3100c9d7
+基线 rc=0 32 passed in 1.71s
+SURVIVED | C1 根 README ① 删掉「（再跑这一行还是同样的错）」 | 32 passed in 1.70s | README.md | 变红的是：— | 17:39:25 | 还原后 sha256 一致
+KILLED | C2 根 README ① 「排障表第一行」改成「最后一行」 | 1 failed, 13 passed in 0.62s | README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 17:39:27 | 还原后 sha256 一致
+SURVIVED | C3 教程第四次记录删掉「之后照排障表第一行用 AppRun 启动」 | 32 passed in 1.72s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:28 | 还原后 sha256 一致
+KILLED | C4 第 8 步示例在同一个代码块里拆成两行 | 1 failed, 14 passed in 0.61s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 17:39:30 | 还原后 sha256 一致
+KILLED | C5 第 8 步示例去掉 -r（只留 -s） | 1 failed, 14 passed in 0.62s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 17:39:31 | 还原后 sha256 一致
+SURVIVED | C6 方法 B 删掉「不要和启动命令连着一起粘…」那句提醒 | 32 passed in 1.69s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:32 | 还原后 sha256 一致
+SURVIVED | C7 方法 B 说明去掉两个「回车」 | 32 passed in 1.67s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:34 | 还原后 sha256 一致
+SURVIVED | C8 方法 B 删掉「缺 FUSE 的机器改用 AppRun」 | 32 passed in 1.68s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:36 | 还原后 sha256 一致
+SURVIVED | C9 第 8 步删掉「这一行要整行一起粘，不要拆成两行…」整段 | 32 passed in 1.69s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:38 | 还原后 sha256 一致
+SURVIVED | C10 ACCEPTANCE §2 删掉「唯一没走成的是一键块 ①…」 | 32 passed in 1.70s | docs/product/ACCEPTANCE.md | 变红的是：— | 17:39:40 | 还原后 sha256 一致
+SURVIVED | C11 ACCEPTANCE AC-1 行删掉「一键块 ① 直接运行 AppImage 因缺 FUSE 没走成…」 | 32 passed in 1.70s | docs/product/ACCEPTANCE.md | 变红的是：— | 17:39:42 | 还原后 sha256 一致
+SURVIVED | C12 RELEASE-NOTES 删掉「直接运行 AppImage 这条路这一遍也没有走成」 | 32 passed in 1.72s | docs-public/RELEASE-NOTES.md | 变红的是：— | 17:39:45 | 还原后 sha256 一致
+KILLED | C13 ACCEPTANCE「只走过两次」改成「三次」 | 1 failed, 15 passed in 0.62s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 17:39:47 | 还原后 sha256 一致
+KILLED | C14 教程第四次记录「14 分 49 秒」改成「14 分 59 秒」 | 1 failed, 15 passed in 0.62s | scripts/dsbot-provision/README.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 17:39:48 | 还原后 sha256 一致
+KILLED | C15 教程第四次记录「约 8 分钟」改成「约 9 分钟」 | 1 failed, 15 passed in 0.61s | scripts/dsbot-provision/README.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 17:39:49 | 还原后 sha256 一致
+KILLED | C16 幻觉日志 H-139 的类别改掉、汇总数不动 | 1 failed, 24 passed in 0.61s | docs/product/AI-HALLUCINATION-LOG.md | 变红的是：test_hallucination_log_category_counts_match_rows | 17:39:50 | 还原后 sha256 一致
+KILLED | C17 幻觉日志「工具误用」汇总数 49 改成 50 | 1 failed, 24 passed in 0.64s | docs/product/AI-HALLUCINATION-LOG.md | 变红的是：test_hallucination_log_category_counts_match_rows | 17:39:51 | 还原后 sha256 一致
+SURVIVED | C18 第 8 步代码块的标记 bash 改成 sh | 32 passed in 1.70s | scripts/dsbot-provision/README.md | 变红的是：— | 17:39:52 | 还原后 sha256 一致
+KILLED | C19 教程 5b「走完上面这四步」改成「三步」 | 1 failed, 11 passed in 0.62s | scripts/dsbot-provision/README.md | 变红的是：test_the_tutorial_says_how_long_the_newcomer_took_and_from_when | 17:39:54 | 还原后 sha256 一致
+合计 19 项：变红 9，存活 10，出错 0
+git status --porcelain：''

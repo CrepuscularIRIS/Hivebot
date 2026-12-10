@@ -1,0 +1,23 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  version: DS-Bot 0.4.7（验证过）
+building superagent (lib/ missing)
+  deps:   pnpm install --frozen-lockfile
+  bundle:  backed up the original package.json to package.json.pre-hivebot
+  plugin:  installed dsh-superagent from /tmp/r34-newcomer/home/Hivebot/app/superagent (source 2288e30af8bb727337ada5007af5ef013f1915c0aac7eff2c1a04d11db505fc3)
+  plugin:  source staged to /tmp/r34-newcomer/home/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/r34-newcomer/home/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+  record:  wrote /tmp/r34-newcomer/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+provisioned: /tmp/r34-newcomer/home
+  patch:   /tmp/r34-newcomer/home/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/r34-newcomer/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/r34-newcomer/home/.ds-bot/superagent-state
+  record:  /tmp/r34-newcomer/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+提示：当前这个终端的环境里没有 DSH_LITELLM_API_KEY——不影响安装。给 DS-Bot key 有两种办法（scripts/dsbot-provision/README.md 第 2 步）：
+      A) 启动后在 DS-Bot 的 Settings → Models → LiteLLM (local) → API key 里粘进去，不用配环境变量
+         （0.4.7 实测：明文存在 ~/.ds-bot/.credentials.yaml，权限 600）；
+      B) 让 DS-Bot 进程看到环境变量 DSH_LITELLM_API_KEY（桌面启动看不到终端里临时 export 的值）。
+next: 1) 启动 DS-Bot（home: /tmp/r34-newcomer/home）；环境里没有 DSH_LITELLM_API_KEY 时，在 Settings → Models → LiteLLM (local) 里粘 key，
+      2) 在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh（它要的是方法 B 的环境变量）；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

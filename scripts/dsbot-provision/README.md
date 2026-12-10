@@ -3,6 +3,8 @@
 一条命令把 DSH SuperAgent 接进官方 DS-Bot（实证 0.3.8 与 0.4.7）：写好模型路由、装好插件、注册 bundle。
 装完后 Chief 仍是 DS-Bot 原生主 bot，多 bot 编排走 DS-Bot 原生 TEAM_TOOLS；SuperAgent 盯着 Chief 会话做 watch 记账——只记账，不替 Chief 派活，也不往 Chief 的对话里插话。眼下的限制见文末「已知限制」。
 
+**下面几段引用块是作者的实测记录，给维护者看的；第一次装可以跳过，从「准备」开始读。**
+
 > 实证：2026-11-24，Ubuntu 24.04.5 + DS-Bot 0.3.8 AppImage，用本页命令从空 home 走通；证据在 `work/retest-4b922fde/evidence/provision-runtime/`。文中唯一没走到的一步（方法 A 重新登录）已单独标注。
 >
 > 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量）照本页从 clone 走到第 5 步，从 clone 到健康检查通过 142 秒（脚本的计时，不含下载 AppImage，也不含人读文档、点界面的时间；clone 58 秒、缺 FUSE 后解包 7 秒、首次安装含构建插件 27 秒、点模型后 11 秒出开场）；换一次重跑 134 秒。这一路撞到的几处别扭已经改进本页：怎么退出（第 1 步）、缺 FUSE（准备与排障第一行）、sha256 在哪个目录核对。证据与可重放的判据脚本见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
@@ -12,13 +14,15 @@
 > 2026-12-09（第二轮）：**不带任何环境变量**、在 DS-Bot 自己的设置里粘 key（第 2 步的「另一种给法」）、网关换成验收方自带的另一个 OpenAI 兼容网关（地址、模型名都和默认不一样），从第 1 步走到第 5 步通过，再走第 5b 步主路径通过（建成员、建群、派活，30 秒落盘）。同一天查清了自动更新的行为（见「自动更新」一节）。证据在 `work/p10-product-polish/evidence/m9-first-run-2026-12-09/`。
 >
 > 2026-12-08：换成 DS-Bot 0.4.7 AppImage 重走——空 home 从第 1 步走到第 5 步通过，0.3.8 的旧 home 不重跑安装器、直接用 0.4.7 启动也通过；证据在 `work/p10-product-polish/evidence/`（`base-eval-2026-12-08/`、`m1-installer-upgrade-2026-12-08/`）。本页按 0.4.7 写，和 0.3.8 不一样的地方单独标出。
+>
+> 2026-12-10（第四次，换另一个「新人」照改过的本页又走了一遍）：从开始做算（clone 和下载都在内）：装好并验证 14 分 49 秒（含 clone 64 秒、下载 168 秒），主路径拿到结果 26 分 08 秒——其中约 8 分钟是它和操作界面的工具较劲，不是文档的问题。它提的意见也改进了本页。唯一没走成的命令是第 1 步 ① 的直接运行 AppImage（这台机器缺 FUSE），之后照排障表第一行用解包目录里的 `AppRun` 启动。
 
 ## 准备
 
 | 项 | 说明 |
 |---|---|
 | 系统 | Linux x64 桌面（实证 Ubuntu 24.04.5）。提醒：Ubuntu 23.04 起默认不带 FUSE，AppImage 直接运行会报 `dlopen(): error loading libfuse.so.2`、不出窗口——干净的 24.04 上第一次运行就会遇到。两条路见排障表第一行 |
-| DS-Bot | 官方 0.4.7 AppImage（2026-12-04 发布，424,589,857 字节）：[DS-Bot-0.4.7-linux-x86_64.AppImage](https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage)。下载后在它的目录里核对：`echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" \| sha256sum -c`（应打印 `…: OK`）。上游仓库已从 Fei2411/DS-Bot 迁到 Fei-Craft/DS-Bot，旧链接会跳转。 |
+| DS-Bot | 官方 0.4.7 AppImage（2026-12-04 发布，424,589,857 字节）：[DS-Bot-0.4.7-linux-x86_64.AppImage](https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage)。下载后在它的目录里核对：`echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" \| sha256sum -c`（应打印 `…: OK`）。命令行下载：`curl -L -o DS-Bot-0.4.7-linux-x86_64.AppImage <上面的下载地址>`。上游仓库已从 Fei2411/DS-Bot 迁到 Fei-Craft/DS-Bot，旧链接会跳转。 |
 | 模型网关 | 任意 OpenAI 兼容网关及其 key。默认 `http://127.0.0.1:4001/v1` + 模型 `glm-5.3-flash`，不一样就用 `--base-url` / `--model` 指过去。网关不随本仓库分发。 |
 | 网络 | 能访问 npm registry（首次安装要先下载开发依赖构建插件，再下载插件依赖；都按锁文件走，默认 npmmirror 镜像；换源设环境变量 `NPM_CONFIG_REGISTRY`） |
 | Node / pnpm | 不用装——`--appimage` 让安装器临时借用 AppImage 自带的 node v24.21.0 / pnpm 11.7.0 |
@@ -47,7 +51,7 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 **先关自动更新，再首启**（原因见「自动更新」一节）：直接运行 AppImage 的机器上，DS-Bot 第一次启动后就开始下载新版本，第一次退出时把 AppImage 换成没验证过的新版本、删掉旧的，第 3 步里的 `$APPIMAGE` 就指向一个不存在的文件了。先做上面第一行就不会。已经先启动过了的，照「自动更新」一节第 2、3 条处理。
 
-**「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程。先看清主进程是哪一个：`pgrep -af 'squashfs-root/dsbo[t]'`（写成 `dsbo[t]` 是为了不让这条命令匹配到它自己），再对它的进程号发 `kill -TERM <进程号>`（上面是解包运行的写法；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。不要图省事用 `pkill -f squashfs-root/dsbot` 一把全杀——机器上同时跑着别的 DS-Bot 时会一起被杀。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`；2026-12-10 再测是 3 秒。退出后跑上面那行 `ls`，三个文件都在就对了。
+**「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程。先看清主进程是哪一个：`pgrep -af 'squashfs-root/dsbo[t]'`（写成 `dsbo[t]` 是为了不让这条命令匹配到它自己）。列出来的有好几个，**不带 `--type=` 的那一个才是主进程**；对它的进程号发 `kill -TERM <进程号>`（上面是解包运行的写法；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。不要图省事用 `pkill -f squashfs-root/dsbot` 一把全杀——机器上同时跑着别的 DS-Bot 时会一起被杀。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`；2026-12-10 再测是 3 秒。退出后跑上面那行 `ls`，三个文件都在就对了。
 
 0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**（0.4.7 上点完对话框就关了，不用再点 Continue）；以后可以在 Settings → About DS Bot → Privacy 改。
 
@@ -64,7 +68,7 @@ key 有两种给法，**选一种**就行：
 
 用环境变量的话，做法如下：
 
-方法 A —— 写进 systemd 用户环境，重新登录后对整个桌面会话生效（一次设好，推荐）：
+方法 A —— 写进 systemd 用户环境，重新登录后对整个桌面会话生效（一次设好；**下面这条命令会把 key 留在 shell 历史里**，介意的话用方法 B；记成 K-062）：
 
 ```sh
 mkdir -p ~/.config/environment.d
@@ -73,10 +77,15 @@ ls -l ~/.config/environment.d/50-hivebot.conf    # 权限应是 -rw-------
 # 注销后重新登录
 ```
 
-方法 B —— 每次从终端带着变量启动（变量只留在当前这个终端里，关掉终端就没了）：
+方法 B —— 每次从终端带着变量启动（变量只留在当前这个终端里，关掉终端就没了）。先只运行下面这一行并**回车**，等光标换到下一行（没有任何提示、也不回显）再粘 key、再回车。顺序不能反：命令还没回车就把 key 粘进去，key 会留在命令行上——屏幕上看得见，回车后被当成命令执行，还会进 shell 历史（一行、两行都一样）：
+
+```bash
+read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+```
+
+然后在同一个终端里启动（下面是装了 FUSE 的机器的写法；缺 FUSE 的机器改用解包目录里的 `AppRun`，见排障表第一行）：
 
 ```sh
-read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘贴 key 后回车：不回显，也不进 shell 历史
 "$APPIMAGE"
 ```
 
@@ -128,21 +137,21 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`。你这
 
 第一行 `[0/5 版本]` 拿「装插件时记下的 DS-Bot 版本」对「现在运行的版本」。两者不一致时 RESULT 后面会跟一句提醒（其余读数正常时退出码不变）：出问题先换回装的时候那个版本，或者在现在的版本上重跑第 3 步——重跑后记录跟着更新。显示「没有安装记录」说明是 2026-12-08 之前的安装器装的，重跑一次第 3 步就有。
 
-发了消息没回、或者对话里出现红点卡片时，再跑 `scripts/model-check.sh`（第 8 步）——它直接问网关，分清是网关停了、key 不对，还是网关上没有这个模型。
+发了消息没回、或者对话里出现红点卡片时，再跑 `scripts/model-check.sh`（在本页后面的第 8 步）——它直接问网关，分清是网关停了、key 不对，还是网关上没有这个模型。
 
 ### 5b. 走一遍主路径：建一个成员，建一个群，让它干活
 
 装好、验证过之后，照下面走一遍，确认整个链路是通的（2026-12-09 在 DS-Bot 0.4.7 上照这四步实测三次都通；自动走这条路的脚本和读数见 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`）。
 
-1. **建成员。** 点侧栏**顶部**工具条上的 **＋** 圆形图标按钮（没有文字，鼠标悬停时的提示是 **New…**；侧栏展开时它在顶部的工具条上，侧栏收成窄条时它在窄条底部的图标里）→ **Create new Bot** → 名字框是空的、只有灰色的占位文字「New Bot」，在里面打上你要的名字（下面以 `Recorder-A` 为例）→ **Create**。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
+1. **建成员。** 点侧栏**顶部**工具条上的 **＋** 圆形图标按钮（没有文字，鼠标悬停时的提示是 **New…**；侧栏展开时它在顶部的工具条上，侧栏收成窄条时它在窄条底部的图标里）→ **Create new Bot** → 名字框是空的、只有灰色的占位文字「New Bot」，在里面打上你要的名字（下面以 `Recorder-A` 为例）→ **Create**（窗口不够高时这个按钮在首屏下面，要往下滚才看得到；在名字框里直接按回车也能建）。**＋** 菜单里另外两项（**Add DSH Agent**、**Chief**）这一步用不到。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
 2. **建群。** 还是点那个 **＋**（**New…**）→ **Create group chat** → 顶上的输入框提示 **Choose the group admin**：先点 **Chief**（它那一行右边的 **Make admin** 不用点；先点进去的会成为群管理员），再点 `Recorder-A`——各成一个可以叉掉的小标签；选完第一个成员后才会出现 **Create group chat** 按钮，点它。下面那个消息输入框留空——填了字就会当成这个群的第一条消息发出去。建好后 Chief 标着 **Admin**，它会先打一句招呼。
-3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**，接着打任务，发送（发送键或回车）。例：「请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」Chief 刚打完招呼时发送键暂时是「Stop generating」，等它说完再发。
+3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**（列表里还有一项 **Everyone**，这一步不用点），接着打任务，发送（发送键或回车）。例：「请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」Chief 刚打完招呼时发送键暂时是「Stop generating」，等它说完再发。
 4. **看结果。** 团队工作区（`~/DS Bot/`）里出现 `classroom-A.txt`；群里 `Recorder-A` 回复文件名，Chief 核对后收尾。
 
 三点说明：
 
 - 新建的成员开场那一轮多半会向你提一个问题（每次问的不一样）。它用了「向用户提问」那个工具时，侧栏它那一项标着「Waiting for your answer」；只是打一句话来问的，侧栏就没有这个标记（2026-12-10 两种都见过）。不用回答，它照样接群里的活。
-- **这一步里 Hivebot 的插件不做任何事**：派活、写文件、回群都是 DS-Bot 自己的 Chief 和 TEAM_TOOLS。插件在后台只监听 Chief 会话；它做没做事，看第 5 步的健康检查里 `[4/4 SuperAgent]` 那一行的 `orchestrator=ready`，以及侧栏「SuperAgent 记账」那一项点进去的读数。
+- **这一步里 Hivebot 的插件不做任何事**：派活、写文件、回群都是 DS-Bot 自己的 Chief 和 TEAM_TOOLS。插件在后台只监听 Chief 会话；它做没做事，看第 5 步的健康检查里 `[4/4 SuperAgent]` 那一行的 `orchestrator=ready`，以及侧栏「SuperAgent 记账」那一项点进去的读数。走完上面这四步，那里多半还是 0 条——群里的派活是 DS-Bot 自己记的，不经过插件（插件只监听 Chief 自己的对话），不是没生效。
 - 这一段只验「通不通」。要留下可复核的证据，用 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh`（需要一个走完第 1 到 5 步的全新 home）。
 
 ### 6. 以后
@@ -191,9 +200,11 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 
 Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 先看环境变量，环境里没有就读 DS-Bot 设置里存的那条（第 2 步第一种给法；`~/.ds-bot/.credentials.yaml` 的 `refs` 里的 `DSH_LITELLM_API_KEY`，不打印）。环境变量读，不打印。
 
-```sh
-DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
+```bash
+read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
 ```
+
+这一行要整行一起粘，不要拆成两行（「read 一行、脚本一行」）。最容易错的是顺序：命令还没回车就把 key 粘进去，key 会留在命令行上——屏幕上看得见，回车后被当成命令执行，还会进 shell 历史；一行、两行都一样。写成一行而不是两行，是因为内容一个键一个键地送到终端时（有的终端或远程连接是这样，不是整块粘进来），两行会让 `read` 把第二行（脚本那一行）当成 key，接着 key 被当成命令执行，检查脚本根本不会运行；一行没有这个毛病。2026-12-10 在伪终端里用 bash 5.2.21 把这几种情况都试过（记录在 `work/p10-product-polish/evidence/m20-newcomer-walk-2-2026-12-10/reviews/paste-matrix.txt`）；别的终端和 bash 版本没有试。
 
 不给参数时，它从 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 读安装器写的网关地址和模型；退出码：0 通、2 网关连不上、3 没有 key、4 key 不对、5 网关上没有这个模型、6 试发一句话失败。2026-12-08 在本机网关上实测：通 1.3 秒；key 错时直接点出下面第二行那句「No connected db.」就是 key 的问题。
 
@@ -213,7 +224,7 @@ DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
 
 | 现象 | 原因与处理 |
 |---|---|
-| 运行 `"$APPIMAGE"` 后没出窗口，终端打印 `dlopen(): error loading libfuse.so.2` 和 `AppImages require FUSE to run.`（双击是没反应） | 系统缺 FUSE：Ubuntu 23.04 起默认不装，干净的 24.04 第一次运行就会这样。两条路。① 装上它：Ubuntu 24.04 是 `sudo apt install libfuse2t64`，22.04 / 23.x 是 `sudo apt install libfuse2`，之后照旧。② 不装，解包一次再用：在**下载目录**里跑 `"$APPIMAGE" --appimage-extract`（别在仓库目录里跑，会多出 1.4 GB 的 `squashfs-root/`），之后用 `"$HOME/squashfs-root/AppRun"` 代替 `"$APPIMAGE"` 启动；安装器照旧带 `--appimage`，或改带 `--app-dir "$HOME/squashfs-root"` |
+| 运行 `"$APPIMAGE"` 后没出窗口，终端打印 `dlopen(): error loading libfuse.so.2` 和 `AppImages require FUSE to run.`（双击是没反应） | 系统缺 FUSE：Ubuntu 23.04 起默认不装，干净的 24.04 第一次运行就会这样。两条路。① 装上它：Ubuntu 24.04 是 `sudo apt install libfuse2t64`，22.04 / 23.x 是 `sudo apt install libfuse2`，之后照旧。② 不装，解包一次再用：在**下载目录**里跑 `"$APPIMAGE" --appimage-extract > /dev/null`（它会打印每个文件名，所以把输出丢掉；别在仓库目录里跑，会多出 1.4 GB 的 `squashfs-root/`），之后用 `"$HOME/squashfs-root/AppRun"` 代替 `"$APPIMAGE"` 启动；安装器照旧带 `--appimage`，或改带 `--app-dir "$HOME/squashfs-root"` |
 | 首屏没有模型按钮（只有 Sign in to DeepSeek 等），或「Hi, I'm Chief. **I don't have a model yet.**」 | DS-Bot 还不知道 key：第 2 步的两种给法都没做；或用环境变量时没传到 DS-Bot 进程（跑自检，输出 `0`） | 最省事：点首屏的 **Open settings to set up a custom model** 粘 key；用环境变量就重做第 2 步后完全退出再打开 |
 | 用的是 0.4.9（或别的没验证过的版本），安装器停下 `FAIL: DS-Bot x.y.z 还没验证过` | 多半是被 DS-Bot 的自动更新换了版本（直接运行 AppImage 时会这样） | 按「自动更新」一节处理：关掉 Automatic updates，换回验证过的那份 AppImage 再重跑第 3 步；想试试新版加 `--allow-unverified` |
 | 安装器结尾打印 `update:  **注意** DS-Bot 已下载 DS-Bot x.y.z` | DS-Bot 已经下载了新版本，下次退出会自动换上 | 想留在验证过的版本：退出 DS-Bot 前到 Settings → About DS Bot 关掉 **Automatic updates** |

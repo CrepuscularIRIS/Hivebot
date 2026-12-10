@@ -1,0 +1,21 @@
+审查者变异检查；仓库 /tmp/bot-wt/r34-review；头提交 fa64d6e3
+基线 rc=0 14 passed in 0.57s
+KILLED | B1 根 README ② 那行「粘进去」改成「填进去」（只改根 README） | 1 failed, 13 passed in 0.60s | README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 16:49:36 | 还原后 sha256 一致
+KILLED | B2 发布树 README 删掉走主路径那一行 | 1 failed, 13 passed in 0.58s | docs-public/README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 16:49:37 | 还原后 sha256 一致
+KILLED | B3 发布树 README 缺 FUSE 那半句指到排障表最后一行 | 1 failed, 13 passed in 0.59s | docs-public/README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 16:49:38 | 还原后 sha256 一致
+KILLED | B4 根 README 主路径那行指到「第 5 步」 | 1 failed, 13 passed in 0.60s | README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 16:49:39 | 还原后 sha256 一致
+SURVIVED | B5 教程第 8 步示例去掉 -s（会回显 key） | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:40 | 还原后 sha256 一致
+SURVIVED | B6 教程第 8 步示例换成另一种把 key 写进命令行的写法 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:41 | 还原后 sha256 一致
+SURVIVED | B7 教程第 2 步方法 B 去掉 -s（上一轮就有的写法） | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:42 | 还原后 sha256 一致
+SURVIVED | B8 教程第 8 步删掉「key 不进 shell 历史」那句注释 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:43 | 还原后 sha256 一致
+KILLED | B9 教程删掉「在名字框里直接按回车也能建」 | 1 failed, 7 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_docs_explain_the_group_dialog | 16:49:44 | 还原后 sha256 一致
+KILLED | B10 教程「不带 --type= 的那一个才是主进程」反着说 | 1 failed, 9 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_quitting_without_a_tray_is_done_by_process_id | 16:49:45 | 还原后 sha256 一致
+SURVIVED | B11 教程记账那句删掉「（插件只监听 Chief 自己的对话）」 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:46 | 还原后 sha256 一致
+SURVIVED | B12 教程第四次记录「14 分 49 秒」写成「14 分 94 秒」 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:47 | 还原后 sha256 一致
+SURVIVED | B13 教程第四次记录「26 分 08 秒」写成「62 分 08 秒」 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:48 | 还原后 sha256 一致
+SURVIVED | B14 教程第四次记录「约 8 分钟」写成「约 18 分钟」 | 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：— | 16:49:49 | 还原后 sha256 一致
+SURVIVED | B15 ACCEPTANCE AC-1 行「26 分 08 秒」写成「20 分 08 秒」 | 14 passed in 0.58s | docs/product/ACCEPTANCE.md | 变红的是：— | 16:49:50 | 还原后 sha256 一致
+SURVIVED | B16 ACCEPTANCE §2 删掉「这一遍没有验证到在设置里粘 key」 | 14 passed in 0.58s | docs/product/ACCEPTANCE.md | 变红的是：— | 16:49:51 | 还原后 sha256 一致
+SURVIVED | B17 RELEASE-NOTES「14 分 49 秒」写成「94 分 49 秒」 | 14 passed in 0.57s | docs-public/RELEASE-NOTES.md | 变红的是：— | 16:49:51 | 还原后 sha256 一致
+合计 17 项：变红 6，存活 11
+git status --porcelain：''

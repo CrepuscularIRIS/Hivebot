@@ -1,0 +1,46 @@
+.......................................F....F.........                   [100%]
+=================================== FAILURES ===================================
+______________ test_the_three_launcher_copies_are_byte_identical _______________
+
+    def test_the_three_launcher_copies_are_byte_identical():
+        # 三份实体启动器必须逐字节相同：改了一份就要同步另外两份（第四份是软链，上面有测试）。
+        bodies = [(REPO / rel).read_bytes() for rel in GUI_UP]
+>       assert bodies[0] == bodies[1] == bodies[2], [rel.split('/')[3] for rel in GUI_UP]
+E       AssertionError: ['m3-crash-recovery-2026-12-08', 'm3-fault-injection-2026-12-08', 'm2-ui-footprint-2026-12-08']
+E       assert b'#!/usr/bin/...s.stderr)\'\n' == b'#!/usr/bin/...s.stderr)\'\n'
+E         
+E         At index 4790 diff: b's' != b'p'
+E         Use -v to get more diff
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:388: AssertionError
+_ test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits_4[sigkill] _
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-319/test_a_launcher_that_never_see1')
+ignore_term = True
+
+    @pytest.mark.parametrize('ignore_term', [False, True], ids=['sigterm', 'sigkill'])
+    def test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits_4(tmp_path, ignore_term):
+        """等不到团队窗口页：退出 4，并关掉自己起的应用。调试口没应答时没有东西可以「优雅」，不再干等 15 秒，直接 SIGTERM；
+        替身不理 SIGTERM 时 5 秒后 SIGKILL。退出码 4 的实走记录里真实应用是健康的、走的是 Browser.close，这两段以前没有实走过。"""
+        repo, up = launcher_copy(tmp_path)
+        si = stand_in(ignore_term)
+        stub_the_launch(up)
+        fake = fake_app_name(tmp_path)
+        t0 = time.monotonic()
+        r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'GUI_UP_WAIT_SECS': '2',
+                                        'FAKE_APP': fake, 'STAND_IN': si}, free_port())
+        try:
+            assert r.returncode == 4, (r.returncode, r.stderr, r.stdout)
+            assert '没等到团队窗口页' in r.stderr and 'Traceback' not in r.stderr, r.stderr
+>           assert fake_app_pids(fake) == [], '替身进程还在：启动器没关掉自己起的应用'
+E           AssertionError: 替身进程还在：启动器没关掉自己起的应用
+E           assert [416182] == []
+E             
+E             Left contains one more item: 416182
+E             Use -v to get more diff
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:436: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_three_launcher_copies_are_byte_identical
+FAILED scripts/tests/wait_window_test.py::test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits_4[sigkill]
+2 failed, 52 passed in 30.03s

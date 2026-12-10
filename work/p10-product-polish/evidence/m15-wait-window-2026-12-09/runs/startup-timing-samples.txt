@@ -1,0 +1,26 @@
+启动时序采样的原始样本（startup-timing.sh 用 STARTUP_TIMING_KEEP 留下的 samples 文件，原样；每行一个样本：启动后秒数、调试口的应答）
+对应 runs/startup-timing.txt 的同一遍。采于 start 03:00:49
+0.03	unreadable Expecting value: line 1 column 1 (char 0)
+0.29	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+0.67	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+0.92	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.17	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.41	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.66	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.90	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.15	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.40	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.64	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.88	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+3.13	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page http://127.0.0.1:43437/
+3.38	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page http://127.0.0.1:43437/
+3.62	page http://127.0.0.1:43437/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+3.88	page http://127.0.0.1:43437/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+4.12	page http://127.0.0.1:43437/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+4.37	page http://127.0.0.1:43437/
+4.61	page http://127.0.0.1:43437/
+4.85	page http://127.0.0.1:43437/
+5.10	page http://127.0.0.1:43437/
+5.36	page http://127.0.0.1:43437/
+5.61	page http://127.0.0.1:43437/
+5.85	page http://127.0.0.1:43437/

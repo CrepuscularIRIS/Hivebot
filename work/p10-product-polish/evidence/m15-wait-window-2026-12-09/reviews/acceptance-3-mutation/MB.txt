@@ -1,0 +1,36 @@
+...................................................F..                   [100%]
+=================================== FAILURES ===================================
+______ test_the_startup_timing_script_cleans_up_when_the_app_never_starts ______
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-323/test_the_startup_timing_script0')
+
+    def test_the_startup_timing_script_cleans_up_when_the_app_never_starts(tmp_path):
+        """验收复验（N5、N9）：采样脚本在「应用没有启动」那条路上直接 exit，不经过收尾，会留下 mktemp 建的临时目录。
+        现在哪条路退出都走收尾，启动器的退出码原样带出。用假的启动器（读不到 key，退出 3）把这条早退走一遍。
+        假的 close-browser.mjs 是空文件：这条测试不连任何调试口。"""
+        root = tmp_path / 'x'
+        m15, m3 = root / 'm15/scripts', root / 'm3-crash-recovery-2026-12-08/scripts'
+        m15.mkdir(parents=True)
+        m3.mkdir(parents=True)
+        shutil.copyfile(REPO / TIMING, m15 / 'startup-timing.sh')
+        (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\necho "启动器：三处都没有 key（退出码 3）" >&2\nexit 3\n', encoding='utf-8')
+        (m3 / 'close-browser.mjs').write_text('', encoding='utf-8')
+        tmp = tmp_path / 'tmp'
+        tmp.mkdir()
+        home = tmp_path / 'home-fresh'
+        home.mkdir()
+        r = subprocess.run(['bash', str(m15 / 'startup-timing.sh'), str(tmp_path), str(home)], env={'PATH': os.environ['PATH'], 'TMPDIR': str(tmp)},
+                           capture_output=True, text=True, timeout=60)
+        assert r.returncode == 3, (r.returncode, r.stdout, r.stderr)
+>       assert '应用没有启动' in r.stdout and '退出码 3' in r.stdout and '收尾：' in r.stdout, r.stdout
+E       AssertionError: 应用没有启动：启动器：三处都没有 key（退出码 3）
+E         
+E       assert ('应用没有启动' in '应用没有启动：启动器：三处都没有 key（退出码 3）\n' and '退出码 3' in '应用没有启动：启动器：三处都没有 key（退出码 3）\n' and '收尾：' in '应用没有启动：启动器：三处都没有 key（退出码 3）\n')
+E        +  where '应用没有启动：启动器：三处都没有 key（退出码 3）\n' = CompletedProcess(args=['bash', '/tmp/pytest-of-lingxufeng/pytest-323/test_the_startup_timing_script0/x/m15/scripts/sta...test-323/test_the_startup_timing_script0/home-fresh'], returncode=3, stdout='应用没有启动：启动器：三处都没有 key（退出码 3）\n', stderr='').stdout
+E        +  and   '应用没有启动：启动器：三处都没有 key（退出码 3）\n' = CompletedProcess(args=['bash', '/tmp/pytest-of-lingxufeng/pytest-323/test_the_startup_timing_script0/x/m15/scripts/sta...test-323/test_the_startup_timing_script0/home-fresh'], returncode=3, stdout='应用没有启动：启动器：三处都没有 key（退出码 3）\n', stderr='').stdout
+E        +  and   '应用没有启动：启动器：三处都没有 key（退出码 3）\n' = CompletedProcess(args=['bash', '/tmp/pytest-of-lingxufeng/pytest-323/test_the_startup_timing_script0/x/m15/scripts/sta...test-323/test_the_startup_timing_script0/home-fresh'], returncode=3, stdout='应用没有启动：启动器：三处都没有 key（退出码 3）\n', stderr='').stdout
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:549: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_startup_timing_script_cleans_up_when_the_app_never_starts
+1 failed, 53 passed in 29.74s

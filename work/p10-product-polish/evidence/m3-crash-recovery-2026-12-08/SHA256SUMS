@@ -17,8 +17,8 @@ ab2d344eb1ba4d8106270bded023437cad1eaa1d417a581b64c8e1bbd7beb93a  ./crash-recove
 f9de231778b619e4e9443d89283365c23fa38cd82eb07e91ca5457c62c8f80ba  ./retry-immediate-probe-047.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 1eb4a5d73865c64a2d135ec4b1d0120cfaf47bd594a12348b8e14f3e56ac662f  ./scripts/crash-probe.mjs
-bc749426e871e98fedcb64ec895349ab73440ce142695655322b05e9bbc4e950  ./scripts/crash-recovery-check.sh
-3c8db43da174d21095c30863d2dd42c3016e1ebaf8842a3beb9902b4da36e717  ./scripts/gui-up.sh
+c112c56b59248cbbddac4a1eb1b43eb2b4a21114007b19a24e951178e1509846  ./scripts/crash-recovery-check.sh
+14baebaebe70274585e96d270a5cb923682f5253a2ddcc78c72de5841b2c4436  ./scripts/gui-up.sh
 32dafd8b038c8f902d01dba29d64f90b075d31336607981c13e7db6bfeba6374  ./shots-manual/00-before.png
 60bcdb09ce94a0b7ed653efce980b14f5b5b47257022be774e039a2c572ecce7  ./shots-manual/01-working.png
 61dc174ee38c0e665db5637d9fdf65abe8c9ffdf3598e97220d1a975358a56dc  ./shots-manual/02-engine-stopped.png

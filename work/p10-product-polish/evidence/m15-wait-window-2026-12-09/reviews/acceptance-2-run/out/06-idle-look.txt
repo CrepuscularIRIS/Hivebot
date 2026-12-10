@@ -1,0 +1,22 @@
+start 02:07:38
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r29-accept-2/run/trial）
+L0 gui up (cdp 9447); dialogs: nothing-to-dismiss
+chief=session-bdec0c6e-ded3-4510-ab71-9868e93929be worker=session-ffb8bd8f-481c-4cb9-95ca-01b814e88bc5（TEAM_TOOLS，last turn 5）
+  派活前侧栏：False TEAM_TOOLS | False Chief Chief of Staff
+  L1 OK: 02:08:16 侧栏里 worker 被标成在干活；这一行写着：TEAM_TOOLS On it…
+  L2 OK: 02:08:26 读页面，这时结果文件还没出现
+  等待中途读一次 state：用时 8 毫秒；activity worker/Chief = working/idle
+  worker 页（02:08:27，侧栏 TEAM_TOOLS On it…）: {"nav": true, "stop": ["Stop generating Stop generatin"], "label": null, "tail": "TEAM_TOOLS | Memory updated | Today 2:01 AM | Stopped | Message from | Chief | NEW | Picked up its work after a restart | Message from | Chief | Message from | a Bot | Message from | Chief | Sleep 40 seconds… | · 11s"}
+  L3 OK: worker 在等后台任务：侧栏标着在干活，这一行写着：TEAM_TOOLS On it…；会话页有 stop 按钮或带计时的工作状态行
+  chief  页（02:08:29）: {"nav":"clicked","busy":false,"label":null,"stop":false}
+  L4 观察: Chief 侧栏 Chief Chief of Staff；会话页是空闲的样子（没有 stop 按钮、没有 Working 类字样）
+  02:08:29 截完两张图；结果文件还没出现
+  侧栏在干活标记的时间序列（相对第 2 段起点秒 = worker ‖ Chief）: 0s busy ‖ idle | 43s idle ‖ busy
+  worker 不再被标成在干活于 02:09:13；最后一次读 state：用时 7 毫秒，activity worker/Chief = idle/thinking；页面求值延迟最大 1 毫秒；干完后侧栏：TEAM_TOOLS
+  L5 OK: 结果文件落盘（02:09:09）：done
+  L5 OK: 活干完后侧栏里 worker 不再标着在干活：TEAM_TOOLS
+  L5 OK: 活干完后 worker 会话页回到空闲
+chief: {"sessionId":"session-005e7817-ef61-4d19-83be-5993cfb71c24","latestTurn":2,"preview":"Task delegated to TEAM_TOOLS as work #W3: it will run `sleep 40` first, then create idle-look-1796886482.txt i"}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo 40d34f9b；试验目录 /tmp/r29-accept-2/run/trial）
+rc=0 02:09:17

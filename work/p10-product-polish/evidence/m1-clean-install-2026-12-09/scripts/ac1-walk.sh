@@ -5,12 +5,12 @@
 # 退出这一步：带托盘的桌面上要点托盘菜单的 Quit DS Bot；Xvfb 里没有托盘，用 Browser.close 代替（同一个 app.quit()）。
 # 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本见 scripts/dsbot-provision/verified-versions.txt）>
 #       AppImage 由使用者自己从上游下载，不计时；可选：HIVEBOT_REPO=<开发机上的仓库>（收尾时用它的 scripts/bot-reap 清 Xvfb）
-# 退出码：0 全过；1 有判据不过；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
+# 退出码：0 全过；1 有判据不过；2 这份检出里没有等窗口的函数（scripts/lib/wait-window.sh），什么都没起；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
 set -u
 export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 SRC="${2:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 [ -f "$SRC" ] || { echo "FAIL: 找不到 AppImage：$SRC"; exit 3; }
-: "${DSH_LITELLM_API_KEY:?先 export DSH_LITELLM_API_KEY（README 第 2 步方法 B 的 read -rs）；不打印}"
+[ -n "${DSH_LITELLM_API_KEY:-}" ] || { echo "FAIL: 缺 key——先 export DSH_LITELLM_API_KEY（README 第 2 步方法 B 的 read -rs）；不打印" >&2; exit 3; }   # 以前用 ${VAR:?}，实际退出码是 1，和头注释写的 3 不一致（第 29 轮验收指出）
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/ac1-lib.sh"
 rm -rf "$SIM_HOME"; mkdir -p "$SIM_HOME/tmp" "$SIM_HOME/run"; rm -f "$LOG"
@@ -43,7 +43,8 @@ if [ "$rc" = 0 ] && grep -q ': OK' "$STEPS/01-appimage.txt"; then pass 'W1b sha2
 mark 'S1.1 第 1 步："$APPIMAGE" 首启一次'
 T=$(now)
 user 'cd "$HOME/Hivebot" && setsid nohup "$HOME/'"$APP"'" --remote-debugging-port='"$CDP_PORT"' > "'"$STEPS"'/02a-launch-appimage.txt" 2>&1 < /dev/null & sleep 1; echo launched'
-UP=0; for i in $(seq 1 16); do curl -s "http://127.0.0.1:$CDP_PORT/json/list" 2>/dev/null | grep -q '"page"' && { UP=1; break; }; sleep 0.5; done
+# 有意的宽条件：这一步判的是「AppImage 到底起没起」（装了 FUSE 的机器直接运行那条路）——启动窗口出来就算，不连探针；它不等于团队窗口页好了。
+UP=0; HOW=直接运行; if wait_any_page "$CDP_PORT" 8; then UP=1; fi
 LAUNCHER=''
 if [ "$UP" = 1 ]; then
   LAUNCHER='$HOME/'"$APP"; pass 'W2a 直接启动 AppImage 就出了窗口（这台机器有 FUSE）'
@@ -55,7 +56,7 @@ else
     T=$(now)
     user 'cd "$HOME" && "./'"$APP"'" --appimage-extract > /dev/null 2>&1; echo "extract rc=$?"' | tee "$STEPS/02b-extract.txt"
     note "解包用时 $(since "$T") 秒，占盘 $(du -sh "$SIM_HOME/squashfs-root" | cut -f1)"
-    LAUNCHER='$HOME/squashfs-root/AppRun'
+    LAUNCHER='$HOME/squashfs-root/AppRun'; HOW=解包后
   else
     bad "W2a 启动失败，而且不是缺 FUSE：$(tail -n 4 "$STEPS/02a-launch-appimage.txt" | tr '\n' ' ' | cut -c1-200)"
   fi
@@ -67,7 +68,8 @@ if [ -n "$LAUNCHER" ]; then
     wait_pages && UP=1 || UP=0
   fi
   if [ "$UP" = 1 ]; then
-    pass "W2b 首启后窗口出来了（启动到窗口页 $(since "$T") 秒）"
+    if [ "$HOW" = 解包后 ]; then pass "W2b 首启后窗口出来了（解包后用 AppRun 启动到团队窗口页 $(since "$T") 秒）"
+    else pass "W2b 首启后窗口出来了（直接运行 AppImage，$(since "$T") 秒后有窗口——这里量的是启动窗口出来，没等团队窗口页；量团队窗口页的是下面的 W5a）"; fi
     sleep 5
     r="$(hands click - 'Not now')"; case "$r" in *'clicked: Not now'*) note '更新对话框：点了 Not now（焦点原来在 Download 上）';; esac
     r="$(hands click - 'Turn all off')"; case "$r" in *'clicked: Turn all off'*) pass 'W2c 隐私框：点了 Turn all off（对话框自己关了）';; *) note "隐私框：$r";; esac

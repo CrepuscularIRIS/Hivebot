@@ -1,0 +1,18 @@
+..................................................F...                   [100%]
+=================================== FAILURES ===================================
+_ test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script _
+
+    def test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script():
+        """验收复验（N4）：崩溃恢复的「worker 现在不是空闲的」提示还是「用 fresh-boot.sh 刚建好的 home 再跑」，没提 settle-home.sh
+        （空闲观感那份第二轮返修时改了）。两份都要指向安顿脚本。"""
+        for rel in ('m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh', 'm2-idle-look-2026-12-08/scripts/idle-look-check.sh'):
+            lines = [l for l in (EVID / rel).read_text(encoding='utf-8').splitlines() if 'worker 现在不是空闲的' in l]
+            assert len(lines) == 1, (rel, len(lines))
+>           assert 'settle-home.sh' in lines[0], (rel, lines[0][:200])
+E           AssertionError: ('m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh', 'if [ "$N0" != 0 ] || [ "$B0" != false ]; then v_fail...，暂停的委派 $N0 条）——这个 home 里它还有没做完的活。先让它把上一轮收完（fresh-boot.sh），或者换一个 fresh-boot.sh 刚建好的 home 再跑"; v_abort "worker 不空闲"; fi')
+E           assert 'settle-home.sh' in 'if [ "$N0" != 0 ] || [ "$B0" != false ]; then v_fail C0 "worker 现在不是空闲的（侧栏在干活=$B0，暂停的委派 $N0 条）——这个 home 里它还有没做完的活。先让它把上一轮收完（fresh-boot.sh），或者换一个 fresh-boot.sh 刚建好的 home 再跑"; v_abort "worker 不空闲"; fi'
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:528: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script
+1 failed, 53 passed in 29.98s

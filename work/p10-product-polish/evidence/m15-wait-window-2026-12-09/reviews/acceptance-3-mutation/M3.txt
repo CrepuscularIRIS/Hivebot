@@ -1,0 +1,59 @@
+.......................................F.....FF.......                   [100%]
+=================================== FAILURES ===================================
+______________ test_the_three_launcher_copies_are_byte_identical _______________
+
+    def test_the_three_launcher_copies_are_byte_identical():
+        # 三份实体启动器必须逐字节相同：改了一份就要同步另外两份（第四份是软链，上面有测试）。
+        bodies = [(REPO / rel).read_bytes() for rel in GUI_UP]
+>       assert bodies[0] == bodies[1] == bodies[2], [rel.split('/')[3] for rel in GUI_UP]
+E       AssertionError: ['m3-crash-recovery-2026-12-08', 'm3-fault-injection-2026-12-08', 'm2-ui-footprint-2026-12-08']
+E       assert b'#!/usr/bin/...s.stderr)\'\n' == b'#!/usr/bin/...s.stderr)\'\n'
+E         
+E         At index 7628 diff: b'[' != b'.'
+E         Use -v to get more diff
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:388: AssertionError
+_ test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token _
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-321/test_a_launcher_that_sees_the_0')
+debug_port = '46535'
+
+    def test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token(tmp_path, debug_port):
+        # 团队窗口页的地址带着只在这台机器上、这一次运行里有效的 token：启动器打印地址时只留问号前面的部分。
+        repo, up = launcher_copy(tmp_path)
+        si = stand_in(False)
+        stub_the_launch(up)
+        fake = fake_app_name(tmp_path)
+        _Port.answers = ['[{"type":"page","title":"Chief — DS Bot","url":"http://127.0.0.1:%s/?token=SECRETTOKEN123",'
+                         '"webSocketDebuggerUrl":"ws://127.0.0.1:1/devtools/page/2"}]' % debug_port]
+        r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'FAKE_APP': fake, 'STAND_IN': si}, debug_port)
+        try:
+            assert r.returncode == 0, (r.returncode, r.stderr, r.stdout)
+            assert 'http://127.0.0.1:%s/' % debug_port in r.stdout, r.stdout
+>           assert 'SECRETTOKEN123' not in r.stdout + r.stderr, (r.stdout, r.stderr)
+E           AssertionError: ('page: Chief — DS Bot http://127.0.0.1:46535/?token=SECRETTOKEN123
+E             ', '')
+E           assert 'SECRETTOKEN123' not in 'page: Chief...ETTOKEN123\n'
+E             
+E             'SECRETTOKEN123' is contained here:
+E               35/?token=SECRETTOKEN123
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:456: AssertionError
+_ test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark _
+
+    def test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark():
+        assert '.split("?")[0]' in (REPO / TIMING).read_text(encoding='utf-8')
+>       assert (REPO / GUI_UP[0]).read_text(encoding='utf-8').count('.split("?")[0]') >= 2      # 等到了、没等到各一处
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       assert 1 >= 2
+E        +  where 1 = <built-in method count of str object at 0x1ed452c0>('.split("?")[0]')
+E        +    where <built-in method count of str object at 0x1ed452c0> = '#!/usr/bin/env bash\n# 无泄漏地起 DS-Bot 0.4.7 的图形界面（隔离 home、Xvfb、带 CDP 端口）。\n# 用法：gui-up.sh <试验目录（里面有 squashfs-root）> <隔离...(p.get("title"))[:40], str(p.get("url", ""))[:70])\nexcept Exception as e: print("读到页面清单时出错：", e, file=sys.stderr)\'\n'.count
+E        +      where '#!/usr/bin/env bash\n# 无泄漏地起 DS-Bot 0.4.7 的图形界面（隔离 home、Xvfb、带 CDP 端口）。\n# 用法：gui-up.sh <试验目录（里面有 squashfs-root）> <隔离...(p.get("title"))[:40], str(p.get("url", ""))[:70])\nexcept Exception as e: print("读到页面清单时出错：", e, file=sys.stderr)\'\n' = read_text(encoding='utf-8')
+E        +        where read_text = (PosixPath('/tmp/r29-accept-3-own/mut') / 'work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/gui-up.sh').read_text
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:464: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_three_launcher_copies_are_byte_identical
+FAILED scripts/tests/wait_window_test.py::test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token
+FAILED scripts/tests/wait_window_test.py::test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark
+3 failed, 51 passed in 30.11s

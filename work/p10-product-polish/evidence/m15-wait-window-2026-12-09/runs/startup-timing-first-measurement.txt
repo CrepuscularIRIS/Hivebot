@@ -1,0 +1,10 @@
+启动后各时刻（秒）调试口上的 page 数 / 其中团队窗口页数：
+    0.62 秒  page=1 团队窗口=0  ['file:///tmp/bot-demo-047/squashfs-']
+    0.82 秒  page=2 团队窗口=0  ['file:///tmp/bot-demo-047/squashfs-', '']
+    2.83 秒  page=2 团队窗口=1  ['file:///tmp/bot-demo-047/squashfs-', 'http://127.0.0.1:39673/']
+    4.24 秒  page=1 团队窗口=1  ['http://127.0.0.1:39673/']
+第一个 page（壳窗口）出现在第 0.62 秒；团队窗口页出现在第 2.83 秒；相差 2.21 秒
+旧写法 grep 127.0.0.1：列表非空就成立（webSocketDebuggerUrl 里带 127.0.0.1）
+
+# 说明：这是第一版证据（PR #58 合并前）时的测量。当时的采样脚本没有入库，读数出自 20:3x 那一次运行；
+# 返修后采样脚本入库（scripts/startup-timing.sh），重测的读数在 startup-timing.txt。

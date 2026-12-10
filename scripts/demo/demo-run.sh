@@ -4,7 +4,8 @@
 # 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本）> [遍数=1]
 #   key 只进进程环境，不落文件、不打印（不读仓库里的任何 .env）。AppImage 由使用者自己从上游下载（AC-1 的口径：下载不计时）。
 #   每一遍用一个全新的 home；仓库只 clone 一次、三遍共用。
-# 退出码：0 每一遍都通过；1 跑完了、有判据不过；2 用法或前提不成立（包括这台机器上已经有 DS-Bot 在运行、调试口被占用）；3 缺 key 或缺文件；4 中途没跑完（不能当通过）。
+# 退出码：0 每一遍都通过；1 跑完了、有判据不过；2 用法或前提不成立（包括这台机器上已经有 DS-Bot 在运行、调试口被占用）；3 缺 key 或缺文件；4 中途没跑完（不能当通过）。取不到等窗口的库（scripts/lib/wait-window.sh）时，安装实走那一页起不来，
+#         经判定库的出口报 RESULT: ABORTED、退出码 4——什么都没起，不会当通过（不是 2：模拟机里那份脚本的退出码被出口统一接管了）。
 # 全过程写 <运行目录>/demo.log（屏幕上也看得到）；每遍的安装 / 健康检查 / 撤销的原始输出在 steps/，主路径的输出和截图在 run-N/main-path/。最后一行 RESULT: PASS|FAIL|ABORTED|REFUSED on DS-Bot <版本> × <遍数>（repo <短 sha>；<os>；…）——由 scripts/lib/verdict.sh 出（第 21 轮起）。
 # 每一遍结束打一行 TIMES [n]（各步用时，秒）；没通过的那一遍不删 home（现场保留，日志里写了路径）。
 # 「没有人工干预」= 这个脚本自己不接收任何输入：开头没人点「继续」、中间没人点按钮；出错了就停并报出来，不等人救。
@@ -134,7 +135,8 @@ for n in $(seq 1 "$N"); do
   mark "S1 [$n] 首启 DS-Bot 一次，然后完全退出（教程第 1 步）"
   T=$(now)
   launch
-  UP=0; for i in $(seq 1 16); do curl -s "http://127.0.0.1:$PORT/json/list" 2>/dev/null | grep -q '"page"' && { UP=1; break; }; sleep 0.5; done
+  # 有意的宽条件：这一步判的是「AppImage 到底起没起」（装了 FUSE 的机器直接运行那条路），启动窗口出来就算；团队窗口页在下面用 wait_window 等。
+  UP=0; if wait_any_page "$PORT" 8; then UP=1; fi
   if [ "$UP" != 1 ]; then
     note "AppImage 直接启动没出窗口（$(grep -m1 -v '^$' "$R/launch.txt" 2>/dev/null | cut -c1-90)）——按教程排障：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动"
     T2=$(now)
@@ -142,11 +144,12 @@ for n in $(seq 1 "$N"); do
     note "解包 $(since "$T2") 秒（$(du -sh "$H/squashfs-root" 2>/dev/null | cut -f1)）"
     LAUNCHER="$H/squashfs-root/AppRun"
     launch
-    for i in $(seq 1 120); do curl -s "http://127.0.0.1:$PORT/json/list" 2>/dev/null | grep -q '"page"' && { UP=1; break; }; sleep 0.5; done
+    if wait_any_page "$PORT" 60; then UP=1; fi   # 解包后第一次启动慢，多等一会儿
   fi
   [ "$UP" = 1 ] || { bad "[$n] 应用起不来（看 $R/launch.txt）"; STOPPED=1; break; }
   S1_S=$(since "$T")
-  sleep 6
+  # 团队窗口页要两秒多以后才出现：等到它再往下（以前是固定 sleep 6）。等不到也照常往下试，由后面的步骤判不过。
+  if wait_window "$PORT" 60; then sleep 1; else note "[$n] 启动后 60 秒内没等到团队窗口页（调试口 $PORT）"; fi
   # 和人工版同一个顺序：首启就把隐私框点成 Turn all off（K-021：匿名统计默认是开的）
   PV=0; for i in $(seq 1 10); do hands text - 3000 | grep -q 'Turn all off' && { PV=1; break; }; sleep 1; done
   if [ "$PV" = 1 ]; then

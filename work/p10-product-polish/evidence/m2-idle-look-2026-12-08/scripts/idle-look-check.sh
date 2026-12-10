@@ -12,11 +12,12 @@
 #   L4 这时 Chief 的侧栏和会话页显示什么（观察项：它把活派出去了，自己这一轮已结束）
 #   L5 活干完：结果文件落盘；侧栏的「On it…」消失；worker 会话页回到空闲的样子
 #   收尾：应用退出后引擎 0、没有 state.lock
+# 退出码：0 = 全过；1 = 有判据不过（含图形界面没起来、worker 不空闲）；2 = 判据没跑完（最后一行 RESULT: ABORTED）。
 set -u
 TRIAL="$1"; H="$2"; DISP="$3"; CDP="$4"; SHOTS="$5"
 for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(pwd)" "${!v}" ;; esac; done
 HERE="$(cd "$(dirname "$0")" && pwd)"
-REPO="${HIVEBOT_REPO:-/home/lingxufeng/bot}"
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 默认是这份脚本所在的仓库（以前写死开发机的主工作区，跑别的检出时会悄悄用错）
 source "$REPO/scripts/dsbot-provision/runtime.sh"
 # 基线守卫（同 fresh-boot.sh）：只认 verified-versions.txt 的最后一个版本，第一行输出写明被测的 DS-Bot 版本。
 BASE_V="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | tail -n 1)"
@@ -35,14 +36,15 @@ row() { printf "%s\n" "$*"; }
 ok()  { row "  $1 OK: $2"; }
 bad() { row "  $1 FAIL: $2"; FAILS=$((FAILS + 1)); }
 engines() { runtime_engine_pids_on "$H" | wc -l; }
+app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头；命令里带着这几个字的别的进程不算（第 29 轮返修）
 jget() { python3 -c 'import json,sys; v=json.load(sys.stdin); print(eval(sys.argv[1]))' "$2" 2>/dev/null; }
 hc() { date -d @$(( $1 / 1000 )) +%H:%M:%S; }
 jf() { printf '%s' "$J" | jget - "$1"; }
 shot() { DISPLAY="$DISP" xwd -root -silent -out "$SHOTS/$1.xwd" 2>/dev/null && ffmpeg -loglevel error -y -i "$SHOTS/$1.xwd" -frames:v 1 "$SHOTS/$1.png" 2>/dev/null; rm -f "$SHOTS/$1.xwd"; }
 cleanup() {
   timeout 20 node "$HERE/close-browser.mjs" "$CDP" >/dev/null 2>&1
-  for _ in $(seq 1 20); do [ "$(pgrep -f '[s]quashfs-root/dsbot' | wc -l)" = 0 ] && break; sleep 1; done
-  row "after-close: app=$(pgrep -f '[s]quashfs-root/dsbot' | wc -l) engines=$(engines) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
+  for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done
+  row "after-close: app=$(app_count) engines=$(engines) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
   if [ "$DONE" != 1 ]; then
     row "RESULT: ABORTED on DS-Bot $APP_V（试验目录 $TRIAL）——判据没有跑完，只到上面最后一行为止；这一行不能当通过"
     exit 2
@@ -50,8 +52,8 @@ cleanup() {
   if [ "$FAILS" = 0 ]; then row "RESULT: PASS on DS-Bot $APP_V（repo $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)；试验目录 $TRIAL）"; else row "RESULT: FAIL ($FAILS) on DS-Bot $APP_V（试验目录 $TRIAL）"; exit 1; fi
 }
 mkdir -p "$SHOTS"
-bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" >/dev/null 2>&1 || { row "L0 FAIL: 图形界面没起来（看 $SHOTS/gui.log）"; exit 1; }
-trap cleanup EXIT
+trap cleanup EXIT   # 先挂收尾再起界面：起不来时也要关应用、清 Xvfb
+bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" > "$SHOTS/gui-up.out" 2>&1 || { row "L0 FAIL: 图形界面没起来：$(tail -n 8 "$SHOTS/gui-up.out" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
 row "L0 gui up (cdp $CDP); dialogs: $($PROBE dismiss)"
 R=$($PROBE ready 60000)
 case "$R" in '{"chief"'*) ;; *) bad L0 "团队窗口里读不到 state: $R"; DONE=1; exit 1;; esac
@@ -62,7 +64,7 @@ row "chief=$CH worker=$WK（$WN，last turn $WT）"
 # 「在干活」不看侧栏第二行的字（有待回答的提问时那一行一直显示提问，还带会走的计时；没提问时又会在「On it…」和具体状态之间切换），
 # 而是看 ds-bot 自己的标记：侧栏按钮 aria-label 里的「Working」、状态行里以「…」结尾的那一行（探针 idle-look 命令里有说明，出处 client.js 的 BotRow）。
 B0=""; for _ in $(seq 1 30); do B0=$($PROBE busy "$WK"); N0=$($PROBE paused-count); [ "$N0" = 0 ] && [ "$B0" = false ] && break; sleep 2; done   # 应用刚起来时 Chief 常在收拾上一轮留下的暂停委派：最多等 60 秒
-if [ "$N0" != 0 ] || [ "$B0" != false ]; then bad L0 "worker 现在不是空闲的（侧栏在干活=$B0，暂停的委派 $N0 条）——这个 home 里它还有没做完的活，用 fresh-boot.sh 刚建好的 home 再跑"; DONE=1; exit 1; fi
+if [ "$N0" != 0 ] || [ "$B0" != false ]; then bad L0 "worker 现在不是空闲的（侧栏在干活=$B0，暂停的委派 $N0 条）——这个 home 里它还有没做完的活。先让它把上一轮收完（work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh），或者换一个 worker 空闲的 home 再跑"; DONE=1; exit 1; fi
 row "  派活前侧栏：$($PROBE idle-look "$WK" "$CH" 0 | jget - '" | ".join(str(v["worker"]) + " " + v[x] for x in ("workerLine", "chiefLine"))')"
 WS="$H/.ds-bot/bot/workspace"; [ -d "$WS" ] || WS="$H/DS Bot"
 TAG="idle-look-$(date +%s)"; FILE="$WS/$TAG.txt"

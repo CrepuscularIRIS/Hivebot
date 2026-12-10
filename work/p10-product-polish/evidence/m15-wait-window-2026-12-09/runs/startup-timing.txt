@@ -1,7 +1,13 @@
-启动后各时刻（秒）调试口上的 page 数 / 其中团队窗口页数：
-    0.62 秒  page=1 团队窗口=0  ['file:///tmp/bot-demo-047/squashfs-']
-    0.82 秒  page=2 团队窗口=0  ['file:///tmp/bot-demo-047/squashfs-', '']
-    2.83 秒  page=2 团队窗口=1  ['file:///tmp/bot-demo-047/squashfs-', 'http://127.0.0.1:39673/']
-    4.24 秒  page=1 团队窗口=1  ['http://127.0.0.1:39673/']
-第一个 page（壳窗口）出现在第 0.62 秒；团队窗口页出现在第 2.83 秒；相差 2.21 秒
+start 03:00:49
+gui-up rc=0
+应用启动后各时刻（秒）调试口上的 page 数 / 其中团队窗口页数（只列有变化的时间和最后一行）：
+    0.03 秒  page=0 团队窗口=0  unreadable Expecting value: line 1 column 1 (char 0)
+    0.29 秒  page=1 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr
+    0.67 秒  page=2 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page 
+    3.13 秒  page=2 团队窗口=1  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page http://127.0.0.1:43437/
+    4.37 秒  page=1 团队窗口=1  page http://127.0.0.1:43437/
+    5.85 秒  page=1 团队窗口=1  page http://127.0.0.1:43437/  （最后一行）
+第一个 page（启动窗口）出现在第 0.29 秒；团队窗口页出现在第 3.13 秒；相差 2.84 秒
 旧写法 grep 127.0.0.1：列表非空就成立（webSocketDebuggerUrl 里带 127.0.0.1）
+收尾：app=0 engines=0
+rc=0 03:00:58

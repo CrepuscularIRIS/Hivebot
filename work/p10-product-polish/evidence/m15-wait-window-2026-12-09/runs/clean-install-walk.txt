@@ -1,7 +1,42 @@
-20:50:39	T+61.65	  OK   W1a git clone 成功（61.64 秒）
-20:50:58	T+80.45	  OK   W2b 首启后窗口出来了（启动到窗口页 2.703 秒）
-20:51:44	T+125.7	  OK   W5a 启动到窗口页 3.255 秒
-20:51:58	T+140.4	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
-20:52:02	T+144.4	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
-20:52:04	T+145.7	TIMES clone=61.64 秒  provision=30.15 秒  出开场=7.128 秒  从 clone 到 SuperAgent 就绪合计=145.7 秒（不含下载 AppImage；含测试员看界面的几秒）
-20:52:04	T+145.8	RESULT: PASS on DS-Bot 0.4.7（repo 99aed25；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29/ac1-run）
+start 03:11:38
+03:11:40	T+.0045	S0.1 准备：git clone（Ubuntu 24.04.5 LTS）
+03:13:41	T+121.3	  OK   W1a git clone 成功（121.3 秒）
+03:13:41	T+121.3	S0.2 chmod +x，在下载目录里核对 sha256
+03:13:41	T+121.7	  OK   W1b sha256 对得上
+03:13:41	T+121.7	S1.1 第 1 步："$APPIMAGE" 首启一次
+launched
+03:13:51	T+130.8	  NOTE AppImage 直接启动没出窗口，第一行输出：dlopen(): error loading libfuse.so.2
+03:13:51	T+130.8	S1.1b 按 README 排障「系统缺 FUSE」：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+extract rc=0
+03:13:58	T+137.8	  NOTE 解包用时 6.840 秒，占盘 1.4G
+launched
+03:14:01	T+141.1	  OK   W2b 首启后窗口出来了（解包后用 AppRun 启动到团队窗口页 3.293 秒）
+03:14:06	T+146.2	  NOTE 更新对话框：点了 Not now（焦点原来在 Download 上）
+03:14:06	T+146.3	  OK   W2c 隐私框：点了 Turn all off（对话框自己关了）
+03:14:07	T+147.5	  NOTE 首屏文字：[Chief — DS Bot | http://127.0.0.1:36595/] Chief/Memory updated/Hi, I'm Chief. I don't have a model yet. How do you want to set one up?/Sign in to DeepSeek/Op
+03:14:10	T+150.6	  NOTE 关窗口不等于退出：窗口关掉后应用和引擎都还在运行（上游设计：留在托盘里）
+03:14:10	T+150.6	S1.2 完全退出（托盘菜单 Quit DS Bot；这里用 Browser.close 代替）
+Browser.close sent
+03:14:12	T+152.0	  OK   W2e 退出后应用进程 0、引擎 0
+03:14:13	T+153.0	  OK   W2f 第 1 步的 ls：profile 骨架三个文件都在
+03:14:13	T+153.0	  OK   W2g 退出后没有 state.lock
+03:14:13	T+153.0	S2 第 2 步：key 用方法 B（同一个终端里 export；本脚本从环境继承，不打印）
+03:14:13	T+153.0	S3 第 3 步：provision.sh "$HOME" --appimage "$APPIMAGE"（首次安装含构建插件）
+03:14:50	T+190.4	  OK   W4 安装成功（37.34 秒；含构建插件）
+03:14:50	T+190.4	S4 第 4 步：同一个终端启动，给 Chief 选模型
+launched
+03:14:53	T+193.1	  OK   W5a 启动到窗口页 2.698 秒
+03:14:57	T+197.2	  OK   W5b 第 2 步的自检：引擎输出 1（变量传到了）
+03:14:58	T+198.3	  OK   W6a 首屏有「LiteLLM (local)」分组和 glm-5.3-flash 按钮
+03:14:58	T+198.5	  ..   点了 glm-5.3-flash，等开场
+03:15:08	T+208.0	  OK   W6b 点了模型之后 9.593 秒出开场
+03:15:10	T+210.1	S5 第 5 步：DSBOT_HOME="$HOME" scripts/health-check.sh
+03:15:10	T+210.4	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
+03:15:10	T+210.4	S8 第 8 步：scripts/model-check.sh（key 在环境里）
+03:15:16	T+216.0	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+03:15:16	T+216.0	收尾：退出应用
+Browser.close sent
+03:15:17	T+217.3	  OK   W9 退出后应用进程 0、引擎 0
+03:15:17	T+217.4	TIMES clone=121.3 秒  provision=37.34 秒  出开场=9.593 秒  从 clone 到 SuperAgent 就绪合计=217.4 秒（不含下载 AppImage；含测试员看界面的几秒）
+03:15:17	T+217.4	RESULT: PASS on DS-Bot 0.4.7（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29f-accept/ac1-run）
+rc=0 03:15:20

@@ -1,0 +1,12 @@
+fff20df191aaf3b176b789d7901cbf32780299329f5216af434bb67c8cbdf4e6  ./README.md
+4dc50c6bf02e27f4281784f4437a587fd1792496fbc8ce5d21d96afbf0816261  ./runs/clean-install-walk.txt
+cf40d7dad61512cda908b726dc8c1bdf55dedea90ce1ae6f5b28f42f2f0d3177  ./runs/crash-recovery.txt
+060260b70e68eca8cfe0cb54565828edfa014d8abf3bdae4dafc8cb4ed9f465d  ./runs/guiup.txt
+c577ea7919e66ba7e5f4fd2e0b8f389f3802e335ea44325d8628588f070eed15  ./runs/idle-look.txt
+72e68fb7b50e4d92d41540bc2eaa4c48d173f887066b6500229075687d600c6b  ./runs/startup-timing.txt
+7d0a51209753d24c4d170b4aa13bb3ee29ff088cf59904426acd261ce0dfbfbe  ./runs/ui-footprint-old-plugin-first-try.txt
+b9fef871af9ae5865441ae6139b34c99b7c166cae824d2a5cd30dec6cb338653  ./runs/ui-footprint-old-plugin.txt
+3b010a4c0d108ccbb3bcf821aa63d32b4453b48b81bc891222baa4102c0238fa  ./runs/ui-footprint.txt
+0f59b3cd729aae85ed04a81079b0cf8eba57559861ffb4847de8c663629704b5  ./scripts/wait-window.sh
+0f647624459a03ff1574a8adcda2b1cdffd287983b150c340d390600dcd72f11  ./shots/03-bot-preset-dropdown-old-plugin.png
+402a146a8816575664655d41d3107c7e65c920867befecf12fa39791a6c02955  ./shots/03-bot-preset-dropdown.png

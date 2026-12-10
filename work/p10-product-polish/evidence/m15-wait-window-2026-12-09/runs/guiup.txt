@@ -1,0 +1,14 @@
+== m3-crash-recovery-2026-12-08（显示 :92）20:38:53
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resou
+page: DS Bot http://127.0.0.1:34395/
+gui-up rc=0，用时 4.4 秒
+  页面: page | DS Bot | file:///tmp/bot-demo-047/squashfs-root/r
+  页面: page | DS Bot | http://127.0.0.1:34395/
+  收尾：app=0 engines=0
+== m3-fault-injection-2026-12-08（显示 :92）20:39:05
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resou
+page: DS Bot http://127.0.0.1:43601/
+gui-up rc=0，用时 5.1 秒
+  页面: page | DS Bot | file:///tmp/bot-demo-047/squashfs-root/r
+  页面: page | DS Bot | http://127.0.0.1:43601/
+  收尾：app=0 engines=0

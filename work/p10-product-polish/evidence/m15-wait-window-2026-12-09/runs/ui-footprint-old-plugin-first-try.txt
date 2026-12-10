@@ -1,0 +1,11 @@
+start 21:17:50
+page: Chief — DS Bot http://127.0.0.1:42055/
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resou
+R1 {"page":true,"hasWorkerPreset":true,"hasRouterPreset":true,"hasSuperagent":true,"setDefaultCards":5}
+R1 FAIL
+R2 {"i":1500,"row":"Installed plugins\nSuperagent\nWatch one GitHub repository, turn authorized requests into Tickets, and execute each in its own DSH Session.\nAdvanced\nEngine diagnostics\nShel","hasOld":true}
+R2 FAIL
+R3 FAIL: 设置窗的 Team 页上找不到名字是「TEAM_TOOLS」的成员 Bot——这个 home 里没有这样的成员 Bot（前提不成立，见用法行；不是界面的问题）
+engines-after=0 lock=0
+RESULT: FAIL
+foot rc=1 21:18:38

@@ -17,9 +17,15 @@ if pgrep -f "^Xvfb $DISP( |$)" >/dev/null; then :; else   # 这个显示号上�
   if [ -n "${XVFB_PIDFILE:-}" ]; then sleep 1; pgrep -f "^Xvfb $DISP( |$)" | head -n 1 > "$XVFB_PIDFILE"; fi
 fi
 sleep 1
+. "$REPO/scripts/lib/wait-window.sh"
 cd "$TRIAL"
 env -u ELECTRON_RUN_AS_NODE -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR DS_BOT_HOME="$H/.ds-bot" DS_BOT_WORKSPACE="$H/DS Bot" HOME="$H" TMPDIR="$H/tmp" XDG_RUNTIME_DIR="$H/run" DBUS_SESSION_BUS_ADDRESS=unix:path="$H/run/no-bus" DISPLAY="$DISP" DSH_LITELLM_API_KEY="$K" setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT" --no-sandbox > "$LOG" 2>&1 < /dev/null &
-for _ in $(seq 1 60); do curl -s "http://127.0.0.1:$PORT/json/list" | grep -q '"page"' && break; sleep 0.5; done
-for _ in $(seq 1 30); do curl -s "http://127.0.0.1:$PORT/json/list" | grep -q '127.0.0.1' && break; sleep 0.5; done   # 团队窗口页（url 带地址）要再等一下
-sleep 3
+# 只等「团队窗口页」（type 是 page、地址以 http://127.0.0.1 开头），等到了才往下走（K-053，第 29 轮）。
+# 以前是 grep '"page"'（启动窗口一出现就往下）+ grep '127.0.0.1'（列表里每一项的 webSocketDebuggerUrl 里都有，条件永远成立）+ 固定 sleep 3。
+if wait_window "$PORT" 60; then :; else echo "gui-up.sh：60 秒内没等到团队窗口页（调试口 $PORT）。调试口里现在有：" >&2
+  curl -s --max-time 2 "http://127.0.0.1:$PORT/json/list" | python3 -c 'import json,sys
+try:
+    for p in json.load(sys.stdin): print("  ", p.get("type"), "|", str(p.get("title"))[:40], "|", str(p.get("url"))[:60], file=sys.stderr)
+except Exception as e: print("   调试口没应答或不是 JSON：", e, file=sys.stderr)'; exit 4
+fi
 curl -s "http://127.0.0.1:$PORT/json/list" | python3 -c 'import json,sys; [print("page:", p["title"][:40], p["url"][:44]) for p in json.load(sys.stdin) if p["type"]=="page"]'

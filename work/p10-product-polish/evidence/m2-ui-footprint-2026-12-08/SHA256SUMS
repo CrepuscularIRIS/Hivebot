@@ -1,4 +1,4 @@
-7075287c321f0589db9f360f5286ced0c20334e4a4ff44a66ac3e8d68306dc78  ./README.md
+19fc47074ba1e329de962edf0fbfcacd9c31c208c1c3b8cc136a701c969668ac  ./README.md
 01ba4719c80b6fe911b091a7c05124b64eeece964e09c058ef8f9805daca546b  ./flake-loop.txt
 53894cd44581a5a23054e7d7af8b8341f11d4d4dd08ff105be1ca71b27c1e7d9  ./fresh-boot-038.txt
 623e8f83e27fbc16deee8a1bc8d16b36273383876a28f18d91ca3e2675f1b94e  ./fresh-boot-a4-worker-fail-038.txt
@@ -10,8 +10,8 @@ ec5e5b17673bf4addfd1e43ab12bfbed05c9b8c7dcb02e30e7cc3ba3e22a3486  ./headless-eng
 de2eda8033f831a2120e740598d34aef50ce7d45b6fa0f3725e446cd38786086  ./health-check-engine-count.txt
 2aaee14d6617980b03637f560ffca2b152b54afaffdc394730d3ceae0e7155ed  ./pytest.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
-87f08f5c2a6406d6dba99cb5bd4b6955d27bda32ee10c64c66b8cfab08d14c01  ./scripts/gui-footprint-check.sh
-33bd578feab302d3a94ec1d76b693a64ccb69190631c7944fea366c83f26ab14  ./scripts/gui-up.sh
+d394b18dc47ed3dcb00176f62c84abaee010bfea7528616f0471c74bc3144a03  ./scripts/gui-footprint-check.sh
+b0687badd844932a4823b54d7a3111beb3ddb3559a43b5b0fc41551fa5f7d61c  ./scripts/gui-up.sh
 a166117ff1a8515c12ec8521b98ed0e416d03a89f4a4133fa691b2cd14f33f16  ./scripts/health-check-two-engines.sh
 4ed150d9f429803862913eaf2b0d99504f05e41c2dd12c7e1ae773ebb0966127  ./scripts/ui-probe.mjs
 dcd84327151c4d2d5dfb1a99b04efdc5e985ae6c503cc9d3253df326cb729259  ./shots-old-plugin/01-agent-presets.png

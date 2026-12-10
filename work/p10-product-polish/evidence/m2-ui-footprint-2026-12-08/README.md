@@ -88,3 +88,9 @@ bash work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/health-
 A4-worker 偶发失败（K-019）的那一次和后面 10 次循环重跑，也都是在 0.3.8 的回归里观察到的。
 
 以后不会再这样：`fresh-boot.sh` 现在遇到不是基线版本的试验目录直接判失败（第一行和最后一行都写明版本），见 `scripts/fresh-boot.sh` 头注释。
+
+## 2026-12-09 更正（第 29 轮）
+
+- `scripts/gui-footprint-check.sh` 的第 3 项改了定位方式。原来按文字精确点名为 Bot 的按钮；这个 Bot 在侧栏有同名会话行时（它干过活），点到的是会话行，第 3 项会判不过。现在只在设置窗的 Team 页里找那一行，并等到标题真是 Team 再找。
+- `scripts/gui-up.sh`（这份是短版）等窗口改成只认团队窗口页（K-053）。
+- 复跑记录和反例（装回第 7 轮修复之前的插件构建，三项都判不过）在 `work/p10-product-polish/evidence/m15-wait-window-2026-12-09/`。

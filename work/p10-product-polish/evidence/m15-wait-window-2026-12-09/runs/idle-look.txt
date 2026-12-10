@@ -1,0 +1,8 @@
+  L1 OK: 20:45:24 侧栏里 worker 被标成在干活；这一行写着：TEAM_TOOLS On it…
+  L2 OK: 20:45:34 读页面，这时结果文件还没出现
+  L3 OK: worker 在等后台任务：侧栏标着在干活，这一行写着：TEAM_TOOLS On it…；会话页有 stop 按钮或带计时的工作状态行
+  L5 OK: 结果文件落盘（20:46:12）：done
+  L5 OK: 活干完后侧栏里 worker 不再标着在干活：TEAM_TOOLS Hi! I'm TEAM_TOOLS, ready to handle file and command tasks 
+  L5 OK: 活干完后 worker 会话页回到空闲
+RESULT: PASS on DS-Bot 0.4.7（repo 99aed254；试验目录 /tmp/dsbot-trial）
+idle rc=0 20:46:20

@@ -11,6 +11,7 @@ CDP_PORT="${CDP_PORT:-9333}"
 NODE="${NODE:-$(command -v node)}"
 FFMPEG="${FFMPEG:-$(command -v ffmpeg)}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 跑这份脚本的那份仓库（测试员的仪器所在；不是模拟机里 clone 下来的那份）
 T0_FILE="$AC1/t0"
 LOG="$AC1/walk.log"
 STEPS="$AC1/steps"
@@ -34,9 +35,11 @@ hands() { "$NODE" "$HERE/cdp.mjs" "$CDP_PORT" "$@" 2>/dev/null; }
 shot() {   # shot <文件名>
   xwd -root -silent -display "$DISP" | "$FFMPEG" -loglevel error -y -i - -frames:v 1 "$AC1/shots/$1"
 }
-wait_pages() {   # 等 CDP 上出现窗口页
-  local i; for i in $(seq 1 120); do curl -s "http://127.0.0.1:$CDP_PORT/json/list" 2>/dev/null | grep -q '"page"' && return 0; sleep 0.5; done; return 1
-}
+# 等调试口上出现「团队窗口页」（type 是 page、地址以 http://127.0.0.1 开头）——不是启动窗口（K-053，第 29 轮）。
+# 等待函数在这份脚本所在的仓库里（和它同版本的测试员仪器），不取模拟机里 clone 下来的被测仓库；没有它就明确报错，不退回宽条件。
+# shellcheck source=scripts/lib/wait-window.sh
+. "$REPO/scripts/lib/wait-window.sh"
+wait_pages() { wait_window "$CDP_PORT" 60; }
 # 认应用进程看命令行的开头（/…/squashfs-root/dsbot）。以前按「命令行里含有这几个字」找：跑测试的外壳、计时器的命令行里带着这段字时，会被数成没退干净的应用（第 21 轮收尾时查到）
 app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | tr '\n' ' '; }
 engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }

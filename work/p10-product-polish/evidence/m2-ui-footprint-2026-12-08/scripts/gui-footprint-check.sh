@@ -4,7 +4,9 @@
 #   2 Settings → Plugins：已安装插件那一行是 SuperAgent，描述是现在的，不再是「Watch one GitHub repository…」
 #   3 Bot 详情 → Agent preset 下拉：选项只有 5 个（DS Bot default、Standard、PTC、Minimal、Creator）
 # 用法：gui-footprint-check.sh <试验目录> <已装仓库构建的隔离 home> [截图目录] [Bot 的标签文字，默认 File & shell]
-# 前提：这个 home 上没有在跑的 DS-Bot；试验目录里有 0.4.7 的 squashfs-root。结束时会优雅退出应用。
+# 前提：这个 home 上没有在跑的 DS-Bot；试验目录里有 0.4.7 的 squashfs-root；home 里有一个成员 Bot 的标签含第 4 个参数的文字
+#       （默认 File & shell——第 3 项要看它的 Agent preset 下拉；只有 Chief 和 TEAM_TOOLS 的 home 上没有，第 3 项会判不过，那不是界面的问题）。
+#       结束时会优雅退出应用；它自己起的 Xvfb（:96）留着不关（别的判据还会用这个显示号）。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TRIAL="$1"; H="$2"; SHOTS="${3:-$TRIAL/ui-footprint-shots}"; BOT="${4:-File & shell}"
@@ -23,6 +25,12 @@ for _ in $(seq 1 30); do
 done
 open_settings() { $P xy 30 827 >/dev/null; sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3; }
 close_settings() { $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null; sleep 1; }
+# 打开设置窗的 Team 页，并等到页面标题真的是 Team（探针按文字精确匹配点左栏那一项；没点到时后面会在别的页上乱找）。
+goto_team() {
+  $P click button 'Team' >/dev/null
+  for _ in $(seq 1 20); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
+  return 1
+}
 open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; sleep 2
 R1="$($P eval '(() => { const t = document.body.innerText; return JSON.stringify({ page: t.includes("Agent presets"), hasWorkerPreset: t.includes("dsh-superagent 执行器"), hasRouterPreset: t.includes("dsh-superagent 主 Session"), hasSuperagent: t.includes("dsh-superagent"), setDefaultCards: [...document.querySelectorAll("button")].filter(e => e.getClientRects().length > 0 && /Set as new task default/.test(e.innerText)).length }) })()')"
 $P shot "$SHOTS/01-agent-presets.png" >/dev/null
@@ -35,9 +43,14 @@ $P shot "$SHOTS/02-plugins.png" >/dev/null
 echo "R2 $R2"
 case "$R2" in *'SuperAgent'*'record-keeping plugin'*'"hasOld":false'*) echo "R2 OK: 插件行是 SuperAgent 与现在的描述";; *) echo "R2 FAIL"; FAIL=1;; esac
 close_settings
-open_settings; $P click button 'Team' >/dev/null; sleep 2
+open_settings; goto_team || { echo "R3 FAIL: 设置窗里没有打开 Team 页"; ROW=1; FAIL=1; }
 ROW=0
-$P click button "$BOT" >/dev/null || { echo "R3 FAIL: Team 页上找不到标签含「$BOT」的 Bot"; ROW=1; FAIL=1; }
+# 在已经打开的设置窗 Team 页里点那个 Bot 的那一行：按钮文字的第一个词是它的名字、位置在设置窗里。不用探针的
+# 「按文字精确匹配」——那会命中侧栏里同名的会话行，把设置窗留在后面、回到聊天页；聊天页上没有 Agent preset 那一块，于是「找不到下拉」。
+# 同一个名字在 Team 页上出现两次：页签里的 chip（只有名字）和列表里的行（名字 + 模型，两行）——取后面那个。
+XYR="$($P eval "(() => { const want = '$BOT'; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>/dev/null)"
+if [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——这个 home 里没有这样的成员 Bot（前提不成立，见用法行；不是界面的问题）"; ROW=1; FAIL=1;
+else $P xy $XYR >/dev/null; fi
 if [ $ROW -eq 0 ]; then sleep 2.5
   XYB="$($P eval "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()")"
   [ -n "$XYB" ] || { echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1; }

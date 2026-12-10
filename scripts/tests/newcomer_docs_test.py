@@ -38,13 +38,15 @@ def test_the_tutorial_turns_off_auto_updates_before_the_first_launch_in_its_own_
 
 
 def test_the_docs_put_the_new_button_where_the_interface_renders_it():
-    """0.4.7 的「New…」是侧栏顶部的圆形图标按钮（只有悬停提示），不在侧栏底部。"""
+    """0.4.7 的「New…」是圆形图标按钮（只有悬停提示）：侧栏展开时在顶部的工具条上，收成窄条时在窄条底部。"""
     for rel in ("scripts/dsbot-provision/README.md", "docs/product/DEMO-SCRIPT.md"):
         s = text(rel)
         assert "侧栏底部 **New…**" not in s, rel
         # 「顶部」两个字可能带着 Markdown 的加粗星号
         assert re.search(r"侧栏\*{0,2}顶部[^\n]{0,60}New…", s), rel
         assert "它不在侧栏底部" not in s, rel
+    t = text("scripts/dsbot-provision/README.md")
+    assert "窄条底部的图标里" in t and "窄条顶部" not in t
 
 
 def test_the_tutorial_describes_the_health_check_output_of_a_desktop_install():
@@ -154,6 +156,7 @@ def test_the_docs_do_not_promise_the_waiting_for_your_answer_label():
     """那个标记只在成员用了「向用户提问」工具时才有；只是打一句话来问的没有。"""
     for s in _both():
         assert "用了「向用户提问」那个工具" in s and "只是打一句话来问" in s
+        assert "Waiting for your answer" in s
         assert "侧栏标着「Waiting for your answer」；不用回答" not in s
 
 
@@ -183,12 +186,21 @@ def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
         assert must in line[0], must
     assert "从下载 AppImage 开始算" not in line[0]
     assert "约 140 MB" in s
+    assert "10 个卡点（11 条建议）" in line[0]
+    pos = [line[0].index(x) for x in ("10 分 43 秒", "14 分 20 秒", "17 分 42 秒")]
+    assert pos == sorted(pos), pos  # 装好 → 健康检查 → 主路径，用时递增
+    for rel in ("docs/product/ACCEPTANCE.md", "work/p10-product-polish/PLAN.md"):
+        rows = [ln for ln in text(rel).splitlines() if "17 分 42 秒" in ln]
+        assert rows, rel
+        for ln in rows:  # 别处转述这三个用时，起点也要写对
+            assert "从开始" in ln and "从下载" not in ln, (rel, ln[:60])
 
 
 def test_the_root_readme_keeps_the_newcomer_intro_and_separates_maintainer_links():
     s = text("README.md")
     assert "给第一次来的人" in s and "给维护者" in s
     assert "从开始做算起" in s and "3 分多钟" not in s
+    assert "大约 15 分钟" in s and "约 3 分钟" in s
 
 
 def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch():
@@ -200,6 +212,9 @@ def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_la
         off = block.find("auto-update.sh off")
         assert off >= 0, rel
         assert off < block.find('"$APPIMAGE"'), rel
+    step2 = [ln for ln in block.splitlines() if ln.lstrip().startswith("# ②")]  # ② 的给法是粘进设置，不是只给环境变量
+    assert len(step2) == 1, rel
+    assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
 
 
 def code_blocks_any(s):

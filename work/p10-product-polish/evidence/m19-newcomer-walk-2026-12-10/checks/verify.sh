@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 只读：新新手走完之后核对（key 只数命中，不打印）
+# 只读：新手走完之后核对（key 只数命中，不打印）
 N=/tmp/r33-newcomer
 echo "--- key 泄漏核对（除 key.txt 之外的命中数）"
 grep -rIlF -f <(tr -d '\n' < $N/key.txt) $N --exclude=key.txt 2>/dev/null | wc -l

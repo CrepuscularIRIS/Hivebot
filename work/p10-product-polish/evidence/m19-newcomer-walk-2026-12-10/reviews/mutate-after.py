@@ -92,7 +92,7 @@ M = [
  ('A19 教程健康检查段 [更新] 行改错', T, lambda s: m_health(s, '[更新] Automatic updates 已关', '[更新] Automatic updates 已开'), '健康检查段'),
  ('A20 教程带 token 那段的末行写错', T, lambda s: m_next_para(s, 'RESULT: 全链健康', 'RESULT: 全链通过'), '健康检查段'),
  ('A21 教程删掉「约 140 MB」', T, m_140, '新人的用时'),
- ('A22 教程第 10 行三个用时写错', T, m_time_num, '新人的用时'),
+ ('A22 教程第 10 行装好用时写错', T, m_time_num, '新人的用时'),
  ('A23 教程第 10 行写成「从下载 AppImage 开始算」', T, m_time_from, '新人的用时'),
  ('A24 教程第 8 行「142 秒」去掉「不含下载」', T, m_142, '142 秒'),
  ('A25 根 README 删掉「给第一次来的人」', 'README.md', m_readme_intro, '根 README'),
@@ -100,6 +100,15 @@ M = [
  ('A27 根 README 写回「从下载 DS-Bot 算起」', 'README.md', m_readme_time, '根 README'),
  ('A28 发布树 README 删掉 ⓪ 那一行', 'docs-public/README.md', m_publish, '发布树的 README'),
  ('A29 model-check.sh 改成恒加空格', 'scripts/model-check.sh', m_model_check, 'model-check'),
+ ('A30 教程第 10 行装好和健康检查的用时对调', T, lambda s: m_line(s, '2026-12-10（第三次', '装好 10 分 43 秒，健康检查通过 14 分 20 秒', '装好 14 分 20 秒，健康检查通过 10 分 43 秒'), '新人的用时'),
+ ('A31 ACCEPTANCE 的 AC-1 行写回「从下载 AppImage 算起」', 'docs/product/ACCEPTANCE.md', lambda s: sub1(s, '从开始做算起、clone 和下载都在内）', '从下载 AppImage 算起）'), '新人的用时'),
+ ('A32 PLAN 写回「从下载 AppImage 算起」', 'work/p10-product-polish/PLAN.md', lambda s: sub1(s, '从开始做算起（clone 和下载都在内）装好', '从下载 AppImage 算起装好'), '新人的用时'),
+ ('A33 根 README「约 3 分钟」改「3 分多钟」', 'README.md', lambda s: sub1(s, '约 3 分钟', '3 分多钟'), '根 README'),
+ ('A34 根 README「大约 15 分钟」改「大约 5 分钟」', 'README.md', lambda s: sub1(s, '大约 15 分钟', '大约 5 分钟'), '根 README'),
+ ('A35 教程窄条态写成「窄条顶部」', T, lambda s: sub1(s, '窄条底部的图标里', '窄条顶部的图标里'), 'New… 的位置'),
+ ('A36 教程标记写成 Paused', T, lambda s: sub1(s, 'Waiting for your answer', 'Paused'), 'Waiting'),
+ ('A37 发布树 README 的 ② 换回旧写法', 'docs-public/README.md', lambda s: sub1(s, '最省事是在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去（第 ④ 步启动后做）', '做法见 scripts/dsbot-provision/README.md 第 2 步'), '发布树的 README'),
+ ('A38 教程「11 条建议」改「9 条建议」', T, lambda s: m_line(s, '2026-12-10（第三次', '11 条建议', '9 条建议'), '新人的用时'),
 ]
 assert len({m[0].split(' ')[0] for m in M}) == len(M)
 print('变异检查（第 33 轮只读审查返修之后）')

@@ -2204,3 +2204,55 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 别在主工作区里「顺手」重新生成清单：那里有别人的未提交改动。证据目录的改动一律在 worktree 里做。
 
 **收尾。** 修好的三处与日志走 PR #55；worktree `/tmp/bot-wt/r27`、`/tmp/bot-wt/r27b`、分支 `p10-r27-storedkey`、`p10-r27-log`、`/tmp/r27*`、`/tmp/r27post*` 在合并后删。进程：应用 0、引擎 0、Xvfb 0、转发 0。另一个会话在主工作区里没提交的 15 行和 `classroom/` 原样。
+
+## 2026-12-09 第 28 轮：侧栏里有了「SuperAgent 记账」只读面板——插件做的事在界面上看得见了（AC-3 / K-013）
+
+**选题依据。** 验收表里只剩 AC-3「插件看得见」是「未通过（没做）」，AC-10 是独立审查（派不出去）。其余未通过项都在等用户拍板。这一条不需要拍板就能先把「为什么是 0」查清、把最小的一步做出来。
+
+**读到的事实（动之前）。**
+
+- AC-3 一直是 0，不是被藏起来：`node_modules/dsbot-engine/cordis.patch.yml` 头注释写明 0.4.7 的引擎层「It has no DSH Web front-end rows: the window talks only to ds-bot's channel」。我们给 DSH Web 写的面板（`package.json` 的 `dsh.client`、`client/index.tsx` 里对 `ctx.slots` / `ctx.locale` / `ctx.uiWorkspace` 的登记）在 0.4.7 的窗口里整块没有被加载过。实测 `GET /api/ui-plugins/manifest` 回 `plugins: []`，页面上没有任何 SuperAgent 字样的入口。
+- 0.4.7 的浏览器插件约定是 `package.json` 的 `dsBot.ui`（`node_modules/dsbot-engine/ui-plugins.js`）：`discoverUiPlugins` 扫「启用的、文件齐的、没出错的 profile bundle」里声明了 `dsBot.ui` 的包；`entry` 是包内导出 `apply(ctx)` 的 `.js` / `.mjs`。页面运行器（`ui/dist/assets/index-CKMo4uNS.js`，`globalThis.dsBotPlugins`）给插件的 ctx 有 `slots`（`ctx.slot(descriptor, Component)` 登记 `sidebar.panellist` 条目和 `main` 面板）、`get('react')`、`theme` 等。上游自己没有带任何这种插件，没有现成样例。
+- Plugins 页那一行的开关停的是整个插件（含宿主侧）：关掉后 `/orchestrator/api/state` 回 404。我排查时点过它，现在记进 H-73。
+- 插件记了什么：`/orchestrator/api/overview` 有 `flow.received`（24 小时内记下的条数），`/orchestrator/api/threads` 每条线索的 `title` 是首句、最新一句在 `latest.preview`、说话的人在 `latest.actor.name`。
+
+**做了什么。** 新增 `app/superagent/src/dsbot-ui/ledger.ts`（按 `dsBot.ui` 登记侧栏条目「SuperAgent 记账」和主面板；面板每 4 秒读上面两个接口，显示「24 小时内记下的条数」和「最近记下的」，每行「谁说的：最新一句的预览 + 时刻」）；`package.json` 加 `dsBot.ui = { name: 'SuperAgent 记账', entry: 'lib/dsbot-ui.js' }`，tsdown 加入口；`tests/p10-dsbot-ui.spec.ts`（4 条）。只读：不加工具、不改 Chief 的行为、不往对话里发东西。给 DSH Web 的那一面没有动。判据 `scripts/plugin-visibility-check.sh`（新，V0–V4b 十项）；`fresh-boot.sh` 加 A10（静态核对插件声明了桌面入口）；单测 `plugin_visibility_test.py`（6 条拒绝路径）、`fresh_boot_a10_test.py`（4 条）。文档：AC-3 转「通过（最小版；只在 0.4.7 上）」，K-013 改「部分修」，验收表加一行、索引加 m14，PLAN 的 M2 行更新，更新说明新一节，AI 幻觉日志 H-70 到 H-73。
+
+**验证（DS-Bot 0.4.7，Ubuntu 24.04.5，Xvfb，无界面驱动）。**
+
+- 界面判据：10 项通过，`RESULT: PASS`，退出码 0。条目在侧栏最上面；面板开得了；给 Chief 说一句之后条数 2 → 3、新的一句排最前；卡片圆角 12px、正文 14px、面板 1003×783、每行右边有时刻。
+- 反例：home 里装 main 的旧插件（只有 `dsh.client`）→ `RESULT: REFUSED`（退出码 2），没有起界面。
+- 全新安装第一眼（不带 key、不选模型）：侧栏最上面就有条目，面板能开，显示 0 和「还没有记下任何对话。」
+- `fresh-boot.sh`：`A10 OK: dsBot.ui = {"name":"SuperAgent 记账","entry":"lib/dsbot-ui.js"}; lib/dsbot-ui.js exports apply (5748 bytes)`，`RESULT: PASS`。A10 的内联脚本对旧插件退出 3、目录不存在退出 6。
+- vitest 138 passed（23 个文件）；`pytest scripts/tests` 202 passed；typecheck 0。
+
+**中间抓到的缺陷与绕的路（H-70 到 H-73）。** 面板第一版把线索首句（`title`）当成内容，列表里永远只有第一句——判据 V3e 变红才看到最新一句在 `latest.preview`。界面判据第一版四处错（砍掉 JSON 第一个字符、数字挪进 span 后还找 div、时刻按 24 小时制写死而系统是 en-US、正则转义层数），第四、第五遍真跑 FAIL；之后页面表达式先离线对着假面板跑正反例。给运行器登记时把 name 当第一个参数传，报 `Slot registration requires a slot name and component`。查开关语义时误点了开关。在 JS 字符串数组里拼带嵌套引号的 bash 十几次解析失败，后来页面表达式都改成单独的 .mjs 探针。第七遍和最终版才 PASS（第六、七、最终三遍）。
+
+**独立审查没做成。** 仍是 K-014：subagent 被策略拒绝，终审名额已用。没有第二家人看过这一轮的代码。
+
+**入库前的检查。** `bash -n`、`node --check`、typecheck、vitest、pytest 全过；改动的 26 个文件按真实 key 的值扫描 0 处、48 位十六进制 0 处；证据目录没有可执行位、没有日志和字节码缓存；m14 的清单 11 条全过（先 `git add` 再生成清单——上一轮加的那条「清单里不许列没入库的文件」的守卫测试，这次是我自己踩到了：新目录没 add 之前清单里的文件都算「没有入库」）。证据里的日志含开发机用户名的路径（之前入库的证据里已有）。
+
+**提交与合并。** 提交 f98444fe → PR #56（26 个文件，+637 −10）→ 合并 b18995c8（20:06Z 前后）。主工作区快进（另一个会话未提交的 15 行与 `classroom/` 原样保留）；快进后 main 上 pytest 202 passed。
+
+**合并后回测（main b18995c8，全部从 main 出）。**
+
+- `fresh-boot.sh`：`RESULT: PASS on DS-Bot 0.4.7（repo b18995c8；试验目录 /tmp/dsbot-trial）`，A10 OK（20:08:02–20:09:35）。
+- `scripts/plugin-visibility-check.sh`：10 项通过，`RESULT: PASS`（20:09:4x–20:10:11），条数 2 → 3。
+- 全新安装第一眼：`manifest` 里 `bundle:dsh-superagent`「SuperAgent 记账」；侧栏条目在；面板 1003×783（20:10:47–20:11:42）。
+- `stored-key-walk.sh`（粘 key 那条路，会建成员、建群、撤销、重装）：24 项通过，`RESULT: PASS`（20:12:03–20:16:03）。
+- 安装器：主工作区的 `lib/` 是被忽略的构建产物，快进不带来它；provision 看到 `src/dsbot-ui/ledger.ts`、`tsdown.config.ts`、`package.json` 比 `lib/index.js` 新 → `building superagent (source newer than lib/index.js)`，装好的 `lib/` 里有 `dsbot-ui.js`。我以为会有的缺口（只看 `lib/index.js` 的新旧、漏掉新产物）不存在：产物由源码生成，源码一变就会重建。
+- 进程：应用 0、引擎 0、转发 0；我自己留下过一个 Xvfb（20:07 那一步的试验脚本起的），已 reap。
+
+**等用户定。** 新增一条：**K-013 要不要做 B（给 Chief 一小组兜底工具：route / read / reply，默认关、由用户打开），还是 C（面板 + 工具）**——本轮只做了 A 的最小版。仍挂着：升不升 0.4.9（建议不升）；安装器要不要默认替用户关掉自动更新；其余六份判据脚本和 `fresh-boot.sh` 要不要接入判定库；K-043；PR #29；第 11 轮事故；崩溃恢复口径；断网多久判超时；独立审查；Windows 虚拟机。
+
+**教训。**
+
+- 先读接口返回的真实形状再写展示：字段名（`title`）和含义（首句，不是内容）对不上时，靠猜一定错。
+- 「某个东西在界面上没有」先分清是「被藏起来」还是「整块没被加载」：前者查过滤条件，后者查加载链（清单接口、运行器、包声明）。这次差点在侧栏过滤条件上耗下去。
+- 给别家运行器写适配，先读它的调用签名，别照自己熟悉的库的签名猜参数。
+- 页面表达式单独写成 .mjs 探针；bash 里只调用它。在 JS 字符串数组里拼带嵌套引号的命令，解析失败的次数比跑对的次数多。
+- 时刻这类本地化输出不要在判据里写死一种格式；或者判据里直接读 Date 的原始值。
+- 新证据目录先 `git add` 再生成清单、跑守卫测试，否则清单里的文件都算「没有入库」。
+- 幻觉日志的条数以文件为准：压缩摘要里写的编号（「H-69 与 H-70」）和文件（到 H-69）不一致，差一点从 H-71 开始编号。
+
+**收尾。** 证据 `work/p10-product-polish/evidence/m14-plugin-visibility-2026-12-09/`（README、5 份运行日志、5 张截图）。本小节与合并后回测走日志 PR。

@@ -1,0 +1,80 @@
+.......F.F.F.F                                                           [100%]
+=================================== FAILURES ===================================
+____________________ test_the_docs_explain_the_group_dialog ____________________
+
+    def test_the_docs_explain_the_group_dialog():
+        """建群对话框：第一个点进去的是群管理员；选完第一个成员才出现 Create group chat 按钮。"""
+        for s in _both():
+            assert "Choose the group admin" in s and "Make admin" in s
+            assert "才会出现 **Create group chat** 按钮" in s
+            assert re.search(r"先点进去的会成为群管理员|先点进去的是群管理员", s)
+        t = text("scripts/dsbot-provision/README.md")
+>       assert "往下滚才看得到" in t and "直接按回车也能建" in t  # Create 按钮可能在首屏下面
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert ('往下滚才看得到' in '# DS-Bot 预配置安装（Linux 桌面）\n\n一条命令把 DSH SuperAgent 接进官方 DS-Bot（实证 0.3.8 与 0.4.7）：写好模型路由、装好插件、注册 bundle。\n装完后 Chief 仍是 D...这份记录写回**原来那个** home（2026-12-08 实测踩到，白跑一轮对照）。`DS_BOT_HOME` 是上游给开发和测试用的「一次性运行」开关：不问首启问题、不导入旧数据、按指定的目录放。备份还原同理，要还原到原路径。\n')
+
+scripts/tests/newcomer_docs_test.py:154: AssertionError
+______________ test_quitting_without_a_tray_is_done_by_process_id ______________
+
+    def test_quitting_without_a_tray_is_done_by_process_id():
+        """看不到托盘时：先用不会匹配到自己的 pgrep 看清主进程，再按进程号结束；不再给 pkill。"""
+        s = text("scripts/dsbot-provision/README.md")
+        assert "pgrep -af 'squashfs-root/dsbo[t]'" in s and "kill -TERM <进程号>" in s
+        assert "pkill -TERM" not in s
+>       assert "不带 `--type=` 的那一个才是主进程" in s  # pgrep 会列出好几个进程
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert '不带 `--type=` 的那一个才是主进程' in '# DS-Bot 预配置安装（Linux 桌面）\n\n一条命令把 DSH SuperAgent 接进官方 DS-Bot（实证 0.3.8 与 0.4.7）：写好模型路由、装好插件、注册 bundle。\n装完后 Chief 仍是 D...这份记录写回**原来那个** home（2026-12-08 实测踩到，白跑一轮对照）。`DS_BOT_HOME` 是上游给开发和测试用的「一次性运行」开关：不问首启问题、不导入旧数据、按指定的目录放。备份还原同理，要还原到原路径。\n'
+
+scripts/tests/newcomer_docs_test.py:171: AssertionError
+_______ test_the_tutorial_says_how_long_the_newcomer_took_and_from_when ________
+
+    def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
+        s = text("scripts/dsbot-provision/README.md")
+        line = [ln for ln in s.splitlines() if "2026-12-10（第三次" in ln]
+        assert len(line) == 1
+        for must in ("从开始做算起", "10 分 43 秒", "14 分 20 秒", "17 分 42 秒", "记成 K-061"):
+            assert must in line[0], must
+        assert "从下载 AppImage 开始算" not in line[0]
+        assert "约 140 MB" in s
+        # 第二个新人提的：示例不把 key 写进命令行；「第 8 步」说明在本页后面；记账面板走完主路径多半是 0 条；
+        # 解包会刷屏；给下载命令；开头的实测记录标明可以跳过
+>       assert 'DSH_LITELLM_API_KEY="<你的 key>"' not in s
+E       assert 'DSH_LITELLM...Y="<你的 key>"' not in '# DS-Bot 预配...理，要还原到原路径。\n'
+E         
+E         'DSH_LITELLM_API_KEY="<你的 key>"' is contained here:
+E           印。
+E           
+E           ```sh
+E           DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh
+E           ```...
+E         
+E         ...Full output truncated (108 lines hidden), use '-vv' to show
+
+scripts/tests/newcomer_docs_test.py:195: AssertionError
+_ test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch _
+
+    def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch():
+        """scripts/publish-hivebot.sh 把 docs-public/README.md 当发布出去的根 README：两份 README 的一键块都不能比教程旧。
+        每一条断言都对两份各查一遍（2026-12-10 第二个新人走过之后，审查者指出原先 ② 只查了一份）。"""
+        for rel in ("README.md", "docs-public/README.md"):
+            s = text(rel)
+            block = s[s.index("## 一键开始") :]
+            block = code_blocks_any(block)[0]
+            off = block.find("auto-update.sh off")
+            assert off >= 0, rel
+            assert off < block.find('"$APPIMAGE"'), rel
+            step2 = [ln for ln in block.splitlines() if ln.lstrip().startswith("# ②")]  # ② 的给法是粘进设置，不是只给环境变量
+            assert len(step2) == 1, rel
+            assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
+>           assert "libfuse.so.2" in block and "排障表第一行" in block, rel  # 干净的 Ubuntu 24.04 直接运行必然失败，要就地指路
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           AssertionError: README.md
+E           assert ('libfuse.so.2' in 'git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot\nAPPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImag... 期望末行 RESULT: SuperAgent 就绪\nscripts/model-check.sh                               # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型\n')
+
+scripts/tests/newcomer_docs_test.py:230: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/newcomer_docs_test.py::test_the_docs_explain_the_group_dialog
+FAILED scripts/tests/newcomer_docs_test.py::test_quitting_without_a_tray_is_done_by_process_id
+FAILED scripts/tests/newcomer_docs_test.py::test_the_tutorial_says_how_long_the_newcomer_took_and_from_when
+FAILED scripts/tests/newcomer_docs_test.py::test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch
+4 failed, 10 passed in 0.58s

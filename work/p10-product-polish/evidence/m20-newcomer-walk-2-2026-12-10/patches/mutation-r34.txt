@@ -1,0 +1,58 @@
+变异检查（第 34 轮：第二个「新人」走完、照它的意见改文档之后；前 38 项是第 33 轮返修后的）
+仓库：/tmp/bot-wt/r34；头提交 e30948cd（返修的改动还在工作区、没提交）
+每项：快照 → 弄坏 → 跑 python3 -m pytest -q -x scripts/tests/newcomer_docs_test.py（改到 model-check.sh 的那项加跑 bash scripts/tests/model_check_test.sh）→ 按字节还原 → 核对 sha256
+基线 rc=0 14 passed in 0.59s
+KILLED | A1 教程第 1 步代码块换回旧顺序（首启在前） | 1 failed in 0.04s | 守的是：第 1 步的顺序 | 变红的是：the_tutorial_turns_off_auto_updates_before_the_f | 16:20:06 | 还原后 sha256 一致
+KILLED | A2 代码块里 off 改成 on | 1 failed in 0.03s | 守的是：第 1 步的顺序 | 变红的是：the_tutorial_turns_off_auto_updates_before_the_f | 16:20:06 | 还原后 sha256 一致
+KILLED | A3 教程换回「侧栏底部的 New…」 | 1 failed, 1 passed in 0.03s | 守的是：New… 的位置 | 变红的是：the_docs_put_the_new_button_where_the_interface_ | 16:20:06 | 还原后 sha256 一致
+KILLED | A4 教程写回「它不在侧栏底部」 | 1 failed, 1 passed in 0.04s | 守的是：New… 的位置 | 变红的是：the_docs_put_the_new_button_where_the_interface_ | 16:20:07 | 还原后 sha256 一致
+KILLED | A5 教程名字框写回「预填」 | 1 failed, 6 passed in 0.57s | 守的是：名字框 | 变红的是：the_docs_say_the_name_box_holds_placeholder_text | 16:20:07 | 还原后 sha256 一致
+KILLED | A6 演示脚本名字框写回「预填」 | 1 failed, 6 passed in 0.56s | 守的是：名字框 | 变红的是：the_docs_say_the_name_box_holds_placeholder_text | 16:20:08 | 还原后 sha256 一致
+KILLED | A7 教程删掉「先点进去的会成为群管理员」 | 1 failed, 7 passed in 0.56s | 守的是：建群对话框 | 变红的是：the_docs_explain_the_group_dialog | 16:20:09 | 还原后 sha256 一致
+KILLED | A8 教程建群按钮那句换旧 | 1 failed, 7 passed in 0.56s | 守的是：建群对话框 | 变红的是：the_docs_explain_the_group_dialog | 16:20:10 | 还原后 sha256 一致
+KILLED | A9 演示脚本删掉「先点进去的会成为群管理员」 | 1 failed, 7 passed in 0.57s | 守的是：建群对话框 | 变红的是：the_docs_explain_the_group_dialog | 16:20:11 | 还原后 sha256 一致
+KILLED | A10 演示脚本建群按钮那句换旧 | 1 failed, 7 passed in 0.56s | 守的是：建群对话框 | 变红的是：the_docs_explain_the_group_dialog | 16:20:12 | 还原后 sha256 一致
+KILLED | A11 教程 Waiting 那句换旧 | 1 failed, 8 passed in 0.56s | 守的是：Waiting | 变红的是：the_docs_do_not_promise_the_waiting_for_your_ans | 16:20:13 | 还原后 sha256 一致
+KILLED | A12 演示脚本 Waiting 那句换旧 | 1 failed, 8 passed in 0.56s | 守的是：Waiting | 变红的是：the_docs_do_not_promise_the_waiting_for_your_ans | 16:20:14 | 还原后 sha256 一致
+KILLED | A13 教程 pgrep/kill 段换回 pkill | 1 failed, 9 passed in 0.56s | 守的是：按进程号退出 | 变红的是：quitting_without_a_tray_is_done_by_process_id | 16:20:15 | 还原后 sha256 一致
+KILLED | A14 教程 pgrep 的模式去掉方括号 | 1 failed, 9 passed in 0.56s | 守的是：按进程号退出 | 变红的是：quitting_without_a_tray_is_done_by_process_id | 16:20:16 | 还原后 sha256 一致
+KILLED | A15 教程更新框那句反着说 | 1 failed, 3 passed in 0.04s | 守的是：更新框 | 变红的是：every_mention_of_the_047_update_dialog_says_it_s | 16:20:17 | 还原后 sha256 一致
+KILLED | A16 教程表里更新框那格反着说 | 1 failed, 3 passed in 0.03s | 守的是：更新框 | 变红的是：every_mention_of_the_047_update_dialog_says_it_s | 16:20:17 | 还原后 sha256 一致
+KILLED | A17 教程健康检查段 [4/4] 改错 | 1 failed, 10 passed in 0.57s | 守的是：健康检查段 | 变红的是：the_health_check_paragraph_quotes_the_lines_a_de | 16:20:18 | 还原后 sha256 一致
+KILLED | A18 教程健康检查段退出码改错 | 1 failed, 10 passed in 0.56s | 守的是：健康检查段 | 变红的是：the_health_check_paragraph_quotes_the_lines_a_de | 16:20:19 | 还原后 sha256 一致
+KILLED | A19 教程健康检查段 [更新] 行改错 | 1 failed, 10 passed in 0.57s | 守的是：健康检查段 | 变红的是：the_health_check_paragraph_quotes_the_lines_a_de | 16:20:19 | 还原后 sha256 一致
+KILLED | A20 教程带 token 那段的末行写错 | 1 failed, 10 passed in 0.56s | 守的是：健康检查段 | 变红的是：the_health_check_paragraph_quotes_the_lines_a_de | 16:20:20 | 还原后 sha256 一致
+KILLED | A21 教程删掉「约 140 MB」 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:21 | 还原后 sha256 一致
+KILLED | A22 教程第 10 行装好用时写错 | 1 failed, 11 passed in 0.57s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:22 | 还原后 sha256 一致
+KILLED | A23 教程第 10 行写成「从下载 AppImage 开始算」 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:23 | 还原后 sha256 一致
+KILLED | A24 教程第 8 行「142 秒」去掉「不含下载」 | 1 failed, 4 passed in 0.04s | 守的是：142 秒 | 变红的是：the_timed_walk_says_it_excludes_the_download | 16:20:24 | 还原后 sha256 一致
+KILLED | A25 根 README 删掉「给第一次来的人」 | 1 failed, 12 passed in 0.56s | 守的是：根 README | 变红的是：the_root_readme_keeps_the_newcomer_intro_and_sep | 16:20:25 | 还原后 sha256 一致
+KILLED | A26 根 README 删掉「给维护者」 | 1 failed, 12 passed in 0.56s | 守的是：根 README | 变红的是：the_root_readme_keeps_the_newcomer_intro_and_sep | 16:20:26 | 还原后 sha256 一致
+KILLED | A27 根 README 写回「从下载 DS-Bot 算起」 | 1 failed, 12 passed in 0.55s | 守的是：根 README | 变红的是：the_root_readme_keeps_the_newcomer_intro_and_sep | 16:20:27 | 还原后 sha256 一致
+KILLED | A28 发布树 README 删掉 ⓪ 那一行 | 1 failed, 13 passed in 0.56s | 守的是：发布树的 README | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:28 | 还原后 sha256 一致
+KILLED | A29 model-check.sh 改成恒加空格 | 14 passed in 0.54s；scripts/tests/model_check_test.sh → pass=14 fail=1 | 守的是：model-check | 变红的是：— | 16:20:29 | 还原后 sha256 一致
+KILLED | A30 教程第 10 行装好和健康检查的用时对调 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:30 | 还原后 sha256 一致
+KILLED | A31 ACCEPTANCE 的 AC-1 行写回「从下载 AppImage 算起」 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:31 | 还原后 sha256 一致
+KILLED | A32 PLAN 写回「从下载 AppImage 算起」 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:32 | 还原后 sha256 一致
+KILLED | A33 根 README「约 3 分钟」改「3 分多钟」 | 1 failed, 12 passed in 0.56s | 守的是：根 README | 变红的是：the_root_readme_keeps_the_newcomer_intro_and_sep | 16:20:33 | 还原后 sha256 一致
+KILLED | A34 根 README「大约 15 分钟」改「大约 5 分钟」 | 1 failed, 12 passed in 0.56s | 守的是：根 README | 变红的是：the_root_readme_keeps_the_newcomer_intro_and_sep | 16:20:34 | 还原后 sha256 一致
+KILLED | A35 教程窄条态写成「窄条顶部」 | 1 failed, 1 passed in 0.04s | 守的是：New… 的位置 | 变红的是：the_docs_put_the_new_button_where_the_interface_ | 16:20:35 | 还原后 sha256 一致
+KILLED | A36 教程标记写成 Paused | 1 failed, 8 passed in 0.56s | 守的是：Waiting | 变红的是：the_docs_do_not_promise_the_waiting_for_your_ans | 16:20:35 | 还原后 sha256 一致
+KILLED | A37 发布树 README 的 ② 换回旧写法 | 1 failed, 13 passed in 0.56s | 守的是：发布树的 README | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:36 | 还原后 sha256 一致
+KILLED | A38 教程「11 条建议」改「9 条建议」 | 1 failed, 11 passed in 0.56s | 守的是：新人的用时 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:37 | 还原后 sha256 一致
+KILLED | A39 根 README ① 那行去掉缺 FUSE 的提示 | 1 failed, 13 passed in 0.56s | 守的是：两份 README 的一键块 | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:38 | 还原后 sha256 一致
+KILLED | A40 发布树 README ① 那行去掉缺 FUSE 的提示 | 1 failed, 13 passed in 0.57s | 守的是：两份 README 的一键块 | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:39 | 还原后 sha256 一致
+KILLED | A41 根 README ⑤ 的末行去掉括号 | 1 failed, 13 passed in 0.56s | 守的是：两份 README 的一键块 | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:40 | 还原后 sha256 一致
+KILLED | A42 发布树 README ⑤ 的末行去掉括号 | 1 failed, 13 passed in 0.56s | 守的是：两份 README 的一键块 | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:41 | 还原后 sha256 一致
+KILLED | A43 根 README 删掉走主路径那一行 | 1 failed, 13 passed in 0.57s | 守的是：两份 README 的一键块 | 变红的是：the_publish_tree_readme_also_turns_auto_updates_ | 16:20:42 | 还原后 sha256 一致
+KILLED | A44 教程第 8 步示例写回 key 字面 | 1 failed, 11 passed in 0.56s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:43 | 还原后 sha256 一致
+KILLED | A45 教程「在本页后面的第 8 步」改回「第 8 步」 | 1 failed, 11 passed in 0.55s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:44 | 还原后 sha256 一致
+KILLED | A46 教程删掉怎么认主进程那句 | 1 failed, 9 passed in 0.56s | 守的是：按进程号退出 | 变红的是：quitting_without_a_tray_is_done_by_process_id | 16:20:45 | 还原后 sha256 一致
+KILLED | A47 教程记账面板那句反着说 | 1 failed, 11 passed in 0.56s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:46 | 还原后 sha256 一致
+KILLED | A48 教程解包命令去掉 > /dev/null | 1 failed, 11 passed in 0.56s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:47 | 还原后 sha256 一致
+KILLED | A49 教程删掉下载命令 | 1 failed, 11 passed in 0.56s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:47 | 还原后 sha256 一致
+KILLED | A50 教程去掉「给维护者看的」 | 1 failed, 11 passed in 0.56s | 守的是：第二个新人的意见 | 变红的是：the_tutorial_says_how_long_the_newcomer_took_and | 16:20:48 | 还原后 sha256 一致
+KILLED | A51 教程删掉「往下滚才看得到」 | 1 failed, 7 passed in 0.56s | 守的是：建成员 | 变红的是：the_docs_explain_the_group_dialog | 16:20:49 | 还原后 sha256 一致
+KILLED | A52 教程删掉 Add DSH Agent | 1 failed, 7 passed in 0.56s | 守的是：建成员 | 变红的是：the_docs_explain_the_group_dialog | 16:20:50 | 还原后 sha256 一致
+KILLED | A53 教程删掉 Everyone | 1 failed, 7 passed in 0.56s | 守的是：建成员 | 变红的是：the_docs_explain_the_group_dialog | 16:20:51 | 还原后 sha256 一致
+合计：53 项，变红 53，存活 0，出错 0；结束 16:20:52；git status：'4'

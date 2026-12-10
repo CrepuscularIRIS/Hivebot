@@ -150,6 +150,9 @@ def test_the_docs_explain_the_group_dialog():
         assert "Choose the group admin" in s and "Make admin" in s
         assert "才会出现 **Create group chat** 按钮" in s
         assert re.search(r"先点进去的会成为群管理员|先点进去的是群管理员", s)
+    t = text("scripts/dsbot-provision/README.md")
+    assert "往下滚才看得到" in t and "直接按回车也能建" in t  # Create 按钮可能在首屏下面
+    assert "Add DSH Agent" in t and "**Everyone**" in t  # 菜单里多出来的项要说一声
 
 
 def test_the_docs_do_not_promise_the_waiting_for_your_answer_label():
@@ -165,6 +168,7 @@ def test_quitting_without_a_tray_is_done_by_process_id():
     s = text("scripts/dsbot-provision/README.md")
     assert "pgrep -af 'squashfs-root/dsbo[t]'" in s and "kill -TERM <进程号>" in s
     assert "pkill -TERM" not in s
+    assert "不带 `--type=` 的那一个才是主进程" in s  # pgrep 会列出好几个进程
 
 
 def test_the_health_check_paragraph_quotes_the_lines_a_desktop_install_prints():
@@ -186,6 +190,13 @@ def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
         assert must in line[0], must
     assert "从下载 AppImage 开始算" not in line[0]
     assert "约 140 MB" in s
+    # 第二个新人提的：示例不把 key 写进命令行；「第 8 步」说明在本页后面；记账面板走完主路径多半是 0 条；
+    # 解包会刷屏；给下载命令；开头的实测记录标明可以跳过
+    assert 'DSH_LITELLM_API_KEY="<你的 key>"' not in s
+    assert "read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY" in s
+    assert "（在本页后面的第 8 步）" in s and "多半还是 0 条" in s
+    assert '--appimage-extract > /dev/null' in s
+    assert "curl -L -o DS-Bot-0.4.7-linux-x86_64.AppImage" in s and "给维护者看的" in s
     assert "10 个卡点（11 条建议）" in line[0]
     pos = [line[0].index(x) for x in ("10 分 43 秒", "14 分 20 秒", "17 分 42 秒")]
     assert pos == sorted(pos), pos  # 装好 → 健康检查 → 主路径，用时递增
@@ -204,7 +215,8 @@ def test_the_root_readme_keeps_the_newcomer_intro_and_separates_maintainer_links
 
 
 def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch():
-    """scripts/publish-hivebot.sh 把 docs-public/README.md 当发布出去的根 README：一键块不能比根 README 旧。"""
+    """scripts/publish-hivebot.sh 把 docs-public/README.md 当发布出去的根 README：两份 README 的一键块都不能比教程旧。
+    每一条断言都对两份各查一遍（2026-12-10 第二个新人走过之后，审查者指出原先 ② 只查了一份）。"""
     for rel in ("README.md", "docs-public/README.md"):
         s = text(rel)
         block = s[s.index("## 一键开始") :]
@@ -212,10 +224,12 @@ def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_la
         off = block.find("auto-update.sh off")
         assert off >= 0, rel
         assert off < block.find('"$APPIMAGE"'), rel
-    step2 = [ln for ln in block.splitlines() if ln.lstrip().startswith("# ②")]  # ② 的给法是粘进设置，不是只给环境变量
-    assert len(step2) == 1, rel
-    assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
-
+        step2 = [ln for ln in block.splitlines() if ln.lstrip().startswith("# ②")]  # ② 的给法是粘进设置，不是只给环境变量
+        assert len(step2) == 1, rel
+        assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
+        assert "libfuse.so.2" in block and "排障表第一行" in block, rel  # 干净的 Ubuntu 24.04 直接运行必然失败，要就地指路
+        assert "RESULT: SuperAgent 就绪（绑定一致性未核对）" in block, rel  # 末行的原文（带括号）
+        assert "教程第 5b 步" in block, rel  # 装完还要走一遍主路径
 
 def code_blocks_any(s):
     return re.findall(FENCE + r"(?:sh|bash)\n(.*?)" + FENCE, s, flags=re.S)

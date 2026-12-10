@@ -1,0 +1,63 @@
+# 核对时刻 2026-12-10 16:13:22
+--- key 泄漏核对（/tmp/r34-newcomer 下除 key.txt 之外、按值命中的文件）
+命中文件数（除 key.txt）：0
+--- 进程
+Xvfb：3785669 Xvfb :97 -screen 0 1320x860x24;
+DS-Bot 应用进程数：0
+这个 home 下的引擎进程数：0
+9333 端口有没有人监听：0
+--- 家目录
+total 419716
+drwxrwxr-x  9 lingxufeng lingxufeng      4096 Dec 10 16:05 .
+drwxrwxr-x  6 lingxufeng lingxufeng      4096 Dec 10 16:12 ..
+-rw-rw-r--  1 lingxufeng lingxufeng     15059 Dec 10 16:06 app.log
+drwxr-xr-x  6 lingxufeng lingxufeng      4096 Dec 10 15:48 .cache
+drwxrwxr-x  4 lingxufeng lingxufeng      4096 Dec 10 15:47 .config
+drwxrwxr-x  8 lingxufeng lingxufeng      4096 Dec 10 16:08 .ds-bot
+drwxrwxr-x  2 lingxufeng lingxufeng      4096 Dec 10 16:06 DS Bot
+-rwxrwxr-x  1 lingxufeng lingxufeng 424589857 Dec 10 15:46 DS-Bot-0.4.7-linux-x86_64.AppImage
+-rw-rw-r--  1 lingxufeng lingxufeng   4299180 Dec 10 15:47 extract.log
+-rw-rw-r--  1 lingxufeng lingxufeng       360 Dec 10 15:55 health.log
+drwxrwxr-x 14 lingxufeng lingxufeng      4096 Dec 10 15:42 Hivebot
+-rw-rw-r--  1 lingxufeng lingxufeng         0 Dec 10 15:51 II,d[16:24]))
+drwx------  4 lingxufeng lingxufeng      4096 Dec 10 15:48 .local
+-rw-rw-r--  1 lingxufeng lingxufeng       450 Dec 10 15:56 modelcheck.log
+-rw-rw-r--  1 lingxufeng lingxufeng      2049 Dec 10 15:49 provision.log
+-rw-rw-r--  1 lingxufeng lingxufeng     53019 Dec 10 16:01 shot10.png
+-rw-rw-r--  1 lingxufeng lingxufeng     52710 Dec 10 16:02 shot11.png
+-rw-rw-r--  1 lingxufeng lingxufeng     32337 Dec 10 16:03 shot12.png
+-rw-rw-r--  1 lingxufeng lingxufeng     32285 Dec 10 16:04 shot13.png
+-rw-rw-r--  1 lingxufeng lingxufeng     33773 Dec 10 16:04 shot14.png
+-rw-rw-r--  1 lingxufeng lingxufeng     58256 Dec 10 16:05 shot15.png
+-rw-rw-r--  1 lingxufeng lingxufeng     53020 Dec 10 16:05 shot16.png
+-rw-rw-r--  1 lingxufeng lingxufeng     81348 Dec 10 15:51 shot1.png
+-rw-rw-r--  1 lingxufeng lingxufeng     81363 Dec 10 15:51 shot2.png
+-rw-rw-r--  1 lingxufeng lingxufeng     87098 Dec 10 15:53 shot3.png
+-rw-rw-r--  1 lingxufeng lingxufeng     38443 Dec 10 15:56 shot4.png
+-rw-rw-r--  1 lingxufeng lingxufeng     38327 Dec 10 15:58 shot5.png
+-rw-rw-r--  1 lingxufeng lingxufeng     38327 Dec 10 15:59 shot6.png
+-rw-rw-r--  1 lingxufeng lingxufeng     39734 Dec 10 16:01 shot7.png
+-rw-rw-r--  1 lingxufeng lingxufeng     30964 Dec 10 16:01 shot8.png
+-rw-rw-r--  1 lingxufeng lingxufeng     52455 Dec 10 16:01 shot9.png
+drwx------  5 lingxufeng lingxufeng      4096 Dec 10 15:47 squashfs-root
+--- 结果文件
+total 12
+drwxrwxr-x 2 lingxufeng lingxufeng 4096 Dec 10 16:06 .
+drwxrwxr-x 9 lingxufeng lingxufeng 4096 Dec 10 16:05 ..
+-rw------- 1 lingxufeng lingxufeng   13 Dec 10 16:06 classroom-A.txt
+[/tmp/r34-newcomer/home/DS Bot/classroom-A.txt]
+HIVEBOT-A-OK
+
+--- clone 的仓库
+e30948cd
+git status 行数：0
+--- 各会话调用过的工具（会话记录里 type=tool/call 的记录）
+会话文件数： 5
+sessions/--tmp-r34-newcomer-home-DS~0020Bot--/session-05a017ab-5214-45  调用 2 次：{'delegate_work': 1, 'read': 1}  | ask_user 类：0
+sessions/--tmp-r34-newcomer-home-DS~0020Bot--/session-1551cad4-cf6c-41  调用 2 次：{'group_relay': 2}  | ask_user 类：0
+sessions/--tmp-r34-newcomer-home-DS~0020Bot--/session-9898794c-d0e1-4b  调用 2 次：{'write': 1, 'read': 1}  | ask_user 类：0
+sessions/--tmp-r34-newcomer-home-DS~0020Bot--/session-b9c8b0eb-e0c0-4d  调用 0 次：{}  | ask_user 类：0
+sessions/--tmp-r34-newcomer-home-DS~0020Bot--/session-d8389d90-6dda-45  调用 0 次：{}  | ask_user 类：0
+ask_user 类调用合计： 0
+--- state.lock
+ls: cannot access '/tmp/r34-newcomer/home/.ds-bot/bot/state.lock': No such file or directory

@@ -1,0 +1,69 @@
+15:40:27  date +%T
+15:40:59  date +%T; git clone https://github.com/CrepuscularIRIS/Hivebot 2>&1 | tail -n 5; date +%T
+15:42:19  ls -la Hivebot | head -n 60
+15:42:20  wc -l Hivebot/README.md
+15:42:42  wc -l Hivebot/scripts/dsbot-provision/README.md; ls Hivebot/scripts/dsbot-provision | head -n 40; date +%T
+15:43:35  date +%T; echo PATH=$PATH; for c in wget curl python3 git node pnpm sha256sum; do command -v $c || echo "no $c"; done
+15:43:36  ui --help | head -n 70
+15:43:49  date +%T; curl -L -sS -o DS-Bot-0.4.7-linux-x86_64.AppImage https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage; echo "curl exit=$?"; date +%T
+15:43:57  tail -n 4 /tmp/r34-newcomer/cmdlog.txt | cut -c1-160
+15:43:58  date +%T; cd Hivebot && bash scripts/dsbot-provision/auto-update.sh off; echo "exit=$?"; bash scripts/dsbot-provision/auto-update.sh status; echo "status exit=$?"; date +%T
+15:44:25  date +%T; ls -la DS-Bot-0.4.7-linux-x86_64.AppImage
+15:44:45  K="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)"; echo "len=${#K} non-alnum=$(printf %s "$K" | tr -d "A-Za-z0-9" | wc -c) lines=$(wc -l < /tmp/r34-newcomer/key.txt)"
+15:46:50  date +%T; APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"; chmod +x "$APPIMAGE"; ls -la "$APPIMAGE"; echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" | sha256sum -c; echo "sha exit=$?"; date +%T
+15:46:58  date +%T; APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"; "$APPIMAGE" --remote-debugging-port=9333 > ~/app.log 2>&1 & sleep 8; echo "--- app.log"; head -n 30 ~/app.log; echo "--- pages"; ui pages; date +%T
+15:47:18  date +%T; APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"; "$APPIMAGE" --appimage-extract > ~/extract.log 2>&1; echo "extract exit=$?"; tail -n 2 ~/extract.log; ls -d ~/squashfs-root; ls ~/squashfs-root | head -n 20; du -sh ~/squashfs-root | cut -f1; date +%T
+15:47:31  date +%T; "$HOME/squashfs-root/AppRun" --remote-debugging-port=9333 > ~/app.log 2>&1 & sleep 10; echo "--- pages"; ui pages; echo "--- text"; ui text | head -n 40; echo "--- app.log"; head -n 15 ~/app.log; date +%T
+15:47:52  date +%T; ui click "Turn all off"; echo "click exit=$?"; sleep 3; ui text | head -n 30; date +%T
+15:48:04  date +%T; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-200
+15:48:17  date +%T; kill -TERM 3882094; echo "kill exit=$?"; sleep 12; echo "--- remaining"; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-90; echo "--- skeleton"; ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patch.yml}; echo "ls exit=$?"; tail -n 5 ~/app.log | cut -c1-200; date +%T
+15:48:39  date +%T; cd Hivebot && APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage" && scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE" > ~/provision.log 2>&1; echo "provision exit=$?"; wc -l ~/provision.log; tail -n 30 ~/provision.log; date +%T
+15:49:42  date +%T; "$HOME/squashfs-root/AppRun" --remote-debugging-port=9333 > ~/app.log 2>&1 & sleep 10; ui pages; ui text | head -n 30; date +%T
+15:49:59  date +%T; ui click "Open settings to set up a custom model"; sleep 2; ui text | head -n 70; date +%T
+15:50:10  date +%T; ui click "LiteLLM (local)"; sleep 2; ui text | sed -n "28,90p"; date +%T
+15:50:31  date +%T; K="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)"; ui click "API key" >/dev/null; sleep 1; ui type "$K" >/dev/null 2>&1; echo "type exit=$?"; sleep 1; ui key Enter >/dev/null 2>&1; echo "enter exit=$?"; sleep 2; echo "--- wait"; ui wait "Key set" 8 | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 3; echo "wait exit=${PIPESTATUS[0]}"; echo "--- text"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "28,60p"; date +%T
+15:51:09  date +%T; ui shot /tmp/r34-newcomer/home/shot1.png; echo "shot exit=$?"; python3 -c "import struct;d=open("/tmp/r34-newcomer/home/shot1.png","rb").read(32);print("size",struct.unpack(">II",d[16:24]))"
+15:51:26  date +%T; K="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)"; ui click-at 787 307; sleep 1; ui type "$K" >/dev/null 2>&1; echo "type exit=$?"; sleep 1; ui key Enter >/dev/null 2>&1; echo "enter exit=$?"; sleep 2; echo "--- wait"; ui wait "Key set" 8 | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 3; echo "wait exit=${PIPESTATUS[0]}"; echo "--- text"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "28,48p"; date +%T
+15:51:46  ui shot /tmp/r34-newcomer/home/shot2.png; echo "shot exit=$?"
+15:52:01  date +%T; K="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)"; ui click "Paste the API key" | grep -vF -f /tmp/r34-newcomer/key.txt; sleep 1; ui type "$K" >/dev/null 2>&1; echo "type exit=$?"; sleep 1; ui key Enter >/dev/null 2>&1; echo "enter exit=$?"; sleep 2; echo "--- wait"; ui wait "Key set" 8 | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 3; echo "wait exit=${PIPESTATUS[0]}"; echo "--- text"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "28,48p"; date +%T
+15:52:36  date +%T; ui click "Search"; echo "click exit=$?"; ui type "zzq"; echo "type exit=$?"; sleep 1; ui text | grep -n "zzq" | head -n 3; ui key Backspace; ui key Backspace; ui key Backspace; echo "--- after"; ui text | grep -n "zzq" | head -n 3; ui text | sed -n "10,22p"; date +%T
+15:53:06  date +%T; ui click-at 365 96; echo "clickat exit=$?"; sleep 1; ui text | sed -n "28,34p"; echo "--- back in"; ui click "LiteLLM (local)"; sleep 1; ui click-at 787 307; echo "clickat2 exit=$?"; sleep 1; ui shot /tmp/r34-newcomer/home/shot3.png; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "28,36p"; date +%T
+15:54:00  date +%T; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-110
+15:54:17  date +%T; kill -TERM 3907054; echo "kill exit=$?"; sleep 12; echo "--- remaining"; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-60; echo "--- relaunch"; DSH_LITELLM_API_KEY="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)" "$HOME/squashfs-root/AppRun" --remote-debugging-port=9333 > ~/app.log 2>&1 & sleep 12; echo "--- selfcheck"; for p in $(pgrep -f "resources/app/src/host[.]mjs"); do tr "\0" "\n" < /proc/"$p"/environ | grep -c "^DSH_LITELLM_API_KEY="; done; echo "--- pages"; ui pages; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 24; date +%T
+15:54:53  date +%T; ui click "glm-5.3-flash"; sleep 14; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 40; date +%T
+15:55:16  date +%T; cd Hivebot && DSBOT_HOME="$HOME" scripts/health-check.sh > ~/health.log 2>&1; echo "health exit=$?"; wc -l ~/health.log; tail -n 25 ~/health.log | cut -c1-260; date +%T
+15:56:21  date +%T; cd Hivebot && DSH_LITELLM_API_KEY="$(tr -d "\r\n" < /tmp/r34-newcomer/key.txt)" scripts/model-check.sh > ~/modelcheck.log 2>&1; echo "model-check exit=$?"; grep -vF -f /tmp/r34-newcomer/key.txt ~/modelcheck.log | tail -n 15 | cut -c1-240; date +%T
+15:56:41  date +%T; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 30; ui shot /tmp/r34-newcomer/home/shot4.png; date +%T
+15:56:56  date +%T; ui click "+"; echo "click+ exit=$?"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 24; date +%T
+15:57:09  date +%T; ui click "New…"; echo "clickNew exit=$?"; ui click-at 217 25; echo "clickat exit=$?"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 20; date +%T
+15:57:25  date +%T; ui click-at 0 217 25; echo "clickat(0,x,y) exit=$?"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 24; date +%T
+15:57:49  date +%T; ui click-at 217 25 0; echo "clickat exit=$?"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 16; date +%T
+15:58:03  date +%T; ui shot /tmp/r34-newcomer/home/shot5.png
+15:59:03  date +%T; PAGE=0 ui click-at 217 25; echo "clickat exit=$?"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | grep -n -E "Create|New|group|Bot" | head -n 12; date +%T
+15:59:30  date +%T; ui click-at 0 249 25; echo "exit=$?"; sleep 1; echo "sidebar lines with SuperAgent: $(ui text | grep -c SuperAgent)"; ui click-at 0 249 25; sleep 1; echo "after restore: $(ui text | grep -c SuperAgent)"; ui shot /tmp/r34-newcomer/home/shot6.png; date +%T
+15:59:53  date +%T; ui type "1"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | tail -n 6; ui key Backspace; date +%T
+16:00:12  date +%T; ui type "你好"; sleep 1; echo "composer lines: $(ui text | grep -c 你好)"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | tail -n 5; ui key Backspace; ui key Backspace; date +%T
+16:00:42  date +%T; ui click-at "Chief — DS Bot" 217 25; echo "exitA=$?"; sleep 1; echo "menu: $(ui text | grep -c "Create")"; ui click-at 217 25 "Chief — DS Bot"; echo "exitB=$?"; sleep 1; echo "menu: $(ui text | grep -c "Create")"; date +%T
+16:01:05  date +%T; ui key Escape >/dev/null; ui click "DS Bot"; for i in 1 2 3; do ui key Tab >/dev/null; done; ui key Enter >/dev/null; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 14; ui shot /tmp/r34-newcomer/home/shot7.png; date +%T
+16:01:17  date +%T; ui key Space; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 16; ui shot /tmp/r34-newcomer/home/shot8.png; date +%T
+16:01:27  date +%T; ui click "Create new Bot"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 30; ui shot /tmp/r34-newcomer/home/shot9.png; date +%T
+16:01:39  date +%T; ui type "Recorder-A"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "14,40p"; ui shot /tmp/r34-newcomer/home/shot10.png; date +%T
+16:01:52  date +%T; ui click "Create"; sleep 2; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 40; date +%T
+16:02:05  date +%T; ui key Enter; sleep 2; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 45; date +%T
+16:02:15  ui shot /tmp/r34-newcomer/home/shot11.png
+16:02:46  date +%T; ui click "Recorder-A"; sleep 1; ui key Enter; sleep 2; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "10,24p"; date +%T
+16:03:07  date +%T; ui key Escape >/dev/null; ui click "DS Bot" >/dev/null; for i in $(seq 48); do ui key Tab >/dev/null; done; sleep 1; ui shot /tmp/r34-newcomer/home/shot12.png; date +%T
+16:03:28  date +%T; ui click "Create new Bot"; sleep 1; ui type "Recorder-A"; sleep 1; ui key Enter; sleep 2; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "10,34p"; date +%T
+16:03:47  date +%T; ui click "DS Bot" >/dev/null; for i in 1 2 3; do ui key Tab >/dev/null; done; ui key Space >/dev/null; sleep 1; ui click "Create group chat"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 40; date +%T
+16:04:12  date +%T; ui key Escape >/dev/null; sleep 1; echo "settings visible: $(ui text | grep -c "^Settings$")"; ui click "DS Bot" >/dev/null; for i in 1 2 3; do ui key Tab >/dev/null; done; ui key Space >/dev/null; sleep 1; echo "group item visible: $(ui text | grep -c "Create group chat")"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | head -n 14; date +%T
+16:04:24  date +%T; ui click "Create group chat"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "14,50p"; ui shot /tmp/r34-newcomer/home/shot13.png; date +%T
+16:04:42  date +%T; ui type "Chief"; sleep 1; ui key Enter; sleep 1; ui shot /tmp/r34-newcomer/home/shot14.png; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | grep -n -E "To:|Create group|Chief|Recorder-A|Make admin|×" | head -n 12; date +%T
+16:04:55  date +%T; ui click "Add to group chat"; sleep 1; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | grep -n -E "To:|Create group|^Chief$|^Recorder-A$|^×$" | tail -n 8; ui click "Create group chat"; sleep 3; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "1,30p"; date +%T
+16:05:12  date +%T; sleep 6; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "1,12p"; ui type "@"; sleep 1; ui shot /tmp/r34-newcomer/home/shot15.png; date +%T
+16:05:38  date +%T; ui key Enter >/dev/null; sleep 1; ui type "请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。"; sleep 1; ui shot /tmp/r34-newcomer/home/shot16.png; date +%T
+16:05:50  date +%T; ui key Enter >/dev/null; sleep 25; echo "--- workspace"; ls -la "$HOME/DS Bot/" 2>&1 | head -n 12; echo "--- file"; cat "$HOME/DS Bot/classroom-A.txt" 2>&1 | head -n 5; echo "--- chat"; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "1,30p"; date +%T
+16:06:35  date +%T; sleep 8; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "30,60p"; echo "--- procs"; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-100; date +%T
+16:07:38  date +%T; ui click "SuperAgent 记账"; sleep 2; ui text | grep -vF -f /tmp/r34-newcomer/key.txt | sed -n "1,45p"; date +%T
+16:08:25  date +%T; kill -TERM 3960774; echo "kill exit=$?"; sleep 12; echo "--- remaining"; pgrep -af "squashfs-root/dsbo[t]" | cut -c1-80; echo "remaining count=$(pgrep -f "squashfs-root/dsbo[t]" | wc -l)"; ui pages; date +%T
+16:11:54  date +%T; echo "key lines in report: $(grep -cF -f /tmp/r34-newcomer/key.txt /tmp/r34-newcomer/report.md)"; echo "key lines in cmdlog: $(grep -cF -f /tmp/r34-newcomer/key.txt /tmp/r34-newcomer/cmdlog.txt)"; wc -l /tmp/r34-newcomer/report.md; grep -n "^## \|^### " /tmp/r34-newcomer/report.md | head -n 40
+16:12:05  echo "dsbot procs: $(pgrep -f "squashfs-root/dsbo[t]" | wc -l)"; pgrep -af "curl.*AppImage" | wc -l

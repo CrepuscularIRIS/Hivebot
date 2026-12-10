@@ -32,7 +32,12 @@ finish() {   # 优雅退出；最后报一句这个 home 上还剩什么
   echo "收尾：这个 home 上的应用和引擎=$(my_pids | wc -w) 个，state.lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l) 个"
 }
 T0=$(date +%s)
-bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" > "${SETTLE_OUT:-/dev/stdout}" 2>&1; RC=$?
+# 不要写成 "> "${SETTLE_OUT:-/dev/stdout}"：调用方的输出是普通文件时（验收清单就是这样），> /dev/stdout 会把这个文件截掉，那一步的记录丢头一行
+if [ -n "${SETTLE_OUT:-}" ]; then
+  bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" > "$SETTLE_OUT" 2>&1; RC=$?
+else
+  bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" 2>&1; RC=$?
+fi
 [ "$RC" = 0 ] || { echo "settle-home.sh：图形界面没起来（启动器的退出码 $RC，原因在它自己的输出里）；这个 home 没有安顿" >&2; exit "$RC"; }
 PROBE dismiss >/dev/null 2>&1
 R="$(PROBE ready 60000)"

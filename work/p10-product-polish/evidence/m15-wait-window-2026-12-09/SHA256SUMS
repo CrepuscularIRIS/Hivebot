@@ -12,7 +12,7 @@ c40c59e32161432c64bfb25b90903d611edc8086a4ca5a68aa1251cbcce0989e  ./runs/startup
 b9fef871af9ae5865441ae6139b34c99b7c166cae824d2a5cd30dec6cb338653  ./runs/ui-footprint-old-plugin.txt
 f62d688124d18105a2704ce08be68e9c923f92e1cc1f4e9b3e302cdaa7703beb  ./runs/ui-footprint.txt
 8bfeeeb9ef067abebbb77139e12b8ad04444dacf89e64f547310937471db5ee0  ./scripts/accept.sh
-e869fb074ede33602a8c6306157221c7608e62676f4f764eb6892ddbfebbcb5d  ./scripts/settle-home.sh
+8070925c25155d4428cb238f3fdb5193d8bf22029bd5245c928a7d5f7075b517  ./scripts/settle-home.sh
 f89a65fbf7bcaed66933ec613bd01c2dce98c89b38f736d146386ab65e933feb  ./scripts/startup-timing.sh
 78a6040f2a1592555a60b15184eb7ba47d08fb455952c20718dd46d86bc34d2e  ./scripts/wait-window.sh
 0f647624459a03ff1574a8adcda2b1cdffd287983b150c340d390600dcd72f11  ./shots/03-bot-preset-dropdown-old-plugin.png

@@ -7,6 +7,7 @@ import http.server
 import os
 import pathlib
 import re
+import shutil
 import signal
 import socket
 import subprocess
@@ -486,3 +487,29 @@ def test_the_settle_script_and_the_acceptance_runner_parse_and_keep_their_order(
     order = [text.index('step %s ' % n) for n in ('04-exit-code-4', '04b-settle', '05-crash-recovery', '06-idle-look')]
     assert order == sorted(order), '安顿（04b）必须排在崩溃恢复、空闲观感之前'
     assert 'File & shell' not in text          # 成员 Bot 的名字是 Chief 在每个 home 里自己起的，不能写死
+
+
+def test_settle_script_does_not_truncate_the_callers_record(tmp_path):
+    """settle-home.sh 第一版把启动器的输出重定向到 `${SETTLE_OUT:-/dev/stdout}`：调用方的输出是普通文件时（验收清单就是这样写的），
+    `> /dev/stdout` 会把这个文件截掉，那一步的记录丢了头一行（start）。2026-12-10 从记录里抽读数、取不到起点才发现。
+    这里用假的启动器和探针把脚本走一遍（假的 state 里没有 worker，所以它以退出码 1 结束），只看调用方的记录还在不在。"""
+    src = REPO / 'work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh'
+    root = tmp_path / 'x'
+    m15 = root / 'm15/scripts'
+    m3 = root / 'm3-crash-recovery-2026-12-08/scripts'
+    m15.mkdir(parents=True)
+    m3.mkdir(parents=True)
+    shutil.copyfile(src, m15 / 'settle-home.sh')
+    (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\necho "page: DS Bot file:///x/squashfs-root/resources/app/src/start/start.html"\n', encoding='utf-8')
+    (m3 / 'crash-probe.mjs').write_text('process.stdout.write(process.argv[3] === "ready" ? JSON.stringify({chief: {id: "c"}, worker: ""}) : "")\n', encoding='utf-8')
+    (m3 / 'close-browser.mjs').write_text('', encoding='utf-8')
+    home = tmp_path / 'home-fresh'
+    home.mkdir()
+    out = tmp_path / 'record.txt'
+    with open(out, 'w') as f:
+        subprocess.run(['bash', '-c', 'echo "start 00:00:01"; bash "$1" "$2" "$3"; echo "rc=$?"', 'bash', str(m15 / 'settle-home.sh'), str(root), str(home)],
+                       stdout=f, stderr=subprocess.STDOUT, timeout=120)
+    text = out.read_text(encoding='utf-8')
+    assert text.startswith('start 00:00:01\n'), '调用方记录的头一行被截掉了：' + text[:200]
+    assert '没有 worker Bot' in text and text.rstrip().endswith('rc=1'), text
+

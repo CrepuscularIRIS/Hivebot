@@ -1,0 +1,12 @@
+xvfb pid=3075139 disp=:91
+start 19:47:02
+== 1 全新 home 首启（建骨架）→ 退出
+== 2 安装（不带 key）
+provision rc=0
+== 3 启动（不带 key、不选模型）
+first-screen: no-model
+manifest: [{"id":"bundle:dsh-superagent","name":"SuperAgent 记账"}]
+sidebar: ["SuperAgent 记账"]
+clicked true
+{"w":1003,"h":783,"text":"SuperAgent | 记账 | 它记下有人提了什么；不替 | Chief | 派活，也不往对话里插话。 | … | 24 | 小时内记下的条数 | 最近记下的"}
+end 19:47:34

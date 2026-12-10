@@ -1,0 +1,16 @@
+start 19:34:31
+base: DS-Bot 0.4.7（基线 0.4.7；home=/tmp/dsbot-trial/home-fresh）
+V0 gui up (cdp 9496, :91); dialogs: nothing-to-dismiss
+  OK   V0  团队窗口的 state 读到了
+  OK   V1a  界面插件清单里有 SuperAgent（[{"id":"bundle:dsh-superagent","name":"SuperAgent 记账"}]）
+  OK   V1b  运行器把它跑起来了（active、没有错误）
+  OK   V2a  侧栏有「SuperAgent 记账」条目
+  OK   V2b  点开有面板：标题、自我说明、「最近记下的」都在
+  OK   V3d  给 Chief 发了一句，它回了
+  OK   V3  改一次状态，界面跟着变：记下的条数 8 → 9
+  OK   V3e  新的一句出现在列表最前面：Local Owner：visibility-check 193505：Reply with exactly the word PONG and nothing
+  OK   V4a  观感：卡片圆角 12px、正文 14px、面板宽 1003 高 783
+  OK   V4b  每行右边有时刻
+after-close: app=0 engines=0
+RESULT: PASS on DS-Bot 0.4.7（repo 93a69a7d；试验目录 /tmp/dsbot-trial）
+vis rc=0 end 19:35:16

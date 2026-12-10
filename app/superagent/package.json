@@ -14,6 +14,7 @@
       "default": "./lib/index.js"
     },
     "./client": "./lib/client.js",
+    "./dsbot-ui": "./lib/dsbot-ui.js",
     "./github-watch": "./lib/github-watch.js",
     "./feishu-watch": "./lib/feishu-watch.js",
     "./package.json": "./package.json",
@@ -27,6 +28,12 @@
     "prompts",
     "skills"
   ],
+  "dsBot": {
+    "ui": {
+      "name": "SuperAgent 记账",
+      "entry": "lib/dsbot-ui.js"
+    }
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

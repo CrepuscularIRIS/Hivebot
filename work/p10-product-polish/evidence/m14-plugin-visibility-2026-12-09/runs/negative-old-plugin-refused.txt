@@ -1,0 +1,16 @@
+start 19:35:41
+== 1 全新的 home 首启一次（建骨架），完全退出
+gui-up rc=0
+cordis.patch.yml cordis.yml package.json pnpm-workspace.yaml 
+== 2 装 main 的旧插件（没有 dsBot.ui）
+provision rc=0
+next: 1) 启动 DS-Bot（home: /tmp/r28/neg-home）；环境里没有 DSH_LITELLM_API_KEY 时，在 Settings → Models → LiteLLM (local) 里粘 key，
+      2) 在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh（它要的是方法 B 的环境变量）；撤销接入跑 scripts/dsbot-provision/uninstall.sh。
+home 里 package.json 有 dsBot: 0
+== 3 跑判据（应当 V1a FAIL → RESULT: FAIL，rc=1）
+base: DS-Bot 0.4.7（基线 0.4.7；home=/tmp/r28/neg-home）
+REFUSED：这个 home 里装的插件没有桌面入口（package.json 里没有 dsBot.ui）：先重装一次。/tmp/r28/neg-home/.ds-bot/superagent-src
+after-close: app=0 engines=0
+RESULT: REFUSED on DS-Bot 0.4.7（repo 93a69a7d；试验目录 /tmp/dsbot-trial）（退出码 2）——前提不成立，不能当通过
+vis rc=2 end 19:36:05

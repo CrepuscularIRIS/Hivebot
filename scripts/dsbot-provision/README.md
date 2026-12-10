@@ -15,7 +15,7 @@
 >
 > 2026-12-08：换成 DS-Bot 0.4.7 AppImage 重走——空 home 从第 1 步走到第 5 步通过，0.3.8 的旧 home 不重跑安装器、直接用 0.4.7 启动也通过；证据在 `work/p10-product-polish/evidence/`（`base-eval-2026-12-08/`、`m1-installer-upgrade-2026-12-08/`）。本页按 0.4.7 写，和 0.3.8 不一样的地方单独标出。
 >
-> 2026-12-10（第四次，换另一个「新人」照改过的本页又走了一遍）：装好并验证 14 分 49 秒（含 clone 64 秒、下载 168 秒），主路径拿到结果 26 分 08 秒——其中约 8 分钟是它和操作界面的工具较劲，不是文档的问题。它提的意见也改进了本页。
+> 2026-12-10（第四次，换另一个「新人」照改过的本页又走了一遍）：从开始做算（clone 和下载都在内）：装好并验证 14 分 49 秒（含 clone 64 秒、下载 168 秒），主路径拿到结果 26 分 08 秒——其中约 8 分钟是它和操作界面的工具较劲，不是文档的问题。它提的意见也改进了本页。唯一没走成的一步是一键块 ① 直接运行 AppImage（这台机器缺 FUSE），之后照排障表第一行用解包目录里的 `AppRun` 启动。
 
 ## 准备
 
@@ -77,10 +77,15 @@ ls -l ~/.config/environment.d/50-hivebot.conf    # 权限应是 -rw-------
 # 注销后重新登录
 ```
 
-方法 B —— 每次从终端带着变量启动（变量只留在当前这个终端里，关掉终端就没了）：
+方法 B —— 每次从终端带着变量启动（变量只留在当前这个终端里，关掉终端就没了）。先只运行下面这一行并回车，光标停住、不回显时再粘 key、再回车（不要和启动命令连着一起粘：整块粘两行时，key 会留在命令行上、被当成命令执行）：
+
+```bash
+read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+```
+
+然后在同一个终端里启动（下面是装了 FUSE 的机器的写法；缺 FUSE 的机器改用解包目录里的 `AppRun`，见排障表第一行）：
 
 ```sh
-read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘贴 key 后回车：不回显，也不进 shell 历史
 "$APPIMAGE"
 ```
 
@@ -146,7 +151,7 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`。你这
 三点说明：
 
 - 新建的成员开场那一轮多半会向你提一个问题（每次问的不一样）。它用了「向用户提问」那个工具时，侧栏它那一项标着「Waiting for your answer」；只是打一句话来问的，侧栏就没有这个标记（2026-12-10 两种都见过）。不用回答，它照样接群里的活。
-- **这一步里 Hivebot 的插件不做任何事**：派活、写文件、回群都是 DS-Bot 自己的 Chief 和 TEAM_TOOLS。插件在后台只监听 Chief 会话；它做没做事，看第 5 步的健康检查里 `[4/4 SuperAgent]` 那一行的 `orchestrator=ready`，以及侧栏「SuperAgent 记账」那一项点进去的读数。走完下面的第 5b 步，那里多半还是 0 条——群里的派活是 DS-Bot 自己记的，不经过插件（插件只监听 Chief 自己的对话），不是没生效。
+- **这一步里 Hivebot 的插件不做任何事**：派活、写文件、回群都是 DS-Bot 自己的 Chief 和 TEAM_TOOLS。插件在后台只监听 Chief 会话；它做没做事，看第 5 步的健康检查里 `[4/4 SuperAgent]` 那一行的 `orchestrator=ready`，以及侧栏「SuperAgent 记账」那一项点进去的读数。走完上面这四步，那里多半还是 0 条——群里的派活是 DS-Bot 自己记的，不经过插件（插件只监听 Chief 自己的对话），不是没生效。
 - 这一段只验「通不通」。要留下可复核的证据，用 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh`（需要一个走完第 1 到 5 步的全新 home）。
 
 ### 6. 以后
@@ -195,10 +200,11 @@ DS-Bot 不会自己重启引擎。界面会回到启动窗口，写着「The loc
 
 Chief 的头像一直在转，或者对话里出现一张带红点的卡片时，先跑一条命令。它不经过 DS-Bot，直接问网关三句——连得上吗、认不认这个 key、有没有这个模型——最后真发一句话，用人话报出是哪一种。只读，不改任何东西；key 先看环境变量，环境里没有就读 DS-Bot 设置里存的那条（第 2 步第一种给法；`~/.ds-bot/.credentials.yaml` 的 `refs` 里的 `DSH_LITELLM_API_KEY`，不打印）。环境变量读，不打印。
 
-```sh
-read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘完回车；key 不进 shell 历史
-scripts/model-check.sh
+```bash
+read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
 ```
+
+这一行要整行一起粘，不要拆成两行（「read 一行、脚本一行」）：拆开的两行整块粘进来时，key 会留在命令行上、被当成命令执行（2026-12-10 在伪终端里试过）。
 
 不给参数时，它从 `~/.ds-bot/profiles/ds-bot/cordis.patch.yml` 读安装器写的网关地址和模型；退出码：0 通、2 网关连不上、3 没有 key、4 key 不对、5 网关上没有这个模型、6 试发一句话失败。2026-12-08 在本机网关上实测：通 1.3 秒；key 错时直接点出下面第二行那句「No connected db.」就是 key 的问题。
 

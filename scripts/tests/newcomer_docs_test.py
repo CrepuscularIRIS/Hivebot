@@ -195,6 +195,8 @@ def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
     assert 'DSH_LITELLM_API_KEY="<你的 key>"' not in s
     assert "read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY" in s
     assert "（在本页后面的第 8 步）" in s and "多半还是 0 条" in s
+    # 只读审查 R1：这句就在 5b 的末尾，不能再写「下面的第 5b 步」
+    assert "走完上面这四步，那里多半还是 0 条" in s and "走完下面的第 5b 步" not in s
     assert '--appimage-extract > /dev/null' in s
     assert "curl -L -o DS-Bot-0.4.7-linux-x86_64.AppImage" in s and "给维护者看的" in s
     assert "10 个卡点（11 条建议）" in line[0]
@@ -228,8 +230,59 @@ def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_la
         assert len(step2) == 1, rel
         assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
         assert "libfuse.so.2" in block and "排障表第一行" in block, rel  # 干净的 Ubuntu 24.04 直接运行必然失败，要就地指路
+        assert "改用解包目录里的 AppRun 启动" in block and "解包后再跑" not in block, rel  # 再跑同一行还是同样的错，不能含糊
         assert "RESULT: SuperAgent 就绪（绑定一致性未核对）" in block, rel  # 末行的原文（带括号）
         assert "教程第 5b 步" in block, rel  # 装完还要走一遍主路径
 
 def code_blocks_any(s):
     return re.findall(FENCE + r"(?:sh|bash)\n(.*?)" + FENCE, s, flags=re.S)
+
+
+def block_after(s, marker):
+    i = s.index(marker)
+    return code_blocks_any(s[i:])[0]
+
+
+def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key():
+    """第二个新人提的第 1 条，加上只读审查的粘贴实验（m20 的 reviews/paste/）：两行的示例
+    （read 一行、脚本一行）整块粘进来时，key 会留在命令行上、被当成命令执行；单行写法在试过的
+    几种粘法下都正常。所以两处给 key 的示例都只许一行。"""
+    s = text("scripts/dsbot-provision/README.md")
+    step8 = block_after(s, "### 8. ")
+    method_b = block_after(s, "方法 B —— ")
+    for block, head in (
+        (step8, "read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh"),
+        (method_b, "read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY"),
+    ):
+        lines = [ln for ln in block.splitlines() if ln.strip()]
+        assert len(lines) == 1, lines  # 只有一行：整块粘进来也只执行到 read 为止
+        assert lines[0].startswith(head), lines[0][:80]
+        assert not re.search(r"read -r(?!s)", block), block  # 去掉 -s 会回显
+        assert not re.search(r"DSH_LITELLM_API_KEY=\S", block), block  # 别的把 key 写进命令行的写法
+    assert "key 不进 shell 历史" in step8
+
+
+def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
+    """第二个「新人」那一遍（证据 m20）新写的数和没验证到的事，别处转述时不能走样。"""
+    rec = [ln for ln in text("scripts/dsbot-provision/README.md").splitlines() if "2026-12-10（第四次" in ln]
+    assert len(rec) == 1
+    for must in ("从开始做算", "14 分 49 秒", "26 分 08 秒", "约 8 分钟"):
+        assert must in rec[0], must
+    assert "（插件只监听 Chief 自己的对话）" in text("scripts/dsbot-provision/README.md")  # 「记账 0 条是预期」的依据
+    # 只读审查 R4：直接运行 AppImage 这条路这一遍没走成；作者之外走过两次
+    assert "唯一没走成的一步是一键块 ① 直接运行 AppImage" in rec[0]
+    ac = text("docs/product/ACCEPTANCE.md")
+    assert "作者之外只走过两次" in ac and "作者之外只走过这一次" not in ac
+    plan = text("work/p10-product-polish/PLAN.md")
+    assert "只有子代理走过两次" in plan and "只有子代理走过一次" not in plan
+    ac = text("docs/product/ACCEPTANCE.md")
+    row = [ln for ln in ac.splitlines() if ln.startswith("| AC-1 ") and "26 分 08 秒" in ln]
+    assert len(row) == 1
+    for must in ("14 分 49 秒", "26 分 08 秒", "没有验证到「在设置里粘 key」"):
+        assert must in row[0], must
+    para = [ln for ln in ac.splitlines() if "子代理 newcomer-2" in ln]
+    assert len(para) == 1
+    for must in ("26 分 08 秒", "没有验证到「在设置里粘 key」"):
+        assert must in para[0], must
+    rn = text("docs-public/RELEASE-NOTES.md").split("## 2026-12-10 · 第二个")[1]
+    assert "14 分 49 秒" in rn.split("\n## ")[0] and "26 分 08 秒" in rn.split("\n## ")[0]

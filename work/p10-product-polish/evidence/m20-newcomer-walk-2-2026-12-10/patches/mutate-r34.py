@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 '''第 33 轮返修后的变异检查：把改好的写法逐项弄坏，看 newcomer_docs_test.py 会不会红。¤ 代表反引号。
-用法：python3 /tmp/r33-newcomer/mutate-after.py  > 输出'''
+用法：python3 /tmp/r34-run/mutate-r34.py（前身是第 33 轮的 mutate-after.py）  > 输出'''
 import hashlib, subprocess, sys, time, os
 from pathlib import Path
 R = Path('/tmp/bot-wt/r34')
@@ -109,12 +109,12 @@ M = [
  ('A36 教程标记写成 Paused', T, lambda s: sub1(s, 'Waiting for your answer', 'Paused'), 'Waiting'),
  ('A37 发布树 README 的 ② 换回旧写法', 'docs-public/README.md', lambda s: sub1(s, '最省事是在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去（第 ④ 步启动后做）', '做法见 scripts/dsbot-provision/README.md 第 2 步'), '发布树的 README'),
  ('A38 教程「11 条建议」改「9 条建议」', T, lambda s: m_line(s, '2026-12-10（第三次', '11 条建议', '9 条建议'), '新人的用时'),
- ('A39 根 README ① 那行去掉缺 FUSE 的提示', 'README.md', lambda s: sub1(s, '。没出窗口、终端报 libfuse.so.2 就是系统缺 FUSE：照教程排障表第一行解包后再跑', ''), '两份 README 的一键块'),
- ('A40 发布树 README ① 那行去掉缺 FUSE 的提示', 'docs-public/README.md', lambda s: sub1(s, '。没出窗口、终端报 libfuse.so.2 就是系统缺 FUSE：照教程排障表第一行解包后再跑', ''), '两份 README 的一键块'),
+ ('A39 根 README ① 那行去掉缺 FUSE 的提示', 'README.md', lambda s: sub1(s, '。没出窗口、终端报 libfuse.so.2 就是系统缺 FUSE：照教程排障表第一行解包，之后改用解包目录里的 AppRun 启动（再跑这一行还是同样的错）', ''), '两份 README 的一键块'),
+ ('A40 发布树 README ① 那行去掉缺 FUSE 的提示', 'docs-public/README.md', lambda s: sub1(s, '。没出窗口、终端报 libfuse.so.2 就是系统缺 FUSE：照教程排障表第一行解包，之后改用解包目录里的 AppRun 启动（再跑这一行还是同样的错）', ''), '两份 README 的一键块'),
  ('A41 根 README ⑤ 的末行去掉括号', 'README.md', lambda s: sub1(s, '# ⑤ 期望末行 RESULT: SuperAgent 就绪（绑定一致性未核对）', '# ⑤ 期望末行 RESULT: SuperAgent 就绪'), '两份 README 的一键块'),
  ('A42 发布树 README ⑤ 的末行去掉括号', 'docs-public/README.md', lambda s: sub1(s, '# ⑤ 期望末行 RESULT: SuperAgent 就绪（绑定一致性未核对）', '# ⑤ 期望末行 RESULT: SuperAgent 就绪'), '两份 README 的一键块'),
  ('A43 根 README 删掉走主路径那一行', 'README.md', lambda s: sub1(s, '# 装完、验证完，再照教程第 5b 步走一遍主路径（建成员 → 建群 → @Chief 派活 → 拿到结果）\n', ''), '两份 README 的一键块'),
- ('A44 教程第 8 步示例写回 key 字面', T, lambda s: sub1(s, 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘完回车；key 不进 shell 历史\nscripts/model-check.sh', 'DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh'), '第二个新人的意见'),
+ ('A44 教程第 8 步示例写回 key 字面', T, lambda s: sub1(s, 'read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史', 'DSH_LITELLM_API_KEY="<你的 key>" scripts/model-check.sh'), '第二个新人的意见'),
  ('A45 教程「在本页后面的第 8 步」改回「第 8 步」', T, lambda s: sub1(s, '（在本页后面的第 8 步）', '（第 8 步）'), '第二个新人的意见'),
  ('A46 教程删掉怎么认主进程那句', T, lambda s: sub1(s, '**不带 `--type=` 的那一个才是主进程**；', ''), '按进程号退出'),
  ('A47 教程记账面板那句反着说', T, lambda s: sub1(s, '那里多半还是 0 条', '那里应该已经有记录了'), '第二个新人的意见'),
@@ -124,6 +124,15 @@ M = [
  ('A51 教程删掉「往下滚才看得到」', T, lambda s: sub1(s, '往下滚才看得到', '看得到'), '建成员'),
  ('A52 教程删掉 Add DSH Agent', T, lambda s: sub1(s, '**Add DSH Agent**、', ''), '建成员'),
  ('A53 教程删掉 Everyone', T, lambda s: sub1(s, '（列表里还有一项 **Everyone**，这一步不用点）', ''), '建成员'),
+ ('A54 教程「走完上面这四步」改回「走完下面的第 5b 步」', T, lambda s: sub1(s, '走完上面这四步，那里多半还是 0 条', '走完下面的第 5b 步，那里多半还是 0 条'), '只读审查 R1'),
+ ('A55 教程第四次记录删掉「直接运行 AppImage 没走成」', T, lambda s: sub1(s, '唯一没走成的一步是一键块 ① 直接运行 AppImage', '每一步都走成了'), '只读审查 R4a'),
+ ('A56 ACCEPTANCE「只走过两次」改回「一次」', 'docs/product/ACCEPTANCE.md', lambda s: sub1(s, '作者之外只走过两次', '作者之外只走过一次'), '只读审查 R4b'),
+ ('A57 PLAN「只走过两次」改回「一次」', 'work/p10-product-polish/PLAN.md', lambda s: sub1(s, '现在只有子代理走过两次', '现在只有子代理走过一次'), '只读审查 R4b'),
+ ('A58 根 README ① 那行写回有歧义的「解包后再跑」', 'README.md', lambda s: sub1(s, '照教程排障表第一行解包，之后改用解包目录里的 AppRun 启动（再跑这一行还是同样的错）', '照教程排障表第一行解包后再跑'), '只读审查 N3'),
+ ('A59 发布树 README ① 那行写回有歧义的「解包后再跑」', 'docs-public/README.md', lambda s: sub1(s, '照教程排障表第一行解包，之后改用解包目录里的 AppRun 启动（再跑这一行还是同样的错）', '照教程排障表第一行解包后再跑'), '只读审查 N3'),
+ ('A60 方法 B 的代码块并回两行', T, lambda s: sub1(s, chr(96) * 3 + 'bash\nread -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY\n' + chr(96) * 3, chr(96) * 3 + 'sh\nread -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘贴 key 后回车\n"$APPIMAGE"\n' + chr(96) * 3), '只读审查 R2'),
+ ('A61 教程第四次记录删掉「从开始做算」', T, lambda s: m_line(s, '2026-12-10（第四次', '从开始做算（clone 和下载都在内）：装好', '装好'), '计时起点'),
+ ('A62 教程删掉「（插件只监听 Chief 自己的对话）」', T, lambda s: sub1(s, '（插件只监听 Chief 自己的对话）', ''), '记账 0 条的依据'),
 ]
 assert len({m[0].split(' ')[0] for m in M}) == len(M)
 print('变异检查（第 34 轮：第二个「新人」走完、照它的意见改文档之后；前 38 项是第 33 轮返修后的）')

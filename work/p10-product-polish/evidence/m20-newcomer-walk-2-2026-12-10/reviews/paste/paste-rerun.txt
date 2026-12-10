@@ -1,0 +1,29 @@
+# 作者重跑只读审查者的粘贴实验（/tmp/r34-review/paste/paste_test.py、paste_test2.py；bash 5.2.21，伪终端，桩 model-check.sh）。
+# 原始输出带终端控制字符，这里只留每种粘法的标题和结果行（STUB / AFTER / command not found）。
+
+=== R1 bracketed paste ON (Ubuntu default): paste WHOLE 2-line block, then paste key, Enter; nothing happens, user presses Enter again
+STUB model-check: key len=0 key_is_the_second_line=no
+bash: DUMMY-KEY-abcdef0123456789: command not found
+bash-5.2$ echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+AFTER len=0
+416  echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+=== R2 bracketed paste ON: paste WHOLE block, press Enter, then type key + Enter
+STUB model-check: key len=26 key_is_the_second_line=no
+bash-5.2$ echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+AFTER len=26
+422  echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+=== R3 paste arrives as keystrokes (bracketed paste off / paste-as-keystrokes): WHOLE block, then key + Enter
+bash: DUMMY-KEY-abcdef0123456789: command not found
+bash-5.2$ echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+AFTER len=22
+428  echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+=== S6 单行写法，括号粘贴开着：整行粘进来，回车，再粘 key、回车
+STUB model-check: key len=26 key_is_the_second_line=no
+bash-5.2$ echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+AFTER len=26
+432  echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+=== S7 两行写法，括号粘贴开着：整块粘进来，回车，再粘 key、回车
+STUB model-check: key len=26 key_is_the_second_line=no
+bash-5.2$ echo "AFTER len=${#DSH_LITELLM_API_KEY}"
+AFTER len=26
+437  echo "AFTER len=${#DSH_LITELLM_API_KEY}"

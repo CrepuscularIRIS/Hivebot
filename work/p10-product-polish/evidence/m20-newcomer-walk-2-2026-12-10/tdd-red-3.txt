@@ -1,0 +1,9 @@
+#（返修补断言之后、改文档之前跑的；当时用 cut 按字节截断过长 的行，有 1 处半个字符在这里换成了 U+FFFD）
+E           AssertionError: ['read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘完回车；key 不进 shell 历史', 'scripts/model-check.sh']
+E           assert 2 == 1
+E            +  where 2 = len(['read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY   # 粘完回车；key 不进 shell 历史', 'scripts/model-check.sh'])
+E           AssertionError: 从开始做算
+E           assert '从开始做算' in '> 2026-12-10（第四次，换另一个「新人」照改过的本页又走了一遍）：装好并验证 14 分 49 秒（含 clone 64 秒、下载 168 秒），主路�
+FAILED scripts/tests/newcomer_docs_test.py::test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key
+FAILED scripts/tests/newcomer_docs_test.py::test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps
+2 failed, 14 passed in 0.60s

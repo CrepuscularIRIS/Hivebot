@@ -1,5 +1,5 @@
 变异检查（第 34 轮：第二个「新人」走完、照它的意见改文档之后；前 38 项是第 33 轮返修后的）
-仓库：/tmp/bot-wt/r34；头提交 e30948cd（返修的改动还在工作区、没提交）
+仓库：/tmp/bot-wt/r34；头提交 e30948cd（（在 fa64d6e3 之前的工作区上跑的，当时已改 4 个文件；这一行沿用第 33 轮脚本的原话）返修的改动还在工作区、没提交）
 每项：快照 → 弄坏 → 跑 python3 -m pytest -q -x scripts/tests/newcomer_docs_test.py（改到 model-check.sh 的那项加跑 bash scripts/tests/model_check_test.sh）→ 按字节还原 → 核对 sha256
 基线 rc=0 14 passed in 0.59s
 KILLED | A1 教程第 1 步代码块换回旧顺序（首启在前） | 1 failed in 0.04s | 守的是：第 1 步的顺序 | 变红的是：the_tutorial_turns_off_auto_updates_before_the_f | 16:20:06 | 还原后 sha256 一致

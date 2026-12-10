@@ -48,7 +48,8 @@ if [ -z "$KEY" ]; then
   echo "RESULT: 没有 key——DS-Bot 还不知道该用哪把 key，首屏不会出现「$MODEL · LiteLLM (local)」这个按钮。两种给法（scripts/dsbot-provision/README.md 第 2 步）：启动后在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进 API key；或让 DS-Bot 进程看到环境变量 DSH_LITELLM_API_KEY。"
   exit 3
 fi
-echo "[2/3 key]   用的是$KEY_FROM"
+case "$KEY_FROM" in DS-Bot*) KEY_SP=" " ;; *) KEY_SP="" ;; esac   # 后面跟英文时中间留一个空格，跟中文不留
+echo "[2/3 key]   用的是${KEY_SP}$KEY_FROM"
 KEY_WRONG="RESULT: key 不对。核对 DSH_LITELLM_API_KEY 的值（多空格、带引号、没复制全都会这样）；改完要重启 DS-Bot 才读到新值。"
 # 带 key 的请求都这样发：配置从标准输入给，ps 里看不到 key。$1 路径  $2 超时秒  $3 可选请求头  $4 可选请求体
 ask() { printf 'header = "Authorization: Bearer %s"\n' "$KEY" | curl -s -m "$2" --config - ${3:+-H "$3"} ${4:+-d "$4"} -w '\n%{http_code}' "$BASE$1"; }

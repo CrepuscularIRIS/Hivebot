@@ -1,0 +1,170 @@
+13:34:58  date +%T
+13:34:58  ls -la ~ | head -20
+13:34:58  env | sort | head -30
+13:34:58  ui --help
+13:35:23  ui --help
+13:35:23  PATH=$PATH:/home/lingxufeng/.local/bin ui --help
+13:35:50  PATH=/usr/bin:/bin ui --help
+13:35:50  ui pages
+13:35:53  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui --help
+13:35:53  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui pages
+13:35:57  ui --help
+13:36:02  date +%T; git clone https://github.com/CrepuscularIRIS/Hivebot 2>&1 | tail -5; date +%T; ls -la | head -20
+13:36:23  ui --help
+13:37:47  date +%T; ldconfig -p | grep -i libfuse | head -5; echo fuse-check-done
+13:37:47  date +%T; curl -L --fail -sS -o "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage" https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage; echo curl-exit=$?; date +%T; ls -l "$HOME"/DS-Bot-*.AppImage
+13:39:55  date +%T; ls -l "$HOME"/DS-Bot-*.AppImage 2>&1; ldconfig -p | grep -i libfuse | head -5; echo fuse-check-done
+13:40:05  date +%T; nohup curl -L --fail -sS -C - -o "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage" https://github.com/Fei-Craft/DS-Bot/releases/download/v0.4.7/DS-Bot-0.4.7-linux-x86_64.AppImage > "$HOME/dl.log" 2>&1 & echo started pid=$!; date +%T
+13:40:12  date +%T; cd Hivebot && bash scripts/dsbot-provision/auto-update.sh off; echo exit=$?; date +%T
+13:40:12  ls -la ~/.config/"DS Bot"/ 2>&1 | head; ls -l "$HOME"/DS-Bot-*.AppImage
+13:40:39  date +%T; ls -l "$HOME"/DS-Bot-*.AppImage; cat "$HOME/dl.log" | tail -5; pgrep -a curl | cut -c1-80
+13:41:03  date +%T; cat "$HOME/dl.log" | tail -5; ls -l DS-Bot-0.4.7-linux-x86_64.AppImage; echo "9b6162a6e42b150586f9bb9537b7c0f0032bf5f5a753b024ce98cbf4f343cef0  DS-Bot-0.4.7-linux-x86_64.AppImage" | sha256sum -c; echo sha-exit=$?; chmod +x "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"; date +%T
+13:41:13  date +%T; "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage" --remote-debugging-port=9333 > "$HOME/app.log" 2>&1 & echo pid=$!; sleep 6; date +%T; echo ---log; head -c 1500 "$HOME/app.log"; echo; echo ---procs; pgrep -af DS-Bot-0.4.7 | cut -c1-160 | head -5
+13:41:26  date +%T; nohup "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage" --appimage-extract > "$HOME/extract.log" 2>&1 & echo pid=$!
+13:42:57  date +%T; tail -3 "$HOME/extract.log"; du -sh "$HOME/squashfs-root" 2>&1 | cut -f1; ls "$HOME/squashfs-root" | head -20; ls -l "$HOME/squashfs-root/AppRun"
+13:43:06  date +%T; nohup "$HOME/squashfs-root/AppRun" --remote-debugging-port=9333 > "$HOME/app.log" 2>&1 & echo pid=$!
+13:43:21  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui pages; echo ---log; head -c 1200 "$HOME/app.log"
+13:43:25  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui text
+13:43:31  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "Continue"; sleep 8; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui pages; echo ---; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui text
+13:43:48  pgrep -af "squashfs-root/dsbot" | cut -c1-150; echo ---; ls "$HOME/.ds-bot/profiles/ds-bot"/
+13:43:56  date +%T; echo before:; pgrep -af "host[.]mjs" | cut -c1-120; kill 2486640; echo kill-sent
+13:44:33  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui pages; echo ui-exit=$?; tail -5 "$HOME/app.log" | cut -c1-200; ls "$HOME/.ds-bot"/ | head -20
+13:44:44  date +%T; ps -eo pid,etimes,args | grep -F squashfs-root | grep -v grep | cut -c1-140; echo ---lock; find "$HOME/.ds-bot" -maxdepth 3 -name "state.lock" 2>/dev/null | head; echo ---skeleton; ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patch.yml}; echo ---appimage; ls -l "$HOME"/DS-Bot-*.AppImage
+13:44:52  cd Hivebot && nohup bash -c date +%T
+13:45:08  cd Hivebot && { date +%T; scripts/dsbot-provision/provision.sh "$HOME" --appimage "$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"; echo provision-exit=$?; date +%T; } > "$HOME/provision.log" 2>&1 & echo pid=$!; date +%T
+13:46:08  date +%T; tail -n 25 "$HOME/provision.log" | cut -c1-220
+13:46:14  date +%T; head -n 6 "$HOME/provision.log" | cut -c1-200; echo ---launch; nohup "$HOME/squashfs-root/AppRun" --remote-debugging-port=9333 > "$HOME/app.log" 2>&1 & echo pid=$!; date +%T
+13:46:32  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui pages; echo ---; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui text
+13:47:07  chmod +x mytools/t mytools/k; date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "Open settings to set up a custom model"; sleep 3; mytools/t
+13:47:15  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "LiteLLM (local)"; sleep 2; mytools/t
+13:47:22  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "API key"; sleep 1; mytools/k; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Enter; sleep 3; mytools/t
+13:47:45  chmod +x mytools/e; mytools/e mytools/q-inputs.js
+13:47:53  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click-at 816 308; sleep 1; mytools/k; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Enter; sleep 4; mytools/t
+13:48:11  date +%T; mytools/e mytools/focus-key.js; mytools/k; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Enter; sleep 4; mytools/t
+13:48:16  mytools/e mytools/q-inputs.js
+13:48:25  mytools/t
+13:48:30  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Escape; sleep 2; mytools/t
+13:48:39  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "glm-5.3-flash"; date +%T
+13:48:41  mytools/t
+13:48:43  mytools/t
+13:48:45  mytools/t
+13:48:47  mytools/t
+13:48:49  mytools/t
+13:48:51  mytools/t
+13:48:54  mytools/t
+13:48:56  mytools/t
+13:48:58  mytools/t
+13:49:00  mytools/t
+13:49:02  mytools/t
+13:49:04  mytools/t
+13:49:06  mytools/t
+13:49:08  mytools/t
+13:49:10  mytools/t
+13:49:12  mytools/t
+13:49:18  date +%T; cd Hivebot && DSBOT_HOME="$HOME" scripts/health-check.sh; echo health-exit=$?; date +%T
+13:49:29  date +%T; cd Hivebot && scripts/model-check.sh; echo model-exit=$?; date +%T
+13:49:40  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui shot "$HOME/shot1.png"; ls -l "$HOME/shot1.png"
+13:49:52  mytools/e mytools/q-labels.js
+13:50:11  chmod +x mytools/c; date +%T; mytools/c "New…"; sleep 2; mytools/t
+13:50:18  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "Create new Bot"; sleep 2; mytools/t; echo ---inputs; mytools/e mytools/q-inputs.js
+13:50:27  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui type "Recorder-A"; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui click "Create"; sleep 3; mytools/t
+13:50:37  date +%T; mytools/c "Create"; sleep 3; mytools/t
+13:50:48  mytools/t
+13:50:54  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Escape; sleep 2; mytools/c "New…"; sleep 1; mytools/c "Create group chat"; sleep 2; mytools/t
+13:51:06  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui shot "$HOME/shot2.png"
+13:51:20  mytools/e mytools/q-top.js
+13:51:28  chmod +x mytools/o; date +%T; mytools/o "Chief"; sleep 1; mytools/t | tail -n 12; echo ---; mytools/o "Recorder-A"; sleep 2; mytools/t | tail -n 14
+13:51:36  date +%T; mytools/c "Create group chat"; sleep 6; mytools/t
+13:51:53  chmod +x mytools/f; date +%T; mytools/f ""; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui type "@"; sleep 2; mytools/t
+13:52:02  mytools/o "Chief"; sleep 1; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui type "请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。"; sleep 1; mytools/e mytools/q-inputs.js
+13:52:13  date +%T; PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui key Enter; date +%T
+13:52:15  mytools/t
+13:52:18  mytools/t
+13:52:20  mytools/t
+13:52:22  mytools/t
+13:52:24  mytools/t
+13:52:26  mytools/t
+13:52:28  mytools/t
+13:52:30  mytools/t
+13:52:32  mytools/t
+13:52:34  mytools/t
+13:52:36  mytools/t
+13:52:38  mytools/t
+13:52:40  mytools/t
+13:52:43  mytools/t
+13:52:45  mytools/t
+13:52:47  mytools/t
+13:52:49  mytools/t
+13:52:51  mytools/t
+13:52:53  mytools/t
+13:52:55  mytools/t
+13:52:57  mytools/t
+13:52:59  mytools/t
+13:53:01  mytools/t
+13:53:03  mytools/t
+13:53:05  mytools/t
+13:53:08  mytools/t
+13:53:10  mytools/t
+13:53:12  mytools/t
+13:53:14  mytools/t
+13:53:16  mytools/t
+13:53:18  mytools/t
+13:53:20  mytools/t
+13:53:22  mytools/t
+13:53:24  mytools/t
+13:53:26  mytools/t
+13:53:28  mytools/t
+13:53:30  mytools/t
+13:53:33  mytools/t
+13:53:35  mytools/t
+13:53:37  mytools/t
+13:53:37  ls -la "$HOME/DS Bot/" | head; echo ---; cat "$HOME/DS Bot/classroom-A.txt" 2>&1 | head -5
+13:53:49  mytools/t
+13:53:52  mytools/t
+13:53:55  mytools/t
+13:53:58  mytools/t
+13:54:01  mytools/t
+13:54:05  mytools/t
+13:54:08  mytools/t
+13:54:11  mytools/t
+13:54:14  mytools/t
+13:54:17  mytools/t
+13:54:20  mytools/t
+13:54:23  mytools/t
+13:54:26  mytools/t
+13:54:29  mytools/t
+13:54:32  mytools/t
+13:54:35  mytools/t
+13:54:39  mytools/t
+13:54:42  mytools/t
+13:54:45  mytools/t
+13:54:48  mytools/t
+13:54:51  mytools/t
+13:54:54  mytools/t
+13:54:57  mytools/t
+13:55:00  mytools/t
+13:55:03  mytools/t
+13:55:06  mytools/t
+13:55:09  mytools/t
+13:55:12  mytools/t
+13:55:16  mytools/t
+13:55:19  mytools/t
+13:55:22  mytools/t
+13:55:25  mytools/t
+13:55:28  mytools/t
+13:55:31  mytools/t
+13:55:34  mytools/t
+13:55:37  mytools/t
+13:55:40  mytools/t
+13:55:43  mytools/t
+13:55:46  mytools/t
+13:55:50  mytools/t
+13:55:50  date +%T; ls -la "$HOME/DS Bot/"
+13:55:56  date +%T; mytools/t
+13:55:57  PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin ui shot "$HOME/shot3.png"
+13:56:09  date +%T; cd Hivebot && DSBOT_HOME="$HOME" scripts/health-check.sh; echo health-exit=$?; date +%T; cd "$HOME"; mytools/e mytools/q-waiting.js
+13:56:17  date +%T; ps -eo pid,ppid,args | grep -F squashfs-root | grep -v grep | grep -v -- "--type=" | cut -c1-150
+13:56:23  date +%T; kill 2519681; echo kill-sent
+13:56:26  date +%T; ps -eo pid,args | grep -F squashfs-root | grep -v grep | cut -c1-120; echo ---leftover-procs-above; ls "$HOME"/DS-Bot-*.AppImage; find "$HOME/.ds-bot" -maxdepth 3 -name state.lock | head -3; echo ---cmdlog; wc -l /tmp/r33-newcomer/cmdlog.txt
+13:57:26  cd Hivebot && for f in scripts/dsbot-provision/README.md scripts/win-package/README.md docs-public/RELEASE-NOTES.md docs/CONFIG-GUIDE.md work/p10-product-polish/PLAN.md docs-public/README.md work/integration-rebuild/STATUS-2026-11-20.md; do if [ -e "$f" ]; then echo "OK      $f"; else echo "MISSING $f"; fi; done; cd "$HOME"
+13:57:59  cd Hivebot && git status --short | head -n 12; echo ---count; git status --short | wc -l; git log -1 --format="%h %ad" --date=short; du -sh app/superagent 2>/dev/null | cut -f1; date +%T

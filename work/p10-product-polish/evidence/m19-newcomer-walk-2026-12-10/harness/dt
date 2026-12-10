@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# 干净终端：像在一台新机器上打开的终端那样执行一条命令（只带 HOME、DISPLAY 等几样环境变量，每次都从家目录开始）。
+# 用法：dt '<命令>'     每条命令和它的时刻会记进 /tmp/r33-newcomer/cmdlog.txt（不记输出）
+N=/tmp/r33-newcomer
+mkdir -p "$N/home" "$N/xdg"; chmod 700 "$N/xdg"
+printf '%s  %s\n' "$(date +%T)" "$*" >> "$N/cmdlog.txt"
+cd "$N/home" || exit 1
+exec env -i HOME="$N/home" USER=newcomer LOGNAME=newcomer DISPLAY=:97 XDG_RUNTIME_DIR="$N/xdg" PATH="$N/nobin":/usr/bin:/bin:"$N/bin" LANG=C.UTF-8 TERM=xterm-256color bash --noprofile --norc -c "$*"

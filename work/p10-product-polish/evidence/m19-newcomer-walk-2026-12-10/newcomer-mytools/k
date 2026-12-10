@@ -1,0 +1,4 @@
+#!/bin/sh
+# 把 key 打进现在聚焦的输入框（key 不出现在命令行日志里）
+PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin; export PATH
+ui type "$(tr -d '\n' < /tmp/r33-newcomer/key.txt)"

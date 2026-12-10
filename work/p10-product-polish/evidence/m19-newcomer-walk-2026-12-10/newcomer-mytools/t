@@ -1,0 +1,7 @@
+#!/bin/sh
+# 读窗口里的文字，并把 key 遮掉再输出（测试环境自带的小工具，不属于项目）
+PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin; export PATH
+K="$(tr -d '\n' < /tmp/r33-newcomer/key.txt)"
+if [ -z "$K" ]; then exec ui text "$@"; fi
+export K
+ui text "$@" | awk '{ k = ENVIRON["K"]; while ((i = index($0, k)) > 0) $0 = substr($0, 1, i-1) "<KEY>" substr($0, i+length(k)); print }'

@@ -1,6 +1,10 @@
 # Hivebot
 
-DS-Bot AppImage + DSH SuperAgent 双插件产品形态。内部代号 pbots。
+**给第一次来的人：Hivebot 是什么、装了能干什么。** Hivebot 是给开源桌面应用 [DS-Bot](https://github.com/Fei-Craft/DS-Bot) 配上的一套东西：一条命令把 DS-Bot 配好、接到你自己的模型网关上（安装器）；一个跟在它的助手 Chief 身后记账、不插话的插件（DSH SuperAgent）；还有几条命令告诉你装没装对、模型通不通（健康检查）。装好以后你跟 Chief 说要做什么，它把活派给 Bot、把结果报回来——建 Bot、建群、@Chief 派活、在团队工作区拿到文件，这些是 DS-Bot 本来的能力。
+
+**想装**：照下面「一键开始」做，卡住了看[逐步教程](scripts/dsbot-provision/README.md)。2026-12-10 让一个没见过这个项目的人只照文档走了一遍：从下载 DS-Bot 算起，装好并验证大约 15 分钟，再走一遍主路径 3 分多钟。
+
+下面几段是技术上的说法。DS-Bot AppImage + DSH SuperAgent 双插件产品形态。内部代号 pbots。
 
 ```
 ┌────────────────────────── Hivebot ──────────────────────────┐
@@ -49,6 +53,9 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 - Windows：`scripts/win-package/README.md`
 - 更新说明：`docs-public/RELEASE-NOTES.md`
 - 配置指南：`docs/CONFIG-GUIDE.md`
+- 公开 README（发布树）：`docs-public/README.md`
+
+给维护者（内部资料：打磨计划、验收标准和证据；不看也能装用）：
+
 - 当前状态与证据：`work/integration-rebuild/STATUS-2026-11-20.md`
 - 打磨计划、验收标准与证据：`work/p10-product-polish/PLAN.md`
-- 公开 README（发布树）：`docs-public/README.md`

@@ -24,6 +24,7 @@ f8d6067f1b3dfaf81b107b42203811cf7e1f443b66e41ab7878ce3dfcb41b760  ./patches/muta
 616e6d2c96c33a57cf4fc619166f0279f3a00ca75e5cecb3f306f3470813cef5  ./patches/mutation-r34.txt
 b451b6d27a25732891dc4a5edaa947ab1cc0afe52a9a4ba196c638dc1af22838  ./patches/mutation-r34b.txt
 3bc4b99166a95261984117e19c39d97501d05c0bc377611472ddaecce51ad90a  ./patches/mutation-r34c-on-edbee781.txt
+7a41b52569b9852bc8fb205e0f306a78405bd72e078b682e51cb90d284cf167e  ./patches/mutation-r34d.txt
 85de28c00551672fb0085bd6bfb4de2168f4b86ed37536d42daed46442bcf8a9  ./prompt.md
 8e76a90ae867c277f687fdd37e0311efd478ff88b51c4e11974f53613982b4bf  ./pytest.txt
 37d72f000eba43087a98addd4037a1dc20d5ae20d558cf5d3b7ced885e784ed4  ./report.md
@@ -31,6 +32,7 @@ ee00f651d05cc3d69e4ce9ad9e5d377aa3d4aca5cc6c0406d5812e1eed282819  ./reviews/mk-m
 37ef0c49e9ed02c38a6c29e692af1cc937418cd88feaffe741b2e2294cc254a4  ./reviews/mutate-r34.py
 ead1eb832f88e543e6ab2d0a9740547d38225921f98b77d661375643e648ffa5  ./reviews/mutate-reviewer-rerun.py
 3070b8ee6aa74386b55885c6b8366fb51b78329f02fca9708e5e31c2b5ab81f8  ./reviews/mutate-reviewer.py
+5e51979a4f10e4207d39e91b6f3bb43fdac48c1f860548112d5e922a441e90b6  ./reviews/mutation-reviewer-final-2.txt
 6f0b2994905374f9628fa04324e44df4e05747d996b90e8533c13f20bfca5eeb  ./reviews/mutation-reviewer-final.txt
 d4490798d2f6977b581706231a94795b468be85393c377cf3286b4c4cc320329  ./reviews/mutation-reviewer-rerun.txt
 b8a8dbdb61cd75ccf255bc794519e9c434942f30a4c37c2c60b8e04b8629f166  ./reviews/mutations-reviewer-2.txt
@@ -41,6 +43,7 @@ b194142ec1bf52690bbaaa469a34566c6a4271bd12bef73ef4f16e995153c4d4  ./reviews/past
 6e4a6c82fac68ba64a07e229a0b96da1c6b328c47c946cf5482d7de83be8e287  ./reviews/paste/paste_test.py
 c77817074420436e35364791d95b5e3765d1e891e369ae391995ebfd1cd50463  ./reviews/paste/paste_test2.py
 00109f9a84455dafc2d246c068087f6e73b33a516e235e6bdac17920888eeb3a  ./reviews/paste/scripts/model-check.sh
+fbfb950b558e90968353e41986dd980f801deb0c10353963e35bdf1b1fed1a61  ./reviews/pytest-after-recheck.txt
 acdbef5d0caa4859c8aef1a468060559c976952ff135f6fb6043f2b7f4f1befe  ./reviews/recheck-mutate-mine2.py
 920bd5224055e3003d7bc65efacd36c3fdbfac7a28384371e27cab13fc2e9af3  ./reviews/recheck.md
 92e63fdab491a26336251bbaebeab9984dbbe328bcbbddf0b6acbc5660f28b37  ./reviews/review-1.md

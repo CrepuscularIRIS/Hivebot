@@ -1,6 +1,6 @@
 # 已知缺陷与限制
 
-更新到 2026-12-10（第 33 轮；第 32 轮 K-058、K-059、K-060 修掉之后，PR #61 只读审查的 14 条、两次整改复查的 16 条意见都处理之后；第 33 轮新增 K-061），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9；第 25 轮评了 0.4.9，不建议现在换，见 K-051、K-052）。
+更新到 2026-12-10（第 34 轮；第 32 轮 K-058、K-059、K-060 修掉之后，PR #61 只读审查的 14 条、两次整改复查的 16 条意见都处理之后；第 33 轮新增 K-061；第 34 轮新增 K-062），基座 DS-Bot 0.4.7（上游 2026-12-08 发布了 0.4.8，之后又发了 0.4.9；第 25 轮评了 0.4.9，不建议现在换，见 K-051、K-052）。
 
 怎么读：**归属**写明是 DS-Bot 的（上游，我们不改）还是我们的（插件、安装器、Windows 包、健康检查）。**状态**只有三种：未修、已修（写提交或 PR）、待定（要用户拍板）。每条给出处，没有出处的观察不写进来。
 
@@ -24,6 +24,7 @@
 | K-054 | `fresh-boot.sh` 无界面跑完直接停引擎：worker 报完结果的那一轮可能还没结束。之后在同一个 home 上起了界面又很快退出两次，DS-Bot 就记成「反复重启打断」（协调库里 `pause_reason=repeated_restart_interruption`），不再自动续跑，停下等人点 Continue | fresh-boot 之后直接跑要求 worker 空闲的判据（崩溃恢复、空闲观感）会在前提检查上被拒；真实用户在 Bot 干活时连续两次很快地开关应用，也会看到要自己点 Continue 的卡片（归 DS-Bot 的那一半见 K-056） | 未修（有绕法，第 29 轮）：跑这类判据之前先跑 `work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh`，入库的验收清单已经这样做；fresh-boot 自己收尾前等 worker 空闲这件事没做。第 32 轮在清单第 10 步又撞上一次（故障注入的对照一步，K-060） | `work/p10-product-polish/evidence/m15-wait-window-2026-12-09/README.md`「中间出过的错」 |
 | K-055 | `scripts/` 和 p10 各证据目录的脚本里还有 23 行（21 个文件；第 33 轮多的一行是 `m19-newcomer-walk-2026-12-10/harness/setup.sh:5`，同样只写 key 文件的位置；第 32 轮多的两行是 `m17-xvfb-reap-2026-12-10/accept-run.sh:6` 和同目录的 `rerun12.sh:6`，都把 key 文件的位置写死了、不含 key 本身；只读审查数出一行，第二次整改复查又数出一行）把开发机的路径 `/home/lingxufeng/bot` 写死（2026-12-10 用 git grep 数的，归档目录里的历史脚本没算；第一版数成 19 行、17 个文件，漏了没有扩展名的 `scripts/bot-reap`，验收复验指出）：`scripts/demo-launch.mjs:12`、`m2-ui-footprint-2026-12-08/scripts/health-check-two-engines.sh:4`，m3-startup-convergence 4 份、m11-upstream-049-eval 9 份、m8、m10 各 1 份；另有 `scripts/bot-reap:20` 一行，那是有意的——它是允许清理的根目录白名单，不用改 | 在别的检出里跑这些脚本，会悄悄用主工作区的文件 | 未修（第 29 轮只改了启动器、空闲观感、干净安装实走用的这几份） | 第 29 轮的验收报告（work/LOG.md 第 29 轮，随日志 PR 合并） |
 | K-061 | `scripts/health-check.sh` 行首的编号混用：版本是 `[0/5`，引擎到 SuperAgent 是 `[1/4` 到 `[4/4`，权限又是 `[5/5` | 读的人以为脚本坏了（2026-12-10 第一次见的人就这么问）；不影响判断 | 未修（只改文案）：这些标记被 fresh-boot 的证据脚本、验收清单和多份文档按字样引用，改之前要一起换；教程第 5 步已写明不是出错 | `work/p10-product-polish/evidence/m19-newcomer-walk-2026-12-10/README.md` |
+| K-062 | 教程第 2 步的方法 A（把 key 写进 `~/.config/environment.d/`）把 key 直接写在命令行里（`printf … '<你的 key>'`），会进 shell 历史；2026-12-10 之前这一条还标着「推荐」 | 照着做的用户，key 留在 `~/.bash_history` 里 | 未修：第 34 轮去掉了「推荐」、加了提示（会进 shell 历史，介意的话用方法 B），命令本身没改——下一个新人照文档走到这一步时一起改 | `scripts/dsbot-provision/README.md` 第 2 步；`work/p10-product-polish/evidence/m20-newcomer-walk-2-2026-12-10/reviews/recheck.md` |
 
 ## 二、归 DS-Bot 的限制与行为说明（不是我们能修的；演示和验收时要绕开或说明，其中写明「不是缺陷」的只是行为记录）
 

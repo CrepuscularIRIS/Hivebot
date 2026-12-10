@@ -244,9 +244,9 @@ def block_after(s, marker):
 
 
 def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key():
-    """第二个新人提的第 1 条，加上只读审查的粘贴实验（m20 的 reviews/paste/）：两行的示例
-    （read 一行、脚本一行）整块粘进来时，key 会留在命令行上、被当成命令执行；单行写法在试过的
-    几种粘法下都正常。所以两处给 key 的示例都只许一行。"""
+    """第二个新人提的第 1 条，加上只读审查和复核之后的粘贴实验（m20 的 reviews/paste-matrix.txt）：命令
+    还没回车就把 key 粘进去，一行、两行都会把 key 留在命令行上、被当成命令执行；内容一个键一个键地送到
+    终端时，两行还会让 read 把第二行当成 key。所以两处给 key 的示例都只许一行，旁边的说明要把顺序和原因写对。"""
     s = text("scripts/dsbot-provision/README.md")
     step8 = block_after(s, "### 8. ")
     method_b = block_after(s, "方法 B —— ")
@@ -255,11 +255,28 @@ def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key
         (method_b, "read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY"),
     ):
         lines = [ln for ln in block.splitlines() if ln.strip()]
-        assert len(lines) == 1, lines  # 只有一行：整块粘进来也只执行到 read 为止
+        assert len(lines) == 1, lines  # 只有一行：内容逐键到达时不会把第二行当成 key
         assert lines[0].startswith(head), lines[0][:80]
         assert not re.search(r"read -r(?!s)", block), block  # 去掉 -s 会回显
         assert not re.search(r"DSH_LITELLM_API_KEY=\S", block), block  # 别的把 key 写进命令行的写法
     assert "key 不进 shell 历史" in step8
+    # 复核 M1、M3：围着示例的说明要写对原因（漏 key 是因为没回车就粘 key，不是因为两行），这些句子也要守住
+    s8 = s[s.index("### 8. "):]
+    note8 = s8[s8.index("不要拆成两行"):]
+    note8 = note8[: note8.index("\n\n")]
+    for must in ("命令还没回车就把 key 粘进去", "一行、两行都一样", "一个键一个键地送到终端", "进 shell 历史", "bash 5.2.21"):
+        assert must in note8, must
+    para_b = s[s.index("方法 B —— "):]
+    para_b = para_b[: para_b.index("\n\n")]
+    for must in ("回车", "等光标换到下一行", "一行、两行都一样", "进 shell 历史"):
+        assert must in para_b, must
+    for stale in ("整块粘两行时", "拆开的两行整块粘进来时", "整块粘贴也不会把 key 亮在屏幕上"):
+        assert stale not in s, stale
+    # 复核 M5：方法 A 仍把 key 写在命令行里，不能标「推荐」，要说明会进 shell 历史（K-062）
+    method_a = [ln for ln in s.splitlines() if ln.startswith("方法 A —— ")]
+    assert len(method_a) == 1 and "推荐" not in method_a[0] and "shell 历史" in method_a[0], method_a
+    k062 = [ln for ln in text("docs/product/KNOWN-ISSUES.md").splitlines() if ln.startswith("| K-062 |")]
+    assert len(k062) == 1 and "方法 A" in k062[0] and "shell 历史" in k062[0], k062  # 待办要落在清单上，不只落在日志里
 
 
 def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
@@ -270,7 +287,7 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
         assert must in rec[0], must
     assert "（插件只监听 Chief 自己的对话）" in text("scripts/dsbot-provision/README.md")  # 「记账 0 条是预期」的依据
     # 只读审查 R4：直接运行 AppImage 这条路这一遍没走成；作者之外走过两次
-    assert "唯一没走成的一步是一键块 ① 直接运行 AppImage" in rec[0]
+    assert "唯一没走成的命令是第 1 步 ① 的直接运行 AppImage" in rec[0]
     ac = text("docs/product/ACCEPTANCE.md")
     assert "作者之外只走过两次" in ac and "作者之外只走过这一次" not in ac
     plan = text("work/p10-product-polish/PLAN.md")
@@ -286,3 +303,14 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
         assert must in para[0], must
     rn = text("docs-public/RELEASE-NOTES.md").split("## 2026-12-10 · 第二个")[1]
     assert "14 分 49 秒" in rn.split("\n## ")[0] and "26 分 08 秒" in rn.split("\n## ")[0]
+    # 复核 M1、M4：「没走成」的更正本身也要守住；新人走的是教程第 1 步的 ①，不是一键块
+    for must in ("没走成", "直接运行 AppImage", "教程第 1 步 ①"):
+        assert must in row[0], must
+    assert "唯一没走成的命令是第 1 步 ① 的直接运行 AppImage" in para[0]
+    top = text("docs-public/RELEASE-NOTES.md").split("## 2026-12-10 · 第二个")[1].split("\n## ")[0]
+    assert "直接运行 AppImage" in top and ("没走成" in top or "没有走成" in top), top[:200]
+    for stale in ("整块粘贴也不会", "一键块 ① 直接运行"):
+        assert stale not in top, stale
+    for name in ("scripts/dsbot-provision/README.md", "docs/product/ACCEPTANCE.md", "work/LOG.md"):
+        assert "一键块 ① 直接运行" not in text(name), name
+    assert "它们读文档、点界面都靠工具" in ac

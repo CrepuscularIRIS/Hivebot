@@ -20,7 +20,7 @@ APPIMAGE="${ACCEPT_APPIMAGE:?先设 ACCEPT_APPIMAGE=<DS-Bot 0.4.7 的 AppImage>}
 SQUASH="${ACCEPT_SQUASHFS_ROOT:?先设 ACCEPT_SQUASHFS_ROOT=<0.4.7 解开的目录>}"
 E=$REPO/work/p10-product-polish/evidence
 # 各步自己清自己起的 Xvfb（scripts/lib/xvfb.sh）；这份清单只管 04 那一步（它直接调启动器）和结尾的清点
-[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "accept.sh：取不到 $REPO/scripts/lib/xvfb.sh（这份检出里没有清 Xvfb 的函数），什么都没跑（退出码 2）" >&2; exit 2; }
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "accept.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没跑（退出码 2）。" >&2; exit 2; }
 DISP=:96
 xvfb_n() { pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)" 2>/dev/null | wc -l; }   # 这个显示号上现在有几个 Xvfb
 trap 'xvfb_reap_pidfile "${XVF04:-/nonexistent}" "$DISP" "$REPO"' EXIT   # 04 那一步起的 Xvfb：中途被打断也要清
@@ -53,7 +53,7 @@ if step 02-fresh-boot 0 env DSBOT_TRIAL="$T" bash scripts/fresh-boot.sh; then
   step 03-startup-timing 0 bash "$E/m15-wait-window-2026-12-09/scripts/startup-timing.sh" "$T" "$T/home-fresh"
   XVF04="$R/xvfb-04.pid"; rm -f "$XVF04"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
   step 04-exit-code-4 4 env HIVEBOT_REPO="$REPO" WAIT_WINDOW_CURL="$R/stuck-curl" XVFB_PIDFILE="$XVF04" bash "$E/m3-crash-recovery-2026-12-08/scripts/gui-up.sh" "$T" "$T/home-fresh" :96 9446 "$OUT/exit4-gui.log"
-  xvfb_reap_pidfile "$XVF04" "$DISP" "$REPO"; rm -f "$XVF04"
+  xvfb_reap_pidfile "$XVF04" "$DISP" "$REPO"   # 函数读完就把这个文件删了（scripts/lib/xvfb.sh）；没清掉也不打断清单，结尾的清点会报
   echo "04 之后：$(count)" | tee -a "$SUMMARY"
   # 采样和退出码 4 实走都是「起了界面又很快退出」：DS-Bot 会记成反复重启打断，把没收完的活停下来等人确认。再安顿一次。
   step 04b-settle 0 bash "$E/m15-wait-window-2026-12-09/scripts/settle-home.sh" "$T" "$T/home-fresh" :96 9443 240

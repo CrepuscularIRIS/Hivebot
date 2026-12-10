@@ -8,19 +8,32 @@
 #       界面按 1320×860 的屏幕摆（这里起的 Xvfb 就是这个尺寸），成员行在设置窗里横向 300–720 的位置上找。
 #       （默认 File & shell——第 3 项要看它的 Agent preset 下拉；只有 Chief 和 TEAM_TOOLS 的 home 上没有，第 3 项会判不过，那不是界面的问题）。
 #       结束时会优雅退出应用，并清掉启动器替它起的 Xvfb（:96；显示号上原来就有的不动）。第 32 轮改（K-058）：以前留着不关，别的判据都在复用它，泄漏看不出来。
-# 退出码：0 = 三项都过；1 = 有判据不过（含图形界面没起来、前提不成立、有截图没存下来）。
+#       中途被打断（Ctrl-C、kill、终端关掉）也一样：先优雅退出应用，再清 Xvfb（第 32 轮只读审查 A2：以前被打断时应用留着）。
+# 退出码：0 = 三项都过；1 = 有判据不过（含图形界面没起来、前提不成立、有截图没存下来）；143 = 被打断。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TRIAL="$1"; H="$2"; SHOTS="${3:-$TRIAL/ui-footprint-shots}"; BOT="${4:-File & shell}"
 PORT=9444; DISP=:96
 mkdir -p "$SHOTS"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 清 Xvfb 的函数在仓库的 scripts/lib 里（第 32 轮）
-[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh——这份检出里没有清 Xvfb 的函数，什么都没起（退出码 2）" >&2; exit 2; }
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
 XVF="$SHOTS/xvfb.pid"; rm -f "$XVF"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
-trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"; rm -f "${XYERR:-}"' EXIT   # 哪条路退出都清自己起的 Xvfb（应用要么启动器已关，要么结尾用 close-browser 关）
+cleanup() {   # 起了界面之后才挂上（见下面第二处 trap）。没走到结尾（被打断、中途出错退出）就先把应用关掉，再清 Xvfb
+  if [ "$DONE" != 1 ]; then
+    timeout 20 node "$HERE/close-browser.mjs" $PORT >/dev/null 2>&1
+    for _ in $(seq 1 10); do [ "$(app_count)" = 0 ] && break; sleep 1; done
+  fi
+  xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"
+  rm -f "${XYERR:-}"
+}
+app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头，和别的判据同一个数法
+DONE=0   # 结尾那次 close-browser 做过之后置 1：cleanup 不再关一次
+trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"; rm -f "${XYERR:-}"' EXIT   # 起界面之前：哪条路退出都只清 Xvfb（这时还没有应用要关）
+trap 'exit 143' INT TERM HUP   # 被打断也走 EXIT trap：应用是 setsid 起的、收不到这些信号，不在这里关就留下来了（第 32 轮只读审查 A2）
 P="node $HERE/ui-probe.mjs $PORT"
 FAIL=0
 XVFB_PIDFILE="$XVF" bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "$TRIAL/gui-footprint.log" 2>"$SHOTS/gui-up.err" || { echo "R0 FAIL: GUI 没起来：$(tail -n 8 "$SHOTS/gui-up.err" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+trap cleanup EXIT   # 起来了：从这时起哪条路退出都先看应用关没关（cleanup），再清 Xvfb
 # 首启弹窗：隐私框（只在这个 home 第一次用图形界面时出现；Turn all off 会关掉并退出）与更新框（上游出了新版本时每次启动都弹，
 # 检查更新是异步的，启动后几秒才出现；点 Not now）。最多等 15 秒：等到就点掉，没等到（没有新版本）就继续。
 for _ in $(seq 1 30); do
@@ -57,7 +70,7 @@ else
   # 列表里的行（名字 + 模型，两行）——取后面那个。
   # 页面出错和「找不到」分开判：探针出错时不看返回是不是空。名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
-  XYERR="$(mktemp)"   # 临时文件的清理在上面那个 EXIT trap 里（那里不能再挂一个 trap，否则会把清 Xvfb 的那个顶掉）
+  XYERR="$(mktemp)"   # 这个临时文件在 cleanup 里删（测试钉着 cleanup 必须是最后挂的那个 EXIT trap：再挂一个会把它顶掉）
   XYR="$($P eval "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYRC=$?
   if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
   elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
@@ -76,7 +89,7 @@ else
     fi
   fi
 fi
-node "$HERE/close-browser.mjs" $PORT >/dev/null 2>&1; sleep 4
+node "$HERE/close-browser.mjs" $PORT >/dev/null 2>&1; DONE=1; sleep 4   # 关过之后 DONE=1：cleanup 不再关一次
 echo "engines-after=$(for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | wc -l) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
 if [ "$SHOTS_OK" != 1 ]; then echo "RESULT: FAIL（有截图没存下来）"; [ "$FAIL" = 0 ] && FAIL=1; else echo "RESULT: $([ $FAIL -eq 0 ] && echo PASS || echo FAIL)"; fi
 exit $FAIL

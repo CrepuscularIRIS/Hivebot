@@ -10,8 +10,8 @@ ec5e5b17673bf4addfd1e43ab12bfbed05c9b8c7dcb02e30e7cc3ba3e22a3486  ./headless-eng
 de2eda8033f831a2120e740598d34aef50ce7d45b6fa0f3725e446cd38786086  ./health-check-engine-count.txt
 2aaee14d6617980b03637f560ffca2b152b54afaffdc394730d3ceae0e7155ed  ./pytest.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
-d68ef1d35feb25b0d538fb84f9b262560ad2b2bbba520ae7bc1980980cf40a1e  ./scripts/gui-footprint-check.sh
-14baebaebe70274585e96d270a5cb923682f5253a2ddcc78c72de5841b2c4436  ./scripts/gui-up.sh
+9e1ffd0c1a2b6ad993ac13ba4cb3128191a3e4e3366c92f728a2f5113a6259bc  ./scripts/gui-footprint-check.sh
+9e8587b5955efd72941abd615779a17c312ca18ad2ee2b50720e0a53fd49a71d  ./scripts/gui-up.sh
 a166117ff1a8515c12ec8521b98ed0e416d03a89f4a4133fa691b2cd14f33f16  ./scripts/health-check-two-engines.sh
 981451833cfa24926939a03c115a62cec985969aa15d6b80d4b948a9a55b59ad  ./scripts/ui-probe.mjs
 dcd84327151c4d2d5dfb1a99b04efdc5e985ae6c503cc9d3253df326cb729259  ./shots-old-plugin/01-agent-presets.png

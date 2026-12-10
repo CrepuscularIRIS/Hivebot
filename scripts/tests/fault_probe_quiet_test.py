@@ -29,6 +29,33 @@ def const_source(name):
     return m.group(1)
 
 
+def arrow_source(name):
+    """探针里「const <名字> = …」等号右边的内容：可以写好几行（到大括号配平为止；没有大括号的就一行）。"""
+    lines = PROBE.read_text(encoding='utf-8').splitlines()
+    a = [i for i, l in enumerate(lines) if l.startswith('const %s = ' % name)]
+    assert len(a) == 1, ('探针里 const %s = 的定义不是正好一个' % name, a)
+    depth, body = 0, []
+    for l in lines[a[0]:]:
+        body.append(l[len('const %s = ' % name):] if not body else l)     # 第一行去掉「const <名字> = 」
+        depth += l.count('{') - l.count('}')
+        if depth == 0 and ('{' not in body[0] or len(body) > 1):
+            break
+    return '\n'.join(body)
+
+
+def run_wait_quiet(cases):
+    """用假的读数、假的时钟驱动探针里的 waitQuiet（不读页面、不真等）。cases：[{states: […], ms}]（None = 这一次读不到）→ [{out, reads}]。"""
+    code = '\n'.join('const %s = %s;' % (n, const_source(n)) for n in ('CHIEF', 'OTHERS', 'QUIET', 'sleep'))
+    code += '\nconst waitQuiet = ' + arrow_source('waitQuiet') + ';'
+    code += ('\nconst CASES = ' + json.dumps(cases) + ';\n;(async () => { const log = []; for (const c of CASES) { let i = 0, clock = 0;'
+             '  const read = async () => { if (i >= c.states.length) throw new Error("读数用完了"); const v = c.states[i++]; if (v === null) throw new Error("读不到"); return v };'
+             '  const out = await waitQuiet(read, c.ms, { now: () => (clock += 500), pause: async () => {} });'
+             '  log.push({ out, reads: i }) } console.log(JSON.stringify(log)) })().catch(e => { console.error(String(e)); process.exit(5) })')
+    r = subprocess.run(['node', '-e', code], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
 def node(fun, *args):
     """用 node 跑探针里的一个纯函数，参数是 Python 对象。"""
     # 三个函数一起放进去：OTHERS 用到 CHIEF
@@ -60,7 +87,9 @@ def test_the_probe_still_parses_and_has_the_command(node_there):
     assert subprocess.run(['node', '--check', str(PROBE)], capture_output=True, text=True).returncode == 0
     assert "cmd === 'wait-quiet'" in s
     branch = s[s.index("cmd === 'wait-quiet'"):s.index("cmd === 'click-last'")]
-    assert 'QUIET(v)' in branch and 'calm >= 2' in branch and "'timeout'" in branch, 'wait-quiet 要用 QUIET 判断、连续两次读数才算、等不到就 timeout'
+    assert 'await waitQuiet(' in branch and "'timeout'" in branch, 'wait-quiet 这一支要调 waitQuiet，等不到（timeout）时退出码 4'
+    loop = arrow_source('waitQuiet')
+    assert 'QUIET(' in loop and 'calm >= 2' in loop and "'timeout'" in loop, 'waitQuiet 要用 QUIET 判断、连续两次读数才算、等不到就 timeout'
 
 
 def test_the_state_reads_which_other_bots_are_busy(node_there):
@@ -96,6 +125,32 @@ def test_quiet_needs_the_chief_and_every_other_bot_idle(node_there):
     assert node('QUIET', {'act': 'working', 'others': []}) is False          # Chief 自己还在忙
     assert node('QUIET', {'act': '-', 'others': ['TEAM_TOOLS:working']}) is False   # worker 还没空下来——这次就是它
     assert node('QUIET', {'act': '-', 'paused': 2, 'others': []}) is True   # 暂停等人决定的委派不算「在进行的一轮」（G0 不看它）
+
+
+Q, CW, WW = {'act': '-', 'others': []}, {'act': 'working', 'others': []}, {'act': '-', 'others': ['TEAM_TOOLS:working']}
+
+
+def test_wait_quiet_needs_two_quiet_readings_in_a_row(node_there):
+    """wait-quiet 的循环（waitQuiet）：连续两次安静才算，中间有一次不安静就重数；最后一次不安静的是谁就说谁；读不到算不安静、但不算「谁在忙」；
+    一直不安静到时限就 timeout。只读审查把它改成「不安静之后不重数」，当时没有测试变红——这个循环从来没被执行过。"""
+    cases = [  # (读数序列, 时限毫秒)
+        ([Q, Q], 60000),
+        ([CW, Q, Q], 60000),
+        ([WW, Q, Q], 60000),
+        ([Q, WW, Q, Q], 60000),       # 安静一次、worker 又忙一次、再安静两次：中间那次要重数（第四次的读数才算），也要说出来
+        ([None, Q, Q], 60000),        # 读不到一次
+        ([Q, None, Q, Q], 60000),
+        ([CW, CW, CW, CW, CW], 0),
+    ]
+    got = run_wait_quiet([{'states': s, 'ms': ms} for s, ms in cases])
+    reads = [g['reads'] for g in got]
+    outs = [g['out'] for g in got]
+    assert reads == [2, 3, 3, 4, 3, 4, 1], reads
+    for i in (0, 4, 5):
+        assert re.fullmatch(r'quiet [0-9]+\.[0-9]s', outs[i]), outs[i]           # 一开始就安静，或者中间只是读不到：不说谁在忙
+    assert outs[1].startswith('busy(chief:working)->quiet ') and outs[2].startswith('busy(TEAM_TOOLS:working)->quiet '), outs
+    assert outs[3].startswith('busy(TEAM_TOOLS:working)->quiet '), outs
+    assert outs[6] == 'timeout', outs
 
 
 @pytest.mark.parametrize('script', SCRIPTS, ids=lambda p: p.name)

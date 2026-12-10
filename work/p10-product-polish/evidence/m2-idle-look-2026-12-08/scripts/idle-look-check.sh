@@ -19,7 +19,7 @@ for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(p
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 默认是这份脚本所在的仓库（以前写死开发机的主工作区，跑别的检出时会悄悄用错）
 source "$REPO/scripts/dsbot-provision/runtime.sh"
-[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "idle-look-check.sh：取不到 $REPO/scripts/lib/xvfb.sh——这份检出里没有清 Xvfb 的函数，什么都没起（退出码 2）" >&2; exit 2; }
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "idle-look-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）。" >&2; exit 2; }
 # 基线守卫（同 fresh-boot.sh）：只认 verified-versions.txt 的最后一个版本，第一行输出写明被测的 DS-Bot 版本。
 BASE_V="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | tail -n 1)"
 APP_V="$(dsbot_version "$TRIAL/squashfs-root/resources/app")"

@@ -23,6 +23,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/.." && pwd)}"
 . "$REPO/scripts/lib/verdict.sh"; verdict_init "故障注入"
 T=""; H=""; CDP=""; PP=4031; DISP=""; XVFB_PIDFILE=""   # 收尾函数在拒绝路径上也会被调到：先给空值
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || v_refuse 2 "取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份）：清不了自己起的 Xvfb，不起界面。"
 usage() { cat >&2 <<'EOF'
 用法：scripts/fault-injection.sh <试验目录（里面有 squashfs-root）> <隔离 home 绝对路径> [调试端口]
   隔离 home 是空的也行：脚本自己装插件、给 Chief 选模型。不要指向真实的 ~/.ds-bot。
@@ -65,7 +66,7 @@ cleanup() {   # 由 verdict.sh 的 EXIT trap 调一次：关界面、等退出�
   if [ -n "$CDP" ]; then timeout 20 node "$CLOSE_JS" "$CDP" >/dev/null 2>&1; fi
   for _ in $(seq 1 20); do [ "$(apps)" = 0 ] && break; sleep 1; done
   if [ -n "$T" ] && [ -f "$CTL" ]; then echo quit > "$CTL"; sleep 1; fi
-  if [ -n "$XVFB_PIDFILE" ] && [ -f "$XVFB_PIDFILE" ]; then X=$(cat "$XVFB_PIDFILE"); case "$(ps -o cmd= -p "$X" 2>/dev/null)" in "Xvfb $DISP "*) python3 "$REPO/scripts/bot-reap" "$X" >/dev/null 2>&1;; esac; fi
+  xvfb_reap_pidfile "$XVFB_PIDFILE" "$DISP" "$REPO"   # 和各份判据同一个清法（scripts/lib/xvfb.sh）：只清启动器记下的那一个，清不掉会出声（第 32 轮只读审查 A7）
   rm -f "$XVFB_PIDFILE" "$H/.ds-bot/bot/state.lock" 2>/dev/null
 }
 verdict_cleanup cleanup

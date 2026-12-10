@@ -375,11 +375,11 @@ def stub_the_launch(up):
     up.write_text(''.join(lines), encoding='utf-8')
 
 
-def run_launcher(up, tmp_path, env, port, disp=':98'):
+def run_launcher(up, tmp_path, env, port, disp=':98', cwd=None):
     (tmp_path / 'trial').mkdir(exist_ok=True)
     env = dict({'PATH': os.environ['PATH'], 'HOME': str(tmp_path / 'home')}, **env)
     return subprocess.run(['bash', str(up), str(tmp_path / 'trial'), str(tmp_path / 'h'), disp, port, str(tmp_path / 'gui.log')],
-                          env=env, capture_output=True, text=True, timeout=90)
+                          env=env, cwd=cwd, capture_output=True, text=True, timeout=90)
 
 
 def test_the_three_launcher_copies_are_byte_identical():
@@ -471,6 +471,36 @@ def test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_tok
     finally:
         for p in fake_app_pids(fake):      # 这条路上启动器按设计把应用留着；它是我们起的替身，自己清
             os.kill(p, signal.SIGKILL)
+
+
+def test_the_launcher_starts_its_xvfb_from_inside_the_checkout_whatever_the_callers_directory(tmp_path, debug_port):
+    """scripts/bot-reap 只清工作目录（或命令行）落在它白名单里的进程，调用方收尾时靠它清启动器起的 Xvfb（scripts/lib/xvfb.sh）。
+    所以启动器在仓库根目录下起 Xvfb，不看调用方当时在哪个目录（第 32 轮只读审查 A4：以前继承调用方的工作目录，
+    从白名单之外的目录调它，收尾时就清不掉）。这里不换掉起 Xvfb 那一行——要的就是真的 Xvfb；应用换成替身。"""
+    repo, up = launcher_copy(tmp_path)
+    lines = up.read_text(encoding='utf-8').splitlines(keepends=True)
+    b = [i for i, l in enumerate(lines) if l.startswith('env -u ELECTRON_RUN_AS_NODE')]
+    assert len(b) == 1, b
+    lines[b[0]] = 'DS_BOT_HOME="$H/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
+    up.write_text(''.join(lines), encoding='utf-8')
+    fake = fake_app_name(tmp_path)
+    disp = ':%d' % (200 + os.getpid() % 700)      # 不用 :98：别的测试在那里起停 Xvfb
+    pidfile = tmp_path / 'xvfb.pid'
+    _Port.answers = ['[{"type":"page","title":"Chief — DS Bot","url":"http://127.0.0.1:%s/","webSocketDebuggerUrl":"ws://127.0.0.1:1/devtools/page/2"}]' % debug_port]
+    elsewhere = tmp_path / 'elsewhere'           # 调用方所在的目录：既不是仓库，也不在 bot-reap 的白名单里
+    elsewhere.mkdir()
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'FAKE_APP': fake, 'STAND_IN': stand_in(False),
+                                    'XVFB_PIDFILE': str(pidfile)}, debug_port, disp, cwd=str(elsewhere))
+    try:
+        assert r.returncode == 0, (r.returncode, r.stderr, r.stdout)
+        pids = xvfb_pids(disp)
+        assert len(pids) == 1 and pidfile.read_text(encoding='utf-8').strip() == str(pids[0]), (pids, r.stderr)
+        assert os.readlink('/proc/%d/cwd' % pids[0]) == os.path.realpath(repo), 'Xvfb 的工作目录不是仓库根：调用方从别的目录调启动器时，bot-reap 不肯清它'
+    finally:
+        for p in fake_app_pids(fake):      # 这条路上启动器按设计把应用留着；它是我们起的替身，自己清
+            os.kill(p, signal.SIGKILL)
+        for p in xvfb_pids(disp):
+            os.kill(p, signal.SIGTERM)
 
 
 def test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark():

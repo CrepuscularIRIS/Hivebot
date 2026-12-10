@@ -39,6 +39,18 @@ const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;)
 const CHIEF = v => (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0])
 const OTHERS = v => (v.bots || []).filter(b => b.sessionId && b.sessionId !== (CHIEF(v) || {}).sessionId && (v.activity || {})[b.sessionId]).map(b => (b.name || b.id) + ':' + String((v.activity || {})[b.sessionId]))
 const QUIET = v => !!v && v.act === '-' && (v.others || []).length === 0
+// wait-quiet 的循环（K-060）：read 每次给一份 state（读不到给 null）；连续两次 QUIET 才算安静，中间有一次不安静就重数。
+// now 和 pause 只是让测试能换成假的时钟、假的等待。返回说出去的那句话；等不到返回 timeout。
+const waitQuiet = async (read, ms, { now = Date.now, pause = sleep } = {}) => {
+  const t0 = now(); const end = t0 + Number(ms); let was = []; let calm = 0
+  for (;;) {
+    const v = await read().catch(() => null)
+    if (QUIET(v)) { calm++ } else { calm = 0; was = [v && v.act !== '-' ? 'chief:' + v.act : ''].concat((v && v.others) || []).filter(Boolean) }
+    if (calm >= 2) { return (was.length ? 'busy(' + was.join(',') + ')->' : '') + 'quiet ' + ((now() - t0) / 1000).toFixed(1) + 's' }
+    if (now() > end) { return 'timeout' }
+    await pause(1000)
+  }
+}
 // 这串是送进页面里执行的：页面里没有下面这些名字，所以把两个函数的定义也带进去（只带调用的话页面上是 ReferenceError）。
 const STATE = '(async () => { const CHIEF = ' + CHIEF + '; const OTHERS = ' + OTHERS + '; const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state not ok"); const v = j.value; const chief = (' + CHIEF + ')(v); const sid = chief && chief.sessionId; return { chief: sid, turn: chief && chief.latestTurn, act: (v.activity || {})[sid] || "-", prev: String((chief && chief.preview) || "").slice(0, 200), paused: ((v.work && v.work.paused) || []).length, others: (' + OTHERS + ')(v) } })()'
 const LAST = '(s) => { const b = [...document.querySelectorAll("button")].filter(e => e.getClientRects().length && e.innerText.trim() === s); const e = b[b.length - 1]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }'
@@ -70,15 +82,8 @@ try {
       await sleep(1000)
     }
   } else if (cmd === 'wait-quiet') {
-    // 和 wait-idle 一样每次读单独等、连续两次都安静才算；读不到（引擎忙、刚被杀）当作不安静，不当作安静。
-    const t0 = Date.now(); const end = Date.now() + Number(a1); let was = []; let calm = 0
-    for (;;) {
-      const v = await evaluate(STATE).catch(() => null)
-      if (QUIET(v)) { calm++ } else { calm = 0; was = [v && v.act !== '-' ? 'chief:' + v.act : ''].concat((v && v.others) || []).filter(Boolean) }
-      if (calm >= 2) { out = (was.length ? 'busy(' + was.join(',') + ')->' : '') + 'quiet ' + ((Date.now() - t0) / 1000).toFixed(1) + 's'; break }
-      if (Date.now() > end) { out = 'timeout'; process.exitCode = 4; break }
-      await sleep(1000)
-    }
+    // 和 wait-idle 一样每次读单独等、连续两次都安静才算；读不到（引擎忙、刚被杀）当作不安静，不当作安静。循环在 waitQuiet 里（测试用假读数驱动它）。
+    out = await waitQuiet(() => evaluate(STATE), Number(a1)); if (out === 'timeout') process.exitCode = 4
   } else if (cmd === 'click-last') {
     const q = await evaluate('(' + LAST + ')(' + JSON.stringify(a1) + ')')
     if (!q) { out = 'not-found'; process.exitCode = 4 } else {

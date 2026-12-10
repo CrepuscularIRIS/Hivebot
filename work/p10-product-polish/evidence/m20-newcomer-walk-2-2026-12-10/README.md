@@ -98,7 +98,7 @@
 - `shots/` 16 张截图；`logs/` 安装器、健康检查、model-check 的输出（应用自己的 `app.log` 和 4.3 MB 的 `extract.log` 没有收）。
 - `harness/` 干净终端 `dt`、包装脚本 `ui-wrapper-as-run`（原名叫 `ui`）、它实际调用的 `ui.mjs-as-run`、修好但没有接上的 `ui.mjs-fixed-but-not-wired`、挡 node / pnpm 的 `setup-stubs.sh`。准备目录和 key 文件的那份 `setup.sh` 和 m19 的只差目录名，没有再收一份。
 - `checks/` 作者的核对脚本和它的输出（`verify2.sh`、`verify-out.txt`）、数工具调用的脚本（`check-tools.py`）、探查会话格式的脚本（`probe-session.py`）。
-- `tdd-red-2.txt` 改文档之前跑测试的输出；`tdd-red-3.txt` 返修时补了断言、还没改文档时跑的（2 failed；有 1 处被截断的半个字符换成了 U+FFFD）；`patches/` 文档补丁、变异脚本和它的输出（`mutation-r34.txt` 第 2 行的表头和 `mutate-r34.py` 的用法说明是第 33 轮脚本的原话，没有改）；`reviews/recheck.md` 复核的报告；`reviews/mutations-reviewer-2.txt` 复核时新做的 19 项变异；`reviews/paste-matrix.py`、`reviews/paste-matrix.txt` 六种粘贴情况的实验和输出；`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c.txt` 最后在提交 __C__ 上重跑的两份变异记录；`patches/fix-c/` 复核之后更正用的补丁脚本；`patches/fix-b/` 返修用的补丁脚本；`patches/mutation-r34b.txt` 返修后在同一个工作区上重跑的 62 项（前 53 项加 9 项守返修新写的句子）。
+- `tdd-red-2.txt` 改文档之前跑测试的输出；`tdd-red-3.txt` 返修时补了断言、还没改文档时跑的（2 failed；有 1 处被截断的半个字符换成了 U+FFFD）；`patches/` 文档补丁、变异脚本和它的输出（`mutation-r34.txt` 第 2 行的表头和 `mutate-r34.py` 的用法说明是第 33 轮脚本的原话，没有改）；`reviews/recheck.md` 复核的报告；`reviews/mutations-reviewer-2.txt` 复核时新做的 19 项变异；`reviews/paste-matrix.py`、`reviews/paste-matrix.txt` 六种粘贴情况的实验和输出；`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c-on-edbee781.txt` 在 `edbee781` 上重跑的两份变异记录（审查者 17 项、我的 74 项）；`patches/mutation-r34d.txt`、`reviews/mutation-reviewer-final-2.txt` 补完断言之后在最后的内容提交上又跑的两份（我的 83 项、审查者 17 项）；`reviews/mutate-r34.py` 最后用的变异脚本；`patches/fix-c/` 复核之后更正用的补丁脚本；`patches/fix-b/` 返修用的补丁脚本；`patches/mutation-r34b.txt` 返修后在同一个工作区上重跑的 62 项（前 53 项加 9 项守返修新写的句子）。
 - `reviews/` 只读审查的报告原文、审查者的变异脚本和输出、粘贴实验（`paste/`，含桩 `model-check.sh`）和作者重跑的输出。
 
 ## 只读审查（合并前，16:31–16:59）和返修
@@ -118,17 +118,17 @@
 
 同一位审查者在原会话里复核返修提交 `3100c9d7`，结论是**通过，可以合**（`reviews/recheck.md`）。它自己跑了三份 pytest（32 passed）、收集 325 条、两个证据目录的 `sha256sum -c`、`model_check_test.sh` 三遍（第一遍 13/2：第二个假网关用的 `PORT+1` 被占，两条用例偶发失败）；把我的 62 项和它自己的 17 项在 `3100c9d7` 上重跑（62/62、17/17 变红）；又新做了 19 项变异（`reviews/mutations-reviewer-2.txt`）：变红 9、存活 10。它还从上游 `v0.4.7` 标签取了源码，核对了「主进程」那句的依据。
 
-它另提了 8 条不阻塞的意见，我都处理了（提交 __C__）：
+它另提了 8 条不阻塞的意见，其中两条写着「建议合并前改」。我都处理了（提交 `edbee781`，加随后补断言、填数的提交）：
 
 | 它指出的 | 怎么处理的 |
 |---|---|
-| M1 新写的更正有一半没人守：删掉「没走成」的更正、或改掉围着示例的说明，测试不红 | 补了断言：教程两处的说明、ACCEPTANCE、更新说明里的「没走成」和原因句。它存活的 10 项里除「9 条」的数以外，现在都有人守；另加 __NA__ 项变异，全部变红 |
+| M1 新写的更正有一半没人守：删掉「没走成」的更正、或改掉围着示例的说明，测试不红 | 补了断言：教程两处的说明、ACCEPTANCE、更新说明里的「没走成」和原因句。它新做的 19 项里存活的 10 项（C1、C3、C6 到 C12、C18）现在都有人守：C10、C11、C12 对应 A67 到 A69、A83；C6、C7 对应 A78、A79；C9 对应 A82；C1 对应 A75、A76；C3 对应 A77；C8 对应 A80；C18 对应 A81。另加变异 A63 到 A83，全部变红 |
 | M2 证据页三句旧话没跟上（小标题「11 条文档意见」和 `:3` 的「12 条」矛盾；「没有一条是命令跑不通」；「仍在 14 条里」） | 三句都改了（本页开头、§「和第一次比」、§「守着这些写法的测试」） |
 | M3「key 为什么会漏」说偏了三处（教程 `:80`、`:207`，更新说明 `:8`，PR 正文） | 我自己把六种情况在伪终端里各试了一遍（下表），照实测改写 |
 | M4「一键块 ①」叫法不准；「唯一没走成的一步」其实是命令 | 各处改成「教程第 1 步的 ①」「唯一没走成的命令」。它的第 3 条意见正是 `"$APPIMAGE"` 那行必然失败 |
 | M5 方法 A 的待办只落在日志的一句话里 | 去掉了方法 A 的「推荐」、加了「会把 key 留在 shell 历史里」的提示；记进已知缺陷 K-062（命令本身没改，下一个新人走到这一步时一起改） |
-| M6 `model_check_test.sh` 偶发失败 | 挑端口时连 `PORT+1` 一起查；改后连跑 __MCN__ 遍都是 pass=15 fail=0 |
-| M7 两份变异记录的表头是旧的（头提交 `fa64d6e3`） | 两份都在提交 __C__ 的干净检出上重跑：审查者 17 项变红 __K17__、我的 __MT__ 项变红 __K62__；表头记的是实际的提交号和未提交改动的文件数（`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c.txt`） |
+| M6 `model_check_test.sh` 偶发失败 | 挑端口时连 `PORT+1` 一起查；改后连跑 5 遍都是 pass=15 fail=0 |
+| M7 两份变异记录的表头是旧的（头提交 `fa64d6e3`，改动还没提交时跑的） | 两份都在提交 `edbee781` 的干净检出上先重跑了一遍：审查者 17 项变红 17，我的 74 项变红 73（`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c-on-edbee781.txt`；表头记的是实际的提交号和「未提交的改动 0 个文件」）。那一遍存活的 1 项（A69）已补断言；补完断言之后又在最后的内容提交上各跑了一遍（`patches/mutation-r34d.txt`、`reviews/mutation-reviewer-final-2.txt`） |
 | M8 小处（多一个空格、标题多一个字、「10 条」后面跟着 11 个分句、单复数） | 都改了 |
 
 粘贴实验（我自己做的：`reviews/paste-matrix.py`，输出 `reviews/paste-matrix.txt`；bash 5.2.21、伪终端、每例单独的历史文件；key 是 26 个字符的假值）：

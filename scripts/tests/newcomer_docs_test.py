@@ -231,6 +231,7 @@ def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_la
         assert "Settings" in step2[0] and "粘进去" in step2[0], (rel, step2[0][:80])
         assert "libfuse.so.2" in block and "排障表第一行" in block, rel  # 干净的 Ubuntu 24.04 直接运行必然失败，要就地指路
         assert "改用解包目录里的 AppRun 启动" in block and "解包后再跑" not in block, rel  # 再跑同一行还是同样的错，不能含糊
+        assert "（再跑这一行还是同样的错）" in block, rel  # 复核的变异 C1：这半句也没人守
         assert "RESULT: SuperAgent 就绪（绑定一致性未核对）" in block, rel  # 末行的原文（带括号）
         assert "教程第 5b 步" in block, rel  # 装完还要走一遍主路径
 
@@ -268,8 +269,11 @@ def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key
         assert must in note8, must
     para_b = s[s.index("方法 B —— "):]
     para_b = para_b[: para_b.index("\n\n")]
-    for must in ("回车", "等光标换到下一行", "一行、两行都一样", "进 shell 历史"):
+    for must in ("并**回车**，等光标换到下一行", "再粘 key、再回车", "回车后被当成命令执行", "顺序不能反", "一行、两行都一样", "进 shell 历史"):
         assert must in para_b, must
+    assert "缺 FUSE 的机器改用解包目录里的 `AppRun`，见排障表第一行" in s  # 复核的变异 C8
+    i = s.index(step8.splitlines()[0])
+    assert s[:i].rstrip("\n").endswith("```bash"), s[max(0, i - 40):i]  # 复核的变异 C18：这一块的标记是 bash（read -s 不是 POSIX）
     for stale in ("整块粘两行时", "拆开的两行整块粘进来时", "整块粘贴也不会把 key 亮在屏幕上"):
         assert stale not in s, stale
     # 复核 M5：方法 A 仍把 key 写在命令行里，不能标「推荐」，要说明会进 shell 历史（K-062）
@@ -284,6 +288,8 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
     rec = [ln for ln in text("scripts/dsbot-provision/README.md").splitlines() if "2026-12-10（第四次" in ln]
     assert len(rec) == 1
     for must in ("从开始做算", "14 分 49 秒", "26 分 08 秒", "约 8 分钟"):
+        assert must in rec[0], must
+    for must in ("排障表第一行", "AppRun"):  # 复核的变异 C3：没走成之后怎么启动，也要写
         assert must in rec[0], must
     assert "（插件只监听 Chief 自己的对话）" in text("scripts/dsbot-provision/README.md")  # 「记账 0 条是预期」的依据
     # 只读审查 R4：直接运行 AppImage 这条路这一遍没走成；作者之外走过两次
@@ -309,6 +315,9 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
     assert "唯一没走成的命令是第 1 步 ① 的直接运行 AppImage" in para[0]
     top = text("docs-public/RELEASE-NOTES.md").split("## 2026-12-10 · 第二个")[1].split("\n## ")[0]
     assert "直接运行 AppImage" in top and ("没走成" in top or "没有走成" in top), top[:200]
+    # 两句各守各的：删掉任何一句都要红（A69 存活过一次；复核的变异 C12）
+    for must in ("唯一失败过的命令是教程第 1 步 ① 的直接运行 AppImage", "直接运行 AppImage 这条路这一遍也没有走成"):
+        assert must in top, must
     for stale in ("整块粘贴也不会", "一键块 ① 直接运行"):
         assert stale not in top, stale
     for name in ("scripts/dsbot-provision/README.md", "docs/product/ACCEPTANCE.md", "work/LOG.md"):

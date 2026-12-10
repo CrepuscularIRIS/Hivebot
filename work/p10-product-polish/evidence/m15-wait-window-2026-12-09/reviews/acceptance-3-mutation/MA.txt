@@ -1,0 +1,60 @@
+.....................................................F                   [100%]
+=================================== FAILURES ===================================
+_ test_the_settle_script_fails_when_its_own_app_survives_the_close[app-still-alive] _
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-322/test_the_settle_script_fails_w1')
+closes = False
+
+    @pytest.mark.parametrize('closes', [True, False], ids=['app-exited', 'app-still-alive'])
+    def test_the_settle_script_fails_when_its_own_app_survives_the_close(tmp_path, closes):
+        """验收复验（N6）：settle-home.sh 第一版收尾之后应用还在时只报个数，退出码仍是 0。后面的判据还要在同一个 home 上跑，
+        留着的应用会搅局，所以改成退出 5。这里用假的启动器（起一个命令行像 DS-Bot 主进程、环境里带着这个 home 的 DS_BOT_HOME 的替身）、
+        假的探针（worker 空闲、没有暂停的委派）和假的 close-browser（关掉 / 不关替身）把成功那条路走一遍。"""
+        src = EVID / 'm15-wait-window-2026-12-09/scripts/settle-home.sh'
+        root = tmp_path / 'x'
+        m15, m3 = root / 'm15/scripts', root / 'm3-crash-recovery-2026-12-08/scripts'
+        m15.mkdir(parents=True)
+        m3.mkdir(parents=True)
+        shutil.copyfile(src, m15 / 'settle-home.sh')
+        (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\n'
+                                      'DS_BOT_HOME="$2/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
+                                      'echo "page: DS Bot file:///x/squashfs-root/resources/app/src/start/start.html"\n', encoding='utf-8')
+        (m3 / 'crash-probe.mjs').write_text('const cmd = process.argv[3];\n'
+                                            'process.stdout.write(cmd === "ready" ? JSON.stringify({chief: {id: "c"}, worker: "session-1"}) : cmd === "paused-count" ? "0" : "false");\n',
+                                            encoding='utf-8')
+        # 假的 close-browser.mjs：closes 时关掉替身。两点都是第一版踩过的：① .mjs 是 ESM，里面没有 require——第一版写了 require，
+        # 脚本一启动就出错（输出被脚本丢掉，看不见），替身没被关掉，「应用已退出」那一支误报失败；② 替身要等自己的 bash 起来之后才写
+        # PIDFILE，机器负载高的时候可能比前面几次 node 调用还慢，所以等到 PIDFILE 出来再关（最多 15 秒）。
+        (m3 / 'close-browser.mjs').write_text('' if not closes else
+                                              'import fs from "node:fs";\n'
+                                              'const end = Date.now() + 15000;\n'
+                                              'while (Date.now() < end) {\n'
+                                              '  let pid = 0;\n'
+                                              '  try { pid = Number(fs.readFileSync(process.env.PIDFILE, "utf8")) } catch (e) {}\n'
+                                              '  if (pid > 0) { try { process.kill(pid, "SIGKILL") } catch (e) {} break }\n'
+                                              '  Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);\n'
+                                              '}\n', encoding='utf-8')
+        home = tmp_path / 'home-fresh'
+        home.mkdir()
+        fake = fake_app_name(tmp_path)
+        pidfile = tmp_path / 'standin.pid'
+        env = {'PATH': os.environ['PATH'], 'FAKE_APP': fake, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(pidfile),
+               'SETTLE_CLOSE_WAIT': '2'}
+        r = subprocess.run(['bash', str(m15 / 'settle-home.sh'), str(root), str(home)], env=env, capture_output=True, text=True, timeout=90)
+        try:
+            if closes:
+                assert r.returncode == 0, (r.returncode, r.stdout, r.stderr)
+                assert '安顿好了' in r.stdout and '应用和引擎=0 个' in r.stdout, r.stdout
+            else:
+>               assert r.returncode == 5, (r.returncode, r.stdout, r.stderr)
+E               AssertionError: (0, 'page: DS Bot file:///x/squashfs-root/resources/app/src/start/start.html
+E                 settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 0 秒；点过 0 次 Continue）
+E                 收尾：这个 home 上的应用和引擎=1 个，state.lock=0 个
+E                 ', '')
+E               assert 0 == 5
+E                +  where 0 = CompletedProcess(args=['bash', '/tmp/pytest-of-lingxufeng/pytest-322/test_the_settle_script_fails_w1/x/m15/scripts/set...ml\nsettle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 0 秒；点过 0 次 Continue）\n收尾：这个 home 上的应用和引擎=1 个，state.lock=0 个\n', stderr='').returncode
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:594: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_settle_script_fails_when_its_own_app_survives_the_close[app-still-alive]
+1 failed, 53 passed in 29.87s

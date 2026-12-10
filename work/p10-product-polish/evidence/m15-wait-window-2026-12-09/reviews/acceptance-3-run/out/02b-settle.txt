@@ -1,0 +1,6 @@
+start 03:45:27
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.h
+page:  http://127.0.0.1:35759/
+settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 64 秒；点过 0 次 Continue）
+收尾：这个 home 上的应用和引擎=0 个，state.lock=0 个
+rc=0 03:46:33

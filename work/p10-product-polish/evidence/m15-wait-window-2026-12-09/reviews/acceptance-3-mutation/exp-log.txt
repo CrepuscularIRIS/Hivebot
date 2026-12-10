@@ -1,0 +1,57 @@
+== 开始 2026-12-10 04:23:15  load=11.78  副本 /tmp/r29-accept-3-own/mut
+   变异前四个文件与检出 cmp：same same same same | sha256 前 12 位（gui-up settle timing crash-check）：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   开跑前已有的 Xvfb :98：[]
+== 基线（没变异）
+   pytest rc=0  54 passed in 30.03s
+   替身残留: 0  Xvfb :98: []
+== M1 去掉 gui-up.sh 收尾里的 SIGKILL（kill -9 那一行）
+   变异后 gui-up.sh 与检出相差的行：1
+   pytest rc=1  2 failed, 52 passed in 30.03s
+   变红：test_the_three_launcher_copies_are_byte_identical
+   变红：test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits_4[sigkill]
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   现在 Xvfb :98：[]
+   替身残留: 0
+== M2 去掉 source 之后的 declare -F wait_window 检查
+   变异后 gui-up.sh 与检出相差的行：1
+   pytest rc=1  2 failed, 52 passed in 31.36s
+   变红：test_the_three_launcher_copies_are_byte_identical
+   变红：test_a_launcher_refuses_when_the_library_file_has_no_wait_window
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   清掉这次变异留下的 Xvfb :98（PID 421601，cwd /tmp/r29-accept-3-own/mut）
+   现在 Xvfb :98：[]
+   替身残留: 0
+== M3 等到了窗口打印地址时不去掉问号后面的部分（.split("?")[0]）
+   变异后 gui-up.sh 与检出相差的行：2
+   pytest rc=1  3 failed, 51 passed in 30.11s
+   变红：test_the_three_launcher_copies_are_byte_identical
+   变红：test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token
+   变红：test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   现在 Xvfb :98：[]
+   替身残留: 0
+== MA 去掉 settle-home.sh 里退出码 5 那一行
+   变异后 settle-home.sh 与检出相差的行：1
+   pytest rc=1  1 failed, 53 passed in 29.87s
+   变红：test_the_settle_script_fails_when_its_own_app_survives_the_close[app-still-alive]
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   现在 Xvfb :98：[]
+   替身残留: 0
+== MB startup-timing.sh 应用没启动的早退不走 cleanup
+   变异后 startup-timing.sh 与检出相差的行：2
+   pytest rc=1  1 failed, 53 passed in 29.74s
+   变红：test_the_startup_timing_script_cleans_up_when_the_app_never_starts
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   现在 Xvfb :98：[]
+   替身残留: 0
+== MC crash-recovery-check.sh 的报错语里把 settle-home.sh 换成 fresh-boot.sh
+   变异后 crash-recovery-check.sh 与检出相差的行：2
+   pytest rc=1  1 failed, 53 passed in 29.98s
+   变红：test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script
+   还原后与变异前（=检出）cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   现在 Xvfb :98：[]
+   替身残留: 0
+== 结束 2026-12-10 04:26:57  load=8.93
+   副本里四个文件与检出 cmp：same same same same | sha256 前 12 位：14baebaebe70 05d200b2570e f8bd31ab126a c112c56b5924 
+   检出 git status --short：0 行；HEAD 707b6720
+   替身残留 0 个；Xvfb :98 []；应用/引擎：0 个

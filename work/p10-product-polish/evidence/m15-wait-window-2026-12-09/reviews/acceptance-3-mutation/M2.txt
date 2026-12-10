@@ -1,0 +1,36 @@
+.......................................FF.............                   [100%]
+=================================== FAILURES ===================================
+______________ test_the_three_launcher_copies_are_byte_identical _______________
+
+    def test_the_three_launcher_copies_are_byte_identical():
+        # 三份实体启动器必须逐字节相同：改了一份就要同步另外两份（第四份是软链，上面有测试）。
+        bodies = [(REPO / rel).read_bytes() for rel in GUI_UP]
+>       assert bodies[0] == bodies[1] == bodies[2], [rel.split('/')[3] for rel in GUI_UP]
+E       AssertionError: ['m3-crash-recovery-2026-12-08', 'm3-fault-injection-2026-12-08', 'm2-ui-footprint-2026-12-08']
+E       assert b'#!/usr/bin/...s.stderr)\'\n' == b'#!/usr/bin/...s.stderr)\'\n'
+E         
+E         At index 2254 diff: b'r' != b'd'
+E         Use -v to get more diff
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:388: AssertionError
+_______ test_a_launcher_refuses_when_the_library_file_has_no_wait_window _______
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-320/test_a_launcher_refuses_when_t0')
+
+    def test_a_launcher_refuses_when_the_library_file_has_no_wait_window(tmp_path):
+        # 文件在、但是空的：source 得进去，可里面没有 wait_window。以前会先起应用，再报 command not found、退出 4。
+        repo, up = launcher_copy(tmp_path, lib_text='# 文件在，但是空的\n')
+        r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key'}, free_port())
+>       assert r.returncode == 2 and 'wait_window' in r.stderr, (r.returncode, r.stderr, r.stdout)
+E       AssertionError: (4, '/tmp/pytest-of-lingxufeng/pytest-320/test_a_launcher_refuses_when_t0/repo/work/p10-product-polish/evidence/m3-cra...ound
+E         gui-up.sh：60 秒内没等到团队窗口页（调试口 40977）。调试口上现在有：
+E            调试口没应答或不是 JSON： Expecting value: line 1 column 1 (char 0)
+E         ', '')
+E       assert (4 == 2)
+E        +  where 4 = CompletedProcess(args=['bash', '/tmp/pytest-of-lingxufeng/pytest-320/test_a_launcher_refuses_when_t0/repo/work/p10-pro...ot found\ngui-up.sh：60 秒内没等到团队窗口页（调试口 40977）。调试口上现在有：\n   调试口没应答或不是 JSON： Expecting value: line 1 column 1 (char 0)\n').returncode
+
+/tmp/r29-accept-3/src/scripts/tests/wait_window_test.py:395: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/wait_window_test.py::test_the_three_launcher_copies_are_byte_identical
+FAILED scripts/tests/wait_window_test.py::test_a_launcher_refuses_when_the_library_file_has_no_wait_window
+2 failed, 52 passed in 31.36s

@@ -390,10 +390,24 @@ def test_the_three_launcher_copies_are_byte_identical():
 
 def test_a_launcher_refuses_when_the_library_file_has_no_wait_window(tmp_path):
     # 文件在、但是空的：source 得进去，可里面没有 wait_window。以前会先起应用，再报 command not found、退出 4。
+    # 起界面那两行也换成空操作和替身（第二次验收复验指出）：这道检查一旦没了，启动器会真的去起 Xvfb，
+    # 测试失败时就把它留在机器上。收尾时按进程号清掉这次新起来的 Xvfb 和替身，再报失败。
     repo, up = launcher_copy(tmp_path, lib_text='# 文件在，但是空的\n')
-    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key'}, free_port())
-    assert r.returncode == 2 and 'wait_window' in r.stderr, (r.returncode, r.stderr, r.stdout)
-    assert not (tmp_path / 'h').exists()
+    si = stand_in(False)
+    stub_the_launch(up)
+    fake = fake_app_name(tmp_path)
+    before = set(xvfb_pids(':98'))
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key',
+                                    'FAKE_APP': fake, 'STAND_IN': si}, free_port())
+    try:
+        assert r.returncode == 2 and 'wait_window' in r.stderr, (r.returncode, r.stderr, r.stdout)
+        assert not (tmp_path / 'h').exists()
+        assert fake_app_pids(fake) == []
+    finally:
+        for p in fake_app_pids(fake):
+            os.kill(p, signal.SIGKILL)
+        for p in set(xvfb_pids(':98')) - before:
+            os.kill(p, signal.SIGTERM)
 
 
 def test_a_launcher_without_any_key_exits_3_and_says_where_it_looked(tmp_path):

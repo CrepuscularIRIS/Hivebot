@@ -4,6 +4,8 @@
 # （AI-HALLUCINATION-LOG 的 H-24；第 20 轮核对时又查出 5 行）。少一格时最后一列（常常是「出处」）悄悄丢掉；
 # 多一格时后面的列整体错位。读的人看不出来，只会读错。
 import re
+import subprocess
+import sys
 import unittest
 from pathlib import Path
 
@@ -109,6 +111,27 @@ class Tables(unittest.TestCase):
         self.assertIsNotNone(written, "找不到分类计数表（表头：类别 | 含义 | 本表条数）")
         self.assertTrue(actual, "找不到逐条记录的主表（表头以 编号 | 何时 | 类别 开头）")
         self.assertEqual(written, actual, "分类计数表和主表里各类的实际行数对不上")
+    def test_the_pytest_line_in_acceptance_matches_what_is_collected(self):
+        # 第二次验收复验发现：这一行还写着 wait_window_test.py 50 条（实际是 54 条）——第三轮小修把测试加到 54 条，
+        # 改了同一个文件里的另一处，漏了这一行。行里写的总数和逐文件的条数，必须和现在收集到的一致。
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines()
+                 if TICK + "python3 -m pytest -q scripts/tests" + TICK in line]
+        self.assertEqual(len(lines), 1, "ACCEPTANCE.md 里讲 pytest scripts/tests 的应该恰好一行")
+        total = re.search("([0-9]+) 条全过", lines[0])
+        listed = re.findall(TICK + "([a-z0-9_]+_test[.]py)" + TICK + " ([0-9]+) 条", lines[0])
+        self.assertTrue(total and listed, "这一行里没找到「N 条全过」或逐文件的「x_test.py N 条」")
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "scripts/tests"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        actual = {}
+        for row in out.splitlines():
+            if "::" in row:
+                name = row.split("::")[0].rsplit("/", 1)[-1]
+                actual[name] = actual.get(name, 0) + 1
+        wrong = {name: (int(n), actual.get(name, 0)) for name, n in listed if actual.get(name) != int(n)}
+        self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
+        self.assertEqual(sum(actual.values()), int(total.group(1)), "ACCEPTANCE.md 的 pytest 行：总数和实际收集到的对不上")
+
 
 class _fake_doc:
     # 测试自用：一个只有 name 和 read_text 的假文件。

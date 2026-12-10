@@ -158,8 +158,9 @@ if [ "$FIRST_RUN" = 1 ]; then
 fi
 
 # G0 对照
-I=$(PROBE wait-idle 240000)
-case "$I" in idle*|busy*"->"idle*) ok "G0" "Chief 空下来了（$I）" ;; *) bad "G0" "Chief 240 秒内没有空下来（$I）" ;; esac
+# 等整个 home 安静，不只是 Chief 空闲：worker 可能还在收上一份活，它的回报会占掉对照消息后面那一轮（第 32 轮实测，K-060）。
+I=$(PROBE wait-quiet 240000)
+case "$I" in quiet*|*'->quiet '*) ok "G0" "空下来了：Chief 和别的 Bot 都没有在进行的一轮（$I）" ;; *) bad "G0" "240 秒内没有空下来（$I）" ;; esac
 CHIEF=$(PROBE state | jget chief); T0=$(turn_of)
 PROBE send "$CHIEF" "$MSG" >/dev/null
 R=$(PROBE wait-reply "$T0" 60000)

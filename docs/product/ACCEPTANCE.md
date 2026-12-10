@@ -91,7 +91,7 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 267 条全过（第 32 轮；其中判定库 `verdict_library_test.py` 24 条、`xvfb_reap_test.py` 10 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 5 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条、`plugin_visibility_test.py` 6 条、`fresh_boot_a10_test.py` 4 条、`wait_window_test.py` 54 条；含文档表格与幻觉日志计数的一致性检查，以及第二次验收复验之后加的一条——这一行写的总数和逐文件条数要和实际收集到的一致） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 273 条全过（第 32 轮；其中判定库 `verdict_library_test.py` 24 条、`xvfb_reap_test.py` 10 条、`fault_probe_quiet_test.py` 6 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 5 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条、`plugin_visibility_test.py` 6 条、`fresh_boot_a10_test.py` 4 条、`wait_window_test.py` 54 条；含文档表格与幻觉日志计数的一致性检查，以及第二次验收复验之后加的一条——这一行写的总数和逐文件条数要和实际收集到的一致） |
 | `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的几份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
 | 入库的验收清单 `m15-wait-window-2026-12-09/scripts/accept.sh`（14 步，约 19 到 23 分钟） | 判据脚本改了之后；每次合并 | 第 29 轮合并后（3139bc12）：12 步一致、2 步不一致（05、06；原因是 K-057，和这次改动无关），在同一个 home 上把两步重跑都通过；跑完留下一个 Xvfb（K-058）。证据 `m16-post-merge-regression-2026-12-10` |

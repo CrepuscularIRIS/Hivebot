@@ -77,10 +77,12 @@ proxy_start
 [ "$(proxy_code)" != 000 ] || { bad "G0 代理端口 $PP 不通"; echo "RESULT: FAIL (1)"; proxy_stop; exit 1; }
 launch "$GOOD" gui-g0
 # fresh-boot 刚跑完的 home 上，Chief 往往还在答上一句（A7 留下的），这时发的话会排队。先等它空下来。
-I=$(PROBE wait-idle 240000)
+# 只等 Chief 不够（第 32 轮实测，K-060）：worker 可能还在收上一份活，Chief 刚空下来、它的回报就到了，Chief 紧接着再开一轮；
+# 探针每秒读一次、引擎忙时读得更慢，会把那一轮当成对对照消息的回答。所以要等整个 home 安静（wait-quiet）。
+I=$(PROBE wait-quiet 240000)
 # 探针的输出有两种：一开始就空闲是「idle <秒>」；先忙后空是「busy(<状态>)->idle <秒>」。两种都是空下来了——第 29 轮验收时
 # fresh-boot 刚建好的 home 上 Chief 正在收尾，输出是后一种，旧写法只认前一种，把通过判成了不过。
-case "$I" in idle*|*'->idle '*) ok "G0 Chief 空下来了（$I）" ;; *) bad "G0 Chief 240 秒内没有空下来（$I）" ;; esac
+case "$I" in quiet*|*'->quiet '*) ok "G0 空下来了：Chief 和别的 Bot 都没有在进行的一轮（$I）" ;; *) bad "G0 240 秒内没有空下来（$I）" ;; esac
 CHIEF=$(PROBE state | jget chief); T0=$(turn_of)
 PROBE send "$CHIEF" "$MSG" >/dev/null
 R=$(PROBE wait-reply "$T0" 60000)

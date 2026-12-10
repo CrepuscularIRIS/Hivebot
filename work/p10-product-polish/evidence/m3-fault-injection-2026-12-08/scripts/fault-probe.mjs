@@ -1,5 +1,5 @@
 // fault-probe.mjs <CDP 端口> <命令> [参数] —— 故障注入判据用的小探针（Node 22，自带 WebSocket）。每个命令只输出一行。
-//   state                      {chief, turn, act, prev, paused}：Chief 的会话、最新 turn 号、忙碌状态、最后一条消息、暂停的委派数
+//   state                      {chief, turn, act, prev, paused, others}：Chief 的会话、最新 turn 号、忙碌状态、最后一条消息、暂停的委派数、除 Chief 以外正在忙的 Bot
 //   send <会话> <文本>          给这个会话发一句话（和界面的输入框走同一个接口）
 //   tail [字数]                 团队窗口界面文字的末尾（默认 800 字）
 //   wait-text <子串> <毫秒>      等界面文字里出现这个子串；输出 found <秒> 或 timeout（退出码 4）
@@ -7,6 +7,7 @@
 //   wait-text-count <子串> <次数> <毫秒>   等出现次数超过这个数（用来只认新出现的文字）；输出 found <秒> 或 timeout（退出码 4）
 //   wait-reply <turn 号> <毫秒>  等 Chief 的 turn 号超过这个值且空闲；输出 {turn, prev, secs} 或 timeout（退出码 4）
 //   wait-idle <毫秒>             等 Chief 空下来（没有在进行的一轮）；输出 idle <秒> 或 busy→idle <秒> 或 timeout（退出码 4）
+//   wait-quiet <毫秒>            等整个 home 安静：Chief 空闲，别的 Bot 也都没有在进行的一轮（连续两次读数都是）；输出 quiet <秒> 或 busy(谁:状态,…)->quiet <秒> 或 timeout（退出码 4）
 //   click-last <按钮文字>        用真实鼠标点最后一个可见的同名按钮；输出 clicked 或 not-found（退出码 4）
 //   dismiss                     关首启隐私框（Turn all off）与更新框（Not now）
 //   pick-model <模型名> <毫秒>     等 Chief 出现并给它选模型（update-bot）；输出 Chief 的会话 id 或 timeout（退出码 4）
@@ -32,7 +33,14 @@ const evaluate = async expression => {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms))
 const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;) { const v = await evaluate(expr); if (v !== null && v !== undefined && v !== false) return v; if (Date.now() > end) return null; await sleep(1000) } }
-const STATE = '(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state not ok"); const v = j.value; const chief = (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0]); const sid = chief && chief.sessionId; return { chief: sid, turn: chief && chief.latestTurn, act: (v.activity || {})[sid] || "-", prev: String((chief && chief.preview) || "").slice(0, 200), paused: ((v.work && v.work.paused) || []).length } })()'
+// 下面三个都是纯函数，写成一行：测试（scripts/tests/fault_probe_quiet_test.py）原样取出去用 node 跑。
+// Chief 是主 Bot；OTHERS 是除 Chief 以外、有正在进行的一轮的 Bot（「名字:状态」）；QUIET 是「整个 home 安静」。
+// 第 32 轮加（K-060）：只等 Chief 空闲不够——fresh-boot 刚建好的 home 上 worker 可能还在收尾，它的回报会占掉对照消息后面那一轮。
+const CHIEF = v => (v.bots || []).find(b => b.id === (v.mainBotIds || [])[0])
+const OTHERS = v => (v.bots || []).filter(b => b.sessionId && b.sessionId !== (CHIEF(v) || {}).sessionId && (v.activity || {})[b.sessionId]).map(b => (b.name || b.id) + ':' + String((v.activity || {})[b.sessionId]))
+const QUIET = v => !!v && v.act === '-' && (v.others || []).length === 0
+// 这串是送进页面里执行的：页面里没有下面这些名字，所以把两个函数的定义也带进去（只带调用的话页面上是 ReferenceError）。
+const STATE = '(async () => { const CHIEF = ' + CHIEF + '; const OTHERS = ' + OTHERS + '; const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state not ok"); const v = j.value; const chief = (' + CHIEF + ')(v); const sid = chief && chief.sessionId; return { chief: sid, turn: chief && chief.latestTurn, act: (v.activity || {})[sid] || "-", prev: String((chief && chief.preview) || "").slice(0, 200), paused: ((v.work && v.work.paused) || []).length, others: (' + OTHERS + ')(v) } })()'
 const LAST = '(s) => { const b = [...document.querySelectorAll("button")].filter(e => e.getClientRects().length && e.innerText.trim() === s); const e = b[b.length - 1]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }'
 let out
 try {
@@ -58,6 +66,16 @@ try {
       const v = await evaluate(STATE).catch(() => null)
       if (v && v.act === '-') { calm++ } else { calm = 0; if (v) was = v.act }
       if (calm >= 2) { out = (was === '-' ? 'idle ' : 'busy(' + was + ')->idle ') + ((Date.now() - t0) / 1000).toFixed(1) + 's'; break }
+      if (Date.now() > end) { out = 'timeout'; process.exitCode = 4; break }
+      await sleep(1000)
+    }
+  } else if (cmd === 'wait-quiet') {
+    // 和 wait-idle 一样每次读单独等、连续两次都安静才算；读不到（引擎忙、刚被杀）当作不安静，不当作安静。
+    const t0 = Date.now(); const end = Date.now() + Number(a1); let was = []; let calm = 0
+    for (;;) {
+      const v = await evaluate(STATE).catch(() => null)
+      if (QUIET(v)) { calm++ } else { calm = 0; was = [v && v.act !== '-' ? 'chief:' + v.act : ''].concat((v && v.others) || []).filter(Boolean) }
+      if (calm >= 2) { out = (was.length ? 'busy(' + was.join(',') + ')->' : '') + 'quiet ' + ((Date.now() - t0) / 1000).toFixed(1) + 's'; break }
       if (Date.now() > end) { out = 'timeout'; process.exitCode = 4; break }
       await sleep(1000)
     }

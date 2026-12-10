@@ -5,8 +5,8 @@
 62c13a481b131883b4d3784292af81eb6fd2c308ad3407b25638f4fc4d56a9a5  ./manual-watch-readouts.txt
 d60f9b429393610d92afce7b1e1ce2cb46a233f46697eb48268c69401bb20d8e  ./model-check-real-gateway.txt
 e7cae9ea563921715affcf399772399709790996e2cd580e7e3cb2f6296b7fdb  ./model-check-test.txt
-6764ca680274b57f5055bb705c4370f56729b286db6b8ddc5c168b8dede2bdca  ./scripts/fault-injection-check.sh
-d8c3012d4a17f16879de7b07a008ca6f44baac42292b9e96bb5395b2614fc639  ./scripts/fault-probe.mjs
+29df51615ac4cc38ad950803e78aadd68b8f0d362be13880873ecf35a9535c1b  ./scripts/fault-injection-check.sh
+2903e4ef7d120fa7eb701d744895717ee1a99222c3cc29f2df9d23694bec7d11  ./scripts/fault-probe.mjs
 1eb90a0f4ebf5d876c9322f086d8177b8be2452c55d881602245a0f66de5632e  ./scripts/gateway-proxy.mjs
 14baebaebe70274585e96d270a5cb923682f5253a2ddcc78c72de5841b2c4436  ./scripts/gui-up.sh
 bc27e90cfb14e230dcde33336812ee83b222266ded7fbccdb2488068bf1da8c7  ./shots-manual/01-gateway-down-card.png

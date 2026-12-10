@@ -1,0 +1,36 @@
+Q1 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+    变异：QUIET 不看别的 Bot（退回「Chief 空闲就算安静」）
+    变红的测试：test_quiet_needs_the_chief_and_every_other_bot_idle
+    pytest 末行：1 failed, 5 passed in 0.35s
+
+Q2 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+    变异：OTHERS 不把 Chief 排除掉
+    变红的测试：test_the_state_reads_which_other_bots_are_busy
+    pytest 末行：1 failed, 5 passed in 0.31s
+
+Q3 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh
+    变异：旧入口的对照一步退回 wait-idle
+    变红的测试：test_the_control_waits_for_a_quiet_home_before_it_sends_the_message[fault-injection-check.sh]
+    pytest 末行：1 failed, 5 passed in 0.37s
+
+Q4 KILLED  scripts/fault-injection.sh
+    变异：新入口的对照一步退回 wait-idle
+    变红的测试：test_the_control_waits_for_a_quiet_home_before_it_sends_the_message[fault-injection.sh]
+    pytest 末行：1 failed, 5 passed in 0.36s
+
+Q5 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh
+    变异：分支不认「先忙后静」那种输出
+    变红的测试：test_the_control_waits_for_a_quiet_home_before_it_sends_the_message[fault-injection-check.sh]
+    pytest 末行：1 failed, 5 passed in 0.36s
+
+Q6 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+    变异：wait-quiet 里不用 QUIET 判断（读到状态就算安静）
+    变红的测试：test_the_probe_still_parses_and_has_the_command
+    pytest 末行：1 failed, 5 passed in 0.36s
+
+Q7 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+    变异：送进页面的那串文字不带 CHIEF、OTHERS 的定义（07:06 实跑撞上的那个错）
+    变红的测试：test_the_state_expression_runs_on_its_own_in_the_page
+    pytest 末行：1 failed, 5 passed in 0.39s
+
+七项都还原了（逐个比对 sha256 相同）。结束：07:13:26

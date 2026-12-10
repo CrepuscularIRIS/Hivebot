@@ -93,8 +93,9 @@ def test_the_idle_check_accepts_both_of_the_probes_idle_forms():
     m = re.search(r'case "\$I" in (.*) ok "G0"', s)
     assert m, '找不到 G0 的 idle 判断'
     pat = m.group(1)
-    # 探针 wait-idle 的正常输出：idle 3.1s 或 busy(thinking)->idle 9.3s；第一种老判据认得，第二种是我第一版漏掉的（实测 Chief 首次开场时就是这种）
-    for out in ('idle 3.1s', 'busy(thinking)->idle 9.3s'):
+    # 探针的正常输出。第 32 轮（K-060）起对照那一步等的是 wait-quiet：quiet 3.1s 或 busy(TEAM_TOOLS:working)->quiet 9.3s；
+    # 在这之前等的是 wait-idle（idle 3.1s 或 busy(thinking)->idle 9.3s——第一种老判据认得，第二种是第一版漏掉的）。分支的写法见 fault_probe_quiet_test.py。
+    for out in ('quiet 3.1s', 'busy(TEAM_TOOLS:working)->quiet 9.3s'):
         r = subprocess.run(['bash', '-c', 'case "$1" in ' + pat + ' echo match;; *) echo no;; esac', 'bash', out],
                            capture_output=True, text=True, timeout=20)
         assert r.stdout.strip() == 'match', (out, pat, r.stdout)

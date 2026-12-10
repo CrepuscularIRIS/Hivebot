@@ -11,7 +11,7 @@
 #   L3 这时侧栏里 worker 那一行、或它的会话页上有可见的「正在干活」指示
 #   L4 这时 Chief 的侧栏和会话页显示什么（观察项：它把活派出去了，自己这一轮已结束）
 #   L5 活干完：结果文件落盘；侧栏的「On it…」消失；worker 会话页回到空闲的样子
-#   收尾：应用退出后引擎 0、没有 state.lock
+#   收尾：应用退出后引擎 0、没有 state.lock；启动器替这份判据起的 Xvfb 已清，显示号上原来就有的不动（第 32 轮，K-058）
 # 退出码：0 = 全过；1 = 有判据不过（含图形界面没起来、worker 不空闲）；2 = 判据没跑完（最后一行 RESULT: ABORTED）。
 set -u
 TRIAL="$1"; H="$2"; DISP="$3"; CDP="$4"; SHOTS="$5"
@@ -19,6 +19,7 @@ for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(p
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 默认是这份脚本所在的仓库（以前写死开发机的主工作区，跑别的检出时会悄悄用错）
 source "$REPO/scripts/dsbot-provision/runtime.sh"
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "idle-look-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）。" >&2; exit 2; }
 # 基线守卫（同 fresh-boot.sh）：只认 verified-versions.txt 的最后一个版本，第一行输出写明被测的 DS-Bot 版本。
 BASE_V="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | tail -n 1)"
 APP_V="$(dsbot_version "$TRIAL/squashfs-root/resources/app")"
@@ -44,6 +45,7 @@ shot() { DISPLAY="$DISP" xwd -root -silent -out "$SHOTS/$1.xwd" 2>/dev/null && f
 cleanup() {
   timeout 20 node "$HERE/close-browser.mjs" "$CDP" >/dev/null 2>&1
   for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done
+  xvfb_reap_pidfile "$SHOTS/xvfb.pid" "$DISP" "$REPO"   # 启动器起了 Xvfb 才会往里写进程号（K-058）
   row "after-close: app=$(app_count) engines=$(engines) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
   if [ "$DONE" != 1 ]; then
     row "RESULT: ABORTED on DS-Bot $APP_V（试验目录 $TRIAL）——判据没有跑完，只到上面最后一行为止；这一行不能当通过"
@@ -53,7 +55,8 @@ cleanup() {
 }
 mkdir -p "$SHOTS"
 trap cleanup EXIT   # 先挂收尾再起界面：起不来时也要关应用、清 Xvfb
-bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" > "$SHOTS/gui-up.out" 2>&1 || { row "L0 FAIL: 图形界面没起来：$(tail -n 8 "$SHOTS/gui-up.out" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+rm -f "$SHOTS/xvfb.pid"   # 上一次跑剩下的进程号先删掉
+XVFB_PIDFILE="$SHOTS/xvfb.pid" bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" > "$SHOTS/gui-up.out" 2>&1 || { row "L0 FAIL: 图形界面没起来：$(tail -n 8 "$SHOTS/gui-up.out" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
 row "L0 gui up (cdp $CDP); dialogs: $($PROBE dismiss)"
 R=$($PROBE ready 60000)
 case "$R" in '{"chief"'*) ;; *) bad L0 "团队窗口里读不到 state: $R"; DONE=1; exit 1;; esac

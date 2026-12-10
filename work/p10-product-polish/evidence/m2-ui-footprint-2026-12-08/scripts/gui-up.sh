@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # 无泄漏地起 DS-Bot 0.4.7 的图形界面（隔离 home、Xvfb、带 CDP 端口）。
 # 用法：gui-up.sh <试验目录（里面有 squashfs-root）> <隔离 home 绝对路径> <显示号，如 :96> <CDP 端口> <日志文件>
+#       环境变量 XVFB_PIDFILE、GUI_UP_T0 是文件路径：给相对路径时按调用方当时所在的目录算（第 32 轮整改复查 N7）
 # 不带 DSH_HOME / DSH_PROFILE（否则引擎会写进真实的 ~/.dsh——2026-12-08 事故）；key 只进进程环境，不落文件、不打印。
 # 数据目录用 DS_BOT_HOME 明确指定：DS-Bot 平时记的是 <userData>/locations.json 里的绝对路径，只改 HOME 的话，
 # 一个复制出来的 home 会照着这份记录写回原来那个 home（2026-12-08 实测踩到）。
@@ -11,7 +12,7 @@
 # 在别的检出里跑会悄悄用上主工作区的那一份（第 29 轮独立审查指出）。
 # key 的来源：环境变量 DSH_LITELLM_API_KEY > 调用方指定的文件（DSBOT_KEYFILE）> 本检出的 app/ui/.env（和 scripts/fault-injection.sh 的顺序一致）。
 # 要换一个错的 key 做故障注入，改环境变量——只改 DSBOT_KEYFILE 会被环境里已有的 key 盖住。
-# 它起的 Xvfb 留着不关（别的判据接着用这个显示号）；起了的话进程号写进 XVFB_PIDFILE（设了才写），调用方收尾时清。
+# 它起的 Xvfb 由调用方收尾时清（scripts/lib/xvfb.sh；第 32 轮以前是留着不关、别的判据接着用这个显示号，每跑一遍清单就多一个）：起了的话进程号写进 XVFB_PIDFILE（设了才写）。
 set -u
 TRIAL="$1"; H="$2"; DISP="$3"; PORT="$4"; LOG="$5"
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -47,7 +48,11 @@ close_my_app() {
   sleep 1; [ -z "$(my_pids)" ] || echo "gui-up.sh：没能关掉它起的应用和引擎（进程号：$(my_pids)）。" >&2
 }
 
+for v in TRIAL H LOG XVFB_PIDFILE GUI_UP_T0; do case "${!v:-}" in ""|/*) ;; *) printf -v "$v" "%s/%s" "$(pwd)" "${!v}" ;; esac; done   # 下面要先 cd 到仓库根：相对路径先变成绝对的（XVFB_PIDFILE、GUI_UP_T0 也一样）
 mkdir -p "$H/tmp" "$H/run"
+# 在仓库根目录下起 Xvfb：调用方收尾时要用 scripts/bot-reap 清它，而 bot-reap 只清工作目录（或命令行）在它白名单里的进程；
+# 以前继承的是调用方当时的工作目录，从别的目录调它就清不掉（第 32 轮只读审查 A4）。起应用之前还会 cd 到试验目录。
+cd "$REPO"
 if pgrep -f "^Xvfb $DISP( |$)" >/dev/null; then :; else   # 这个显示号上还没有 Xvfb 才起；起了的话把进程号记下来，调用方收尾时清（第 21 轮：判据跑完 Xvfb 留在了那里）
   setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 > /dev/null 2>&1 &
   if [ -n "${XVFB_PIDFILE:-}" ]; then sleep 1; pgrep -f "^Xvfb $DISP( |$)" | head -n 1 > "$XVFB_PIDFILE"; fi

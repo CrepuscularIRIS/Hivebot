@@ -23,6 +23,7 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/.." && pwd)}"
 . "$REPO/scripts/lib/verdict.sh"; verdict_init "故障注入"
 T=""; H=""; CDP=""; PP=4031; DISP=""; XVFB_PIDFILE=""   # 收尾函数在拒绝路径上也会被调到：先给空值
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || v_refuse 2 "取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份）：清不了自己起的 Xvfb，不起界面。"
 usage() { cat >&2 <<'EOF'
 用法：scripts/fault-injection.sh <试验目录（里面有 squashfs-root）> <隔离 home 绝对路径> [调试端口]
   隔离 home 是空的也行：脚本自己装插件、给 Chief 选模型。不要指向真实的 ~/.ds-bot。
@@ -65,7 +66,7 @@ cleanup() {   # 由 verdict.sh 的 EXIT trap 调一次：关界面、等退出�
   if [ -n "$CDP" ]; then timeout 20 node "$CLOSE_JS" "$CDP" >/dev/null 2>&1; fi
   for _ in $(seq 1 20); do [ "$(apps)" = 0 ] && break; sleep 1; done
   if [ -n "$T" ] && [ -f "$CTL" ]; then echo quit > "$CTL"; sleep 1; fi
-  if [ -n "$XVFB_PIDFILE" ] && [ -f "$XVFB_PIDFILE" ]; then X=$(cat "$XVFB_PIDFILE"); case "$(ps -o cmd= -p "$X" 2>/dev/null)" in "Xvfb $DISP "*) python3 "$REPO/scripts/bot-reap" "$X" >/dev/null 2>&1;; esac; fi
+  xvfb_reap_pidfile "$XVFB_PIDFILE" "$DISP" "$REPO"   # 和各份判据同一个清法（scripts/lib/xvfb.sh）：只清启动器记下的那一个，清不掉会出声（第 32 轮只读审查 A7）
   rm -f "$XVFB_PIDFILE" "$H/.ds-bot/bot/state.lock" 2>/dev/null
 }
 verdict_cleanup cleanup
@@ -97,7 +98,7 @@ CLOSE_JS="$REPO/work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/sc
 used="$(pgrep -af '^Xvfb :9[1-8] ' 2>/dev/null | awk '{print $3}' | tr -d ':' | tr '\n' ' ')"
 for n in 91 92 93 94 95 96 97 98; do case " $used " in *" $n "*) ;; *) DISP=":$n"; break;; esac; done
 [ -n "$DISP" ] || v_refuse 2 "显示号 :91 到 :98 都被占了，先关掉别的测试"
-setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 &
+(cd "$REPO" && setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 &)   # 在仓库根目录下起：清 Xvfb 的那个库函数只肯清工作目录在白名单里的进程（第 32 轮整改复查 N6）
 sleep 1; pgrep -f "^Xvfb $DISP " | head -n 1 > "$XVFB_PIDFILE"
 CDP="${3:-$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')}"
 # 起界面：不带 DSH_HOME / DSH_PROFILE（否则引擎会写进真实的 ~/.dsh——2026-12-08 事故）。数据目录用 DS_BOT_HOME 明确指定：
@@ -158,8 +159,9 @@ if [ "$FIRST_RUN" = 1 ]; then
 fi
 
 # G0 对照
-I=$(PROBE wait-idle 240000)
-case "$I" in idle*|busy*"->"idle*) ok "G0" "Chief 空下来了（$I）" ;; *) bad "G0" "Chief 240 秒内没有空下来（$I）" ;; esac
+# 等整个 home 安静，不只是 Chief 空闲：worker 可能还在收上一份活，它的回报会占掉对照消息后面那一轮（第 32 轮实测，K-060）。
+I=$(PROBE wait-quiet 240000)
+case "$I" in quiet*|*'->quiet '*) ok "G0" "空下来了：Chief 和别的 Bot 都没有在进行的一轮（$I）" ;; *) bad "G0" "240 秒内没有空下来（$I）" ;; esac
 CHIEF=$(PROBE state | jget chief); T0=$(turn_of)
 PROBE send "$CHIEF" "$MSG" >/dev/null
 R=$(PROBE wait-reply "$T0" 60000)

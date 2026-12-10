@@ -102,6 +102,10 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 
 加的那条测试让 `pytest` 从 256 条变成 257 条（上面「读数」里的 256 passed 是 f5b9ed27 那一遍的）。
 
+### 第 32 轮：`settle-home.sh` 和 `accept.sh` 各改了两处（提交 25d390b6，PR #61；K-058、K-059）
+
+合并后回测（m16）查出这份清单跑完机器上多一个 Xvfb `:96`。原因、改法和这一轮的读数记在 `work/p10-product-polish/evidence/m17-xvfb-reap-2026-12-10/README.md`，和本目录有关的是：`settle-home.sh` 调启动器时设 `XVFB_PIDFILE`，收尾时用 `scripts/lib/xvfb.sh` 清掉启动器替它起的那个 Xvfb（取不到这个库就退出 2，不起界面）；`accept.sh` 第 04 步同样处理，结尾多数一个 Xvfb（「结束时」那一行写着起跑时和结束时各几个，多出来就判不过）；`step()` 写进汇总的那一行改成按字符截。上面「读数」是 f5b9ed27 那一遍的，没有重读。`scripts/accept.sh`、`scripts/settle-home.sh` 和本目录的 `SHA256SUMS` 因此变了。
+
 ## 读数（验收复验之后的小修上；从 f5b9ed27 用 `scripts/accept.sh` 实走；都在 0.4.7 上；时刻取自各记录文件）
 
 | 步骤 | 结果 | 起止时刻 | 记录 |

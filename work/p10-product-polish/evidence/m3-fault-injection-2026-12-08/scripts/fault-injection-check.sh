@@ -21,7 +21,7 @@
 #             路由恢复后不点任何东西，2 分钟内自动回 PONG。
 # 前置：curl、Xvfb、xwd、ffmpeg（截图）、PATH 上的 node 22 以上。
 # 同一个 home 可以反复跑：界面文字按「出现次数比发消息前多」来认新反馈，旧卡片不会被当成新的。
-#   收尾：应用和转发都退干净，state.lock 不在。
+#   收尾：应用和转发都退干净，state.lock 不在；启动器替这份判据起的 Xvfb 已清，显示号上原来就有的不动（第 32 轮，K-058）。中途被打断（Ctrl-C、kill、终端关掉）也一样，退出码 143（第 32 轮只读审查 A2）；启动器还没返回时被打断也算。收尾只认这个 home 的应用（进程环境里 DS_BOT_HOME 指向它）和自己记下的转发，别人的不碰（第 32 轮整改复查 N1）；只给脚本自己发信号时要等启动器自己返回才收尾。
 # 最后一行 RESULT: PASS 或 FAIL (n)，退出码同；图形界面没起来时最后一行是 RESULT: ABORTED、退出码 4；开头的拒绝（已经有 DS-Bot 在跑等）退出码 1。key 只进应用进程的环境；本脚本的输出里没有 key，也没有带 token 的地址。
 set -u
 T="$(cd "$1" && pwd)" || exit 2
@@ -30,6 +30,10 @@ H="$(cd "$2" && pwd)"; DISP="$3"; CDP="$4"; PP="$5"
 mkdir -p "$6"; SHOTS="$(cd "$6" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../../../.." && pwd)"
+. "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "fault-injection-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
+XVF="$T/fi-xvfb.pid"; rm -f "$XVF"   # 启动器第一次起 Xvfb 时往里写进程号（之后几次见到显示号上有了就不再起）；上一次跑剩下的先删掉
+trap on_exit EXIT   # 从一开始就挂：只收自己起的应用（my_pids）和自己记下的转发，再清 Xvfb——开头拒绝「已经有一个 DS-Bot 在跑」时别人的应用不会碰（on_exit 在下面定义）
+trap 'exit 143' INT TERM HUP   # 被打断也走 on_exit：应用是 setsid 起的、收不到这些信号，不在这里关就留下来了（第 32 轮只读审查 A2）
 GATEWAY="$(printenv GATEWAY || echo 127.0.0.1:4001)"
 F3ON="$(printenv F3 || echo 0)"
 MSG='Reply with exactly the word PONG and nothing else. Do not use any tools.'
@@ -44,6 +48,14 @@ try:
     print(json.load(sys.stdin)[sys.argv[1]])
 except Exception:
     print("-")' "$1"; }
+# 这个 home 上的应用和引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向它的那些（别的一律不碰）——和启动器、安顿脚本同一个口径（第 32 轮整改复查 N1）
+my_pids() {
+  local p
+  for p in $(pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null) $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do
+    tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qxF -e "DS_BOT_HOME=$H/.ds-bot" -e "DSH_HOME=$H/.ds-bot" && printf '%s ' "$p"
+  done
+}
+
 app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头；命令里带着这几个字的别的进程不算（第 29 轮返修）
 shot() { DISPLAY="$DISP" xwd -root -silent -out "$T/fi-x.xwd" 2>/dev/null && ffmpeg -loglevel error -y -i "$T/fi-x.xwd" -frames:v 1 "$SHOTS/$1"; rm -f "$T/fi-x.xwd"; }
 # 后台进程单独成一条简单命令再取 $!：和 cd 写成 && 列表时会多 fork 一层，记下的 pid 立刻就退出了（第 9 轮踩到）。
@@ -58,32 +70,40 @@ launch() { # $1 = 取 key 的文件；$2 = 日志名
   # key 经环境变量交给 gui-up.sh（它优先用环境变量）：F2 要的就是换成一个错的 key。只改 DSBOT_KEYFILE 会被环境里已有的 key 盖住（第 29 轮返修）。
   # 文件里读不到（比如这份检出里没有 app/ui/.env）就沿用调用方环境里的 key。
   local k; k="$(sed -n 's/^LITELLM_MASTER_KEY[ ]*=\(.*\)$/\1/p' "$1" 2>/dev/null | head -n 1 | tr -d "\"' \t")"
-  (cd "$REPO" && DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
+  (cd "$REPO" && XVFB_PIDFILE="$XVF" DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
   PROBE dismiss >/dev/null
 }
-close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done; }
+close_app() {   # 先走探针（经团队窗口页发 Browser.close）。那一页还没有时探针报 no page、什么都关不掉——启动器还在等团队窗口页时被打断就是这样：
+                # 自己起的应用还在，就改走浏览器级的 close-browser.mjs（界面核对那份收尾用的就是它）
+  PROBE close >/dev/null 2>&1
+  [ -z "$(my_pids)" ] || node "$REPO/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/close-browser.mjs" "$CDP" >/dev/null 2>&1
+  for _ in $(seq 1 20); do [ -z "$(my_pids)" ] && break; sleep 1; done; }
+on_exit() {   # 哪条路退出都走这里（挂上 trap 之后，启动器还没返回时被打断也算）。自己起的应用还在、或者自己记下的转发还在，就先收掉，再清 Xvfb；
+  # 正常收尾（close_app; proxy_stop）之后两样都没了，这里就只清 Xvfb
+  if [ -n "$(my_pids)" ] || [ -f "$T/fi-proxy.pid" ]; then close_app; proxy_stop; fi
+  xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"
+}
 turn_of() { PROBE state | jget turn; }
 reply_is_pong() { [ "$1" != timeout ] && [ "$(echo "$1" | jget prev)" = PONG ]; }
-
 say "base: DS-Bot $(python3 -c 'import json,sys;print(json.load(open(sys.argv[1]))["version"])' "$T/squashfs-root/resources/app/package.json"), home=$H, gateway=$GATEWAY via 127.0.0.1:$PP"
 if [ "$(app_count)" != 0 ]; then say "FAIL 已经有一个 DS-Bot 在跑，先退出它"; echo "RESULT: FAIL (1)"; exit 1; fi
 GOOD="$(printenv DSBOT_KEYFILE || echo "$REPO/app/ui/.env")"
-
 # G0 对照
 proxy_start
 [ "$(proxy_code)" != 000 ] || { bad "G0 代理端口 $PP 不通"; echo "RESULT: FAIL (1)"; proxy_stop; exit 1; }
 launch "$GOOD" gui-g0
 # fresh-boot 刚跑完的 home 上，Chief 往往还在答上一句（A7 留下的），这时发的话会排队。先等它空下来。
-I=$(PROBE wait-idle 240000)
-# 探针的输出有两种：一开始就空闲是「idle <秒>」；先忙后空是「busy(<状态>)->idle <秒>」。两种都是空下来了——第 29 轮验收时
+# 只等 Chief 不够（第 32 轮实测，K-060）：worker 可能还在收上一份活，Chief 刚空下来、它的回报就到了，Chief 紧接着再开一轮；
+# 探针每秒读一次、引擎忙时读得更慢，会把那一轮当成对对照消息的回答。所以要等整个 home 安静（wait-quiet）。
+I=$(PROBE wait-quiet 240000)
+# 探针的输出有两种：一开始就安静是「quiet <秒>」；先忙后静是「busy(谁:状态,…)->quiet <秒>」。两种都是安静了——第 29 轮验收时
 # fresh-boot 刚建好的 home 上 Chief 正在收尾，输出是后一种，旧写法只认前一种，把通过判成了不过。
-case "$I" in idle*|*'->idle '*) ok "G0 Chief 空下来了（$I）" ;; *) bad "G0 Chief 240 秒内没有空下来（$I）" ;; esac
+case "$I" in quiet*|*'->quiet '*) ok "G0 空下来了：Chief 和别的 Bot 都没有在进行的一轮（$I）" ;; *) bad "G0 240 秒内没有空下来（$I）" ;; esac
 CHIEF=$(PROBE state | jget chief); T0=$(turn_of)
 PROBE send "$CHIEF" "$MSG" >/dev/null
 R=$(PROBE wait-reply "$T0" 60000)
 if reply_is_pong "$R"; then ok "G0 对照：正常时 Chief 回 PONG（$(echo "$R" | jget secs) 秒）"
 else bad "G0 对照没通过（$R），后面的读数没有意义，停在这里"; shot 00-control-failed.png; close_app; proxy_stop; echo "RESULT: FAIL ($FAIL)"; exit 1; fi
-
 # F1 网关停
 proxy_mode down
 code=$(proxy_code)
@@ -103,7 +123,6 @@ PROBE click-last Retry >/dev/null
 R=$(PROBE wait-reply "$T1" 60000)
 if reply_is_pong "$R"; then ok "F1f 恢复转发后点 Retry：$(echo "$R" | jget secs) 秒回 PONG，不用重启"; else bad "F1f 点 Retry 后 60 秒内没有回 PONG（$R）"; fi
 shot 02-gateway-back-retry.png
-
 # F2 key 错
 printf '%s=%s\n' LITELLM_MASTER_KEY sk-wrong-key-for-fault-injection > "$T/fi-bad.env"
 close_app
@@ -122,7 +141,6 @@ launch "$GOOD" gui-f2b
 PROBE click-last Retry >/dev/null
 R=$(PROBE wait-reply "$T2" 60000)
 if reply_is_pong "$R"; then ok "F2c 换回正确的 key 重启后点 Retry：$(echo "$R" | jget secs) 秒回 PONG"; else bad "F2c 换回正确的 key 后 60 秒内没有回 PONG（$R）"; fi
-
 # F3 断网（可选）
 if [ "$F3ON" = 1 ]; then
   close_app; proxy_mode hole
@@ -137,7 +155,6 @@ if [ "$F3ON" = 1 ]; then
   R=$(PROBE wait-reply "$T3" 120000)
   if reply_is_pong "$R"; then ok "F3b 路由恢复后不点任何东西：$(echo "$R" | jget secs) 秒自动回 PONG"; else bad "F3b 路由恢复后 2 分钟内没有自动回 PONG（$R）"; fi
 fi
-
 # 收尾
 close_app; proxy_stop
 A=$(app_count); L=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l); PL=$(proxy_left)

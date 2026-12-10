@@ -91,10 +91,10 @@
 
 | 命令 | 什么时候跑 | 最近一次 |
 |---|---|---|
-| `python3 -m pytest -q scripts/tests` | 每次合并 | 257 条全过（第 29 轮复验之后；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 5 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条、`plugin_visibility_test.py` 6 条、`fresh_boot_a10_test.py` 4 条、`wait_window_test.py` 54 条；含文档表格与幻觉日志计数的一致性检查，以及第二次验收复验之后加的一条——这一行写的总数和逐文件条数要和实际收集到的一致） |
+| `python3 -m pytest -q scripts/tests` | 每次合并 | 309 条全过（第 32 轮，PR #61 只读审查、两次整改复查三次返修之后；其中判定库 `verdict_library_test.py` 24 条、`xvfb_reap_test.py` 41 条、`fault_probe_quiet_test.py` 10 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 5 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条、`plugin_visibility_test.py` 6 条、`fresh_boot_a10_test.py` 4 条、`wait_window_test.py` 55 条；含文档表格与幻觉日志计数的一致性检查，以及第二次验收复验之后加的一条——这一行写的总数和逐文件条数要和实际收集到的一致） |
 | `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的几份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
-| 入库的验收清单 `m15-wait-window-2026-12-09/scripts/accept.sh`（14 步，约 19 到 23 分钟） | 判据脚本改了之后；每次合并 | 第 29 轮合并后（3139bc12）：12 步一致、2 步不一致（05、06；原因是 K-057，和这次改动无关），在同一个 home 上把两步重跑都通过；跑完留下一个 Xvfb（K-058）。证据 `m16-post-merge-regression-2026-12-10` |
+| 入库的验收清单 `m15-wait-window-2026-12-09/scripts/accept.sh`（14 步，约 19 到 23 分钟） | 判据脚本改了之后；每次合并 | 第 29 轮合并后（3139bc12）：12 步一致、2 步不一致（05、06；原因是 K-057，和这次改动无关），在同一个 home 上把两步重跑都通过；跑完留下一个 Xvfb（K-058）。证据 `m16-post-merge-regression-2026-12-10`。第 32 轮（PR #61）：在 25d390b6 上 13 步一致、第 10 步不一致（K-060，判据原有的一个竞争，当场修掉）；在 442f136b 上 14 步一致，结束时 app=0 engines=0、Xvfb :96 起跑 0 个结束 0 个，两份汇总都能按严格的 UTF-8 读（这两遍够长的片段各只有一行，旧的按字节截也不会截坏——算不上 K-059 修好了的证据，证据是那条测试和变异检查）。只读审查返修之后（`af80569b`）13 步一致，第 12 步没过是和整改复查子代理的实验撞车（它起的替身被演示脚本数成了没退的应用），单独重跑通过。整改复查返修之后（`0086dac5`）14 步一致、0 步不一致；第二次整改复查的返修之后没有再在合并前跑整遍清单（合并后从 main 跑的那一遍记在 work/LOG.md 第 32 轮）。证据 `m17-xvfb-reap-2026-12-10` |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
 | `app/superagent` 的 vitest | 插件源码变了 | 129 条（第 7 轮） |
 
@@ -130,6 +130,8 @@
 | `m14-plugin-visibility-2026-12-09` | 插件在界面上看得见（侧栏条目 + 只读面板 + 改状态界面跟着变）；AC-3 / K-013 | 0.4.7（repo 93a69a7d + 第 28 轮改动；界面判据 10 项通过） |
 | `m15-wait-window-2026-12-09` | 等 DS-Bot 团队窗口时只认真正的团队窗口页（共用一个函数，四份 `gui-up.sh`、干净安装实走和演示脚本都改用它）；K-053 | 0.4.7（repo 4041309d + 第 29 轮两轮返修加复验后的小修，f5b9ed27；54 条测试；返修后七份判据按入库的验收清单重跑都通过，两次验收复验都通过，读数见该目录 README） |
 | `m16-post-merge-regression-2026-12-10` | 第 29 轮合并后回测（入库的验收清单 14 步）；K-057、K-058、K-059 | 0.4.7（repo 3139bc12；12 步一致，05、06 没过后在同一个 home 上重跑通过；读数和 Chief 会话记录的摘录见该目录 README） |
+| `m17-xvfb-reap-2026-12-10` | K-058、K-059、K-060 的修复：变异检查 79 项（第一版 13 项，只读审查返修之后 26 项，整改复查返修之后 34 项，第二次整改复查返修之后 6 项）；在本分支上重跑入库的验收清单四遍（第一遍 13 步一致，第二遍 14 步一致，第三遍 13 步一致、第 12 步撞车后单独重跑通过，第四遍 14 步一致）；只读审查、两次整改复查的报告在 `reviews/` | 0.4.7（repo 25d390b6、442f136b、af80569b、`0086dac5`；读数表由脚本从原始记录里抽，见该目录 README；PR #61 的只读审查子代理把前两遍的读数逐格对过原始记录） |
+| `m18-k057-research-2026-12-10` | K-057 的只读调查：DS-Bot 的记忆更新通知是谁发的、什么时候发、能不能关 | 0.4.7 和 0.4.9 的标签源码加 0.4.7 的打包产物（四个文件逐字节相同；0.4.9 那边只读审查子代理又比了四个，也相同）；没有运行 DS-Bot；作者抽查了 6 处 |
 | `m10-auto-update-trap-2026-12-09` | AC-1（装了 FUSE 的机器不被自动更新换成没验证过的版本）；K-048 | 0.4.7（repo 4ed12485 加第 24 轮的改动；真机 13 项全过，RESULT: PASS on T6（13/13）） |
 
 ## 5. 建这张表时发现并处理的问题

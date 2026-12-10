@@ -1,0 +1,156 @@
+变异检查（整改复查之后，第三版）：开始 11:19:46
+检出：af80569b（/tmp/bot-wt/r32）
+KILLED  R1  界面核对：cleanup 之后又挂一个 trap，把清 Xvfb 的顶掉  （2 秒）7 failed, 32 deselected in 1.77s
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+        红：test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end
+        红：test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+KILLED  R2  清单结尾：X1 不再数，直接等于 X0  （1 秒）4 failed, 3 passed, 32 deselected in 0.32s
+        红：test_the_checklist_fails_when_an_xvfb_is_left_behind[clean]
+        红：test_the_checklist_fails_when_an_xvfb_is_left_behind[one-left-behind]
+        红：test_the_checklist_fails_when_an_xvfb_is_left_behind[fewer-than-before]
+        红：test_the_checklist_fails_when_an_xvfb_is_left_behind[a-step-disagreed]
+KILLED  R3  清单：04 之前不删上一次留下的 pidfile  （0 秒）1 failed, 38 deselected in 0.02s
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+KILLED  R4  空闲观感：cleanup 里不清 Xvfb  （9 秒）2 failed, 2 passed, 35 deselected in 8.06s
+        红：test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_cut_short[idle-look]
+        红：test_the_exit_cleanup_does_not_close_anything_twice_after_a_normal_end[idle-look]
+KILLED  R5  探针：waitQuiet 不安静之后不重数  （1 秒）1 failed, 7 passed in 0.43s
+        红：test_wait_quiet_needs_two_quiet_readings_in_a_row
+KILLED  R6  清单：xvfb_n 换成恒 0  （1 秒）1 failed, 6 passed, 32 deselected in 0.45s
+        红：test_the_checklist_counts_the_xvfb_processes_on_its_display
+KILLED  N3  库：读完不删 pidfile  （1 秒）1 failed, 38 deselected in 0.24s
+        红：test_a_pidfile_without_a_pid_leaves_the_display_alone
+KILLED  N4  库：提示里不带 bot-reap 的原话  （1 秒）1 failed, 38 deselected in 0.29s
+        红：test_it_says_so_and_passes_on_what_bot_reap_said_when_the_xvfb_is_still_there
+KILLED  N5  库：没清掉也返回 0  （1 秒）1 failed, 38 deselected in 0.31s
+        红：test_it_says_so_and_passes_on_what_bot_reap_said_when_the_xvfb_is_still_there
+KILLED  N18  库：清之前不看命令行是不是那个 Xvfb  （4 秒）1 failed, 38 deselected in 3.09s
+        红：test_it_does_not_touch_a_pid_that_is_not_that_xvfb
+KILLED  S1  安顿脚本：on_exit 不关应用  （5 秒）1 failed, 38 deselected in 4.45s
+        红：test_the_settle_script_closes_its_app_and_reaps_the_xvfb_when_it_is_interrupted
+KILLED  S2  安顿脚本：close_app 不看这个 home 上有没有自己的应用（N2）  （20 秒）1 failed, 1 passed, 37 deselected in 19.91s
+        红：test_the_settle_script_does_not_close_anything_when_the_launcher_started_nothing
+KILLED  S3  安顿脚本：不挂 INT/TERM/HUP 的 trap  （5 秒）1 failed, 38 deselected in 4.57s
+        红：test_the_settle_script_closes_its_app_and_reaps_the_xvfb_when_it_is_interrupted
+KILLED  U1  界面核对：被打断时不关应用  （102 秒）4 failed, 6 passed, 29 deselected in 101.52s (0:01:41)
+        红：test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_cut_short[ui-footprint]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+SURVIVED  U2  界面核对：收尾不看 DONE，关过的再关一次  （42 秒）10 passed, 29 deselected in 42.07s
+KILLED  U3  界面核对：不挂收尾  （2 秒）7 failed, 32 deselected in 1.60s
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+        红：test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end
+        红：test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+KILLED  U4  界面核对：收尾不按 home 认应用（会去关别人的）  （4 秒）1 failed, 38 deselected in 3.66s
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+KILLED  F1  故障注入：不挂收尾  （2 秒）6 failed, 33 deselected in 1.55s
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short
+        红：test_the_fault_injection_check_leaves_someone_elses_app_and_proxy_alone
+        红：test_the_fault_injection_check_does_not_close_anything_twice_after_a_normal_end
+KILLED  F2  故障注入：on_exit 不看自己的应用和转发  （62 秒）5 failed, 34 deselected in 61.61s (0:01:01)
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short
+        红：test_the_fault_injection_check_leaves_someone_elses_app_and_proxy_alone
+        红：test_the_fault_injection_check_does_not_close_anything_twice_after_a_normal_end
+KILLED  F3  故障注入：on_exit 只关应用、不停转发  （80 秒）3 failed, 2 passed, 34 deselected in 79.55s (0:01:19)
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short
+KILLED  F4  故障注入：收尾不按 home 认应用（会去关别人的）  （5 秒）1 failed, 38 deselected in 4.24s
+        红：test_the_fault_injection_check_leaves_someone_elses_app_and_proxy_alone
+KILLED  F5  故障注入：不挂 INT/TERM/HUP 的 trap  （2 秒）5 failed, 34 deselected in 1.44s
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short
+        红：test_the_fault_injection_check_leaves_someone_elses_app_and_proxy_alone
+        红：test_the_fault_injection_check_does_not_close_anything_twice_after_a_normal_end
+KILLED  G1  清单：守卫里的 exit 2 改成 true  （124 秒）2 failed, 37 passed in 123.95s (0:02:03)
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_callers_refuse_to_start_when_the_library_has_no_such_function[accept]
+KILLED  G2  界面核对：守卫里的 exit 2 改成 true  （124 秒）2 failed, 37 passed in 124.03s (0:02:04)
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_callers_refuse_to_start_when_the_library_has_no_such_function[ui-footprint]
+KILLED  G3  空闲观感：守卫里的 exit 2 改成 true  （125 秒）2 failed, 37 passed in 124.29s (0:02:04)
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_callers_refuse_to_start_when_the_library_has_no_such_function[idle-look]
+KILLED  L1  启动器三份：相对路径的转换漏掉 XVFB_PIDFILE、GUI_UP_T0  （3 秒）1 failed, 54 deselected in 2.66s
+        红：test_the_launcher_starts_its_xvfb_from_inside_the_checkout_whatever_the_callers_directory
+KILLED  L2  启动器三份：不先 cd 到仓库根  （3 秒）1 failed, 54 deselected in 2.67s
+        红：test_the_launcher_starts_its_xvfb_from_inside_the_checkout_whatever_the_callers_directory
+KILLED  L3  启动器：只改一份（三份不再逐字节相同）  （0 秒）1 failed, 54 deselected in 0.03s
+        红：test_the_three_launcher_copies_are_byte_identical
+KILLED  V1  判定库版故障注入：自己起的 Xvfb 不在仓库根下起  （0 秒）1 failed, 38 deselected in 0.03s
+        红：test_the_verdict_library_fault_injection_script_reaps_the_same_way_as_the_others
+KILLED  V2  判定库版故障注入：收尾里不清 Xvfb  （0 秒）1 failed, 38 deselected in 0.02s
+        红：test_the_verdict_library_fault_injection_script_reaps_the_same_way_as_the_others
+KILLED  P1  探针：wait-quiet 的毫秒数不看命令行给的  （1 秒）1 failed, 7 passed in 0.41s
+        红：test_the_wait_quiet_command_wires_the_reading_the_timeout_and_the_exit_code
+KILLED  P2  探针：wait-quiet 的读数不看页面  （1 秒）1 failed, 7 passed in 0.43s
+        红：test_the_wait_quiet_command_wires_the_reading_the_timeout_and_the_exit_code
+KILLED  P3  探针：等不到时不返回 4  （1 秒）2 failed, 6 passed in 0.44s
+        红：test_the_probe_still_parses_and_has_the_command
+        红：test_the_wait_quiet_command_wires_the_reading_the_timeout_and_the_exit_code
+KILLED  P4  探针：命令那一支不设退出码 4  （1 秒）1 failed, 7 passed in 0.43s
+        红：test_the_probe_still_parses_and_has_the_command
+结束 11:32:02；共 34 项，存活 1 项：U2；还原后 sha256 不一致的 0 项
+  sha256 3df1aef521da  scripts/fault-injection.sh
+  sha256 646559cf188c  scripts/lib/xvfb.sh
+  sha256 ae9f304e00ab  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh
+  sha256 8824bd32da6e  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh
+  sha256 7afadd413446  work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh
+  sha256 456fc6d284e0  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-up.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/gui-up.sh
+  sha256 dfb6eb0fcdc8  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh
+  sha256 dc1bf1b26ea8  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/gui-up.sh
+补跑（11:34:59）：只跑 U1、U2、U3、U4
+KILLED  U1  界面核对：被打断时不关应用  （102 秒）4 failed, 6 passed, 29 deselected in 101.84s (0:01:41)
+        红：test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_cut_short[ui-footprint]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+KILLED  U2  界面核对：收尾不认应用在不在（这个 home 上没有也去关一次）  （103 秒）8 failed, 2 passed, 29 deselected in 102.30s (0:01:42)
+        红：test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_cut_short[ui-footprint]
+        红：test_the_exit_cleanup_does_not_close_anything_twice_after_a_normal_end[ui-footprint]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+        红：test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end
+        红：test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+KILLED  U3  界面核对：不挂收尾  （2 秒）7 failed, 32 deselected in 1.76s
+        红：test_every_caller_of_the_launcher_now_handles_the_xvfb
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up
+        红：test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end
+        红：test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+KILLED  U4  界面核对：收尾不按 home 认应用（会去关别人的）  （4 秒）1 failed, 38 deselected in 3.69s
+        红：test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own
+结束 11:38:30；共 4 项，存活 0 项；还原后 sha256 不一致的 0 项
+  sha256 3df1aef521da  scripts/fault-injection.sh
+  sha256 646559cf188c  scripts/lib/xvfb.sh
+  sha256 ae9f304e00ab  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh
+  sha256 8824bd32da6e  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh
+  sha256 7afadd413446  work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh
+  sha256 4b5fda0f51a9  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-up.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/gui-up.sh
+  sha256 dfb6eb0fcdc8  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh
+  sha256 dc1bf1b26ea8  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/gui-up.sh

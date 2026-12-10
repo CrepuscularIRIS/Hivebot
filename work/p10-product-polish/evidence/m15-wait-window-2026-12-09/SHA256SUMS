@@ -1,4 +1,4 @@
-8ea013df96290f72734a212dd5ef80eaaac29a43b5cd07cf9e36dd2cbe39c1f2  ./README.md
+2da0701bb0a0b5ddb63054725916c996d4cd078a17c32b0f89c179a4f23026ec  ./README.md
 be2278af5a290a8bde0816939386f0a38ae8d1d159cde1015485edc4c051dbd7  ./reviews/README.md
 6b42544fef4202f6604ffd85c991a601ac5d83a45b4dfd6d8df87ff0b245ab32  ./reviews/acceptance-1-run/rerun-b.out
 7c286d4069ddcacf13cf838a84c68be79c57d82c3a13bbb219361188a50757ab  ./reviews/acceptance-1-run/run.out
@@ -68,8 +68,8 @@ ea091aee5f7c5ec959bcc4ffe8c17c141d1ee2f58b9dc6a4179398683e8e2520  ./runs/startup
 7d0a51209753d24c4d170b4aa13bb3ee29ff088cf59904426acd261ce0dfbfbe  ./runs/ui-footprint-old-plugin-first-try.txt
 b9fef871af9ae5865441ae6139b34c99b7c166cae824d2a5cd30dec6cb338653  ./runs/ui-footprint-old-plugin.txt
 927e049cbc626f1f37bddcbe7a4f07e691cbdd3a6ad5db5e21dfa2d18f955c3e  ./runs/ui-footprint.txt
-8bfeeeb9ef067abebbb77139e12b8ad04444dacf89e64f547310937471db5ee0  ./scripts/accept.sh
-05d200b2570e2672e802200cd9c948be3e2ca802cdd0864899f12b1cd8a5a69b  ./scripts/settle-home.sh
+ae9f304e00ab5fa7a944226d3b7e44b7867a5bda453658e4011dea7408dc306a  ./scripts/accept.sh
+8824bd32da6ee09a3c8941a78cbaaaeaceba24d0d1cbcfa872417bc8b8a98c1f  ./scripts/settle-home.sh
 f8bd31ab126ace5ea42751d500f43b0c698c3e194c3c4357b53f8a5abc15e869  ./scripts/startup-timing.sh
 78a6040f2a1592555a60b15184eb7ba47d08fb455952c20718dd46d86bc34d2e  ./scripts/wait-window.sh
 0f647624459a03ff1574a8adcda2b1cdffd287983b150c340d390600dcd72f11  ./shots/03-bot-preset-dropdown-old-plugin.png

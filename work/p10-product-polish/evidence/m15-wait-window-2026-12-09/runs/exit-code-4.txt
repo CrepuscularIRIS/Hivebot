@@ -1,5 +1,4 @@
-start 22:38:29
+start 01:17:59
 gui-up.sh：60 秒内没等到团队窗口页（调试口 9446）。调试口上现在有：
-   page | Chief — DS Bot | http://127.0.0.1:43463/
-rc=4 22:39:32
-app-after=0 engines-after=0 lock=0
+   page | Chief — DS Bot | http://127.0.0.1:42991/
+rc=4 01:19:02

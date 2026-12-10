@@ -1,13 +1,13 @@
-start 23:17:22
+start 01:17:50
 gui-up rc=0
 应用启动后各时刻（秒）调试口上的 page 数 / 其中团队窗口页数（只列有变化的时间和最后一行）：
     0.04 秒  page=0 团队窗口=0  unreadable Expecting value: line 1 column 1 (char 0)
-    0.29 秒  page=1 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr
-    0.59 秒  page=2 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page 
-    2.56 秒  page=2 团队窗口=1  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page http://127.0.0.1:43463/?token=<redacted>
-    3.79 秒  page=1 团队窗口=1  page http://127.0.0.1:43463/
-    5.26 秒  page=1 团队窗口=1  page http://127.0.0.1:43463/  （最后一行）
-第一个 page（启动窗口）出现在第 0.29 秒；团队窗口页出现在第 2.56 秒；相差 2.27 秒
+    0.28 秒  page=1 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr
+    0.66 秒  page=2 团队窗口=0  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page 
+    2.88 秒  page=2 团队窗口=1  page file:///tmp/bot-demo-047/squashfs-root/resources/app/sr ; page http://127.0.0.1:42991/
+    4.12 秒  page=1 团队窗口=1  page http://127.0.0.1:42991/
+    5.84 秒  page=1 团队窗口=1  page http://127.0.0.1:42991/  （最后一行）
+第一个 page（启动窗口）出现在第 0.28 秒；团队窗口页出现在第 2.88 秒；相差 2.60 秒
 旧写法 grep 127.0.0.1：列表非空就成立（webSocketDebuggerUrl 里带 127.0.0.1）
 收尾：app=0 engines=0
-rc=0 23:17:30
+rc=0 01:17:59

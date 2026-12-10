@@ -1,0 +1,26 @@
+启动时序采样的原始样本（startup-timing.sh 用 STARTUP_TIMING_KEEP 留下的 samples 文件，原样；每行一个样本：启动后秒数、调试口的应答）
+对应 runs/startup-timing.txt 的同一遍。采于 start 01:17:50
+0.04	unreadable Expecting value: line 1 column 1 (char 0)
+0.28	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+0.66	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+0.91	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.16	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.40	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.65	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+1.89	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.14	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.39	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.63	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page 
+2.88	page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html | page http://127.0.0.1:42991/
+3.13	page http://127.0.0.1:42991/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+3.38	page http://127.0.0.1:42991/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+3.63	page http://127.0.0.1:42991/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+3.87	page http://127.0.0.1:42991/ | page file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html
+4.12	page http://127.0.0.1:42991/
+4.36	page http://127.0.0.1:42991/
+4.61	page http://127.0.0.1:42991/
+4.86	page http://127.0.0.1:42991/
+5.11	page http://127.0.0.1:42991/
+5.35	page http://127.0.0.1:42991/
+5.60	page http://127.0.0.1:42991/
+5.84	page http://127.0.0.1:42991/

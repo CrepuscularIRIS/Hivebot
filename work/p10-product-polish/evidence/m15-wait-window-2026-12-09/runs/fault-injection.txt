@@ -1,15 +1,15 @@
-start 22:59:55
-22:59:55 base: DS-Bot 0.4.7, home=/tmp/bot-demo-047/fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4103
-23:00:21 OK   G0 Chief 空下来了（等了 idle 1.0s）
-23:00:25 OK   G0 对照：正常时 Chief 回 PONG（3 秒）
-23:00:26 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
-23:00:43 OK   F1b 界面出现「Could not reach the model service.」：found 16.1s
-23:00:44 OK   F1c Chief 停下来等用户，没有假装回答
-23:00:44 OK   F1d 卡片上有 Retry 和 Technical details
-23:00:55 OK   F1f 恢复转发后点 Retry：9 秒回 PONG，不用重启
-23:01:22 OK   F2a 带错误的 key：found 1.0s 出现新的「…refused this request」卡片
-23:01:22 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
-23:01:50 OK   F2c 换回正确的 key 重启后点 Retry：3 秒回 PONG
-23:01:51 OK   收尾：应用 0、转发已退出、state.lock 不在
+start 01:26:29
+01:26:29 base: DS-Bot 0.4.7, home=/tmp/r29e-accept/trial-fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4105
+01:27:02 OK   G0 Chief 空下来了（busy(sending)->idle 26.0s）
+01:27:06 OK   G0 对照：正常时 Chief 回 PONG（3 秒）
+01:27:07 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
+01:27:24 OK   F1b 界面出现「Could not reach the model service.」：found 16.1s
+01:27:25 OK   F1c Chief 停下来等用户，没有假装回答
+01:27:25 OK   F1d 卡片上有 Retry 和 Technical details
+01:27:32 OK   F1f 恢复转发后点 Retry：5 秒回 PONG，不用重启
+01:27:59 OK   F2a 带错误的 key：found 0.0s 出现新的「…refused this request」卡片
+01:27:59 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
+01:28:31 OK   F2c 换回正确的 key 重启后点 Retry：5 秒回 PONG
+01:28:33 OK   收尾：应用 0、转发已退出、state.lock 不在
 RESULT: PASS（11 项通过）
-rc=0 23:01:51
+rc=0 01:28:33

@@ -53,7 +53,7 @@ run "没有 key → 3" 3 "没有 key" env -u DSH_LITELLM_API_KEY "$CHECK" --base
 # 一行流式写法（排第一、不排第一）和多行的块式写法都要认；存的是别家的 key 不算；环境变量优先于设置里存的。
 mkdir -p "$TMP/home/.ds-bot"
 printf '%s\n' 'version: 1' 'records: {}' 'refs: { DSH_LITELLM_API_KEY: good, DEEPSEEK_API_KEY: x }' > "$TMP/home/.ds-bot/.credentials.yaml"
-run "环境里没有 key、DS-Bot 设置里存了（流式，排第一）→ 0" 0 "用的是DS-Bot 设置里存的那条" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --model m-ok
+run "环境里没有 key、DS-Bot 设置里存了（流式，排第一）→ 0" 0 "用的是 DS-Bot 设置里存的那条" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --model m-ok
 printf '%s\n' 'version: 1' 'records: {}' 'refs: { DEEPSEEK_API_KEY: x, DSH_LITELLM_API_KEY: good }' > "$TMP/home/.ds-bot/.credentials.yaml"
 run "DS-Bot 设置里存的 key（流式，不排第一）→ 0" 0 "模型链路通" env -u DSH_LITELLM_API_KEY DSBOT_HOME="$TMP/home" "$CHECK" --base-url "$B" --model m-two
 printf '%s\n' 'version: 1' 'records: {}' 'refs:' '  DEEPSEEK_API_KEY: x' '  DSH_LITELLM_API_KEY: bad-db' > "$TMP/home/.ds-bot/.credentials.yaml"

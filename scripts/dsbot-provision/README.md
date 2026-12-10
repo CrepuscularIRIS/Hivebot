@@ -7,7 +7,7 @@
 >
 > 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量）照本页从 clone 走到第 5 步，从 clone 到健康检查通过 142 秒（脚本的计时，不含下载 AppImage，也不含人读文档、点界面的时间；clone 58 秒、缺 FUSE 后解包 7 秒、首次安装含构建插件 27 秒、点模型后 11 秒出开场）；换一次重跑 134 秒。这一路撞到的几处别扭已经改进本页：怎么退出（第 1 步）、缺 FUSE（准备与排障第一行）、sha256 在哪个目录核对。证据与可重放的判据脚本见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。
 >
-> 2026-12-10（第三次，换一个没见过这个项目的「新人」——一个子代理——只照本页和根 README 走，从下载 AppImage 开始算）：装好 10 分 43 秒，健康检查通过 14 分 20 秒，走完第 5b 步主路径约 17 分 42 秒。其中下载 424 MB 的 AppImage 196 秒、解包 91 秒（机器在跑别的任务），其余是读文档和界面操作。上面那个 142 秒是脚本的计时，不含下载 AppImage，也不含人读文档、点界面的时间。它一路没卡死，提了 10 条别扭，都已改进本页：第 1 步先关自动更新、＋ 按钮在哪、建群对话框、健康检查在桌面安装上的输出等。证据见 `work/p10-product-polish/evidence/m19-newcomer-walk-2026-12-10/README.md`。
+> 2026-12-10（第三次，换一个没见过这个项目的「新人」——一个子代理——只照本页和根 README 走；下面的用时从开始做算起，clone 和下载都在内）：装好 10 分 43 秒，健康检查通过 14 分 20 秒，走完第 5b 步主路径约 17 分 42 秒。其中下载 424 MB 的 AppImage 196 秒、解包 91 秒（机器在跑别的任务），其余是读文档和界面操作。上面那个 142 秒是脚本的计时，不含下载 AppImage，也不含人读文档、点界面的时间。它一路没卡死，提了 10 个卡点（11 条建议），都处理了：9 条改在这一页（第 1 步先关自动更新、＋ 按钮在哪、建群对话框、健康检查在桌面安装上的输出等），其余在 `model-check.sh` 和根 README；行首编号的统一没改，记成 K-061。证据见 `work/p10-product-polish/evidence/m19-newcomer-walk-2026-12-10/README.md`。
 >
 > 2026-12-09（第二轮）：**不带任何环境变量**、在 DS-Bot 自己的设置里粘 key（第 2 步的「另一种给法」）、网关换成验收方自带的另一个 OpenAI 兼容网关（地址、模型名都和默认不一样），从第 1 步走到第 5 步通过，再走第 5b 步主路径通过（建成员、建群、派活，30 秒落盘）。同一天查清了自动更新的行为（见「自动更新」一节）。证据在 `work/p10-product-polish/evidence/m9-first-run-2026-12-09/`。
 >
@@ -47,7 +47,7 @@ ls "$HOME/.ds-bot/profiles/ds-bot"/{package.json,pnpm-workspace.yaml,cordis.patc
 
 **先关自动更新，再首启**（原因见「自动更新」一节）：直接运行 AppImage 的机器上，DS-Bot 第一次启动后就开始下载新版本，第一次退出时把 AppImage 换成没验证过的新版本、删掉旧的，第 3 步里的 `$APPIMAGE` 就指向一个不存在的文件了。先做上面第一行就不会。已经先启动过了的，照「自动更新」一节第 2、3 条处理。
 
-**「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程。先看清主进程是哪一个：`pgrep -af squashfs-root/dsbot`，再对它的进程号发 `kill -TERM <进程号>`（上面是解包运行的写法；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。不要图省事用 `pkill -f squashfs-root/dsbot` 一把全杀——机器上同时跑着别的 DS-Bot 时会一起被杀。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`；2026-12-10 再测是 3 秒。退出后跑上面那行 `ls`，三个文件都在就对了。
+**「完全退出」怎么做。** 关掉窗口不算退出：DS-Bot 会留在系统托盘里，引擎照样在跑，这时去跑第 3 步会被拒绝（`FAIL: DS-Bot 正在这个 home 上运行`）。要点托盘图标 → **Quit DS Bot**。Linux 上 DS-Bot 没有菜单栏，也没有退出的快捷键——退出只走托盘菜单，这是上游的设计。桌面上看不到托盘图标（有的 GNOME 桌面默认不显示）时，只能结束进程。先看清主进程是哪一个：`pgrep -af 'squashfs-root/dsbo[t]'`（写成 `dsbo[t]` 是为了不让这条命令匹配到它自己），再对它的进程号发 `kill -TERM <进程号>`（上面是解包运行的写法；直接运行 AppImage 时主进程叫什么、怎么找，没有实测）。不要图省事用 `pkill -f squashfs-root/dsbot` 一把全杀——机器上同时跑着别的 DS-Bot 时会一起被杀。2026-12-09 实测：主进程收到 SIGTERM 后约 10 秒，引擎自己收干净，不留 `state.lock`；2026-12-10 再测是 3 秒。退出后跑上面那行 `ls`，三个文件都在就对了。
 
 0.4.7 首启只弹一次「Help improve DS Bot」隐私框：「Anonymous usage statistics」默认是开的（点 **Continue** 当即发一条匿名日活上报：随机 ID、版本、系统、bot 数量档位、用了哪些内置功能），「Anonymous error reports」默认关。不想参与就点 **Turn all off**（0.4.7 上点完对话框就关了，不用再点 Continue）；以后可以在 Settings → About DS Bot → Privacy 改。
 
@@ -124,7 +124,7 @@ DSBOT_HOME="$HOME" scripts/health-check.sh
 
 DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`。你这样装在桌面上的 DS-Bot，它引擎的 token 日志里不打印、健康检查拿不到 token，所以只查得到编排面；**桌面安装实际看到的是这几行**（2026-12-10 实测；端口和 masterId 每台机器不一样）：`[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7`、`[1/4 引擎] processes=1`、`[2/4 web] port=37425 code=401`（不带 token 问它，它拒绝，正常）、`[3/4 面板] 跳过（桌面安装拿不到 token；Chief 在不在场看界面）`、`[4/4 SuperAgent] http=200 orchestrator=ready masterId=…`，末行 `RESULT: SuperAgent 就绪（绑定一致性未核对）`，退出码 0。先做了第 1 步第一行的，会多一行 `[更新] Automatic updates 已关`。
 
-这几行怎么读：`[4/4 SuperAgent]` 里的 `orchestrator=ready` 和 `masterId` 表示插件在线、并且认了一个主会话。「绑定一致性未核对」是说——「认的这个主会话就是 Chief」「Chief 会话的权限等于 profile 默认」这两项要读 DS-Bot 的面板接口才核得了，桌面安装读不到，所以这次没查；开发验收用的无界面引擎带着 token，那一类安装会多出 `[3/4 面板] chief=OK …` 和 `[5/5 权限] … OK` 两行，末行是 `RESULT: 全链健康`。行首的编号一会儿 `/5` 一会儿 `/4`，是脚本自己的历史包袱（K-061），不是出错。
+这几行怎么读：`[4/4 SuperAgent]` 里的 `orchestrator=ready` 和 `masterId` 表示插件在线、并且认了一个主会话。「绑定一致性未核对」是说——「认的这个主会话就是 Chief」「Chief 会话的权限等于 profile 默认」这两项要读 DS-Bot 的面板接口才核得了，桌面安装读不到，所以这次没查；开发验收用的无界面引擎带着 token，那一类安装的面板那一行会变成 `[3/4 面板] chief=OK …`、多出一行 `[5/5 权限] … OK`，`[4/4 SuperAgent]` 那行也多一项绑定读数，末行是 `RESULT: 全链健康`。行首的编号一会儿 `/5` 一会儿 `/4`，是脚本自己的历史包袱（K-061），不是出错。
 
 第一行 `[0/5 版本]` 拿「装插件时记下的 DS-Bot 版本」对「现在运行的版本」。两者不一致时 RESULT 后面会跟一句提醒（其余读数正常时退出码不变）：出问题先换回装的时候那个版本，或者在现在的版本上重跑第 3 步——重跑后记录跟着更新。显示「没有安装记录」说明是 2026-12-08 之前的安装器装的，重跑一次第 3 步就有。
 
@@ -134,7 +134,7 @@ DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`。你这
 
 装好、验证过之后，照下面走一遍，确认整个链路是通的（2026-12-09 在 DS-Bot 0.4.7 上照这四步实测三次都通；自动走这条路的脚本和读数见 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/README.md`）。
 
-1. **建成员。** 点侧栏**顶部**工具条上的 **＋** 圆形图标按钮（没有文字，鼠标悬停时的提示是 **New…**；它不在侧栏底部）→ **Create new Bot** → 名字框是空的、只有灰色的占位文字「New Bot」，在里面打上你要的名字（下面以 `Recorder-A` 为例）→ **Create**。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
+1. **建成员。** 点侧栏**顶部**工具条上的 **＋** 圆形图标按钮（没有文字，鼠标悬停时的提示是 **New…**；侧栏展开时它在顶部的工具条上，侧栏收成窄条时它在窄条底部的图标里）→ **Create new Bot** → 名字框是空的、只有灰色的占位文字「New Bot」，在里面打上你要的名字（下面以 `Recorder-A` 为例）→ **Create**。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
 2. **建群。** 还是点那个 **＋**（**New…**）→ **Create group chat** → 顶上的输入框提示 **Choose the group admin**：先点 **Chief**（它那一行右边的 **Make admin** 不用点；先点进去的会成为群管理员），再点 `Recorder-A`——各成一个可以叉掉的小标签；选完第一个成员后才会出现 **Create group chat** 按钮，点它。下面那个消息输入框留空——填了字就会当成这个群的第一条消息发出去。建好后 Chief 标着 **Admin**，它会先打一句招呼。
 3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**，接着打任务，发送（发送键或回车）。例：「请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」Chief 刚打完招呼时发送键暂时是「Stop generating」，等它说完再发。
 4. **看结果。** 团队工作区（`~/DS Bot/`）里出现 `classroom-A.txt`；群里 `Recorder-A` 回复文件名，Chief 核对后收尾。
@@ -160,7 +160,7 @@ DS-Bot 0.4.7 带自动更新，而且**两种启动方式行为不一样**（202
 | 启动方式 | 它会做什么 | 后果 |
 |---|---|---|
 | 直接运行 AppImage（机器上有 FUSE） | 第一次启动后约 15 秒**自动下载**新版本，弹「DS Bot 0.4.9 has finished downloading. Restart now to update; if you don't, it installs the next time you quit.」；点 **Not now** 也没用——**退出时自动换上** | `DS-Bot-0.4.7-…AppImage` 被删，原地只剩 `DS-Bot-0.4.9-…AppImage`。装好的插件多半还能用，但 0.4.9 没在我们这里验证过，安装器会拒绝对它安装 |
-| 解包后用 `Squashfs-root/AppRun` 启动（排障表第一行的做法） | 自动更新还开着时，每次启动几秒后弹「DS Bot x.y.z is out. This version can't update itself…」（照上面第 1 条先关了自动更新就不弹） | 不下载、不换版本；点 **Not now** 关掉即可 |
+| 解包后用 `Squashfs-root/AppRun` 启动（排障表第一行的做法） | 自动更新还开着时，每次启动几秒后弹「DS Bot x.y.z is out. This version can't update itself…」（照下面「想留在验证过的版本」第 1 条先关了自动更新就不弹） | 不下载、不换版本；点 **Not now** 关掉即可 |
 
 **想留在验证过的版本**（推荐；新版本先单独测，通过了才加进 `verified-versions.txt`）：
 

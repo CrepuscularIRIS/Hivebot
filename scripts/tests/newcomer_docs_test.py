@@ -44,6 +44,7 @@ def test_the_docs_put_the_new_button_where_the_interface_renders_it():
         assert "侧栏底部 **New…**" not in s, rel
         # 「顶部」两个字可能带着 Markdown 的加粗星号
         assert re.search(r"侧栏\*{0,2}顶部[^\n]{0,60}New…", s), rel
+        assert "它不在侧栏底部" not in s, rel
 
 
 def test_the_tutorial_describes_the_health_check_output_of_a_desktop_install():
@@ -65,7 +66,7 @@ def test_every_mention_of_the_047_update_dialog_says_it_stays_away_when_auto_upd
     ]
     assert len(lines) >= 2
     for ln in lines:
-        assert "自动更新" in ln, ln[:60]
+        assert "自动更新" in ln and "不弹" in ln, ln[:60]
 
 
 def test_the_timed_walk_says_it_excludes_the_download():
@@ -128,3 +129,78 @@ def test_model_check_names_the_key_source_with_a_space(tmp_path):
     assert len(line) == 1, out
     assert re.search(r"用的是 DS-Bot 设置里存的那条", line[0]), line[0]
     assert "good-key" not in out + p.stderr
+
+
+def _both():
+    return [text("scripts/dsbot-provision/README.md"), text("docs/product/DEMO-SCRIPT.md")]
+
+
+def test_the_docs_say_the_name_box_holds_placeholder_text_not_a_preset_name():
+    """名字框是空的、只有灰色的占位文字「New Bot」（0.4.7 留空也能建，create-bot-*.js）。"""
+    for rel, s in zip(("scripts/dsbot-provision/README.md", "docs/product/DEMO-SCRIPT.md"), _both()):
+        assert "占位文字「New Bot」" in s, rel
+        assert "名字框预填" not in s, rel
+
+
+def test_the_docs_explain_the_group_dialog():
+    """建群对话框：第一个点进去的是群管理员；选完第一个成员才出现 Create group chat 按钮。"""
+    for s in _both():
+        assert "Choose the group admin" in s and "Make admin" in s
+        assert "才会出现 **Create group chat** 按钮" in s
+        assert re.search(r"先点进去的会成为群管理员|先点进去的是群管理员", s)
+
+
+def test_the_docs_do_not_promise_the_waiting_for_your_answer_label():
+    """那个标记只在成员用了「向用户提问」工具时才有；只是打一句话来问的没有。"""
+    for s in _both():
+        assert "用了「向用户提问」那个工具" in s and "只是打一句话来问" in s
+        assert "侧栏标着「Waiting for your answer」；不用回答" not in s
+
+
+def test_quitting_without_a_tray_is_done_by_process_id():
+    """看不到托盘时：先用不会匹配到自己的 pgrep 看清主进程，再按进程号结束；不再给 pkill。"""
+    s = text("scripts/dsbot-provision/README.md")
+    assert "pgrep -af 'squashfs-root/dsbo[t]'" in s and "kill -TERM <进程号>" in s
+    assert "pkill -TERM" not in s
+
+
+def test_the_health_check_paragraph_quotes_the_lines_a_desktop_install_prints():
+    s = text("scripts/dsbot-provision/README.md")
+    i = s.index("DS-Bot 运行中执行，期望最后一行")
+    para = s[i : s.index("\n\n", i)]
+    after = s[s.index("\n\n", i) + 2 :]
+    after = after[: after.index("\n\n")]
+    for must in ("[4/4 SuperAgent]", "退出码 0", "[更新] Automatic updates 已关", "orchestrator=ready"):
+        assert must in para, must
+    assert "RESULT: 全链健康" in after and "不是出错" in after
+
+
+def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
+    s = text("scripts/dsbot-provision/README.md")
+    line = [ln for ln in s.splitlines() if "2026-12-10（第三次" in ln]
+    assert len(line) == 1
+    for must in ("从开始做算起", "10 分 43 秒", "14 分 20 秒", "17 分 42 秒", "记成 K-061"):
+        assert must in line[0], must
+    assert "从下载 AppImage 开始算" not in line[0]
+    assert "约 140 MB" in s
+
+
+def test_the_root_readme_keeps_the_newcomer_intro_and_separates_maintainer_links():
+    s = text("README.md")
+    assert "给第一次来的人" in s and "给维护者" in s
+    assert "从开始做算起" in s and "3 分多钟" not in s
+
+
+def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch():
+    """scripts/publish-hivebot.sh 把 docs-public/README.md 当发布出去的根 README：一键块不能比根 README 旧。"""
+    for rel in ("README.md", "docs-public/README.md"):
+        s = text(rel)
+        block = s[s.index("## 一键开始") :]
+        block = code_blocks_any(block)[0]
+        off = block.find("auto-update.sh off")
+        assert off >= 0, rel
+        assert off < block.find('"$APPIMAGE"'), rel
+
+
+def code_blocks_any(s):
+    return re.findall(FENCE + r"(?:sh|bash)\n(.*?)" + FENCE, s, flags=re.S)

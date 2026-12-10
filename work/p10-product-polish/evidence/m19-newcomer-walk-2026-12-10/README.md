@@ -1,6 +1,6 @@
 # m19 · 没见过这个项目的人只照文档装了一遍（2026-12-10，第 33 轮）
 
-**一句话结论**：一个不带任何项目知识的子代理（newcomer-1），只照根 `README.md` 和 `scripts/dsbot-provision/README.md`，从 `git clone`、下载 AppImage 开始，装好了、健康检查通过、主路径拿到结果，没有一步要脱离文档；从开始算，装好 10 分 43 秒、健康检查通过 14 分 20 秒、主路径拿到结果约 17 分 42 秒。它提了 10 条别扭，作者逐条核对后都改进了文档（其中一条是 `model-check.sh` 的一句输出）。
+**一句话结论**：一个不带任何项目知识的子代理（newcomer-1），只照根 `README.md` 和 `scripts/dsbot-provision/README.md`，从 `git clone`、下载 AppImage 开始，装好了、健康检查通过、主路径拿到结果，没有一步要脱离文档；从开始算，装好 10 分 43 秒、健康检查通过 14 分 20 秒、主路径拿到结果约 17 分 42 秒。它提了 10 个卡点（11 条建议），作者逐条核对后都处理了（教程改了 9 条，其余是 `model-check.sh` 的一句输出和根 README；行首编号的统一没改，记成 K-061）。这一页和文档里的说法随后由只读审查者核过一遍（`reviews/review-1.md`），按它的 18 条意见更正过一轮——本页被更正的地方见最后一节。
 
 **它证明不了什么**：走的不是人——读文档、点界面都靠工具，墙钟时间含它的思考；没有真实桌面和托盘；机器不是新装的系统。所以 AC-1 仍只算部分通过（ACCEPTANCE §2 写了还差什么）。
 
@@ -36,27 +36,27 @@
 | 5b 主路径：建成员 → 建群 → @Chief 派活 → 落盘、回群、Chief 收尾 | 13:49:40–约 13:52:40 | 约 3 分钟；结果文件在发出任务后 16 秒出现（从开始算约 17 分 42 秒） |
 | 按进程号关掉 DS-Bot | 13:56:26 | 3 秒；无残留进程、无 `state.lock` |
 
-作者事后核对过的：结果文件 `DS Bot/classroom-A.txt` 的内容是 `HIVEBOT-A-OK`；机器上应用 0、引擎 0、9333 端口没有监听；除了 `key.txt`，key 只出现在 DS-Bot 自己存的 `~/.ds-bot/.credentials.yaml` 里（`/tmp/r33-newcomer` 下逐个文件按值查过）；它 clone 的仓库 `git status` 为空。三张截图作者都打开看过：`shots/shot1.png`（侧栏顶部的 ＋ 按钮，底部只有两个图标）、`shots/shot2.png`（建群对话框）、`shots/shot3.png`（群里的派活、回报和收尾）。
+作者事后核对过的：结果文件 `DS Bot/classroom-A.txt` 的内容是 `HIVEBOT-A-OK`；机器上应用 0、引擎 0、9333 端口没有监听；除了 `key.txt`，key 只出现在 DS-Bot 自己存的 `~/.ds-bot/.credentials.yaml` 里（`/tmp/r33-newcomer` 下逐个文件按值查过）；它 clone 的仓库 `git status` 为空。三张截图作者都打开看过：`shots/shot1.png`（侧栏顶部的 ＋ 按钮，底部只有两个图标）、`shots/shot2.png`（建群对话框）、`shots/shot3.png`（群里的派活、回报和收尾）。这些核对是作者 14:01 前后在屏幕上看的输出，**没有存档**（`checks/verify.sh` 是当时跑的脚本，不含 key 的值；假家目录随后删除，无法重跑）。只读审查者后来对入库的文件做了模式扫描、逐个看了文本和三张截图，没有发现 key（`reviews/review-1.md` 第三节）；它按规矩不能按值查。
 
-## 它提的 10 条别扭：作者怎么核的、怎么改的
+## 它提的 10 个卡点（11 条建议）：作者怎么核的、怎么改的
 
 | # | 它说的 | 作者怎么核的 | 改在哪 |
 |---|---|---|---|
 | 1 | 「New…」不在侧栏底部：是侧栏顶部工具条上一个没有文字的 ＋ 图标按钮，只有悬停提示 | 看了 `shots/shot1.png`；在 0.4.7 的界面代码里找到这个按钮（`className: bt-round`、`aria-label` 和 `title` 都是 `New…`，`checks/verify-src.sh` 的输出） | 教程 5b 第 1、2 步；`docs/product/DEMO-SCRIPT.md` 第 100、101 行 |
 | 2 | 教程第 1 步首启命令在前、「建议先关自动更新」在后；有 FUSE 的机器照着做，第一次退出就被换掉 AppImage | 读了教程第 39、45 行和根 README 第 21 行；被换版本这件事第 24 轮实测过（`m10`） | 教程第 1 步的代码块：关自动更新成了第一行，「建议」改成「先关自动更新，再首启」 |
 | 3 | 健康检查的输出和文档不一样：没有 `[5/5 权限]` 行，也没有「插件认出了 Chief 会话」那一行；末行多一句「绑定一致性未核对」；编号 `0/5` 和 `x/4` 混用 | 读了 `scripts/health-check.sh`：拿不到 token（桌面安装）时面板那一步跳过、只查到编排面；带 token 的开发验收才多出面板和权限两行 | 教程第 5 步按桌面安装的实际输出重写并解释那句话；第 5b、已知限制两处不再说「[5/5 权限] 一行」；编号混用记 K-061 |
-| 4 | 建群对话框：占位符是 Choose the group admin，Chief 那行右边有 Make admin，选完第一个成员才出现 Create group chat 按钮 | 看了 `shots/shot2.png`（没选成员时确实没有这个按钮）；建好后 Chief 标着 Admin（`shots/shot3.png`）。「先点进去的是群管理员」是按占位符的文字和这个结果写的，没有在界面代码里核对 | 教程 5b 第 2 步；演示脚本第 101 行 |
-| 5 | 名字框里的 New Bot 是灰色的占位文字，不是预填 | 按它的直接观察；作者在界面代码里没找到对应的写法（在设置页的包里搜了 `placeholder` 附近的 `New Bot`，没搜到） | 教程 5b 第 1 步；演示脚本第 100 行 |
-| 6 | 没看到「Waiting for your answer」 | 界面代码里这是 `ask_user_question` 这个工具的状态文字（`node_modules/ds-bot/src/host/parts.js`）；它那一遍新成员的会话里没有这个工具的调用（`checks/verify-session2.py`）；第 19 轮那一遍是有的（K-044） | 教程第 143 行、演示脚本第 106 行改成「用了提问工具才有」 |
-| 7 | `model-check.sh` 输出「用的是DS-Bot」少一个空格 | `scripts/model-check.sh:51` | 已改；`newcomer_docs_test.py` 有一条用替身网关跑它 |
-| 8 | 教程说解包启动每次都弹更新框，它两次启动都没看到 | 教程第 166 行自己写着关掉自动更新后「等了 180 秒没有更新框」；它只读了窗口文字、没截图，算「没看到」 | 教程第 55 行和 6b 的表里注明「先关了自动更新就不弹」 |
+| 4 | 建群对话框：占位符是 Choose the group admin，Chief 那行右边有 Make admin，选完第一个成员才出现 Create group chat 按钮 | 看了 `shots/shot2.png`（没选成员时确实没有这个按钮）；建好后 Chief 标着 Admin（`shots/shot3.png`）。作者写「先点进去的是群管理员」时只依据占位符的文字和这个结果；只读审查者在 0.4.7 的 `new-chat-DLOsUe4E.js` 里核实了：先点的设管理员，按钮选了管理员后才出现，`Make admin` 只是提示字 | 教程 5b 第 2 步；演示脚本第 101 行 |
+| 5 | 名字框里的 New Bot 是灰色的占位文字，不是预填 | 按它的直接观察；作者在界面代码里没找到（只在设置页的包里搜了 `placeholder` 附近的 `New Bot`）；只读审查者在 `create-bot-B0gQiJmq.js` 里找到了：名字框的占位文字是 `New Bot`，留空也能建 | 教程 5b 第 1 步；演示脚本第 100 行 |
+| 6 | 没看到「Waiting for your answer」 | 只读审查者读了 0.4.7 的代码：侧栏那句 `Waiting for your answer` 是界面给没回答的 `ask_user` 卡片贴的（`index-CKMo4uNS.js` 的 `yf.question` / `yf.view`；卡片由 host 生成，`api/runs.js:999-1004`），成员用了「向用户提问」工具才会有。作者原来的核对脚本 `checks/verify-session2.py` 数的是 `ask_user_question`（Bot 用不了这个工具），数出 0 说明不了什么——**「它那一遍没有调用提问工具」这一条没有核实**；仅有的依据是它的截图里 Recorder-A 的侧栏行上没有这个标记 | 教程 5b 第 4 步里那句、演示脚本第 106 行改成「用了提问工具才有」 |
+| 7 | `model-check.sh` 输出「用的是DS-Bot」少一个空格 | `scripts/model-check.sh:51`（钉着这句输出的旧测试 `scripts/tests/model_check_test.sh` 起初没跟着改，只读审查指出后已改） | 已改；`newcomer_docs_test.py` 有一条用替身网关跑它 |
+| 8 | 教程说解包启动每次都弹更新框，它两次启动都没看到 | 教程 6b 自己写着关掉自动更新后「等了 180 秒没有更新框」；只读审查者在 `src/main.mjs:1961-1964`、`:2485-2486` 核实关了自动更新时更新框的代码直接返回；它只读了窗口文字、没截图，是三条依据里最弱的 | 教程第 1 步「首启」那段和 6b 的表里注明「先关了自动更新就不弹」 |
 | 9 | 根 README 对新人不友好：一上来是内部术语，文档列表把人指到 `work/` 下 | 读了一遍 README | 顶上加了两段给第一次来的人的话；文档分成「给使用者」和「给维护者」 |
 | 10 | 「142 秒」不含下载 424 MB 的 AppImage，新人容易以为几分钟就好 | ACCEPTANCE §2 那里写着「不含下载 AppImage」，教程没写 | 教程第 8 行写明；并加一段它这一遍的用时 |
-| 11 | 构建在仓库目录 `app/superagent/` 下留下约 138 MB，教程没说 | `du` 量了是 138M，被 .gitignore 忽略 | 教程第 102 行加一句 |
+| 11 | 构建在仓库目录 `app/superagent/` 下留下约 138 MB，教程没说 | `du` 量了是 138M，被 .gitignore 忽略 | 教程第 3 步加一句 |
 
-另有作者自己决定改的一处：教程第 1 步「看不到托盘图标时」原来给的是 `pkill -TERM -f squashfs-root/dsbot`；这次测试规定它不许用 pkill，它改成先 `pgrep -af` 看清再按进程号 `kill`，3 秒退干净。教程改成这个写法（机器上同时跑着别的 DS-Bot 时 `pkill -f` 会一起杀，这个亏作者自己吃过，H-17）。
+另有作者自己决定改的一处：教程第 1 步「看不到托盘图标时」原来给的是 `pkill -TERM -f squashfs-root/dsbot`；这次测试规定它不许用 pkill，它改成先 `pgrep -af` 看清再按进程号 `kill`，3 秒退干净。教程改成这个写法：先 `pgrep -af 'squashfs-root/dsbo[t]'` 看清、再按进程号 `kill -TERM`（模式写成 `dsbo[t]` 是为了不让这条命令匹配到它自己）。项目不许用 `pkill` 的来历：2026-11-01 一条 `pkill` 杀掉了自己的 `systemd --user`、机器重启（`work/LEARNINGS.md` 里 2026-11-01 那几行）。
 
-**守着这些写法的测试**：`scripts/tests/newcomer_docs_test.py` 6 条，改文档之前先跑是 6 failed（`tdd-red.txt`），改完 6 passed。
+**守着这些写法的测试**：`scripts/tests/newcomer_docs_test.py` 起初 6 条，改文档之前先跑是 6 failed（`tdd-red.txt`），改完 6 passed。只读审查者做了 17 项变异，这 6 条只抓住 4 项（`reviews/review-1.md` 的 R3，它的脚本是 `reviews/mutate-reviewer.py`）；返修后补到 14 条，29 项变异全部变红（`reviews/mutation-after.txt`、`reviews/mutate-after.py`；其中改到 `model-check.sh` 的那一项是 `scripts/tests/model_check_test.sh` 抓的，它不在 pytest 的收集范围里）。
 
 ## 环境造成的、和文档无关的（它的报告 §5）
 
@@ -73,7 +73,9 @@
 
 ## 没做的
 
-- 没有第二个「新人」在改过的文档上再走一遍（改完的文档只由那 6 条测试和作者自己读了一遍）。
+- 没有第二个「新人」在改过的文档上再走一遍（改完的文档由 14 条测试、作者和只读审查者各读了一遍）。
+- 「它那一遍没有调用提问工具」没有核实（上表第 6 条）；建群对话框两条和名字框那一条是只读审查者在界面代码里核实的，作者自己没核。
+- 作者事后核对的那几项没有留下输出的存档（见「结果」一节末尾）。
 - 没验证「关窗口不算退出」「托盘图标 → Quit DS Bot」；没在「直接运行 AppImage」的方式下走（缺 FUSE，不许装系统包）。
 - 没做第 6 步（更新、撤销、升级）、第 7 步（崩溃恢复）、第 8 步的故障注入表、Windows 文档。
 - 第 4、5 两条是按它的观察和截图改的，作者没有在界面代码里逐字核对。
@@ -84,8 +86,19 @@
 - `shots/` 三张截图；`provision-out.txt` 它跑安装器的输出（原件叫 `provision.log`；仓库忽略 `*.log`，所以改了名，内容相同）。
 - `harness/` 干净终端（`dt`）、看和点的工具（`ui`、`ui.mjs`，是作者 13:36 修过的那一版）、两份准备环境的脚本。
 - `newcomer-mytools/` 它自己写的操作界面的小脚本。
-- `tdd-red.txt` 改文档之前跑那 6 条测试的输出；`patches/` 两份文档补丁；`checks/` 作者核对它的说法用的两个脚本。
+- `tdd-red.txt` 改文档之前跑那 6 条测试的输出；`pytest.txt` 合并前那一版（315 条）的全量测试输出。
+- `patches/` 作者改文档用的补丁脚本原样（入库时的几版）；`checks/` 作者核对它的说法用的三个脚本（输出都没有存档；`verify-session2.py` 数错了工具名，见上表第 6 条）。
+- `reviews/` 只读审查的报告 `review-1.md`、审查者的变异脚本 `mutate-reviewer.py`、返修后的变异脚本 `mutate-after.py` 和它的输出 `mutation-after.txt`。
 
 ## 复现
 
-在一台有网关的 Linux 机器上：照 `harness/setup.sh`、`harness/setup-stubs.sh` 准备目录、key 文件和桩；起一个 Xvfb（`dt` 里写死了 `:97`）；把 `prompt.md` 的任务书原样交给一个不带项目知识的子代理（工作目录放在仓库之外）；它交报告后用 `checks/` 里的两个脚本核对。要走的人换成人时，把「看不见的显示器」那一段换成真实的桌面。
+在一台有网关的 Linux 机器上：照 `harness/setup.sh`、`harness/setup-stubs.sh` 准备目录、key 文件和桩；起一个 Xvfb（`dt` 里写死了 `:97`）；把 `prompt.md` 的任务书原样交给一个不带项目知识的子代理（工作目录放在仓库之外）；它交报告后用 `checks/` 里的脚本核对（记得把输出存下来）。要走的人换成人时，把「看不见的显示器」那一段换成真实的桌面。
+
+## 只读审查（合并前）和返修
+
+PR #63 的头提交 `dab2b29c` 由只读审查子代理（review-r33，会话默认路由）在 14:25–14:53 审了一遍：**不通过——1 条要改完才能合**，另有 4 条中等、13 条轻微（`reviews/review-1.md`，每条带文件行号和证据）。18 条全部处理：
+
+- 要改完才能合的那条：改了 `model-check.sh` 的输出，没改钉着它的旧测试 `scripts/tests/model_check_test.sh`（合并后它会变红）。已改，`pass=15 fail=0`。
+- 中等四条：新人用时四处写成「从下载 AppImage 算起」（实际从开始做算，clone 和下载都在内；从下载算要各减 2 分 49 秒）；「6 条测试守着」说大了（补到 14 条，变异 29 项全部变红）；PLAN 里「AC-10 未做；复跑人全是执行者本人」那一行没跟着改；被列为「给使用者」的发布树 README 还是旧的一键块（已同步 ⓪ 和 ②，并加了一条测试钉住两份 README 的一致）。
+- 轻微十三条里，本页更正的：计时起点、「10 条别扭」的说法（10 个卡点、11 条建议）、Waiting 的出处和那条没有核实的结论、`pkill` 来历的引用（原先引错了记录）、文件清单、`New…` 按钮在侧栏收成窄条时的位置、教程里「多出两行」「照上面第 1 条」两处措辞、`pgrep` 模式加方括号、AC-10 的复跑人（第 29 轮是从头复跑过两遍）。其余是提示：开发机的用户名和 key 文件所在的路径（只有路径）随本目录进了公开仓，记在 K-055；作者事后核对没有存档。
+- 审查者核实为真的：建群对话框、名字框、健康检查那段逐字、更新框在关了自动更新时不弹、约 140 MB、AC-10 改「部分通过」的依据、各处计数；产品代码只动了 `model-check.sh` 一行；入库的文件里没有 key、token 或带 token 的地址。

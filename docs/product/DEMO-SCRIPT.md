@@ -98,7 +98,7 @@ for p in $(pgrep -f 'resources/app/src/host[.]mjs'); do tr '\0' '\n' < /proc/"$p
 ### S6 [DS-Bot] 主路径：建成员，建群，派活，拿结果
 
 1. **建成员。** 点侧栏**顶部**工具条上的 **＋** 圆形图标按钮（悬停提示是 **New…**）→ **Create new Bot** → 名字框里只有灰色的占位文字「New Bot」，打上 `Recorder-A` → **Create**。建好后直接打开它的设置页。这个表单里没有职责栏：职责在 **Profile → Instructions** 里填，填完点到页面别处才保存，会出一条「Profile updated」。
-2. **建群。** 还是点那个 **＋**（**New…**）→ **Create group chat** → 顶上的输入框提示 **Choose the group admin**，先点 **Chief**（它那一行右边的 **Make admin** 不用点），再点 `Recorder-A`，各成一个可以叉掉的小标签；选完第一个成员后才会出现 **Create group chat** 按钮，点它。下面那个消息输入框留空，填了字会当成这个群的第一条消息发出去。建好后 Chief 标着 **Admin**，它会先打一句招呼。
+2. **建群。** 还是点那个 **＋**（**New…**）→ **Create group chat** → 顶上的输入框提示 **Choose the group admin**，先点 **Chief**（先点进去的会成为群管理员；它那一行右边的 **Make admin** 不用点），再点 `Recorder-A`，各成一个可以叉掉的小标签；选完第一个成员后才会出现 **Create group chat** 按钮，点它。下面那个消息输入框留空，填了字会当成这个群的第一条消息发出去。建好后 Chief 标着 **Admin**，它会先打一句招呼。
 3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**，接着打任务，发送。Chief 刚打完招呼时，发送键暂时是「Stop generating」，等它说完再发。
 4. **看结果。** 团队工作区 `~/DS Bot/` 里出现 `classroom-A.txt`，只有一行；群里 `Recorder-A` 回复文件名，Chief 核对后收尾。
 

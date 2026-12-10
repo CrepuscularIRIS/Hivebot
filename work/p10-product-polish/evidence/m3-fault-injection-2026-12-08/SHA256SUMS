@@ -5,10 +5,10 @@
 62c13a481b131883b4d3784292af81eb6fd2c308ad3407b25638f4fc4d56a9a5  ./manual-watch-readouts.txt
 d60f9b429393610d92afce7b1e1ce2cb46a233f46697eb48268c69401bb20d8e  ./model-check-real-gateway.txt
 e7cae9ea563921715affcf399772399709790996e2cd580e7e3cb2f6296b7fdb  ./model-check-test.txt
-a3cc6d80b8f3a6e63eca7e652877f802f1cf7ebd2b858580b3349879ac575e39  ./scripts/fault-injection-check.sh
-8460cee4a1f09235229e6fc997d12bfb77b1c97340294bd5dc0d04183da57563  ./scripts/fault-probe.mjs
+dfb6eb0fcdc898915bc7fb1270ec5bae94d68a590adf60cd6c72b9cbefa4a3d7  ./scripts/fault-injection-check.sh
+dc1bf1b26ea859b3143b65a872c50cab83210841132409ca00f45c91b8aba623  ./scripts/fault-probe.mjs
 1eb90a0f4ebf5d876c9322f086d8177b8be2452c55d881602245a0f66de5632e  ./scripts/gateway-proxy.mjs
-9e8587b5955efd72941abd615779a17c312ca18ad2ee2b50720e0a53fd49a71d  ./scripts/gui-up.sh
+eda2ec0f6c743a4762bd1c6de7327fa5007f837a6b947b96aba28d1b19124875  ./scripts/gui-up.sh
 bc27e90cfb14e230dcde33336812ee83b222266ded7fbccdb2488068bf1da8c7  ./shots-manual/01-gateway-down-card.png
 c6ab3c48f7fe30d85c80668c75aeff4933aeb00e59f45806f413c39d8bb0da40  ./shots-manual/02-offline-spinner-3m05s.png
 e7f8e93cac08a87045cd89a12302410d7300c18ca9b3c4948820032ae6dc284f  ./shots-manual/03-wrong-key-card.png

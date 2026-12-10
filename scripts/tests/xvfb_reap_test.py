@@ -199,7 +199,9 @@ def settle_tree(tmp_path):
     m15.mkdir(parents=True)
     m3.mkdir(parents=True)
     shutil.copyfile(REPO / SETTLE, m15 / 'settle-home.sh')
-    (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\n' + LAUNCHER_LINE + '\n'
+    (m3 / 'gui-up.sh').write_text('#!/usr/bin/env bash\n'
+                                  '[ -z "${SETTLE_LAUNCHER_RC:-}" ] || { echo "gui-up.sh：读不到网关 key，所以什么都没起（退出码 ${SETTLE_LAUNCHER_RC}）" >&2; exit "$SETTLE_LAUNCHER_RC"; }\n'
+                                  + LAUNCHER_LINE + '\n'
                                   'DS_BOT_HOME="$2/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
                                   'echo "page: DS Bot file:///x/squashfs-root/resources/app/src/start/start.html"\n', encoding='utf-8')
     (m3 / 'crash-probe.mjs').write_text('const cmd = process.argv[3];\n'
@@ -207,7 +209,9 @@ def settle_tree(tmp_path):
                                         'process.stdout.write(cmd === "ready" ? JSON.stringify({chief: {id: "c"}, worker: "session-1"}) : cmd === "paused-count" ? "0" : busy);\n',
                                         encoding='utf-8')
     # 假的 close-browser.mjs：等替身把自己的进程号写进 PIDFILE 之后关掉它（等法和 wait_window_test.py 里那条一样）
+    # 每次被调用都往 CLOSE_LOG（设了才记）里记一行：测试据此看收尾有没有往端口上说 Browser.close
     (m3 / 'close-browser.mjs').write_text('import fs from "node:fs";\n'
+                                          'if (process.env.CLOSE_LOG) fs.appendFileSync(process.env.CLOSE_LOG, "close-browser " + process.argv[2] + "\\n");\n'
                                           'const end = Date.now() + 15000;\n'
                                           'while (Date.now() < end) {\n'
                                           '  let pid = 0;\n'
@@ -221,7 +225,7 @@ def settle_tree(tmp_path):
 def settle_env(root, home, disp, tmp_path, busy=False):
     return {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(REPO), 'FAKE_APP': str(tmp_path / 'x' / 'squashfs-root' / 'dsbot'),
             'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(tmp_path / 'standin.pid'),
-            'SETTLE_CLOSE_WAIT': '2', 'TMPDIR': str(tmp_path), 'SETTLE_FAKE_BUSY': '1' if busy else ''}
+            'SETTLE_CLOSE_WAIT': '2', 'TMPDIR': str(tmp_path), 'SETTLE_FAKE_BUSY': '1' if busy else '', 'CLOSE_LOG': str(tmp_path / 'close.log')}
 
 
 def fake_app_pids(name):
@@ -281,6 +285,8 @@ def test_the_settle_script_closes_its_app_and_reaps_the_xvfb_when_it_is_interrup
             assert p.returncode == 143, (p.returncode, out, err)
             assert '安顿好了' not in out and '收尾：' not in out, out          # 没安顿好；打断那条路上只关不说
             assert fake_app_pids(env['FAKE_APP']) == [], '被打断之后它起的应用还活着'
+            assert xvfb_pids(disp) == [], '被打断之后 Xvfb 还在'
+            assert pathlib.Path(env['CLOSE_LOG']).exists(), '没有往调试口说 Browser.close，应用不会自己退'
             assert xvfb_pids(disp) == [], '被打断之后它起的 Xvfb 还在'
             assert list(tmp_path.glob('settle-xvfb.*')) == []
         finally:
@@ -289,6 +295,25 @@ def test_the_settle_script_closes_its_app_and_reaps_the_xvfb_when_it_is_interrup
         if p.poll() is None:
             p.kill()
             p.communicate()
+        kill_xvfb(disp)
+
+
+def test_the_settle_script_does_not_close_anything_when_the_launcher_started_nothing(tmp_path):
+    """整改复查 N2：启动器读不到 key（退出码 3）时什么都没起，安顿脚本原样带出 3。这时收尾不能往端口上说 Browser.close——
+    端口上可能是别的 home 的应用（close-browser.mjs 不认 home）。这个 home 上没有应用和引擎，就什么都不发。"""
+    need_reap_allowed()
+    root, script = settle_tree(tmp_path)
+    home = tmp_path / 'home-fresh'
+    home.mkdir()
+    disp = unique_display()
+    env = dict(settle_env(root, home, disp, tmp_path), SETTLE_LAUNCHER_RC='3')
+    r = subprocess.run(['bash', str(script), str(root), str(home), disp, '9443', '240'], cwd=str(REPO), env=env, capture_output=True, text=True, timeout=60)
+    try:
+        assert r.returncode == 3 and '启动器的退出码 3' in r.stderr, (r.returncode, r.stdout, r.stderr)
+        assert not pathlib.Path(env['CLOSE_LOG']).exists(), '什么都没起，却往端口上说了 Browser.close'
+        assert fake_app_pids(env['FAKE_APP']) == [] and xvfb_pids(disp) == []
+    finally:
+        kill_app(env['FAKE_APP'])
         kill_xvfb(disp)
 
 
@@ -319,7 +344,7 @@ def code_lines(text):
 
 def last_exit_trap(text):
     """脚本里最后挂的那个 EXIT trap（后挂的会把先挂的顶掉，所以只有最后一个算数）。"""
-    traps = [l for l in code_lines(text) if re.search(r'\btrap\b.*\bEXIT\b', l)]
+    traps = [l for l in code_lines(text) if re.search(r"\btrap\b.*\bEXIT\b", re.sub(r'\s+#.*$', '', l))]     # 只看代码，不看行尾注释
     assert traps
     return traps[-1]
 
@@ -344,7 +369,11 @@ def test_every_caller_of_the_launcher_now_handles_the_xvfb():
             deleted_before = any(j < launch[0] and re.search(r'rm -f ("?)%s\b' % re.escape(tok), lines[j]) for j in range(len(lines)))
             assert made_with_mktemp or deleted_before, (rel, tok, 'pidfile 不是一次性的：调启动器之前要先删掉上一次留下的')
         assert re.search(r'^\s*\. "\$REPO/scripts/lib/xvfb\.sh"', text, re.M), (rel, '要 source 库')
-        assert any('declare -F xvfb_reap_pidfile >/dev/null' in l for l in code), (rel, 'source 之后要确认函数在（文件可能是空的，或者不是这一份）')
+        guards = [l for l in code if 'declare -F xvfb_reap_pidfile' in l]
+        assert len(guards) == 1, (rel, guards, 'source 之后要确认函数在，而且只确认一次')
+        # 确认不在就退出 2（判定库版走 v_refuse 2）。把「退出 2」拆掉这条也要红（整改复查 N5：以前只看有没有 declare -F 这几个字，
+        # 复查者把 exit 2 改成 true，这里照样通过）
+        assert re.search(r'^\s*\. "\$REPO/scripts/lib/xvfb\.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null \|\| (?:\{ .*exit 2;? \}|v_refuse 2 )', guards[0]), (rel, guards[0])
         last = last_exit_trap(text)
         if 'xvfb_reap_pidfile ' in last:
             body = last
@@ -359,12 +388,42 @@ def test_every_caller_of_the_launcher_now_handles_the_xvfb():
         assert not re.search(r'bot-reap', text), (rel, '清 Xvfb 只走库函数，不自己调 bot-reap')
 
 
+# 取不到库函数时什么都还没起就退出 2：四份能在起任何东西之前走到那一行的判据，整份跑一遍（安顿脚本的在上面；判定库版那份离开
+# scripts/lib/verdict.sh 走不到那一行，由上面的写法检查守着）
+GUARD_RUNS = pytest.mark.parametrize('rel, make_args', [
+    (ACCEPT, lambda tmp, disp: []),
+    (IDLE, lambda tmp, disp: [tmp, tmp, disp, '9447', tmp / 'shots']),
+    (FOOT, lambda tmp, disp: [tmp, tmp, tmp / 'shots', 'File & shell'])
+    ], ids=['accept', 'idle-look', 'ui-footprint'])
+# （证据目录里那份 fault-injection-check.sh 是原样留着的历史脚本：仓库位置按它自己所在的目录算，不看 HIVEBOT_REPO，这条走不到守卫那一行）
+
+
+@GUARD_RUNS
+def test_the_callers_refuse_to_start_when_the_library_has_no_such_function(tmp_path, rel, make_args):
+    """整改复查 N5：这一条以前只有写法检查。库文件在、里面没有这个函数：什么都还没起就退出 2，话说在 stderr 上。"""
+    need_reap_allowed()
+    bad = tmp_path / 'badrepo/scripts/lib'
+    bad.mkdir(parents=True)
+    (bad / 'xvfb.sh').write_text('# 文件在，但是空的\n', encoding='utf-8')
+    disp = unique_display()
+    env = {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(tmp_path / 'badrepo'), 'ACCEPT_APPIMAGE': __file__, 'ACCEPT_SQUASHFS_ROOT': str(REPO), 'ACCEPT_DIR': str(tmp_path / 'acc')}
+    r = subprocess.run(['bash', str(REPO / rel), *[str(a) for a in make_args(tmp_path, disp)]], env=env, capture_output=True, text=True, timeout=60)
+    try:
+        assert r.returncode == 2 and 'xvfb_reap_pidfile' in r.stderr, (r.returncode, r.stdout, r.stderr)
+        assert xvfb_pids(disp) == [] and not (tmp_path / 'acc').exists() and not list(tmp_path.rglob('*.pid')), ('说什么都没起，却起了东西', r.stdout, r.stderr)
+    finally:
+        kill_xvfb(disp)
+
+
 # 把收尾写成一个函数、EXIT trap 调它的三份判据：抽出来的函数、要配的桩、收尾函数的名字、变量
-IDLE_FUNCS = (['cleanup', 'row', 'app_count'], ['engines() { echo 0; }'], 'cleanup')
-FOOT_FUNCS = (['cleanup', 'app_count'], [], 'cleanup')
-FI_FUNCS = ['PROBE', 'app_count', 'close_app', 'proxy_stop', 'launch', 'on_exit']
+# 空闲观感那份的 app_count 数的是本用户全部 DS-Bot 主进程（机器上另有 DS-Bot 在跑时它不为 0）：台子里换成只数替身的（整改复查 N11）。
+# 界面核对、故障注入两份用的是脚本自己的 my_pids（按进程环境里的 DS_BOT_HOME 认「自己起的」），原样抽出来跑。
+COUNT_STAND_IN = 'app_count() { pgrep -u "$(id -u)" -f "^${FAKE_APP}( |$)" 2>/dev/null | wc -l; }'
+IDLE_FUNCS = (['cleanup', 'row'], ['engines() { echo 0; }', COUNT_STAND_IN], 'cleanup')
+FOOT_FUNCS = (['cleanup', 'my_pids'], [], 'cleanup')
+FI_FUNCS = ['PROBE', 'app_count', 'my_pids', 'close_app', 'proxy_stop', 'launch', 'on_exit']
 IDLE_ENV = lambda s: dict(HERE=str(s.here), CDP='9447', DISP=s.disp, REPO=str(REPO), SHOTS=str(s.shots), H=str(s.home), TRIAL=str(s.work), APP_V='0.4.7', DONE=0, FAILS=0, PF=str(s.shots / 'xvfb.pid'))
-FOOT_ENV = lambda s: dict(HERE=str(s.here), PORT='9444', DISP=s.disp, REPO=str(REPO), XVF=str(s.shots / 'xvfb.pid'), XYERR=str(s.work / 'xyerr'), TRIAL=str(s.work), H=str(s.home), SHOTS=str(s.shots), DONE=0, PF=str(s.shots / 'xvfb.pid'))
+FOOT_ENV = lambda s: dict(HERE=str(s.here), PORT='9444', DISP=s.disp, REPO=str(REPO), XVF=str(s.shots / 'xvfb.pid'), XYERR=str(s.work / 'xyerr'), TRIAL=str(s.work), H=str(s.home), SHOTS=str(s.shots), PF=str(s.shots / 'xvfb.pid'))
 CLEANUPS = [(IDLE, *IDLE_FUNCS, IDLE_ENV), (FOOT, *FOOT_FUNCS, FOOT_ENV)]
 FI_ENV = lambda s: dict(HERE=str(s.here), CDP='9445', T=str(s.t), CTL=str(s.t / 'fi-proxy.ctl'), DISP=s.disp, REPO=str(REPO), XVF=str(s.t / 'fi-xvfb.pid'), H=str(s.home), PF=str(s.t / 'fi-xvfb.pid'))
 
@@ -377,9 +436,11 @@ FAKE_NODE = '#!/usr/bin/env bash\n' \
 # 调启动器之后先等替身把进程号写下来（真的启动器要等到团队窗口页才返回，这个是立刻返回）
 WAIT_APP = 'for _ in $(seq 1 100); do [ -s "$FAKE_PIDFILE" ] && break; sleep 0.1; done'
 # 假的启动器：像真的那样起一个替身应用（环境里带着这个 home 的 DS_BOT_HOME）。FAKE_LAUNCHER_FAIL=1 时什么都不起、退出 4（像「没等到团队窗口页」）
+# FAKE_LAUNCHER_HANG=<秒>：起了应用之后先等这么多秒再返回（像真的启动器：应用一起来就在了，团队窗口页最多再等 60 秒）
 FAKE_LAUNCHER = ('#!/usr/bin/env bash\n'
                  '[ -z "${FAKE_LAUNCHER_FAIL:-}" ] || { echo "gui-up.sh：没等到团队窗口页（退出码 4）" >&2; exit 4; }\n'
                  'DS_BOT_HOME="$2/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
+                 '[ -z "${FAKE_LAUNCHER_HANG:-}" ] || sleep "$FAKE_LAUNCHER_HANG"\n'
                  'echo "page: Chief — DS Bot http://127.0.0.1:1/"\n')
 
 
@@ -414,17 +475,23 @@ class Stage:
         self.standin_pidfile = tmp_path / 'standin.pid'
         self.app_proc = self.proxy_proc = None
 
-    def start_app(self):
-        self.app_proc = subprocess.Popen(['bash', '-c', 'exec -a "$FAKE_APP" bash -c "$STAND_IN"'], stdout=DEVNULL, stderr=DEVNULL, start_new_session=True,
-                                         env={'PATH': os.environ['PATH'], 'FAKE_APP': self.app,
-                                              'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(self.standin_pidfile)})
+    def start_app(self, home=None):
+        """替身应用。home 给了，它的进程环境里就带着这个 home 的 DS_BOT_HOME（启动器就是这么起应用的：判据靠它认「自己起的」）；不给就是别的 home 的。"""
+        env = {'PATH': os.environ['PATH'], 'FAKE_APP': self.app, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(self.standin_pidfile)}
+        if home is not None:
+            env['DS_BOT_HOME'] = str(home / '.ds-bot')
+        self.app_proc = subprocess.Popen(['bash', '-c', 'exec -a "$FAKE_APP" bash -c "$STAND_IN"'], stdout=DEVNULL, stderr=DEVNULL, start_new_session=True, env=env)
         assert wait_for(lambda: self.standin_pidfile.exists() and fake_app_pids(self.app)), '替身应用没起来'
 
-    def start_proxy(self):
-        ctl = self.t / 'fi-proxy.ctl'
+    def start_proxy(self, mine=True):
+        """替身转发：状态写在控制文件里，写到 quit 它就退（和真的一样）。mine=True：控制文件和 pid 文件都在这份判据自己的位置
+        （$T/fi-proxy.ctl、$T/fi-proxy.pid）；mine=False：放在别处——「别人的转发」，判据的收尾不该碰它。"""
+        ctl = self.t / 'fi-proxy.ctl' if mine else self.work / 'someone-else.ctl'
+        pidf = self.t / 'fi-proxy.pid' if mine else self.work / 'someone-else.pid'
+        self.proxy_ctl, self.proxy_pidfile = ctl, pidf
         self.proxy_proc = subprocess.Popen(['bash', '-c', 'while [ "$(cat "$CTL" 2>/dev/null)" != quit ]; do sleep 0.2; done'],
                                            stdout=DEVNULL, stderr=DEVNULL, start_new_session=True, env={'PATH': os.environ['PATH'], 'CTL': str(ctl)})
-        (self.t / 'fi-proxy.pid').write_text('%d\n' % self.proxy_proc.pid, encoding='utf-8')
+        pidf.write_text('%d\n' % self.proxy_proc.pid, encoding='utf-8')
 
     def app_gone(self):
         return wait_for(lambda: fake_app_pids(self.app) == [])
@@ -432,9 +499,8 @@ class Stage:
     def proxy_gone(self):
         return wait_for(lambda: self.proxy_proc.poll() is not None)
 
-    def run(self, funcs, stubs, body, env, launcher=False, fail=False):
-        """把脚本里的函数原样抽出来，配上变量、替身和一段要执行的代码（body：脚本里的 trap 行、调启动器那一行……），跑一次。
-        launcher=True 时在 HERE 下放一份假的启动器（替身应用由它起）。返回 (结果, 假 node 被调用的记录)。"""
+    def prepare(self, funcs, stubs, body, env, launcher, fail, hang):
+        """搭台子：假的 node（记调用、按调用关替身）、假的启动器、抽出函数 + body 的脚本。返回 (脚本路径, 环境, node 的记录文件)。"""
         bindir = self.work / 'bin'
         bindir.mkdir(exist_ok=True)
         (bindir / 'node').write_text(FAKE_NODE, encoding='utf-8')
@@ -448,16 +514,30 @@ class Stage:
             (self.here / 'gui-up.sh').write_text(FAKE_LAUNCHER, encoding='utf-8')
             (self.here / 'gui-up.sh').chmod(0o755)
         e = {'PATH': str(bindir) + ':' + os.environ['PATH'], 'REAL_REPO': str(REPO), 'FAKE_NODE_LOG': str(log), 'FAKE_PIDFILE': str(self.standin_pidfile),
-             'FAKE_APP': self.app, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(self.standin_pidfile), 'FAKE_LAUNCHER_FAIL': '1' if fail else ''}
+             'FAKE_APP': self.app, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(self.standin_pidfile), 'FAKE_LAUNCHER_FAIL': '1' if fail else '',
+             'FAKE_LAUNCHER_HANG': str(hang or '')}
         e.update({k: str(v) for k, v in env.items()})
         pathlib.Path(env['PF']).write_text('%d\n' % self.xvfb, encoding='utf-8')      # 启动器起了 Xvfb 之后留下的记录
+        return sh, e, log
+
+    def run(self, funcs, stubs, body, env, launcher=False, fail=False, hang=0):
+        """把脚本里的函数原样抽出来，配上变量、替身和一段要执行的代码（body：脚本里的 trap 行、调启动器那一行……），跑完一次。
+        launcher=True 时在 HERE 下放一份假的启动器（替身应用由它起）。返回 (结果, 假 node 被调用的记录)。"""
+        sh, e, log = self.prepare(funcs, stubs, body, env, launcher, fail, hang)
         r = subprocess.run(['bash', str(sh)], env=e, capture_output=True, text=True, timeout=180)
         return r, log.read_text(encoding='utf-8').splitlines()
+
+    def start(self, funcs, stubs, body, env, launcher=False, fail=False, hang=0):
+        """和 run 一样的台子，但不等它跑完：返回进程（自成进程组，可以给整组发信号——像 Ctrl-C）。"""
+        sh, e, log = self.prepare(funcs, stubs, body, env, launcher, fail, hang)
+        return subprocess.Popen(['bash', str(sh)], env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, start_new_session=True)
 
     def close(self):
         if self.proxy_proc is not None and self.proxy_proc.poll() is None:
             self.proxy_proc.kill()
             self.proxy_proc.wait()
+        for p in fake_app_pids(self.app):      # 被打断的用例里替身是假启动器起的（另一个会话），按名字再清一遍
+            os.kill(p, signal.SIGKILL)
         kill_app(self.app)
         kill_xvfb(self.disp)
 
@@ -470,12 +550,12 @@ def closes(calls):
 def test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_cut_short(tmp_path, rel, funcs, stubs, name, make_env):
     """判据中途被打断（没跑到结尾，EXIT trap 调到收尾）：先关掉它起的应用，再清它起的 Xvfb。
     只读审查指出这两份以前只清 Xvfb、不关应用（应用是 setsid 起的，收不到终端的信号）。这里直接调收尾函数；
-    「起来了之后才挂上这个收尾」那一行由下面两条测试守着。"""
+    「启动器还没返回时被打断」由下面两条测试守着。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
         env = make_env(s)
-        s.start_app()
+        s.start_app(home=s.home)
         if rel == FOOT:
             pathlib.Path(env['XYERR']).write_text('', encoding='utf-8')      # 读下拉那一项时留下的临时文件
         r, calls = s.run([(rel, f) for f in funcs], stubs, name + '\necho "rc=$?"\n', env)
@@ -494,12 +574,13 @@ def test_the_exit_cleanup_closes_the_app_and_reaps_the_xvfb_when_the_script_is_c
 
 @pytest.mark.parametrize('rel, funcs, stubs, name, make_env', CLEANUPS, ids=['idle-look', 'ui-footprint'])
 def test_the_exit_cleanup_does_not_close_anything_twice_after_a_normal_end(tmp_path, rel, funcs, stubs, name, make_env):
-    """正常收尾之后（应用已经关了；界面核对那份还记了 DONE）：EXIT trap 只清 Xvfb，不再去关一次。"""
+    """正常收尾之后（应用已经关了）：EXIT trap 只清 Xvfb，不再去关一次。界面核对那份看这个 home 上还有没有自己的应用；空闲观感那份自己记 DONE。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
         env = make_env(s)
-        env['DONE'] = 1          # 判据跑完（界面核对：结尾那次 close-browser 已经做过；空闲观感：打 PASS）
+        if rel == IDLE:
+            env['DONE'] = 1      # 空闲观感：打 PASS 之后它的收尾不再说 close-browser
         r, calls = s.run([(rel, f) for f in funcs], stubs, name + '\necho "rc=$?"\n', env)
         assert xvfb_pids(s.disp) == [], '收尾没清 Xvfb'
         # 空闲观感那份照旧向（已经关掉的）调试口说一次 close-browser：端口已经没人听，什么也不会发生；界面核对那份不多这一次
@@ -511,27 +592,89 @@ def test_the_exit_cleanup_does_not_close_anything_twice_after_a_normal_end(tmp_p
         s.close()
 
 
-def foot_body(s, tail, fail=False):
-    """界面核对那份从挂 trap 到调启动器的这一段，原样：两行 trap、调启动器那一行、它后面那行（把收尾换成 cleanup），再接 tail。"""
-    launch, after = launcher_line_and_next(FOOT, 'XVFB_PIDFILE="$XVF" bash "$HERE/gui-up.sh"')
-    assert after.startswith('trap cleanup EXIT'), ('调启动器之后的第一行代码应该是把收尾换成 cleanup：', after)
-    # 起界面之前的那两行 trap 原样；启动器没起来界面时，脚本在调启动器那一行里就退出了（|| { …; exit 1; }），走不到把收尾换成 cleanup 的那一行
-    before = [l for l in trap_lines(FOOT) if l != after]
-    assert len(before) == 2, before
-    later = [] if fail else [after]
-    r, calls = s.run([(FOOT, f) for f in FOOT_FUNCS[0]], FOOT_FUNCS[1], '\n'.join(before + [launch] + later + [tail]) + '\n', FOOT_ENV(s), launcher=True, fail=fail)
+def foot_body(s, tail, fail=False, hang=0, start=False):
+    """界面核对那份从挂 trap 到调启动器的这一段，原样：两行 trap（先挂收尾、再挂被打断时退出 143）、调启动器那一行，再接 tail。
+    启动器没起来界面时脚本在调启动器那一行里就退出了（|| { …; exit 1; }），tail 走不到。start=True 时不等它跑完，返回进程。"""
+    launch, _ = launcher_line_and_next(FOOT, 'XVFB_PIDFILE="$XVF" bash "$HERE/gui-up.sh"')
+    before = trap_lines(FOOT)
+    assert len(before) == 2 and before[0].startswith('trap cleanup EXIT') and 'exit 143' in before[1], before      # 收尾在调启动器之前就挂着；被打断时退出 143
+    body = '\n'.join(before + [launch, tail]) + '\n'
+    if start:
+        return s.start([(FOOT, f) for f in FOOT_FUNCS[0]], FOOT_FUNCS[1], body, FOOT_ENV(s), launcher=True, hang=hang)
+    r, calls = s.run([(FOOT, f) for f in FOOT_FUNCS[0]], FOOT_FUNCS[1], body, FOOT_ENV(s), launcher=True, fail=fail)
     return r, calls, FOOT_ENV(s)
 
 
+def fi_body(s, tail, hang=0, start=False):
+    """故障注入那份：两行 trap 原样，再接 tail（launch 是脚本自己的函数，替身应用由假启动器起）。start=True 时不等它跑完，返回进程。"""
+    traps = trap_lines(FI)
+    assert len(traps) == 2 and traps[0].startswith('trap on_exit EXIT') and 'exit 143' in traps[1], traps      # 收尾从调启动器之前就挂着；被打断时退出 143
+    body = '\n'.join(traps + [tail]) + '\n'
+    if start:
+        return s.start([(FI, f) for f in FI_FUNCS], [], body, FI_ENV(s), launcher=True, hang=hang)
+    r, calls = s.run([(FI, f) for f in FI_FUNCS], [], body, FI_ENV(s), launcher=True)
+    return r, calls
+
+
+SIGNALS = ['sigint-to-the-group', 'sigterm-to-the-script-only']
+
+
+def interrupt(p, how):
+    """Ctrl-C 是给整个前台进程组发 SIGINT（启动器也收得到）；kill <脚本的进程号> 只给脚本自己发 SIGTERM（启动器收不到，
+    bash 要等它返回才处理这个信号）。两种都算「被打断」。"""
+    if how == 'sigint-to-the-group':
+        os.killpg(p.pid, signal.SIGINT)
+    else:
+        p.send_signal(signal.SIGTERM)
+
+
+def finish_interrupted(p, secs=60):
+    """被打断的脚本自己收尾（关应用最多等十几秒）；过了 secs 秒还没退就杀掉整组，别留在机器上。"""
+    try:
+        return p.communicate(timeout=secs)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        return p.communicate()
+
+
+def came_up(s):
+    """替身应用起来过（它把自己的进程号写下来了；跑完之后它多半已经退了，所以不看它还在不在）。"""
+    return s.standin_pidfile.exists() and s.standin_pidfile.read_text(encoding='utf-8').strip() != ''
+
+
+def stand_in_alive(s):
+    return came_up(s) and fake_app_pids(s.app) != []
+
+
+@pytest.mark.parametrize('how', SIGNALS)
+def test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_while_the_launcher_is_still_waiting(tmp_path, how):
+    """启动器要等团队窗口页、最多 60 秒，这期间应用已经起来了（setsid 起的，收不到终端的信号）。这期间被打断也要先关掉自己起的应用，
+    再清 Xvfb，退出 143。整改复查 N1：第二版把关应用的收尾放在「启动器返回之后」才挂，这个窗口里应用留着（复查者用实验证实）。"""
+    need_reap_allowed()
+    s = Stage(tmp_path)
+    p = None
+    try:
+        p = foot_body(s, 'echo "launcher returned"', hang=6, start=True)
+        assert wait_for(lambda: stand_in_alive(s), 30), '替身应用没起来，没法打断'
+        interrupt(p, how)
+        out, err = finish_interrupted(p)
+        assert p.returncode == 143 and 'launcher returned' not in out, (how, p.returncode, out, err)
+        assert s.app_gone() and xvfb_pids(s.disp) == [], (how, '被打断之后应用或 Xvfb 还在', out, err)
+    finally:
+        if p is not None and p.poll() is None:
+            finish_interrupted(p)
+        s.close()
+
+
 def test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gui_came_up(tmp_path):
-    """界面三处核对：界面起来了之后被打断（给脚本自己发 SIGTERM）——先关应用，再清 Xvfb，退出 143；起界面之前的那两行 trap 原样带着走。
+    """界面三处核对：启动器返回、界面起来了之后被打断（给脚本自己发 SIGTERM）——先关应用，再清 Xvfb，退出 143。
     第一版用 UP=1 记「起来了」，标志是在测试没走到的地方置的，删掉它没有测试变红（变异 N13、N17 存活）。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
         r, calls, env = foot_body(s, WAIT_APP + '; kill -TERM $$')
         assert r.returncode == 143, (r.returncode, r.stdout, r.stderr)
-        assert s.standin_pidfile.exists(), '替身应用没起来过'
+        assert came_up(s), '替身应用没起来过'
         assert s.app_gone() and xvfb_pids(s.disp) == [], ('被打断之后应用或 Xvfb 还在', r.stdout, r.stderr, calls)
         assert len(closes(calls)) == 1, calls
     finally:
@@ -539,7 +682,7 @@ def test_the_ui_footprint_check_closes_its_app_when_it_is_cut_short_after_the_gu
 
 
 def test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end(tmp_path):
-    """界面三处核对走完：结尾那次 close-browser 之后记 DONE，EXIT trap 不再关一次。"""
+    """界面三处核对走完：结尾那次 close-browser 之后应用已经退了，EXIT trap 不再关一次。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
@@ -554,7 +697,7 @@ def test_the_ui_footprint_check_closes_its_app_once_when_it_runs_to_the_end(tmp_
 
 
 def test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up(tmp_path):
-    """启动器没起来界面（退出码 4）：脚本退出 1，这时还没有应用要关，只清 Xvfb。"""
+    """启动器没起来界面（退出码 4）：脚本退出 1。启动器自己把它起的应用关掉了，这里没有这个 home 的应用可关——只清 Xvfb。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
@@ -566,20 +709,51 @@ def test_the_ui_footprint_check_reaps_the_xvfb_when_the_gui_never_came_up(tmp_pa
         s.close()
 
 
-def fi_body(s, tail):
-    """故障注入那份：所有 trap 行原样，再接 tail（launch 是脚本自己的函数，替身应用由假启动器起）。"""
-    return s.run([(FI, f) for f in FI_FUNCS], [], '\n'.join(trap_lines(FI) + [tail]) + '\n', FI_ENV(s), launcher=True)
+def test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own(tmp_path):
+    """启动器失败那条路上，端口上可能是别的 home 的应用：收尾只认这个 home 的应用（进程环境里的 DS_BOT_HOME），别人的不碰。
+    这里摆一个别的 home 的应用（没有这个 home 的 DS_BOT_HOME），让启动器失败，看收尾动不动它。"""
+    need_reap_allowed()
+    s = Stage(tmp_path)
+    try:
+        s.start_app()          # 没有 DS_BOT_HOME：不是这个脚本起的
+        r, calls, env = foot_body(s, '', fail=True)
+        assert r.returncode == 1 and 'R0 FAIL' in r.stdout, (r.returncode, r.stdout, r.stderr)
+        assert fake_app_pids(s.app), '别人的应用被动了'
+        assert closes(calls) == [] and xvfb_pids(s.disp) == [], ('不该关别人的应用；Xvfb 要清', calls)
+    finally:
+        s.close()
+
+
+@pytest.mark.parametrize('how', SIGNALS)
+def test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting(tmp_path, how):
+    """故障注入：第一次启动器还在等团队窗口页时被打断——先关掉自己起的应用、停掉自己的转发，再清 Xvfb，退出 143（整改复查 N1）。"""
+    need_reap_allowed()
+    s = Stage(tmp_path)
+    p = None
+    try:
+        s.start_proxy()
+        p = fi_body(s, 'launch "$T/no-such.env" gui-g0; echo "launcher returned"', hang=6, start=True)
+        assert wait_for(lambda: stand_in_alive(s), 30), '替身应用没起来，没法打断'
+        interrupt(p, how)
+        out, err = finish_interrupted(p)
+        assert p.returncode == 143 and 'launcher returned' not in out, (how, p.returncode, out, err)
+        assert s.app_gone(), (how, '被打断之后应用还活着', out, err)
+        assert s.proxy_gone() and not (s.t / 'fi-proxy.pid').exists(), (how, '被打断之后转发还在', out, err)
+        assert xvfb_pids(s.disp) == [], '被打断之后 Xvfb 还在'
+    finally:
+        if p is not None and p.poll() is None:
+            finish_interrupted(p)
+        s.close()
 
 
 def test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short(tmp_path):
-    """故障注入：界面起来了、转发在跑，这时被打断——先关应用、停转发，再清 Xvfb，退出 143。
-    第一版用 APP_UP=1 记「起来了」，删掉它没有测试变红（变异 N17 存活）；现在「起来了之后才挂上关应用的收尾」这一行由 launch 自己做，这里真的调 launch。"""
+    """故障注入：界面起来了、转发在跑，这时被打断——先关应用、停转发，再清 Xvfb，退出 143。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
         s.start_proxy()
         r, calls = fi_body(s, 'launch "$T/no-such.env" gui-g0; ' + WAIT_APP + '; kill -TERM $$')
-        assert s.standin_pidfile.exists(), '替身应用没起来过'
+        assert came_up(s), '替身应用没起来过'
         assert r.returncode == 143, (r.returncode, r.stdout, r.stderr)
         assert s.app_gone(), ('被打断之后应用还活着', r.stdout, r.stderr, calls)
         assert s.proxy_gone() and not (s.t / 'fi-proxy.pid').exists(), ('被打断之后转发还在', r.stdout, r.stderr)
@@ -590,15 +764,16 @@ def test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is
 
 
 def test_the_fault_injection_check_leaves_someone_elses_app_and_proxy_alone(tmp_path):
-    """故障注入那份的开头：「已经有一个 DS-Bot 在跑」时退出 1，那时候它自己什么都没起——收尾不能去关别人的应用、停别人的转发。自己记下的 Xvfb 照清。"""
+    """故障注入那份的开头：「已经有一个 DS-Bot 在跑」时退出 1，那时候它自己什么都没起——收尾不能去关别人的应用、停别人的转发。
+    别人的应用是别的 home 的（DS_BOT_HOME 不是这个 home），别人的转发记在别处。自己记下的 Xvfb 照清。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
         s.start_app()
-        s.start_proxy()
+        s.start_proxy(mine=False)
         r, calls = fi_body(s, 'echo "RESULT: FAIL (1)"; exit 1')
         assert r.returncode == 1 and 'RESULT: FAIL (1)' in r.stdout, (r.returncode, r.stdout, r.stderr)
-        assert fake_app_pids(s.app) and s.proxy_proc.poll() is None and (s.t / 'fi-proxy.pid').exists(), '别人的应用或转发被动了'
+        assert fake_app_pids(s.app) and s.proxy_proc.poll() is None and s.proxy_pidfile.exists(), '别人的应用或转发被动了'
         assert closes(calls) == [] and xvfb_pids(s.disp) == [], ('不该关应用；Xvfb 要清', calls)
     finally:
         s.close()
@@ -608,6 +783,7 @@ def test_the_fault_injection_check_does_not_close_anything_twice_after_a_normal_
     need_reap_allowed()
     s = Stage(tmp_path)
     try:
+        s.start_proxy()
         r, calls = fi_body(s, 'launch "$T/no-such.env" gui-g0; ' + WAIT_APP + '; close_app; proxy_stop; echo "RESULT: PASS"; exit 0')
         assert r.returncode == 0 and 'RESULT: PASS' in r.stdout and r.stderr == '', (r.returncode, r.stdout, r.stderr)
         assert s.app_gone() and xvfb_pids(s.disp) == [], ('应用或 Xvfb 还在', r.stdout, r.stderr)
@@ -623,6 +799,9 @@ def test_the_verdict_library_fault_injection_script_reaps_the_same_way_as_the_ot
     assert any('declare -F xvfb_reap_pidfile >/dev/null' in l for l in code), 'source 之后要确认函数在'
     assert 'xvfb_reap_pidfile "$XVFB_PIDFILE" "$DISP" "$REPO"' in text
     assert 'bot-reap' not in text
+    # 它自己起 Xvfb 的那一处（不经过启动器）也要在仓库根目录下起：scripts/bot-reap 只清工作目录（或命令行）在它白名单里的进程
+    # （整改复查 N6：只读审查 A4 的改法只覆盖了启动器那三份）
+    assert re.search(r'^\(cd "\$REPO" && setsid nohup Xvfb "\$DISP"', text, re.M), '起 Xvfb 之前要先 cd 到仓库根'
 
 
 def test_the_launcher_starts_its_xvfb_from_inside_the_checkout():

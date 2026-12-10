@@ -1,0 +1,20 @@
+repo: af80569b 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+01-pytest              rc=0（期望 0）一致  用时 124 秒  295 passed in 123.34s (0:02:03)
+02-fresh-boot          rc=0（期望 0）一致  用时 113 秒  RESULT: PASS on DS-Bot 0.4.7（repo af80569b；试验目录 /tmp/r32-accept3/trial）
+02b-settle             rc=0（期望 0）一致  用时 15 秒  
+03-startup-timing      rc=0（期望 0）一致  用时 12 秒  
+04-exit-code-4         rc=4（期望 4）一致  用时 64 秒  
+04 之后：app=0 engines=0
+04b-settle             rc=0（期望 0）一致  用时 31 秒  
+05-crash-recovery      rc=0（期望 0）一致  用时 183 秒  RESULT: PASS on DS-Bot 0.4.7（repo af80569b；试验目录 /tmp/r32-accept3/trial）
+06-idle-look           rc=0（期望 0）一致  用时 89 秒  RESULT: PASS on DS-Bot 0.4.7（repo af80569b；试验目录 /tmp/r32-accept3/trial）
+07-ui-footprint        rc=0（期望 0）一致  用时 56 秒  RESULT: PASS
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 91 秒  RESULT: PASS on DS-Bot 0.4.7（repo af80569b；试验目录 /tmp/r32-accept3/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 1 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 141 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 150 秒  10:34:46	T+145.9	RESULT: PASS on DS-Bot 0.4.7（repo 0ab14fe；Ubuntu 24.04.5 LTS；运行目录 /tmp/r32-accept3/ac1-run）
+12-demo                rc=4（期望 0）不一致  用时 203 秒  [10:38:12 T+202.5s] RESULT: ABORTED on 演示——判据没跑完，只到上面最后一行为止；不能当通过
+结束时：app=1 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 10:38:12
+和期望一致的步骤：13；不一致的步骤：1

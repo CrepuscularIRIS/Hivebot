@@ -56,6 +56,22 @@ def run_wait_quiet(cases):
     return json.loads(r.stdout)
 
 
+def run_wait_quiet_command(cases):
+    """用假的 evaluate、假的时钟驱动探针里 wait-quiet 这一支的接线（waitQuietCommand），不连调试口。
+    cases：[{states: […], ms}]，states 是 "quiet"（每次读数都安静）或者一串读数 → [{out, code, expr}]（code 4 = 退出码 4；expr 是不是原样的 STATE）。"""
+    code = '\n'.join('const %s = %s;' % (n, const_source(n)) for n in ('CHIEF', 'OTHERS', 'QUIET', 'sleep', 'STATE'))
+    code += '\nconst waitQuiet = ' + arrow_source('waitQuiet') + ';'
+    code += '\nconst waitQuietCommand = ' + arrow_source('waitQuietCommand') + ';'
+    code += ('\nconst CASES = ' + json.dumps(cases) + ';\n;(async () => { const log = []; for (const c of CASES) { let i = 0, clock = 0, seen = [];'
+             '  const ev = async expr => { seen.push(expr); if (c.states === "quiet") return ' + json.dumps(Q) + '; if (i >= c.states.length) throw new Error("读数用完了"); return c.states[i++] };'
+             '  const out = await waitQuietCommand(c.ms, { evaluate: ev, now: () => (clock += 500), pause: async () => {} });'
+             '  log.push({ out, code: out === 4 ? 4 : 0, expr: seen.length && seen.every(x => x === STATE) ? "state" : "other" }) } console.log(JSON.stringify(log)) })()'
+             '.catch(e => { console.error(String(e)); process.exit(5) })')
+    r = subprocess.run(['node', '-e', code], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0, r.stderr
+    return json.loads(r.stdout)
+
+
 def node(fun, *args):
     """用 node 跑探针里的一个纯函数，参数是 Python 对象。"""
     # 三个函数一起放进去：OTHERS 用到 CHIEF
@@ -87,7 +103,9 @@ def test_the_probe_still_parses_and_has_the_command(node_there):
     assert subprocess.run(['node', '--check', str(PROBE)], capture_output=True, text=True).returncode == 0
     assert "cmd === 'wait-quiet'" in s
     branch = s[s.index("cmd === 'wait-quiet'"):s.index("cmd === 'click-last'")]
-    assert 'await waitQuiet(' in branch and "'timeout'" in branch, 'wait-quiet 这一支要调 waitQuiet，等不到（timeout）时退出码 4'
+    assert 'await waitQuietCommand(' in branch and 'process.exitCode = 4' in branch, 'wait-quiet 这一支要走 waitQuietCommand，等不到时退出码 4'
+    wiring = arrow_source('waitQuietCommand')
+    assert 'await waitQuiet(' in wiring and "=== 'timeout' ? 4 : out" in wiring, 'waitQuietCommand 要调 waitQuiet，等不到（timeout）时返回 4'
     loop = arrow_source('waitQuiet')
     assert 'QUIET(' in loop and 'calm >= 2' in loop and "'timeout'" in loop, 'waitQuiet 要用 QUIET 判断、连续两次读数才算、等不到就 timeout'
 
@@ -169,3 +187,13 @@ def test_the_control_waits_for_a_quiet_home_before_it_sends_the_message(script):
     for out in ('timeout', 'idle 3.1s'):      # 等不到；或者探针还是旧的（只会说 idle）——都不能当成空下来了
         r = subprocess.run(['bash', '-c', 'case "$1" in ' + pat + ' echo match;; *) echo no;; esac', 'bash', out], capture_output=True, text=True, timeout=20)
         assert r.stdout.strip() == 'no', (out, pat, r.stdout)
+
+
+
+def test_the_wait_quiet_command_wires_the_reading_the_timeout_and_the_exit_code(node_there):
+    """整改复查 N9：waitQuiet 本身有测试，可「命令这一支怎么接它」没有——把毫秒数换成 1、把读数换成恒返回安静，都没有测试变红。
+    假时钟每读一次走 500 毫秒：毫秒数 1500 时第二次读数就安静（quiet 1.0s）；毫秒数 1 时第一次读数之后时间就到了（等不到，退出码 4）。"""
+    r = run_wait_quiet_command([{'states': 'quiet', 'ms': '1500'}, {'states': 'quiet', 'ms': '1'}, {'states': [CW, CW, CW, CW], 'ms': '1500'}])
+    assert r[0] == {'out': 'quiet 1.0s', 'code': 0, 'expr': 'state'}, r        # 用上了给的毫秒数，读的是原样的 STATE
+    assert r[1] == {'out': 4, 'code': 4, 'expr': 'state'}, r                     # 毫秒数是 1：第一次读数之后时间就到了，等不到 → 返回 4（命令那一支据此退出码 4）
+    assert r[2]['code'] == 4, r                                                # 读数一直不安静（读数真的是从 evaluate 来的）：等不到

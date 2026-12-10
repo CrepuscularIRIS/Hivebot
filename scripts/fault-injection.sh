@@ -98,7 +98,7 @@ CLOSE_JS="$REPO/work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/sc
 used="$(pgrep -af '^Xvfb :9[1-8] ' 2>/dev/null | awk '{print $3}' | tr -d ':' | tr '\n' ' ')"
 for n in 91 92 93 94 95 96 97 98; do case " $used " in *" $n "*) ;; *) DISP=":$n"; break;; esac; done
 [ -n "$DISP" ] || v_refuse 2 "显示号 :91 到 :98 都被占了，先关掉别的测试"
-setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 &
+(cd "$REPO" && setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 &)   # 在仓库根目录下起：清 Xvfb 的那个库函数只肯清工作目录在白名单里的进程（第 32 轮整改复查 N6）
 sleep 1; pgrep -f "^Xvfb $DISP " | head -n 1 > "$XVFB_PIDFILE"
 CDP="${3:-$(python3 -c 'import socket;s=socket.socket();s.bind(("127.0.0.1",0));print(s.getsockname()[1]);s.close()')}"
 # 起界面：不带 DSH_HOME / DSH_PROFILE（否则引擎会写进真实的 ~/.dsh——2026-12-08 事故）。数据目录用 DS_BOT_HOME 明确指定：

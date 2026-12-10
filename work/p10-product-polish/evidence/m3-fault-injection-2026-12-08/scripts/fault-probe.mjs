@@ -51,6 +51,13 @@ const waitQuiet = async (read, ms, { now = Date.now, pause = sleep } = {}) => {
     await pause(1000)
   }
 }
+// wait-quiet 这一支的接线（测试用假的 evaluate、假的时钟驱动它，不连调试口——第 32 轮整改复查 N9）：读数是 evaluate(STATE)，毫秒数是命令行给的；
+// 等不到时返回 4（命令那一支据此设退出码），否则返回说出去的那句话。
+const waitQuietCommand = async (ms, { evaluate: ev = evaluate, now = Date.now, pause = sleep } = {}) => {
+  const out = await waitQuiet(() => ev(STATE), Number(ms), { now, pause })
+  return out === 'timeout' ? 4 : out
+}
+
 // 这串是送进页面里执行的：页面里没有下面这些名字，所以把两个函数的定义也带进去（只带调用的话页面上是 ReferenceError）。
 const STATE = '(async () => { const CHIEF = ' + CHIEF + '; const OTHERS = ' + OTHERS + '; const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"state", payload:{since:0}})}); const j = await r.json(); if (!j.ok) throw new Error("state not ok"); const v = j.value; const chief = (' + CHIEF + ')(v); const sid = chief && chief.sessionId; return { chief: sid, turn: chief && chief.latestTurn, act: (v.activity || {})[sid] || "-", prev: String((chief && chief.preview) || "").slice(0, 200), paused: ((v.work && v.work.paused) || []).length, others: (' + OTHERS + ')(v) } })()'
 const LAST = '(s) => { const b = [...document.querySelectorAll("button")].filter(e => e.getClientRects().length && e.innerText.trim() === s); const e = b[b.length - 1]; if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 } }'
@@ -82,8 +89,8 @@ try {
       await sleep(1000)
     }
   } else if (cmd === 'wait-quiet') {
-    // 和 wait-idle 一样每次读单独等、连续两次都安静才算；读不到（引擎忙、刚被杀）当作不安静，不当作安静。循环在 waitQuiet 里（测试用假读数驱动它）。
-    out = await waitQuiet(() => evaluate(STATE), Number(a1)); if (out === 'timeout') process.exitCode = 4
+    // 和 wait-idle 一样每次读单独等、连续两次都安静才算；读不到（引擎忙、刚被杀）当作不安静，不当作安静。循环在 waitQuiet 里、接线在 waitQuietCommand 里（测试用假读数驱动它们）。
+    const r = await waitQuietCommand(a1); if (r === 4) { out = 'timeout'; process.exitCode = 4 } else out = r
   } else if (cmd === 'click-last') {
     const q = await evaluate('(' + LAST + ')(' + JSON.stringify(a1) + ')')
     if (!q) { out = 'not-found'; process.exitCode = 4 } else {

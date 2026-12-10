@@ -1,0 +1,3 @@
+起跑时 Xvfb=0 app=0 engines=0 负载 9.33, 9.94, 10.20 10:51:12
+12-demo              rc=0（期望 0）一致  用时 217 秒  [10:54:49 T+216.4s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 0ab14fe；Ubuntu 24.04.5 LTS；运行目录 /tmp/r32-rerun12/demo-run）
+跑完后 Xvfb=0 app=0 engines=0 负载 10.64, 10.71, 10.48 10:54:49

@@ -35,8 +35,11 @@ my_pids() {
 }
 CLOSED=0   # close_app 关过一次之后置 1：退出时的收尾（on_exit）据此知道还要不要再关
 LEFT=0; CLOSE_WAIT="${SETTLE_CLOSE_WAIT:-20}"
-close_app() {   # 只关不报：优雅退出（finish）和退出时的收尾（on_exit）都用它
+close_app() {   # 只关不报：优雅退出（finish）和退出时的收尾（on_exit）都用它。这个 home 上没有应用和引擎时什么都不发——
+  # 启动器什么都没起就退出时（比如读不到 key），端口上可能是别的 home 的应用（close-browser.mjs 不认 home；第 32 轮整改复查 N2）
+  if [ -z "$(my_pids)" ]; then CLOSED=1; return 0; fi
   timeout 20 node "$LONG/close-browser.mjs" "$PORT" >/dev/null 2>&1
+
   local i; for i in $(seq 1 "$CLOSE_WAIT"); do [ -z "$(my_pids)" ] && break; sleep 1; done
   CLOSED=1
 }

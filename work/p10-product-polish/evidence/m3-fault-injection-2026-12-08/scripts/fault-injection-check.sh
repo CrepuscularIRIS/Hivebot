@@ -21,7 +21,7 @@
 #             路由恢复后不点任何东西，2 分钟内自动回 PONG。
 # 前置：curl、Xvfb、xwd、ffmpeg（截图）、PATH 上的 node 22 以上。
 # 同一个 home 可以反复跑：界面文字按「出现次数比发消息前多」来认新反馈，旧卡片不会被当成新的。
-#   收尾：应用和转发都退干净，state.lock 不在；启动器替这份判据起的 Xvfb 已清，显示号上原来就有的不动（第 32 轮，K-058）。中途被打断（Ctrl-C、kill、终端关掉）也一样，退出码 143（第 32 轮只读审查 A2）。
+#   收尾：应用和转发都退干净，state.lock 不在；启动器替这份判据起的 Xvfb 已清，显示号上原来就有的不动（第 32 轮，K-058）。中途被打断（Ctrl-C、kill、终端关掉）也一样，退出码 143（第 32 轮只读审查 A2）；启动器还没返回时被打断也算。收尾只认这个 home 的应用（进程环境里 DS_BOT_HOME 指向它）和自己记下的转发，别人的不碰（第 32 轮整改复查 N1）；只给脚本自己发信号时要等启动器自己返回才收尾。
 # 最后一行 RESULT: PASS 或 FAIL (n)，退出码同；图形界面没起来时最后一行是 RESULT: ABORTED、退出码 4；开头的拒绝（已经有 DS-Bot 在跑等）退出码 1。key 只进应用进程的环境；本脚本的输出里没有 key，也没有带 token 的地址。
 set -u
 T="$(cd "$1" && pwd)" || exit 2
@@ -32,7 +32,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../../../.." && pwd)"
 . "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "fault-injection-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
 XVF="$T/fi-xvfb.pid"; rm -f "$XVF"   # 启动器第一次起 Xvfb 时往里写进程号（之后几次见到显示号上有了就不再起）；上一次跑剩下的先删掉
-trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"' EXIT   # 从一开始只清 Xvfb：launch 成功之前这份判据什么都没起（开头拒绝「已经有一个 DS-Bot 在跑」时，别人的应用不能碰）
+trap on_exit EXIT   # 从一开始就挂：只收自己起的应用（my_pids）和自己记下的转发，再清 Xvfb——开头拒绝「已经有一个 DS-Bot 在跑」时别人的应用不会碰（on_exit 在下面定义）
 trap 'exit 143' INT TERM HUP   # 被打断也走 on_exit：应用是 setsid 起的、收不到这些信号，不在这里关就留下来了（第 32 轮只读审查 A2）
 GATEWAY="$(printenv GATEWAY || echo 127.0.0.1:4001)"
 F3ON="$(printenv F3 || echo 0)"
@@ -48,6 +48,14 @@ try:
     print(json.load(sys.stdin)[sys.argv[1]])
 except Exception:
     print("-")' "$1"; }
+# 这个 home 上的应用和引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向它的那些（别的一律不碰）——和启动器、安顿脚本同一个口径（第 32 轮整改复查 N1）
+my_pids() {
+  local p
+  for p in $(pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null) $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do
+    tr '\0' '\n' < "/proc/$p/environ" 2>/dev/null | grep -qxF -e "DS_BOT_HOME=$H/.ds-bot" -e "DSH_HOME=$H/.ds-bot" && printf '%s ' "$p"
+  done
+}
+
 app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头；命令里带着这几个字的别的进程不算（第 29 轮返修）
 shot() { DISPLAY="$DISP" xwd -root -silent -out "$T/fi-x.xwd" 2>/dev/null && ffmpeg -loglevel error -y -i "$T/fi-x.xwd" -frames:v 1 "$SHOTS/$1"; rm -f "$T/fi-x.xwd"; }
 # 后台进程单独成一条简单命令再取 $!：和 cd 写成 && 列表时会多 fork 一层，记下的 pid 立刻就退出了（第 9 轮踩到）。
@@ -64,11 +72,11 @@ launch() { # $1 = 取 key 的文件；$2 = 日志名
   local k; k="$(sed -n 's/^LITELLM_MASTER_KEY[ ]*=\(.*\)$/\1/p' "$1" 2>/dev/null | head -n 1 | tr -d "\"' \t")"
   (cd "$REPO" && XVFB_PIDFILE="$XVF" DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
   PROBE dismiss >/dev/null
-  trap on_exit EXIT   # 第一次成功起了界面之后才换成「关应用、停转发、再清 Xvfb」的收尾（on_exit 在下面定义；之后每次 launch 重挂的是同一个，无害）
 }
-close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done; }
-on_exit() {   # 起了界面之后才挂上。正常收尾（close_app; proxy_stop）之后应用和转发都没了，这里就只清 Xvfb；没走到那儿（被打断、launch 之后的哪个出口漏了收尾）就补上，再清
-  if [ "$(app_count)" != 0 ] || [ -f "$T/fi-proxy.pid" ]; then close_app; proxy_stop; fi
+close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ -z "$(my_pids)" ] && break; sleep 1; done; }
+on_exit() {   # 哪条路退出都走这里（挂上 trap 之后，启动器还没返回时被打断也算）。自己起的应用还在、或者自己记下的转发还在，就先收掉，再清 Xvfb；
+  # 正常收尾（close_app; proxy_stop）之后两样都没了，这里就只清 Xvfb
+  if [ -n "$(my_pids)" ] || [ -f "$T/fi-proxy.pid" ]; then close_app; proxy_stop; fi
   xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"
 }
 turn_of() { PROBE state | jget turn; }

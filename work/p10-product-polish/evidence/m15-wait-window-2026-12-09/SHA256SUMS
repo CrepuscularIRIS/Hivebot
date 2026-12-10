@@ -68,8 +68,8 @@ ea091aee5f7c5ec959bcc4ffe8c17c141d1ee2f58b9dc6a4179398683e8e2520  ./runs/startup
 7d0a51209753d24c4d170b4aa13bb3ee29ff088cf59904426acd261ce0dfbfbe  ./runs/ui-footprint-old-plugin-first-try.txt
 b9fef871af9ae5865441ae6139b34c99b7c166cae824d2a5cd30dec6cb338653  ./runs/ui-footprint-old-plugin.txt
 927e049cbc626f1f37bddcbe7a4f07e691cbdd3a6ad5db5e21dfa2d18f955c3e  ./runs/ui-footprint.txt
-8bfeeeb9ef067abebbb77139e12b8ad04444dacf89e64f547310937471db5ee0  ./scripts/accept.sh
-05d200b2570e2672e802200cd9c948be3e2ca802cdd0864899f12b1cd8a5a69b  ./scripts/settle-home.sh
+78d7dba6c61ae67c443cc334be644335a5726a82d3894b93938aee273966d880  ./scripts/accept.sh
+7b1ef54ad49c573f99507515ab074988f9955257580e511c000e7a1b53b26fc5  ./scripts/settle-home.sh
 f8bd31ab126ace5ea42751d500f43b0c698c3e194c3c4357b53f8a5abc15e869  ./scripts/startup-timing.sh
 78a6040f2a1592555a60b15184eb7ba47d08fb455952c20718dd46d86bc34d2e  ./scripts/wait-window.sh
 0f647624459a03ff1574a8adcda2b1cdffd287983b150c340d390600dcd72f11  ./shots/03-bot-preset-dropdown-old-plugin.png

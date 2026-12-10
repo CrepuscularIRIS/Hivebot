@@ -7,16 +7,20 @@
 # 前提：这个 home 上没有在跑的 DS-Bot；试验目录里有 0.4.7 的 squashfs-root；home 里有一个成员 Bot，名字（Team 页那一行的第一行）就是第 4 个参数
 #       界面按 1320×860 的屏幕摆（这里起的 Xvfb 就是这个尺寸），成员行在设置窗里横向 300–720 的位置上找。
 #       （默认 File & shell——第 3 项要看它的 Agent preset 下拉；只有 Chief 和 TEAM_TOOLS 的 home 上没有，第 3 项会判不过，那不是界面的问题）。
-#       结束时会优雅退出应用；它自己起的 Xvfb（:96）留着不关（别的判据还会用这个显示号）。
+#       结束时会优雅退出应用，并清掉启动器替它起的 Xvfb（:96；显示号上原来就有的不动）。第 32 轮改（K-058）：以前留着不关，别的判据都在复用它，泄漏看不出来。
 # 退出码：0 = 三项都过；1 = 有判据不过（含图形界面没起来、前提不成立、有截图没存下来）。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TRIAL="$1"; H="$2"; SHOTS="${3:-$TRIAL/ui-footprint-shots}"; BOT="${4:-File & shell}"
 PORT=9444; DISP=:96
 mkdir -p "$SHOTS"
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 清 Xvfb 的函数在仓库的 scripts/lib 里（第 32 轮）
+[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh——这份检出里没有清 Xvfb 的函数，什么都没起（退出码 2）" >&2; exit 2; }
+XVF="$SHOTS/xvfb.pid"; rm -f "$XVF"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
+trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"; rm -f "${XYERR:-}"' EXIT   # 哪条路退出都清自己起的 Xvfb（应用要么启动器已关，要么结尾用 close-browser 关）
 P="node $HERE/ui-probe.mjs $PORT"
 FAIL=0
-bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "$TRIAL/gui-footprint.log" 2>"$SHOTS/gui-up.err" || { echo "R0 FAIL: GUI 没起来：$(tail -n 8 "$SHOTS/gui-up.err" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
+XVFB_PIDFILE="$XVF" bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "$TRIAL/gui-footprint.log" 2>"$SHOTS/gui-up.err" || { echo "R0 FAIL: GUI 没起来：$(tail -n 8 "$SHOTS/gui-up.err" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
 # 首启弹窗：隐私框（只在这个 home 第一次用图形界面时出现；Turn all off 会关掉并退出）与更新框（上游出了新版本时每次启动都弹，
 # 检查更新是异步的，启动后几秒才出现；点 Not now）。最多等 15 秒：等到就点掉，没等到（没有新版本）就继续。
 for _ in $(seq 1 30); do
@@ -53,7 +57,7 @@ else
   # 列表里的行（名字 + 模型，两行）——取后面那个。
   # 页面出错和「找不到」分开判：探针出错时不看返回是不是空。名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
-  XYERR="$(mktemp)"; trap 'rm -f "$XYERR"' EXIT
+  XYERR="$(mktemp)"   # 临时文件的清理在上面那个 EXIT trap 里（那里不能再挂一个 trap，否则会把清 Xvfb 的那个顶掉）
   XYR="$($P eval "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYRC=$?
   if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
   elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1

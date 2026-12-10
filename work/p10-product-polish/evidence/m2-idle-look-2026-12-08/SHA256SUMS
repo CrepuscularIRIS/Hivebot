@@ -23,7 +23,7 @@ c00f94874e7aee7e55ef3348608e394ac9f3412be46e9b3865718a88523c983a  ./runs/run4.tx
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 d5af237bc07d208dc8140b93d9dffbbbbe34eb9605ce6f89bcb389c92fb5e30a  ./scripts/crash-probe.mjs
 14baebaebe70274585e96d270a5cb923682f5253a2ddcc78c72de5841b2c4436  ./scripts/gui-up.sh
-25833758fcce624c69df30bd8d1f43be7a6aea7fdf2d85fac35bebb2b856b97a  ./scripts/idle-look-check.sh
+f39225ee5addb69f5a3131305575a2bdb53ad4768970f8e532e7f6d222d016ce  ./scripts/idle-look-check.sh
 ecbb157487fbee9e176108092e69e2d7f1811f2fcbc4ebf3243a065d51c29895  ./shots-rerun-047/02-worker-page.png
 649d02e88b0c72fa3a299bf63246f0b1032b65186d0eae74982b0ebbbca9713e  ./shots-rerun-047/03-chief-page.png
 82a9a8ebaf2609a77c9294f5adf8b7e00db44b90f821438a12ec1d6b668de241  ./shots-rerun-047/04-idle-after.png

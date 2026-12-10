@@ -21,7 +21,7 @@
 #             路由恢复后不点任何东西，2 分钟内自动回 PONG。
 # 前置：curl、Xvfb、xwd、ffmpeg（截图）、PATH 上的 node 22 以上。
 # 同一个 home 可以反复跑：界面文字按「出现次数比发消息前多」来认新反馈，旧卡片不会被当成新的。
-#   收尾：应用和转发都退干净，state.lock 不在。
+#   收尾：应用和转发都退干净，state.lock 不在；启动器替这份判据起的 Xvfb 已清，显示号上原来就有的不动（第 32 轮，K-058）。
 # 最后一行 RESULT: PASS 或 FAIL (n)，退出码同；图形界面没起来时最后一行是 RESULT: ABORTED、退出码 4；开头的拒绝（已经有 DS-Bot 在跑等）退出码 1。key 只进应用进程的环境；本脚本的输出里没有 key，也没有带 token 的地址。
 set -u
 T="$(cd "$1" && pwd)" || exit 2
@@ -30,6 +30,9 @@ H="$(cd "$2" && pwd)"; DISP="$3"; CDP="$4"; PP="$5"
 mkdir -p "$6"; SHOTS="$(cd "$6" && pwd)"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(cd "$HERE/../../../../.." && pwd)"
+[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "fault-injection-check.sh：取不到 $REPO/scripts/lib/xvfb.sh——这份检出里没有清 Xvfb 的函数，什么都没起（退出码 2）" >&2; exit 2; }
+XVF="$T/fi-xvfb.pid"; rm -f "$XVF"   # 启动器第一次起 Xvfb 时往里写进程号（之后几次见到显示号上有了就不再起）；上一次跑剩下的先删掉
+trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"' EXIT   # 哪条路退出都清启动器替这份判据起的 Xvfb（K-058）；每条退出路径都先 close_app
 GATEWAY="$(printenv GATEWAY || echo 127.0.0.1:4001)"
 F3ON="$(printenv F3 || echo 0)"
 MSG='Reply with exactly the word PONG and nothing else. Do not use any tools.'
@@ -58,7 +61,7 @@ launch() { # $1 = 取 key 的文件；$2 = 日志名
   # key 经环境变量交给 gui-up.sh（它优先用环境变量）：F2 要的就是换成一个错的 key。只改 DSBOT_KEYFILE 会被环境里已有的 key 盖住（第 29 轮返修）。
   # 文件里读不到（比如这份检出里没有 app/ui/.env）就沿用调用方环境里的 key。
   local k; k="$(sed -n 's/^LITELLM_MASTER_KEY[ ]*=\(.*\)$/\1/p' "$1" 2>/dev/null | head -n 1 | tr -d "\"' \t")"
-  (cd "$REPO" && DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
+  (cd "$REPO" && XVFB_PIDFILE="$XVF" DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
   PROBE dismiss >/dev/null
 }
 close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done; }

@@ -9,7 +9,8 @@
 # 不是插件的毛病；但要求 worker 空闲的判据在这时会拒绝往下跑。
 # 用法：settle-home.sh <试验目录（里面有 squashfs-root）> <隔离 home 绝对路径> [显示号=:96] [CDP 端口=9443] [最多秒=300]
 #       key 同 gui-up.sh。同一个 home 上一次只能跑一份判据。
-# 退出码：0 = 安顿好了，退出之后这个 home 上没有留下应用和引擎；1 = 到时限还没安顿好（或者这个 home 里没有 worker Bot）；2 = 用法不对；
+#       收尾时顺手清掉启动器替它起的那个 Xvfb（scripts/lib/xvfb.sh；显示号上原来就有的不动）。第 32 轮补：以前留着不关，清单跑完机器上多一个（K-058）。
+# 退出码：0 = 安顿好了，退出之后这个 home 上没有留下应用和引擎；1 = 到时限还没安顿好（或者这个 home 里没有 worker Bot）；2 = 用法不对，或者取不到 scripts/lib/xvfb.sh；
 #         3、4 = 启动器的退出码原样带出（读不到 key、没等到团队窗口页），这时什么都没安顿；
 #         5 = 活已经收完，但退出之后这个 home 上还有应用或引擎没退（个数在「收尾」那一行；按进程号处理，不要按名字杀）。
 #       SETTLE_CLOSE_WAIT=<秒>：收尾时等应用和引擎退出的最长时间，默认 20（测试里调短）。
@@ -19,6 +20,10 @@ LONG="$HERE/../../m3-crash-recovery-2026-12-08/scripts"
 TRIAL="${1:?用法: settle-home.sh <试验目录> <隔离 home> [显示号=:96] [CDP 端口=9443] [最多秒=300]}"
 H="${2:?用法: settle-home.sh <试验目录> <隔离 home> [显示号=:96] [CDP 端口=9443] [最多秒=300]}"
 DISP="${3:-:96}"; PORT="${4:-9443}"; LIMIT="${5:-300}"
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"
+[ -f "$REPO/scripts/lib/xvfb.sh" ] && . "$REPO/scripts/lib/xvfb.sh" || { echo "settle-home.sh：取不到 $REPO/scripts/lib/xvfb.sh——这份检出里没有清 Xvfb 的函数，什么都没起（退出码 2）。HIVEBOT_REPO 指对了吗？" >&2; exit 2; }
+XVF="$(mktemp "${TMPDIR:-/tmp}/settle-xvfb.XXXXXX")"   # 启动器起了 Xvfb 才会往里写进程号
+trap 'xvfb_reap_pidfile "$XVF" "$DISP" "$REPO"; rm -f "$XVF"' EXIT   # 哪条路退出都清自己起的那个 Xvfb；应用由 finish 先关
 [ -d "$H" ] || { echo "settle-home.sh：隔离 home 目录不存在：$H" >&2; exit 2; }
 PROBE() { timeout 90 node "$LONG/crash-probe.mjs" "$PORT" "$@" 2>/dev/null; }
 # 这个 home 上的应用和引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向这个 home 的那些（别的一律不碰）
@@ -38,9 +43,9 @@ finish() {   # 优雅退出；最后报一句这个 home 上还剩什么。LEFT 
 T0=$(date +%s)
 # 不要写成 "> "${SETTLE_OUT:-/dev/stdout}"：调用方的输出是普通文件时（验收清单就是这样），> /dev/stdout 会把这个文件截掉，那一步的记录丢头一行
 if [ -n "${SETTLE_OUT:-}" ]; then
-  bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" > "$SETTLE_OUT" 2>&1; RC=$?
+  XVFB_PIDFILE="$XVF" bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" > "$SETTLE_OUT" 2>&1; RC=$?
 else
-  bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" 2>&1; RC=$?
+  XVFB_PIDFILE="$XVF" bash "$LONG/gui-up.sh" "$TRIAL" "$H" "$DISP" "$PORT" "${SETTLE_APP_LOG:-/dev/null}" 2>&1; RC=$?
 fi
 [ "$RC" = 0 ] || { echo "settle-home.sh：图形界面没起来（启动器的退出码 $RC，原因在它自己的输出里）；这个 home 没有安顿" >&2; exit "$RC"; }
 PROBE dismiss >/dev/null 2>&1

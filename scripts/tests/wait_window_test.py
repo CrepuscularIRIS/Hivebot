@@ -527,7 +527,7 @@ def test_settle_script_does_not_truncate_the_callers_record(tmp_path):
     out = tmp_path / 'record.txt'
     with open(out, 'w') as f:
         subprocess.run(['bash', '-c', 'echo "start 00:00:01"; bash "$1" "$2" "$3"; echo "rc=$?"', 'bash', str(m15 / 'settle-home.sh'), str(root), str(home)],
-                       stdout=f, stderr=subprocess.STDOUT, timeout=120)
+                       stdout=f, stderr=subprocess.STDOUT, timeout=120, env=dict(os.environ, HIVEBOT_REPO=str(REPO)))   # 清 Xvfb 的函数从仓库里取（第 32 轮）
     text = out.read_text(encoding='utf-8')
     assert text.startswith('start 00:00:01\n'), '调用方记录的头一行被截掉了：' + text[:200]
     assert '没有 worker Bot' in text and text.rstrip().endswith('rc=1'), text
@@ -597,7 +597,8 @@ def test_the_settle_script_fails_when_its_own_app_survives_the_close(tmp_path, c
     home.mkdir()
     fake = fake_app_name(tmp_path)
     pidfile = tmp_path / 'standin.pid'
-    env = {'PATH': os.environ['PATH'], 'FAKE_APP': fake, 'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(pidfile),
+    env = {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(REPO), 'FAKE_APP': fake,   # 清 Xvfb 的函数从仓库里取（第 32 轮）
+           'STAND_IN': 'echo $$ > "$PIDFILE"; while :; do sleep 1; done', 'PIDFILE': str(pidfile),
            'SETTLE_CLOSE_WAIT': '2'}
     r = subprocess.run(['bash', str(m15 / 'settle-home.sh'), str(root), str(home)], env=env, capture_output=True, text=True, timeout=90)
     try:

@@ -20,7 +20,7 @@ CR = E + 'm3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh'
 DM = 'scripts/demo/demo-run.sh'
 
 # 已接入判定库的判据脚本。
-MIGRATED = sorted([DM, MP, CR, "scripts/fault-injection.sh", "scripts/stored-key-walk.sh"])
+MIGRATED = sorted([DM, MP, CR, "scripts/fault-injection.sh", "scripts/stored-key-walk.sh", "scripts/plugin-visibility-check.sh"])
 # 还没接入的：每迁一份就从这里删一行（test_pending_list_matches_reality 会核对两边一致）。
 PENDING = sorted([
     E + 'm2-idle-look-2026-12-08/scripts/idle-look-check.sh',

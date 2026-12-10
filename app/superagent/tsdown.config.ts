@@ -11,4 +11,7 @@ export default defineConfig([
   { entry: { client: 'src/client/index.tsx' }, outDir: 'lib', format: 'cjs', platform: 'browser', dts: false, clean: false, plugins: [raw],
     deps: { neverBundle: ['react', 'react/jsx-runtime', 'react-dom'] },
     outputOptions: { entryFileNames: 'client.js', banner: 'window.__ModuleLoader__.load({ id: "dsh-superagent", factory: (require) => {', footer: 'return module.exports; } });', intro: 'var module = { exports: {} }; var exports = module.exports;' } },
+  // DS-Bot's desktop window runs its own plugin runner and loads `dsBot.ui.entry` as a plain ESM module (no bundler on the page).
+  // It gets React from the runner (`ctx.get('react')`), so this entry imports nothing and stays a single self-contained file.
+  { entry: { 'dsbot-ui': 'src/dsbot-ui/ledger.ts' }, outDir: 'lib', format: 'esm', platform: 'browser', dts: false, clean: false },
 ])

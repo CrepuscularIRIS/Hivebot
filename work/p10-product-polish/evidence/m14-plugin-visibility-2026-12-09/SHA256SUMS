@@ -1,0 +1,11 @@
+689b90ccaf041337eb8508b1ba489cd68bd6174df2a359264fc115dfa24ed459  ./README.md
+4eb2e9c0573a1a60a489ccbebec5f8a976323a3abe1634a82f6c8aa3fa069a97  ./runs/first-install-no-model.txt
+0d7fdc084a1174e63f5584007f90366c45c13f2ffd03f181de5e958a997ba94c  ./runs/fresh-boot-a10.txt
+a713f1d3b32e536544cb45a60e87e796cad6b522dca8d04891ff2f1a6a8e3484  ./runs/negative-old-plugin-refused.txt
+204968f8815f7fbff10fda38858f777e9ebb97c1199812acb0d61d330b2e016e  ./runs/visibility-pass-fresh-home.txt
+5c2deb098f5ac217ceade83fd858a95bbbf4b112eff1836cd6c2c717d0ce0699  ./runs/visibility-pass-run7.txt
+e7a1ea3fdc2231c8b447f6485f0123a338ebc5ef862f25dfbbcb5a442bee38fe  ./shots/01-panel-after-fresh-boot.png
+76b0902025697f43b156b3a437bec0c77543f11df43db149e31c358d63bcdd39  ./shots/02-panel-count-up.png
+9248f3895b4839b8c8ddb5e64b36c091ff0749d74125cc93be00cd3a77acf206  ./shots/03-first-install-behind-privacy-dialog.png
+6e7b439a0d9f84371f33b14aa8a34d5312ce497989455171e3a281efcd4aed16  ./shots/04-first-install-main.png
+7439976929f9361b7b1a1bd762d071302bc03965109d3c937a100e97ca2be309  ./shots/05-first-install-panel.png

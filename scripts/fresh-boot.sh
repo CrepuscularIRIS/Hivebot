@@ -19,6 +19,9 @@
 #   A8    插件自己的两个预设不出现在人的预设选择器里（state 的 presets.leaked 为空；界面实测见证据目录）
 #   A9    插件没有在 DS-Bot 里自建主会话（K-040）：Chief 出现前的那段空窗里也不建——会话库里没有 orchestrator-* 会话，
 #        工作区登记里没有指向插件状态目录的那条（判据：fresh_boot_evidence.py --fallback-residue）
+#   A10   插件声明了桌面入口（DS-Bot 0.4.7 起的约定：package.json 的 dsBot.ui.entry 指向一个导出 apply 的模块）。
+#         这里只做静态核对（无界面引擎里没有窗口）；界面上「条目在、面板开、改一次状态界面跟着变」由
+#         scripts/plugin-visibility-check.sh 真开窗口去判。
 # 基线守卫：试验目录里的 DS-Bot 不是当前基线（scripts/dsbot-provision/verified-versions.txt 的最后一个版本）就直接判失败。
 #       2026-12-08 第 7 到 10 轮的合并后回测跑在默认的 /tmp/dsbot-trial 上，那里其实是 DS-Bot 0.3.8，输出里又没写版本，
 #       证据被标成了 0.4.7。现在第一行就写明版本，最后一行也带。确实要在别的版本上跑：DSBOT_EXPECT_BASE=<版本>。
@@ -301,6 +304,24 @@ echo "A6 final: $OUT"
 OUT=$(probe --fallback-residue); RC9=$?
 echo "A9 final: $OUT"
 [ "$RC9" -eq 0 ] || { echo "A9 FAIL: 插件在 DS-Bot 的会话库 / 工作区登记里留下了自己建的编排会话（撤销后也还在；见上面 paths）"; RC=1; }
+# A10 插件声明了桌面入口（AC-3「插件看得见」的静态那一半；界面那一半见 plugin-visibility-check.sh）。
+# 没有它，DS-Bot 的窗口根本不知道这个插件有界面——第 28 轮之前就是这样：面板写好了、从来没被加载过。
+A10="$(node --input-type=module -e '
+  const fs = await import("node:fs"), path = await import("node:path");
+  const dir = process.argv[1];
+  try {
+    const pkg = JSON.parse(fs.readFileSync(path.join(dir, "package.json"), "utf8"));
+    const ui = pkg.dsBot && pkg.dsBot.ui;
+    const entry = ui && typeof ui.entry === "string" ? ui.entry : "";
+    if (!entry) { console.log("no dsBot.ui.entry in package.json"); process.exit(3); }
+    const file = path.join(dir, entry);
+    if (!fs.existsSync(file)) { console.log("dsBot.ui.entry points at a missing file: " + entry); process.exit(4); }
+    const src = fs.readFileSync(file, "utf8");
+    if (!/export\s*\{[^}]*\bapply\b|export\s+(async\s+)?function\s+apply|exports\.apply\s*=/.test(src)) { console.log("entry does not export apply: " + entry); process.exit(5); }
+    console.log("A10 OK: dsBot.ui = " + JSON.stringify(ui) + "; " + entry + " exports apply (" + fs.statSync(file).size + " bytes)");
+  } catch (e) { console.log("A10 FAIL: " + (e && e.message)); process.exit(6); }
+' "$FRESH/.ds-bot/superagent-src" 2>&1)"; RC10=$?
+case "$RC10" in 0) echo "$A10";; *) echo "A10 FAIL: 插件没有声明桌面入口（$A10）——DS-Bot 的窗口里不会出现 SuperAgent 的条目"; RC=1;; esac
 # A3 只有 PASS 算过。SKIP 的四种成因——主 bot 身份没解析到 / 没有主 bot 的会话文件 /
 # kickoff relay 投了但 Chief 没在首条人类消息前开口 / 连 kickoff relay 都没有——都不是通过。
 # 旧版放行 kickoff-not-released（理由：无 UI 流程里未释放）已被 r21 证伪：纯 API 流程选了模型，

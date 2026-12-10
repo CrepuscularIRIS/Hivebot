@@ -134,7 +134,8 @@ for n in $(seq 1 "$N"); do
   mark "S1 [$n] 首启 DS-Bot 一次，然后完全退出（教程第 1 步）"
   T=$(now)
   launch
-  UP=0; for i in $(seq 1 16); do curl -s "http://127.0.0.1:$PORT/json/list" 2>/dev/null | grep -q '"page"' && { UP=1; break; }; sleep 0.5; done
+  # 有意的宽条件：这一步判的是「AppImage 到底起没起」（装了 FUSE 的机器直接运行那条路），启动窗口出来就算；团队窗口页在下面用 wait_window 等。
+  UP=0; if wait_any_page "$PORT" 8; then UP=1; fi
   if [ "$UP" != 1 ]; then
     note "AppImage 直接启动没出窗口（$(grep -m1 -v '^$' "$R/launch.txt" 2>/dev/null | cut -c1-90)）——按教程排障：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动"
     T2=$(now)
@@ -142,11 +143,12 @@ for n in $(seq 1 "$N"); do
     note "解包 $(since "$T2") 秒（$(du -sh "$H/squashfs-root" 2>/dev/null | cut -f1)）"
     LAUNCHER="$H/squashfs-root/AppRun"
     launch
-    for i in $(seq 1 120); do curl -s "http://127.0.0.1:$PORT/json/list" 2>/dev/null | grep -q '"page"' && { UP=1; break; }; sleep 0.5; done
+    if wait_any_page "$PORT" 60; then UP=1; fi   # 解包后第一次启动慢，多等一会儿
   fi
   [ "$UP" = 1 ] || { bad "[$n] 应用起不来（看 $R/launch.txt）"; STOPPED=1; break; }
   S1_S=$(since "$T")
-  sleep 6
+  # 团队窗口页要两秒多以后才出现：等到它再往下（以前是固定 sleep 6）。等不到也照常往下试，由后面的步骤判不过。
+  if wait_window "$PORT" 60; then sleep 1; else note "[$n] 启动后 60 秒内没等到团队窗口页（调试口 $PORT）"; fi
   # 和人工版同一个顺序：首启就把隐私框点成 Turn all off（K-021：匿名统计默认是开的）
   PV=0; for i in $(seq 1 10); do hands text - 3000 | grep -q 'Turn all off' && { PV=1; break; }; sleep 1; done
   if [ "$PV" = 1 ]; then

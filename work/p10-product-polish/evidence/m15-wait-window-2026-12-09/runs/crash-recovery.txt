@@ -1,13 +1,17 @@
-  OK   C1  worker 开始干活（turn 3 → 4）
+# 只留结论行和时刻；长行没有改
+start 22:42:08
+  OK   C1  worker 开始干活（turn 10 → 11）
   OK   C2  引擎停掉 1 秒后启动窗口出现失败页
-  OK   C3  Try again 后引擎回来（引擎进程 1 个），委派被暂停、等人决定: {"form":"paused","ref":"W2","reason":"interrupted_tools","kind":"needs_verification","from":"Chief","to":"TEAM_TOOLS","secs":3}
+  OK   C3  Try again 后引擎回来（引擎进程 1 个），委派被暂停、等人决定: {"form":"paused","ref":"W7","reason":"interrupted_tools","kind":"needs_verification","from":"Chief","to":"TEAM_TOOLS","secs":3}
   OK   C4  20 秒后仍在暂停（1 条），等人决定
-  OK   C5  点 Continue 后 60 秒结果文件落盘：done
+  OK   C5  点 Continue 后 54 秒结果文件落盘：done
   OK   C6  插件绑在 Chief 当前会话段上
   OK   C6  编排面 ready
   OK   C6  Chief 权限 = profile 默认、没被装饰
   OK   C6  内部预设没泄露
   OK   C7  health-check: RESULT: SuperAgent 就绪（绑定一致性未核对）
   OK   C8-busy  Chief 忙时 new-part 被拒：busy=thinking {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
-  OK   C8  Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-955f2c2b-503c-4934-ace8-9a4d61c095a3"}}
-RESULT: PASS on DS-Bot 0.4.7（repo 99aed254；试验目录 /tmp/dsbot-trial）
+  OK   C8  Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-3440c5b6-5e4c-48a8-ac20-69d019ba20f7"}}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo 4041309d；试验目录 /tmp/dsbot-trial）
+rc=0 22:44:37

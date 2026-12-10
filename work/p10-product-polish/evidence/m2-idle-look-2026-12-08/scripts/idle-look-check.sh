@@ -16,7 +16,7 @@ set -u
 TRIAL="$1"; H="$2"; DISP="$3"; CDP="$4"; SHOTS="$5"
 for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(pwd)" "${!v}" ;; esac; done
 HERE="$(cd "$(dirname "$0")" && pwd)"
-REPO="${HIVEBOT_REPO:-/home/lingxufeng/bot}"
+REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 默认是这份脚本所在的仓库（以前写死开发机的主工作区，跑别的检出时会悄悄用错）
 source "$REPO/scripts/dsbot-provision/runtime.sh"
 # 基线守卫（同 fresh-boot.sh）：只认 verified-versions.txt 的最后一个版本，第一行输出写明被测的 DS-Bot 版本。
 BASE_V="$(grep -vE '^[[:space:]]*(#|$)' "$VERIFIED_FILE" 2>/dev/null | tail -n 1)"
@@ -35,14 +35,15 @@ row() { printf "%s\n" "$*"; }
 ok()  { row "  $1 OK: $2"; }
 bad() { row "  $1 FAIL: $2"; FAILS=$((FAILS + 1)); }
 engines() { runtime_engine_pids_on "$H" | wc -l; }
+app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头；命令里带着这几个字的别的进程不算（第 29 轮返修）
 jget() { python3 -c 'import json,sys; v=json.load(sys.stdin); print(eval(sys.argv[1]))' "$2" 2>/dev/null; }
 hc() { date -d @$(( $1 / 1000 )) +%H:%M:%S; }
 jf() { printf '%s' "$J" | jget - "$1"; }
 shot() { DISPLAY="$DISP" xwd -root -silent -out "$SHOTS/$1.xwd" 2>/dev/null && ffmpeg -loglevel error -y -i "$SHOTS/$1.xwd" -frames:v 1 "$SHOTS/$1.png" 2>/dev/null; rm -f "$SHOTS/$1.xwd"; }
 cleanup() {
   timeout 20 node "$HERE/close-browser.mjs" "$CDP" >/dev/null 2>&1
-  for _ in $(seq 1 20); do [ "$(pgrep -f '[s]quashfs-root/dsbot' | wc -l)" = 0 ] && break; sleep 1; done
-  row "after-close: app=$(pgrep -f '[s]quashfs-root/dsbot' | wc -l) engines=$(engines) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
+  for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done
+  row "after-close: app=$(app_count) engines=$(engines) lock=$(ls "$H/.ds-bot/bot/state.lock" 2>/dev/null | wc -l)"
   if [ "$DONE" != 1 ]; then
     row "RESULT: ABORTED on DS-Bot $APP_V（试验目录 $TRIAL）——判据没有跑完，只到上面最后一行为止；这一行不能当通过"
     exit 2
@@ -50,8 +51,8 @@ cleanup() {
   if [ "$FAILS" = 0 ]; then row "RESULT: PASS on DS-Bot $APP_V（repo $(git -C "$REPO" rev-parse --short HEAD 2>/dev/null || echo unknown)；试验目录 $TRIAL）"; else row "RESULT: FAIL ($FAILS) on DS-Bot $APP_V（试验目录 $TRIAL）"; exit 1; fi
 }
 mkdir -p "$SHOTS"
-bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" >/dev/null 2>&1 || { row "L0 FAIL: 图形界面没起来（看 $SHOTS/gui.log）"; exit 1; }
-trap cleanup EXIT
+trap cleanup EXIT   # 先挂收尾再起界面：起不来时也要关应用、清 Xvfb
+bash "$HERE/gui-up.sh" "$TRIAL" "$H" "$DISP" "$CDP" "$SHOTS/gui.log" > "$SHOTS/gui-up.out" 2>&1 || { row "L0 FAIL: 图形界面没起来：$(tail -n 8 "$SHOTS/gui-up.out" | tr '\n' ' ' | cut -c1-400)"; exit 1; }
 row "L0 gui up (cdp $CDP); dialogs: $($PROBE dismiss)"
 R=$($PROBE ready 60000)
 case "$R" in '{"chief"'*) ;; *) bad L0 "团队窗口里读不到 state: $R"; DONE=1; exit 1;; esac

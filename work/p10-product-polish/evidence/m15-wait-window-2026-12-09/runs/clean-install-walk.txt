@@ -1,7 +1,19 @@
-20:50:39	T+61.65	  OK   W1a git clone 成功（61.64 秒）
-20:50:58	T+80.45	  OK   W2b 首启后窗口出来了（启动到窗口页 2.703 秒）
-20:51:44	T+125.7	  OK   W5a 启动到窗口页 3.255 秒
-20:51:58	T+140.4	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
-20:52:02	T+144.4	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
-20:52:04	T+145.7	TIMES clone=61.64 秒  provision=30.15 秒  出开场=7.128 秒  从 clone 到 SuperAgent 就绪合计=145.7 秒（不含下载 AppImage；含测试员看界面的几秒）
-20:52:04	T+145.8	RESULT: PASS on DS-Bot 0.4.7（repo 99aed25；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29/ac1-run）
+# 只留结论行和时刻；长行没有改
+22:45:47	T+66.72	  OK   W1a git clone 成功（66.71 秒）
+22:45:47	T+67.06	  OK   W1b sha256 对得上
+extract rc=0
+22:46:06	T+86.32	  OK   W2b 首启后窗口出来了（解包后用 AppRun 启动到团队窗口页 3.260 秒）
+22:46:12	T+91.51	  OK   W2c 隐私框：点了 Turn all off（对话框自己关了）
+22:46:17	T+97.24	  OK   W2e 退出后应用进程 0、引擎 0
+22:46:18	T+98.25	  OK   W2f 第 1 步的 ls：profile 骨架三个文件都在
+22:46:18	T+98.25	  OK   W2g 退出后没有 state.lock
+22:46:48	T+128.2	  OK   W4 安装成功（30.01 秒；含构建插件）
+22:46:51	T+131.0	  OK   W5a 启动到窗口页 2.722 秒
+22:46:55	T+135.0	  OK   W5b 第 2 步的自检：引擎输出 1（变量传到了）
+22:46:56	T+136.2	  OK   W6a 首屏有「LiteLLM (local)」分组和 glm-5.3-flash 按钮
+22:47:07	T+146.5	  OK   W6b 点了模型之后 10.20 秒出开场
+22:47:09	T+148.8	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
+22:47:11	T+150.5	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+22:47:12	T+151.9	  OK   W9 退出后应用进程 0、引擎 0
+22:47:12	T+151.9	RESULT: PASS on DS-Bot 0.4.7（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29c-run/ac1-run）
+rc=0 22:47:12

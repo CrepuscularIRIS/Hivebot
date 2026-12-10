@@ -1,4 +1,3 @@
-f21992eda51ba7ab43f9c5f7a6bd30e4cd08137309908ada2a7c8a08100ebf66  ./README.md
 61f2db02d42342335d6c271ca15e4a013bd7775fc2537a9e88a285ee166646f3  ./abort-test-047.txt
 2de336283b4de5680e4ddef289d26744b9e5d2fbeb937bec63a460ee4f3f3918  ./base-guard-refused-038.txt
 46a2ab77943a02222d56889ae39e2a0b82b3f78908722e619ad30d51566aa24a  ./c8-live-verification.txt
@@ -14,11 +13,16 @@ ab2d344eb1ba4d8106270bded023437cad1eaa1d417a581b64c8e1bbd7beb93a  ./crash-recove
 33a99fef2af86161e5e7f59bf249cab550d6dc961b9a27679d5a41726830527e  ./fresh-boot-post-merge-038.txt
 4fe62149d4376911481ec3fe00fbbe0a36cf8e266e48565073a267d64e24d40e  ./main-process-log-crash-lines.txt
 750915ff67c5e9537aab80ffc43a3de0ab6c5efb7d4eebeda1c368f052e5b5f1  ./manual-timeline.txt
+f21992eda51ba7ab43f9c5f7a6bd30e4cd08137309908ada2a7c8a08100ebf66  ./README.md
 f9de231778b619e4e9443d89283365c23fa38cd82eb07e91ca5457c62c8f80ba  ./retry-immediate-probe-047.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
 1eb4a5d73865c64a2d135ec4b1d0120cfaf47bd594a12348b8e14f3e56ac662f  ./scripts/crash-probe.mjs
 bc749426e871e98fedcb64ec895349ab73440ce142695655322b05e9bbc4e950  ./scripts/crash-recovery-check.sh
-3c8db43da174d21095c30863d2dd42c3016e1ebaf8842a3beb9902b4da36e717  ./scripts/gui-up.sh
+e7a15ad2882e6bf71092e2c9b4949567fdc9e0b7da01a72c76e586226f055566  ./scripts/gui-up.sh
+a979b0a13ab400be1900ea63a9817859b6c7765386505b85d069d52c1cb392be  ./shots/01-working.png
+61dc174ee38c0e665db5637d9fdf65abe8c9ffdf3598e97220d1a975358a56dc  ./shots/02-engine-stopped.png
+fe3eea22f3fb3a09b8bb95508ef019bd35928c1d866602d3725cbe82dbed07fc  ./shots/03-paused-delegation.png
+166f15c516fd6b38e99dca098e1e3fea0e8f9ef25c2340813776b855081baec1  ./shots/04-recovered.png
 32dafd8b038c8f902d01dba29d64f90b075d31336607981c13e7db6bfeba6374  ./shots-manual/00-before.png
 60bcdb09ce94a0b7ed653efce980b14f5b5b47257022be774e039a2c572ecce7  ./shots-manual/01-working.png
 61dc174ee38c0e665db5637d9fdf65abe8c9ffdf3598e97220d1a975358a56dc  ./shots-manual/02-engine-stopped.png
@@ -28,7 +32,3 @@ ee50767edbd8688f309fa24cf06400129d90948b58ef94bd8976425a046139c2  ./shots-manual
 bd69101d1e37eae4a2e497360e3e386dfa32fd9111a602a1eb2624e58c286d76  ./shots-rerun-047/02-engine-stopped.png
 41d722b3524578844dd8bc5ef95d4d2ed2d0e8335cd487393a68b4aee03e08a1  ./shots-rerun-047/03-paused-delegation.png
 e37ab942101e52515326a95363dbde16e107c82befb24b330d472e1e90ceba5a  ./shots-rerun-047/04-recovered.png
-a979b0a13ab400be1900ea63a9817859b6c7765386505b85d069d52c1cb392be  ./shots/01-working.png
-61dc174ee38c0e665db5637d9fdf65abe8c9ffdf3598e97220d1a975358a56dc  ./shots/02-engine-stopped.png
-fe3eea22f3fb3a09b8bb95508ef019bd35928c1d866602d3725cbe82dbed07fc  ./shots/03-paused-delegation.png
-166f15c516fd6b38e99dca098e1e3fea0e8f9ef25c2340813776b855081baec1  ./shots/04-recovered.png

@@ -3,11 +3,13 @@
 # 这里留作当时实走用的原样脚本；探针 fault-probe.mjs、转发 gateway-proxy.mjs 仍由新脚本使用。
 # fault-injection-check.sh —— 三种模型故障（网关停、key 错、断网）在 DS-Bot 图形界面上的反馈与恢复（AC-5）。
 # 用法：fault-injection-check.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <代理端口> <截图目录>
+#   同一个 home 上一次只能跑这一份判据（别的判据同时在上面起界面，两边都会等不到团队窗口页）；显示号、CDP 端口、代理端口不要和别的判据撞。
 #   试验目录里有 squashfs-root（DS-Bot 0.4.7 解包）。
 #   隔离 home 已经装好插件，安装时 --base-url 指向 http://127.0.0.1:<代理端口>/v1，Chief 已选模型
 #   （做法：先跑 scripts/fresh-boot.sh 建出 home，再用这个地址重跑一次 scripts/dsbot-provision/provision.sh）。
 #   环境变量：F3=1 加做「断网」（约 7 分钟）；GATEWAY（默认 127.0.0.1:4001）；
-#             DSBOT_KEYFILE（默认 <仓库>/app/ui/.env，取其中的 LITELLM_MASTER_KEY 当 DSH_LITELLM_API_KEY）。
+#             DSBOT_KEYFILE（默认 <仓库>/app/ui/.env）：本脚本读出其中的 LITELLM_MASTER_KEY，经环境变量 DSH_LITELLM_API_KEY 交给 gui-up.sh
+#             （它优先用环境变量；文件里读不到，比如这份检出里没有 app/ui/.env，就沿用调用方环境里的 key）。
 # 做法：真正的网关不动。本脚本在 <代理端口> 上起一个可开关的转发（gateway-proxy.mjs，只用 node）到 GATEWAY——
 #   「网关停」= 关掉监听并断开已有连接（新连接被拒）；「断网」= 接受连接但永不应答（相当于数据包被丢弃）。
 # 判据：
@@ -40,7 +42,7 @@ try:
     print(json.load(sys.stdin)[sys.argv[1]])
 except Exception:
     print("-")' "$1"; }
-app_count() { pgrep -f '[s]quashfs-root/dsbot' | wc -l; }
+app_count() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | wc -l; }   # 看命令行开头；命令里带着这几个字的别的进程不算（第 29 轮返修）
 shot() { DISPLAY="$DISP" xwd -root -silent -out "$T/fi-x.xwd" 2>/dev/null && ffmpeg -loglevel error -y -i "$T/fi-x.xwd" -frames:v 1 "$SHOTS/$1"; rm -f "$T/fi-x.xwd"; }
 # 后台进程单独成一条简单命令再取 $!：和 cd 写成 && 列表时会多 fork 一层，记下的 pid 立刻就退出了（第 9 轮踩到）。
 # 转发是一个 node 进程，状态写在控制文件里（up / down / hole / quit）；它自己退出，不用杀。日志在 <试验目录>/fi-proxy.log。
@@ -51,7 +53,10 @@ proxy_stop() { if [ -f "$T/fi-proxy.pid" ]; then echo quit > "$CTL"; for _ in $(
 proxy_code() { curl -s -o /dev/null -w '%{http_code}' --max-time 4 "http://127.0.0.1:$PP/v1/models"; }
 proxy_left() { cat "$T/fi-proxy.pid" 2>/dev/null || echo 无; }
 launch() { # $1 = 取 key 的文件；$2 = 日志名
-  (cd "$REPO" && DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1)
+  # key 经环境变量交给 gui-up.sh（它优先用环境变量）：F2 要的就是换成一个错的 key。只改 DSBOT_KEYFILE 会被环境里已有的 key 盖住（第 29 轮返修）。
+  # 文件里读不到（比如这份检出里没有 app/ui/.env）就沿用调用方环境里的 key。
+  local k; k="$(sed -n 's/^LITELLM_MASTER_KEY[ ]*=\(.*\)$/\1/p' "$1" 2>/dev/null | head -n 1 | tr -d "\"' \t")"
+  (cd "$REPO" && DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
   PROBE dismiss >/dev/null
 }
 close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ "$(app_count)" = 0 ] && break; sleep 1; done; }

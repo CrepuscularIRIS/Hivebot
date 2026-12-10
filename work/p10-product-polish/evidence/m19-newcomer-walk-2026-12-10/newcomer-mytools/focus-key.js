@@ -1,0 +1,1 @@
+(() => { const e = document.querySelector('input[placeholder="Paste the API key"]'); if (!e) return "not found"; e.scrollIntoView({ block: "center" }); e.focus(); return document.activeElement === e; })()

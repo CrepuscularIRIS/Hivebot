@@ -1,0 +1,1 @@
+(() => { const want = "Chief"; const e = [...document.querySelectorAll("[role=option]")].find((x) => { const r = x.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (x.innerText || "").trim().startsWith(want); }); if (!e) return "not found option: " + want; e.click(); return "clicked option: " + (e.innerText || "").trim().replace(/\n/g, " "); })()

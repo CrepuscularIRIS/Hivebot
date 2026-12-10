@@ -1,0 +1,1 @@
+[...document.querySelectorAll("input, textarea")].map((e) => { const r = e.getBoundingClientRect(); return { tag: e.tagName, type: e.type, ph: e.placeholder, name: e.name, id: e.id, len: (e.value || "").length, x: Math.round(r.x + r.width / 2), y: Math.round(r.y + r.height / 2), w: Math.round(r.width), h: Math.round(r.height), focused: document.activeElement === e }; })

@@ -21,8 +21,9 @@
 ```bash
 git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
 APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径，下载地址与 sha256 见教程
+bash scripts/dsbot-provision/auto-update.sh off   # ⓪ 关掉 DS-Bot 的自动更新（否则它第一次退出时会把 AppImage 换成没验证过的版本，第 ③ 步的文件就没了）
 "$APPIMAGE"          # ① 首启一次（弹出 Help improve DS Bot 就点 Continue），窗口出来后完全退出
-# ② 让 DS-Bot 进程看得到网关 key DSH_LITELLM_API_KEY——做法见 scripts/dsbot-provision/README.md 第 2 步
+# ② key 交给 DS-Bot 的办法见 scripts/dsbot-provision/README.md 第 2 步——最省事是在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去（第 ④ 步启动后做）
 scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
 "$APPIMAGE"          # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
 DSBOT_HOME="$HOME" scripts/health-check.sh    # ⑤ 期望末行 RESULT: SuperAgent 就绪

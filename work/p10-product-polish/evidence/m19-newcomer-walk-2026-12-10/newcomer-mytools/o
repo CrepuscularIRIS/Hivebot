@@ -1,0 +1,8 @@
+#!/bin/sh
+# 在下拉列表（role=option）里点文字以某段开头的第一个选项
+PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin; export PATH
+L="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1")"
+cat > "$HOME/mytools/.o.js" <<EOF
+(() => { const want = $L; const e = [...document.querySelectorAll("[role=option]")].find((x) => { const r = x.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (x.innerText || "").trim().startsWith(want); }); if (!e) return "not found option: " + want; e.click(); return "clicked option: " + (e.innerText || "").trim().replace(/\n/g, " "); })()
+EOF
+exec ui eval "$(cat "$HOME/mytools/.o.js")"

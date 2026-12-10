@@ -1,0 +1,8 @@
+#!/bin/sh
+# 按「文字 / aria-label / title 精确匹配」点一个控件（给只有图标、没有文字的按钮用）
+PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin; export PATH
+L="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1")"
+cat > "$HOME/mytools/.c.js" <<EOF
+(() => { const want = $L; const e = [...document.querySelectorAll("button,[role=menuitem],[role=option],a,div[role=button]")].find((x) => { const r = x.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (x.getAttribute("aria-label") === want || x.getAttribute("title") === want || (x.innerText || "").trim() === want); }); if (!e) return "not found: " + want; e.scrollIntoView({ block: "center" }); e.click(); return "clicked: " + e.tagName + " " + want; })()
+EOF
+exec ui eval "$(cat "$HOME/mytools/.c.js")"

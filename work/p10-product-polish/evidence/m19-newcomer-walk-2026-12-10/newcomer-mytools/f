@@ -1,0 +1,8 @@
+#!/bin/sh
+# 把焦点放到占位符（placeholder）等于某段文字的输入框上（相当于用鼠标点进去）
+PATH=/tmp/r33-newcomer/bin:/usr/bin:/bin; export PATH
+L="$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1")"
+cat > "$HOME/mytools/.f.js" <<EOF
+(() => { const want = $L; const e = [...document.querySelectorAll("input,textarea")].find((x) => { const r = x.getBoundingClientRect(); return r.width > 1 && r.height > 1 && (x.placeholder === want || (want === "" && (x.tagName === "TEXTAREA" || x.type === "text"))); }); if (!e) return "not found input: " + want; e.scrollIntoView({ block: "center" }); e.focus(); return "focused: " + e.tagName + " ph=" + e.placeholder; })()
+EOF
+exec ui eval "$(cat "$HOME/mytools/.f.js")"

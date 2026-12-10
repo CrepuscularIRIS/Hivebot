@@ -1,0 +1,127 @@
+FFFFFF                                                                   [100%]
+=================================== FAILURES ===================================
+_ test_the_tutorial_turns_off_auto_updates_before_the_first_launch_in_its_own_code_block _
+
+    def test_the_tutorial_turns_off_auto_updates_before_the_first_launch_in_its_own_code_block():
+        """教程第 1 步的第一个代码块里，关自动更新要排在首启命令前面（只看教程、从上往下做的人也先关）。"""
+        s = text("scripts/dsbot-provision/README.md")
+        step1 = s[s.index("### 1. 首启 DS-Bot 一次") : s.index("### 2. ")]
+        first = code_blocks(step1)[0]
+        off = first.find("auto-update.sh off")
+        launch = first.find('"$APPIMAGE"')
+>       assert off >= 0, "第 1 步的第一个代码块里没有 auto-update.sh off"
+E       AssertionError: 第 1 步的第一个代码块里没有 auto-update.sh off
+E       assert -1 >= 0
+
+scripts/tests/newcomer_docs_test.py:36: AssertionError
+_______ test_the_docs_put_the_new_button_where_the_interface_renders_it ________
+
+    def test_the_docs_put_the_new_button_where_the_interface_renders_it():
+        """0.4.7 的「New…」是侧栏顶部的圆形图标按钮（只有悬停提示），不在侧栏底部。"""
+        for rel in ("scripts/dsbot-provision/README.md", "docs/product/DEMO-SCRIPT.md"):
+            s = text(rel)
+>           assert "侧栏底部 **New…**" not in s, rel
+E           AssertionError: scripts/dsbot-provision/README.md
+E           assert '侧栏底部 **New…**' not in '# DS-Bot 预配...理，要还原到原路径。\n'
+E             
+E             '侧栏底部 **New…**' is contained here:
+E             ?           ^^
+E                **建成员。** 侧栏底部 **New…** → **Create new Bot** → 名字框预填「New Bot」，改成你要的名字（下面以 `Recorder-A` 为例）→ **Create**。建好后直接打开它的设置页；这个表单里没有「职责」一栏，职责在设置页 **Profile → Instructions** 里填（填完点到页面别处才保存，会出一条「Profile updated」）。
+E             ?           ^^^^^^^^^^^^^^^
+E               2. **建群。** **New…** → **Create group chat** → 在列表里点 **Chief** 和 `Recorder-A`（各成一个可以叉掉的小标签）→ **Create group chat**。下面那个输入框留空——填了字就会当成这个群的第一条消息发出去。Chief 会先打一句招呼。
+E               3. **派活。** 在这个群的输入框里打一个 `@`，弹出的成员列表里点 **Chief**，接着打任务，发送（发送键或回车）。例：「请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」Chief 刚打完招呼时发送键暂时是「Stop generating」，等它说完再发。...
+E             
+E             ...Full output truncated (165 lines hidden), use '-vv' to show
+
+scripts/tests/newcomer_docs_test.py:44: AssertionError
+___ test_the_tutorial_describes_the_health_check_output_of_a_desktop_install ___
+
+    def test_the_tutorial_describes_the_health_check_output_of_a_desktop_install():
+        """桌面安装拿不到 token：面板那一步跳过、没有 [5/5 权限] 行、末行带「绑定一致性未核对」。"""
+        s = text("scripts/dsbot-provision/README.md")
+        i = s.index("DS-Bot 运行中执行，期望最后一行")
+        para = s[i : s.index("\n\n", i)]
+>       assert "拿不到 token" in para
+E       AssertionError: assert '拿不到 token' in 'DS-Bot 运行中执行，期望最后一行 `RESULT: SuperAgent 就绪`：引擎在、web 在、编排面回 200、插件认出了 Chief 会话、Chief 会话的权限等于 profile 默认（`[5/5 权限]` 一行）。'
+
+scripts/tests/newcomer_docs_test.py:53: AssertionError
+_ test_every_mention_of_the_047_update_dialog_says_it_stays_away_when_auto_updates_are_off _
+
+    def test_every_mention_of_the_047_update_dialog_says_it_stays_away_when_auto_updates_are_off():
+        s = text("scripts/dsbot-provision/README.md")
+        lines = [
+            ln
+            for ln in s.splitlines()
+            if "is out" in ln and ("每次启动" in ln or "This version can't update itself" in ln)
+        ]
+        assert len(lines) >= 2
+        for ln in lines:
+>           assert "自动更新" in ln, ln[:60]
+E           AssertionError: | 解包后用 `Squashfs-root/AppRun` 启动（排障表第一行的做法） | 每次启动几秒后弹「DS Bo
+E           assert '自动更新' in "| 解包后用 `Squashfs-root/AppRun` 启动（排障表第一行的做法） | 每次启动几秒后弹「DS Bot x.y.z is out. This version can't update itself…」 | 不下载、不换版本；点 **Not now** 关掉即可 |"
+
+scripts/tests/newcomer_docs_test.py:67: AssertionError
+______________ test_the_timed_walk_says_it_excludes_the_download _______________
+
+    def test_the_timed_walk_says_it_excludes_the_download():
+        s = text("scripts/dsbot-provision/README.md")
+        lines = [ln for ln in s.splitlines() if "142 秒" in ln]
+        assert lines
+        for ln in lines:
+>           assert "不含下载" in ln, ln[:60]
+E           AssertionError: > 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DS
+E           assert '不含下载' in '> 2026-12-09：模拟一台干净机器（全新的 HOME、PATH 里没有 node / pnpm、不继承任何 DSH 变量）照本页从 clone 走到第 5 步，从 clone 到健康检查通过 142 秒（clone 58 秒、...缺 FUSE（准备与排障第一行）、sha256 在哪个目录核对。证据与可重放的判据脚本见 `work/p10-product-polish/evidence/m1-clean-install-2026-12-09/README.md`。'
+
+scripts/tests/newcomer_docs_test.py:75: AssertionError
+______________ test_model_check_names_the_key_source_with_a_space ______________
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-513/test_model_check_names_the_key0')
+
+    def test_model_check_names_the_key_source_with_a_space(tmp_path):
+        """key 存在 DS-Bot 设置里时，那行输出是「用的是 DS-Bot 设置里存的那条」（原来少一个空格）。"""
+        home = tmp_path / "home"
+        cred = home / ".ds-bot" / ".credentials.yaml"
+        cred.parent.mkdir(parents=True)
+        cred.write_text("refs: { DSH_LITELLM_API_KEY: good-key }\n", encoding="utf-8")
+        srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), _Gateway)
+        t = threading.Thread(target=srv.serve_forever, daemon=True)
+        t.start()
+        try:
+            env = {k: v for k, v in os.environ.items() if k != "DSH_LITELLM_API_KEY"}
+            p = subprocess.run(
+                [
+                    "bash",
+                    str(REPO / "scripts" / "model-check.sh"),
+                    "--base-url",
+                    "http://127.0.0.1:%d/v1" % srv.server_address[1],
+                    "--model",
+                    "m1",
+                    "--no-chat",
+                ],
+                env=dict(env, DSBOT_HOME=str(home)),
+                capture_output=True,
+                text=True,
+                timeout=60,
+            )
+        finally:
+            srv.shutdown()
+            srv.server_close()
+        out = p.stdout
+        assert p.returncode == 0, out + p.stderr
+        line = [ln for ln in out.splitlines() if ln.startswith("[2/3 key]") and "用的是" in ln]
+        assert len(line) == 1, out
+>       assert re.search(r"用的是 DS-Bot 设置里存的那条", line[0]), line[0]
+E       AssertionError: [2/3 key]   用的是DS-Bot 设置里存的那条（读自 /tmp/pytest-of-lingxufeng/pytest-513/test_model_check_names_the_key0/home/.ds-bot/.credentials.yaml，不打印）
+E       assert None
+E        +  where None = <function search at 0x767036b249a0>('用的是 DS-Bot 设置里存的那条', '[2/3 key]   用的是DS-Bot 设置里存的那条（读自 /tmp/pytest-of-lingxufeng/pytest-513/test_model_check_names_the_key0/home/.ds-bot/.credentials.yaml，不打印）')
+E        +    where <function search at 0x767036b249a0> = re.search
+
+scripts/tests/newcomer_docs_test.py:128: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/newcomer_docs_test.py::test_the_tutorial_turns_off_auto_updates_before_the_first_launch_in_its_own_code_block
+FAILED scripts/tests/newcomer_docs_test.py::test_the_docs_put_the_new_button_where_the_interface_renders_it
+FAILED scripts/tests/newcomer_docs_test.py::test_the_tutorial_describes_the_health_check_output_of_a_desktop_install
+FAILED scripts/tests/newcomer_docs_test.py::test_every_mention_of_the_047_update_dialog_says_it_stays_away_when_auto_updates_are_off
+FAILED scripts/tests/newcomer_docs_test.py::test_the_timed_walk_says_it_excludes_the_download
+FAILED scripts/tests/newcomer_docs_test.py::test_model_check_names_the_key_source_with_a_space
+6 failed in 0.60s

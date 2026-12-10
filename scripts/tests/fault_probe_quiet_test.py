@@ -197,3 +197,21 @@ def test_the_wait_quiet_command_wires_the_reading_the_timeout_and_the_exit_code(
     assert r[0] == {'out': 'quiet 1.0s', 'code': 0, 'expr': 'state'}, r        # 用上了给的毫秒数，读的是原样的 STATE
     assert r[1] == {'out': 4, 'code': 4, 'expr': 'state'}, r                     # 毫秒数是 1：第一次读数之后时间就到了，等不到 → 返回 4（命令那一支据此退出码 4）
     assert r[2]['code'] == 4, r                                                # 读数一直不安静（读数真的是从 evaluate 来的）：等不到
+
+
+def test_the_wait_quiet_branch_passes_its_argument_and_keeps_the_timeout_rule_as_written():
+    """分支里那一行接线原样钉住（第二次整改复查第 3 条）：毫秒数 a1 要传给 waitQuietCommand、返回 4 才算等不到。上面那条测的是函数本身，
+    把调用改成 waitQuietCommand(1) 时它照样过；探针要连着界面才能整份跑，这一行只能钉写法。"""
+    src = PROBE.read_text(encoding='utf-8')
+    branch = re.search(r"else if \(cmd === 'wait-quiet'\) \{\n((?:.*\n)*?)  \} else if", src)
+    assert branch, '找不到 wait-quiet 那一支'
+    code = [l for l in branch.group(1).splitlines() if l.strip() and not l.strip().startswith('//')]
+    assert len(code) == 1, code
+    assert re.fullmatch(r" {4}const r = await waitQuietCommand\(a1\); if \(r === 4\) \{ out = 'timeout'; process\.exitCode = 4 \} else out = r", code[0]), code[0]
+
+
+def test_wait_quiet_command_binds_the_real_reading_clock_and_pause_unless_given():
+    """默认值也钉住：不给的话用的是真的 evaluate（读界面）、Date.now、sleep。测试都显式给假的，所以把默认值换成假的不会有测试变红。"""
+    src = arrow_source('waitQuietCommand')
+    assert re.search(r"\(ms, \{ evaluate: ev = evaluate, now = Date\.now, pause = sleep \} = \{\}\) => \{", src), src[:200]
+

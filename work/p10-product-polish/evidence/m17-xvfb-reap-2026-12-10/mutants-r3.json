@@ -1,399 +1,471 @@
 [
-  {
-    "id": "R1",
-    "what": "界面核对：cleanup 之后又挂一个 trap，把清 Xvfb 的顶掉",
-    "kind": "sub",
-    "path": "FOOT",
-    "old": "trap cleanup EXIT   # 从一开始就挂",
-    "neu": "trap cleanup EXIT\ntrap 'rm -f \"${XYERR:-}\"' EXIT   # 从一开始就挂",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "every_caller or ui_footprint"
-  },
-  {
-    "id": "R2",
-    "what": "清单结尾：X1 不再数，直接等于 X0",
-    "kind": "sub",
-    "path": "ACCEPT",
-    "old": "X1=$(xvfb_n)\n",
-    "neu": "X1=$X0\n",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "checklist"
-  },
-  {
-    "id": "R3",
-    "what": "清单：04 之前不删上一次留下的 pidfile",
-    "kind": "sub",
-    "path": "ACCEPT",
-    "old": "XVF04=\"$R/xvfb-04.pid\"; rm -f \"$XVF04\"",
-    "neu": "XVF04=\"$R/xvfb-04.pid\"",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "every_caller"
-  },
-  {
-    "id": "R4",
-    "what": "空闲观感：cleanup 里不清 Xvfb",
-    "kind": "line",
-    "path": "IDLE",
-    "old": "  xvfb_reap_pidfile \"$SHOTS/xvfb.pid\"",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "exit_cleanup"
-  },
-  {
-    "id": "R5",
-    "what": "探针：waitQuiet 不安静之后不重数",
-    "kind": "sub",
-    "path": "PROBE",
-    "old": "else { calm = 0; was = ",
-    "neu": "else { was = ",
-    "tests": [
-      "scripts/tests/fault_probe_quiet_test.py"
-    ]
-  },
-  {
-    "id": "R6",
-    "what": "清单：xvfb_n 换成恒 0",
-    "kind": "line",
-    "path": "ACCEPT",
-    "old": "xvfb_n() {",
-    "neu": "xvfb_n() { echo 0; }",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "checklist"
-  },
-  {
-    "id": "N3",
-    "what": "库：读完不删 pidfile",
-    "kind": "sub",
-    "path": "LIB",
-    "old": "; rm -f -- \"$f\" 2>/dev/null\n",
-    "neu": "\n",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "pidfile"
-  },
-  {
-    "id": "N4",
-    "what": "库：提示里不带 bot-reap 的原话",
-    "kind": "sub",
-    "path": "LIB",
-    "old": "scripts/bot-reap 说：${why:-（它什么都没说）}",
-    "neu": "scripts/bot-reap 拒绝了",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "says_so"
-  },
-  {
-    "id": "N5",
-    "what": "库：没清掉也返回 0",
-    "kind": "sub",
-    "path": "LIB",
-    "old": "    return 1\n",
-    "neu": "    return 0\n",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "says_so"
-  },
-  {
-    "id": "N18",
-    "what": "库：清之前不看命令行是不是那个 Xvfb",
-    "kind": "sub",
-    "path": "LIB",
-    "old": "  [ \"$(ps -o cmd= -p \"$x\" 2>/dev/null)\" = \"Xvfb $disp -screen 0 1320x860x24\" ] || return 0\n",
-    "neu": "\n",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "pid_that"
-  },
-  {
-    "id": "S1",
-    "what": "安顿脚本：on_exit 不关应用",
-    "kind": "sub",
-    "path": "SETTLE",
-    "old": "  [ \"$CLOSED\" = 1 ] || close_app\n",
-    "neu": "  :\n",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "interrupted"
-  },
-  {
-    "id": "S2",
-    "what": "安顿脚本：close_app 不看这个 home 上有没有自己的应用（N2）",
-    "kind": "line",
-    "path": "SETTLE",
-    "old": "  if [ -z \"$(my_pids)\" ]; then CLOSED=1; return 0; fi",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "started_nothing or interrupted"
-  },
-  {
-    "id": "S3",
-    "what": "安顿脚本：不挂 INT/TERM/HUP 的 trap",
-    "kind": "line",
-    "path": "SETTLE",
-    "old": "trap 'exit 143' INT TERM HUP",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "interrupted"
-  },
-  {
-    "id": "U1",
-    "what": "界面核对：被打断时不关应用",
-    "kind": "sub",
-    "path": "FOOT",
-    "old": "  if [ -n \"$(my_pids)\" ]; then",
-    "neu": "  if false; then",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "ui_footprint or exit_cleanup"
-  },
-  {
-    "id": "U2",
-    "what": "界面核对：收尾不认应用在不在（这个 home 上没有也去关一次）",
-    "kind": "sub",
-    "path": "FOOT",
-    "old": "  if [ -n \"$(my_pids)\" ]; then",
-    "neu": "  if [ -z \"$(my_pids)\" ]; then",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "ui_footprint or exit_cleanup"
-  },
-  {
-    "id": "U3",
-    "what": "界面核对：不挂收尾",
-    "kind": "line",
-    "path": "FOOT",
-    "old": "trap cleanup EXIT",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "every_caller or ui_footprint"
-  },
-  {
-    "id": "U4",
-    "what": "界面核对：收尾不按 home 认应用（会去关别人的）",
-    "kind": "sub",
-    "path": "FOOT",
-    "old": "| grep -qxF -e \"DS_BOT_HOME=$H/.ds-bot\" -e \"DSH_HOME=$H/.ds-bot\" && printf",
-    "neu": "| grep -q . && printf",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "not_its_own"
-  },
-  {
-    "id": "F1",
-    "what": "故障注入：不挂收尾",
-    "kind": "line",
-    "path": "FI",
-    "old": "trap on_exit EXIT",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "every_caller or fault_injection_check"
-  },
-  {
-    "id": "F2",
-    "what": "故障注入：on_exit 不看自己的应用和转发",
-    "kind": "sub",
-    "path": "FI",
-    "old": "  if [ -n \"$(my_pids)\" ] || [ -f \"$T/fi-proxy.pid\" ]; then close_app; proxy_stop; fi",
-    "neu": "  if false; then",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "fault_injection_check"
-  },
-  {
-    "id": "F3",
-    "what": "故障注入：on_exit 只关应用、不停转发",
-    "kind": "sub",
-    "path": "FI",
-    "old": "then close_app; proxy_stop; fi",
-    "neu": "then close_app; fi",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "fault_injection_check"
-  },
-  {
-    "id": "F4",
-    "what": "故障注入：收尾不按 home 认应用（会去关别人的）",
-    "kind": "sub",
-    "path": "FI",
-    "old": "| grep -qxF -e \"DS_BOT_HOME=$H/.ds-bot\" -e \"DSH_HOME=$H/.ds-bot\" && printf",
-    "neu": "| grep -q . && printf",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "someone_elses"
-  },
-  {
-    "id": "F5",
-    "what": "故障注入：不挂 INT/TERM/HUP 的 trap",
-    "kind": "line",
-    "path": "FI",
-    "old": "trap 'exit 143' INT TERM HUP",
-    "neu": null,
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "fault_injection_check"
-  },
-  {
-    "id": "G1",
-    "what": "清单：守卫里的 exit 2 改成 true",
-    "kind": "guard",
-    "path": "ACCEPT",
-    "name": "accept.sh",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ]
-  },
-  {
-    "id": "G2",
-    "what": "界面核对：守卫里的 exit 2 改成 true",
-    "kind": "guard",
-    "path": "FOOT",
-    "name": "gui-footprint-check.sh",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ]
-  },
-  {
-    "id": "G3",
-    "what": "空闲观感：守卫里的 exit 2 改成 true",
-    "kind": "guard",
-    "path": "IDLE",
-    "name": "idle-look-check.sh",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ]
-  },
-  {
-    "id": "L1",
-    "what": "启动器三份：相对路径的转换漏掉 XVFB_PIDFILE、GUI_UP_T0",
-    "kind": "each_sub",
-    "path": "UPS",
-    "old": "for v in TRIAL H LOG XVFB_PIDFILE GUI_UP_T0; do case \"${!v:-}\" in \"\"|/*) ;;",
-    "neu": "for v in TRIAL H LOG; do case \"${!v}\" in /*) ;;",
-    "tests": [
-      "scripts/tests/wait_window_test.py"
-    ],
-    "k": "inside_the_checkout"
-  },
-  {
-    "id": "L2",
-    "what": "启动器三份：不先 cd 到仓库根",
-    "kind": "each_line",
-    "path": "UPS",
-    "old": "cd \"$REPO\"",
-    "neu": null,
-    "tests": [
-      "scripts/tests/wait_window_test.py"
-    ],
-    "k": "inside_the_checkout"
-  },
-  {
-    "id": "L3",
-    "what": "启动器：只改一份（三份不再逐字节相同）",
-    "kind": "prepend",
-    "path": "UPS",
-    "index": 2,
-    "text": "# 只改了这一份\n",
-    "tests": [
-      "scripts/tests/wait_window_test.py"
-    ],
-    "k": "byte_identical"
-  },
-  {
-    "id": "V1",
-    "what": "判定库版故障注入：自己起的 Xvfb 不在仓库根下起",
-    "kind": "sub",
-    "path": "NEWFI",
-    "old": "(cd \"$REPO\" && setsid nohup Xvfb",
-    "neu": "(setsid nohup Xvfb",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "verdict_library"
-  },
-  {
-    "id": "V2",
-    "what": "判定库版故障注入：收尾里不清 Xvfb",
-    "kind": "sub",
-    "path": "NEWFI",
-    "old": "  xvfb_reap_pidfile \"$XVFB_PIDFILE\" \"$DISP\" \"$REPO\"   #",
-    "neu": "  :   #",
-    "tests": [
-      "scripts/tests/xvfb_reap_test.py"
-    ],
-    "k": "verdict_library"
-  },
-  {
-    "id": "P1",
-    "what": "探针：wait-quiet 的毫秒数不看命令行给的",
-    "kind": "sub",
-    "path": "PROBE",
-    "old": "Number(ms), { now, pause })",
-    "neu": "1, { now, pause })",
-    "tests": [
-      "scripts/tests/fault_probe_quiet_test.py"
-    ]
-  },
-  {
-    "id": "P2",
-    "what": "探针：wait-quiet 的读数不看页面",
-    "kind": "sub",
-    "path": "PROBE",
-    "old": "() => ev(STATE)",
-    "neu": "() => ({ act: '-', others: [] })",
-    "tests": [
-      "scripts/tests/fault_probe_quiet_test.py"
-    ]
-  },
-  {
-    "id": "P3",
-    "what": "探针：等不到时不返回 4",
-    "kind": "sub",
-    "path": "PROBE",
-    "old": "return out === 'timeout' ? 4 : out",
-    "neu": "return out",
-    "tests": [
-      "scripts/tests/fault_probe_quiet_test.py"
-    ]
-  },
-  {
-    "id": "P4",
-    "what": "探针：命令那一支不设退出码 4",
-    "kind": "sub",
-    "path": "PROBE",
-    "old": "if (r === 4) { out = 'timeout'; process.exitCode = 4 } else out = r",
-    "neu": "out = r === 4 ? 'timeout' : r",
-    "tests": [
-      "scripts/tests/fault_probe_quiet_test.py"
-    ]
-  }
+ {
+  "id": "R1",
+  "what": "界面核对：cleanup 之后又挂一个 trap，把清 Xvfb 的顶掉",
+  "kind": "sub",
+  "path": "FOOT",
+  "old": "trap cleanup EXIT   # 从一开始就挂",
+  "neu": "trap cleanup EXIT\ntrap 'rm -f \"${XYERR:-}\"' EXIT   # 从一开始就挂",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "every_caller or ui_footprint"
+ },
+ {
+  "id": "R2",
+  "what": "清单结尾：X1 不再数，直接等于 X0",
+  "kind": "sub",
+  "path": "ACCEPT",
+  "old": "X1=$(xvfb_n)\n",
+  "neu": "X1=$X0\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "checklist"
+ },
+ {
+  "id": "R3",
+  "what": "清单：04 之前不删上一次留下的 pidfile",
+  "kind": "sub",
+  "path": "ACCEPT",
+  "old": "XVF04=\"$R/xvfb-04.pid\"; rm -f \"$XVF04\"",
+  "neu": "XVF04=\"$R/xvfb-04.pid\"",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "every_caller"
+ },
+ {
+  "id": "R4",
+  "what": "空闲观感：cleanup 里不清 Xvfb",
+  "kind": "line",
+  "path": "IDLE",
+  "old": "  xvfb_reap_pidfile \"$SHOTS/xvfb.pid\"",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "exit_cleanup"
+ },
+ {
+  "id": "R5",
+  "what": "探针：waitQuiet 不安静之后不重数",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "else { calm = 0; was = ",
+  "neu": "else { was = ",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ]
+ },
+ {
+  "id": "R6",
+  "what": "清单：xvfb_n 换成恒 0",
+  "kind": "line",
+  "path": "ACCEPT",
+  "old": "xvfb_n() {",
+  "neu": "xvfb_n() { echo 0; }",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "checklist"
+ },
+ {
+  "id": "N3",
+  "what": "库：读完不删 pidfile",
+  "kind": "sub",
+  "path": "LIB",
+  "old": "; rm -f -- \"$f\" 2>/dev/null\n",
+  "neu": "\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "pidfile"
+ },
+ {
+  "id": "N4",
+  "what": "库：提示里不带 bot-reap 的原话",
+  "kind": "sub",
+  "path": "LIB",
+  "old": "scripts/bot-reap 说：${why:-（它什么都没说）}",
+  "neu": "scripts/bot-reap 拒绝了",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "says_so"
+ },
+ {
+  "id": "N5",
+  "what": "库：没清掉也返回 0",
+  "kind": "sub",
+  "path": "LIB",
+  "old": "    return 1\n",
+  "neu": "    return 0\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "says_so"
+ },
+ {
+  "id": "N18",
+  "what": "库：清之前不看命令行是不是那个 Xvfb",
+  "kind": "sub",
+  "path": "LIB",
+  "old": "  [ \"$(ps -o cmd= -p \"$x\" 2>/dev/null)\" = \"Xvfb $disp -screen 0 1320x860x24\" ] || return 0\n",
+  "neu": "\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "pid_that"
+ },
+ {
+  "id": "S1",
+  "what": "安顿脚本：on_exit 不关应用",
+  "kind": "sub",
+  "path": "SETTLE",
+  "old": "  [ \"$CLOSED\" = 1 ] || close_app\n",
+  "neu": "  :\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "interrupted"
+ },
+ {
+  "id": "S2",
+  "what": "安顿脚本：close_app 不看这个 home 上有没有自己的应用（N2）",
+  "kind": "line",
+  "path": "SETTLE",
+  "old": "  if [ -z \"$(my_pids)\" ]; then CLOSED=1; return 0; fi",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "started_nothing or interrupted"
+ },
+ {
+  "id": "S3",
+  "what": "安顿脚本：不挂 INT/TERM/HUP 的 trap",
+  "kind": "line",
+  "path": "SETTLE",
+  "old": "trap 'exit 143' INT TERM HUP",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "interrupted"
+ },
+ {
+  "id": "U1",
+  "what": "界面核对：被打断时不关应用",
+  "kind": "sub",
+  "path": "FOOT",
+  "old": "  if [ -n \"$(my_pids)\" ]; then",
+  "neu": "  if false; then",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "ui_footprint or exit_cleanup"
+ },
+ {
+  "id": "U2",
+  "what": "界面核对：收尾不认应用在不在（这个 home 上没有也去关一次）",
+  "kind": "sub",
+  "path": "FOOT",
+  "old": "  if [ -n \"$(my_pids)\" ]; then",
+  "neu": "  if [ -z \"$(my_pids)\" ]; then",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "ui_footprint or exit_cleanup"
+ },
+ {
+  "id": "U3",
+  "what": "界面核对：不挂收尾",
+  "kind": "line",
+  "path": "FOOT",
+  "old": "trap cleanup EXIT",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "every_caller or ui_footprint"
+ },
+ {
+  "id": "U4",
+  "what": "界面核对：收尾不按 home 认应用（会去关别人的）",
+  "kind": "sub",
+  "path": "FOOT",
+  "old": "| grep -qxF -e \"DS_BOT_HOME=$H/.ds-bot\" -e \"DSH_HOME=$H/.ds-bot\" && printf",
+  "neu": "| grep -q . && printf",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "not_its_own"
+ },
+ {
+  "id": "F1",
+  "what": "故障注入：不挂收尾",
+  "kind": "line",
+  "path": "FI",
+  "old": "trap on_exit EXIT",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "every_caller or fault_injection_check"
+ },
+ {
+  "id": "F2",
+  "what": "故障注入：on_exit 不看自己的应用和转发",
+  "kind": "sub",
+  "path": "FI",
+  "old": "  if [ -n \"$(my_pids)\" ] || [ -f \"$T/fi-proxy.pid\" ]; then close_app; proxy_stop; fi",
+  "neu": "  if false; then",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "fault_injection_check"
+ },
+ {
+  "id": "F3",
+  "what": "故障注入：on_exit 只关应用、不停转发",
+  "kind": "sub",
+  "path": "FI",
+  "old": "then close_app; proxy_stop; fi",
+  "neu": "then close_app; fi",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "fault_injection_check"
+ },
+ {
+  "id": "F4",
+  "what": "故障注入：收尾不按 home 认应用（会去关别人的）",
+  "kind": "sub",
+  "path": "FI",
+  "old": "| grep -qxF -e \"DS_BOT_HOME=$H/.ds-bot\" -e \"DSH_HOME=$H/.ds-bot\" && printf",
+  "neu": "| grep -q . && printf",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "someone_elses"
+ },
+ {
+  "id": "F5",
+  "what": "故障注入：不挂 INT/TERM/HUP 的 trap",
+  "kind": "line",
+  "path": "FI",
+  "old": "trap 'exit 143' INT TERM HUP",
+  "neu": null,
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "fault_injection_check"
+ },
+ {
+  "id": "G1",
+  "what": "清单：守卫里的 exit 2 改成 true",
+  "kind": "guard",
+  "path": "ACCEPT",
+  "name": "accept.sh",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ]
+ },
+ {
+  "id": "G2",
+  "what": "界面核对：守卫里的 exit 2 改成 true",
+  "kind": "guard",
+  "path": "FOOT",
+  "name": "gui-footprint-check.sh",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ]
+ },
+ {
+  "id": "G3",
+  "what": "空闲观感：守卫里的 exit 2 改成 true",
+  "kind": "guard",
+  "path": "IDLE",
+  "name": "idle-look-check.sh",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ]
+ },
+ {
+  "id": "L1",
+  "what": "启动器三份：相对路径的转换漏掉 XVFB_PIDFILE、GUI_UP_T0",
+  "kind": "each_sub",
+  "path": "UPS",
+  "old": "for v in TRIAL H LOG XVFB_PIDFILE GUI_UP_T0; do case \"${!v:-}\" in \"\"|/*) ;;",
+  "neu": "for v in TRIAL H LOG; do case \"${!v}\" in /*) ;;",
+  "tests": [
+   "scripts/tests/wait_window_test.py"
+  ],
+  "k": "inside_the_checkout"
+ },
+ {
+  "id": "L2",
+  "what": "启动器三份：不先 cd 到仓库根",
+  "kind": "each_line",
+  "path": "UPS",
+  "old": "cd \"$REPO\"",
+  "neu": null,
+  "tests": [
+   "scripts/tests/wait_window_test.py"
+  ],
+  "k": "inside_the_checkout"
+ },
+ {
+  "id": "L3",
+  "what": "启动器：只改一份（三份不再逐字节相同）",
+  "kind": "prepend",
+  "path": "UPS",
+  "index": 2,
+  "text": "# 只改了这一份\n",
+  "tests": [
+   "scripts/tests/wait_window_test.py"
+  ],
+  "k": "byte_identical"
+ },
+ {
+  "id": "V1",
+  "what": "判定库版故障注入：自己起的 Xvfb 不在仓库根下起",
+  "kind": "sub",
+  "path": "NEWFI",
+  "old": "(cd \"$REPO\" && setsid nohup Xvfb",
+  "neu": "(setsid nohup Xvfb",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "verdict_library"
+ },
+ {
+  "id": "V2",
+  "what": "判定库版故障注入：收尾里不清 Xvfb",
+  "kind": "sub",
+  "path": "NEWFI",
+  "old": "  xvfb_reap_pidfile \"$XVFB_PIDFILE\" \"$DISP\" \"$REPO\"   #",
+  "neu": "  :   #",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "verdict_library"
+ },
+ {
+  "id": "P1",
+  "what": "探针：wait-quiet 的毫秒数不看命令行给的",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "Number(ms), { now, pause })",
+  "neu": "1, { now, pause })",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ]
+ },
+ {
+  "id": "P2",
+  "what": "探针：wait-quiet 的读数不看页面",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "() => ev(STATE)",
+  "neu": "() => ({ act: '-', others: [] })",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ]
+ },
+ {
+  "id": "P3",
+  "what": "探针：等不到时不返回 4",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "return out === 'timeout' ? 4 : out",
+  "neu": "return out",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ]
+ },
+ {
+  "id": "P4",
+  "what": "探针：命令那一支不设退出码 4",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "if (r === 4) { out = 'timeout'; process.exitCode = 4 } else out = r",
+  "neu": "out = r === 4 ? 'timeout' : r",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ]
+ },
+ {
+  "id": "F6",
+  "what": "故障注入：探针关不掉时不改走浏览器级的 close-browser（第二次整改复查第 1 条的修法拆掉）",
+  "kind": "sub",
+  "path": "FI",
+  "old": "  [ -z \"$(my_pids)\" ] || node \"$REPO/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/close-browser.mjs\" \"$CDP\" >/dev/null 2>&1\n",
+  "neu": "",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "before_the_team_window or still_waiting"
+ },
+ {
+  "id": "F7",
+  "what": "故障注入：不看应用在不在，每次收尾都再发一次浏览器级的 close",
+  "kind": "sub",
+  "path": "FI",
+  "old": "  [ -z \"$(my_pids)\" ] || node \"$REPO/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/close-browser.mjs\" \"$CDP\" >/dev/null 2>&1\n",
+  "neu": "  node \"$REPO/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/close-browser.mjs\" \"$CDP\" >/dev/null 2>&1\n",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "fault_injection_check"
+ },
+ {
+  "id": "G4",
+  "what": "判定库版故障注入：守卫里的 v_refuse 2 改成 true",
+  "kind": "sub",
+  "path": "NEWFI",
+  "old": "declare -F xvfb_reap_pidfile >/dev/null || v_refuse 2",
+  "neu": "declare -F xvfb_reap_pidfile >/dev/null || true",
+  "tests": [
+   "scripts/tests/xvfb_reap_test.py"
+  ],
+  "k": "library_verdict"
+ },
+ {
+  "id": "P5",
+  "what": "探针：wait-quiet 那一支不把毫秒数传进去",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "const r = await waitQuietCommand(a1);",
+  "neu": "const r = await waitQuietCommand(1);",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ],
+  "k": "wait_quiet"
+ },
+ {
+  "id": "P6",
+  "what": "探针：waitQuietCommand 的默认读数换成假的",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "{ evaluate: ev = evaluate, now = Date.now, pause = sleep } = {}",
+  "neu": "{ evaluate: ev = (async () => null), now = Date.now, pause = sleep } = {}",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ],
+  "k": "binds"
+ },
+ {
+  "id": "P7",
+  "what": "探针：waitQuietCommand 的默认时钟换成假的",
+  "kind": "sub",
+  "path": "PROBE",
+  "old": "{ evaluate: ev = evaluate, now = Date.now, pause = sleep } = {}",
+  "neu": "{ evaluate: ev = evaluate, now: () => 0, pause = sleep } = {}",
+  "tests": [
+   "scripts/tests/fault_probe_quiet_test.py"
+  ],
+  "k": "binds"
+ }
 ]

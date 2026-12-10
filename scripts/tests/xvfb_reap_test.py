@@ -389,7 +389,7 @@ def test_every_caller_of_the_launcher_now_handles_the_xvfb():
 
 
 # 取不到库函数时什么都还没起就退出 2：四份能在起任何东西之前走到那一行的判据，整份跑一遍（安顿脚本的在上面；判定库版那份离开
-# scripts/lib/verdict.sh 走不到那一行，由上面的写法检查守着）
+# scripts/lib/verdict.sh 走不到那一行：它那一行守卫由下面单独一条测试抽出来跑）
 GUARD_RUNS = pytest.mark.parametrize('rel, make_args', [
     (ACCEPT, lambda tmp, disp: []),
     (IDLE, lambda tmp, disp: [tmp, tmp, disp, '9447', tmp / 'shots']),
@@ -427,11 +427,13 @@ FOOT_ENV = lambda s: dict(HERE=str(s.here), PORT='9444', DISP=s.disp, REPO=str(R
 CLEANUPS = [(IDLE, *IDLE_FUNCS, IDLE_ENV), (FOOT, *FOOT_FUNCS, FOOT_ENV)]
 FI_ENV = lambda s: dict(HERE=str(s.here), CDP='9445', T=str(s.t), CTL=str(s.t / 'fi-proxy.ctl'), DISP=s.disp, REPO=str(REPO), XVF=str(s.t / 'fi-xvfb.pid'), H=str(s.home), PF=str(s.t / 'fi-xvfb.pid'))
 
-# 假的 node：记下每次调用；被当成 close-browser.mjs（或者最后一个参数是 close 的探针）调用时，替身应用就退出——像真的 Browser.close 那样
+# 假的 node：记下每次调用；被当成 close-browser.mjs（浏览器级的 Browser.close，不看有没有团队窗口页）调用时，替身应用就退出——像真的那样。
+# 被当成探针、最后一个参数是 close 时也关替身；FAKE_NO_TEAM_PAGE 不空时像真的探针那样找不到团队窗口页（只开了壳窗口）：说 ERR no page、退出 3，什么都关不掉
 FAKE_NODE = '#!/usr/bin/env bash\n' \
             'echo "$*" >> "$FAKE_NODE_LOG"\n' \
             'case "$1" in *close-browser.mjs) kill "$(cat "$FAKE_PIDFILE" 2>/dev/null)" 2>/dev/null ;; esac\n' \
-            'for a in "$@"; do last="$a"; done; if [ "$last" = close ]; then kill "$(cat "$FAKE_PIDFILE" 2>/dev/null)" 2>/dev/null; fi\n' \
+            'for a in "$@"; do last="$a"; done\n' \
+            'if [ "$last" = close ]; then if [ -n "$FAKE_NO_TEAM_PAGE" ]; then echo "ERR no page"; exit 3; fi; kill "$(cat "$FAKE_PIDFILE" 2>/dev/null)" 2>/dev/null; fi\n' \
             'exit 0\n'
 # 调启动器之后先等替身把进程号写下来（真的启动器要等到团队窗口页才返回，这个是立刻返回）
 WAIT_APP = 'for _ in $(seq 1 100); do [ -s "$FAKE_PIDFILE" ] && break; sleep 0.1; done'
@@ -605,14 +607,16 @@ def foot_body(s, tail, fail=False, hang=0, start=False):
     return r, calls, FOOT_ENV(s)
 
 
-def fi_body(s, tail, hang=0, start=False):
-    """故障注入那份：两行 trap 原样，再接 tail（launch 是脚本自己的函数，替身应用由假启动器起）。start=True 时不等它跑完，返回进程。"""
+def fi_body(s, tail, hang=0, start=False, team_page=True):
+    """故障注入那份：两行 trap 原样，再接 tail（launch 是脚本自己的函数，替身应用由假启动器起）。start=True 时不等它跑完，返回进程。
+    team_page=False：团队窗口页还没有（启动器就是等它才返回的）——假的探针这时关不掉应用，只有浏览器级的 close-browser.mjs 关得掉。"""
     traps = trap_lines(FI)
     assert len(traps) == 2 and traps[0].startswith('trap on_exit EXIT') and 'exit 143' in traps[1], traps      # 收尾从调启动器之前就挂着；被打断时退出 143
     body = '\n'.join(traps + [tail]) + '\n'
+    env = dict(FI_ENV(s), FAKE_NO_TEAM_PAGE='' if team_page else '1')
     if start:
-        return s.start([(FI, f) for f in FI_FUNCS], [], body, FI_ENV(s), launcher=True, hang=hang)
-    r, calls = s.run([(FI, f) for f in FI_FUNCS], [], body, FI_ENV(s), launcher=True)
+        return s.start([(FI, f) for f in FI_FUNCS], [], body, env, launcher=True, hang=hang)
+    r, calls = s.run([(FI, f) for f in FI_FUNCS], [], body, env, launcher=True)
     return r, calls
 
 
@@ -726,13 +730,14 @@ def test_the_ui_footprint_check_does_not_close_an_app_that_is_not_its_own(tmp_pa
 
 @pytest.mark.parametrize('how', SIGNALS)
 def test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting(tmp_path, how):
-    """故障注入：第一次启动器还在等团队窗口页时被打断——先关掉自己起的应用、停掉自己的转发，再清 Xvfb，退出 143（整改复查 N1）。"""
+    """故障注入：第一次启动器还在等团队窗口页时被打断——先关掉自己起的应用、停掉自己的转发，再清 Xvfb，退出 143（整改复查 N1）。
+    这时团队窗口页还没有：探针的 close 找不到那一页（第二次整改复查第 1 条），收尾要换浏览器级的那条路才关得掉。"""
     need_reap_allowed()
     s = Stage(tmp_path)
     p = None
     try:
         s.start_proxy()
-        p = fi_body(s, 'launch "$T/no-such.env" gui-g0; echo "launcher returned"', hang=6, start=True)
+        p = fi_body(s, 'launch "$T/no-such.env" gui-g0; echo "launcher returned"', hang=6, start=True, team_page=False)
         assert wait_for(lambda: stand_in_alive(s), 30), '替身应用没起来，没法打断'
         interrupt(p, how)
         out, err = finish_interrupted(p)
@@ -743,6 +748,27 @@ def test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is
     finally:
         if p is not None and p.poll() is None:
             finish_interrupted(p)
+        s.close()
+
+
+def test_the_fault_injection_check_closes_its_app_before_the_team_window_page_exists(tmp_path):
+    """故障注入的 close_app：团队窗口页还没有的时候（只开了壳窗口），探针的 close 说 ERR no page、什么都关不掉——要改走浏览器级的
+    close-browser.mjs（界面核对那份收尾用的就是它）。页面在的时候还是只走探针那一条路，不重复关。以前假 node 一被调就关替身，这条路从来没被执行过。"""
+    need_reap_allowed()
+    s = Stage(tmp_path)
+    try:
+        s.start_app(home=s.home)
+        r, calls = s.run([(FI, 'PROBE'), (FI, 'my_pids'), (FI, 'close_app')], [], 'close_app\n', dict(FI_ENV(s), FAKE_NO_TEAM_PAGE='1'))
+        assert r.returncode == 0, (r.stdout, r.stderr)
+        assert s.app_gone(), ('团队窗口页还没有时应用没关掉', r.stdout, r.stderr, calls)
+        probe = [i for i, c in enumerate(calls) if c.endswith(' close')]
+        browser = [i for i, c in enumerate(calls) if 'close-browser.mjs' in c]
+        assert probe and browser and probe[0] < browser[0], ('要先走探针，关不掉再走浏览器级的', calls)
+        s.start_app(home=s.home)
+        r, calls = s.run([(FI, 'PROBE'), (FI, 'my_pids'), (FI, 'close_app')], [], 'close_app\n', FI_ENV(s))
+        assert r.returncode == 0 and s.app_gone(), (r.stdout, r.stderr, calls)
+        assert len(closes(calls)) == 1 and calls[0].endswith(' close'), ('页面在的时候只走探针那一条路', calls)
+    finally:
         s.close()
 
 
@@ -802,6 +828,22 @@ def test_the_verdict_library_fault_injection_script_reaps_the_same_way_as_the_ot
     # 它自己起 Xvfb 的那一处（不经过启动器）也要在仓库根目录下起：scripts/bot-reap 只清工作目录（或命令行）在它白名单里的进程
     # （整改复查 N6：只读审查 A4 的改法只覆盖了启动器那三份）
     assert re.search(r'^\(cd "\$REPO" && setsid nohup Xvfb "\$DISP"', text, re.M), '起 Xvfb 之前要先 cd 到仓库根'
+
+
+def test_the_library_verdict_fault_injection_refuses_to_start_when_the_library_has_no_such_function(tmp_path):
+    """整改复查 N5 的残留（第二次整改复查第 2 条）：scripts/fault-injection.sh 那一行守卫（v_refuse 2）不在上面那条写法检查里，把退出 2 改成 true 没有测试变红。
+    把那一行原样抽出来跑：库文件在、里面没有这个函数 → 退出 2、话里带函数名；库是真的 → 接着往下走。"""
+    line = [l for l in (REPO / 'scripts/fault-injection.sh').read_text(encoding='utf-8').splitlines() if 'declare -F xvfb_reap_pidfile' in l]
+    assert len(line) == 1 and 'v_refuse 2' in line[0], line
+    bad = tmp_path / 'badrepo/scripts/lib'
+    bad.mkdir(parents=True)
+    (bad / 'xvfb.sh').write_text('# 文件在，但是空的\n', encoding='utf-8')
+    sh = tmp_path / 'guard.sh'
+    sh.write_text('set -u\nv_refuse() { echo "refused ($1): $2"; exit "$1"; }\nREPO="$1"\n' + line[0] + '\necho "went on"\n', encoding='utf-8')
+    r = subprocess.run(['bash', str(sh), str(tmp_path / 'badrepo')], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 2 and 'xvfb_reap_pidfile' in r.stdout and 'went on' not in r.stdout, (r.returncode, r.stdout, r.stderr)
+    r = subprocess.run(['bash', str(sh), str(REPO)], capture_output=True, text=True, timeout=30)
+    assert r.returncode == 0 and 'went on' in r.stdout, (r.returncode, r.stdout, r.stderr)
 
 
 def test_the_launcher_starts_its_xvfb_from_inside_the_checkout():

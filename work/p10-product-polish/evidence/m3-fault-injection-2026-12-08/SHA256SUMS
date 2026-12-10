@@ -5,7 +5,7 @@
 62c13a481b131883b4d3784292af81eb6fd2c308ad3407b25638f4fc4d56a9a5  ./manual-watch-readouts.txt
 d60f9b429393610d92afce7b1e1ce2cb46a233f46697eb48268c69401bb20d8e  ./model-check-real-gateway.txt
 e7cae9ea563921715affcf399772399709790996e2cd580e7e3cb2f6296b7fdb  ./model-check-test.txt
-dfb6eb0fcdc898915bc7fb1270ec5bae94d68a590adf60cd6c72b9cbefa4a3d7  ./scripts/fault-injection-check.sh
+2dac90ecbffa69a5cace4b09302e28bbb7333d72dc29bf327e8c1682a3ccbae9  ./scripts/fault-injection-check.sh
 dc1bf1b26ea859b3143b65a872c50cab83210841132409ca00f45c91b8aba623  ./scripts/fault-probe.mjs
 1eb90a0f4ebf5d876c9322f086d8177b8be2452c55d881602245a0f66de5632e  ./scripts/gateway-proxy.mjs
 eda2ec0f6c743a4762bd1c6de7327fa5007f837a6b947b96aba28d1b19124875  ./scripts/gui-up.sh

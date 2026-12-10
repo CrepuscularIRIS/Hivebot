@@ -1,0 +1,29 @@
+补跑（12:31:11）：只跑 F6、F7、G4、P5、P6、P7
+KILLED  F6  故障注入：探针关不掉时不改走浏览器级的 close-browser（第二次整改复查第 1 条的修法拆掉）  （158 秒）3 failed, 2 passed, 36 deselected in 157.41s (0:02:37)
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigint-to-the-group]
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short_while_the_launcher_is_still_waiting[sigterm-to-the-script-only]
+        红：test_the_fault_injection_check_closes_its_app_before_the_team_window_page_exists
+KILLED  F7  故障注入：不看应用在不在，每次收尾都再发一次浏览器级的 close  （68 秒）3 failed, 3 passed, 35 deselected in 67.09s (0:01:07)
+        红：test_the_fault_injection_check_closes_its_app_before_the_team_window_page_exists
+        红：test_the_fault_injection_check_closes_its_app_and_stops_its_proxy_when_it_is_cut_short
+        红：test_the_fault_injection_check_does_not_close_anything_twice_after_a_normal_end
+KILLED  G4  判定库版故障注入：守卫里的 v_refuse 2 改成 true  （0 秒）1 failed, 40 deselected in 0.02s
+        红：test_the_library_verdict_fault_injection_refuses_to_start_when_the_library_has_no_such_function
+KILLED  P5  探针：wait-quiet 那一支不把毫秒数传进去  （0 秒）1 failed, 3 passed, 6 deselected in 0.07s
+        红：test_the_wait_quiet_branch_passes_its_argument_and_keeps_the_timeout_rule_as_written
+KILLED  P6  探针：waitQuietCommand 的默认读数换成假的  （0 秒）1 failed, 9 deselected in 0.02s
+        红：test_wait_quiet_command_binds_the_real_reading_clock_and_pause_unless_given
+KILLED  P7  探针：waitQuietCommand 的默认时钟换成假的  （0 秒）1 failed, 9 deselected in 0.01s
+        红：test_wait_quiet_command_binds_the_real_reading_clock_and_pause_unless_given
+结束 12:34:58；共 6 项，存活 0 项；还原后 sha256 不一致的 0 项
+  sha256 3df1aef521da  scripts/fault-injection.sh
+  sha256 646559cf188c  scripts/lib/xvfb.sh
+  sha256 ae9f304e00ab  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh
+  sha256 8824bd32da6e  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh
+  sha256 7afadd413446  work/p10-product-polish/evidence/m2-idle-look-2026-12-08/scripts/idle-look-check.sh
+  sha256 4b5fda0f51a9  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-up.sh
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts/gui-up.sh
+  sha256 2dac90ecbffa  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh
+  sha256 dc1bf1b26ea8  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-probe.mjs
+  sha256 eda2ec0f6c74  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/gui-up.sh

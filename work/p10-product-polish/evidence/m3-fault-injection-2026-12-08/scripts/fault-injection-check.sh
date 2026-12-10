@@ -73,7 +73,11 @@ launch() { # $1 = 取 key 的文件；$2 = 日志名
   (cd "$REPO" && XVFB_PIDFILE="$XVF" DSH_LITELLM_API_KEY="${k:-${DSH_LITELLM_API_KEY:-}}" DSBOT_KEYFILE="$1" bash "$HERE/gui-up.sh" "$T" "$H" "$DISP" "$CDP" "$T/$2.log" > "$T/$2.out" 2>&1) || { printf 'FAIL: 图形界面没起来（退出码 %s）：%s\n' "$?" "$(tail -n 6 "$T/$2.out" | tr '\n' ' ' | cut -c1-300)" >&2; proxy_stop; echo "RESULT: ABORTED（图形界面没起来，见上一行；后面的步骤没有跑）"; exit 4; }   # 起不来也要把转发关掉（第 29 轮返修：以前这里直接退出，转发留在端口上）
   PROBE dismiss >/dev/null
 }
-close_app() { PROBE close >/dev/null 2>&1; for _ in $(seq 1 20); do [ -z "$(my_pids)" ] && break; sleep 1; done; }
+close_app() {   # 先走探针（经团队窗口页发 Browser.close）。那一页还没有时探针报 no page、什么都关不掉——启动器还在等团队窗口页时被打断就是这样：
+                # 自己起的应用还在，就改走浏览器级的 close-browser.mjs（界面核对那份收尾用的就是它）
+  PROBE close >/dev/null 2>&1
+  [ -z "$(my_pids)" ] || node "$REPO/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/close-browser.mjs" "$CDP" >/dev/null 2>&1
+  for _ in $(seq 1 20); do [ -z "$(my_pids)" ] && break; sleep 1; done; }
 on_exit() {   # 哪条路退出都走这里（挂上 trap 之后，启动器还没返回时被打断也算）。自己起的应用还在、或者自己记下的转发还在，就先收掉，再清 Xvfb；
   # 正常收尾（close_app; proxy_stop）之后两样都没了，这里就只清 Xvfb
   if [ -n "$(my_pids)" ] || [ -f "$T/fi-proxy.pid" ]; then close_app; proxy_stop; fi

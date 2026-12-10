@@ -1,0 +1,22 @@
+accept start 05:03:33
+repo: 3139bc12 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+01-pytest              rc=0（期望 0）一致  用时 59 秒  257 passed in 58.62s
+02-fresh-boot          rc=0（期望 0）一致  用时 130 秒  RESULT: PASS on DS-Bot 0.4.7（repo 3139bc12；试验目录 /tmp/r29g-accept/trial）
+02b-settle             rc=0（期望 0）一致  用时 20 秒  
+03-startup-timing      rc=0（期望 0）一致  用时 8 秒  
+04-exit-code-4         rc=4（期望 4）一致  用时 63 秒  
+04 之后：app=0 engines=0
+04b-settle             rc=0（期望 0）一致  用时 26 秒  
+05-crash-recovery      rc=4（期望 0）不一致  用时 117 秒  RESULT: ABORTED on DS-Bot 0.4.7（repo 3139bc12；试验目录 /tmp/r29g-accept/trial）——判据没跑完�
+06-idle-look           rc=1（期望 0）不一致  用时 57 秒  RESULT: FAIL (1) on DS-Bot 0.4.7（试验目录 /tmp/r29g-accept/trial）
+07-ui-footprint        rc=0（期望 0）一致  用时 53 秒  RESULT: PASS
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 96 秒  RESULT: PASS on DS-Bot 0.4.7（repo 3139bc12；试验目录 /tmp/r29g-accept/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 0 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 120 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 148 秒  05:18:27	T+142.8	RESULT: PASS on DS-Bot 0.4.7（repo 3139bc1；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29g-acc
+12-demo                rc=0（期望 0）一致  用时 219 秒  [05:22:10 T+219.0s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 3139bc1；Ubuntu 24.04.5 LTS；运行目录 /tmp/
+结束时：app=0 engines=0 代理口 4105 监听数=0 调试口监听数=0 05:22:10
+和期望一致的步骤：12；不一致的步骤：2
+accept rc=1 05:22:10

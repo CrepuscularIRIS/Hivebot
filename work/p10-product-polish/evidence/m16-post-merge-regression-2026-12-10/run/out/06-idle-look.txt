@@ -1,0 +1,9 @@
+start 05:10:37
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r29g-accept/trial）
+L0 gui up (cdp 9447); dialogs: nothing-to-dismiss
+chief=session-46821568-9866-403e-9753-dd1caeb18246 worker=session-231059a8-9fa7-4613-986f-9db6ab3c0263（TEAM_TOOLS，last turn 4）
+  派活前侧栏：False TEAM_TOOLS Hey! I'm TEAM_TOOLS, the team's file & shell executor. Read | False Chief Chief of Staff
+  L1 FAIL: 30 秒内侧栏里 worker 没有被标成在干活，或探针出错（用时 30 秒）：{"never":"busy","worker":false,"workerLine":"TEAM_TOOLS Hey! I'm TEAM_TOOLS, the team's file & shell executor. Read","done":false}
+after-close: app=0 engines=0 lock=0
+RESULT: FAIL (1) on DS-Bot 0.4.7（试验目录 /tmp/r29g-accept/trial）
+rc=1 05:11:34

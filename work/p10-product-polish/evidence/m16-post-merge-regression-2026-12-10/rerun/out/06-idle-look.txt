@@ -1,0 +1,22 @@
+start 06-idle-look 05:29:07（重跑）
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r29g-accept/trial）
+L0 gui up (cdp 9447); dialogs: nothing-to-dismiss
+chief=session-46821568-9866-403e-9753-dd1caeb18246 worker=session-231059a8-9fa7-4613-986f-9db6ab3c0263（TEAM_TOOLS，last turn 6）
+  派活前侧栏：False TEAM_TOOLS Hey! I'm TEAM_TOOLS, the team's file & shell executor. Read | False Chief Chief of Staff
+  L1 OK: 05:30:02 侧栏里 worker 被标成在干活；这一行写着：TEAM_TOOLS On it…
+  L2 OK: 05:30:12 读页面，这时结果文件还没出现
+  等待中途读一次 state：用时 7 毫秒；activity worker/Chief = working/idle
+  worker 页（05:30:13，侧栏 TEAM_TOOLS On it…）: {"nav": true, "stop": ["Stop generating Stop generatin"], "label": null, "tail": " executor. Ready to work — what should I start with? |  | 5:06 AM | Message from | Chief | Picked up its work after a restart | NEW | Message from | a Bot | Message from | Chief | Message from | a Bot | Message from | Chief | Sleep 40 seconds before creating file… | · 11s"}
+  L3 OK: worker 在等后台任务：侧栏标着在干活，这一行写着：TEAM_TOOLS On it…；会话页有 stop 按钮或带计时的工作状态行
+  chief  页（05:30:15）: {"nav":"clicked","busy":false,"label":null,"stop":false}
+  L4 观察: Chief 侧栏 Chief Chief of Staff；会话页是空闲的样子（没有 stop 按钮、没有 Working 类字样）
+  05:30:15 截完两张图；结果文件还没出现
+  侧栏在干活标记的时间序列（相对第 2 段起点秒 = worker ‖ Chief）: 0s busy ‖ idle | 46s idle ‖ busy
+  worker 不再被标成在干活于 05:31:02；最后一次读 state：用时 8 毫秒，activity worker/Chief = idle/thinking；页面求值延迟最大 1 毫秒；干完后侧栏：TEAM_TOOLS Hey! I'm TEAM_TOOLS, the team's file & shell executor. Read
+  L5 OK: 结果文件落盘（05:30:53）：done
+  L5 OK: 活干完后侧栏里 worker 不再标着在干活：TEAM_TOOLS Hey! I'm TEAM_TOOLS, the team's file & shell executor. Read
+  L5 OK: 活干完后 worker 会话页回到空闲
+chief: {"sessionId":"session-4f442c3f-95c3-4739-a086-feacd85be2a3","latestTurn":2,"preview":"[PASS] TEAM_TOOLS 已完成这两个步骤：`sleep 40` 运行完成，然后创建了 `idle-look-1796898571.txt` 并进行了验证——文件存在且仅包含 `done`。路径：`/tmp/r"}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo 3139bc12；试验目录 /tmp/r29g-accept/trial）
+rc=0 05:31:06（用时 119 秒；重跑）

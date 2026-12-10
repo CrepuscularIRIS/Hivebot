@@ -1,0 +1,9 @@
+start 05:08:40
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/r29g-accept/trial）
+C0 gui up (cdp 9445); dialogs: nothing-to-dismiss
+chief=session-46821568-9866-403e-9753-dd1caeb18246 worker=session-231059a8-9fa7-4613-986f-9db6ab3c0263（TEAM_TOOLS，last turn 4）
+  FAIL C1  90 秒内 worker 没有开始新的 turn
+ABORTED：worker 没有开始干活，后面的步骤没法走
+after-close: app=0 engines=0 lock=0
+RESULT: ABORTED on DS-Bot 0.4.7（repo 3139bc12；试验目录 /tmp/r29g-accept/trial）——判据没跑完，只到上面最后一行为止；不能当通过
+rc=4 05:10:37

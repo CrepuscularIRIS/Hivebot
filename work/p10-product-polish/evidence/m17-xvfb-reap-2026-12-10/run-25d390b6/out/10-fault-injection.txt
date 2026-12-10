@@ -1,0 +1,6 @@
+start 06:43:23
+06:43:23 base: DS-Bot 0.4.7, home=/tmp/r32-accept/trial-fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4105
+06:43:47 OK   G0 Chief 空下来了（busy(working)->idle 16.4s）
+06:43:57 FAIL G0 对照没通过（{"turn":6,"prev":"TEAM_TOOLS 已完成：boot-check.txt 已创建，内容为 `ok`（带结尾换行），并经 cat/read/od 三重验证无误 ✅","secs":9}），后面的读数没有意义，停在这里
+RESULT: FAIL (1)
+rc=1 06:44:02

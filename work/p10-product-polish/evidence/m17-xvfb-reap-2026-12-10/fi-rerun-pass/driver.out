@@ -1,0 +1,5 @@
+起跑时 Xvfb :96=0 07:08:52
+08 rc=0（期望 0） 用时 99 秒  RESULT: PASS on DS-Bot 0.4.7（repo 25d390b6；试验目录 /tmp/r32-fi/trial-fi）
+09 rc=0（期望 0） 用时 1 秒  
+10 rc=0（期望 0） 用时 144 秒  RESULT: PASS（11 项通过）
+跑完后 Xvfb :96=0 app=0 engines=0 07:12:56

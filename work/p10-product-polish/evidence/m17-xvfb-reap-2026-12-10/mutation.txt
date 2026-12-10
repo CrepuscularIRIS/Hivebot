@@ -1,0 +1,35 @@
+M1 KILLED  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh（6 秒）
+    变异：去掉安顿脚本的收尾（trap … EXIT）：自己起的 Xvfb 没人清
+    变红的测试：test_the_settle_script_cleans_the_xvfb_its_launcher_started_and_no_other[display-was-down]、test_the_settle_script_cleans_the_xvfb_its_launcher_started_and_no_other[display-was-already-up]、test_every_caller_of_the_launcher_now_handles_the_xvfb
+    pytest 末行：3 failed, 7 passed in 6.29s
+    变异跑完后机器上 Xvfb=0
+
+M2 KILLED  scripts/lib/xvfb.sh（12 秒）
+    变异：去掉库里的命令行比对（清之前那道）：pidfile 里记的是谁就清谁
+    变红的测试：test_it_does_not_touch_a_pid_that_is_not_that_xvfb
+    pytest 末行：1 failed, 9 passed in 12.36s
+    变异跑完后机器上 Xvfb=0
+
+M6 KILLED  scripts/lib/xvfb.sh（9 秒）
+    变异：去掉「清完还在就出声」的判断：清不掉也不说
+    变红的测试：test_it_says_so_when_the_xvfb_is_still_there
+    pytest 末行：1 failed, 9 passed in 9.30s
+    变异跑完后机器上 Xvfb=0
+
+M3 KILLED  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（9 秒）
+    变异：step() 换回按字节截断（cut -c1-110）
+    变红的测试：test_the_checklists_summary_lines_stay_valid_utf8_however_long_the_result_line_is
+    pytest 末行：1 failed, 9 passed in 9.39s
+    变异跑完后机器上 Xvfb=0
+
+M4 KILLED  work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（9 秒）
+    变异：去掉清单结尾「跑完多出 Xvfb 就算失败」
+    变红的测试：test_the_checklists_last_line_counts_the_display_and_fails_when_one_is_left_behind
+    pytest 末行：1 failed, 9 passed in 9.50s
+    变异跑完后机器上 Xvfb=0
+
+M5 KILLED  work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh（9 秒）
+    变异：故障注入脚本起 gui-up 时不记 XVFB_PIDFILE
+    变红的测试：test_every_caller_of_the_launcher_now_handles_the_xvfb
+    pytest 末行：1 failed, 9 passed in 9.53s
+    变异跑完后机器上 Xvfb=0

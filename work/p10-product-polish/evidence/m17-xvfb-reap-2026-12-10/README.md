@@ -2,8 +2,8 @@
 
 - **被测的**：我们自己的判据脚本、探针和入库的验收清单。产品代码（`app/`、`scripts/dsbot-provision`、`scripts/fresh-boot.sh`）没有改动。
 - **基座与环境**（都和 PLAN 里写死的基线一致）：DS-Bot 0.4.7（AppImage 的 sha256 以 `scripts/dsbot-provision/README.md` 为准），内嵌 DSH 0.2.2-rc.5，自带网关 LiteLLM、模型 `glm-5.3-flash`；Ubuntu 24.04.5 LTS，Xvfb，30 核的开发机（同时有 GPU 训练在跑，负载约 10）。
-- **被测的提交**：`25d390b6`（K-058、K-059 修完，第一遍清单）和 `442f136b`（又修了 K-060，第二遍清单）；`af80569b`（只读审查那 14 条的返修，第三遍清单）和 `0086dac5`（整改复查那 11 条的返修，第四遍清单）。四遍都是从干净的检出跑 `m15-wait-window-2026-12-09/scripts/accept.sh`。
-- **谁做的、谁核过**：实现、测试、变异检查和四遍清单都是主 agent（GLM）自己做的；合并前请了三个只读子代理（只读审查、两次整改复查，都走会话默认路由，见最后三节）。
+- **被测的提交**：`25d390b6`（K-058、K-059 修完，第一遍清单）和 `442f136b`（又修了 K-060，第二遍清单）；`af80569b`（只读审查那 14 条的返修，第三遍清单）和 `0086dac5`（整改复查那 11 条的返修，第四遍清单）。四遍都是从干净的检出跑 `m15-wait-window-2026-12-09/scripts/accept.sh`；合并后又在 main 的合并提交 `f8dafa22` 的干净检出上跑了一遍（见最后一节）。
+- **谁做的、谁核过**：实现、测试、变异检查和五遍清单（分支上四遍、合并后一遍）都是主 agent（GLM）自己做的；合并前请了三个只读子代理（只读审查、两次整改复查，都走会话默认路由，见最后三节）。
 
 ## 一句话结论
 
@@ -138,6 +138,7 @@ K-058、K-059 修掉了，第二遍清单 14 步都和期望一致：结束时�
 - `mutation-r3c.txt`、`add-mutants-r3c.py`：第二次整改复查返修之后新增的 6 项变异（变异表 `mutants-r3.json` 这时是 40 项）。
 - `r3fix3-tests.py`、`r3fix3-code.py`、`mk17c.py`、`r3fix-docs3.py`、`r3docs-values-1.json`、`r3docs-values-2.json`：后两轮的补丁脚本、没有 `driver.out` 的那一遍的读数表脚本、证据页和日志怎么一段一段改出来的。
 - `run-0086dac5/`：第四遍清单（`summary.txt`、`run.out`、`out/` 14 个）。这一遍没有 `driver.out`，见下面「第四遍」。
+- `post-merge-f8dafa22/`：合并后从 main 的干净检出上跑的那一遍（`driver.out`、`summary.txt`、`run.out`、`out/` 14 个）。见最后一节。
 - `accept-run.sh`：两遍清单的驱动（key 只进环境变量；要求检出干净；把起跑、跑完时的 Xvfb 数和负载记进 `driver.out`）。`file-m17.py`：收原始记录，逐个按严格的 UTF-8 读。`mk17.py`：本页的生成器——表里的数都从 `run-*/out/` 里抽，抽不到会写「没抽到」；改这一页请改它再重新生成。2026-12-10 只读审查之后加的几段（下面「只读审查与返修」）是手写的，生成器没有跟着改：重新生成会丢掉它们。
 - 两遍清单的截图（`/tmp/r32-accept*/shots`）没有入库，也没有逐张打开看。
 - `*.log` 被 `.gitignore` 挡着，没收（清单的 `out/exit4-gui.log`）。
@@ -270,3 +271,27 @@ K-058、K-059 修掉了，第二遍清单 14 步都和期望一致：结束时�
 
 **没做的。** 这一版（合并前的最后一版）没有再跑整遍清单：改的只有故障注入历史脚本的收尾和测试，团队窗口页在时走的还是原来那条路；合并之后从 main 跑的那一遍记在 work/LOG.md 第 32 轮。这一版之后也没有再请子代理看过。第四遍清单的 `driver.out` 被我自己盖掉了（见上面「第四遍」那段，记 H-125）。
 
+## 合并后回测（main `f8dafa22`，2026-12-10）
+
+| 步骤 | 结果 | 起止 | 记录 |
+|---|---|---|---|
+| 01-pytest | 309 passed in 188.62s | 12:50:26–12:53:36 | `post-merge-f8dafa22/out/01-pytest.txt` |
+| 02-fresh-boot | RESULT: PASS on DS-Bot 0.4.7；建立 home-fresh 并装插件 | 12:53:36–12:55:28 | `post-merge-f8dafa22/out/02-fresh-boot.txt` |
+| 02b-settle | 退出码 0：用了 13 秒，点过 1 次 Continue | 12:55:28–12:55:46 | `post-merge-f8dafa22/out/02b-settle.txt` |
+| 03-startup-timing | 第一个 page 0.27 秒，团队窗口页 2.94 秒，相差 2.67 秒 | 12:55:46–12:55:58 | `post-merge-f8dafa22/out/03-startup-timing.txt` |
+| 04-exit-code-4 | 退出码 4：60 秒内没等到团队窗口页；stderr 列出调试口 9446 上现有的页 | 12:55:58–12:57:03 | `post-merge-f8dafa22/out/04-exit-code-4.txt` |
+| 04b-settle | 退出码 0：用了 26 秒，点过 0 次 Continue | 12:57:06–12:57:37 | `post-merge-f8dafa22/out/04b-settle.txt` |
+| 05-crash-recovery | C1 到 C8 共 12 行 OK（委派被暂停、等人决定，点 Continue 后恢复（C4 适用）），`RESULT: PASS on DS-Bot 0.4.7` | 12:57:37–13:00:31 | `post-merge-f8dafa22/out/05-crash-recovery.txt` |
+| 06-idle-look | L1 到 L5 共 6 行 OK（L4 是观察项，不判），`RESULT: PASS on DS-Bot 0.4.7` | 13:00:31–13:02:07 | `post-merge-f8dafa22/out/06-idle-look.txt` |
+| 07-ui-footprint | R1、R2、R3 OK，下拉里 5 项，`RESULT: PASS` | 13:02:07–13:03:07 | `post-merge-f8dafa22/out/07-ui-footprint.txt` |
+| 08-fresh-boot-fi | RESULT: PASS on DS-Bot 0.4.7；为故障注入另建一个 home | 13:03:07–13:04:40 | `post-merge-f8dafa22/out/08-fresh-boot-fi.txt` |
+| 09-provision-fi | 退出码 0（1 秒） | 13:04:40–13:04:41 | `post-merge-f8dafa22/out/09-provision-fi.txt` |
+| 10-fault-injection | 11 项 OK，`RESULT: PASS`；G0 等了 busy(chief:sending)->quiet 17.8s；网关停了以后 16.2 秒出卡片，恢复后 Retry 14 秒回 PONG；带错误的 key 后 0.0 秒出现新卡片，换回后 Retry 5 秒回 PONG | 13:04:41–13:06:49 | `post-merge-f8dafa22/out/10-fault-injection.txt` |
+| 11-clean-install-walk | `RESULT: PASS on DS-Bot 0.4.7`；clone 62.88 秒，安装 30.80 秒（含构建插件），首启到团队窗口页 2.717 秒，点了模型后 7.735 秒出开场，合计 148.8 秒 | 13:06:50–13:09:23 | `post-merge-f8dafa22/out/11-clean-install-walk.txt` |
+| 12-demo | 19 行 OK，`RESULT: PASS on DS-Bot 0.4.7 × 1`；主路径 75.58 秒；这一遍合计 163.1 秒 | 13:09:23–13:13:18 | `post-merge-f8dafa22/out/12-demo.txt` |
+
+**这一遍是什么。** PR #61 合并之后（main 的合并提交 `f8dafa22`，12:45 合并），在它的干净检出（游离的 worktree，`dirty: 0 个文件`）上跑入库的验收清单，12:50:26–13:13:18，共 23 分钟。合并提交的树和合并前的最后一版 `1594b0cb` 相同，所以这一遍也就是那一版「合并前没有再跑整遍清单」的补跑。
+负载是驱动脚本用 uptime 读的两次：起跑时 9.23 / 9.56 / 9.82，跑完后 8.66 / 16.07 / 19.39。跑完时的 1 分钟、5 分钟负载比这一轮前几遍跑完时高（第四遍是 9.50 / 11.23），第 12 步用了 235 秒、主路径 75.58 秒——可能有关，没有查。
+跑完之后全机 Xvfb 0 个、应用 0、引擎 0，9443–9447 和 4105 端口都没有监听（事后手动数的）。这一遍的 `driver.out` 是脚本自己写的，没有动过。
+
+**没做的。** 这一遍的四张截图没有逐张打开看，也没有入库（`shots/` 不收）；表里的数是脚本从原始记录里抽的，我只对着原始记录核了五格（02b、03、10 的 G0 和两处 Retry、11 的合计、12 的主路径），没有像只读审查那样逐格核。

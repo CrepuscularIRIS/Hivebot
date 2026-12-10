@@ -2664,3 +2664,35 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 - 最后一版代码没有在合并前再跑整遍清单，这一版之后也没有再请子代理看过。改的只有故障注入历史脚本的收尾和测试；合并之后从 main 跑的那一遍见下一小节。
 - 界面核对和安顿脚本的收尾只发一次 `close-browser.mjs`，应用刚起、调试口还没应答的那约 0.3 秒里打断会落空（复查者的推断，没试过）；记进已知缺陷清单 K-058 的「还留着的」。
 
+### 合并与合并后回测（main `f8dafa22`，12:45 起）
+
+**合并。** PR #61（分支 `p10-r32-k058`）六个提交：`25d390b6`（K-058、K-059）、`442f136b`（K-060）、`27562f3d`（证据 m17、m18 和文档）、`af80569b`（只读审查那 14 条的返修）、`0086dac5`（整改复查那 11 条的返修）、`1594b0cb`（第二次整改复查那 5 条的返修）。`gh pr merge 61 --merge` 合成 `f8dafa22`（12:45:45；140 个文件 +6913 −76；产品代码没动，`git diff --stat 0ab14fe8..f8dafa22 -- app/ scripts/dsbot-provision scripts/fresh-boot.sh` 为空）。合并前最后一次请子代理看的是第二次整改复查（审 `0086dac5`）；`1594b0cb` 只改了故障注入历史脚本的收尾、测试和文档，合并前没有再跑整遍清单——合并提交的树和它相同，下面这一遍就是它的补跑。
+
+**主工作区快进。** `ff-main.py f8dafa22 --apply`：两边都改的 `work/LOG.md`、`work/p10-product-polish/PLAN.md` 三方合并干净；另一个会话没提交的 3 个文件 15 行和未跟踪的 `work/p10-product-polish/classroom/` 原样没动（所以这一小节不是从主工作区提交的，是在分支 `p10-r32-log` 上写的）。主工作区全量 pytest **309 passed in 187.60s**（12:46:54–12:50:03，带着那 3 个没提交的文件跑的）。
+
+**合并后回测。** 在 `f8dafa22` 的干净检出（/tmp/bot-wt/r32post，游离）上跑入库的验收清单，12:50:26–13:13:18：**accept rc=0，14 步一致、0 步不一致**。负载：起跑时 9.23 / 9.56 / 9.82，跑完后 8.66 / 16.07 / 19.39。读数表由脚本从原始记录里抽（`m17…/post-merge-f8dafa22/`）：
+
+| 步骤 | 结果 | 起止 | 记录 |
+|---|---|---|---|
+| 01-pytest | 309 passed in 188.62s | 12:50:26–12:53:36 | `post-merge-f8dafa22/out/01-pytest.txt` |
+| 02-fresh-boot | RESULT: PASS on DS-Bot 0.4.7；建立 home-fresh 并装插件 | 12:53:36–12:55:28 | `post-merge-f8dafa22/out/02-fresh-boot.txt` |
+| 02b-settle | 退出码 0：用了 13 秒，点过 1 次 Continue | 12:55:28–12:55:46 | `post-merge-f8dafa22/out/02b-settle.txt` |
+| 03-startup-timing | 第一个 page 0.27 秒，团队窗口页 2.94 秒，相差 2.67 秒 | 12:55:46–12:55:58 | `post-merge-f8dafa22/out/03-startup-timing.txt` |
+| 04-exit-code-4 | 退出码 4：60 秒内没等到团队窗口页；stderr 列出调试口 9446 上现有的页 | 12:55:58–12:57:03 | `post-merge-f8dafa22/out/04-exit-code-4.txt` |
+| 04b-settle | 退出码 0：用了 26 秒，点过 0 次 Continue | 12:57:06–12:57:37 | `post-merge-f8dafa22/out/04b-settle.txt` |
+| 05-crash-recovery | C1 到 C8 共 12 行 OK（委派被暂停、等人决定，点 Continue 后恢复（C4 适用）），`RESULT: PASS on DS-Bot 0.4.7` | 12:57:37–13:00:31 | `post-merge-f8dafa22/out/05-crash-recovery.txt` |
+| 06-idle-look | L1 到 L5 共 6 行 OK（L4 是观察项，不判），`RESULT: PASS on DS-Bot 0.4.7` | 13:00:31–13:02:07 | `post-merge-f8dafa22/out/06-idle-look.txt` |
+| 07-ui-footprint | R1、R2、R3 OK，下拉里 5 项，`RESULT: PASS` | 13:02:07–13:03:07 | `post-merge-f8dafa22/out/07-ui-footprint.txt` |
+| 08-fresh-boot-fi | RESULT: PASS on DS-Bot 0.4.7；为故障注入另建一个 home | 13:03:07–13:04:40 | `post-merge-f8dafa22/out/08-fresh-boot-fi.txt` |
+| 09-provision-fi | 退出码 0（1 秒） | 13:04:40–13:04:41 | `post-merge-f8dafa22/out/09-provision-fi.txt` |
+| 10-fault-injection | 11 项 OK，`RESULT: PASS`；G0 等了 busy(chief:sending)->quiet 17.8s；网关停了以后 16.2 秒出卡片，恢复后 Retry 14 秒回 PONG；带错误的 key 后 0.0 秒出现新卡片，换回后 Retry 5 秒回 PONG | 13:04:41–13:06:49 | `post-merge-f8dafa22/out/10-fault-injection.txt` |
+| 11-clean-install-walk | `RESULT: PASS on DS-Bot 0.4.7`；clone 62.88 秒，安装 30.80 秒（含构建插件），首启到团队窗口页 2.717 秒，点了模型后 7.735 秒出开场，合计 148.8 秒 | 13:06:50–13:09:23 | `post-merge-f8dafa22/out/11-clean-install-walk.txt` |
+| 12-demo | 19 行 OK，`RESULT: PASS on DS-Bot 0.4.7 × 1`；主路径 75.58 秒；这一遍合计 163.1 秒 | 13:09:23–13:13:18 | `post-merge-f8dafa22/out/12-demo.txt` |
+
+跑完之后全机 Xvfb 0 个、应用 0、引擎 0，9443–9447 和 4105 端口都没有监听。
+
+**合并之后自己查出的一处（H-128）。** 给这个日志 PR 核对文档时，发现更新说明第 32 轮一节里「证据」那条还写着变异检查 73 项（最后一次返修之后是 79 项），「我们的更正」那条写着共 124 条（已经是 127 条）——都是只改了后面新加的那一条、没回头改前面写过的总数。改正，记 H-128。
+
+**没做的。** 这一遍的四张截图没逐张打开、没入库；表里的数只对着原始记录核了五格；第 12 步用了 235 秒、主路径 75.58 秒，跑完时的负载比前几遍高，可能有关，没有查。日志 PR 本身只改文档和证据，不再请子代理看。
+
+**等用户定的（不变，三件）。** K-057 选哪种办法；K-058、K-059、K-060 在记账上要不要并进 K-054；检出不在 `scripts/bot-reap` 白名单前缀下时 Xvfb 清不掉，要不要让白名单认别的目录。

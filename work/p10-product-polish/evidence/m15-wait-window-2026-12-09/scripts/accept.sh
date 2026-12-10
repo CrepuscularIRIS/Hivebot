@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# PR #59 的验收命令清单：从被验收的检出把七份判据按顺序各跑一遍，每步的输出写进 <工作目录>/out/<步骤>.txt，最后一行是 rc；
+# 汇总在 <工作目录>/summary.txt。2026-12-10 第一次验收（4 步不过）之后改了排法：要求 worker 空闲的判据之前先「安顿」home，
+# 界面核对的成员 Bot 名字从崩溃恢复的输出里取，不写死。
+# 用法：export DSH_LITELLM_API_KEY=<网关 key>；设下面三个变量；bash accept.sh        （key 只进环境，脚本不打印它）
+#   HIVEBOT_REPO     被验收的检出（默认：这份脚本所在的检出）
+#   ACCEPT_APPIMAGE  DS-Bot 0.4.7 的 AppImage（干净安装实走和演示脚本要用）
+#   ACCEPT_SQUASHFS_ROOT  0.4.7 解开的目录（squashfs-root 本身）
+#   ACCEPT_DIR       工作目录（默认 /tmp/hivebot-accept）；要留原始时序样本再设 STARTUP_TIMING_KEEP=<证据目录下的目录>
+# 占用：显示号 :96、调试口 9443–9447、代理口 4105、工作目录下的 trial 与 trial-fi。跑的期间这台机器上不要同时起别的 DS-Bot 判据。
+# 期望：除 04（退出码 4 实走，期望 rc=4）以外每步 rc=0；各判据的最后一行 RESULT: PASS。
+# 退出码：0 = 每步都和期望一致；1 = 有一步不一致。
+set -u
+SELF="$(cd "$(dirname "$0")" && pwd)"
+REPO="${HIVEBOT_REPO:-$(cd "$SELF/../../../../.." && pwd)}"
+R="${ACCEPT_DIR:-/tmp/hivebot-accept}"; OUT=$R/out; T=$R/trial; F=$R/trial-fi
+APPIMAGE="${ACCEPT_APPIMAGE:?先设 ACCEPT_APPIMAGE=<DS-Bot 0.4.7 的 AppImage>}"
+SQUASH="${ACCEPT_SQUASHFS_ROOT:?先设 ACCEPT_SQUASHFS_ROOT=<0.4.7 解开的目录>}"
+E=$REPO/work/p10-product-polish/evidence
+SUMMARY=$R/summary.txt
+PASS_N=0; FAIL_N=0
+mkdir -p "$OUT" "$T" "$F" "$R/shots"
+[ -f "$APPIMAGE" ] || { echo "找不到 AppImage：$APPIMAGE" >&2; exit 2; }
+[ -f "$SQUASH/resources/app/package.json" ] || { echo "ACCEPT_SQUASHFS_ROOT 不像解开的目录（里面没有 resources/app/package.json）：$SQUASH" >&2; exit 2; }
+[ -e "$T/squashfs-root" ] || ln -s "$SQUASH" "$T/squashfs-root"
+[ -e "$F/squashfs-root" ] || ln -s "$SQUASH" "$F/squashfs-root"
+[ -x "$R/stuck-curl" ] || { printf '%s\n' '#!/usr/bin/env bash' 'echo "[{\"type\":\"page\",\"title\":\"DS Bot\",\"url\":\"file:///x/squashfs-root/resources/app/src/start/start.html\",\"webSocketDebuggerUrl\":\"ws://127.0.0.1:1/devtools/page/1\"}]"' > "$R/stuck-curl"; chmod +x "$R/stuck-curl"; }
+[ -n "${DSH_LITELLM_API_KEY:-}" ] || { echo '先 export DSH_LITELLM_API_KEY（值不打印）' >&2; exit 3; }
+: > "$SUMMARY"
+cd "$REPO"
+{ echo "repo: $(git rev-parse --short HEAD) $(git branch --show-current)"; echo "dirty: $(git status --porcelain | wc -l) 个文件"; echo "DS-Bot: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SQUASH/resources/app/package.json")"; } | tee -a "$SUMMARY"
+step() {   # step <名字> <期望退出码> <命令…>
+  local n="$1" want="$2"; shift 2; local t0; t0=$(date +%s)
+  { echo "start $(date +%T)"; "$@"; echo "rc=$? $(date +%T)"; } > "$OUT/$n.txt" 2>&1
+  local rc; rc=$(sed -n 's/^rc=\([0-9]*\).*/\1/p' "$OUT/$n.txt" | tail -n 1)
+  if [ "$rc" = "$want" ]; then PASS_N=$((PASS_N + 1)); local v=一致; else FAIL_N=$((FAIL_N + 1)); local v=不一致; fi
+  printf '%-22s rc=%s（期望 %s）%s  用时 %s 秒  %s\n' "$n" "$rc" "$want" "$v" "$(( $(date +%s) - t0 ))" "$(grep -E 'RESULT|passed|failed' "$OUT/$n.txt" | tail -n 1 | cut -c1-110)" | tee -a "$SUMMARY"
+  [ "$rc" = "$want" ]
+}
+count() { echo "app=$(pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' | wc -l) engines=$(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' | wc -l)"; }
+step 01-pytest 0 python3 -m pytest -q scripts/tests
+if step 02-fresh-boot 0 env DSBOT_TRIAL="$T" bash scripts/fresh-boot.sh; then
+  # fresh-boot 收尾时可能打断了 worker 的收尾：先把 home 安顿好，再跑要求 worker 空闲的判据（见 settle-home.sh 的头注释）
+  step 02b-settle 0 bash "$E/m15-wait-window-2026-12-09/scripts/settle-home.sh" "$T" "$T/home-fresh" :96 9443 240
+  step 03-startup-timing 0 bash "$E/m15-wait-window-2026-12-09/scripts/startup-timing.sh" "$T" "$T/home-fresh"
+  step 04-exit-code-4 4 env HIVEBOT_REPO="$REPO" WAIT_WINDOW_CURL="$R/stuck-curl" bash "$E/m3-crash-recovery-2026-12-08/scripts/gui-up.sh" "$T" "$T/home-fresh" :96 9446 "$OUT/exit4-gui.log"
+  echo "04 之后：$(count)" | tee -a "$SUMMARY"
+  # 采样和退出码 4 实走都是「起了界面又很快退出」：DS-Bot 会记成反复重启打断，把没收完的活停下来等人确认。再安顿一次。
+  step 04b-settle 0 bash "$E/m15-wait-window-2026-12-09/scripts/settle-home.sh" "$T" "$T/home-fresh" :96 9443 240
+  step 05-crash-recovery 0 bash "$E/m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh" "$T" "$T/home-fresh" :96 9445 "$R/shots/crash"
+  # 界面核对第 3 项要看「成员 Bot」的预设下拉。成员 Bot 的名字是 Chief 在每个 home 里自己起的（见过 Ops、TEAM_TOOLS、Worker），
+  # 从崩溃恢复的输出里取，取不到才退回 TEAM_TOOLS。
+  MEMBER="$(sed -n 's/.*worker=[^ ]*（\([^，]*\)，last turn.*/\1/p' "$OUT/05-crash-recovery.txt" | head -n 1)"
+  [ -n "$MEMBER" ] || { MEMBER=TEAM_TOOLS; echo "注意：没从崩溃恢复的输出里取到成员 Bot 的名字，界面核对按 TEAM_TOOLS 找" | tee -a "$SUMMARY"; }
+  step 06-idle-look 0 bash "$E/m2-idle-look-2026-12-08/scripts/idle-look-check.sh" "$T" "$T/home-fresh" :96 9447 "$R/shots/idle"
+  step 07-ui-footprint 0 bash "$E/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh" "$T" "$T/home-fresh" "$R/shots/foot" "$MEMBER"
+else echo '02 没过：02b 到 07 没有跑（没有可用的 home）' | tee -a "$SUMMARY"; fi
+if step 08-fresh-boot-fi 0 env DSBOT_TRIAL="$F" bash scripts/fresh-boot.sh && step 09-provision-fi 0 bash scripts/dsbot-provision/provision.sh "$F/home-fresh" --app-dir "$F/squashfs-root/resources/app" --state-dir "$F/sa-state-fresh" --base-url http://127.0.0.1:4105/v1; then
+  step 10-fault-injection 0 bash "$E/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh" "$F" "$F/home-fresh" :96 9445 4105 "$R/shots/fi"
+else echo '08 或 09 没过：10 没有跑' | tee -a "$SUMMARY"; fi
+step 11-clean-install-walk 0 bash "$E/m1-clean-install-2026-12-09/scripts/ac1-walk.sh" "$R/ac1-run" "$APPIMAGE"
+step 12-demo 0 bash scripts/demo/demo-run.sh "$R/demo-run" "$APPIMAGE" 1
+echo "结束时：$(count) 代理口 4105 监听数=$(ss -ltn | grep -c ':4105 ') 调试口监听数=$(ss -ltn | grep -cE ':944[0-9] ') $(date +%T)" | tee -a "$SUMMARY"
+echo "和期望一致的步骤：$PASS_N；不一致的步骤：$FAIL_N" | tee -a "$SUMMARY"
+[ "$FAIL_N" = 0 ]

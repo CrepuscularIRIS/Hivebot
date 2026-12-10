@@ -10,7 +10,7 @@ set -u
 export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 SRC="${2:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 [ -f "$SRC" ] || { echo "FAIL: 找不到 AppImage：$SRC"; exit 3; }
-: "${DSH_LITELLM_API_KEY:?先 export DSH_LITELLM_API_KEY（README 第 2 步方法 B 的 read -rs）；不打印}"
+[ -n "${DSH_LITELLM_API_KEY:-}" ] || { echo "FAIL: 缺 key——先 export DSH_LITELLM_API_KEY（README 第 2 步方法 B 的 read -rs）；不打印" >&2; exit 3; }   # 以前用 ${VAR:?}，实际退出码是 1，和头注释写的 3 不一致（第 29 轮验收指出）
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$HERE/ac1-lib.sh"
 rm -rf "$SIM_HOME"; mkdir -p "$SIM_HOME/tmp" "$SIM_HOME/run"; rm -f "$LOG"

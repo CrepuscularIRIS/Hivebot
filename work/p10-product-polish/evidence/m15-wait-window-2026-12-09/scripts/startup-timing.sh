@@ -3,7 +3,10 @@
 # 「团队窗口页」各在应用启动后第几秒出现——旧写法 grep 127.0.0.1 在列表一出现就成立，所以它会抢跑。
 # 用法：startup-timing.sh <试验目录（里面有 squashfs-root）> <隔离 home 绝对路径>
 #       key 同 gui-up.sh（环境变量 DSH_LITELLM_API_KEY，或本检出的 app/ui/.env）；显示号 :96、调试口 9446；结束后关掉应用。
-#       它自己起的 Xvfb 会清掉；原来就有的留着。
+#       它自己起的 Xvfb 会清掉；原来就有的留着。输出里只印地址问号前面的部分（团队窗口页的地址带着只在这一台机器上有效的 token）。
+#       STARTUP_TIMING_KEEP=<目录> 设了，就把原始样本 samples、gui-up.out、rc 复制过去；不设就随临时目录一起删。
+#       在这个 home 上跑过之后，要求 worker 空闲的判据之前要先安顿（settle-home.sh）：采样是「起了界面又很快退出」。
+# 退出码：0 = 量到了；2 = 没量到团队窗口页（这一趟不算数）；3、4 = 启动器的退出码原样带出（读不到 key、没等到窗口页）。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"
@@ -26,7 +29,7 @@ while :; do
     "$(curl -s --max-time 1 "http://127.0.0.1:$PORT/json/list" 2>/dev/null | python3 -c 'import json,sys
 try:
     pages = json.load(sys.stdin)
-    print(" | ".join("%s %s" % (p.get("type"), p.get("url", "")) for p in pages if isinstance(p, dict)))
+    print(" | ".join("%s %s" % (p.get("type"), str(p.get("url", "")).split("?")[0]) for p in pages if isinstance(p, dict)))
 except Exception as e:
     print("unreadable", e)')" >> "$OUT/samples"   # 每次采样压成一行「类型 地址」；不打印 webSocketDebuggerUrl（带 token 的地址不进证据）   # 清单是多行 JSON：压成一行，才能一行一个样本
   if kill -0 "$GUI" 2>/dev/null; then AFTER=0; else AFTER=$((AFTER + 1)); [ "$AFTER" -ge 11 ] && break; fi     # gui-up 返回后再采 2 秒（看启动窗口什么时候关）
@@ -73,4 +76,7 @@ timeout 20 node "$CB" "$PORT" >/dev/null 2>&1
 for _ in $(seq 1 20); do [ -z "$(pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)')" ] && break; sleep 1; done
 echo "收尾：app=$(pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' | wc -l) engines=$(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' | wc -l)"
 if [ "$XVFB_MINE" = 1 ]; then X="$(pgrep -f "^Xvfb $DISP( |$)" | head -n 1)"; [ -z "$X" ] || python3 "$REPO/scripts/bot-reap" "$X" >/dev/null 2>&1 || kill "$X" 2>/dev/null || true; fi
+# 原始样本默认跟着临时目录一起删；要留证据就设 STARTUP_TIMING_KEEP
+if [ -n "${STARTUP_TIMING_KEEP:-}" ]; then mkdir -p "$STARTUP_TIMING_KEEP" && cp "$OUT/samples" "$OUT/gui-up.out" "$OUT/rc" "$STARTUP_TIMING_KEEP/" 2>/dev/null; fi
+rm -rf "$OUT"
 exit "$RC"

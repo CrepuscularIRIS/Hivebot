@@ -35,7 +35,7 @@ hands() { "$NODE" "$HERE/cdp.mjs" "$CDP_PORT" "$@" 2>/dev/null; }
 shot() {   # shot <文件名>
   xwd -root -silent -display "$DISP" | "$FFMPEG" -loglevel error -y -i - -frames:v 1 "$AC1/shots/$1"
 }
-# 等调试口上出现「团队窗口页」（type 是 page、地址以 http://127.0.0.1 开头）——不是启动窗口（K-053，第 29 轮）。
+# 等调试口上出现「团队窗口页」（type 是 page、地址是 http://127.0.0.1 加可选的端口再加 /）——不是启动窗口（K-053，第 29 轮）。
 # 等待函数在这份脚本所在的仓库里（和它同版本的测试员仪器），不取模拟机里 clone 下来的被测仓库；没有它就明确报错，不退回宽条件。
 # shellcheck source=scripts/lib/wait-window.sh
 . "$REPO/scripts/lib/wait-window.sh" || { printf 'ac1-lib.sh：取不到 %s/scripts/lib/wait-window.sh——这份检出里没有等窗口的函数，判据没法往下走，什么都没起（退出码 2）。HIVEBOT_REPO 指对了吗？\n' "$REPO" >&2; exit 2; }

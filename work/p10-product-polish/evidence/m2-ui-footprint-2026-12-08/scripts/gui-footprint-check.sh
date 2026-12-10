@@ -8,6 +8,7 @@
 #       界面按 1320×860 的屏幕摆（这里起的 Xvfb 就是这个尺寸），成员行在设置窗里横向 300–720 的位置上找。
 #       （默认 File & shell——第 3 项要看它的 Agent preset 下拉；只有 Chief 和 TEAM_TOOLS 的 home 上没有，第 3 项会判不过，那不是界面的问题）。
 #       结束时会优雅退出应用；它自己起的 Xvfb（:96）留着不关（别的判据还会用这个显示号）。
+# 退出码：0 = 三项都过；1 = 有判据不过（含图形界面没起来、前提不成立、有截图没存下来）。
 set -u
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TRIAL="$1"; H="$2"; SHOTS="${3:-$TRIAL/ui-footprint-shots}"; BOT="${4:-File & shell}"
@@ -55,7 +56,7 @@ else
   XYERR="$(mktemp)"; trap 'rm -f "$XYERR"' EXIT
   XYR="$($P eval "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYRC=$?
   if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
-  elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——这个 home 里没有这样的成员 Bot（前提不成立，见用法行；不是界面的问题）"; FAIL=1
+  elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
   else $P xy $XYR >/dev/null; sleep 2.5
     XYB="$($P eval "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYBC=$?
     if [ "$XYBC" != 0 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1

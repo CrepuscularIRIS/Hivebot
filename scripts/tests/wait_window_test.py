@@ -28,7 +28,7 @@ AC1_WALK = 'work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts
 DEMO = 'scripts/demo/demo-run.sh'
 # 启动窗口的真实形状（m15/runs/startup-timing.txt）：也是 type=page，地址是 file:///…；它的 webSocketDebuggerUrl 里也有 127.0.0.1——
 # 旧的两种 grep 都会把它当成「到了」。
-STARTUP_URL = 'file:///tmp/bot-demo-047/squashfs-root/resources/app/dist/index.html'
+STARTUP_URL = 'file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.html'
 STARTUP = ('[{"type":"page","title":"DS Bot","url":"' + STARTUP_URL + '",'
            '"webSocketDebuggerUrl":"ws://127.0.0.1:9333/devtools/page/1"}]')
 TEAM = ('[{"type":"page","title":"DS Bot","url":"' + STARTUP_URL + '","webSocketDebuggerUrl":"ws://127.0.0.1:9333/devtools/page/1"},'
@@ -290,11 +290,14 @@ def test_a_launcher_refuses_before_starting_anything_when_the_checkout_has_no_wa
     nolib.mkdir()
     env = {'PATH': os.environ['PATH'], 'HOME': str(tmp_path / 'home'), 'HIVEBOT_REPO': str(nolib)}
     t0 = time.monotonic()
-    r = subprocess.run(['bash', str(REPO / rel), str(tmp_path / 'trial'), str(tmp_path / 'h'), ':99', '9337', str(tmp_path / 'gui.log')],
+    # 显示号带进程号，几乎不会和别人的撞；即便撞上，也只清这次测试期间新起来的 Xvfb（第一版是把机器上所有 Xvfb :99 都杀掉）。
+    disp = ':%d' % (200 + os.getpid() % 700)
+    before = xvfb_pids(disp)
+    r = subprocess.run(['bash', str(REPO / rel), str(tmp_path / 'trial'), str(tmp_path / 'h'), disp, free_port(), str(tmp_path / 'gui.log')],
                        env=env, capture_output=True, text=True, timeout=60)
-    left = subprocess.run(['pgrep', '-f', '^Xvfb :99( |$)'], capture_output=True, text=True).stdout.split()
+    left = [p for p in xvfb_pids(disp) if p not in before]
     for p in left:
-        os.kill(int(p), signal.SIGTERM)
+        os.kill(p, signal.SIGTERM)
     assert r.returncode == 2 and 'wait-window' in r.stderr, (r.returncode, r.stderr, r.stdout)
     assert time.monotonic() - t0 < 20
     assert not (tmp_path / 'h').exists() and not left      # 连 home 目录都没建，没有 Xvfb，更没有应用
@@ -309,3 +312,177 @@ def test_the_clean_install_walk_refuses_when_the_checkout_has_no_wait_window(tmp
     r = subprocess.run(['bash', str(REPO / AC1_WALK), str(tmp_path / 'run'), str(app)], env=env, capture_output=True, text=True, timeout=60)
     assert r.returncode == 2 and 'wait-window' in r.stderr, (r.returncode, r.stderr, r.stdout)
     assert not (tmp_path / 'run' / 'home').exists()      # 模拟机的 home 都没建，什么都没起
+
+
+# ---- 第二轮返修（整改复查 PR #59）：启动器和采样脚本的行为，不只看拼写 ----
+LONG_DIR = pathlib.Path('work/p10-product-polish/evidence/m3-crash-recovery-2026-12-08/scripts')
+TIMING = 'work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/startup-timing.sh'
+
+
+def free_port():
+    s = socket.socket()
+    s.bind(('127.0.0.1', 0))
+    port = str(s.getsockname()[1])
+    s.close()
+    return port
+
+
+def xvfb_pids(disp):
+    r = subprocess.run(['pgrep', '-u', str(os.getuid()), '-f', '^Xvfb ' + re.escape(disp) + '( |$)'], capture_output=True, text=True)
+    return [int(x) for x in r.stdout.split()]
+
+
+def launcher_copy(tmp_path, lib_text=None):
+    """把长版启动器连它要用的库、close-browser.mjs 复制成一个独立的小检出（行为测试用；原检出不动）。"""
+    repo = tmp_path / 'repo'
+    (repo / 'scripts/lib').mkdir(parents=True)
+    (repo / 'scripts/lib/wait-window.sh').write_text(LIB.read_text(encoding='utf-8') if lib_text is None else lib_text, encoding='utf-8')
+    here = repo / LONG_DIR
+    here.mkdir(parents=True)
+    for name in ('gui-up.sh', 'close-browser.mjs'):
+        (here / name).write_bytes((REPO / LONG_DIR / name).read_bytes())
+    return repo, here / 'gui-up.sh'
+
+
+def fake_app_name(tmp_path):
+    return str(tmp_path / 'x' / 'squashfs-root' / 'dsbot')
+
+
+def fake_app_pids(name):
+    r = subprocess.run(['pgrep', '-u', str(os.getuid()), '-f', '^' + re.escape(name) + '( |$)'], capture_output=True, text=True)
+    return [int(x) for x in r.stdout.split()]
+
+
+def stand_in(ignore_term):
+    """替身进程的循环体（一段 bash -c）：命令行的开头看起来像 DS-Bot 的主进程（由下面 exec -a 指定），环境里带着这个 home 的
+    DS_BOT_HOME——启动器就靠这两样认「自己起的应用」。ignore_term 时不理 SIGTERM，用来看 SIGKILL 那一段。
+    注意不能做成带 #! 的脚本文件：内核执行脚本文件时用的是文件路径，exec -a 给的名字会被丢掉，命令行开头就不是那个样子了
+    （第一版就是这样，替身从来没被启动器认出来，测试却全绿；靠变异检查发现的）。"""
+    return ('trap "" TERM; ' if ignore_term else '') + 'while :; do sleep 1; done'
+
+
+def stub_the_launch(up):
+    """把副本里「起 Xvfb」「起应用」两行换掉：前者空操作，后者起上面那个替身。两行都必须真的换到，
+    否则测试会去起真的 Xvfb 和真的应用。"""
+    lines = up.read_text(encoding='utf-8').splitlines(keepends=True)
+    a = [i for i, l in enumerate(lines) if l.startswith('  setsid nohup Xvfb "$DISP"')]
+    b = [i for i, l in enumerate(lines) if l.startswith('env -u ELECTRON_RUN_AS_NODE')]
+    assert len(a) == 1 and len(b) == 1, (a, b)
+    lines[a[0]] = '  :\n'
+    lines[b[0]] = 'DS_BOT_HOME="$H/.ds-bot" setsid nohup bash -c \'exec -a "$FAKE_APP" bash -c "$STAND_IN"\' >/dev/null 2>&1 < /dev/null &\n'
+
+    up.write_text(''.join(lines), encoding='utf-8')
+
+
+def run_launcher(up, tmp_path, env, port, disp=':98'):
+    (tmp_path / 'trial').mkdir(exist_ok=True)
+    env = dict({'PATH': os.environ['PATH'], 'HOME': str(tmp_path / 'home')}, **env)
+    return subprocess.run(['bash', str(up), str(tmp_path / 'trial'), str(tmp_path / 'h'), disp, port, str(tmp_path / 'gui.log')],
+                          env=env, capture_output=True, text=True, timeout=90)
+
+
+def test_the_three_launcher_copies_are_byte_identical():
+    # 三份实体启动器必须逐字节相同：改了一份就要同步另外两份（第四份是软链，上面有测试）。
+    bodies = [(REPO / rel).read_bytes() for rel in GUI_UP]
+    assert bodies[0] == bodies[1] == bodies[2], [rel.split('/')[3] for rel in GUI_UP]
+
+
+def test_a_launcher_refuses_when_the_library_file_has_no_wait_window(tmp_path):
+    # 文件在、但是空的：source 得进去，可里面没有 wait_window。以前会先起应用，再报 command not found、退出 4。
+    repo, up = launcher_copy(tmp_path, lib_text='# 文件在，但是空的\n')
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key'}, free_port())
+    assert r.returncode == 2 and 'wait_window' in r.stderr, (r.returncode, r.stderr, r.stdout)
+    assert not (tmp_path / 'h').exists()
+
+
+def test_a_launcher_without_any_key_exits_3_and_says_where_it_looked(tmp_path):
+    repo, up = launcher_copy(tmp_path)
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSBOT_KEYFILE': str(tmp_path / 'no-such.env')}, free_port())
+    assert r.returncode == 3, (r.returncode, r.stderr, r.stdout)
+    # 三处都查过了，报错里三处都要列出来（第一版不管走没走到都写「本检出的 app/ui/.env」，整改复查指出列多了）
+    for needle in ('退出码 3', 'DSH_LITELLM_API_KEY', 'no-such.env', 'app/ui/.env'):
+        assert needle in r.stderr, (needle, r.stderr)
+    assert not (tmp_path / 'h').exists()
+
+
+def test_a_bad_wait_window_curl_is_a_configuration_error_not_a_timeout(tmp_path):
+    # WAIT_WINDOW_CURL 不是一个可执行文件的路径：库立刻返回 2。启动器要按「用不了」处理（退出 2），不能报成「60 秒内没等到」。
+    repo, up = launcher_copy(tmp_path)
+    si = stand_in(False)
+    stub_the_launch(up)
+    fake = fake_app_name(tmp_path)
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'WAIT_WINDOW_CURL': 'curl -s',
+                                    'FAKE_APP': fake, 'STAND_IN': si}, free_port())
+    assert r.returncode == 2, (r.returncode, r.stderr, r.stdout)
+    assert 'WAIT_WINDOW_CURL' in r.stderr and '退出码 2' in r.stderr, r.stderr
+    assert fake_app_pids(fake) == []
+
+
+@pytest.mark.parametrize('ignore_term', [False, True], ids=['sigterm', 'sigkill'])
+def test_a_launcher_that_never_sees_the_team_window_closes_its_own_app_and_exits_4(tmp_path, ignore_term):
+    """等不到团队窗口页：退出 4，并关掉自己起的应用。调试口没应答时没有东西可以「优雅」，不再干等 15 秒，直接 SIGTERM；
+    替身不理 SIGTERM 时 5 秒后 SIGKILL。退出码 4 的实走记录里真实应用是健康的、走的是 Browser.close，这两段以前没有实走过。"""
+    repo, up = launcher_copy(tmp_path)
+    si = stand_in(ignore_term)
+    stub_the_launch(up)
+    fake = fake_app_name(tmp_path)
+    t0 = time.monotonic()
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'GUI_UP_WAIT_SECS': '2',
+                                    'FAKE_APP': fake, 'STAND_IN': si}, free_port())
+    assert r.returncode == 4, (r.returncode, r.stderr, r.stdout)
+    assert '没等到团队窗口页' in r.stderr and 'Traceback' not in r.stderr, r.stderr
+    assert fake_app_pids(fake) == [], '替身进程还在：启动器没关掉自己起的应用'
+    assert time.monotonic() - t0 < 25
+
+
+def test_a_launcher_that_sees_the_team_window_prints_its_address_without_the_token(tmp_path, debug_port):
+    # 团队窗口页的地址带着只在这台机器上、这一次运行里有效的 token：启动器打印地址时只留问号前面的部分。
+    repo, up = launcher_copy(tmp_path)
+    si = stand_in(False)
+    stub_the_launch(up)
+    fake = fake_app_name(tmp_path)
+    _Port.answers = ['[{"type":"page","title":"Chief — DS Bot","url":"http://127.0.0.1:%s/?token=SECRETTOKEN123",'
+                     '"webSocketDebuggerUrl":"ws://127.0.0.1:1/devtools/page/2"}]' % debug_port]
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSH_LITELLM_API_KEY': 'dummy-not-a-real-key', 'FAKE_APP': fake, 'STAND_IN': si}, debug_port)
+    try:
+        assert r.returncode == 0, (r.returncode, r.stderr, r.stdout)
+        assert 'http://127.0.0.1:%s/' % debug_port in r.stdout, r.stdout
+        assert 'SECRETTOKEN123' not in r.stdout + r.stderr, (r.stdout, r.stderr)
+    finally:
+        for p in fake_app_pids(fake):      # 这条路上启动器按设计把应用留着；它是我们起的替身，自己清
+            os.kill(p, signal.SIGKILL)
+
+
+def test_place_that_print_page_addresses_keep_only_what_precedes_the_question_mark():
+    assert '.split("?")[0]' in (REPO / TIMING).read_text(encoding='utf-8')
+    assert (REPO / GUI_UP[0]).read_text(encoding='utf-8').count('.split("?")[0]') >= 2      # 等到了、没等到各一处
+
+
+def test_the_key_falls_back_to_the_checkouts_env_file_when_the_named_file_has_none(tmp_path, debug_port):
+    # 调用方指定的文件里没有 key 时，回落到本检出的 app/ui/.env，而不是直接退出 3（和「环境变量 > 指定文件 > 本检出」的说法一致）。
+    repo, up = launcher_copy(tmp_path)
+    (repo / 'app/ui').mkdir(parents=True)
+    (repo / 'app/ui/.env').write_text('LITELLM_MASTER_KEY=dummy-not-a-real-key\n', encoding='utf-8')
+    si = stand_in(False)
+    stub_the_launch(up)
+    fake = fake_app_name(tmp_path)
+    _Port.answers = ['[{"type":"page","title":"Chief — DS Bot","url":"http://127.0.0.1:%s/","webSocketDebuggerUrl":"ws://127.0.0.1:1/devtools/page/2"}]' % debug_port]
+    r = run_launcher(up, tmp_path, {'HIVEBOT_REPO': str(repo), 'DSBOT_KEYFILE': str(tmp_path / 'no-such.env'), 'FAKE_APP': fake, 'STAND_IN': si}, debug_port)
+    try:
+        assert r.returncode == 0, (r.returncode, r.stderr, r.stdout)
+        assert 'dummy-not-a-real-key' not in r.stdout + r.stderr        # key 只进应用进程的环境，不打印
+    finally:
+        for p in fake_app_pids(fake):
+            os.kill(p, signal.SIGKILL)
+
+
+def test_the_settle_script_and_the_acceptance_runner_parse_and_keep_their_order():
+    """安顿脚本（settle-home.sh）和验收清单（accept.sh）是第 29 轮第二轮返修加的。清单的排法出过错：在同一个 home 上先做
+    启动时序采样和退出码 4 实走（起了界面又很快退出），接着跑要求 worker 空闲的判据，两次都在前提检查上中止。"""
+    d = REPO / 'work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts'
+    for name in ('settle-home.sh', 'accept.sh'):
+        assert subprocess.run(['bash', '-n', str(d / name)], capture_output=True, text=True).returncode == 0, name
+    text = (d / 'accept.sh').read_text(encoding='utf-8')
+    order = [text.index('step %s ' % n) for n in ('04-exit-code-4', '04b-settle', '05-crash-recovery', '06-idle-look')]
+    assert order == sorted(order), '安顿（04b）必须排在崩溃恢复、空闲观感之前'
+    assert 'File & shell' not in text          # 成员 Bot 的名字是 Chief 在每个 home 里自己起的，不能写死

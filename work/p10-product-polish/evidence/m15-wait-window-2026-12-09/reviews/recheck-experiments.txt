@@ -1,0 +1,78 @@
+审查实验记录（整改复查 PR #59，检出 /tmp/bot-wt/r29c，提交 73480a65）
+平台：Linux（Ubuntu，本机），bash；没有起任何图形界面；实验用的显示号 :199、调试口 19337/19338/19339 都没人用。
+
+## 0. 测试套件
+$ cd /tmp/bot-wt/r29c && python3 -m pytest -q scripts/tests
+241 passed in 36.67s     （pytest rc=0）
+$ python3 -m pytest --collect-only -q scripts/tests/wait_window_test.py
+39 tests collected
+
+## 1. 库函数（bash /tmp/r29-review/lib-experiments.sh）
+== 6 仿冒主机 / 形似地址（期望 rc=1）
+  http://127.0.0.1.evil.example/           rc=1    http://127.0.0.10/   rc=1
+  http://127.0.0.10:80/x                   rc=1    http://127.0.0.1:80@evil.example/  rc=1
+  http://user@127.0.0.1:9444/              rc=1    http://127.0.0.1:9444（没有末尾斜杠） rc=1
+  http://localhost:34567/  rc=1   http://0.0.0.0:9444/  rc=1   http://127.0.0.1:9444.evil.example/  rc=1
+  HTTP://127.0.0.1/  rc=1   http://127.0.0.1:abc/  rc=1   http://127.0.0.1:94440  rc=1
+== 真团队窗口页（期望 rc=0）
+  http://127.0.0.1/  rc=0   http://127.0.0.1:43463/  rc=0   http://127.0.0.1:43463/?token=abc  rc=0
+  http://127.0.0.1:43463/#/x  rc=0   http://127.0.0.1:0/  rc=0
+== 6 不是页面清单的应答（期望 rc=2 且没有 Traceback；stderr 全是空的）
+  {"error":"No such target"} rc=2  ["x"] rc=2  <html>404</html> rc=2  123 rc=2  "str" rc=2  [null] rc=2
+  ["x",{"type":"page","url":"http://127.0.0.1/"}] rc=2   {"type":"page","url":"http://127.0.0.1/"} rc=2
+  [{"type":"page","url":null}] rc=1   [{"type":"webview","url":"http://127.0.0.1/"}] rc=1   [{"type":"page"}] rc=1
+  空应答 rc=2   没应答（假 curl 退出 7）rc=2
+== 5 坏参数（期望 rc=2、立刻返回；都在 15 毫秒内返回）
+  wait_window 9444 1 0        rc=2  stderr=wait-window：间隔秒太小（收到「0」，至少 0.001 秒）。
+  wait_window 9444 abc 0.2    rc=2  stderr=wait-window：最多秒和间隔秒要是不小于 0 的数（收到「abc」「0.2」）。
+  wait_window 9444 -1 0.2 / 1e3 / 0x10 / 1 x / abc 1 0.2 / +1 / 1 -0.5 / 1 0.0004 / 1 1,5 / 空端口 / '9444 '（带空格）  全部 rc=2
+== 5 合法但少见的参数
+  wait_window 9444 .5 .1  rc=0   9444 1. .1  rc=0   9444 007 .1  rc=0   9444 0 .1  rc=0（第一次就查到）
+== 4 墙钟
+  只答启动窗口、每次应答拖 0.4 秒、最多 1 秒、间隔 0.2：rc=1  用时 1122ms（旧写法只数 sleep 是 3.4 秒）
+  只答启动窗口、应答不拖、最多 1.2 秒、间隔 0.3：rc=1  用时 1448ms
+  真实 curl：端口上没人听 → rc=2；接下来但挂着不应答、最多 1 秒 → rc=1 用时 2019ms（curl 自己的 --max-time 2）
+== WAIT_WINDOW_CURL 不是可执行文件
+  'curl -s' / 不存在的路径 / 不可执行的 wait-window.sh → 都是 rc=2，stderr=wait-window：WAIT_WINDOW_CURL 必须是一个可执行文件的路径…
+== 超大 limit
+  wait_window 9444 99999999999999999999 0.2 →
+  scripts/lib/wait-window.sh: line 70: [: 99999999999999991611392: integer expression expected   rc=1
+
+## 2. 启动器（bash /tmp/r29-review/launch-experiments.sh；都传 :199 / 19337，跑完没有 Xvfb :199、19337 没人听）
+== 1 四份 gui-up.sh，HIVEBOT_REPO 指到没有库的目录
+  m3-crash-recovery / m3-fault-injection / m2-ui-footprint / m2-idle-look（软链）：全是 rc=2，4–7 毫秒，home 下什么都没建，没有起 Xvfb
+  stderr：…gui-up.sh: line 18: <nolib>/scripts/lib/wait-window.sh: No such file or directory gui-up.sh：取不到 <nolib>/scripts/lib/wait-window.sh——这份检出里没有等窗口的函数，什么都没起（退出码 2）。HIVEBOT_REPO 指对了吗？
+== 2 不传 HIVEBOT_REPO（副本放在 /tmp/r29-review/x 下同样的目录深度）
+  副本：rc=2  stderr=…取不到 /tmp/r29-review/x/scripts/lib/wait-window.sh…（不是 /home/lingxufeng/bot）
+  软链：rc=2  stderr=…取不到 /tmp/r29-review/x/scripts/lib/wait-window.sh…
+  副本放到别的深度（x/elsewhere/gui-up.sh）：rc=2  stderr=…取不到 //scripts/lib/wait-window.sh…
+  假检出里补上库、没有任何 key：rc=3  stderr=gui-up.sh：读不到网关 key，所以什么都没起（退出码 3）。查过的地方：环境变量 DSH_LITELLM_API_KEY（没设或是空的）；调用方指定的文件：无；本检出的 /tmp/r29-review/x/app/ui/.env。…
+  DSBOT_KEYFILE 指到一个没有 key 的文件：rc=3  stderr=…调用方指定的文件：/tmp/r29-review/x/empty.env；本检出的 /tmp/r29-review/x/app/ui/.env。…（设了 DSBOT_KEYFILE 时代码并不去读 app/ui/.env）
+  以上每一档：home 下什么都没建、没有 Xvfb
+== 3
+  bash -c '( exit 3 ) || { printf "%s" "$?"; }'  → 3（fault-injection-check.sh:59 读到的是子壳的退出码）
+
+## 3. 退出码 4 这条路（bash /tmp/r29-review/stub-experiment.sh all）
+副本只把 gui-up.sh 的第 46 行（起 Xvfb）和第 52 行（起应用）换成空操作，其余原样；HIVEBOT_REPO 指向被审检出（只读它的库）；key 是假文件。
+4a WAIT_WINDOW_CURL = 只答启动窗口的假 curl：rc=4  用时 61507 毫秒
+   stderr: gui-up.sh：60 秒内没等到团队窗口页（调试口 19337）。调试口上现在有：    调试口没应答或不是 JSON： Expecting value: line 1 column 1 (char 0)
+4b WAIT_WINDOW_CURL='curl -s'：rc=4  用时 1273 毫秒
+   stderr: wait-window：WAIT_WINDOW_CURL 必须是一个可执行文件的路径（不带参数），收到的是「curl -s」。 gui-up.sh：60 秒内没等到团队窗口页（调试口 19337）。…
+4c 库文件在但是空的：rc=4  用时 1232 毫秒
+   stderr: …gui-up.sh: line 55: wait_window: command not found gui-up.sh：60 秒内没等到团队窗口页（调试口 19337）。…
+
+## 4. 伪造启动器过静态检查（python3 /tmp/r29-review/forged-check.py；这些伪造脚本从不执行）
+A 裸调用、结果没人看 / B 行尾注释里提到 wait_window / C 自己写一个永远成功的 wait_window / D 先连探针、后等窗口 /
+E 等不到只记一句 NOTE / F 取库那行在永远进不去的分支里
+  六种都通过 test_every_window_launcher_waits_for_the_team_window_page_and_uses_the_result
+  六种都通过 test_launchers_stop_right_away_when_the_library_cannot_be_loaded（三份都是「通过」）
+
+## 5. 文件修改时间 vs 运行记录（工作树里的 mtime；分支上只有一个提交 73480a65，提交于 12-09 23:31:30）
+  scripts/lib/wait-window.sh                         12-09 22:24:25（早于所有运行）
+  三份 gui-up.sh                                      12-09 22:46:34   晚于 runs/exit-code-4.txt（rc=4 22:39:32）、runs/crash-recovery.txt（rc=0 22:44:37）
+  idle-look-check.sh                                  12-09 22:57:16   早于 runs/idle-look.txt（23:14:56–23:16:26）
+  gui-footprint-check.sh                              12-09 23:14:56   早于 runs/ui-footprint.txt（23:18:48–23:19:40）
+  ui-probe.mjs                                        12-09 23:18:34   早于 runs/ui-footprint.txt
+  fault-injection-check.sh                            12-09 23:22:20   晚于 runs/fault-injection.txt（rc=0 23:01:51）
+  ac1-walk.sh / ac1-lib.sh / demo-run.sh              12-09 22:31:32   早于对应运行
+  startup-timing.sh                                   12-09 23:01:10   早于 runs/startup-timing.txt（23:17:22–23:17:30）

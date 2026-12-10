@@ -1,11 +1,11 @@
-# 等 DS-Bot 团队窗口时只认真正的团队窗口页（K-053，第 29 轮；两轮返修）
+# 等 DS-Bot 团队窗口时只认真正的团队窗口页（K-053，第 29 轮；两轮返修，外加验收复验之后的小修）
 
-- 基座：DS-Bot 0.4.7（AppImage 解开的 squashfs-root）；Ubuntu 24.04.5 LTS、Xvfb；仓库 main=4041309d 加本分支的两轮返修（提交 73480a65、2111bd37，另有一处小修 0f75a836）。本页「读数」全部出自在 0f75a836 上用入库的验收清单 `scripts/accept.sh` 跑的那一遍（01:14:48 到 01:38:01，见 `runs/acceptance-summary.txt`）。跑的时候这台机器 30 核、负载约 50（别的任务在跑），读数里的秒数有抖动。
-- 复跑人：主 agent（模型 GLM）。独立复核都是子代理，共三次：只读审查（审 PR #58，中 3、低 9）、整改复查（审 PR #59 第一版，中 1、低 10）、验收（重跑 12 步，第一遍 4 步不过）。派发时指定模型会被派发策略拦下，三次都走会话默认路由——用的是不是另一家厂商没有核实。
+- 基座：DS-Bot 0.4.7（AppImage 解开的 squashfs-root）；Ubuntu 24.04.5 LTS、Xvfb；仓库 main=4041309d 加本分支的改动（提交 73480a65、2111bd37、0f75a836、40d34f9b，以及验收复验之后的小修 f5b9ed27）。本页「读数」全部出自在 f5b9ed27 上用入库的验收清单 `scripts/accept.sh` 跑的那一遍（02:57:46 到 03:21:07，见 `runs/acceptance-summary.txt`）。这台机器 30 核，跑的时候另有别的任务（起跑时 1 分钟负载约 10、结束时约 40，是我用 uptime 看的两次，没有逐段记录），读数里的秒数有抖动；之前几遍的读数见「中间出过的错」最后一小节。
+- 复跑人：主 agent（模型 GLM）。独立复核都是子代理，共四次：只读审查（审 PR #58，中 3、低 9）、整改复查（审 PR #59 第一版，中 1、低 10）、验收（重跑 12 步，第一遍 4 步不过）、验收复验（从头跑入库的验收清单，14 步都和期望一致；另提 9 条不阻塞的小问题）。派发时指定模型会被派发策略拦下，四次都走会话默认路由——用的是不是另一家厂商没有核实。
 
 ## 一句话结论
 
-起图形界面的四份 `gui-up.sh`（三份实体，空闲观感那份是软链）和干净安装实走、演示脚本，等窗口时都只认「类型是 page、主机是 127.0.0.1」的那一页，写法收成 `scripts/lib/wait-window.sh`，取不到它就退出 2；启动器等不到窗口时退出 4，把调试口上实际有的页打出来，并把自己起的应用关掉。两轮返修后，七份判据在同一个 home 上按验收清单的顺序全部通过（和期望一致的步骤：14；不一致的步骤：0）。
+起图形界面的四份 `gui-up.sh`（三份实体，空闲观感那份是软链）和干净安装实走、演示脚本，等窗口时都只认「类型是 page、主机是 127.0.0.1」的那一页，写法收成 `scripts/lib/wait-window.sh`：起图形界面的启动器和干净安装实走取不到它就退出 2（演示脚本经判定库出口报 `RESULT: ABORTED`、退出码 4）；启动器等不到窗口时退出 4，把调试口上实际有的页打出来，并把自己起的应用关掉。两轮返修和复验后的小修之后，七份判据在同一个 home 上按验收清单的顺序全部通过（和期望一致的步骤：14；不一致的步骤：0）。
 
 ## 为什么要改
 
@@ -13,12 +13,12 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 
 | 启动后 | 调试口上的 page 数 | 其中团队窗口页 |
 |---|---|---|
-| 0.28 秒 | 1（壳窗口） | 0 |
-| 0.66 秒 | 2（第二个还没有地址） | 0 |
-| 2.88 秒 | 2 | 1 |
-| 5.84 秒 | 1（壳窗口已关）（最后一行） | 1 |
+| 0.29 秒 | 1（壳窗口） | 0 |
+| 0.67 秒 | 2（第二页在了，还不是团队窗口页） | 0 |
+| 3.13 秒 | 2 | 1 |
+| 5.85 秒 | 1（壳窗口已关）（最后一行） | 1 |
 
-旧写法第 0.28 秒就放行，比团队窗口页出现早 2.60 秒。上两次测量：第一版证据是 0.62 / 0.82 / 2.83 / 4.24 秒（早 2.21 秒，采样脚本当时没入库），返修第一轮是 0.29 / 0.59 / 2.56 / 3.79 秒（早 2.27 秒）。三次的形状一致，数字有零点几秒的抖动。
+旧写法第 0.29 秒就放行，比团队窗口页出现早 2.84 秒。此前四次测量（第一个 page / 第二个 page / 团队窗口页 / 最后一行）：第一版证据 0.62 / 0.82 / 2.83 / 4.24 秒（早 2.21 秒，采样脚本当时没入库）；返修第一轮 0.29 / 0.59 / 2.56 / 3.79 秒（早 2.27 秒）；返修第二轮 0.28 / 0.66 / 2.88 / 5.84 秒（早 2.60 秒；记录在提交 40d34f9b 里）；验收复验时验收子代理自己跑的那一遍是第一个 page 0.28 秒、团队窗口页 3.43 秒（早 3.15 秒，它的记录没有入库）。形状一致：启动窗口先出，团队窗口页两三秒后才出现；数字有零点几秒的抖动。
 
 ## 改了什么
 
@@ -55,7 +55,7 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 
 | 意见 | 改法 |
 |---|---|
-| 复查 1（中）三份运行记录早于所用脚本的最后修改；退出码 4 的收尾里 SIGTERM、SIGKILL 两段没实走 | 返修后用入库的验收清单从 2111bd37 重跑一遍，记录全部换成新的（见「读数」）；两段收尾用替身进程实走：忽略 SIGTERM 的替身被 SIGKILL 掉（`wait_window_test.py`） |
+| 复查 1（中）三份运行记录早于所用脚本的最后修改；退出码 4 的收尾里 SIGTERM、SIGKILL 两段没实走 | 返修后用入库的验收清单重跑：先在 2111bd37 上跑了一遍（14 步都和期望一致，抽读数时发现安顿脚本会截掉调用方的记录），补一处之后在 0f75a836 上又跑一遍，入库的记录换成后一遍的；之后每改一次脚本都重跑，本页「读数」是最新的一遍；两段收尾用替身进程实走：忽略 SIGTERM 的替身被 SIGKILL 掉（`wait_window_test.py`） |
 | 复查 3（低）测试会杀机器上所有的 Xvfb :99 | 测试用 `200 + 进程号 % 700` 的显示号，只清这次新起的 Xvfb |
 | 复查 4（低）退出码 2、4 各有一种误报（`WAIT_WINDOW_CURL='curl -s'` 报成没等到；库文件是空的照样起应用） | source 之后先 `declare -F wait_window`，没有就退出 2、不起任何东西；`wait_window` 返回 2 时关掉替身、退出 2 |
 | 复查 5（低）退出 3 的报错多列一处 | 只列真的查过的地方；指定文件里没有 key 时回落到本检出的 app/ui/.env |
@@ -70,25 +70,42 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 | 验收：界面核对的成员名写死 | 验收清单从崩溃恢复的输出里取名字；「找不到成员 Bot」时不再先说「不是界面的问题」 |
 | 验收（低）：不带 key 的退出码、home 目录不存在、演示脚本的说法 | ac1-walk 不带 key 时明说并退出 3；故障注入的 home 目录不存在时退出 2；demo-run.sh 头注释写明取不到库时经判定库出口报 RESULT: ABORTED、退出码 4 |
 
-## 读数（返修第二轮之后；从 0f75a836 用 `scripts/accept.sh` 实走；都在 0.4.7 上；时刻取自各记录文件）
+### 验收复验之后（提交 f5b9ed27）
+
+验收子代理复验的结论是通过（它自己把入库的验收清单从头跑了一遍，14 步都和期望一致），另提 9 条不阻塞的小问题，全部处理：
+
+| 它的意见 | 改法 | 守着的那条测试 |
+|---|---|---|
+| 1（低）本页「复现」写 13 步，清单是 14 步 | 改成 14 步（读数表里 08、09 合成一行） | — |
+| 2（低）一句话结论把演示脚本也算进「取不到库就退出 2」 | 改成：启动器和干净安装实走退出 2，演示脚本经判定库出口报 `RESULT: ABORTED`、退出码 4 | — |
+| 3（低）对照表写「从 2111bd37 重跑」，入库的记录是 0f75a836 那一遍的 | 如实写成两遍，并说明之后每改一次都重跑 | — |
+| 4（低）崩溃恢复的「worker 不空闲」提示没提 `settle-home.sh` | 提示里指向安顿脚本（空闲观感那份早已改） | `test_the_busy_worker_messages_of_both_idle_checks_point_at_the_settle_script` |
+| 5、9（低）采样脚本在「应用没有启动」那条路上不做收尾，会留下临时目录；里面还有一段重复的死代码 | 哪条路退出都走收尾（关应用、清自己起的 Xvfb、删临时目录），启动器的退出码原样带出；删掉死代码 | `test_the_startup_timing_script_cleans_up_when_the_app_never_starts` |
+| 6（低）安顿脚本收尾之后应用还在时只报个数，退出码仍是 0 | 改成退出 5；头注释写明 | `test_the_settle_script_fails_when_its_own_app_survives_the_close`（应用已退出、还在两种情形） |
+| 7（低）K-055 的「19 行（17 个文件）」没算 `scripts/bot-reap:20` | 重数：20 行、18 个文件；写明那一处是有意的白名单，不用改 | — |
+| 8（低）sigkill 那条测试断言失败时不清理替身 | 断言包进 try / finally，失败也清 | （它自己做变异检查时留下过一个替身，已清） |
+
+三处行为改动（第 4、5、6 条）都做了变异检查：去掉被测的那一行，对应的测试变红；还原之后 4 条新测试全过。验收子代理自己也做过三项变异检查（去掉启动器里的 SIGKILL、去掉函数检查、去掉 `.split("?")[0]`），测试都变红。
+
+## 读数（验收复验之后的小修上；从 f5b9ed27 用 `scripts/accept.sh` 实走；都在 0.4.7 上；时刻取自各记录文件）
 
 | 步骤 | 结果 | 起止时刻 | 记录 |
 |---|---|---|---|
-| 01 `pytest -q scripts/tests` | 252 passed | 01:14:48–01:15:48 | `runs/pytest.txt` |
-| 02 fresh-boot（建 home-fresh 并装插件） | `RESULT: PASS` | 01:15:48–01:17:30 | `runs/acceptance-summary.txt` |
-| 02b 安顿 home `settle-home.sh` | 退出码 0：用了 19 秒，点过 1 次 Continue | 01:17:30–01:17:50 | `runs/settle.txt` |
-| 03 启动时序采样 `startup-timing.sh` | 第一个 page 0.28 秒，团队窗口页 2.88 秒，相差 2.60 秒 | 01:17:50–01:17:59 | `runs/startup-timing.txt`、`runs/startup-timing-samples.txt` |
-| 04 退出码 4 实走（`WAIT_WINDOW_CURL` 指成只答启动窗口的假 curl） | 退出码 4：60 秒内没等到团队窗口页；stderr 列出调试口 9446 上现有的页 `page | Chief — DS Bot | http://127.0.0.1:42991/`；之后 app=0 engines=0 | 01:17:59–01:19:02 | `runs/exit-code-4.txt` |
-| 04b 安顿 home | 退出码 0：用了 24 秒，点过 0 次 Continue | 01:19:02–01:19:28 | `runs/settle.txt` |
-| 05 崩溃恢复 `crash-recovery-check.sh` | C1 到 C8 共 12 行 OK，`RESULT: PASS on DS-Bot 0.4.7` | 01:19:28–01:22:25 | `runs/crash-recovery.txt`、`shots/crash-04-recovered.png` |
-| 06 空闲观感 `idle-look-check.sh` | L1 到 L5 共 6 行 OK（L4 是观察项，不判），`RESULT: PASS` | 01:22:25–01:23:58 | `runs/idle-look.txt`、`shots/idle-02-worker-page.png`、`idle-03-chief-page.png` |
-| 07 界面三处核对 `gui-footprint-check.sh`（成员 Bot「TEAM_TOOLS」） | R1、R2、R3 OK，下拉里 5 项，`RESULT: PASS` | 01:23:58–01:24:52 | `runs/ui-footprint.txt`、`shots/03-bot-preset-dropdown.png` |
-| 08、09 为故障注入建另一个 home | 都通过 | 01:24:52–01:26:28、01:26:28–01:26:29 | `runs/acceptance-summary.txt` |
-| 10 故障注入 `fault-injection-check.sh`（不带 F3） | 11 项 OK，`RESULT: PASS`；网关停了以后 16.1 秒出卡片，恢复后 Retry 5 秒回 PONG；带错误的 key 后第一次轮询（0.0 秒）就看到新的「refused this request」卡片，换回后 Retry 5 秒回 PONG | 01:26:29–01:28:33 | `runs/fault-injection.txt`、`shots/fi-01-gateway-down.png` 到 `fi-03-wrong-key.png` |
-| 11 干净安装实走 `ac1-walk.sh`（模拟机里 git clone 被测仓库；仪器 = 本仓库） | `RESULT: PASS`；clone 130.2 秒，安装 33.47 秒（含构建插件），首启到团队窗口页 2.703 秒，点了模型后 10.17 秒出开场，合计 223.4 秒 | 01:28:33–01:32:21 | `runs/clean-install-walk.txt` |
-| 12 演示脚本 `scripts/demo/demo-run.sh`（1 遍） | 19 行 OK，`RESULT: PASS on DS-Bot 0.4.7 × 1`；主路径 85.15 秒 | 01:32:21–01:38:01 | `runs/demo.txt`、`shots/demo-result-1.png`、`demo-after-uninstall-1.png` |
+| 01 `pytest -q scripts/tests` | 256 passed | 02:57:46–02:58:44 | `runs/pytest.txt` |
+| 02 fresh-boot（建 home-fresh 并装插件） | `RESULT: PASS` | 02:58:44–03:00:32 | `runs/acceptance-summary.txt` |
+| 02b 安顿 home `settle-home.sh` | 退出码 0：用了 16 秒，点过 1 次 Continue | 03:00:32–03:00:49 | `runs/settle.txt` |
+| 03 启动时序采样 `startup-timing.sh` | 第一个 page 0.29 秒，团队窗口页 3.13 秒，相差 2.84 秒 | 03:00:49–03:00:58 | `runs/startup-timing.txt`、`runs/startup-timing-samples.txt` |
+| 04 退出码 4 实走（`WAIT_WINDOW_CURL` 指成只答启动窗口的假 curl） | 退出码 4：60 秒内没等到团队窗口页；stderr 列出调试口 9446 上现有的页 `page | Chief — DS Bot | http://127.0.0.1:43437/`；之后 app=0 engines=0 | 03:00:58–03:02:01 | `runs/exit-code-4.txt` |
+| 04b 安顿 home | 退出码 0：用了 25 秒，点过 0 次 Continue | 03:02:01–03:02:28 | `runs/settle.txt` |
+| 05 崩溃恢复 `crash-recovery-check.sh` | C1 到 C8 共 11 行 OK（恢复形态：Try again 后 worker 自己开了新一轮，没有要人决定的委派，C4 不适用；另一种形态多一行 C4），`RESULT: PASS on DS-Bot 0.4.7` | 03:02:28–03:05:10 | `runs/crash-recovery.txt`、`shots/crash-04-recovered.png` |
+| 06 空闲观感 `idle-look-check.sh` | L1 到 L5 共 6 行 OK（L4 是观察项，不判），`RESULT: PASS` | 03:05:10–03:06:49 | `runs/idle-look.txt`、`shots/idle-02-worker-page.png`、`idle-03-chief-page.png` |
+| 07 界面三处核对 `gui-footprint-check.sh`（成员 Bot「TEAM_TOOLS」） | R1、R2、R3 OK，下拉里 5 项，`RESULT: PASS` | 03:06:49–03:07:43 | `runs/ui-footprint.txt`、`shots/03-bot-preset-dropdown.png` |
+| 08、09 为故障注入建另一个 home | 都通过 | 03:07:43–03:09:31、03:09:31–03:09:32 | `runs/acceptance-summary.txt` |
+| 10 故障注入 `fault-injection-check.sh`（不带 F3） | 11 项 OK，`RESULT: PASS`；网关停了以后 16.1 秒出卡片，恢复后 Retry 6 秒回 PONG；带错误的 key 后第一次轮询（0.0 秒）就看到新的「refused this request」卡片，换回后 Retry 5 秒回 PONG | 03:09:32–03:11:38 | `runs/fault-injection.txt`、`shots/fi-01-gateway-down.png` 到 `fi-03-wrong-key.png` |
+| 11 干净安装实走 `ac1-walk.sh`（模拟机里 git clone 被测仓库；仪器 = 本仓库） | `RESULT: PASS`；clone 121.3 秒，安装 37.34 秒（含构建插件），首启到团队窗口页 3.293 秒，点了模型后 9.593 秒出开场，合计 217.4 秒 | 03:11:38–03:15:20 | `runs/clean-install-walk.txt` |
+| 12 演示脚本 `scripts/demo/demo-run.sh`（1 遍） | 19 行 OK，`RESULT: PASS on DS-Bot 0.4.7 × 1`；主路径 113.6 秒 | 03:15:20–03:21:07 | `runs/demo.txt`、`shots/demo-result-1.png`、`demo-after-uninstall-1.png` |
 
-汇总：结束时：app=0 engines=0 代理口 4105 监听数=0 调试口监听数=0 01:38:02；和期望一致的步骤：14；不一致的步骤：0。截图都亲眼打开核对过。
+汇总：结束时：app=0 engines=0 代理口 4105 监听数=0 调试口监听数=0 03:21:08；和期望一致的步骤：14；不一致的步骤：0。截图都亲眼打开核对过。
 
 反例（第一轮做的，返修没有重做）：装回第 7 轮修复之前的插件构建（546febf9），R1、R2、R3 都 FAIL，退出码 1；记录 `runs/ui-footprint-old-plugin.txt`、截图 `shots/03-bot-preset-dropdown-old-plugin.png`。
 
@@ -121,8 +138,13 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 - 故障注入的 G0 只认探针的一种输出（`idle <秒>`），探针也可能回 `busy(…)->idle <秒>`。验收时 Chief 用了 25 秒空下来，被判「240 秒内没有空下来」。两种都认。
 - 新加的退出码测试第一版全绿，却是假的：替身是带 `#!` 的脚本文件，内核按文件路径执行，命令行开头不是伪造的名字，启动器从没认出它。做变异检查（去掉收尾里的 SIGKILL）才发现对应的测试不红。改成 `exec -a` 加 `bash -c` 之后重做变异检查：去掉 SIGKILL，测试变红。
 - 变异检查和第一版测试留下 10 个替身进程，逐个核对命令行之后按进程号清掉。
-- 新写的安顿脚本把启动器的输出重定向到 `${SETTLE_OUT:-/dev/stdout}`：调用方的输出是普通文件时（验收清单就是这样），`> /dev/stdout` 会把这个文件截掉，两步「安顿」的记录丢了头一行。在 2111bd37 上跑的那一遍（14 步都和期望一致）从记录里抽读数时取不到起点才发现。改成没设 `SETTLE_OUT` 时不重定向（提交 0f75a836），先写了一条会红的测试再改；然后在 0f75a836 上重跑整份清单，本页读数全部来自这一遍。
+- 新写的安顿脚本把启动器的输出重定向到 `${SETTLE_OUT:-/dev/stdout}`：调用方的输出是普通文件时（验收清单就是这样），`> /dev/stdout` 会把这个文件截掉，两步「安顿」的记录丢了头一行。在 2111bd37 上跑的那一遍（14 步都和期望一致）从记录里抽读数时取不到起点才发现。改成没设 `SETTLE_OUT` 时不重定向（提交 0f75a836），先写了一条会红的测试再改；然后在 0f75a836 上重跑整份清单（01:14:48 到 01:38:02，14 步都和期望一致；这一遍的读数是干净安装合计 223.4 秒、演示主路径 85.15 秒，机器负载约 50；记录在提交 40d34f9b 里）。
 - README 第一版有三处读数和记录对不上（「18 项 OK」，记录是 19 行；演示脚本和干净安装实走的起点记录里没有），还凭印象写了「输出里不带调试地址」——其实记录是手工抹的。这一版的读数由脚本从记录里抽出来再填。
+
+### 验收复验之后（2026-12-10 01:35 起）
+
+- README 第二版（提交 40d34f9b）又有三处说法和证据对不上（复现一节的步数、演示脚本的退出码、重跑的提交号），K-055 的行数也漏了一处，都是验收子代理复验时指出的。这一版改掉。教训：证据页写完要逐句对着记录和代码读一遍；数「有几个文件」时不能按扩展名挑文件。
+- 复验指出的两处没收紧的地方（安顿脚本的退出码、采样脚本的早退）都改了。给安顿脚本写测试时，假的 `close-browser.mjs` 里用了 `require("fs")`：.mjs 是 ESM，没有 require，脚本一启动就出错，而启动器把它的报错丢掉了，从外面只看到「应用和引擎=1 个」。我先怀疑是时序竞争（替身还没写下自己的进程号），改了一版仍然失败；把那个文件单独拿出来跑一次才看到 ReferenceError。改成 `import fs from "node:fs"`，并让它等到进程号文件出现再关替身。手工重放要用和被测对象同一种文件（`node -e` 默认是 CommonJS，所以手工那次是好的）。记在 AI 幻觉日志 H-99。
 
 ## 没做的
 
@@ -132,7 +154,7 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 - `scripts/fault-injection.sh:106–116`、`scripts/stored-key-walk.sh:104–114` 各自的 `wait_page()`（按前缀挑页，行为和 `wait_window` 相同）没有并入库。
 - 静态检查仍是按拼写查（必须调用、不许 `|| true`、不许 `grep "page"` / `127.0.0.1`），编得像的伪造启动器能通过；行为靠假 curl 的测试守着。
 - 启动器收尾里 SIGTERM、SIGKILL 两段只在替身上测过（真实应用都走 Browser.close）。
-- `fresh-boot.sh` 收尾前不等 worker 空闲（K-054）；仓库里还有 19 处脚本写死开发机路径（K-055）。
+- `fresh-boot.sh` 收尾前不等 worker 空闲（K-054）；`scripts/` 和 p10 各证据目录里还有 20 行（18 个文件）把开发机路径写死（K-055；其中 `scripts/bot-reap:20` 是有意的白名单）。
 
 ## 文件
 
@@ -141,11 +163,12 @@ DS-Bot 启动时先出启动窗口（`file://` 的壳），团队窗口页（`ht
 - `runs/guiup.txt`（第一轮的记录：长版、短版两份启动器在 0.4.7 上各直接起了一次界面，rc=0，4.4 秒 / 5.1 秒，20:38:53、20:39:05）。
 - `runs/startup-timing.txt` 之前的第一版测量 `runs/startup-timing-first-measurement.txt`（采样脚本当时没入库）。
 - 反例：`runs/ui-footprint-old-plugin.txt`、`runs/ui-footprint-old-plugin-first-try.txt`。
+- `reviews/`：这一轮子代理落盘的报告，原样入库（验收第一遍的报告和汇总、整改复查的实验结果、验收复验的报告和它重跑的各步记录），见那里的 README。**缺项**：只读审查的 12 条和整改复查的 11 条意见原文只在会话消息里，没有落盘，上面「改了什么」的两张对照表是转述。
 - `shots/crash-04-recovered.png`、`idle-02-worker-page.png`、`idle-03-chief-page.png`、`03-bot-preset-dropdown.png`（现在的插件：下拉里只有 5 个内置预设）、`03-bot-preset-dropdown-old-plugin.png`（修复之前的插件：多两项）、`fi-01-gateway-down.png`、`fi-02-gateway-back-retry.png`、`fi-03-wrong-key.png`（故障注入）、`demo-result-1.png`、`demo-after-uninstall-1.png`（演示脚本）。都亲眼打开核对过。
 
 ## 复现
 
-整份验收清单（这一遍 01:14:48 到 01:38:01，约 25 分钟；工作目录默认 /tmp/hivebot-accept，占用显示号 :96、调试口 9443–9447、代理口 4105）：
+整份验收清单（这一遍 02:57:46 到 03:21:07，约 25 分钟；工作目录默认 /tmp/hivebot-accept，占用显示号 :96、调试口 9443–9447、代理口 4105）：
 
 ```bash
 export DSH_LITELLM_API_KEY=<网关 key>          # 只进环境，脚本不打印它
@@ -154,7 +177,7 @@ export ACCEPT_SQUASHFS_ROOT=<0.4.7 解开的 squashfs-root>
 bash work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh
 ```
 
-清单自己建 home、按顺序跑上面「读数」里的 13 步，退出码 0 表示每步都和期望一致（04 期望退出码 4）。要求 worker 空闲的判据（崩溃恢复、空闲观感）之前要先安顿 home：`settle-home.sh <试验目录> <隔离 home>`。
+清单自己建 home、按顺序跑 14 步（上面「读数」的表里 08、09 合成一行），退出码 0 表示每步都和期望一致（04 期望退出码 4）。要求 worker 空闲的判据（崩溃恢复、空闲观感）之前要先安顿 home：`settle-home.sh <试验目录> <隔离 home>`。
 
 单独跑某一份（前提同上；**同一个 home 上一次只能跑一份判据**）：
 
@@ -174,8 +197,10 @@ bash $E/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh <fi 试�
 
 退出码（启动器 `gui-up.sh`）：0 成功；2 取不到 `scripts/lib/wait-window.sh`，或 `wait_window` 用不了（没有起任何东西，或替身已关）；3 读不到网关 key（没有起任何东西）；4 等不到团队窗口页（已把自己起的应用关掉，调试口上现有的页打在 stderr）。各调用方的退出码写在它们自己的头注释里；演示脚本取不到库时经判定库出口报 `RESULT: ABORTED`、退出码 4。
 
+安顿脚本 `settle-home.sh`：0 安顿好，退出之后没有留下应用和引擎；1 到时限还没安顿好（或这个 home 里没有 worker Bot）；2 用法不对；3、4 启动器的退出码原样带出；5 活已经收完，但退出之后这个 home 上还有应用或引擎没退。采样脚本 `startup-timing.sh`：0 量到了；2 没量到团队窗口页；启动器没把应用起起来时，它的退出码原样带出。
+
 ## 来源
 
 - K-053、K-054、K-055、K-056：`docs/product/KNOWN-ISSUES.md`；第 26 轮的评估 `work/p10-product-polish/evidence/m12-fault-injection-verdict-2026-12-09/README.md`。
-- 三次独立复核的意见原文和逐条处理记在 work/LOG.md 第 29 轮（随日志 PR 合并）。
+- 四次独立复核的逐条处理记在 work/LOG.md 第 29 轮（随日志 PR 合并）；落了盘的报告原样收在 `reviews/`，没落盘的见「文件」里说的缺项。
 - 探针按地址挑团队窗口页的写法见 `work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/mp-hands.mjs`。

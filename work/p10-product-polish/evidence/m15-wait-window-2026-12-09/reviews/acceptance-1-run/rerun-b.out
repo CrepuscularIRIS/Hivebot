@@ -1,0 +1,12 @@
+B 组（对照）00:06:48
+B01-fresh-boot           rc=0  用时 102 秒  RESULT: PASS on DS-Bot 0.4.7（repo 73480a65；试验目录 /tmp/r29-accept/trial-b）
+B02-crash-recovery       rc=0  用时 131 秒  RESULT: PASS on DS-Bot 0.4.7（repo 73480a65；试验目录 /tmp/r29-accept/trial-b）
+B03-idle-look            rc=0  用时 101 秒  RESULT: PASS on DS-Bot 0.4.7（repo 73480a65；试验目录 /tmp/r29-accept/trial-b）
+B 组成员 Bot 的名字（取自崩溃恢复的输出）：「TEAM_TOOLS」
+B04-ui-footprint         rc=0  用时 52 秒  RESULT: PASS
+C 组（照 accept.sh 的顺序：fresh-boot → 采样 → 退出码 4 → 崩溃恢复）00:13:14
+C01-fresh-boot           rc=0  用时 100 秒  RESULT: PASS on DS-Bot 0.4.7（repo 73480a65；试验目录 /tmp/r29-accept/trial-c）
+C02-startup-timing       rc=0  用时 9 秒  
+C03-exit-code-4          rc=4  用时 63 秒  
+C04-crash-recovery       rc=4  用时 72 秒  RESULT: ABORTED on DS-Bot 0.4.7（repo 73480a65；试验目录 /tmp/r29-accept/trial-c）——判据没跑完，只到上面最后一行为止；不�
+结束时：app=0 engines=0 调试口监听数=0 00:17:18

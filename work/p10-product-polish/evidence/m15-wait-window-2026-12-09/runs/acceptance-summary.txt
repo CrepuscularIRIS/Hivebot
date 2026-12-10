@@ -1,20 +1,20 @@
-repo: 0f75a836 p10-r29-review-fixes-2
+repo: f5b9ed27 p10-r29-review-fixes-2
 dirty: 0 个文件
 DS-Bot: 0.4.7
-01-pytest              rc=0（期望 0）一致  用时 60 秒  252 passed in 59.29s
-02-fresh-boot          rc=0（期望 0）一致  用时 102 秒  RESULT: PASS on DS-Bot 0.4.7（repo 0f75a836；试验目录 /tmp/r29e-accept/trial）
-02b-settle             rc=0（期望 0）一致  用时 20 秒  
+01-pytest              rc=0（期望 0）一致  用时 58 秒  256 passed in 58.23s
+02-fresh-boot          rc=0（期望 0）一致  用时 108 秒  RESULT: PASS on DS-Bot 0.4.7（repo f5b9ed27；试验目录 /tmp/r29f-accept/trial）
+02b-settle             rc=0（期望 0）一致  用时 17 秒  
 03-startup-timing      rc=0（期望 0）一致  用时 9 秒  
 04-exit-code-4         rc=4（期望 4）一致  用时 63 秒  
 04 之后：app=0 engines=0
-04b-settle             rc=0（期望 0）一致  用时 26 秒  
-05-crash-recovery      rc=0（期望 0）一致  用时 177 秒  RESULT: PASS on DS-Bot 0.4.7（repo 0f75a836；试验目录 /tmp/r29e-accept/trial）
-06-idle-look           rc=0（期望 0）一致  用时 93 秒  RESULT: PASS on DS-Bot 0.4.7（repo 0f75a836；试验目录 /tmp/r29e-accept/trial）
+04b-settle             rc=0（期望 0）一致  用时 27 秒  
+05-crash-recovery      rc=0（期望 0）一致  用时 162 秒  RESULT: PASS on DS-Bot 0.4.7（repo f5b9ed27；试验目录 /tmp/r29f-accept/trial）
+06-idle-look           rc=0（期望 0）一致  用时 99 秒  RESULT: PASS on DS-Bot 0.4.7（repo f5b9ed27；试验目录 /tmp/r29f-accept/trial）
 07-ui-footprint        rc=0（期望 0）一致  用时 54 秒  RESULT: PASS
-08-fresh-boot-fi       rc=0（期望 0）一致  用时 96 秒  RESULT: PASS on DS-Bot 0.4.7（repo 0f75a836；试验目录 /tmp/r29e-accept/trial-fi）
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 108 秒  RESULT: PASS on DS-Bot 0.4.7（repo f5b9ed27；试验目录 /tmp/r29f-accept/trial-fi）
 09-provision-fi        rc=0（期望 0）一致  用时 1 秒  
-10-fault-injection     rc=0（期望 0）一致  用时 124 秒  RESULT: PASS（11 项通过）
-11-clean-install-walk  rc=0（期望 0）一致  用时 228 秒  01:32:18	T+223.4	RESULT: PASS on DS-Bot 0.4.7（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29e-acc
-12-demo                rc=0（期望 0）一致  用时 340 秒  [01:38:01 T+340.5s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/
-结束时：app=0 engines=0 代理口 4105 监听数=0 调试口监听数=0 01:38:02
+10-fault-injection     rc=0（期望 0）一致  用时 126 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 222 秒  03:15:17	T+217.4	RESULT: PASS on DS-Bot 0.4.7（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/r29f-acc
+12-demo                rc=0（期望 0）一致  用时 347 秒  [03:21:07 T+347.1s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 4041309；Ubuntu 24.04.5 LTS；运行目录 /tmp/
+结束时：app=0 engines=0 代理口 4105 监听数=0 调试口监听数=0 03:21:08
 和期望一致的步骤：14；不一致的步骤：0

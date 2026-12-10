@@ -265,7 +265,8 @@ def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key
     s8 = s[s.index("### 8. "):]
     note8 = s8[s8.index("不要拆成两行"):]
     note8 = note8[: note8.index("\n\n")]
-    for must in ("命令还没回车就把 key 粘进去", "一行、两行都一样", "一个键一个键地送到终端", "进 shell 历史", "bash 5.2.21"):
+    for must in ("命令还没回车就把 key 粘进去", "一行、两行都一样", "一个键一个键地送到终端", "进 shell 历史", "bash 5.2.21",
+                 "别的终端和 bash 版本没有试"):  # 最后一眼的变异 D2：没试过的要写明没试
         assert must in note8, must
     para_b = s[s.index("方法 B —— "):]
     para_b = para_b[: para_b.index("\n\n")]
@@ -280,7 +281,7 @@ def test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key
     method_a = [ln for ln in s.splitlines() if ln.startswith("方法 A —— ")]
     assert len(method_a) == 1 and "推荐" not in method_a[0] and "shell 历史" in method_a[0], method_a
     k062 = [ln for ln in text("docs/product/KNOWN-ISSUES.md").splitlines() if ln.startswith("| K-062 |")]
-    assert len(k062) == 1 and "方法 A" in k062[0] and "shell 历史" in k062[0], k062  # 待办要落在清单上，不只落在日志里
+    assert len(k062) == 1 and "方法 A" in k062[0] and k062[0].count("shell 历史") == 2, k062  # 待办要落在清单上，不只落在日志里；两处各守各的（最后一眼的变异 D5）
 
 
 def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
@@ -296,6 +297,10 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
     assert "唯一没走成的命令是第 1 步 ① 的直接运行 AppImage" in rec[0]
     ac = text("docs/product/ACCEPTANCE.md")
     assert "作者之外只走过两次" in ac and "作者之外只走过这一次" not in ac
+    assert "两个新人那两遍都是按进程号结束进程" in ac and "新人那一遍是按进程号" not in ac  # 最后一眼的变异 D12
+    assert "（第 4、10 条只改了一部分）" in ac  # 最后一眼的变异 D10：「都改了」要说清有两处只改了一部分
+    rn_top = text("docs-public/RELEASE-NOTES.md").split(chr(10) + "## ", 1)[0]  # 顶上那一节
+    assert "（有的只改了一部分）" in rn_top  # 最后一眼的变异 D9
     plan = text("work/p10-product-polish/PLAN.md")
     assert "只有子代理走过两次" in plan and "只有子代理走过一次" not in plan
     ac = text("docs/product/ACCEPTANCE.md")

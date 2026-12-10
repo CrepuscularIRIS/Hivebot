@@ -153,10 +153,15 @@ M = [
  ('A80 方法 B 删掉「缺 FUSE 的机器改用 AppRun」', T, lambda s: sub1(s, '；缺 FUSE 的机器改用解包目录里的 ' + chr(96) + 'AppRun' + chr(96) + '，见排障表第一行）', '）'), '复核 C8'),
  ('A81 第 8 步代码块的标记 bash 改成 sh', T, lambda s: sub1(s, chr(96) * 3 + 'bash\nread -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh', chr(96) * 3 + 'sh\nread -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh'), '复核 C18'),
  ('A82 第 8 步删掉整段说明', T, lambda s: s[:s.index('这一行要整行一起粘，不要拆成两行')] + s[s.index('这一行要整行一起粘，不要拆成两行'):].split('\n\n', 1)[1], '复核 C9'),
+ ('A84 教程第 8 步的说明删掉「别的终端和 bash 版本没有试」', T, lambda s: sub1(s, '别的终端和 bash 版本没有试', ''), '最后一眼 D2'),
+ ('A85 已知缺陷 K-062 那一行删掉前一处「会进 shell 历史」', 'docs/product/KNOWN-ISSUES.md', lambda s: sub1(s, '），会进 shell 历史；2026-12-10', '）；2026-12-10'), '最后一眼 D5'),
+ ('A86 RELEASE-NOTES 顶上那节的小标题删掉「（有的只改了一部分）」', 'docs-public/RELEASE-NOTES.md', lambda s: sub1(s, '（有的只改了一部分）', ''), '最后一眼 D9'),
+ ('A87 ACCEPTANCE 删掉「（第 4、10 条只改了一部分）」', 'docs/product/ACCEPTANCE.md', lambda s: sub1(s, '（第 4、10 条只改了一部分）', ''), '最后一眼 D10'),
+ ('A88 ACCEPTANCE 把「两个新人那两遍」改回「新人那一遍是」', 'docs/product/ACCEPTANCE.md', lambda s: sub1(s, '两个新人那两遍都是按进程号结束进程', '新人那一遍是按进程号结束进程'), '最后一眼 D12'),
  ('A83 RELEASE-NOTES 删掉「这条[路]这一遍也没有走成」那句', 'docs-public/RELEASE-NOTES.md', lambda s: sub1(s, '直接运行 AppImage 这条路这一遍也没有走成（缺 FUSE）', ''), '复核 C12'),
 ]
 assert len({m[0].split(' ')[0] for m in M}) == len(M)
-print('变异检查（第 34 轮：第二个「新人」走完、照它的意见改文档之后；前 38 项是第 33 轮返修后的，A54–A62 是只读审查返修，A63–A83 是复核之后的更正）')
+print('变异检查（第 34 轮：第二个「新人」走完、照它的意见改文档之后；前 38 项是第 33 轮返修后的，A54–A62 是只读审查返修，A63–A83 是复核之后的更正，A84–A88 是最后一眼提的限定语）')
 print('仓库：%s；头提交 %s；工作区未提交的改动 %s 个文件' % (R, sh('git rev-parse --short=8 HEAD').stdout.strip(), sh('git status --short | wc -l').stdout.strip()))
 print('每项：快照 → 弄坏 → 跑 python3 -m pytest -q -x scripts/tests/newcomer_docs_test.py（改到 model-check.sh 的那项加跑 bash scripts/tests/model_check_test.sh）→ 按字节还原 → 核对 sha256')
 base = run_test(); print('基线 rc=%d %s' % base[:2])

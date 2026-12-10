@@ -98,7 +98,7 @@
 - `shots/` 16 张截图；`logs/` 安装器、健康检查、model-check 的输出（应用自己的 `app.log` 和 4.3 MB 的 `extract.log` 没有收）。
 - `harness/` 干净终端 `dt`、包装脚本 `ui-wrapper-as-run`（原名叫 `ui`）、它实际调用的 `ui.mjs-as-run`、修好但没有接上的 `ui.mjs-fixed-but-not-wired`、挡 node / pnpm 的 `setup-stubs.sh`。准备目录和 key 文件的那份 `setup.sh` 和 m19 的只差目录名，没有再收一份。
 - `checks/` 作者的核对脚本和它的输出（`verify2.sh`、`verify-out.txt`）、数工具调用的脚本（`check-tools.py`）、探查会话格式的脚本（`probe-session.py`）。
-- `tdd-red-2.txt` 改文档之前跑测试的输出；`tdd-red-3.txt` 返修时补了断言、还没改文档时跑的（2 failed；有 1 处被截断的半个字符换成了 U+FFFD）；`patches/` 文档补丁、变异脚本和它的输出（`mutation-r34.txt` 第 2 行的表头和 `mutate-r34.py` 的用法说明是第 33 轮脚本的原话，没有改）；`reviews/recheck.md` 复核的报告；`reviews/mutations-reviewer-2.txt` 复核时新做的 19 项变异；`reviews/paste-matrix.py`、`reviews/paste-matrix.txt` 六种粘贴情况的实验和输出；`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c-on-edbee781.txt` 在 `edbee781` 上重跑的两份变异记录（审查者 17 项、我的 74 项）；`patches/mutation-r34d.txt`、`reviews/mutation-reviewer-final-2.txt` 补完断言之后在最后的内容提交上又跑的两份（我的 83 项、审查者 17 项）；`reviews/mutate-r34.py` 最后用的变异脚本；`patches/fix-c/` 复核之后更正用的补丁脚本；`patches/fix-b/` 返修用的补丁脚本；`patches/mutation-r34b.txt` 返修后在同一个工作区上重跑的 62 项（前 53 项加 9 项守返修新写的句子）。
+- `tdd-red-2.txt` 改文档之前跑测试的输出；`tdd-red-3.txt` 返修时补了断言、还没改文档时跑的（2 failed；有 1 处被截断的半个字符换成了 U+FFFD）；`patches/` 文档补丁、变异脚本和它的输出（`mutation-r34.txt` 第 2 行的表头和 `mutate-r34.py` 的用法说明是第 33 轮脚本的原话，没有改；**`patches/mutate-r34.py` 是产出 `mutation-r34b.txt`（62 项）的那一版**，锚点是当时的原文，在后来的提交上跑到 A55 会报 `ValueError`；产出 `mutation-r34.txt`（53 项）的那一版被它覆盖了，没有单独留。现行的（88 项）是 `reviews/mutate-r34.py`）；`reviews/recheck.md` 复核的报告；`reviews/mutations-reviewer-2.txt` 复核时新做的 19 项变异；`reviews/paste-matrix.py`、`reviews/paste-matrix.txt` 六种粘贴情况的实验和输出；`reviews/mutation-reviewer-final.txt`、`patches/mutation-r34c-on-edbee781.txt` 在 `edbee781` 上重跑的两份变异记录（审查者 17 项、我的 74 项）；`patches/mutation-r34d.txt`、`reviews/mutation-reviewer-final-2.txt` 补完断言之后在最后的内容提交上又跑的两份（我的 83 项、审查者 17 项）；`reviews/mutate-r34.py` 最后用的变异脚本；`patches/fix-c/` 复核之后更正用的补丁脚本；`patches/fix-b/` 返修用的补丁脚本；`patches/mutation-r34b.txt` 返修后在同一个工作区上重跑的 62 项（前 53 项加 9 项守返修新写的句子）。
 - `reviews/` 只读审查的报告原文、审查者的变异脚本和输出、粘贴实验（`paste/`，含桩 `model-check.sh`）和作者重跑的输出。
 
 ## 只读审查（合并前，16:31–16:59）和返修
@@ -142,9 +142,25 @@
 | 一行 | 一个键一个键地送 | 到换行就执行，再给 key（照说明） | 对 |
 | 两行 | 一个键一个键地送 | 到换行就执行，再给 key（照说明） | **错**：`read` 把第二行（22 个字符）当成 key，key 被当成命令执行，进了历史 |
 
+记录里 `read` 量到的是 `key len=38`（`reviews/paste-matrix.txt`），比表里的 26 多 12：那是脚本给 key 也包了一层「括号粘贴」的起止标记（各 6 个字符）。真终端在命令执行期间不发这层标记，`read` 读到的就是 26 个字符——审查者用 `reviews/mini-bp.py` 数过标记开关的次数，并用 `reviews/paste-final.py` 重做了 9 例（`reviews/paste-final.txt`），和这张表一致。
+
 结论：**顺序最要紧**——先回车，等光标换到下一行，再给 key。**一行比两行多挡住一种情况**（逐键到达）。一行也不保证不漏：命令没回车就粘 key，照样漏。别的终端、别的 bash 版本、别的到达方式没有试。
 
 另记两条自己的（幻觉日志 H-144、H-145）：说偏的原因和没跟上的旧话；粘贴实验没有隔离历史文件，把测试用的假 key 写进了开发机真实的 `~/.bash_history`（已向用户报告，等用户决定要不要删）。
+
+## 最后一眼（合并前，18:16–18:34，通过）
+
+子代理 review-r34 在原会话里看了 `edbee781` 之后的三个提交（到 `1b39e0a1`），结论是**通过，可以合**（`reviews/final-look.md`）。它自己跑了三份 pytest（32 passed）、`model_check_test.sh` 四遍（都是 pass=15 fail=0）、两个证据目录的 `sha256sum -c`；把粘贴矩阵重做成 8 种情况加一个量「括号粘贴」开关的小实验，和作者的六例一致，认为「key 为什么会漏」的结论和四处文字没有说过头；它上一轮存活的 10 项按新原文重锚后全部变红，另做 11 项新的；作者的 83 项和它的 17 项在 `1b39e0a1` 上重跑都全红。不阻塞 5 条：
+
+| # | 它说的 | 作者怎么处理的 |
+|---|---|---|
+| F1 矩阵记录里写 `key len=38`，证据页的表写 26 个字符，对不上 | 属实：是脚本给 key 包了括号粘贴的标记。表后加了一段说明（H-146） |
+| F2 `patches/mutate-r34.py` 已经过期，一跑就崩；文件清单没说哪一份是现行的 | 属实。文件清单写明两份脚本各是什么（H-146） |
+| F3 四处新加的限定语没人守：「别的终端和 bash 版本没有试」、两处「只改了一部分」、验收表「两个新人那两遍」 | 都补了断言（H-147）。它新做的 11 项里存活的就是这 4 项加下面一条 |
+| F4 已知缺陷 K-062 那一行有两处「shell 历史」，守卫是整行找子串，删掉前一处不红 | 改成数这一行出现两次 |
+| F5 `work/LOG.md` 里复述旧意见的一处「一键块 ①」 | 历史记录，不改 |
+
+改完在这个树上重跑（记录的表头写明是在有 1 个文件没提交的工作区上跑的，那个文件就是这次补的断言）：作者的变异 **88 项变红 88、存活 0**（`patches/mutation-r34e.txt`，18:40:21）；审查者的 21 项变红 21、存活 0（`reviews/mutation-reviewer-final-3.txt`，用的是它自己的脚本 `reviews/final-look-mutate-mine3.py`，只把仓库路径换成了作者的检出）。全量测试 325 passed in 188.46s（18:45:52），输出在 `reviews/pytest-final.txt`；`model_check_test.sh` 的最后一遍 pass=15 fail=0（`reviews/model-check-final.txt`）。测试仍是 16 条、全量 325 条。**这一版改完之后没有再请人看。**
 
 ## 复现
 

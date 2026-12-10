@@ -1,0 +1,53 @@
+=== P1 第 8 步单行·括号粘贴·照说明（粘行、回车、key 当击键输入、回车）
+   桩脚本的读数 [('26', 'no')]；command not found 0 次；No such file 0 次；AFTER=['26']
+   历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+   回车之后 bash 发出的括号粘贴开关：开 1 次，关 1 次
+=== P2 第 8 步单行·括号粘贴·照说明，但 key 也按括号粘贴送（终端若还开着会这样）
+   桩脚本的读数 [('38', 'no')]；command not found 0 次；No such file 0 次；AFTER=['38']
+   历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+   回车之后：开 1 次，关 1 次
+=== P3 方法 B 单行·括号粘贴·照说明
+   桩脚本的读数 []；command not found 0 次；No such file 0 次；AFTER=['26']
+   历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+=== P4 两行·内容逐键到达·后面紧跟 key
+   桩脚本的读数 []；command not found 1 次；No such file 0 次；AFTER=['39']
+   历史文件 4 行，含 key 的 1 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+   历史: <KEY>
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+=== P5 第 8 步单行·内容逐键到达·后面紧跟 key
+   桩脚本的读数 [('26', 'no')]；command not found 0 次；No such file 0 次；AFTER=['26']
+   历史文件 3 行，含 key 的 0 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+=== P6 第 8 步单行·括号粘贴·没回车就粘 key
+   桩脚本的读数 [('36', 'no')]；command not found 1 次；No such file 0 次；AFTER=[]
+   历史文件 3 行，含 key 的 1 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY; scripts/model-check.sh   # 整行粘进来、回车；光标停住（不回显）后再粘 key、回车：key 不进 shell 历史
+   历史: <KEY>
+   历史: exit
+=== P7 方法 B 单行·括号粘贴·没回车就粘 key
+   桩脚本的读数 []；command not found 1 次；No such file 0 次；AFTER=[]
+   历史文件 3 行，含 key 的 1 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+   历史: <KEY>
+   历史: exit
+=== P8 两行·括号粘贴·照说明（粘两行、回车、再给 key）
+   桩脚本的读数 [('26', 'no')]；command not found 0 次；No such file 0 次；AFTER=['26']
+   历史文件 4 行，含 key 的 0 行，含 read -rs 的 1 行
+   历史: read -rs DSH_LITELLM_API_KEY; export DSH_LITELLM_API_KEY
+   历史: scripts/model-check.sh   # 拆成两行的旧写法（对照）
+   历史: echo "AFTER=${#DSH_LITELLM_API_KEY}"
+   历史: exit
+bash: GNU bash, version 5.2.21(1)-release (x86_64-pc-linux-gnu)

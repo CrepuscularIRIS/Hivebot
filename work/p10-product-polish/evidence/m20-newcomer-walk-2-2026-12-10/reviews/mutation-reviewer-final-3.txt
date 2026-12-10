@@ -1,0 +1,25 @@
+审查者最后一眼的变异；仓库 /tmp/bot-wt/r34；头提交 1b39e0a1
+基线 rc=0 32 passed in 1.51s
+KILLED | C1 根 README ① 删掉「（再跑这一行还是同样的错）」 | 1 failed, 13 passed in 0.57s | README.md | 变红的是：test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch | 18:40:23 | 还原后 sha256 一致
+KILLED | C3 教程第四次记录删掉「之后照排障表第一行用 AppRun 启动」 | 1 failed, 15 passed in 0.59s | scripts/dsbot-provision/README.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:24 | 还原后 sha256 一致
+KILLED | C6 方法 B 删掉「顺序不能反…」整句提醒 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:25 | 还原后 sha256 一致
+KILLED | C7 方法 B 说明去掉「回车、等光标换到下一行」 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:26 | 还原后 sha256 一致
+KILLED | C8 方法 B 删掉「缺 FUSE 的机器改用 AppRun」 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:27 | 还原后 sha256 一致
+KILLED | C9 第 8 步删掉整段说明 | 1 failed, 14 passed in 0.59s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:28 | 还原后 sha256 一致
+KILLED | C10 ACCEPTANCE §2 删掉「唯一没走成的命令是第 1 步 ①…」 | 1 failed, 15 passed in 0.58s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:29 | 还原后 sha256 一致
+KILLED | C11 ACCEPTANCE AC-1 行删掉「教程第 1 步 ① 的直接运行 AppImage 因缺 FUSE 没走成…」 | 1 failed, 15 passed in 0.58s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:30 | 还原后 sha256 一致
+KILLED | C12 RELEASE-NOTES 删掉「直接运行 AppImage 这条路这一遍也没有走成」 | 1 failed, 15 passed in 0.58s | docs-public/RELEASE-NOTES.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:31 | 还原后 sha256 一致
+KILLED | C18 第 8 步代码块的标记 bash 改成 sh | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:32 | 还原后 sha256 一致
+KILLED | D1 第 8 步删掉「写成一行而不是两行，是因为…」整句 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:33 | 还原后 sha256 一致
+KILLED | D2 第 8 步删掉「别的终端和 bash 版本没有试」 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:34 | 还原后 sha256 一致
+KILLED | D3 第 8 步「bash 5.2.21」改成「bash 5.1.16」 | 1 failed, 14 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:35 | 还原后 sha256 一致
+KILLED | D4 方法 B 删掉「顺序不能反：」 | 1 failed, 14 passed in 0.57s | scripts/dsbot-provision/README.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:36 | 还原后 sha256 一致
+KILLED | D5 K-062 那一行删掉「会进 shell 历史」 | 1 failed, 14 passed in 0.59s | docs/product/KNOWN-ISSUES.md | 变红的是：test_the_key_examples_stay_on_one_line_so_a_pasted_block_cannot_leak_the_key | 18:40:37 | 还原后 sha256 一致
+KILLED | D7 ACCEPTANCE「它们读文档」改回「它读文档」 | 1 failed, 15 passed in 0.59s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:38 | 还原后 sha256 一致
+KILLED | D9 RELEASE-NOTES 标题删掉「（有的只改了一部分）」 | 1 failed, 15 passed in 0.57s | docs-public/RELEASE-NOTES.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:39 | 还原后 sha256 一致
+KILLED | D10 ACCEPTANCE 删掉「（第 4、10 条只改了一部分）」 | 1 failed, 15 passed in 0.59s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:40 | 还原后 sha256 一致
+KILLED | D11 教程第四次记录「第 1 步 ①」改回「一键块 ①」 | 1 failed, 15 passed in 0.58s | scripts/dsbot-provision/README.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:41 | 还原后 sha256 一致
+KILLED | D12 ACCEPTANCE「两个新人那两遍都是按进程号结束进程」改回「新人那一遍是」 | 1 failed, 15 passed in 0.59s | docs/product/ACCEPTANCE.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:42 | 还原后 sha256 一致
+KILLED | D13 work/LOG.md「第 1 步 ①」改回「一键块 ① 直接运行」 | 1 failed, 15 passed in 0.60s | work/LOG.md | 变红的是：test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps | 18:40:43 | 还原后 sha256 一致
+合计 21 项：变红 21，存活 0，出错 0
+git status --porcelain：' M scripts/tests/newcomer_docs_test.py\n'

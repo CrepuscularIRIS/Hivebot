@@ -4,7 +4,7 @@
 >
 > **版本行**：基座 DS-Bot **0.4.7**（AppImage sha256 `9b6162a6…cef0`）· 内嵌 DSH **0.2.2-rc.5** · 插件 dsh-superagent **0.1.0** · 安装器与脚本：仓库 `main`，提交 **b9d13f2a**（本表建立时；之后每次合并的回测记在 work/LOG.md）。
 >
-> **复跑人**：表里每一行现在都是执行者本人（主 agent，模型 GLM）。**绝大多数行没有经过独立复核**（AC-10 未做，原因见 K-014）。例外：「等 DS-Bot 团队窗口时只认真正的团队窗口页」一行（第 29 轮）经过只读审查、整改复查、验收各一次和验收复验一次——都走会话默认路由，是不是另一家厂商没有核实。本表里的「通过」只是作者自测的结论，不是验收方的结论。
+> **复跑人**：表里每一行现在都是执行者本人（主 agent，模型 GLM）。**绝大多数行没有经过独立复核**（AC-10 未做，原因见 K-014）。例外：「等 DS-Bot 团队窗口时只认真正的团队窗口页」一行（第 29 轮）经过只读审查、整改复查、验收各一次和验收复验两次——都走会话默认路由，是不是另一家厂商没有核实。本表里的「通过」只是作者自测的结论，不是验收方的结论。
 
 ## 1. 总表
 
@@ -94,6 +94,7 @@
 | `python3 -m pytest -q scripts/tests` | 每次合并 | 257 条全过（第 29 轮复验之后；其中判定库 `verdict_library_test.py` 24 条、`dsbot_update_test.py` 8 条、`auto_update_tool_test.py` 10 条、`evidence_checksums_test.py` 5 条、`fault_injection_test.py` 9 条、`stored_key_walk_test.py` 8 条、`plugin_visibility_test.py` 6 条、`fresh_boot_a10_test.py` 4 条、`wait_window_test.py` 54 条；含文档表格与幻觉日志计数的一致性检查，以及第二次验收复验之后加的一条——这一行写的总数和逐文件条数要和实际收集到的一致） |
 | `scripts/tests/verdict_library_test.py`（在 pytest 里）加负向矩阵 `m7-verdict-2026-12-09/scripts/negmatrix.sh <仓库> <输出目录>` | 判据脚本改了 | 已迁移的几份前提不成立都是非零退出，最后一行 `RESULT: REFUSED`（找不到判定库时没有 RESULT 行，只有一行说明和退出码 2）；之前 `main-path-walk.sh` 缺 key、多一个参数是退出码 0（第 21 轮） |
 | `fresh-boot.sh`（见 AC-2 的完整命令） | 每次合并；只在基线版本上出结论 | `RESULT: PASS on DS-Bot 0.4.7（repo b9d13f2a）`（第 12 轮） |
+| 入库的验收清单 `m15-wait-window-2026-12-09/scripts/accept.sh`（14 步，约 19 到 23 分钟） | 判据脚本改了之后；每次合并 | 第 29 轮合并后（3139bc12）：12 步一致、2 步不一致（05、06；原因是 K-057，和这次改动无关），在同一个 home 上把两步重跑都通过；跑完留下一个 Xvfb（K-058）。证据 `m16-post-merge-regression-2026-12-10` |
 | `verify-overlay-linux.sh` | Windows 脚本或插件变了 | pass=101 fail=0（第 11 轮） |
 | `app/superagent` 的 vitest | 插件源码变了 | 129 条（第 7 轮） |
 
@@ -128,6 +129,7 @@
 | `m13-stored-key-walk-2026-12-09` | 「不带环境变量、在 DS-Bot 设置里粘 key」这条路的可重放判据；K-049 | 0.4.7（repo a8d89922 + 第 27 轮改动；从全新的 home 24 项通过） |
 | `m14-plugin-visibility-2026-12-09` | 插件在界面上看得见（侧栏条目 + 只读面板 + 改状态界面跟着变）；AC-3 / K-013 | 0.4.7（repo 93a69a7d + 第 28 轮改动；界面判据 10 项通过） |
 | `m15-wait-window-2026-12-09` | 等 DS-Bot 团队窗口时只认真正的团队窗口页（共用一个函数，四份 `gui-up.sh`、干净安装实走和演示脚本都改用它）；K-053 | 0.4.7（repo 4041309d + 第 29 轮两轮返修加复验后的小修，f5b9ed27；54 条测试；返修后七份判据按入库的验收清单重跑都通过，两次验收复验都通过，读数见该目录 README） |
+| `m16-post-merge-regression-2026-12-10` | 第 29 轮合并后回测（入库的验收清单 14 步）；K-057、K-058、K-059 | 0.4.7（repo 3139bc12；12 步一致，05、06 没过后在同一个 home 上重跑通过；读数和 Chief 会话记录的摘录见该目录 README） |
 | `m10-auto-update-trap-2026-12-09` | AC-1（装了 FUSE 的机器不被自动更新换成没验证过的版本）；K-048 | 0.4.7（repo 4ed12485 加第 24 轮的改动；真机 13 项全过，RESULT: PASS on T6（13/13）） |
 
 ## 5. 建这张表时发现并处理的问题

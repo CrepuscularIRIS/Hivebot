@@ -1,0 +1,32 @@
+............F...                                                         [100%]
+=================================== FAILURES ===================================
+___ TheFootprintCheckWaits.test_r1_does_not_pass_before_the_cards_are_drawn ____
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_r1_does_not_pass_before_the_cards_are_drawn>
+
+    def test_r1_does_not_pass_before_the_cards_are_drawn(self):
+        # R1 判的是「预设页的文字里没有插件的预设」：卡片还没画出来的时候，文字里当然没有——那不算数。
+        # 带 「Set as new task default」的卡片至少要有一张。
+        text = FOOT.read_text(encoding="utf-8")
+        lines = text.split("\n")
+        start = [i for i, l in enumerate(lines) if l.startswith('R1CARDS="$(printf')]
+        self.assertEqual(len(start), 1, "R1 读出来之后要把卡片数取出来")
+        i = start[0]
+        j = next(k for k in range(i, len(lines)) if lines[k] == "esac")
+        block = "\n".join(lines[i:j + 1])
+        self.assertIn('"setDefaultCards":', block)
+        good = '{"page":true,"hasWorkerPreset":false,"hasRouterPreset":false,"hasSuperagent":false,"setDefaultCards":3}'
+        early = '{"page":true,"hasWorkerPreset":false,"hasRouterPreset":false,"hasSuperagent":false,"setDefaultCards":0}'
+        ours = '{"page":true,"hasWorkerPreset":true,"hasRouterPreset":false,"hasSuperagent":true,"setDefaultCards":4}'
+        for name, r1, want in (("卡片画出来了、没有插件的", good, "R1 OK"), ("卡片还没画出来", early, "R1 FAIL: 预设页的卡片还没有画出来"), ("有插件的预设", ours, "R1 FAIL")):
+            cmd = subprocess.run(["bash", "-c", 'FAIL=0; R1="$1"; ' + block + '; echo "FAIL=$FAIL"', "t", r1],
+                                 capture_output=True, text=True, timeout=30)
+            self.assertEqual(cmd.returncode, 0, cmd.stderr)
+            got = cmd.stdout.splitlines()
+>           self.assertTrue(got[0].startswith(want), (name, got, cmd.stderr))
+E           AssertionError: False is not true : ('卡片还没画出来', ['R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片 0 张；默认那张显示的是「New task default」）', 'FAIL=0'], '')
+
+scripts/tests/page_wait_test.py:190: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r1_does_not_pass_before_the_cards_are_drawn
+1 failed, 15 passed in 12.47s

@@ -1,0 +1,25 @@
+# 变异检查 2026-12-11 05:10:59：24 项，变红 24，存活 0；检出 3a851ca0（跑之前工作区里未提交的路径 0 条，跑完 0 条）
+M1 | KILLED | 只看末条换没换：我们自己发的那句也算 | test_our_own_message_with_pong_in_it_is_not_chief_replying | 0.5s
+M2 | KILLED | 又回去看轮次号 | test_an_error_card_ends_the_wait_without_a_bot_reply | 0.4s
+M3 | KILLED | 只读一次空闲就收工 | test_an_error_card_ends_the_wait_without_a_bot_reply | 0.5s
+M4 | KILLED | 报错卡不是回话条目时一直等 | test_an_error_card_ends_the_wait_without_a_bot_reply | 0.4s
+M5 | KILLED | 不记它忙过 | test_an_error_card_ends_the_wait_without_a_bot_reply | 0.4s
+M6 | KILLED | 没加载出来也当成第 0 轮 | test_a_turn_number_alone_does_not_mean_the_tail_is_there | 0.6s
+M9 | KILLED | 不管加载没加载都当加载完 | test_a_turn_number_alone_does_not_mean_the_tail_is_there | 0.6s
+M10 | KILLED | 加载出来的空会话当成不知道 | test_turn_number_is_unknown_until_the_tail_is_loaded | 0.7s
+M7 | KILLED | 只等其中一个的会话尾 | test_waiting_for_the_tails_wants_every_bot | 0.8s
+M8 | KILLED | 又拿轮次号当加载完的标志（空会话永远等不到） | test_a_turn_number_alone_does_not_mean_the_tail_is_there | 0.6s
+N1 | KILLED | 暖场前不等会话尾 | test_warmup_waits_for_the_tail_then_for_a_real_reply | 1.1s
+N2 | KILLED | 等 Chief 空下来又改回 60 秒 | test_warmup_waits_for_the_tail_then_for_a_real_reply | 1.1s
+N3 | KILLED | 等回话又改回 90 秒 | test_warmup_waits_for_the_tail_then_for_a_real_reply | 1.0s
+N4 | KILLED | 不要求真的有新回话 | test_warmup_waits_for_the_tail_then_for_a_real_reply | 1.1s
+N5 | KILLED | 单元收尾前不等会话尾 | test_the_engines_left_behind_are_counted_as_a_failure_once | 1.0s
+N6 | KILLED | 起点不记它上一条回话的时间 | test_warmup_waits_for_the_tail_then_for_a_real_reply | 1.0s
+T1 | KILLED | 只读一次标题 | test_it_gives_up_with_an_empty_title_and_says_what_it_saw | 0.5s
+T2 | KILLED | 不以「You, 」开头的也算群标题 | test_a_group_title_needs_you_and_both_members | 0.4s
+T3 | KILLED | 没等到也把读到的当群名 | test_it_gives_up_with_an_empty_title_and_says_what_it_saw | 0.5s
+H1 | KILLED | 不说读到了什么 | test_hands_waits_for_the_title_and_reports_what_it_saw | 0.6s
+W1 | KILLED | 空群名又变成「None」 | test_the_walk_does_not_turn_an_empty_title_into_a_group_name | 0.5s
+W2 | KILLED | 空群名反而说建好了 | test_the_walk_does_not_turn_an_empty_title_into_a_group_name | 0.5s
+E1 | KILLED | 拿到什么名字都当群名 | test_the_evidence_script_ignores_a_name_that_is_not_a_group_title | 0.5s
+E2 | KILLED | 群标题的样子认得太宽 | test_the_evidence_script_ignores_a_name_that_is_not_a_group_title | 0.5s

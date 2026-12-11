@@ -1,0 +1,29 @@
+...............F........                                                 [100%]
+=================================== FAILURES ===================================
+__ MedianIsSorted.test_the_median_ignores_values_that_are_not_finite_numbers ___
+
+self = <soak_wait_test.MedianIsSorted testMethod=test_the_median_ignores_values_that_are_not_finite_numbers>
+
+    def test_the_median_ignores_values_that_are_not_finite_numbers(self):
+        # 第 37 轮只读审查存活的变异：去掉 Number.isFinite 那一层过滤，没有测试变红。NaN、Infinity 排不进序，会把中位数带坏
+        code = ("import { median } from " + json.dumps(WAIT.as_uri()) + "; "
+                "console.log(JSON.stringify([[NaN, 3000, 1000], [NaN, Infinity], [Infinity, -Infinity, 4000]].map((a) => median(a))))")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+>       self.assertEqual(json.loads(proc.stdout), [2000, 0, 4000])
+E       AssertionError: Lists differ: [2000, None, 4000] != [2000, 0, 4000]
+E       
+E       First differing element 1:
+E       None
+E       0
+E       
+E       - [2000, None, 4000]
+E       ?        ^^^^
+E       
+E       + [2000, 0, 4000]
+E       ?        ^
+
+scripts/tests/soak_wait_test.py:193: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_ignores_values_that_are_not_finite_numbers
+1 failed, 23 passed in 0.68s

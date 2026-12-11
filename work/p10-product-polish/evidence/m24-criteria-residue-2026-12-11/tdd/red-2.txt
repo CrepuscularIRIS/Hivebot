@@ -1,0 +1,74 @@
+...........F.FFF............                                         [100%]
+=================================== FAILURES ===================================
+_____ IdleNeedsTwoReadings.test_a_busy_reading_in_between_resets_the_count _____
+
+self = <soak_wait_test.IdleNeedsTwoReadings testMethod=test_a_busy_reading_in_between_resets_the_count>
+
+    def test_a_busy_reading_in_between_resets_the_count(self):
+        got = call("waitIdle", [CHIEF], [state(), state(activity="busy"), state(), state(), state()], 30000)
+>       self.assertEqual(got["reads"], 6, got)
+E       AssertionError: 4 != 6 : {'out': 3000, 'reads': 4, 'elapsed': 3000}
+
+scripts/tests/soak_wait_test.py:167: AssertionError
+_ IdleNeedsTwoReadings.test_one_idle_reading_is_not_enough_and_two_in_a_row_are _
+
+self = <soak_wait_test.IdleNeedsTwoReadings testMethod=test_one_idle_reading_is_not_enough_and_two_in_a_row_are>
+
+    def test_one_idle_reading_is_not_enough_and_two_in_a_row_are(self):
+        got = call("waitIdle", [CHIEF], [state()] * 2, 30000)
+        self.assertGreaterEqual(got["out"], 0, got)
+        self.assertEqual(got["reads"], 2, got)
+        got = call("waitIdle", [CHIEF], [state(activity="busy")] + [state()] * 3, 30000)
+>       self.assertEqual(got["reads"], 4, "忙过一次之后要重新连着读到两次空闲", got)
+E       TypeError: TestCase.assertEqual() takes from 3 to 4 positional arguments but 5 were given
+
+scripts/tests/soak_wait_test.py:163: TypeError
+___ MedianIsSorted.test_soak_uses_it_for_the_summary_and_the_slowdown_check ____
+
+self = <soak_wait_test.MedianIsSorted testMethod=test_soak_uses_it_for_the_summary_and_the_slowdown_check>
+
+    def test_soak_uses_it_for_the_summary_and_the_slowdown_check(self):
+        text = SOAK.read_text(encoding="utf-8")
+>       self.assertIn("median, ", text[text.index("import {"):text.index("} from './soak-wait.mjs'")])
+E       AssertionError: 'median, ' not found in "import { spawn, execFileSync } from 'node:child_process'\nimport { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'\nimport path from 'node:path'\n// 「等」的函数和读会话尾的小函数在 soak-wait.mjs 里（能用假状态序列测：scripts/tests/soak_wait_test.py）\nimport { botOf, lastTurn, replyAt, waitIdle, waitReplied, waitTails, waitTurn "
+
+scripts/tests/soak_wait_test.py:186: AssertionError
+_____ MedianIsSorted.test_the_median_sorts_and_handles_even_and_odd_counts _____
+
+self = <soak_wait_test.MedianIsSorted testMethod=test_the_median_sorts_and_handles_even_and_odd_counts>
+
+    def test_the_median_sorts_and_handles_even_and_odd_counts(self):
+        code = ("import { median } from " + json.dumps(WAIT.as_uri()) + "; "
+                "console.log(JSON.stringify([[12], [3, 1, 2], [4, 1, 3, 2], [5, 1, 9, 3, 7], []].map((a) => median(a.map((x) => x * 1000)))))")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+>       self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+E       AssertionError: 1 != 0 : antiate (node:internal/modules/esm/module_job:226:21)
+E           at async ModuleJob.run (node:internal/modules/esm/module_job:335:5)
+E           at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:282:26)
+E           at async ModuleLoader.executeModuleJob (node:internal/modules/esm/loader:278:20)
+E           at async asyncRunEntryPointWithESMLoader (node:internal/modules/run_main:117:5)
+E       
+E       Node.js v22.23.4
+
+scripts/tests/soak_wait_test.py:181: AssertionError
+_ EnginePids.test_the_three_verdict_scripts_take_the_function_from_the_library (script='work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh') _
+
+self = <engine_pids_test.EnginePids testMethod=test_the_three_verdict_scripts_take_the_function_from_the_library>
+
+    def test_the_three_verdict_scripts_take_the_function_from_the_library(self):
+        for rel in USERS:
+            text = (ROOT / rel).read_text(encoding="utf-8")
+            with self.subTest(script=rel):
+                self.assertIn('scripts/lib/engine-pids.sh', text)
+>               self.assertIn("declare -F engine_pids", text)  # 取不到库就退出 2，不悄悄退回宽条件
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               AssertionError: 'declare -F engine_pids' not found in '#!/usr/bin/env bash\n# soak-20.sh <试验目录> [--fast] —— AC-5：连续 20 个主路径单元不卡死、不丢状态（无界面引擎，DS-Bot 0.4.7）。\n# 试验目录里要有 squashfs-root（DS-Bot 的解包，或指向它的软链）。本脚本先用 fresh-boot.sh 建一个干净 home\n# （已装插件、Chief 已选模型、有一个 worker），再跑 soak.mjs（引擎由它起停：1 次正常退出、2 次崩溃、3 次会话段轮转），\n# 最后在还开着的引擎上跑 health-check（它认的 home 是 DSBOT_HOME，不是 DSH_HOME；第 35 轮之前这里传的是 DSH_HOME，\n# 健康检查退回去读了真实 home 下的安装记录和更新偏好——只读，但 [0/5 版本]、[更新] 两行说的不是这个试验 home，K-065），\n# 收掉引擎后读文件层证据（不回灌、Chief 原生、结果文件是谁写的）。\n# 环境变量：HIVEBOT_REPO（仓库根）。--fast = 3 个单元的小跑，先把脚本本身调通。\n# 退出码：0 = SOAK RESULT: PASS；1 = FAIL；2 = 前置条件没满足（fresh-boot 没过）。输出都在 <试验目录>/soak-out/。\nset -uo pipefail\nT=$(readlink -f -- "${1:?用法: soak-20.sh <试验目录> [--fast]}")\nFAST="${2:-}"\nHERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)\nexport HIVEBOT_REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"  # soak-authorship.py 要用它找 scripts/fresh_boot_evidence.py\nREPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"\n[ -d "$T/squashfs-root/resources/app" ] || { echo "试验目录里没有 squashfs-root：$T"; exit 2; }\nOUT="$T/soak-out"; rm -rf "$OUT"; mkdir -p "$OUT"\nHIDE=\'s/token=[A-Za-z0-9_-]{8,}/token=<hidden>/g\'\n\n# 模型网关的 key：引擎进程要从环境里读到 DSH_LITELLM_API_KEY（安装器只登记 provider 的 apiKeyEnv，不存 key）。\n# 默认从仓库的 app/ui/.env 读；也可以用 DSBOT_KEYFILE 指向别的文件（一行以 LITELLM_MASTER_KEY 开头），或事先 export DSH_LITELLM_API_KEY。\nif [ -z "${DSH_LITELLM_API_KEY:-}" ]; then\n  KEY=$(grep -E \'^LITELLM_MASTER_KEY[ ]*=\' "${DSBOT_KEYFILE:-$REPO/app/ui/.env}" 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d \'"\\r \')\n  [ -n "$KEY" ] || { echo "没有模型网关的 key：export DSH_LITELLM_API_KEY=… ，或用 DSBOT_KEYFILE 指一个文件"; exit 2; }\n  export DSH_LITELLM_API_KEY="$KEY"\nfi\n\necho "== 1/5 fresh-boot：建干净 home =="\nDSBOT_TRIAL="$T" bash "$REPO/scripts/fresh-boot.sh" > "$OUT/fresh-boot.out" 2>&1; FB=$?\nsed -i -E "$HIDE" "$OUT/fresh-boot.out"\ngrep -E \'^(A[0-9.]+ (OK|FAIL)|evidence)\' "$OUT/fresh-boot.out" | cut -c1-150\n[ "$FB" -eq 0 ] || { echo "fresh-boot 没过（exit $FB），看 $OUT/fresh-boot.out"; exit 2; }\n\necho "== 2/5 soak.mjs：主路径单元 =="\nAPP="$T/squashfs-root/resources/app"\nNODE="$T/squashfs-root/resources/primary-runtime/dependencies/node/bin/node"\nSINCE=$(date +%s)\nenv -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR node "$HERE/soak.mjs" --home "$T/home-fresh" --app "$APP" --node "$NODE" \\\n  --launcher "$REPO/scripts/engine-host.mjs" --url-file "$T/engine.url" --out "$OUT" --state-dir "$T/sa-state-fresh" ${FAST:+--fast} 2>&1 | tee "$OUT/soak.out"\nRC=${PIPESTATUS[0]}\necho "soak.mjs exit=$RC，耗时 $(( $(date +%s) - SINCE )) 秒"\n\necho "== 3/5 health-check（引擎还开着）=="\nenv -u DSH_HOME DSBOT_TRIAL="$T" DSBOT_HOME="$T/home-fresh" bash "$REPO/scripts/health-check.sh" > "$OUT/health-check.out" 2>&1; HC=$?\nsed -i -E "$HIDE" "$OUT/health-check.out"\ngrep -E \'^\\[|RESULT\' "$OUT/health-check.out" | cut -c1-150\n\necho "== 收引擎 =="\nLP=$(cat "$OUT/launcher.pid" 2>/dev/null)\n# 只动自己起的进程：先核对 pid 文件的进程确实是本 home 的 engine-host.mjs（cmdline 里参数以 NUL 分隔，先换成空格再匹配）\nif [ -n "$LP" ] && [ "$(tr "\\0" " " < "/proc/$LP/cmdline" 2>/dev/null)" != "" ] && tr "\\0" " " < "/proc/$LP/cmdline" 2>/dev/null | grep -qE "engine-host\\.mjs .*--home $T/home-fresh "; then\n  kill -TERM -- "-$LP" 2>/dev/null\n  for _ in $(seq 1 40); do [ -d "/proc/$LP" ] || break; sleep 1; done\n  [ -d "/proc/$LP" ] && { kill -KILL -- "-$LP" 2>/dev/null; sleep 1; }\nfi\nENGINES="$(. "$REPO/scripts/lib/engine-pids.sh"; engine_pids)"   # 数的是引擎本身（host.mjs），不是启动器 engine-host.mjs（K-070）；这份脚本只收自己起的进程，这里只读数\necho "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(echo $ENGINES | wc -w)（应为 no 已清 0）"\n\necho "== 4/5 文件层证据（引擎已收）=="\nDSBOT_TRIAL="$T" DSBOT_STATE="$T/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" --no-echo > "$OUT/no-echo.out" 2>&1; NE=$?; cut -c1-220 "$OUT/no-echo.out"\nDSBOT_TRIAL="$T" python3 "$REPO/scripts/fresh_boot_evidence.py" --chief-native > "$OUT/chief-native.out" 2>&1; CN=$?; cut -c1-220 "$OUT/chief-native.out"\nUNITS=20; [ "$FAST" = "--fast" ] && UNITS=3\npython3 "$HERE/soak-authorship.py" "$T/home-fresh" "$UNITS" > "$OUT/authorship.out" 2>&1; AU=$?; cut -c1-220 "$OUT/authorship.out"\nfind "$T/home-fresh/.ds-bot/bot/workspace" -maxdepth 1 -name \'soak-*.txt\' | sort -V | while read -r f; do printf \'%s=%s \' "$(basename "$f")" "$(cat "$f")"; done; echo\n\necho "== 5/5 汇总 =="\necho "fresh-boot=$FB soak=$RC health-check=$HC no-echo=$NE chief-native=$CN authorship=$AU"\nif [ "$RC" -eq 0 ] && [ "$HC" -eq 0 ] && [ "$NE" -eq 0 ] && [ "$CN" -eq 0 ] && [ "$AU" -eq 0 ]; then echo "SOAK RESULT: PASS"; exit 0; fi\necho "SOAK RESULT: FAIL"; exit 1\n'
+
+scripts/tests/engine_pids_test.py:82: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::IdleNeedsTwoReadings::test_a_busy_reading_in_between_resets_the_count
+FAILED scripts/tests/soak_wait_test.py::IdleNeedsTwoReadings::test_one_idle_reading_is_not_enough_and_two_in_a_row_are
+FAILED scripts/tests/soak_wait_test.py::MedianIsSorted::test_soak_uses_it_for_the_summary_and_the_slowdown_check
+FAILED scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_sorts_and_handles_even_and_odd_counts
+SUBFAILED(script='work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh') scripts/tests/engine_pids_test.py::EnginePids::test_the_three_verdict_scripts_take_the_function_from_the_library
+5 failed, 24 passed, 3 subtests passed in 7.67s

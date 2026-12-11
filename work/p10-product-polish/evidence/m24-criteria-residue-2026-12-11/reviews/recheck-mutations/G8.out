@@ -1,0 +1,25 @@
+..................F.....                                                 [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_an_interrupted_unit_only_counts_when_the_interruption_really_happened _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_an_interrupted_unit_only_counts_when_the_interruption_really_happened>
+
+    def test_an_interrupted_unit_only_counts_when_the_interruption_really_happened(self):
+        # K-070（验收子代理读脚本时指出）：没等到 worker 开工「照样中断」只打一行日志；正常退出、崩溃这两步没做成也接着往下走。
+        # 现在三处都是这一步没测到：记一条不过、这个单元不计通过
+        self.has("if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }")
+        self.assertNotIn("if (rec.busyMs < 0) log(", self.text, "没等到 worker 开工还是只打一行日志、照样中断")
+        # 没做成那一步：记一条不过，这个单元就到这里（不接着当它重启过了）。但引擎这时多半已经停了——先把旧的清掉、把引擎拉起来，
+        # 后面的单元才不会都报「会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        self.assertIn("fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')", block)
+        self.assertIn("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }", block)
+>       self.assertIn("if (!(await startEngine('没做成那一步之后'))) throw new Error('ENGINE_DOWN')", block)
+E       AssertionError: "if (!(await startEngine('没做成那一步之后'))) throw new Error('ENGINE_DOWN')" not found in "if (!stopped) {\n      fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')\n      // 这一步没做成，这个单元就到这里。但引擎这时多半已经停了（或者只剩一个没有引擎的 launcher）：先把旧的清掉、把引擎拉起来，\n      // 后面的单元才不会都报「30 秒内会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。\n      if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }\n      if (!(await startEngine('没做成那一步之后'))) { fail('引擎没起来'); return }\n      return\n    }\n"
+
+scripts/tests/soak_wait_test.py:243: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened
+1 failed, 23 passed in 0.66s

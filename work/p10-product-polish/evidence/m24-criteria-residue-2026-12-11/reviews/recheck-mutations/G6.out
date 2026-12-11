@@ -1,0 +1,18 @@
+...................F....                                                 [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_rotation_records_when_the_chief_never_quiets_down_first _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_rotation_records_when_the_chief_never_quiets_down_first>
+
+    def test_rotation_records_when_the_chief_never_quiets_down_first(self):
+        # 第 37 轮只读审查：轮转前等 Chief 空下来的返回值原来没人接（基线就有）——超时了也不记
+>       self.has("if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')")
+
+scripts/tests/soak_wait_test.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:209: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_rotation_records_when_the_chief_never_quiets_down_first
+1 failed, 23 passed in 0.67s

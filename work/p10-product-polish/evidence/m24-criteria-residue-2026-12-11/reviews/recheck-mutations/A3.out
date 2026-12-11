@@ -1,0 +1,24 @@
+..........F.......                                                       [100%]
+=================================== FAILURES ===================================
+_____ PageWaitEval.test_output_from_a_failed_call_does_not_count_as_found ______
+
+self = <page_wait_test.PageWaitEval testMethod=test_output_from_a_failed_call_does_not_count_as_found>
+
+    def test_output_from_a_failed_call_does_not_count_as_found(self):
+        # 第 37 轮只读审查存活的变异：去掉「退出码是 0」这一半以后，出错那一次探针打印的东西会被当成读到了。
+        # 这里探针每次都打印一个值、可是退出码是 1：不算有，等到上限；返回的是「页面出错」那一边的码，不是 0
+        fake = self.dir / "fake-probe-out-rc1"
+        # 这个假探针自己数被调了几次（写进 <脚本>.n）
+        fake.write_text('#!/usr/bin/env bash\nn=$(cat "$0.n" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$0.n"; echo "75 830"; exit 1\n', encoding="utf-8")
+        fake.chmod(0o755)
+        rc, out, calls, err = self.ev([""], 2, probe=str(fake))
+>       self.assertEqual(rc, "rc=125", (rc, out, err))
+E       AssertionError: 'rc=0' != 'rc=125'
+E       - rc=0
+E       + rc=125
+E        : ('rc=0', 'out=[75 830]', 'err=[]')
+
+scripts/tests/page_wait_test.py:165: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::PageWaitEval::test_output_from_a_failed_call_does_not_count_as_found
+1 failed, 17 passed in 14.53s

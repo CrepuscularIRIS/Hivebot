@@ -1,0 +1,433 @@
+[
+ {
+  "id": "A1",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "page_wait_text：不等那一段文字，读到什么就算有",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "4 failed, 12 passed in 5.42s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitText::test_a_broken_probe_does_not_end_the_wait",
+   "scripts/tests/page_wait_test.py::PageWaitText::test_empty_readings_do_not_count_as_the_text",
+   "scripts/tests/page_wait_test.py::PageWaitText::test_it_gives_up_at_the_limit",
+   "scripts/tests/page_wait_test.py::PageWaitText::test_it_waits_until_the_text_is_there"
+  ],
+  "restored": true,
+  "sha256": "cd9e91d349622061fc13bba03bb04859e11b7ec5806bf034b0e84d9836e751d8",
+  "secs": 5.8
+ },
+ {
+  "id": "A2",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "page_wait_text：到上限没等到也返回 0",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "2 failed, 14 passed in 11.96s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitText::test_a_broken_probe_does_not_end_the_wait",
+   "scripts/tests/page_wait_test.py::PageWaitText::test_it_gives_up_at_the_limit"
+  ],
+  "restored": true,
+  "sha256": "cd9e91d349622061fc13bba03bb04859e11b7ec5806bf034b0e84d9836e751d8",
+  "secs": 12.3
+ },
+ {
+  "id": "A3",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "page_wait_eval：不看探针的退出码，只看输出是不是空的",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 0,
+  "last": "16 passed in 12.43s",
+  "red": [],
+  "restored": true,
+  "sha256": "cd9e91d349622061fc13bba03bb04859e11b7ec5806bf034b0e84d9836e751d8",
+  "secs": 12.8
+ },
+ {
+  "id": "A4",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "page_wait_eval：到上限一直是空的也返回 0",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 11.46s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitEval::test_it_gives_up_at_the_limit_with_1"
+  ],
+  "restored": true,
+  "sha256": "cd9e91d349622061fc13bba03bb04859e11b7ec5806bf034b0e84d9836e751d8",
+  "secs": 11.9
+ },
+ {
+  "id": "A5",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "page_wait_eval：探针的退出码不记，一律当 0",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 11.94s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitEval::test_a_probe_that_keeps_failing_gives_its_own_exit_code"
+  ],
+  "restored": true,
+  "sha256": "cd9e91d349622061fc13bba03bb04859e11b7ec5806bf034b0e84d9836e751d8",
+  "secs": 12.4
+ },
+ {
+  "id": "B1",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "R1：卡片 0 张也算过",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 12.47s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r1_does_not_pass_before_the_cards_are_drawn"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.9
+ },
+ {
+  "id": "B2",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "R1：卡片数取出来时前面加一个 9（永远至少一张）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 12.47s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r1_does_not_pass_before_the_cards_are_drawn"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.9
+ },
+ {
+  "id": "B3",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "等左栏的 Team：不取第一行（带着角标就永远等不到）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 11.41s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 11.9
+ },
+ {
+  "id": "B4",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "R2：等的是页面上本来就有的字",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 11.93s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r1_and_r2_read_only_after_the_page_text_is_there"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.3
+ },
+ {
+  "id": "B5",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "R1：等的是左栏就有的字（第一版的错）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 12.48s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r1_and_r2_read_only_after_the_page_text_is_there"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.9
+ },
+ {
+  "id": "B6",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "关设置窗：表达式里的可见性判断永远为假（立刻当关好了）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "old": ".some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\\\"aria-label\\\") || '').trim().split('\\n')[0]).trim() === 'Close settings') ? '' : 'closed')()",
+  "rc": 1,
+  "last": "1 failed, 15 passed in 12.43s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.8
+ },
+ {
+  "id": "B7",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "R3：不等下拉的选项就说画好了",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 15 passed in 11.44s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r3_waits_for_the_row_the_dropdown_and_the_options"
+  ],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 11.8
+ },
+ {
+  "id": "B8",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "等左栏到上限时那一行「注意」去掉（静默照常判）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 0,
+  "last": "16 passed in 11.95s",
+  "red": [],
+  "restored": true,
+  "sha256": "096f8c63b2da868583932a0d457bb5d45e0cae05694a6008e46b96e9430986fb",
+  "secs": 12.3
+ },
+ {
+  "id": "C1",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "median 不排序",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.63s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_sorts_and_handles_even_and_odd_counts"
+  ],
+  "restored": true,
+  "sha256": "115ee0dcfb92b56a50475e8b821fd1c80fc699290974e19c6b39f67796264c8a",
+  "secs": 1.0
+ },
+ {
+  "id": "C2",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "median 偶数个不取平均",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.61s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_sorts_and_handles_even_and_odd_counts"
+  ],
+  "restored": true,
+  "sha256": "115ee0dcfb92b56a50475e8b821fd1c80fc699290974e19c6b39f67796264c8a",
+  "secs": 1.0
+ },
+ {
+  "id": "C3",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "median 空数组不回 0",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.63s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_sorts_and_handles_even_and_odd_counts"
+  ],
+  "restored": true,
+  "sha256": "115ee0dcfb92b56a50475e8b821fd1c80fc699290974e19c6b39f67796264c8a",
+  "secs": 1.0
+ },
+ {
+  "id": "C4",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "median 不过滤非有限的数",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 0,
+  "last": "22 passed in 0.59s",
+  "red": [],
+  "restored": true,
+  "sha256": "115ee0dcfb92b56a50475e8b821fd1c80fc699290974e19c6b39f67796264c8a",
+  "secs": 1.0
+ },
+ {
+  "id": "D1",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "没等到 worker 开工：只打日志、照样中断",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.66s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.0
+ },
+ {
+  "id": "D2",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "正常退出/崩溃没做成也接着往下走",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.65s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.1
+ },
+ {
+  "id": "D3",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "收尾时会话尾没加载出来也算单元通过",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.65s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_the_engines_left_behind_are_counted_as_a_failure_once"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.1
+ },
+ {
+  "id": "D4",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "重启没起来也不停",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 0,
+  "last": "22 passed in 0.61s",
+  "red": [],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.0
+ },
+ {
+  "id": "D6",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "暖场前等空闲的结果又没人接",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.65s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_warmup_waits_for_the_tail_then_for_a_real_reply"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.0
+ },
+ {
+  "id": "D7",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "前后两半又不取真中位数",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 21 passed in 0.65s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_soak_uses_it_for_the_summary_and_the_slowdown_check"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.0
+ },
+ {
+  "id": "D8",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "tailsAtEnd 写死为 true",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "2 failed, 20 passed in 0.66s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_the_engines_left_behind_are_counted_as_a_failure_once",
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_units_take_their_baseline_only_after_both_tails_are_loaded"
+  ],
+  "restored": true,
+  "sha256": "e6e1bfd4374cb2ea8bd3e324140d255efd23661f31323f82ab77ee6f865298d5",
+  "secs": 1.0
+ },
+ {
+  "id": "E2",
+  "file": "work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh",
+  "desc": "默认群名那一行加回来",
+  "tests": [
+   "mp_group_title_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 6 passed in 0.14s",
+  "red": [
+   "scripts/tests/mp_group_title_test.py::TheThreeFilesAgree::test_the_walk_does_not_turn_an_empty_title_into_a_group_name"
+  ],
+  "restored": true,
+  "sha256": "532877ef85c11469b52dc71d5902578f1dc7352f358cbc227a81bd88e7fb5da5",
+  "secs": 0.5
+ },
+ {
+  "id": "E3",
+  "file": "work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh",
+  "desc": "APP_UP=1 挪到等界面起来之后（这 60 秒里被打断就不收尾）",
+  "tests": [
+   "verdict_library_test",
+   "mp_group_title_test"
+  ],
+  "rc": 0,
+  "last": "33 passed in 21.86s",
+  "red": [],
+  "restored": true,
+  "sha256": "532877ef85c11469b52dc71d5902578f1dc7352f358cbc227a81bd88e7fb5da5",
+  "secs": 22.3
+ },
+ {
+  "id": "E1",
+  "file": "work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh",
+  "desc": "收尾又不看起没起过应用（全机器的引擎都等）",
+  "tests": [
+   "verdict_library_test",
+   "mp_group_title_test"
+  ],
+  "rc": 1,
+  "last": "2 failed, 31 passed in 52.42s",
+  "red": [
+   "scripts/tests/verdict_library_test.py::test_the_walk_cleanup_does_not_wait_for_an_engine_that_is_not_its_own",
+   "scripts/tests/verdict_library_test.py::test_the_walk_cleanup_only_waits_for_what_it_started"
+  ],
+  "restored": true,
+  "sha256": "532877ef85c11469b52dc71d5902578f1dc7352f358cbc227a81bd88e7fb5da5",
+  "secs": 52.8
+ }
+]

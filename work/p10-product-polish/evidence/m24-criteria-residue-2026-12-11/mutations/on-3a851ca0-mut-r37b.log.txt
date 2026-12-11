@@ -1,0 +1,10 @@
+('R21 page_wait_eval 求出来是空串也算有', 'KILLED', '11.1s 1 failed, 7 passed in 10.69s')
+('R22 page_wait_eval 探针一直出错也报成「找不到」的 1', 'SKIPPED(old 出现 0 次)', '')
+('R23 page_wait_eval 探针错一次就不等了', 'KILLED', '6.5s 1 failed, 4 passed in 6.13s')
+('R24 界面核对点完成员行又回去等固定秒数', 'KILLED', '16.2s 1 failed, 15 passed in 15.79s')
+('R25 界面核对点开下拉又回去等固定秒数', 'KILLED', '16.1s 1 failed, 15 passed in 15.79s')
+('R26 读 Team 页成员行又回去只读一次', 'KILLED', '16.1s 1 failed, 15 passed in 15.79s')
+('R27 读 Bot 详情里的下拉又回去只读一次', 'KILLED', '16.7s 1 failed, 15 passed in 16.30s')
+('R28 等下拉选项的那一行不看选项有没有画出来就说画好了', 'KILLED', '16.2s 1 failed, 15 passed in 15.82s')
+('R29 界面核对取 page-wait 的库不带守卫', 'KILLED', '16.2s 1 failed, 13 passed in 15.79s')
+DONE killed=8 survived=0 skipped=1; git status: ''

@@ -1,0 +1,19 @@
+检出 3a851ca0081525c7112afa08934e7218a4b4d39e
+KILLED                   F01 page_wait_eval 出错那一次的输出也算有（审查者的 A3）  [14.1s 1 failed, 10 passed in 13.76s]
+KILLED                   F02 探针自己退出 1 时不回 125（又和「没等到」分不开）  [9.1s 1 failed, 5 passed in 8.67s]
+KILLED                   F03 等不到设置窗左栏时那一行「注意」去掉（审查者的 B8）  [16.2s 1 failed, 12 passed in 15.79s]
+KILLED                   F04 等不到设置窗关上时那一行「注意」去掉  [15.7s 1 failed, 12 passed in 15.32s]
+KILLED                   F05 等菜单的上限又回到 3 秒  [16.3s 1 failed, 12 passed in 15.79s]
+KILLED                   F06 median 不过滤非有限数（审查者的 C4）  [1.1s 1 failed, 15 passed in 0.68s]
+KILLED                   F07 没做成那一步之后不把引擎拉起来  [1.1s 1 failed, 18 passed in 0.70s]
+KILLED                   F08 没做成那一步之后不清旧的 launcher  [1.1s 1 failed, 18 passed in 0.68s]
+KILLED                   F09 没做成那一步之后接着测中断之后的事（去掉 return）  [1.1s 1 failed, 18 passed in 0.69s]
+KILLED                   F10 没做成那一步不记不过  [1.1s 1 failed, 18 passed in 0.73s]
+KILLED                   F11 重启没起来也不停（审查者的 D4）  [1.1s 1 failed, 18 passed in 0.71s]
+KILLED                   F12 轮转前等 Chief 空下来的结果又没人接  [1.1s 1 failed, 19 passed in 0.70s]
+KILLED                   F13 APP_UP=1 挪到「等应用就绪」之后（审查者的 E3）  [21.9s 1 failed, 23 passed in 21.51s]
+KILLED                   F14 APP_UP 一开始就是 1  [52.7s 1 failed, 21 passed in 52.33s]
+KILLED                   F15 等菜单里的 Settings 不给时间（上限 0 秒；第三批 R37 的新写法）  [16.7s 1 failed, 12 passed in 16.29s]
+KILLED                   F16 page_wait_eval 探针一直出错也报成「找不到」的 1（第二批 R22 的新写法）  [11.1s 1 failed, 6 passed in 10.67s]
+合计：变红 16，存活 0，锚点过期跳过 0
+跑完之后 git status --porcelain：（干净）

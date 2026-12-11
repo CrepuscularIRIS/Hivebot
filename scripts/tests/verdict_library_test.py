@@ -286,6 +286,56 @@ def test_every_verdict_script_stops_quickly_without_arguments():
         assert took < 10, (rel, round(took, 1), out[-300:])
 
 
+def test_the_walk_cleanup_does_not_wait_for_an_engine_that_is_not_its_own(tmp_path):
+    # 第 37 轮（K-074）：全量测试和 20 单元同时跑。主路径走查不带参数、被拒之后，收尾等的是全机器当前用户的引擎——
+    # 20 单元的引擎还在跑，它白等 40 秒、报「没退干净」。这个脚本自己没起过应用时，收尾不等任何引擎，也不动别人的。
+    import os, shutil, signal, subprocess, time
+    exe = tmp_path / 'node'
+    shutil.copy('/bin/sleep', exe)
+    decoy = subprocess.Popen(['bash', '-c', 'exec -a "$1" "$0" 30', str(exe), '/usr/bin/node resources/app/src/host.mjs'])
+    try:
+        lib = REPO / 'scripts/lib/engine-pids.sh'
+        for _ in range(50):   # 替身要在 engine_pids 里出现，否则这条测试什么都没测
+            seen = subprocess.run(['bash', '-c', '. "$1"; engine_pids', 't', str(lib)], capture_output=True, text=True).stdout.split()
+            if str(decoy.pid) in seen:
+                break
+            time.sleep(0.2)
+        assert str(decoy.pid) in seen, '替身没有被 engine_pids 认出来'
+        t0 = time.monotonic()
+        p = subprocess.run(['bash', str(REPO / MP)], cwd=REPO, capture_output=True, text=True, timeout=60, env=guard_env(None))
+        took = time.monotonic() - t0
+        out = p.stdout + p.stderr
+        assert p.returncode != 0 and 'RESULT: PASS' not in out, out[-300:]
+        assert took < 10, (round(took, 1), out[-300:])
+        assert '没退干净' not in out, out[-300:]
+        assert decoy.poll() is None, '走查的收尾动了一个不是它的引擎'
+    finally:
+        decoy.kill()
+        decoy.wait()
+
+
+def test_the_walk_cleanup_only_waits_for_what_it_started():
+    # 写法：收尾里等进程的那一段，要在这个脚本起过应用（APP_UP = 1）时才走
+    text = (REPO / MP).read_text(encoding='utf-8')
+    body = text[text.index('cleanup() {'):text.index('. "$REPO/scripts/lib/verdict.sh"')]
+    self_wait = body.index('wait_gone ||')
+    guard = body.index('if [ "$APP_UP" = 1 ]; then')
+    assert 0 <= guard < self_wait, body
+    assert body.count('wait_gone ||') == 1, body
+
+
+def test_the_walk_marks_the_app_as_up_right_after_starting_it():
+    # 写法（第 37 轮只读审查存活的变异）：APP_UP=1 紧跟在启动那一行后面。挪到「等应用就绪」之后的话，
+    # 应用起来了、却没等到就绪的那条路上，收尾会当成没起过应用，不去等它退出。
+    text = (REPO / MP).read_text(encoding='utf-8')
+    lines = text.split('\n')
+    start = next(i for i, l in enumerate(lines) if 'setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT"' in l)
+    assert lines[start + 1].strip() == 'APP_UP=1', lines[start:start + 2]
+    ready = next(i for i, l in enumerate(lines) if 'hands ready 60000' in l)
+    assert start + 1 < ready, (start, ready)
+    assert sum(1 for l in lines if l.strip() == 'APP_UP=1') == 1
+
+
 def _under_a_harness_whose_command_line_mentions_the_app(script):
     # 一个不是 bash 的祖先进程，命令行里带着应用解包目录的字样（跑测试的外壳、计时器、编辑器都会这样）
     prog = '"squashfs-root/dsbot"; import subprocess, sys; sys.exit(subprocess.call(["bash", sys.argv[1]]))'

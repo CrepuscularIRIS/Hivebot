@@ -19,6 +19,7 @@ USERS = (
     "scripts/demo/demo-run.sh",
     "work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh",
     "work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-lib.sh",
+    "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh",
 )
 PATTERN = "resources/app/src/host.mjs"
 
@@ -53,6 +54,8 @@ class EnginePids(unittest.TestCase):
         bundled = self.start("MainThread", "/x/node " + PATTERN)      # DS-Bot 自带的 node（v24）
         system = self.start("node", "/usr/bin/node " + PATTERN)       # 系统 node
         decoy = self.start("MainThread", "/x/something-else --trace")  # 名字像、命令行不像
+        decoy2 = self.start("grep", "/usr/bin/node " + PATTERN + " --inspect")  # 命令行像、名字不像：不能多认一个名字
+        decoy3 = self.start("MainThread", "/x/resources/app/src/hostXmjs --inspect")  # 命令行像、只差一个字符（点变成了 X）：要按字面匹配那个点
         os.makedirs(os.path.join(self.tmp, "wl"), exist_ok=True)
         script = textwrap.dedent("""
             . "$1"
@@ -65,6 +68,8 @@ class EnginePids(unittest.TestCase):
         self.assertIn(str(bundled), got)
         self.assertIn(str(system), got)
         self.assertNotIn(str(decoy), got)
+        self.assertNotIn(str(decoy2), got)
+        self.assertNotIn(str(decoy3), got)
         # 机器上别的引擎（比如同时在跑的 20 单元判据起的那个）也会被列出来——engine_pids 本来就是「这台机器上所有的引擎」。
         # 所以只管自己起的两个在、名字像的那个不在。原来写的是「正好两个」：2026-12-10 第 36 轮全量测试和 20 单元重跑同时进行，这一条红了
         self.assertTrue(all(pid != str(decoy) for pid in got), got)
@@ -75,7 +80,7 @@ class EnginePids(unittest.TestCase):
             with self.subTest(script=rel):
                 self.assertIn('scripts/lib/engine-pids.sh', text)
                 self.assertIn("declare -F engine_pids", text)  # 取不到库就退出 2，不悄悄退回宽条件
-                self.assertNotIn("= node ]", text)             # 旧的只认 node 的那一份不能再留着
+                self.assertNotRegex(text, r"[=\"']+\s*node\s*[]\"']+")   # 旧的只认 node 的那一份不能再留着（带引号的写法也不行）
 
     def test_the_library_refuses_to_be_run_directly(self):
         out = subprocess.run(["bash", str(LIB)], capture_output=True, text=True)

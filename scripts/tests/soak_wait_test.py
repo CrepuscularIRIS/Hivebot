@@ -154,6 +154,53 @@ class TailNotLoadedYet(unittest.TestCase):
         self.assertGreaterEqual(got["elapsed"], 5000)
 
 
+class IdleNeedsTwoReadings(unittest.TestCase):
+    def test_one_idle_reading_is_not_enough_and_two_in_a_row_are(self):
+        got = call("waitIdle", [CHIEF], [state()] * 2, 30000)
+        self.assertGreaterEqual(got["out"], 0, got)
+        self.assertEqual(got["reads"], 2, got)
+        got = call("waitIdle", [CHIEF], [state(activity="busy")] + [state()] * 3, 30000)
+        # 忙过一次之后，要接着读到两次空闲才收工（第 2、3 次读数）；连着 1 次就算的写法会在第 2 次就收工
+        self.assertEqual(got["reads"], 3, "忙过一次之后要接着读到两次空闲：" + str(got))
+
+    def test_a_busy_reading_in_between_resets_the_count(self):
+        # 空闲、忙、空闲、空闲：忙那一次把连着的计数清零，第 4 次读数才收工（连着 1 次就算的写法在第 1 次就收工）
+        got = call("waitIdle", [CHIEF], [state(), state(activity="busy"), state(), state(), state()], 30000)
+        self.assertEqual(got["reads"], 4, got)
+        self.assertEqual(got["out"], 3000, got)
+
+    def test_idle_gives_up_at_the_limit(self):
+        got = call("waitIdle", [CHIEF], [state(activity="busy")], 5000)
+        self.assertEqual(got["out"], -1, got)
+
+
+class MedianIsSorted(unittest.TestCase):
+    """K-069：汇总里的「中位数」原来取的是按时间顺序排在中间的那一个，不排序。"""
+
+    def test_the_median_sorts_and_handles_even_and_odd_counts(self):
+        code = ("import { median } from " + json.dumps(WAIT.as_uri()) + "; "
+                "console.log(JSON.stringify([[12], [3, 1, 2], [4, 1, 3, 2], [5, 1, 9, 3, 7], []].map((a) => median(a.map((x) => x * 1000)))))")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+        self.assertEqual(json.loads(proc.stdout), [12000, 2000, 2500, 5000, 0])
+
+    def test_the_median_ignores_values_that_are_not_finite_numbers(self):
+        # 第 37 轮只读审查存活的变异：去掉 Number.isFinite 那一层过滤，没有测试变红。NaN、Infinity 排不进序，会把中位数带坏
+        code = ("import { median } from " + json.dumps(WAIT.as_uri()) + "; "
+                "console.log(JSON.stringify([[NaN, 3000, 1000], [NaN, Infinity], [Infinity, -Infinity, 4000]].map((a) => median(a))))")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+        self.assertEqual(json.loads(proc.stdout), [2000, 0, 4000])
+
+    def test_soak_uses_it_for_the_summary_and_the_slowdown_check(self):
+        text = SOAK.read_text(encoding="utf-8")
+        self.assertIn("median, ", text[text.index("import {"):text.index("} from './soak-wait.mjs'")])
+        self.assertNotIn("const med = (arr) => (arr.length ? arr[Math.floor(arr.length / 2)] : 0)", text)
+        # 「后半段有没有变慢」那一步也用它（前后两半各取真中位数）
+        self.assertIn("const first = median(normal.slice(0, half)), last = median(normal.slice(-half))", text)
+        self.assertIn("ms(median(normal))", text)
+
+
 class SoakUsesTheSharedWaits(unittest.TestCase):
     def setUp(self):
         self.text = SOAK.read_text(encoding="utf-8")
@@ -170,15 +217,64 @@ class SoakUsesTheSharedWaits(unittest.TestCase):
 
     def test_warmup_waits_for_the_tail_then_for_a_real_reply(self):
         self.has("await waitTails(state, [chief], 30000)")
-        self.has("await waitQuiet(chief, 120000, '暖场前')")
+        self.has("if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来')")
         self.has("const before = { replyAt: replyAt(b0, chief), preview: String(b0.preview || '') }")
         self.has("await waitReplied(state, chief, before, 180000)")
         self.has("!warmed.replied")
         self.assertTrue("h0 = lastTurn(" not in self.text, "暖场还在用轮次号当起点")
 
+    def test_a_timeout_waiting_for_the_tails_at_the_end_of_a_unit_is_counted_once(self):
+        # 单元收尾等会话尾超时：旧写法记两条 FAIL（fail() 一次、rec.ok=false 一次）。守住「只记一条」：收尾那一步不再用 fail()
+        unit_body = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        self.assertNotIn("fail('单元 ' + i + '：收尾时会话尾没加载出来')", unit_body)
+
+    def test_an_interrupted_unit_only_counts_when_the_interruption_really_happened(self):
+        # K-070（验收子代理读脚本时指出）：没等到 worker 开工「照样中断」只打一行日志；正常退出、崩溃这两步没做成也接着往下走。
+        # 现在三处都是这一步没测到：记一条不过、这个单元不计通过
+        self.has("if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }")
+        self.assertNotIn("if (rec.busyMs < 0) log(", self.text, "没等到 worker 开工还是只打一行日志、照样中断")
+        # 没做成那一步：记一条不过，这个单元就到这里（不接着当它重启过了）。但引擎这时多半已经停了——先把旧的清掉、把引擎拉起来，
+        # 后面的单元才不会都报「会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        self.assertIn("fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')", block)
+        self.assertIn("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }", block)
+        self.assertIn("if (!(await startEngine('没做成那一步之后'))) throw new Error('ENGINE_DOWN')", block)
+        self.assertTrue(block.rstrip().endswith("return\n    }"), block)
+        self.assertNotIn("waitPausedOrFile(", block, "这一步没做成的单元不接着测中断之后的事")
+        self.assertNotIn("if (!stopped) { fail(", self.text, "没做成就直接 return、不起引擎的旧写法")
+        # 重启没起来就停（第 37 轮只读审查存活的变异：这一行不等结果，没有测试变红）
+        self.has("if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')")
+        self.has("const stopped = rec.kind === 'graceful-stop' ? await stopGracefully(")
+
+    def test_the_old_launcher_is_cleared_before_the_engine_is_started_again(self):
+        # 第 37 轮复核（存活的变异）：两行对调——先起新引擎、再清旧 launcher——新引擎和没清掉的旧引擎同时在一个 home 上，没有测试变红。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        kill = block.index("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }")
+        start = block.index("startEngine('没做成那一步之后')")
+        self.assertLess(kill, start, "先把旧的 launcher 清掉、等它退出，再起新引擎")
+        self.assertLess(block.index("await waitLauncherExit(5000)"), start, "等旧 launcher 退出也要在起新引擎之前")
+
+    def test_the_engines_left_behind_are_counted_as_a_failure_once(self):
+        # K-072：单元收尾等会话尾超时原来记两条 FAIL（fail() 一次、rec.ok=false 一次）；现在只让这个单元不过
+        self.has("rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0")
+        self.has("!rec.leftoverPaused && rec.tailsAtEnd")
+
+    def test_rotation_records_when_the_chief_never_quiets_down_first(self):
+        # 第 37 轮只读审查：轮转前等 Chief 空下来的返回值原来没人接（基线就有）——超时了也不记
+        self.has("if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')")
+        self.assertNotIn("  await waitQuiet(chief, 120000, '轮转前等 Chief')\n", self.text, "轮转前等 Chief 的结果还是没人接")
+
     def test_units_take_their_baseline_only_after_both_tails_are_loaded(self):
         self.assertEqual(self.text.count("await waitTails(state, [chief, worker.id], 30000)"), 2)
         self.has("await waitTurn(state, worker.id, w0, 150000)")
+        # 先等会话尾、再记起点（K-067 在单元里的那一处；第 36 轮只读审查的 S15：顺序对调了，只数出现次数的测试照旧绿）
+        unit_body = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        self.assertLess(unit_body.index("await waitTails(state, [chief, worker.id], 30000)"), unit_body.index("const w0 = lastTurn(v0, worker.id), c0 = lastTurn(v0, chief)"))
+        self.assertLess(unit_body.index("const w0 = lastTurn(v0, worker.id)"), unit_body.index("const text = 'Task ' + i + ' of ' "), "起点要在发话之前记")
 
 
 if __name__ == "__main__":

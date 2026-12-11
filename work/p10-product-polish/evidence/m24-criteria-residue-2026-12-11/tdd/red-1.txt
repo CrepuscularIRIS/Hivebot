@@ -1,0 +1,55 @@
+...........F.FF..F                                                       [100%]
+=================================== FAILURES ===================================
+_____ IdleNeedsTwoReadings.test_a_busy_reading_in_between_resets_the_count _____
+
+self = <soak_wait_test.IdleNeedsTwoReadings testMethod=test_a_busy_reading_in_between_resets_the_count>
+
+    def test_a_busy_reading_in_between_resets_the_count(self):
+        got = call("waitIdle", [CHIEF], [state(), state(activity="busy"), state(), state(), state()], 30000)
+>       self.assertEqual(got["reads"], 6, got)
+E       AssertionError: 4 != 6 : {'out': 3000, 'reads': 4, 'elapsed': 3000}
+
+scripts/tests/soak_wait_test.py:167: AssertionError
+_ IdleNeedsTwoReadings.test_one_idle_reading_is_not_enough_and_two_in_a_row_are _
+
+self = <soak_wait_test.IdleNeedsTwoReadings testMethod=test_one_idle_reading_is_not_enough_and_two_in_a_row_are>
+
+    def test_one_idle_reading_is_not_enough_and_two_in_a_row_are(self):
+        got = call("waitIdle", [CHIEF], [state()] * 2, 30000)
+        self.assertGreaterEqual(got["out"], 0, got)
+        self.assertEqual(got["reads"], 2, got)
+        got = call("waitIdle", [CHIEF], [state(activity="busy")] + [state()] * 3, 30000)
+>       self.assertEqual(got["reads"], 4, "忙过一次之后要重新连着读到两次空闲", got)
+E       TypeError: TestCase.assertEqual() takes from 3 to 4 positional arguments but 5 were given
+
+scripts/tests/soak_wait_test.py:163: TypeError
+_ SoakUsesTheSharedWaits.test_a_timeout_waiting_for_the_tails_at_the_end_of_a_unit_is_counted_once _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_a_timeout_waiting_for_the_tails_at_the_end_of_a_unit_is_counted_once>
+
+    def test_a_timeout_waiting_for_the_tails_at_the_end_of_a_unit_is_counted_once(self):
+        # 单元收尾等会话尾超时：旧写法记两条 FAIL（fail() 一次、rec.ok=false 一次）。守住「只记一条」：收尾那一步不再用 fail()
+        unit_body = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+>       self.assertNotIn("fail('单元 ' + i + '：收尾时会话尾没加载出来')", unit_body)
+E       AssertionError: "fail('单元 ' + i + '：收尾时会话尾没加载出来')" unexpectedly found in "async function unit(i, chief, worker) {\n  const interrupted = PLAN.gracefulAt.includes(i) || PLAN.crashAt.includes(i)\n  const rec = { i, kind: interrupted ? (PLAN.gracefulAt.includes(i) ? 'graceful-stop' : 'crash') : 'normal', ok: false, sent: false }\n  units.push(rec)\n  // 会话尾要先加载出来：刚重启完那几秒 latestTurn 还没有值，这时记下起点，「开工了」「过了几轮」都会数错\n  if ((await waitTails(state, [chief, worker.id], 30000)) < 0) { fail('单元 ' + i + '：30 秒内 Chief 或 worker 的会话尾没加载出来'); return }\n  const v0 = await state()\n  if (!v0) { fail('单元 ' + i + '：读不到状态'); return }\n  const file = path.join(WS, 'soak-' + i + '.txt')\n  rmSync(file, { force: true })\n  const w0 = lastTurn(v0, worker.id), c0 = lastTurn(v0, chief)\n  // 要中断的单元让 worker 先等 40 秒再写文件：普通单元 7 到 10 秒就做完了，等发现 worker 开工再中断，活早就干完了（2026-12-08 第一次 20 单元）。\n  const text = 'Task ' + i + ' of ' + UNITS + ': ask your worker Bot ' + worker.name + ' to create the file soak-' + i + '.txt in the team workspace with exactly this one line of text: ok-' + i + '.'\n    + (interrupted ? ' The worker must first run the shell command sleep 40 (wait 40 seconds) and only after that create the file.' : '')\n    + ' Delegate it to the worker — do not create the file yourself, and do not create, rename or delete any Bot. When the file exists, answer with one short line.'\n  const t0 = Date.now()\n  const send = async () => {\n    const s = await call('send', { sessionId: botOf(v0, chief).sessionId, text })\n    const good = !!s && s.ok !== false\n    if (good) sentCount += 1\n    return good\n  }\n  if (!(await send())) { fail('单元 ' + i + '：发送失败'); return }\n  rec.sent = true\n  if (interrupted) {\n    rec.busyMs = await waitTurn(state, worker.id, w0, 150000)\n    if (rec.busyMs < 0) log('  单元 ' + i + '：150 秒没等到 worker 开新一轮，照样中断')\n    else await sleep(FAST ? 3000 : 20000) // worker 开工 20 秒后再中断：它的 sleep 40 肯定已经在跑\n    if (rec.kind === 'graceful-stop') { await stopGracefully('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）'); if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN') }\n    else { await crash('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）'); if (!(await startEngine('崩溃之后'))) throw new Error('ENGINE_DOWN') }\n    // 2026-12-08 实测的两种形态：正常退出后 worker 自己接着干（不要人点，整件事从头重做一遍）；崩溃后出一条暂停的委派\n    // （interrupted_tools），点了 Continue 才重做。这里两种都接受，只记下看到的是哪一种；活有没有丢看结果文件。\n    const first = await waitPausedOrFile(file, 'ok-' + i, rec.kind === 'graceful-stop' ? 240000 : 60000)\n    const p = first.paused\n    rec.paused = p ? { id: String(p.id).slice(0, 28), reason: p.reason, afterMs: first.ms } : null\n    if (!p && first.fileMs >= 0) { rec.autoResumed = true; rec.fileMs = first.fileMs; log('  单元 ' + i + '：重启后没有暂停的委派，结果文件 ' + ms(first.fileMs) + ' 自己落盘了（活被自动续跑完）') }\n    if (p) {\n      const r = await call('resume-work', { id: p.id })\n      rec.resume = r && r.ok ? 'ok' : JSON.stringify(r).slice(0, 140)\n      if (!r || !r.ok) resumeStuck.push(i)\n    } else if (!rec.autoResumed) {\n      log('  单元 ' + i + '：重启后 ' + ms(first.ms) + ' 内既没有暂停的委派、结果文件也没落盘，继续等到上限')\n    }\n  }\n  // 只按时间等，不按「看起来停住了」提前下结论：2026-12-08 第四次 20 单元，worker 在等后台任务（job_output wait）时 activity 显示空闲，\n  // 我据此判「停住了」，两个崩溃单元被误判——实际点 Continue 后 55 秒和 48 秒文件都落盘了。\n  if (!rec.autoResumed) rec.fileMs = await waitFile(file, 'ok-' + i, 360000)\n  rec.idleMs = rec.fileMs < 0 ? -1 : await waitQuiet(chief, 180000, '单元 ' + i + ' 等 Chief')\n  const left = await resumeAll('单元 ' + i)\n  if (left) {\n    rec.leftoverPaused = left\n    if (rec.fileMs < 0) rec.fileMs = await waitFile(file, 'ok-' + i, 240000)\n  }\n  if ((await waitTails(state, [chief, worker.id], 30000)) < 0) fail('单元 ' + i + '：收尾时会话尾没加载出来')\n  const v1 = await state()\n  rec.chiefTurns = v1 ? lastTurn(v1, chief) - c0 : -1\n  rec.workerTurns = v1 ? lastTurn(v1, worker.id) - w0 : -1\n  rec.preview = v1 ? String(botOf(v1, chief).preview || '').replace(/\\s+/g, ' ').slice(0, 100) : ''\n  rec.errorCard = ERROR_CARD.test(rec.preview)\n  rec.totalMs = Date.now() - t0\n  rec.ok = rec.fileMs >= 0 && rec.idleMs >= 0 && rec.chiefTurns >= 1 && !rec.errorCard && !rec.leftoverPaused\n  log('单元 ' + i + '/' + UNITS + '（' + rec.kind + '）：' + (rec.ok ? 'OK' : 'FAIL') + ' — 结果文件 ' + ms(rec.fileMs) + '，Chief 空下来 ' + ms(rec.idleMs) + '，Chief ' + rec.chiefTurns + ' 轮，worker ' + rec.workerTurns + ' 轮'\n    + (rec.paused ? '；重启后 ' + ms(rec.paused.afterMs) + ' 出现暂停的委派（' + rec.paused.reason + '）→ Continue ' + rec.resume : '') + (rec.autoResumed ? '；重启后活被自动续跑（没有要人点的 Continue）' : '')\n    + (rec.leftoverPaused ? '；收尾时还剩 ' + rec.leftoverPaused + ' 条暂停的委派，已点 Continue' : '')\n    + (rec.errorCard ? '；末条像报错卡：' + rec.preview : ''))\n  if (!rec.ok) fails += 1\n}\n\n"
+
+scripts/tests/soak_wait_test.py:199: AssertionError
+_ SoakUsesTheSharedWaits.test_warmup_waits_for_the_tail_then_for_a_real_reply __
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_warmup_waits_for_the_tail_then_for_a_real_reply>
+
+    def test_warmup_waits_for_the_tail_then_for_a_real_reply(self):
+        self.has("await waitTails(state, [chief], 30000)")
+>       self.has("if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来')")
+
+scripts/tests/soak_wait_test.py:190: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:179: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来')
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::IdleNeedsTwoReadings::test_a_busy_reading_in_between_resets_the_count
+FAILED scripts/tests/soak_wait_test.py::IdleNeedsTwoReadings::test_one_idle_reading_is_not_enough_and_two_in_a_row_are
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_a_timeout_waiting_for_the_tails_at_the_end_of_a_unit_is_counted_once
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_warmup_waits_for_the_tail_then_for_a_real_reply
+4 failed, 14 passed in 0.62s

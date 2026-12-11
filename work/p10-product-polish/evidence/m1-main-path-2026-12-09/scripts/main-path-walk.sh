@@ -41,8 +41,12 @@ app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/nu
 wait_gone() { local i; for i in $(seq 1 80); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1; }
 # 收尾（由 verdict.sh 的 EXIT trap 调一次）：关应用、等进程退净、清掉自己起的 Xvfb。这里不判对错、不 exit。
 cleanup() {
-  if [ "$APP_UP" = 1 ] && [ -n "$(app_pids)" ]; then hands close >/dev/null 2>&1; fi
-  wait_gone || printf '  NOTE 收尾：还有应用或引擎进程没退干净（app: %s | engine: %s）\n' "$(app_pids)" "$(engine_pids)" >&2
+  # 只在这个脚本起过应用之后才等它退（第 37 轮，K-074）：参数不对、前提不成立被拒的时候什么都没起，不等。
+  #   以前这里等的是全机器当前用户的应用和引擎（最多 40 秒）——别的套件同时在跑时白等一遍，还报「没退干净」。
+  if [ "$APP_UP" = 1 ]; then
+    [ -n "$(app_pids)" ] && hands close >/dev/null 2>&1
+    wait_gone || printf '  NOTE 收尾：还有应用或引擎进程没退干净（app: %s | engine: %s）\n' "$(app_pids)" "$(engine_pids)" >&2
+  fi
   if [ "$XVFB_MINE" = 1 ]; then X="$(pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)")"; [ -n "$X" ] && python3 "$REPO/scripts/bot-reap" $X >/dev/null 2>&1; fi
   return 0
 }
@@ -120,17 +124,17 @@ if [ "$V_FAILS" -gt 0 ]; then v_done; exit 1; fi
 mark "P3 建群：New… → Create group chat → 选 Chief 和 $BOT → Create group chat（输入框留空）"
 T3="$(now)"; R="$(hands newgroup Chief "$BOT" 30000)"
 if [ "$(printf '%s' "$R" | jget 'v.get("ok")')" = True ]; then
-  # 群名取窗口标题（mp-hands 等到标题就是新群为止，K-068）。等不到时 title 是空的：记一条不过，群名交给会话证据脚本自己认
+  # 群名取窗口标题（mp-hands 等到标题就是新群为止，K-068）。等不到时 title 是空的：记一条不过——走查在下一个检查点就停，
+  # 不会带着猜的群名去找证据（第 37 轮，K-072：这里原来还留着一行基线的默认群名，和说明对不上）
   GROUP="$(printf '%s' "$R" | jget 'v.get("title") or ""')"
   if [ -n "$GROUP" ]; then ok "建好了：群「$GROUP」；这一步 $(since "$T3") 秒"
-  else bad "建群后窗口标题没有切到新群（等到最后读到的是「$(printf '%s' "$R" | jget 'v.get("titleSeen") or ""')」）；群名交给会话证据脚本自己认"; fi
+  else bad "建群后窗口标题没有切到新群（等到最后读到的是「$(printf '%s' "$R" | jget 'v.get("titleSeen") or ""')」）；走查到这里就停，不带着猜的群名去找证据"; fi
 else bad "建群没走完：$(printf '%s' "$R" | jget 'v.get("why") or v.get("error")')"; GROUP=""; fi
 D3="$(since "$T3")"
 sleep 2
 hands page 3000 > "$OUT/page-after-newgroup.txt"
 JUNK="$(grep -cxE '[@ ]*' "$OUT/page-after-newgroup.txt")"
 [ "$JUNK" = 0 ] || bad "建群时输入框里的草稿被当成消息发进了群里（空行或只有一个 @ 的行：$JUNK 条）"
-[ -n "$GROUP" ] || GROUP="You, Chief, $BOT"
 shot 03-group.png
 if [ "$V_FAILS" -gt 0 ]; then v_done; exit 1; fi
 mark "P4 在群里用成员选择器提及 Chief，发演示数据 A"

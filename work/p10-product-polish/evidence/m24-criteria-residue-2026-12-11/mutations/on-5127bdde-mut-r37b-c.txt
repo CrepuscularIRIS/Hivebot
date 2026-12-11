@@ -1,0 +1,12 @@
+检出 5127bddef87bebac43a7681e0b725a2c1d6c99fb
+KILLED                   R21 page_wait_eval 求出来是空串也算有  [9.6s 1 failed, 6 passed in 9.17s]
+KILLED                   R22 page_wait_eval 探针一直出错也报成「找不到」的 1  [9.1s 1 failed, 5 passed in 8.66s]
+KILLED                   R23 page_wait_eval 探针错一次就不等了  [7.0s 1 failed, 4 passed in 6.64s]
+KILLED                   R24 界面核对点完成员行又回去等固定秒数  [12.6s 1 failed, 13 passed in 12.24s]
+KILLED                   R25 界面核对点开下拉又回去等固定秒数  [12.1s 1 failed, 13 passed in 11.74s]
+KILLED                   R26 读 Team 页成员行又回去只读一次  [12.1s 1 failed, 13 passed in 11.75s]
+KILLED                   R27 读 Bot 详情里的下拉又回去只读一次  [12.1s 1 failed, 13 passed in 11.75s]
+KILLED                   R28 等下拉选项的那一行不看选项有没有画出来就说画好了  [11.6s 1 failed, 13 passed in 11.24s]
+KILLED                   R29 界面核对取 page-wait 的库不带守卫  [12.1s 1 failed, 11 passed in 11.73s]
+合计：变红 9，存活 0，锚点过期跳过 0
+跑完之后 git status --porcelain：（干净）

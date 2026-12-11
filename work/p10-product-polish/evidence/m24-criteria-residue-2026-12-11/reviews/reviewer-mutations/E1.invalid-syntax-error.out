@@ -1,0 +1,77 @@
+...............FFF.F..F..........                                        [100%]
+=================================== FAILURES ===================================
+______________ test_main_path_usage_error_is_nonzero_and_explains ______________
+
+    def test_main_path_usage_error_is_nonzero_and_explains():
+        for args in ((), ('a', 'b', 'c', 'd', 'e', 'f')):
+            rc, out = guard(MP, *args)
+            assert rc == 2, (rc, out)
+>           assert '用法' in out, out
+E           AssertionError: /tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: syntax error near unexpected token `fi'
+E             /tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'
+E             
+E           assert '用法' in "/tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: s...ot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'\n"
+
+scripts/tests/verdict_library_test.py:226: AssertionError
+_________________ test_main_path_without_key_keeps_exit_code_3 _________________
+
+    def test_main_path_without_key_keeps_exit_code_3():
+        rc, out = guard(MP, '/tmp/r21-nope-trial', '/tmp/r21-nope-home', ':95', '9335', '/tmp/r21-nope-out')
+>       assert rc == 3, (rc, out)
+E       AssertionError: (2, "/tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 4...t-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'
+E         ")
+E       assert 2 == 3
+
+scripts/tests/verdict_library_test.py:233: AssertionError
+_____________ test_main_path_wrong_baseline_is_refused_not_passed ______________
+
+    def test_main_path_wrong_baseline_is_refused_not_passed():
+        rc, out = guard(MP, '/tmp/r21-nope-trial', '/tmp/r21-nope-home', ':95', '9335', '/tmp/r21-nope-out', key='not-a-real-key')
+>       assert rc == 1, (rc, out)
+E       AssertionError: (2, "/tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 4...t-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'
+E         ")
+E       assert 2 == 1
+
+scripts/tests/verdict_library_test.py:239: AssertionError
+_________ test_missing_verdict_library_is_fatal_not_a_silent_continue __________
+
+tmp_path = PosixPath('/tmp/r37-review/tmp/pytest-of-lingxufeng/pytest-2/test_missing_verdict_library_i0')
+
+    def test_missing_verdict_library_is_fatal_not_a_silent_continue(tmp_path):
+        # 第 21 轮手工跑时踩到：判定库找不到，source 失败后脚本照样往下走，v_* 全部 command not found，
+        # 守卫不生效，真的去起了界面。现在找不到就按前提不成立退出，什么都不启动。
+        empty = tmp_path / 'empty-repo'
+        empty.mkdir()
+        args = ('/tmp/r21-nope-trial', '/tmp/r21-nope-home', ':95', '9335', '/tmp/r21-nope-out')
+        for script in (MP, CR):
+            env = guard_env('not-a-real-key')
+            env['HIVEBOT_REPO'] = str(empty)
+            p = subprocess.run(['bash', str(REPO / script), *args], cwd=REPO, capture_output=True, text=True,
+                               timeout=120, env=env)
+            out = p.stdout + p.stderr
+            assert p.returncode == 2, (script, p.returncode, out)
+>           assert 'verdict.sh' in out or 'runtime.sh' in out, (script, out)
+E           AssertionError: ('work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh', "/tmp/bot-wt/r37-review/work/p1...t-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'
+E             ")
+E           assert ('verdict.sh' in "/tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: s...ot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'\n" or 'runtime.sh' in "/tmp/bot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: s...ot-wt/r37-review/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh: line 48: `  fi'\n")
+
+scripts/tests/verdict_library_test.py:262: AssertionError
+_____________ test_the_walk_cleanup_only_waits_for_what_it_started _____________
+
+    def test_the_walk_cleanup_only_waits_for_what_it_started():
+        # 写法：收尾里等进程的那一段，要在这个脚本起过应用（APP_UP = 1）时才走
+        text = (REPO / MP).read_text(encoding='utf-8')
+        body = text[text.index('cleanup() {'):text.index('. "$REPO/scripts/lib/verdict.sh"')]
+        self_wait = body.index('wait_gone ||')
+>       guard = body.index('if [ "$APP_UP" = 1 ]; then')
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       ValueError: substring not found
+
+scripts/tests/verdict_library_test.py:322: ValueError
+=========================== short test summary info ============================
+FAILED scripts/tests/verdict_library_test.py::test_main_path_usage_error_is_nonzero_and_explains
+FAILED scripts/tests/verdict_library_test.py::test_main_path_without_key_keeps_exit_code_3
+FAILED scripts/tests/verdict_library_test.py::test_main_path_wrong_baseline_is_refused_not_passed
+FAILED scripts/tests/verdict_library_test.py::test_missing_verdict_library_is_fatal_not_a_silent_continue
+FAILED scripts/tests/verdict_library_test.py::test_the_walk_cleanup_only_waits_for_what_it_started
+5 failed, 28 passed in 21.83s

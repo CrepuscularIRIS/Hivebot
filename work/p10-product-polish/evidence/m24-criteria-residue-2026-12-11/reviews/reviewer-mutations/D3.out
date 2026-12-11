@@ -1,0 +1,19 @@
+...................F..                                                   [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_the_engines_left_behind_are_counted_as_a_failure_once _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_the_engines_left_behind_are_counted_as_a_failure_once>
+
+    def test_the_engines_left_behind_are_counted_as_a_failure_once(self):
+        # K-072：单元收尾等会话尾超时原来记两条 FAIL（fail() 一次、rec.ok=false 一次）；现在只让这个单元不过
+        self.has("rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0")
+>       self.has("!rec.leftoverPaused && rec.tailsAtEnd")
+
+scripts/tests/soak_wait_test.py:234: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:201: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 !rec.leftoverPaused && rec.tailsAtEnd
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_the_engines_left_behind_are_counted_as_a_failure_once
+1 failed, 21 passed in 0.65s

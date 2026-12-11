@@ -1,0 +1,21 @@
+检出 5127bddef87bebac43a7681e0b725a2c1d6c99fb
+KILLED                   R01 soak 没等到 worker 开工还是照样中断（只打日志）  [1.1s 1 failed, 17 passed in 0.65s]
+KILLED                   R02 soak 正常退出、崩溃没做成也接着往下走  [1.0s 1 failed, 17 passed in 0.65s]
+KILLED                   R03 soak 收尾时会话尾没加载出来也不让单元不过  [1.0s 1 failed, 19 passed in 0.64s]
+KILLED                   R04 soak「后半段有没有变慢」的后一半不取中位数（取最后一个）  [1.0s 1 failed, 14 passed in 0.61s]
+KILLED                   R05 soak 汇总的中位数又回去取时间顺序的中间一个  [1.1s 1 failed, 14 passed in 0.60s]
+KILLED                   R07 median 不排序  [1.0s 1 failed, 15 passed in 0.65s]
+KILLED                   R08 median 偶数个不取中间两个的平均  [0.9s 1 failed, 15 passed in 0.59s]
+KILLED                   R10 soak-20 收引擎那一行又回去数启动器  [7.4s 1 failed, 5 passed, 4 subtests passed in 7.07s]
+KILLED                   R11 soak-20 取 engine_pids 的库不带守卫  [7.3s 1 failed, 3 passed, 3 subtests passed in 6.91s]
+KILLED                   R12 page-wait 没读到（空的）也算等到了  [0.4s 1 failed in 0.05s]
+KILLED                   R13 page-wait 只读一次就下结论  [1.4s 1 failed, 1 passed in 1.04s]
+KILLED                   R14 page-wait 到上限也没等到却返回 0  [2.5s 1 failed in 2.05s]
+KILLED                   R15 page-wait 两次读之间等 5 秒  [15.5s 1 failed, 1 passed in 15.05s]
+KILLED                   R16 界面核对读 Plugins 页之前不再等页面文字  [12.6s 1 failed, 11 passed in 12.24s]
+KILLED                   R17 界面核对读预设页之前不再等页面文字  [12.1s 1 failed, 11 passed in 11.73s]
+KILLED                   R18 界面核对取 page-wait 的库不带守卫  [12.1s 1 failed, 11 passed in 11.72s]
+KILLED                   R19 走查脚本把基线的默认群名加回来  [0.6s 1 failed, 6 passed in 0.19s]
+KILLED                   R20 走查脚本没读到标题时又说「交给会话证据脚本自己认」  [0.6s 1 failed, 6 passed in 0.18s]
+合计：变红 18，存活 0，锚点过期跳过 0
+跑完之后 git status --porcelain：（干净）

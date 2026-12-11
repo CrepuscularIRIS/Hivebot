@@ -1,0 +1,221 @@
+[
+ {
+  "id": "A3",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "老：page_wait_eval 不看探针的退出码，只看输出是不是空的",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 17 passed in 14.53s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitEval::test_output_from_a_failed_call_does_not_count_as_found"
+  ],
+  "restored": true,
+  "secs": 15.0
+ },
+ {
+  "id": "B8",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "老：等左栏到上限时那一行「注意」去掉",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 17 passed in 16.49s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds"
+  ],
+  "restored": true,
+  "secs": 16.8
+ },
+ {
+  "id": "C4",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "老：median 不过滤非有限的数",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.66s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_ignores_values_that_are_not_finite_numbers"
+  ],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "D4",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "老：重启没起来也不停",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.67s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened"
+  ],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "E3",
+  "file": "work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh",
+  "desc": "老：APP_UP=1 挪到等界面起来之后",
+  "tests": [
+   "verdict_library_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 26 passed in 21.77s",
+  "red": [
+   "scripts/tests/verdict_library_test.py::test_the_walk_marks_the_app_as_up_right_after_starting_it"
+  ],
+  "restored": true,
+  "secs": 22.2
+ },
+ {
+  "id": "G1",
+  "file": "scripts/lib/page-wait.sh",
+  "desc": "新：探针出任何错都回 125（探针自己的退出码丢了）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 17 passed in 15.99s",
+  "red": [
+   "scripts/tests/page_wait_test.py::PageWaitEval::test_a_probe_that_keeps_failing_gives_its_own_exit_code"
+  ],
+  "restored": true,
+  "secs": 16.4
+ },
+ {
+  "id": "G2",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "新：调用处把「没等到」也当成页面出错（上一遍的第 1 条又回来）",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 0,
+  "last": "18 passed in 16.00s",
+  "red": [],
+  "restored": true,
+  "secs": 16.4
+ },
+ {
+  "id": "G3",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "新：调用处只把 125 当出错，探针退出 2、3（超时、连不上）会被说成「找不到」",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 0,
+  "last": "18 passed in 16.45s",
+  "red": [],
+  "restored": true,
+  "secs": 16.9
+ },
+ {
+  "id": "G4",
+  "file": "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh",
+  "desc": "新：左下角菜单只试点 2 轮",
+  "tests": [
+   "page_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 17 passed in 16.52s",
+  "red": [
+   "scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds"
+  ],
+  "restored": true,
+  "secs": 17.0
+ },
+ {
+  "id": "G5",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "新：清旧 launcher 只杀 launcher 自己、不杀进程组、也不等它退",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.71s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened"
+  ],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "G6",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "新：轮转前 Chief 本来就空着（回 0）也记一条不过",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.67s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_rotation_records_when_the_chief_never_quiets_down_first"
+  ],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "G7",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "新：没做成之后先起新引擎、再清旧 launcher（顺序反了）",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 0,
+  "last": "24 passed in 0.65s",
+  "red": [],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "G8",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "新：没做成之后引擎拉不起来也接着往下跑",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.66s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened"
+  ],
+  "restored": true,
+  "secs": 1.0
+ },
+ {
+  "id": "G9",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak.mjs",
+  "desc": "新：轮转前 Chief 没空下来只打一行日志、不记不过",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.68s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_rotation_records_when_the_chief_never_quiets_down_first"
+  ],
+  "restored": true,
+  "secs": 1.1
+ },
+ {
+  "id": "G10",
+  "file": "work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-wait.mjs",
+  "desc": "新：median 只滤掉 NaN、不滤 Infinity",
+  "tests": [
+   "soak_wait_test"
+  ],
+  "rc": 1,
+  "last": "1 failed, 23 passed in 0.68s",
+  "red": [
+   "scripts/tests/soak_wait_test.py::MedianIsSorted::test_the_median_ignores_values_that_are_not_finite_numbers"
+  ],
+  "restored": true,
+  "secs": 1.1
+ }
+]

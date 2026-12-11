@@ -190,7 +190,8 @@ class MainPathCounterexamples(unittest.TestCase):
 
 
 class WrapupWording(unittest.TestCase):
-    """第 35 轮：Chief 的收尾措辞会变（6 遍演示里有过 1 遍只回「[PASS]」，K-064）。收尾看的是「成员交活之后 Chief 回过话」，不看措辞。"""
+    """第 35 轮：Chief 的收尾措辞会变（6 遍演示里有过 1 遍没有出声——会话里是一句界面不显示的静默话「[PASS]」，K-064）。
+    收尾看的是「成员交活之后，Chief 在这个群的会话记录里回过话」，不看措辞。"""
 
     @staticmethod
     def chief_scene(after_finished):
@@ -212,6 +213,14 @@ class WrapupWording(unittest.TestCase):
                       assistant("已派给 Recorder-A，它创建好 " + MARKER + " 会在群里回复。"),
                       tool_call("delegate_work", {"goal": "创建 " + MARKER, "assignee": "Recorder-A"}), tool_result(),
                       finished("已完成：" + MARKER)]
+        self.assertEqual(bad_names(s), ["wrapup"])
+
+    def test_only_a_relay_whose_first_line_announces_the_handoff_counts(self):
+        # 「finished the work you asked for」出现在成员说的话里、但不在转投的首行：那不是交活通知，之后 Chief 回的话不算收尾
+        s = scene()
+        evs = s[CHIEF_G]
+        i = max(k for k, ev in enumerate(evs) if "finished the work you asked for" in (mp_evidence._relay_text(ev) or ""))
+        s[CHIEF_G] = evs[:i] + [relay('[Group chat "' + GROUP + '" · Recorder-A]' + NL + "done — Recorder-A finished the work you asked for")] + evs[i + 1:]
         self.assertEqual(bad_names(s), ["wrapup"])
 
     def test_the_reading_still_counts_the_wrapups_that_name_the_file(self):

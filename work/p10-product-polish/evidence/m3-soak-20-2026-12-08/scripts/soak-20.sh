@@ -14,6 +14,8 @@ HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export HIVEBOT_REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"  # soak-authorship.py 要用它找 scripts/fresh_boot_evidence.py
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"
 [ -d "$T/squashfs-root/resources/app" ] || { echo "试验目录里没有 squashfs-root：$T"; exit 2; }
+# 认引擎进程的函数（收引擎那一行要数引擎本身，不数启动器；第 37 轮，K-070）
+. "$REPO/scripts/lib/engine-pids.sh" 2>/dev/null; declare -F engine_pids >/dev/null || { echo "soak-20.sh：取不到 $REPO/scripts/lib/engine-pids.sh，或者里面没有 engine_pids 函数（文件是空的，或者不是这一份）" >&2; exit 2; }
 OUT="$T/soak-out"; rm -rf "$OUT"; mkdir -p "$OUT"
 HIDE='s/token=[A-Za-z0-9_-]{8,}/token=<hidden>/g'
 
@@ -53,7 +55,8 @@ if [ -n "$LP" ] && [ "$(tr "\0" " " < "/proc/$LP/cmdline" 2>/dev/null)" != "" ] 
   for _ in $(seq 1 40); do [ -d "/proc/$LP" ] || break; sleep 1; done
   [ -d "/proc/$LP" ] && { kill -KILL -- "-$LP" 2>/dev/null; sleep 1; }
 fi
-echo "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(pgrep -f '[e]ngine-host[.]mjs' | wc -l)（应为 no 已清 0）"
+ENGINES="$(engine_pids)"   # 数的是引擎本身（host.mjs），不是启动器 engine-host.mjs（K-070）；这份脚本只收自己起的进程，这里只读数
+echo "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(echo $ENGINES | wc -w)（应为 no 已清 0）"
 
 echo "== 4/5 文件层证据（引擎已收）=="
 DSBOT_TRIAL="$T" DSBOT_STATE="$T/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" --no-echo > "$OUT/no-echo.out" 2>&1; NE=$?; cut -c1-220 "$OUT/no-echo.out"

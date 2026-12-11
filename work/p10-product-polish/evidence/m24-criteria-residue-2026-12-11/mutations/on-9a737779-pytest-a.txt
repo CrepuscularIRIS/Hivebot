@@ -1,0 +1,79 @@
+.................................................................... [ 18%]
+........................................................................ [ 37%]
+........................................................................ [ 56%]
+.......................................................FF............... [ 76%]
+.............................................................F.......... [ 95%]
+................                                                         [100%]
+=================================== FAILURES ===================================
+__________ test_every_verdict_script_stops_quickly_without_arguments ___________
+
+    def test_every_verdict_script_stops_quickly_without_arguments():
+        # 第 21 轮：version-gate-check.sh 不带参数时会带着空的试验目录继续跑 60 秒（建、删根目录下的路径）。
+        # 任何判据脚本，参数不给够就必须很快停下、非零退出、不打出通过。
+        import time
+        for rel in VERDICT_SCRIPTS:
+            t0 = time.monotonic()
+            p = subprocess.run(['bash', str(REPO / rel)], cwd=REPO, capture_output=True, text=True, timeout=60,
+                               env=guard_env(None))
+            took = time.monotonic() - t0
+            out = p.stdout + p.stderr
+            assert p.returncode != 0, (rel, out)
+            assert 'RESULT: PASS' not in out and 'Permission denied' not in out, (rel, out)
+>           assert took < 10, (rel, round(took, 1), out[-300:])
+E           AssertionError: ('work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh', 48.6, '[01:27:30 T+.0032s] REFU...=… bash main-path-walk.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <输出目录>
+E               NOTE 收尾：还有应用或引擎进程没退干净（app:  | engine: 2044809 ）
+E             ')
+E           assert 48.62859144702088 < 10
+
+scripts/tests/verdict_library_test.py:286: AssertionError
+____________ test_cleanup_does_not_mistake_the_harness_for_the_app _____________
+
+    def test_cleanup_does_not_mistake_the_harness_for_the_app():
+        # 第 21 轮收尾时全量 pytest 偶发失败一次，查到的原因：跑测试的那条命令的命令行里带着「squashfs-root/dsbot」这几个字，
+        # 崩溃恢复判据的收尾按「命令行里含有这几个字」数应用进程，把外壳数成了没退干净的应用：白等 20 秒，after-close 还报 app=1。
+        # 主路径判据的收尾是同一种写法，白等 40 秒并打「没退干净」。认应用进程要看命令行的开头，不能看命令行里有没有这几个字。
+        import time
+        for rel, must in ((MP, None), (CR, 'after-close: app=0')):
+            t0 = time.monotonic()
+            p = subprocess.run(_under_a_harness_whose_command_line_mentions_the_app(rel), cwd=REPO, capture_output=True,
+                               text=True, timeout=60, env=guard_env(None))
+            took = time.monotonic() - t0
+            out = p.stdout + p.stderr
+            assert p.returncode == 2, (rel, p.returncode, out[-300:])
+>           assert took < 10, (rel, round(took, 1), out[-300:])
+E           AssertionError: ('work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh', 47.4, '[01:28:18 T+.0036s] REFU...=… bash main-path-walk.sh <试验目录> <隔离 home> <显示号> <CDP 端口> <输出目录>
+E               NOTE 收尾：还有应用或引擎进程没退干净（app:  | engine: 2079052 ）
+E             ')
+E           assert 47.37776001601014 < 10
+
+scripts/tests/verdict_library_test.py:312: AssertionError
+_ test_the_callers_refuse_to_start_when_the_library_has_no_such_function[ui-footprint] _
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-1714/test_the_callers_refuse_to_sta2')
+rel = 'work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh'
+make_args = <function <lambda> at 0x7425ce0fb1a0>
+
+    @GUARD_RUNS
+    def test_the_callers_refuse_to_start_when_the_library_has_no_such_function(tmp_path, rel, make_args):
+        """整改复查 N5：这一条以前只有写法检查。库文件在、里面没有这个函数：什么都还没起就退出 2，话说在 stderr 上。"""
+        need_reap_allowed()
+        bad = tmp_path / 'badrepo/scripts/lib'
+        bad.mkdir(parents=True)
+        (bad / 'xvfb.sh').write_text('# 文件在，但是空的\n', encoding='utf-8')
+        disp = unique_display()
+        env = {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(tmp_path / 'badrepo'), 'ACCEPT_APPIMAGE': __file__, 'ACCEPT_SQUASHFS_ROOT': str(REPO), 'ACCEPT_DIR': str(tmp_path / 'acc')}
+        r = subprocess.run(['bash', str(REPO / rel), *[str(a) for a in make_args(tmp_path, disp)]], env=env, capture_output=True, text=True, timeout=60)
+        try:
+>           assert r.returncode == 2 and 'xvfb_reap_pidfile' in r.stderr, (r.returncode, r.stdout, r.stderr)
+E           AssertionError: (2, '', 'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1714/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）
+E             ')
+E           assert (2 == 2 and 'xvfb_reap_pidfile' in 'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1714/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）\n')
+E            +  where 2 = CompletedProcess(args=['bash', '/tmp/bot-wt/r37c/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/g.../pytest-1714/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）\n').returncode
+E            +  and   'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1714/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）\n' = CompletedProcess(args=['bash', '/tmp/bot-wt/r37c/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/g.../pytest-1714/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）\n').stderr
+
+scripts/tests/xvfb_reap_test.py:412: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/verdict_library_test.py::test_every_verdict_script_stops_quickly_without_arguments
+FAILED scripts/tests/verdict_library_test.py::test_cleanup_does_not_mistake_the_harness_for_the_app
+FAILED scripts/tests/xvfb_reap_test.py::test_the_callers_refuse_to_start_when_the_library_has_no_such_function[ui-footprint]
+3 failed, 369 passed, 4 subtests passed in 493.06s (0:08:13)

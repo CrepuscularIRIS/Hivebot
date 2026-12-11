@@ -19,6 +19,8 @@ for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(p
 PORT=9444; DISP=:96
 mkdir -p "$SHOTS"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 清 Xvfb 的函数在仓库的 scripts/lib 里（第 32 轮）
+# 等页面文字出现的函数（K-073）：读页面文字之前先等那一段出现，不再等固定秒数、只读一次
+. "$REPO/scripts/lib/page-wait.sh" 2>/dev/null; declare -F page_wait_text >/dev/null && declare -F page_wait_eval >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）" >&2; exit 2; }
 . "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
 XVF="$SHOTS/xvfb.pid"; rm -f "$XVF"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
 # 这个脚本起的应用和它的引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向这个 home 的那些（别的一律不碰）——和启动器、安顿脚本同一个口径
@@ -49,21 +51,47 @@ for _ in $(seq 1 30); do
   case "$T" in *"is out."*) $P click button 'Not now' >/dev/null 2>&1; sleep 1; echo "dialog: update dialog dismissed (Not now)"; break;; esac
   sleep 0.5
 done
-open_settings() { $P xy 30 827 >/dev/null; sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3; }
-close_settings() { $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null; sleep 1; }
+# 开、关设置窗都等到为止（K-073）。原来是点左下角、sleep 1.5、点 Settings、sleep 3，关的时候 sleep 1：机器慢的时候设置窗还没开就去点下一项、
+#   读 R1 了，或者还没关就去点底栏的插件图标。
+#   左下角那个钮每点一次，菜单开或关一次：所以先等菜单里的 Settings 出现（最多 8 秒），没出现再点一次，最多 8 轮。
+#   （原来只等 3 秒：nav-dump 那一遍点了 2 秒菜单还没出来，不宽裕——第 37 轮只读审查。）
+open_settings() {
+  local i
+  for i in $(seq 1 8); do
+    $P xy 30 827 >/dev/null
+    page_wait_eval 8 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
+  done
+  $P click button 'Settings' >/dev/null 2>&1
+  # 设置窗的左栏画出来（Team 那一项在；它的文字是「Team」加换行加角标，只比第一行）才算打开
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Team') ? 'yes' : '')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"
+}
+# 关：点右上角的叉（Close settings），不行就按 Esc；等到那个钮不见了才算关了（最多 15 秒）
+close_settings() {
+  $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Close settings') ? '' : 'closed')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗还没有关（下面照常判）"
+}
 # 打开设置窗的 Team 页，并等到页面标题真的是 Team（探针按文字精确匹配点左栏那一项；没点到时后面会在别的页上乱找）。
 goto_team() {
   $P click button 'Team' >/dev/null
   for _ in $(seq 1 20); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
   return 1
 }
-open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; sleep 2
+# 页面切过去要一点时间：等到预设页的卡片画出来（带「New task default」的那张在）再读。没等到也照常判（R1 自己看卡片数）。
+open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; page_wait_text 15 "New task default" $P || echo "注意：15 秒内预设页的卡片还没有画出来（下面照常判）"
 R1="$($P eval '(() => { const t = document.body.innerText; return JSON.stringify({ page: t.includes("Agent presets"), hasWorkerPreset: t.includes("dsh-superagent 执行器"), hasRouterPreset: t.includes("dsh-superagent 主 Session"), hasSuperagent: t.includes("dsh-superagent"), setDefaultCards: [...document.querySelectorAll("button")].filter(e => e.getClientRects().length > 0 && /Set as new task default/.test(e.innerText)).length }) })()')"
 SHOTS_OK=1; $P shot "$SHOTS/01-agent-presets.png" >/dev/null || { echo "截图没存下来：01-agent-presets.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R1 $R1"
-case "$R1" in *'"page":true'*'"hasSuperagent":false'*) echo "R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片数见上，默认那张显示的是「New task default」）";; *) echo "R1 FAIL"; FAIL=1;; esac
+# 「文字里没有插件的预设」在卡片画出来之前不算数：带「Set as new task default」的卡片至少要有一张。
+#   （第一版等的是左栏就有的「Agent presets」——设置窗一开它就在，等于没等。）
+R1CARDS="$(printf '%s' "$R1" | sed -n 's/.*"setDefaultCards":\([0-9]*\).*/\1/p')"
+case "$R1" in *'"page":true'*'"hasSuperagent":false'*)
+  if [ "${R1CARDS:-0}" -ge 1 ]; then echo "R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片 $R1CARDS 张；默认那张显示的是「New task default」）"
+  else echo "R1 FAIL: 预设页的卡片还没有画出来（带「Set as new task default」的卡片 0 张）——卡片没画出来的时候文字里当然没有插件的预设，这句话不算数"; FAIL=1; fi ;;
+  *) echo "R1 FAIL"; FAIL=1;;
+esac
 close_settings
-$P xy 75 827 >/dev/null; sleep 2.5   # 底栏的插头 = Plugins
+# 插件页的标题和筛选按钮比列表先出来（PR #66 合并后回测那一遍的截图里，列表那块还是 Loading…）：等到我们那一行的描述出现再读。没等到也照常判
+$P xy 75 827 >/dev/null; page_wait_text 15 "record-keeping plugin" $P || echo "注意：15 秒内 Plugins 页还没有画出我们那一行（下面照常判）"   # 底栏的插头 = Plugins
 R2="$($P eval '(() => { const t = document.body.innerText.replace(/\\s+/g, " "); const i = t.indexOf("Installed plugins"); return JSON.stringify({ i, row: t.slice(i, i + 170), hasOld: t.includes("Watch one GitHub") }) })()')"
 $P shot "$SHOTS/02-plugins.png" >/dev/null || { echo "截图没存下来：02-plugins.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R2 $R2"
@@ -75,17 +103,21 @@ else
   # 在已经打开的设置窗 Team 页里点那个 Bot 的那一行。不用探针的「按文字精确匹配」——那会命中侧栏里同名的会话行，把设置窗留在后面、
   # 回到聊天页；聊天页上没有 Agent preset 那一块，于是「找不到下拉」。同一个名字在 Team 页上出现两次：页签里的 chip（只有名字）和
   # 列表里的行（名字 + 模型，两行）——取后面那个。
-  # 页面出错和「找不到」分开判：探针出错时不看返回是不是空。名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
+  # 页面出错和「找不到」分开判：page_wait_eval 回 0 并且有输出才算读到；回 1 是等到上限也没有（「找不到」）；
+  #   其余（探针自己退出 1 时它回 125、超时 3、no page 2……）是「页面出错」。所以先判「大于 1」，再判「不是 0、或者输出是空的」。
+  #   （第 37 轮返修只改了库函数，这里还是「不是 0」：1 仍然被说成「页面出错」。复核之后给这两处补了行为测试才看到。）
+  #   名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
   XYERR="$(mktemp)"   # 这个临时文件在 cleanup 里删（测试钉着 cleanup 必须是最后挂的那个 EXIT trap：再挂一个会把它顶掉）
-  XYR="$($P eval "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYRC=$?
-  if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
-  elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
-  else $P xy $XYR >/dev/null; sleep 2.5
-    XYB="$($P eval "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYBC=$?
-    if [ "$XYBC" != 0 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
-    elif [ -z "$XYB" ]; then echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1
-    else $P xy $XYB >/dev/null; sleep 1.5
+  XYR="$(page_wait_eval 15 "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYRC=$?
+  if [ "$XYRC" -gt 1 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
+  elif [ "$XYRC" != 0 ] || [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
+  else $P xy $XYR >/dev/null   # 点开成员 Bot 的详情；下面读到下拉那颗钮才算（最多等 15 秒，K-073）
+    XYB="$(page_wait_eval 15 "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYBC=$?
+    if [ "$XYBC" -gt 1 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
+    elif [ "$XYBC" != 0 ] || [ -z "$XYB" ]; then echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1
+    else $P xy $XYB >/dev/null   # 点开下拉；下一行等到选项画出来（最多等 15 秒，K-073）
+    page_wait_eval 15 "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0); return o.length ? 'open' : '' })()" $P >/dev/null 2>&1   # 等下拉的选项画出来再读
       R3="$($P eval "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || '').split('\\n')[0].trim()); return JSON.stringify({ options: o, hasOurs: o.some(t => t.includes('dsh-superagent')) }) })()" 2>"$XYERR")"; R3RC=$?
       $P shot "$SHOTS/03-bot-preset-dropdown.png" >/dev/null || { echo "截图没存下来：03-bot-preset-dropdown.png（探针退出码 $?）"; SHOTS_OK=0; }
       if [ "$R3RC" != 0 ]; then echo "R3 FAIL: 读下拉选项时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1

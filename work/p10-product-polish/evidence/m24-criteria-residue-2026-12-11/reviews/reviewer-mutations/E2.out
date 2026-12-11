@@ -1,0 +1,18 @@
+......F                                                                  [100%]
+=================================== FAILURES ===================================
+_ TheThreeFilesAgree.test_the_walk_does_not_turn_an_empty_title_into_a_group_name _
+
+self = <mp_group_title_test.TheThreeFilesAgree testMethod=test_the_walk_does_not_turn_an_empty_title_into_a_group_name>
+
+    def test_the_walk_does_not_turn_an_empty_title_into_a_group_name(self):
+        text = WALK.read_text(encoding="utf-8")
+        self.assertTrue("""jget 'v.get("title") or ""'""" in text)
+        self.assertTrue("""jget 'v.get("title")'""" not in text, "空的群名会变成「None」")
+        self.assertTrue('if [ -n "$GROUP" ]; then ok "建好了' in text, "群名是空的时候不能说建好了")
+>       self.assertTrue('GROUP="You, Chief, $BOT"' not in text, "走查脚本还留着基线的默认群名：标题没读到时它会把猜的群名传给会话证据脚本")
+E       AssertionError: False is not true : 走查脚本还留着基线的默认群名：标题没读到时它会把猜的群名传给会话证据脚本
+
+scripts/tests/mp_group_title_test.py:92: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/mp_group_title_test.py::TheThreeFilesAgree::test_the_walk_does_not_turn_an_empty_title_into_a_group_name
+1 failed, 6 passed in 0.14s

@@ -1,0 +1,5 @@
+rerun start 05:18:19 repo 3a851ca0 Xvfb=0 load 10.99, 8.34, 7.61
+run 1: rc=0 05:19:02 0 notes; 3 OK lines
+run 2: rc=0 05:19:41 0 notes; 3 OK lines
+run 3: rc=0 05:20:22 0 notes; 3 OK lines
+rerun end 05:20:22 Xvfb=0 load 8.99, 8.35, 7.70

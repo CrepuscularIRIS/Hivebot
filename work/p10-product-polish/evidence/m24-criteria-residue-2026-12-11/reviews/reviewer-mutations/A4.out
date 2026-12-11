@@ -1,0 +1,25 @@
+.......F........                                                         [100%]
+=================================== FAILURES ===================================
+______________ PageWaitEval.test_it_gives_up_at_the_limit_with_1 _______________
+
+self = <page_wait_test.PageWaitEval testMethod=test_it_gives_up_at_the_limit_with_1>
+
+    def test_it_gives_up_at_the_limit_with_1(self):
+        rc, out, calls, err = self.ev([""], 2)
+>       self.assertEqual((rc, out), ("rc=1", "out=[]"))
+E       AssertionError: Tuples differ: ('rc=0', 'out=[]') != ('rc=1', 'out=[]')
+E       
+E       First differing element 0:
+E       'rc=0'
+E       'rc=1'
+E       
+E       - ('rc=0', 'out=[]')
+E       ?      ^
+E       
+E       + ('rc=1', 'out=[]')
+E       ?      ^
+
+scripts/tests/page_wait_test.py:135: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::PageWaitEval::test_it_gives_up_at_the_limit_with_1
+1 failed, 15 passed in 11.46s

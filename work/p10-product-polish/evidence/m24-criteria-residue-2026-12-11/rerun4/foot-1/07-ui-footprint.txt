@@ -1,0 +1,10 @@
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.h
+page: DS Bot http://127.0.0.1:46057/
+R1 {"page":true,"hasWorkerPreset":false,"hasRouterPreset":false,"hasSuperagent":false,"setDefaultCards":3}
+R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片 3 张；默认那张显示的是「New task default」）
+R2 {"i":3787,"row":"Installed plugins\nSuperAgent\nHivebot's record-keeping plugin for your Bot team: it notes what was asked, in the background. It does not delegate for Chief or post into ch","hasOld":false}
+R2 OK: 插件行是 SuperAgent 与现在的描述
+R3 {"options":["DS Bot default (Standard)","Standard mode","PTC mode","Minimal mode","Creator mode"],"hasOurs":false}
+R3 OK: Bot 的预设下拉里没有插件的预设
+engines-after=0 lock=0
+RESULT: PASS

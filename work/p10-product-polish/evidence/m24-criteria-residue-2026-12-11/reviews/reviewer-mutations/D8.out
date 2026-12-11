@@ -1,0 +1,28 @@
+...................FF.                                                   [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_the_engines_left_behind_are_counted_as_a_failure_once _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_the_engines_left_behind_are_counted_as_a_failure_once>
+
+    def test_the_engines_left_behind_are_counted_as_a_failure_once(self):
+        # K-072：单元收尾等会话尾超时原来记两条 FAIL（fail() 一次、rec.ok=false 一次）；现在只让这个单元不过
+>       self.has("rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0")
+
+scripts/tests/soak_wait_test.py:233: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:201: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0
+_ SoakUsesTheSharedWaits.test_units_take_their_baseline_only_after_both_tails_are_loaded _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_units_take_their_baseline_only_after_both_tails_are_loaded>
+
+    def test_units_take_their_baseline_only_after_both_tails_are_loaded(self):
+>       self.assertEqual(self.text.count("await waitTails(state, [chief, worker.id], 30000)"), 2)
+E       AssertionError: 1 != 2
+
+scripts/tests/soak_wait_test.py:237: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_the_engines_left_behind_are_counted_as_a_failure_once
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_units_take_their_baseline_only_after_both_tails_are_loaded
+2 failed, 20 passed in 0.66s

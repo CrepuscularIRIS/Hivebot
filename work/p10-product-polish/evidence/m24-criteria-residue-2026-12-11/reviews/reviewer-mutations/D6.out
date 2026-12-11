@@ -1,0 +1,18 @@
+.....................F                                                   [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_warmup_waits_for_the_tail_then_for_a_real_reply __
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_warmup_waits_for_the_tail_then_for_a_real_reply>
+
+    def test_warmup_waits_for_the_tail_then_for_a_real_reply(self):
+        self.has("await waitTails(state, [chief], 30000)")
+>       self.has("if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来')")
+
+scripts/tests/soak_wait_test.py:212: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:201: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来')
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_warmup_waits_for_the_tail_then_for_a_real_reply
+1 failed, 21 passed in 0.65s

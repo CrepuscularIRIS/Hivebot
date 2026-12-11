@@ -1,0 +1,76 @@
+FFFF............                                                         [100%]
+=================================== FAILURES ===================================
+____________ PageWaitText.test_a_broken_probe_does_not_end_the_wait ____________
+
+self = <page_wait_test.PageWaitText testMethod=test_a_broken_probe_does_not_end_the_wait>
+
+    def test_a_broken_probe_does_not_end_the_wait(self):
+        env = {"PW_LIB": str(LIB), "PW_PROBE": "/nonexistent/probe"}
+        out = run_bash('. "$PW_LIB"; page_wait_text 2 "Installed plugins" "$PW_PROBE"; echo "rc=$?"; echo "page=[$PAGE_TEXT]"', env=env)
+        self.assertEqual(out.returncode, 0, out.stderr)
+>       self.assertEqual(out.stdout.splitlines()[-2:], ["rc=1", "page=[]"], out.stdout + out.stderr)
+E       AssertionError: Lists differ: ['rc=0', 'page=[]'] != ['rc=1', 'page=[]']
+E       
+E       First differing element 0:
+E       'rc=0'
+E       'rc=1'
+E       
+E       - ['rc=0', 'page=[]']
+E       ?      ^
+E       
+E       + ['rc=1', 'page=[]']
+E       ?      ^
+E        : rc=0
+E       page=[]
+
+scripts/tests/page_wait_test.py:93: AssertionError
+__________ PageWaitText.test_empty_readings_do_not_count_as_the_text ___________
+
+self = <page_wait_test.PageWaitText testMethod=test_empty_readings_do_not_count_as_the_text>
+
+    def test_empty_readings_do_not_count_as_the_text(self):
+        # 前三次探针什么都没读到（页面还没渲染出来、或者探针出错）：不算出现，接着等
+        got = self.wait(["Installed plugins", "Installed plugins"], 10, empty=3)
+        self.assertEqual(got["rc"], "rc=0", got["raw"])
+>       self.assertEqual(got["calls"], 4, got["raw"])
+E       AssertionError: 1 != 4 : rc=0
+E       calls=1
+E       page=[]
+
+scripts/tests/page_wait_test.py:81: AssertionError
+__________________ PageWaitText.test_it_gives_up_at_the_limit __________________
+
+self = <page_wait_test.PageWaitText testMethod=test_it_gives_up_at_the_limit>
+
+    def test_it_gives_up_at_the_limit(self):
+        got = self.wait(["Settings"], 2)
+>       self.assertEqual(got["rc"], "rc=1", got["raw"])
+E       AssertionError: 'rc=0' != 'rc=1'
+E       - rc=0
+E       ?    ^
+E       + rc=1
+E       ?    ^
+E        : rc=0
+E       calls=1
+E       page=[Settings]
+
+scripts/tests/page_wait_test.py:86: AssertionError
+______________ PageWaitText.test_it_waits_until_the_text_is_there ______________
+
+self = <page_wait_test.PageWaitText testMethod=test_it_waits_until_the_text_is_there>
+
+    def test_it_waits_until_the_text_is_there(self):
+        got = self.wait(["Settings", "Settings", "Settings", "Settings Installed plugins", "x"], 10)
+        self.assertEqual(got["rc"], "rc=0", got["raw"])
+>       self.assertEqual(got["calls"], 4, got["raw"])
+E       AssertionError: 1 != 4 : rc=0
+E       calls=1
+E       page=[Settings]
+
+scripts/tests/page_wait_test.py:74: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::PageWaitText::test_a_broken_probe_does_not_end_the_wait
+FAILED scripts/tests/page_wait_test.py::PageWaitText::test_empty_readings_do_not_count_as_the_text
+FAILED scripts/tests/page_wait_test.py::PageWaitText::test_it_gives_up_at_the_limit
+FAILED scripts/tests/page_wait_test.py::PageWaitText::test_it_waits_until_the_text_is_there
+4 failed, 12 passed in 5.42s

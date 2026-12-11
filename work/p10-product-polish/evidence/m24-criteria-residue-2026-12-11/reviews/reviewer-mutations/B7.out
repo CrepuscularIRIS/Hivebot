@@ -1,0 +1,28 @@
+.............F..                                                         [100%]
+=================================== FAILURES ===================================
+_ TheFootprintCheckWaits.test_r3_waits_for_the_row_the_dropdown_and_the_options _
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_r3_waits_for_the_row_the_dropdown_and_the_options>
+
+    def test_r3_waits_for_the_row_the_dropdown_and_the_options(self):
+        # 点完成员行、点开下拉之后，原来各等固定秒数（2.5 秒、1.5 秒）读一次；页面慢一点就判「找不到下拉」或 R3 FAIL
+        text = FOOT.read_text(encoding="utf-8")
+        self.assertIn("declare -F page_wait_eval", text)
+        self.assertIn('XYR="$(page_wait_eval 15 ', text, "读 Team 页成员行要等到有")
+        self.assertIn('XYB="$(page_wait_eval 15 ', text, "读 Bot 详情里的下拉要等到有")
+        self.assertNotIn("$P xy $XYR >/dev/null; sleep 2.5", text, "点完成员行还在等固定秒数")
+        self.assertNotIn("$P xy $XYB >/dev/null; sleep 1.5", text, "点开下拉还在等固定秒数")
+        i_click = text.index("$P xy $XYB >/dev/null")
+        i_wait = text.index("page_wait_eval 15", i_click)
+        i_read = text.index('R3="$(', i_click)
+        self.assertLess(i_click, i_wait, "先点下拉")
+        self.assertLess(i_wait, i_read, "等到选项出来再读")
+        body = text[i_wait:i_read]
+        self.assertIn('[role=option]', body, "等的是下拉的选项已经画出来")
+>       self.assertIn("return o.length ? 'open' : ''", body, "选项没画出来就不能说画好了")
+E       AssertionError: "return o.length ? 'open' : ''" not found in 'page_wait_eval 15 "(() => { const o = [...document.querySelectorAll(\'[role=option],[role=menuitem],[role=menuitemradio]\')].filter(e => e.getClientRects().length > 0); return \'open\' })()" $P >/dev/null 2>&1   # 等下拉的选项画出来再读\n      ' : 选项没画出来就不能说画好了
+
+scripts/tests/page_wait_test.py:313: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r3_waits_for_the_row_the_dropdown_and_the_options
+1 failed, 15 passed in 11.44s

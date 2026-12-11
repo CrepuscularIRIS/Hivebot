@@ -1,0 +1,24 @@
+.....F..........                                                         [100%]
+=================================== FAILURES ===================================
+_____ PageWaitEval.test_a_probe_that_keeps_failing_gives_its_own_exit_code _____
+
+self = <page_wait_test.PageWaitEval testMethod=test_a_probe_that_keeps_failing_gives_its_own_exit_code>
+
+    def test_a_probe_that_keeps_failing_gives_its_own_exit_code(self):
+        # 探针一直出错：等到上限，返回它自己的退出码（判据据此报「页面出错」），不是「找不到」的 1
+        rc, out, calls, err = self.ev([""], 2, probe="/nonexistent/probe")
+>       self.assertEqual((rc, out), ("rc=127", "out=[]"))
+E       AssertionError: Tuples differ: ('rc=1', 'out=[]') != ('rc=127', 'out=[]')
+E       
+E       First differing element 0:
+E       'rc=1'
+E       'rc=127'
+E       
+E       - ('rc=1', 'out=[]')
+E       + ('rc=127', 'out=[]')
+E       ?       ++
+
+scripts/tests/page_wait_test.py:144: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::PageWaitEval::test_a_probe_that_keeps_failing_gives_its_own_exit_code
+1 failed, 15 passed in 11.94s

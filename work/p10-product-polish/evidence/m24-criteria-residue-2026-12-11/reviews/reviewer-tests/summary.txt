@@ -1,0 +1,11 @@
+page_wait_test rc=0 secs=12.345 last=16 passed in 11.95s
+verdict_library_test rc=0 secs=22.174 last=26 passed in 21.73s
+soak_wait_test rc=0 secs=1.0219 last=22 passed in 0.65s
+mp_group_title_test rc=0 secs=.52619 last=7 passed in 0.15s
+main_path_evidence_test rc=0 secs=.40494 last=22 passed in 0.03s
+verdict_rerun_findings_test rc=0 secs=.42568 last=5 passed in 0.02s
+engine_pids_test rc=0 secs=7.3916 last=3 passed, 4 subtests passed in 6.98s
+xvfb_reap_test rc=0 secs=125.03 last=41 passed in 124.66s (0:02:04)
+ALLDONE
+model_check_test.sh rc=0 secs=.70619
+DONE

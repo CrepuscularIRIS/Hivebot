@@ -1,0 +1,125 @@
+=== mutate-r37 start 04:27:31 ===
+('R01 soak 没等到 worker 开工还是照样中断（只打日志）', 'KILLED', '1.0s 1 failed, 17 passed in 0.63s')
+('R02 soak 正常退出、崩溃没做成也接着往下走', 'KILLED', '1.0s 1 failed, 17 passed in 0.66s')
+('R03 soak 收尾时会话尾没加载出来也不让单元不过', 'KILLED', '1.0s 1 failed, 19 passed in 0.65s')
+('R04 soak「后半段有没有变慢」的后一半不取中位数（取最后一个）', 'KILLED', '1.0s 1 failed, 14 passed in 0.62s')
+('R05 soak 汇总的中位数又回去取时间顺序的中间一个', 'KILLED', '1.1s 1 failed, 14 passed in 0.62s')
+('R07 median 不排序', 'KILLED', '1.0s 1 failed, 15 passed in 0.64s')
+('R08 median 偶数个不取中间两个的平均', 'KILLED', '1.0s 1 failed, 15 passed in 0.63s')
+('R10 soak-20 收引擎那一行又回去数启动器', 'KILLED', '7.4s 1 failed, 5 passed, 4 subtests passed in 7.03s')
+('R11 soak-20 取 engine_pids 的库不带守卫', 'KILLED', '7.5s 1 failed, 3 passed, 3 subtests passed in 7.13s')
+('R12 page-wait 没读到（空的）也算等到了', 'KILLED', '0.4s 1 failed in 0.03s')
+('R13 page-wait 只读一次就下结论', 'KILLED', '1.5s 1 failed, 1 passed in 1.04s')
+('R14 page-wait 到上限也没等到却返回 0', 'KILLED', '2.4s 1 failed in 2.05s')
+('R15 page-wait 两次读之间等 5 秒', 'KILLED', '15.4s 1 failed, 1 passed in 15.05s')
+('R16 界面核对读 Plugins 页之前不再等页面文字', 'KILLED', '12.6s 1 failed, 11 passed in 12.22s')
+('R17 界面核对读预设页之前不再等页面文字', 'KILLED', '12.1s 1 failed, 11 passed in 11.73s')
+('R18 界面核对取 page-wait 的库不带守卫', 'KILLED', '12.1s 1 failed, 11 passed in 11.73s')
+('R19 走查脚本把基线的默认群名加回来', 'KILLED', '0.6s 1 failed, 6 passed in 0.16s')
+('R20 走查脚本没读到标题时又说「交给会话证据脚本自己认」', 'KILLED', '0.6s 1 failed, 6 passed in 0.16s')
+DONE killed=18 survived=0 skipped=0; git status: ''
+=== mutate-r37 rc=0 end 04:28:51 ===
+=== mutate-r37b start 04:28:51 ===
+('R21 page_wait_eval 求出来是空串也算有', 'KILLED', '9.6s 1 failed, 6 passed in 9.16s')
+('R22 page_wait_eval 探针一直出错也报成「找不到」的 1', 'KILLED', '9.0s 1 failed, 5 passed in 8.64s')
+('R23 page_wait_eval 探针错一次就不等了', 'KILLED', '6.5s 1 failed, 4 passed in 6.12s')
+('R24 界面核对点完成员行又回去等固定秒数', 'KILLED', '12.7s 1 failed, 13 passed in 12.26s')
+('R25 界面核对点开下拉又回去等固定秒数', 'KILLED', '12.7s 1 failed, 13 passed in 12.25s')
+('R26 读 Team 页成员行又回去只读一次', 'KILLED', '12.1s 1 failed, 13 passed in 11.73s')
+('R27 读 Bot 详情里的下拉又回去只读一次', 'KILLED', '12.2s 1 failed, 13 passed in 11.73s')
+('R28 等下拉选项的那一行不看选项有没有画出来就说画好了', 'KILLED', '12.1s 1 failed, 13 passed in 11.74s')
+('R29 界面核对取 page-wait 的库不带守卫', 'KILLED', '11.6s 1 failed, 11 passed in 11.22s')
+DONE killed=9 survived=0 skipped=0; git status: ''
+=== mutate-r37b rc=0 end 04:30:30 ===
+=== mutate-r37c start 04:30:30 ===
+('R30 R1 又回去等左栏就有的「Agent presets」', 'KILLED', '12.1s 1 failed, 11 passed in 11.73s')
+('R31 R2 又回去只等标题「Installed plugins」', 'KILLED', '12.1s 1 failed, 11 passed in 11.72s')
+('R32 R1 卡片一张都没有也算过', 'KILLED', '12.1s 1 failed, 12 passed in 11.74s')
+('R33 R1 的卡片数取错了字段（永远是 0 张）', 'KILLED', '12.6s 1 failed, 12 passed in 12.23s')
+('R34 点了 Settings 之后不等设置窗的左栏', 'KILLED', '12.1s 1 failed, 10 passed in 11.73s')
+('R35 关设置窗又回去数 1 秒', 'KILLED', '12.1s 1 failed, 10 passed in 11.72s')
+('R36 左下角只点一轮，菜单没出来也不再点', 'KILLED', '12.1s 1 failed, 10 passed in 11.72s')
+('R37 等菜单里的 Settings 不给时间（上限 0 秒）', 'KILLED', '12.1s 1 failed, 10 passed in 11.72s')
+('R38 点 Settings 之前不等菜单出来', 'KILLED', '12.6s 1 failed, 10 passed in 12.23s')
+('R40 等左栏的 Team 又回去比整个文字（真界面上它带着角标，永远等不到）', 'KILLED', '12.4s 1 failed, 15 passed in 11.93s')
+('R41 等菜单里的 Settings 又回去比整个文字', 'KILLED', '12.2s 1 failed, 15 passed in 11.89s')
+('R42 等设置窗关上又回去比整个文字', 'KILLED', '12.9s 1 failed, 15 passed in 12.44s')
+('R39 走查的收尾在自己没起过应用时也去等全机器的引擎', 'KILLED', '52.7s 1 failed, 21 passed in 52.22s')
+DONE killed=13 survived=0 skipped=0; git status: ''
+=== mutate-r37c rc=0 end 04:33:50 ===
+=== mutate-reviewer-r37 start 04:33:50 ===
+('S1 tailReady 要求 lastAt>0（空会话不算加载出来）', 'KILLED', '0.6s 1 failed, 6 passed in 0.28s')
+('S2 turnOf 加载出来的空会话回 undefined（不是 0）', 'KILLED', '0.8s 1 failed, 7 passed in 0.40s')
+('S3 waitReplied 的 replied 用 >=（同一条旧回话也算新）', 'KILLED', '0.5s 1 failed in 0.06s')
+('S4 waitReplied 连着 2 次空闲就收工（不是 3 次）', 'KILLED', '0.4s 1 failed in 0.06s')
+('S5 waitReplied 去掉「干过活且末条换了」这一种', 'KILLED', '0.4s 1 failed in 0.07s')
+('S6 waitReplied 去掉 ran（末条换了就收工）', 'KILLED', '0.5s 1 failed, 3 passed in 0.15s')
+('S7 waitIdle 连着 1 次空闲就算（不是 2 次）', 'KILLED', '0.9s 1 failed, 11 passed in 0.50s')
+('S8 waitTurn 用 >=（第 0 轮也算开了新一轮）', 'KILLED', '0.7s 1 failed, 6 passed in 0.33s')
+('S9 waitTails 只要有一个 Bot 的会话尾到了就收工', 'KILLED', '0.9s 1 failed, 10 passed in 0.48s')
+('S10 soak.mjs 暖场前等空闲放回 60 秒', 'KILLED', '1.0s 1 failed, 21 passed in 0.62s')
+('S11 soak.mjs 去掉单元收尾那次 waitTails', 'KILLED', '1.1s 1 failed, 19 passed in 0.69s')
+('S12 soak.mjs 暖场不再要求 replied', 'KILLED', '1.0s 1 failed, 21 passed in 0.64s')
+('S13 soak.mjs 等回话放回 90 秒', 'KILLED', '1.0s 1 failed, 21 passed in 0.63s')
+('S14 soak.mjs 暖场的 before 不记 lastBotAt（记成 0）', 'KILLED', '1.1s 1 failed, 21 passed in 0.66s')
+('S15 soak.mjs 单元里先记起点、再等会话尾（顺序对调）', 'KILLED', '1.0s 1 failed, 20 passed in 0.66s')
+('S16 soak.mjs 暖场去掉开头的 waitTails', 'KILLED', '1.0s 1 failed, 21 passed in 0.65s')
+('S17 soak.mjs 暖场前不再等 Chief 空下来', 'KILLED', '1.0s 1 failed, 21 passed in 0.69s')
+('T1 isGroupTitle 不看成员名', 'KILLED', '0.5s 1 failed in 0.07s')
+('T2 settleTitle 第一读不等异步函数', 'KILLED', '0.5s 1 failed, 2 passed in 0.12s')
+('T3 stripTitle 少去掉一个破折号', 'KILLED', '0.5s 1 failed, 2 passed in 0.13s')
+('T4 settleTitle 两次读之间不等', 'KILLED', '60.6s 1 failed, 1 passed in 60.18s (0:01:00)')
+('T5 settleTitle 只读一次就下结论', 'KILLED', '0.4s 1 failed, 1 passed in 0.09s')
+('T6 mp-hands 等标题不给剩余时间（用整个 ms）', 'KILLED', '0.5s 1 failed, 4 passed in 0.14s')
+('T7 mp-hands 没等到标题不记 why', 'KILLED', '0.6s 1 failed, 4 passed in 0.18s')
+('T8 main-path-walk 标题没等到时拿读到的当群名', 'KILLED', '0.5s 1 failed, 6 passed in 0.16s')
+('T9 main-path-walk 空群名也说建好了', 'KILLED', '0.6s 1 failed, 6 passed in 0.18s')
+('T10 mp_evidence 去掉「不是群名就自己认」', 'KILLED', '0.5s 1 failed, 5 passed in 0.16s')
+('T11 mp_evidence 收尾不要求在成员交活之后', 'KILLED', '0.6s 1 failed, 23 passed in 0.18s')
+('T12 mp_evidence 收尾改回「必须带文件名」', 'KILLED', '0.5s 1 failed, 23 passed in 0.17s')
+('T13 mp_evidence 收尾不算静默的 [PASS]（看测试怎么钉的）', 'KILLED', '0.6s 1 failed, 23 passed in 0.19s')
+('T14 mp_evidence 交活那行不限定在首行', 'KILLED', '0.6s 1 failed, 25 passed in 0.19s')
+('T15 mp_evidence 群名守卫放宽到只看 You', 'KILLED', '0.6s 1 failed, 5 passed in 0.14s')
+('E1 engine_pids 只认 node（K-063 原样退回去）', 'KILLED', '7.4s 1 failed in 7.02s')
+('E2 engine_pids 只认 MainThread', 'KILLED', '7.4s 1 failed in 7.08s')
+('E3 engine_pids 去掉进程名那一道筛（只看命令行）', 'KILLED', '7.1s 1 failed in 6.78s')
+('E4 engine_pids 的正则不转义点（host.mjs）', 'KILLED', '7.4s 1 failed in 6.98s')
+('E5 engine_pids 多认一个名字 grep', 'KILLED', '7.4s 1 failed in 6.96s')
+('E6 demo-run 去掉「取不到库就退出 2」的守卫', 'KILLED', '7.4s 1 failed, 3 passed, 3 subtests passed in 6.99s')
+('E7 demo-run 在取库之后又留一份只认 node 的 engine_pids（引号写法，躲开钉着的串）', 'KILLED', '7.3s 1 failed, 3 passed, 3 subtests passed in 6.95s')
+('E8 demo-run clone 不给目标目录名（作者第一版的错）', 'KILLED', '7.3s 1 failed, 7 passed, 4 subtests passed in 6.94s')
+('E9 demo-run FAIL 行一条也不转（丢掉主路径的 FAIL）', 'KILLED', '7.4s 1 failed, 4 passed, 4 subtests passed in 6.99s')
+('E10 soak-20 健康检查把 home 传错（指到试验目录的 home，不是 home-fresh）', 'KILLED', '7.3s 1 failed, 6 passed, 4 subtests passed in 6.90s')
+('E11 soak-20 健康检查不再去掉继承的 DSH_HOME', 'KILLED', '7.4s 1 failed, 6 passed, 4 subtests passed in 7.05s')
+('E12 soak-20 健康检查传回 DSH_HOME（第 35 轮的原样）', 'KILLED', '7.3s 1 failed, 6 passed, 4 subtests passed in 6.97s')
+('E13 main-path-walk 去掉「取不到库就退出 2」的守卫', 'KILLED', '7.4s 1 failed, 3 passed, 3 subtests passed in 7.02s')
+DONE killed=45 survived=0; git status: ''
+=== mutate-reviewer-r37 rc=0 end 04:36:48 ===
+=== mutate-mine-r37 start 04:36:48 ===
+rows 24 killed 24
+M1 | KILLED | 只看末条换没换：我们自己发的那句也算 | test_our_own_message_with_pong_in_it_is_not_chief_replying
+M2 | KILLED | 又回去看轮次号 | test_an_error_card_ends_the_wait_without_a_bot_reply
+M3 | KILLED | 只读一次空闲就收工 | test_an_error_card_ends_the_wait_without_a_bot_reply
+M4 | KILLED | 报错卡不是回话条目时一直等 | test_an_error_card_ends_the_wait_without_a_bot_reply
+M5 | KILLED | 不记它忙过 | test_an_error_card_ends_the_wait_without_a_bot_reply
+M6 | KILLED | 没加载出来也当成第 0 轮 | test_a_turn_number_alone_does_not_mean_the_tail_is_there
+M9 | KILLED | 不管加载没加载都当加载完 | test_a_turn_number_alone_does_not_mean_the_tail_is_there
+M10 | KILLED | 加载出来的空会话当成不知道 | test_turn_number_is_unknown_until_the_tail_is_loaded
+M7 | KILLED | 只等其中一个的会话尾 | test_waiting_for_the_tails_wants_every_bot
+M8 | KILLED | 又拿轮次号当加载完的标志（空会话永远等不到） | test_a_turn_number_alone_does_not_mean_the_tail_is_there
+N1 | KILLED | 暖场前不等会话尾 | test_warmup_waits_for_the_tail_then_for_a_real_reply
+N2 | KILLED | 等 Chief 空下来又改回 60 秒 | test_warmup_waits_for_the_tail_then_for_a_real_reply
+N3 | KILLED | 等回话又改回 90 秒 | test_warmup_waits_for_the_tail_then_for_a_real_reply
+N4 | KILLED | 不要求真的有新回话 | test_warmup_waits_for_the_tail_then_for_a_real_reply
+N5 | KILLED | 单元收尾前不等会话尾 | test_the_engines_left_behind_are_counted_as_a_failure_once
+N6 | KILLED | 起点不记它上一条回话的时间 | test_warmup_waits_for_the_tail_then_for_a_real_reply
+T1 | KILLED | 只读一次标题 | test_it_gives_up_with_an_empty_title_and_says_what_it_saw
+T2 | KILLED | 不以「You, 」开头的也算群标题 | test_a_group_title_needs_you_and_both_members
+T3 | KILLED | 没等到也把读到的当群名 | test_it_gives_up_with_an_empty_title_and_says_what_it_saw
+H1 | KILLED | 不说读到了什么 | test_hands_waits_for_the_title_and_reports_what_it_saw
+W1 | KILLED | 空群名又变成「None」 | test_the_walk_does_not_turn_an_empty_title_into_a_group_name
+W2 | KILLED | 空群名反而说建好了 | test_the_walk_does_not_turn_an_empty_title_into_a_group_name
+E1 | KILLED | 拿到什么名字都当群名 | test_the_evidence_script_ignores_a_name_that_is_not_a_group_title
+E2 | KILLED | 群标题的样子认得太宽 | test_the_evidence_script_ignores_a_name_that_is_not_a_group_title
+=== mutate-mine-r37 rc=0 end 04:37:04 ===
+AUTHORDONE

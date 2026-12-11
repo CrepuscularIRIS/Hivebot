@@ -1,0 +1,61 @@
+# 被测提交 3a851ca0（游离检出 /tmp/bot-wt/r37f，跑之前 git status --porcelain 为空）；2026-12-11 05:07:44–05:11，六份变异脚本刚跑完，同一个驱动（patches/mut-f.sh）
+# 命令：PYTHONDONTWRITEBYTECODE=1 python3 -m pytest -q -p no:cacheprovider scripts/tests
+# 2 条红是这一个提交没带上文档：m2-ui-footprint、m3-soak-20 两个证据目录的 SHA256SUMS 没重生成（脚本改了），验收表的 pytest 行没更新（385 应为 390）。下一个提交改
+...................................F................................ [ 17%]
+........................................................................ [ 35%]
+........................................................................ [ 54%]
+.........F.............................................................. [ 72%]
+........................................................................ [ 91%]
+..................................                                       [100%]
+=================================== FAILURES ===================================
+____________ test_every_manifest_verifies_inside_its_own_directory _____________
+
+    def test_every_manifest_verifies_inside_its_own_directory():
+        failed = []
+        for m in MANIFESTS:
+            r = subprocess.run(["sha256sum", "-c", "--quiet", "SHA256SUMS"], cwd=m.parent, capture_output=True, text=True, timeout=120)
+            if r.returncode != 0:
+                failed.append((str(m.relative_to(REPO)), r.returncode, (r.stdout + r.stderr).strip().splitlines()[:2]))
+>       assert failed == [], failed
+E       AssertionError: [('work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/SHA256SUMS', 1, ['./scripts/gui-footprint-check.sh: FAI...20-2026-12-08/SHA256SUMS', 1, ['./scripts/soak.mjs: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match'])]
+E       assert [('work/p10-p... NOT match'])] == []
+E         
+E         Left contains 2 more items, first extra item: ('work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/SHA256SUMS', 1, ['./scripts/gui-footprint-check.sh: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match'])
+E         Use -v to get more diff
+
+scripts/tests/evidence_checksums_test.py:51: AssertionError
+_____ Tables.test_the_pytest_line_in_acceptance_matches_what_is_collected ______
+
+self = <product_docs_tables_test.Tables testMethod=test_the_pytest_line_in_acceptance_matches_what_is_collected>
+
+    def test_the_pytest_line_in_acceptance_matches_what_is_collected(self):
+        # 第二次验收复验发现：这一行还写着 wait_window_test.py 50 条（实际是 54 条）——第三轮小修把测试加到 54 条，
+        # 改了同一个文件里的另一处，漏了这一行。行里写的总数和逐文件的条数，必须和现在收集到的一致。
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines()
+                 if TICK + "python3 -m pytest -q scripts/tests" + TICK in line]
+        self.assertEqual(len(lines), 1, "ACCEPTANCE.md 里讲 pytest scripts/tests 的应该恰好一行")
+        total = re.search("([0-9]+) 条全过", lines[0])
+        listed = re.findall(TICK + "([a-z0-9_]+_test[.]py)" + TICK + " ([0-9]+) 条", lines[0])
+        self.assertTrue(total and listed, "这一行里没找到「N 条全过」或逐文件的「x_test.py N 条」")
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "scripts/tests"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        actual = {}
+        for row in out.splitlines():
+            if "::" in row:
+                name = row.split("::")[0].rsplit("/", 1)[-1]
+                actual[name] = actual.get(name, 0) + 1
+        wrong = {name: (int(n), actual.get(name, 0)) for name, n in listed if actual.get(name) != int(n)}
+>       self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
+E       AssertionError: {'verdict_library_test.py': (26, 27), 'soa[52 chars] 18)} != {}
+E       + {}
+E       - {'page_wait_test.py': (16, 18),
+E       -  'soak_wait_test.py': (22, 24),
+E       -  'verdict_library_test.py': (26, 27)} : ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）
+
+scripts/tests/product_docs_tables_test.py:132: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/evidence_checksums_test.py::test_every_manifest_verifies_inside_its_own_directory
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_the_pytest_line_in_acceptance_matches_what_is_collected
+2 failed, 388 passed, 4 subtests passed in 212.03s (0:03:32)
+pytest rc=1

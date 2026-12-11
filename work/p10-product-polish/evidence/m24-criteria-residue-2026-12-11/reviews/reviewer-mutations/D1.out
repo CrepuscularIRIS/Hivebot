@@ -1,0 +1,19 @@
+.................F....                                                   [100%]
+=================================== FAILURES ===================================
+_ SoakUsesTheSharedWaits.test_an_interrupted_unit_only_counts_when_the_interruption_really_happened _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_an_interrupted_unit_only_counts_when_the_interruption_really_happened>
+
+    def test_an_interrupted_unit_only_counts_when_the_interruption_really_happened(self):
+        # K-070（验收子代理读脚本时指出）：没等到 worker 开工「照样中断」只打一行日志；正常退出、崩溃这两步没做成也接着往下走。
+        # 现在三处都是这一步没测到：记一条不过、这个单元不计通过
+>       self.has("if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }")
+
+scripts/tests/soak_wait_test.py:226: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:201: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }
+=========================== short test summary info ============================
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened
+1 failed, 21 passed in 0.66s

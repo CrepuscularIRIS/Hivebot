@@ -1,0 +1,113 @@
+FFF..FF.                                                                 [100%]
+=================================== FAILURES ===================================
+___ PageWaitEval.test_a_probe_that_exits_with_1_is_told_apart_from_not_found ___
+
+self = <page_wait_test.PageWaitEval testMethod=test_a_probe_that_exits_with_1_is_told_apart_from_not_found>
+
+    def test_a_probe_that_exits_with_1_is_told_apart_from_not_found(self):
+        # 第 37 轮只读审查：探针出错退出 1 时，和「没等到」的 1 分不开——判据先看退出码，把「找不到成员 Bot」说成「页面出错」。
+        # 探针自己退出 1 时返回 125（1 只留给「没等到」）
+        fake = self.dir / "fake-probe-exit1"
+        fake.write_text('#!/usr/bin/env bash\necho "boom" >&2; exit 1\n', encoding="utf-8")
+        fake.chmod(0o755)
+        rc, out, calls, err = self.ev([""], 2, probe=str(fake))
+>       self.assertEqual((rc, out), ("rc=125", "out=[]"), (rc, out, err))
+E       AssertionError: Tuples differ: ('rc=1', 'out=[]') != ('rc=125', 'out=[]')
+E       
+E       First differing element 0:
+E       'rc=1'
+E       'rc=125'
+E       
+E       - ('rc=1', 'out=[]')
+E       + ('rc=125', 'out=[]')
+E       ?       ++
+E        : ('rc=1', 'out=[]', 'err=[boom|boom|boom|boom|]')
+
+scripts/tests/page_wait_test.py:154: AssertionError
+_____ PageWaitEval.test_output_from_a_failed_call_does_not_count_as_found ______
+
+self = <page_wait_test.PageWaitEval testMethod=test_output_from_a_failed_call_does_not_count_as_found>
+
+    def test_output_from_a_failed_call_does_not_count_as_found(self):
+        # 第 37 轮只读审查存活的变异：去掉「退出码是 0」这一半以后，出错那一次探针打印的东西会被当成读到了。
+        # 这里探针每次都打印一个值、可是退出码是 1：不算有，等到上限；返回的是「页面出错」那一边的码，不是 0
+        fake = self.dir / "fake-probe-out-rc1"
+        fake.write_text('#!/usr/bin/env bash\necho "75 830"; exit 1\n', encoding="utf-8")
+        fake.chmod(0o755)
+        rc, out, calls, err = self.ev([""], 2, probe=str(fake))
+>       self.assertEqual(rc, "rc=125", (rc, out, calls))
+E       AssertionError: 'rc=1' != 'rc=125'
+E       - rc=1
+E       + rc=125
+E       ?     ++
+E        : ('rc=1', 'out=[75 830]', 'calls=0')
+
+scripts/tests/page_wait_test.py:164: AssertionError
+_ TheFootprintCheckWaits.test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds _
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds>
+
+    def test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds(self):
+        # 原来是：点左下角、sleep 1.5、点 Settings、sleep 3；关的时候 sleep 1。机器慢的时候设置窗还没开就去点下一项了。
+        text = FOOT.read_text(encoding="utf-8")
+        self.assertNotIn("sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3", text)
+        body = text[text.index("open_settings() {"):text.index("# 关：")]
+        self.assertNotIn("sleep ", body, "开设置窗不再靠固定秒数")
+        self.assertIn("for i in $(seq 1 8); do", body, "左下角的菜单没出来就再点一次，有上限")
+        self.assertIn("$P click button 'Settings' >/dev/null 2>&1", body)
+        # 第 37 轮只读审查：3 秒不宽裕（nav-dump 那一遍点了 2 秒菜单还没出来）；菜单慢过上限就一开一关、永远等不到。下限 5 秒
+        import re
+        m = re.search(r"page_wait_eval ([0-9]+) ", body)
+>       self.assertTrue(m and int(m.group(1)) >= 5, body)
+E       AssertionError: False is not true : open_settings() {
+E         local i
+E         for i in $(seq 1 8); do
+E           $P xy 30 827 >/dev/null
+E           page_wait_eval 3 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
+E         done
+E         $P click button 'Settings' >/dev/null 2>&1
+E         # 设置窗的左栏画出来（Team 那一项在；它的文字是「Team」加换行加角标，只比第一行）才算打开
+E         page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Team') ? 'yes' : '')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"
+E       }
+
+scripts/tests/page_wait_test.py:224: AssertionError
+_ SoakUsesTheSharedWaits.test_an_interrupted_unit_only_counts_when_the_interruption_really_happened _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_an_interrupted_unit_only_counts_when_the_interruption_really_happened>
+
+    def test_an_interrupted_unit_only_counts_when_the_interruption_really_happened(self):
+        # K-070（验收子代理读脚本时指出）：没等到 worker 开工「照样中断」只打一行日志；正常退出、崩溃这两步没做成也接着往下走。
+        # 现在三处都是这一步没测到：记一条不过、这个单元不计通过
+        self.has("if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }")
+        self.assertNotIn("if (rec.busyMs < 0) log(", self.text, "没等到 worker 开工还是只打一行日志、照样中断")
+        # 没做成那一步：记一条不过，这个单元就到这里（不接着当它重启过了）。但引擎这时多半已经停了——先把旧的清掉、把引擎拉起来，
+        # 后面的单元才不会都报「会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        self.assertIn("fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')", block)
+>       self.assertIn("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }", block)
+E       AssertionError: "if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }" not found in "if (!stopped) { fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）'); return }\n    if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')\n    // 2026-12-08 实测的两种形态：正常退出后 worker 自己接着干（不要人点，整件事从头重做一遍）；崩溃后出一条暂停的委派\n    // （interrupted_tools），点了 Continue 才重做。这里两种都接受，只记下看到的是哪一种；活有没有丢看结果文件。\n    const first = await waitPausedOrFile(file, 'ok-' + i, rec.kind === 'graceful-stop' ? 240000 : 60000)\n    const p = first.paused\n    rec.paused = p ? { id: String(p.id).slice(0, 28), reason: p.reason, afterMs: first.ms } : null\n    if (!p && first.fileMs >= 0) { rec.autoResumed = true; rec.fileMs = first.fileMs; log('  单元 ' + i + '：重启后没有暂停的委派，结果文件 ' + ms(first.fileMs) + ' 自己落盘了（活被自动续跑完）') }\n    if (p) {\n      const r = await call('resume-work', { id: p.id })\n      rec.resume = r && r.ok ? 'ok' : JSON.stringify(r).slice(0, 140)\n      if (!r || !r.ok) resumeStuck.push(i)\n    } else if (!rec.autoResumed) {\n      log('  单元 ' + i + '：重启后 ' + ms(first.ms) + ' 内既没有暂停的委派、结果文件也没落盘，继续等到上限')\n    }\n"
+
+scripts/tests/soak_wait_test.py:242: AssertionError
+_ SoakUsesTheSharedWaits.test_rotation_records_when_the_chief_never_quiets_down_first _
+
+self = <soak_wait_test.SoakUsesTheSharedWaits testMethod=test_rotation_records_when_the_chief_never_quiets_down_first>
+
+    def test_rotation_records_when_the_chief_never_quiets_down_first(self):
+        # 第 37 轮只读审查：轮转前等 Chief 空下来的返回值原来没人接（基线就有）——超时了也不记
+>       self.has("if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')")
+
+scripts/tests/soak_wait_test.py:258: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/soak_wait_test.py:209: in has
+    self.assertTrue(needle in self.text, why + "：soak.mjs 里找不到 " + needle)
+E   AssertionError: False is not true : ：soak.mjs 里找不到 if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::PageWaitEval::test_a_probe_that_exits_with_1_is_told_apart_from_not_found
+FAILED scripts/tests/page_wait_test.py::PageWaitEval::test_output_from_a_failed_call_does_not_count_as_found
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_an_interrupted_unit_only_counts_when_the_interruption_really_happened
+FAILED scripts/tests/soak_wait_test.py::SoakUsesTheSharedWaits::test_rotation_records_when_the_chief_never_quiets_down_first
+5 failed, 3 passed, 61 deselected in 3.80s
+rc=1

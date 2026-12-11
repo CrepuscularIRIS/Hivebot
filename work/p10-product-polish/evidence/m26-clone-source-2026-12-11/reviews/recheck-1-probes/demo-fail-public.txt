@@ -1,0 +1,7 @@
+[14:22:33 T+.0039s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+[14:22:35 T+1.136s] D1 取仓库：git clone（https://github.com/CrepuscularIRIS/Hivebot.git；各遍共用）
+[14:23:44 T+70.17s]   OK   clone 好了（69.03 秒；提交 08b0d63）
+sha256sum: WARNING: 1 computed checksum did NOT match
+[14:23:44 T+70.18s]   FAIL sha256 对不上 rc=1：DS-Bot-0.4.7-linux-x86_64.AppImage: FAILED 
+[14:23:44 T+70.19s] ABORTED：准备阶段失败，后面的步骤没法走
+[14:23:47 T+73.37s] RESULT: ABORTED on 演示——判据没跑完，只到上面最后一行为止；不能当通过

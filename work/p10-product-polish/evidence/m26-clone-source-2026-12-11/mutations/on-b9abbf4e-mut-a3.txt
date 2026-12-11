@@ -1,22 +1,22 @@
-BASELINE rc=0 66 passed in 0.59s
-# 第 38 轮：开场判据 A3（scripts/fresh_boot_evidence.py）的变异检查；被测提交 e1de334c + 本提交的改动（作者；只改 fresh_boot_evidence.py 的判定，按字节还原）
-BASELINE rc=0 66 passed in 0.59s
+BASELINE rc=0 67 passed in 0.12s
+# 第 38 轮：开场判据 A3（scripts/fresh_boot_evidence.py）的变异检查；被测提交 b9abbf4e（干净检出；作者；只改 fresh_boot_evidence.py 的判定，按字节还原）
+BASELINE rc=0 67 passed in 0.12s
 KILLED J01 首条人类消息之后不再判 FAIL（拿掉那两行判断）
-    5 failed, 61 passed in 0.25s
+    5 failed, 62 passed in 0.17s
     FAILED test_a3_fail_in_any_main_session_is_final
     FAILED test_an_empty_assistant_message_before_the_human_is_not_an_opening
     FAILED test_greeting_after_user_is_not_kickoff
     FAILED test_judged_pass_and_fail
     FAILED test_persona_wording_after_a_human_message_without_an_opening_is_still_fail
 KILLED J02 开过场不看有没有文字（只带工具调用的空消息也算开场）
-    1 failed, 65 passed in 0.16s
+    1 failed, 66 passed in 0.13s
     FAILED test_an_empty_assistant_message_before_the_human_is_not_an_opening
 KILLED J03 有 kickoff relay 就当开过场
-    2 failed, 64 passed in 0.14s
+    2 failed, 65 passed in 0.12s
     FAILED test_an_empty_assistant_message_before_the_human_is_not_an_opening
     FAILED test_persona_wording_after_a_human_message_without_an_opening_is_still_fail
 KILLED J04 第一锚也放松：人格字样在人之后直接算 PASS
-    4 failed, 62 passed in 0.20s
+    4 failed, 63 passed in 0.15s
     FAILED test_a3_fail_in_any_main_session_is_final
     FAILED test_an_empty_assistant_message_before_the_human_is_not_an_opening
     FAILED test_greeting_after_user_is_not_kickoff

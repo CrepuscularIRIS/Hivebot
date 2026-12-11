@@ -1,0 +1,7 @@
+scripts/tests/clone_source_test.py:522: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/clone_source_test.py::CloneKindLib::test_it_names_each_kind_of_address
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_an_address_is_written_as_itself_unless_it_carries_a_secret
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_a_failed_walk_line_is_read_too
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_when_the_commit_under_test_cannot_be_read_nothing_is_claimed
+4 failed, 92 passed, 3 subtests passed in 2.35s

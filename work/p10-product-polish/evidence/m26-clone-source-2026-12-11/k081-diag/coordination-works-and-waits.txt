@@ -1,0 +1,25 @@
+K-081 的诊断材料（作者；2026-12-11 第 38 轮）。原件在第 4 遍那套试验目录里（/tmp/bot-r38l-accept，不入库），这里是从原件读出来的文字。
+结论：第 5 步 C8 不过不是崩溃恢复的问题，是第 2 步留下的状态——worker 在问候那一轮用 ask_user 提了「Where should I start?」，没人回答；
+标记文件一出现第 2 步就停了引擎（两次），worker 做 W1 的那一轮被切断，W1 一直停在 waiting；下一次启动因为有没回答的提问不续跑；
+Chief 名下这件没做完的委派有一个打开的必需等待，DS-Bot 把它当作「还有活动」，手动 New part 被拒，提示语说的是「等当前这一轮结束」。
+
+== 第 4 遍（b9abbf4e，第 5 步不过）  /tmp/bot-r38l-accept/trial/home-fresh/.ds-bot/bot/coordination.sqlite
+  委派 （前台） | foreground | waiting | 建立 15:12:30 | 最后更新 15:21:17 | 结束 -
+  委派 W1 | task | waiting | 建立 15:12:42 | 最后更新 15:14:18 | 结束 -
+  委派 （前台） | foreground | idle | 建立 15:13:55 | 最后更新 15:13:55 | 结束 -
+  委派 W2 | task | done | 建立 15:16:55 | 最后更新 15:18:39 | 结束 15:18:39
+  委派 W3 | task | done | 建立 15:20:20 | 最后更新 15:21:15 | 结束 15:21:15
+  等待 wt_call_c_fb74d0a9-4b9a-4b78-a2c5-d420eaf0cd9b | call | 必需=1 | open | 建立 15:12:42 | 了结 -
+  等待 wt_2a749170-0222-4c6b-bb9f-11cccaf18a10 | user_question | 必需=1 | open | 建立 15:13:35 | 了结 -
+  等待 wt_legacy_q_session-92eb9f89-b322-40ee-88b9-2c | user_question | 必需=1 | open | 建立 15:13:55 | 了结 -
+  等待 wt_call_c_f05b1848-7785-438f-8d35-9ff976206d61 | call | 必需=1 | resolved | 建立 15:16:55 | 了结 15:18:39
+  等待 wt_call_c_009fd36c-0256-44e6-86b1-74f4db7a6a6a | call | 必需=1 | resolved | 建立 15:20:20 | 了结 15:21:15
+== 第 3 遍（fa85326b，第 5 步过）  /tmp/bot-r38k-accept/trial/home-fresh/.ds-bot/bot/coordination.sqlite
+  委派 （前台） | foreground | idle | 建立 13:20:03 | 最后更新 13:27:58 | 结束 -
+  委派 W1 | task | done | 建立 13:20:20 | 最后更新 13:21:22 | 结束 13:21:22
+  委派 （前台） | foreground | idle | 建立 13:20:47 | 最后更新 13:20:47 | 结束 -
+  委派 W2 | task | done | 建立 13:24:04 | 最后更新 13:25:46 | 结束 13:25:46
+  委派 W3 | task | done | 建立 13:26:48 | 最后更新 13:27:46 | 结束 13:27:46
+  等待 wt_call_c_5cfa3b21-51b3-47bd-b91e-9c5394de60e8 | call | 必需=1 | resolved | 建立 13:20:20 | 了结 13:21:22
+  等待 wt_call_c_28c44747-037f-4d4f-9010-72c67ffb0183 | call | 必需=1 | resolved | 建立 13:24:04 | 了结 13:25:46
+  等待 wt_call_c_6a69b0a8-1199-4920-8727-08ae21849371 | call | 必需=1 | resolved | 建立 13:26:48 | 了结 13:27:46

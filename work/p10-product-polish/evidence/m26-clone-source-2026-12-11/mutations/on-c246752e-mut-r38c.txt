@@ -1,0 +1,41 @@
+# 第 38 轮：只读复核指出的几处，改完之后的变异检查；被测提交 c246752e（干净检出；作者）
+BASELINE rc=0 116 passed, 7 subtests passed in 11.14s
+KILLED K01 库：scp 写法后面带着 ? 或 # 的那一支删了（复核第 2 条）
+    2 failed, 114 passed, 7 subtests passed in 11.19s
+    FAILED test_an_address_is_written_as_itself_unless_it_carries_a_secret
+    FAILED test_it_names_each_kind_of_address
+KILLED K02 库：scp 那一支放宽成 *@*（复核第 3 条 a）
+    2 failed, 114 passed, 7 subtests passed in 11.20s
+    FAILED test_an_address_is_written_as_itself_unless_it_carries_a_secret
+    FAILED test_it_names_each_kind_of_address
+KILLED K03 库：scp 那一支多认一个 deploy@（复核第 3 条 b）
+    2 failed, 114 passed, 7 subtests passed in 11.29s
+    FAILED test_an_address_is_written_as_itself_unless_it_carries_a_secret
+    FAILED test_it_names_each_kind_of_address
+KILLED K04 库：地址原样那一支少了 ssh://（复核第 3 条 c）
+    2 failed, 114 passed, 7 subtests passed in 11.31s
+    FAILED test_an_address_is_written_as_itself_unless_it_carries_a_secret
+    FAILED test_it_names_each_kind_of_address
+KILLED K05 演示：结论行里写地址（复核第 3 条 d）
+    1 failed, 115 passed, 7 subtests passed in 11.20s
+    FAILED test_the_conclusion_line_does_not_write_the_address
+KILLED K06 清单：缩写的比较只留一个方向（复核第 3 条 e）
+    1 failed, 115 passed, 7 subtests passed in 11.43s
+    FAILED test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+KILLED K07 清单：最后一行不看 FAIL_N（复核第 3 条 f）
+    11 failed, 105 passed, 7 subtests passed in 10.08s
+    FAILED test_a_failed_walk_line_is_read_too
+    FAILED test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+    FAILED test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+    FAILED test_a_step_that_tested_another_commit_is_reported_and_counted
+    FAILED test_an_address_given_to_the_checklist_reaches_both_steps_and_is_not_compared
+    FAILED test_an_address_with_a_query_string_reaches_the_steps_but_not_the_summary
+    FAILED test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary
+    FAILED test_an_scp_style_address_is_written_as_itself
+KILLED K08 清单：结论行只认 PASS 的写法，读不到走查的不通过行（复核第 1 条）
+    1 failed, 115 passed, 7 subtests passed in 11.39s
+    FAILED test_a_failed_walk_line_is_read_too
+KILLED K09 清单：读不到被测的提交时不设防，照旧往下比（复核第 1 条的后半）
+    1 failed, 115 passed, 7 subtests passed in 11.29s
+    FAILED test_when_the_commit_under_test_cannot_be_read_nothing_is_claimed
+# 合计 9 项：KILLED 9，SURVIVED 0，SKIPPED 0

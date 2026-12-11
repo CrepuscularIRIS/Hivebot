@@ -1,0 +1,22 @@
+start 16:12:39
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/bot-r38n-accept/trial）
+C0 gui up (cdp 9445); dialogs: nothing-to-dismiss
+chief=session-34f886d2-3dc1-42e2-b3e3-8a5082319822 worker=session-bddc864f-5f2f-44d0-9877-26b852f4044a（TEAM_TOOLS，last turn 2）
+  OK   C1  worker 开始干活（turn 2 → 3）
+kill: SIGKILL 641916 at 16:13:27
+  OK   C2  引擎停掉 1 秒后启动窗口出现失败页
+  OK   C3  Try again 后引擎回来（引擎进程 1 个），委派被暂停、等人决定: {"form":"paused","ref":"W2","reason":"interrupted_tools","kind":"needs_verification","from":"Chief","to":"TEAM_TOOLS","secs":2}
+  界面（等了 0 秒）：团队窗口里出现带 Continue 的卡片：Cancel View chat Continue
+  OK   C4  20 秒后仍在暂停（1 条），等人决定
+  OK   C5  点 Continue 后 56 秒结果文件落盘：done
+chief: {"sessionId":"session-34f886d2-3dc1-42e2-b3e3-8a5082319822","latestTurn":7,"preview":"TEAM_TOOLS 完成了（#W2）：`sleep 45` 跑满后，已在团队工作区创建 `crash-1797023585.txt`，内容确认为 `done`，全程约 45–50 秒。中途有一次 sleep 被打断，它"}
+  OK   C6  插件绑在 Chief 当前会话段上
+  OK   C6  编排面 ready
+  OK   C6  Chief 权限 = profile 默认、没被装饰
+  OK   C6  内部预设没泄露
+  OK   C7  health-check: RESULT: SuperAgent 就绪（绑定一致性未核对）
+  OK   C8-busy  Chief 忙时 new-part 被拒：busy=thinking {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+  OK   C8  Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-63b4c965-5f64-4f7e-8593-add28c3f4252"}}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo c246752e；试验目录 /tmp/bot-r38n-accept/trial）
+rc=0 16:15:20

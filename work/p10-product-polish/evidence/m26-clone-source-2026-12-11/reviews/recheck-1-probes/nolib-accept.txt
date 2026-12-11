@@ -1,0 +1,1 @@
+accept.sh：取不到 /tmp/r38-review2/nolib/scripts/lib/clone-source.sh，或者里面没有 clone_kind 函数，什么都没跑（退出码 2）。

@@ -1,0 +1,2 @@
+第五遍驱动里开场判据那一段第一次 rc=1（rerun-5-driver.out 里那一行：变异脚本的基线少了 scripts/fresh-boot.sh，H-202）。脚本补上之后在同一个提交的另一个干净检出上重跑：
+重跑 16:01:10 被测提交 c246752e 干净=[0] 检出 /tmp/bot-wt/r38k 开场判据的变异 rc=0 # 合计 4 项：KILLED 4，SURVIVED 0，SKIPPED 0 16:01:14

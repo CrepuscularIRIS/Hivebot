@@ -1,0 +1,17 @@
+# 复核者 33 项里跳过的两项（Y24、Y33），照原来的意思对着现在的写法重做；被测提交 c246752e（干净检出 /tmp/bot-wt/r38k；作者）
+BASELINE rc=0 42 passed, 7 subtests passed in 10.92s
+KILLED Y24 清单：核对的提交不是 HEAD，是 HEAD~1（照原来的意思；锚点换成提交 L 之后的那一行）
+    5 failed, 37 passed, 7 subtests passed in 11.14s
+    FAILED test_a_failed_walk_line_is_read_too
+    FAILED test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+    FAILED test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+    FAILED test_a_step_that_tested_another_commit_is_reported_and_counted
+    FAILED test_by_default_both_steps_clone_the_checkout_under_test
+KILLED Y33 清单：被测的提交读成空串（照原来的意思；锚点换成提交 L 之后的那一行）
+    5 failed, 37 passed, 7 subtests passed in 10.86s
+    FAILED test_a_failed_walk_line_is_read_too
+    FAILED test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+    FAILED test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+    FAILED test_a_step_that_tested_another_commit_is_reported_and_counted
+    FAILED test_by_default_both_steps_clone_the_checkout_under_test
+# 合计 2 项：KILLED 2，SURVIVED 0，SKIPPED 0

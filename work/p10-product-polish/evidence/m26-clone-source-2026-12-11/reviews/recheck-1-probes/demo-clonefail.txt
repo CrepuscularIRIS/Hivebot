@@ -1,0 +1,5 @@
+[14:22:10 T+.0037s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+cat: /tmp/r38-review2/nolib-run/demo2/t0: No such file or directory
+14:22:10	T+	REFUSED：不认识这个 AppImage 的文件名（fake.AppImage）：验证过的版本我才记得 sha256——换用教程「准备」一节里那个版本
+cat: /tmp/r38-review2/nolib-run/demo2/t0: No such file or directory
+14:22:10	T+	RESULT: REFUSED on 演示（退出码 3）——前提不成立，不能当通过

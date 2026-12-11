@@ -1,0 +1,4 @@
+[14:22:09 T+.0034s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+ac1-lib.sh：取不到 scripts/lib/clone-source.sh，或者里面没有 clone_kind / clone_failed_note 函数（输出里怎么称呼 clone 的地址）。HIVEBOT_REPO 指对了吗？
+cat: /tmp/r38-review2/nolib-run/demo/t0: No such file or directory
+14:22:10	T+	RESULT: ABORTED on 演示——判据没跑完，只到上面最后一行为止；不能当通过

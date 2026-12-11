@@ -1,0 +1,10 @@
+起跑 2026-12-11 15:46:05 负载 8.93 8.27 8.45 被测提交 c246752e 干净=[0]
+变异 rc=0 # 合计 87 项：KILLED 70，SURVIVED 0，SKIPPED 17 15:59:35
+开场判据的变异 rc=1 AssertionError 15:59:36
+复核那几处的变异 rc=0 # 合计 9 项：KILLED 9，SURVIVED 0，SKIPPED 0 16:01:32
+全量：442 passed, 7 subtests passed in 216.65s (0:03:36) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+检出是否干净：[] 负载 8.10 8.51 8.53 16:05:09
+全量那一段 rc=0 16:05:09
+清单那一段 rc=0（accept 自己的 rc：accept rc=0） 16:25:30
+结束时 Xvfb=0 应用=0 引擎=0 负载 8.48 8.58 8.53 16:25:30

@@ -1,0 +1,88 @@
+K-081 的诊断材料（作者；2026-12-11 第 38 轮）。原件在第 4 遍那套试验目录里（/tmp/bot-r38l-accept，不入库），这里是从原件读出来的文字。
+worker 会话（session-92eb9f89…）。15:12:40–15:14:00（第 2 步）：第 1 轮是问候，15:13:35 用 ask_user 提问（卡留在界面上，没人回答）；
+W1 在 15:12:42 到了收件箱，第 2 轮写完文件（15:13:42.58）0.3 秒后就被停引擎切断（disposed）；重启后的第 3 轮读完文件又被切断（15:14:00.57）。
+之后到 15:17:02（第 5 步的 W2）之间 worker 没有再跑过：W1 没有被续跑。
+    4 15:12:40.360 session/title {"title": "Worker", "messageSeqs": [], "source": {"kind": "user"}}
+    5 15:12:40.493 model/selection {"provider": "litellm", "model": "glm-5.3-flash"}
+    6 15:12:40.627 agent/inbox/spliced {"target": "next-turn", "start": 0, "inserted": [{"content": [{"type": "text", "text": "[Bot team setup]\nChief just created you for the user. Why you exist: The user wants a file boot-check.txt containing \"ok\" created via a wor
+    7 15:12:40.628 turn/start {"turn": 1}
+    8 15:12:40.629 agent/inbox/spliced {"target": "next-turn", "start": 0, "removedCount": 1, "inserted": []}
+    9 15:12:40.731 step/start {"turn": 1, "step": 1}
+   10 15:12:40.733 system/message {"turn": 1, "step": 1, "message": {"role": "system", "content": [{"type": "text", "text": "You are an AI agent powered by DeepSeek Harness.\n\nYou are a coding agent powered by the glm-5.3-flash model.\n\n## How your Bot team work
+   11 15:12:40.733 user/message {"content": [{"type": "text", "text": "## Your memory (MEMORY.md)\n(nothing saved yet)\n\n## Team memory, shared by every Bot (team/MEMORY.md)\n(nothing saved yet)"}], "source": {"kind": "ds-bot-own-memory", "form": "snapshot", "e
+   12 15:12:40.734 user/message {"content": [{"type": "text", "text": "[Bot team setup]\nChief just created you for the user. Why you exist: The user wants a file boot-check.txt containing \"ok\" created via a worker Bot, not by the Main Bot.\nGreet the user in 
+   13 15:12:40.735 user/message {"content": [{"type": "text", "text": "<system-reminder>\nThe following information describes your current session:\n\nCurrent working directory: \"/tmp/bot-r38l-accept/trial/home-fresh/.ds-bot/bot/workspace\".\n\nCurrent DSH file
+   14 15:12:40.735 user/message {"content": [{"type": "text", "text": "<system-reminder>\nA skill is a reusable set of task-specific instructions. The following skills are available in this session:\n\n<available_skills>\n- `ds-bot-maintenance`: Diagnose, inspec
+   15 15:12:40.736 user/message {"content": [{"type": "text", "text": "Time sampled while preparing turn 1, step 1: 2026-12-11T15:12:40-05:00[America/New_York]\nBrowser time zone for this request: unavailable. Ask the user to clarify otherwise-unqualified dates 
+   18 15:12:42.860 agent/inbox/spliced {"target": "next-turn", "start": 0, "inserted": [{"content": [{"type": "text", "text": "[Work #W1 from Chief · reply closes work; call ask_back if blocked]\nCreate a file named boot-check.txt in your working directory containing e
+   19 15:13:35.884 assistant/message {"turn": 1, "step": 1, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "Let me understand my situation. I'm Worker, a Bot on the user's team. My team setup says: \"Chief just created you for the user. Wh
+   20 15:13:35.887 tool/call {"turn": 1, "step": 1, "callId": "call_af3e4e82ab9f470ab786b13d", "name": "ask_user", "arguments": "{\"allowCustom\":true,\"options\":[{\"description\":\"Write the file with 'ok', as I was set up for\",\"label\":\"Create boot-chec
+   21 15:13:35.900 tool/result {"turn": 1, "step": 1, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_af3e4e82ab9f470ab786b13d"}, "toolCallId": "call_af3e4e82ab9f470ab786b13d", "content": [{"type": "text", "text": "The card is on screen; 
+   22 15:13:35.901 step/end {"turn": 1, "step": 1}
+   23 15:13:35.901 turn/end {"turn": 1, "reason": {"kind": "completed"}}
+   24 15:13:35.904 turn/start {"turn": 2}
+   25 15:13:35.906 agent/inbox/spliced {"target": "next-turn", "start": 0, "removedCount": 1, "inserted": []}
+   26 15:13:36.070 step/start {"turn": 2, "step": 1}
+   27 15:13:36.072 user/message {"content": [{"type": "text", "text": "[Work #W1 from Chief · reply closes work; call ask_back if blocked]\nCreate a file named boot-check.txt in your working directory containing exactly the word: ok\n\nThen verify it: read the f
+   28 15:13:42.569 assistant/message {"turn": 2, "step": 1, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "Chief delegated a task: create boot-check.txt in my working directory containing exactly \"ok\", then verify by reading back. Repor
+   29 15:13:42.571 tool/call {"turn": 2, "step": 1, "callId": "call_18ff9dfcbb434d0085713de8", "name": "write", "arguments": "{\"content\":\"ok\",\"file_path\":\"boot-check.txt\"}"}
+   30 15:13:42.584 tool/result {"turn": 2, "step": 1, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_18ff9dfcbb434d0085713de8"}, "toolCallId": "call_18ff9dfcbb434d0085713de8", "content": [{"type": "text", "text": "<path>/tmp/bot-r38l-acc
+   31 15:13:42.585 step/end {"turn": 2, "step": 1}
+   32 15:13:42.657 step/start {"turn": 2, "step": 2}
+   33 15:13:42.903 assistant/attempt {"turn": 2, "step": 2, "stream": []}
+   34 15:13:42.904 step/end {"turn": 2, "step": 2}
+   35 15:13:42.904 turn/end {"turn": 2, "reason": {"kind": "aborted", "reason": {"kind": "disposed"}}}
+   36 15:13:56.022 session/end-seed {}
+   37 15:13:56.057 agent/inbox/spliced {"target": "next-turn", "start": 0, "inserted": [{"content": [{"type": "text", "text": "DeepSeek Harness restarted while you were working on this, so your last turn stopped before it finished. Check what is already done (files, co
+   38 15:13:56.067 turn/start {"turn": 3}
+   39 15:13:56.071 agent/inbox/spliced {"target": "next-turn", "start": 0, "removedCount": 1, "inserted": []}
+   40 15:13:56.314 step/start {"turn": 3, "step": 1}
+   41 15:13:56.317 user/message {"content": [{"type": "text", "text": "DeepSeek Harness restarted while you were working on this, so your last turn stopped before it finished. Check what is already done (files, commands, messages) before you repeat anything, the
+   43 15:13:58.820 assistant/message {"turn": 3, "step": 1, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "The harness restarted mid-turn. I had written boot-check.txt. The write succeeded (returned a path). Now I should verify by reading
+   44 15:13:58.823 tool/call {"turn": 3, "step": 1, "callId": "call_78f3caaa40094f7d83b0c0fa", "name": "read", "arguments": "{\"file_path\":\"boot-check.txt\"}"}
+   45 15:13:58.839 tool/result {"turn": 3, "step": 1, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_78f3caaa40094f7d83b0c0fa"}, "toolCallId": "call_78f3caaa40094f7d83b0c0fa", "content": [{"type": "text", "text": "<path>/tmp/bot-r38l-acc
+   46 15:13:58.840 step/end {"turn": 3, "step": 1}
+   47 15:13:58.906 step/start {"turn": 3, "step": 2}
+   48 15:14:00.567 assistant/message {"turn": 3, "step": 2, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "The file was created before the restart ("}], "source": {"kind": "model", "provider": "litellm", "model": "glm-5.3-flash"}, "id": "
+   49 15:14:00.568 step/end {"turn": 3, "step": 2}
+   50 15:14:00.568 turn/end {"turn": 3, "reason": {"kind": "aborted", "reason": {"kind": "disposed"}}}
+
+15:17:02–15:18:39（第 5 步）：第 4 轮做 W2 时引擎被杀，第 5 轮续跑做完（W2 在 15:18:39 了结）。
+   58 15:17:02.795 assistant/message {"turn": 4, "step": 1, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "Chief wants me to:\n1. Run `sleep 45` in the workspace\n2. Then create crash-1797020201.txt with \"done\"\n3. Verify by reading bac
+   59 15:17:02.797 tool/call {"turn": 4, "step": 1, "callId": "call_9a2fd1bb44e340bf85fa65f5", "name": "bash", "arguments": "{\"command\":\"sleep 45\",\"description\":\"Sleep for 45 seconds as instructed\",\"workdir\":\"/tmp/bot-r38l-accept/trial/home-fresh/.
+   60 15:17:02.805 job/registered {"jobId": "bash-9b9ac2c6b09144e0", "owner": "session-92eb9f89-b322-40ee-88b9-2ce06c243913", "kind": "bash", "label": "sleep 45", "startedAt": 1797020222805, "toolCall": {"callId": "call_9a2fd1bb44e340bf85fa65f5", "rootCallId": "ca
+   61 15:17:02.805 tool/result {"turn": 4, "step": 1, "message": {"id": "interrupted-tool-result-call_9a2fd1bb44e340bf85fa65f5-60", "role": "tool", "toolCallId": "call_9a2fd1bb44e340bf85fa65f5", "isError": true, "source": {"kind": "tool", "callId": "call_9a2fd1
+   62 15:17:02.805 step/end {"turn": 4, "step": 1}
+   63 15:17:02.805 turn/end {"turn": 4, "reason": {"kind": "interrupted"}}
+   64 15:17:35.374 session/end-seed {}
+   65 15:17:35.391 agent/inbox/spliced {"target": "next-turn", "start": 0, "inserted": [{"content": [{"type": "text", "text": "(continue work)"}], "source": {"kind": "bot", "form": "relay", "role": "request", "exchangeId": "coord:f05b1848-7785-438f-8d35-9ff976206d61:re
+   66 15:17:35.399 turn/start {"turn": 5}
+   67 15:17:35.403 agent/inbox/spliced {"target": "next-turn", "start": 0, "removedCount": 1, "inserted": []}
+   68 15:17:35.528 step/start {"turn": 5, "step": 1}
+   69 15:17:35.531 user/message {"content": [{"type": "text", "text": "(continue work)"}], "source": {"kind": "bot", "form": "relay", "role": "request", "exchangeId": "coord:f05b1848-7785-438f-8d35-9ff976206d61:rev1:seq1:a2", "transferId": "coord:f05b1848-7785-4
+   71 15:17:44.683 assistant/message {"turn": 5, "step": 1, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "The bash sleep 45 was interrupted and no result was durably recorded. The semantics: sleep is idempotent and has no side effects, s
+   72 15:17:44.686 tool/call {"turn": 5, "step": 1, "callId": "call_aca4fb7734d6430c915bcd81", "name": "bash", "arguments": "{\"command\":\"sleep 45\",\"description\":\"Sleep for 45 seconds as instructed\",\"timeoutMs\":90000,\"workdir\":\"/tmp/bot-r38l-accep
+   73 15:17:44.711 job/registered {"jobId": "bash-cfb31b78aa794b5e", "owner": "session-92eb9f89-b322-40ee-88b9-2ce06c243913", "kind": "bash", "label": "sleep 45", "startedAt": 1797020264711, "toolCall": {"callId": "call_aca4fb7734d6430c915bcd81", "rootCallId": "ca
+   74 15:17:49.717 tool/result {"turn": 5, "step": 1, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_aca4fb7734d6430c915bcd81"}, "toolCallId": "call_aca4fb7734d6430c915bcd81", "content": [{"type": "text", "text": "[still running after 50
+   75 15:17:49.719 step/end {"turn": 5, "step": 1}
+   76 15:17:49.845 step/start {"turn": 5, "step": 2}
+   77 15:17:53.393 assistant/message {"turn": 5, "step": 2, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "The sleep moved to background job bash-cfb31b78aa794b5e. I need to wait for it to finish. The instructions say don't busy-poll; I'm
+   78 15:17:53.395 tool/call {"turn": 5, "step": 2, "callId": "call_b2a1604c47e14d0fa125e547", "name": "job_output", "arguments": "{\"job_id\":\"bash-cfb31b78aa794b5e\",\"timeout_ms\":60000,\"wait\":true}"}
+   79 15:18:29.744 job/settled {"jobId": "bash-cfb31b78aa794b5e", "owner": "session-92eb9f89-b322-40ee-88b9-2ce06c243913", "kind": "bash", "label": "sleep 45", "startedAt": 1797020264711, "toolCall": {"callId": "call_aca4fb7734d6430c915bcd81", "rootCallId": "ca
+   80 15:18:29.747 tool/result {"turn": 5, "step": 2, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_b2a1604c47e14d0fa125e547"}, "toolCallId": "call_b2a1604c47e14d0fa125e547", "content": [{"type": "text", "text": "(no new output)\n[statu
+   81 15:18:29.749 step/end {"turn": 5, "step": 2}
+   82 15:18:29.856 step/start {"turn": 5, "step": 3}
+   83 15:18:34.558 assistant/message {"turn": 5, "step": 3, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "The sleep 45 completed with exit code 0. Now step 2: create crash-1797020201.txt containing exactly \"done\", then verify by readin
+   84 15:18:34.560 tool/call {"turn": 5, "step": 3, "callId": "call_0e4f3fe917694dc1b85857ad", "name": "write", "arguments": "{\"content\":\"done\",\"file_path\":\"/tmp/bot-r38l-accept/trial/home-fresh/.ds-bot/bot/workspace/crash-1797020201.txt\"}"}
+   85 15:18:34.573 tool/result {"turn": 5, "step": 3, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_0e4f3fe917694dc1b85857ad"}, "toolCallId": "call_0e4f3fe917694dc1b85857ad", "content": [{"type": "text", "text": "<path>/tmp/bot-r38l-acc
+   86 15:18:34.575 step/end {"turn": 5, "step": 3}
+   87 15:18:34.698 step/start {"turn": 5, "step": 4}
+   88 15:18:36.571 assistant/message {"turn": 5, "step": 4, "message": {"role": "assistant", "content": [{"type": "tool-call", "id": "call_1ed6a01ca0ad4519b3f6266c", "name": "read", "arguments": "{\"file_path\":\"/tmp/bot-r38l-accept/trial/home-fresh/.ds-bot/bot/work
+   89 15:18:36.573 tool/call {"turn": 5, "step": 4, "callId": "call_1ed6a01ca0ad4519b3f6266c", "name": "read", "arguments": "{\"file_path\":\"/tmp/bot-r38l-accept/trial/home-fresh/.ds-bot/bot/workspace/crash-1797020201.txt\"}"}
+   90 15:18:36.581 tool/result {"turn": 5, "step": 4, "message": {"role": "tool", "source": {"kind": "tool", "callId": "call_1ed6a01ca0ad4519b3f6266c"}, "toolCallId": "call_1ed6a01ca0ad4519b3f6266c", "content": [{"type": "text", "text": "<path>/tmp/bot-r38l-acc
+   91 15:18:36.582 step/end {"turn": 5, "step": 4}
+   92 15:18:36.667 step/start {"turn": 5, "step": 5}
+   93 15:18:39.684 assistant/message {"turn": 5, "step": 5, "message": {"role": "assistant", "content": [{"type": "reasoning", "text": "Both steps done in order. Report to Chief, closing W2."}, {"type": "text", "text": "W2 complete, both steps in order:\n1. `sleep 45
+   94 15:18:39.686 step/end {"turn": 5, "step": 5}
+   95 15:18:39.690 workspace/changes {"turn": 5}
+   96 15:18:39.691 turn/end {"turn": 5, "reason": {"kind": "completed"}}

@@ -1,0 +1,153 @@
+# 复审者的变异检查（review-r38b）；被测提交 c246752e（干净检出 /tmp/bot-wt/r38k）；共 33 项
+BASELINE rc=0 42 passed, 7 subtests passed in 11.25s
+KILLED   Y01 库：带令牌那一支要求有冒号（只有用户名的 ssh:// 地址原样写）
+         3 failed, 39 passed, 7 subtests passed in 11.09s
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_an_address_is_written_as_itself_unless_it_may_carry_a_secret
+           red: test_it_names_each_kind_of_address
+KILLED   Y02 库：查询串那一支只剩 ?，# 的地址原样写
+         7 failed, 35 passed, 7 subtests passed in 11.26s
+           red: test_a_failure_note_names_the_exit_code_and_the_kind_but_not_the_address
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_an_address_is_written_as_itself_unless_it_may_carry_a_secret
+           red: test_an_address_with_a_query_string_reaches_the_steps_but_not_the_summary
+           red: test_it_names_each_kind_of_address
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y03 库：地址原样那一支删了（http/https/git/ssh 都说成本地检出）
+         5 failed, 37 passed, 7 subtests passed in 11.22s
+           red: test_an_address_given_to_the_checklist_reaches_both_steps_and_is_not_compared
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_it_names_each_kind_of_address
+           red: test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept
+KILLED   Y04 库：scp 那一支放宽成任何 @ 开头（@ 前面不一定是 git）
+         2 failed, 40 passed, 7 subtests passed in 11.00s
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_it_names_each_kind_of_address
+KILLED   Y05 库：地址原样那一支少了 ssh://（不带用户名的 ssh:// 说成本地检出）
+         2 failed, 40 passed, 7 subtests passed in 11.17s
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_it_names_each_kind_of_address
+KILLED   Y06 库：带令牌那一支只剩 https 和 ssh（http://、git:// 的令牌地址原样写）
+         4 failed, 38 passed, 7 subtests passed in 11.04s
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_an_address_is_written_as_itself_unless_it_may_carry_a_secret
+           red: test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary
+           red: test_it_names_each_kind_of_address
+KILLED   Y07 库：scp 那一支多了别的用户名 deploy@（用户名原样写）
+         2 failed, 40 passed, 7 subtests passed in 11.23s
+           red: test_an_address_is_written_as_itself_unless_it_carries_a_secret
+           red: test_it_names_each_kind_of_address
+KILLED   Y08 走查：clone 失败时 git 的报错照收（地址不进输出也不换掉）
+         2 failed, 40 passed, 7 subtests passed in 11.09s
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y09 走查：地址可以写时 clone 失败也不收 git 的报错
+         1 failed, 41 passed, 7 subtests passed in 11.13s
+           red: test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept
+KILLED   Y10 走查：那一句追加在 git 的报错后面（报错还在文件里）
+         2 failed, 40 passed, 7 subtests passed in 11.14s
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y11 走查：那一句的两个参数写反了
+         2 failed, 40 passed, 7 subtests passed in 11.16s
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y12 走查：条件写反（地址可以写时才换掉报错）
+         3 failed, 39 passed, 7 subtests passed in 11.01s
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+           red: test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept
+KILLED   Y13 演示：D1 那一行照写地址
+         6 failed, 36 passed, 7 subtests passed in 11.23s
+           red: test_an_address_is_written_as_itself_unless_it_may_carry_a_secret
+           red: test_it_names_the_checkout_it_is_pointed_at_without_its_path
+           red: test_the_clone_url_can_be_pointed_at_a_checkout
+           red: test_the_conclusion_line_does_not_write_the_address
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y14 演示：clone 失败时 git 的报错照收
+         4 failed, 38 passed, 7 subtests passed in 11.19s
+           red: test_an_address_is_written_as_itself_unless_it_may_carry_a_secret
+           red: test_the_conclusion_line_does_not_write_the_address
+           red: test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output
+           red: test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output
+KILLED   Y15 演示：地址可以写时 clone 失败也不收 git 的报错
+         2 failed, 40 passed, 7 subtests passed in 11.08s
+           red: test_the_conclusion_line_does_not_write_the_address
+           red: test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept
+KILLED   Y16 演示：clone 成功那一行也写地址
+         2 failed, 40 passed, 7 subtests passed in 11.13s
+           red: test_it_names_the_checkout_it_is_pointed_at_without_its_path
+           red: test_the_conclusion_line_does_not_write_the_address
+KILLED   Y17 演示：结论行的标签里写地址（repo 后面多一句 clone 来源）
+         1 failed, 41 passed, 7 subtests passed in 11.07s
+           red: test_the_conclusion_line_does_not_write_the_address
+KILLED   Y18 演示：地址不是当位置参数交给 git clone（拼进命令串）
+         3 failed, 39 passed, 7 subtests passed in 11.14s
+           red: test_it_names_the_checkout_it_is_pointed_at_without_its_path
+           red: test_the_clone_url_can_be_pointed_at_a_checkout
+           red: test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept
+KILLED   Y19 清单：对不上也不多算不一致
+         1 failed, 41 passed, 7 subtests passed in 11.08s
+           red: test_a_step_that_tested_another_commit_is_reported_and_counted
+KILLED   Y20 清单：没读到结论行也算不一致
+         1 failed, 41 passed, 7 subtests passed in 10.85s
+           red: test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+KILLED   Y21 清单：设了 ACCEPT_CLONE_URL 也核对
+         7 failed, 35 passed, 7 subtests passed in 10.85s
+           red: test_a_failed_walk_line_is_read_too
+           red: test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+           red: test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+           red: test_a_step_that_tested_another_commit_is_reported_and_counted
+           red: test_an_address_given_to_the_checklist_reaches_both_steps_and_is_not_compared
+           red: test_by_default_both_steps_clone_the_checkout_under_test
+           red: test_when_the_commit_under_test_cannot_be_read_nothing_is_claimed
+KILLED   Y22 清单：读的是第一行结论，不是最后一行
+         5 failed, 37 passed, 7 subtests passed in 11.09s
+           red: test_a_failed_walk_line_is_read_too
+           red: test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+           red: test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+           red: test_a_step_that_tested_another_commit_is_reported_and_counted
+           red: test_by_default_both_steps_clone_the_checkout_under_test
+KILLED   Y23 清单：缩写比较只留一个方向（克隆下来的那份更长时认不出）
+         1 failed, 41 passed, 7 subtests passed in 11.00s
+           red: test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+SKIPPED Y24 清单：核对的提交不是 HEAD，是 HEAD~1（锚点对上 0 处，应 1 处）
+KILLED   Y25 清单：核对只做第 11 步，不做第 12 步
+         3 failed, 39 passed, 7 subtests passed in 11.09s
+           red: test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+           red: test_a_step_that_tested_another_commit_is_reported_and_counted
+           red: test_by_default_both_steps_clone_the_checkout_under_test
+SKIPPED Y33 清单：被测的提交读成空串（锚点对上 0 处，应 1 处）
+KILLED   Y26 清单：不一致多算了，但退出码不管它（最后那一行去掉 FAIL_N 的条件）
+         11 failed, 31 passed, 7 subtests passed in 9.93s
+           red: test_a_failed_walk_line_is_read_too
+           red: test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit
+           red: test_a_step_that_never_reached_its_conclusion_line_is_only_reported
+           red: test_a_step_that_tested_another_commit_is_reported_and_counted
+           red: test_an_address_given_to_the_checklist_reaches_both_steps_and_is_not_compared
+           red: test_an_address_with_a_query_string_reaches_the_steps_but_not_the_summary
+           red: test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary
+           red: test_an_scp_style_address_is_written_as_itself
+KILLED   Y27 soak：PASS 那一行不带话
+         1 failed, 41 passed, 7 subtests passed in 11.10s
+           red: test_the_result_lines_carry_that_warning
+KILLED   Y28 soak：FAIL 那一行不带话
+         1 failed, 41 passed, 7 subtests passed in 11.07s
+           red: test_the_result_lines_carry_that_warning
+KILLED   Y29 soak：带不带话看的是收之后的个数
+         1 failed, 41 passed, 7 subtests passed in 10.92s
+           red: test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home
+KILLED   Y30 soak：那句话的字改了（「退干净了」少了「了」）
+         2 failed, 40 passed, 7 subtests passed in 10.96s
+           red: test_the_cleanup_says_so_when_it_never_saw_its_own_engine
+           red: test_the_result_lines_carry_that_warning
+KILLED   Y31 库：匹配 DSH_HOME 不认行首
+         1 failed, 41 passed, 7 subtests passed in 11.16s
+           red: test_a_variable_whose_name_ends_with_dsh_home_is_not_mistaken_for_dsh_home
+KILLED   Y32 库：环境变量不按 NUL 拆行（只在 DSH_HOME 排第一个时才认得）
+         3 failed, 39 passed, 7 subtests passed in 9.86s
+           red: test_a_variable_whose_name_ends_with_dsh_home_is_not_mistaken_for_dsh_home
+           red: test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home
+           red: test_with_a_home_it_lists_only_the_engines_started_on_that_home
+# 合计 33 项：KILLED 31，SURVIVED 0，SKIPPED 2

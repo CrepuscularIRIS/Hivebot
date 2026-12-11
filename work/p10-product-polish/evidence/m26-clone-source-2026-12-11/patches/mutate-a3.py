@@ -7,6 +7,8 @@ shutil.rmtree(work, ignore_errors=True)
 os.makedirs(work + '/scripts/tests', exist_ok=True)
 shutil.copy(src + '/scripts/fresh_boot_evidence.py', work + '/scripts/')
 shutil.copy(src + '/scripts/tests/fresh_boot_evidence_test.py', work + '/scripts/tests/')
+# 第 38 轮只读复核之后：fresh_boot_evidence_test.py 里等 W1 做完的那几条要读 scripts/fresh-boot.sh（第五遍的驱动里基线因为少了这一个文件挂过一次，H-202）
+shutil.copy(src + '/scripts/fresh-boot.sh', work + '/scripts/')
 base = io.open(work + '/scripts/fresh_boot_evidence.py', encoding='utf-8').read()
 def run():
     r = subprocess.run([sys.executable, '-m', 'pytest', '-q', '-p', 'no:cacheprovider', 'scripts/tests/fresh_boot_evidence_test.py'], cwd=work, capture_output=True, text=True, env={k: v for k, v in os.environ.items() if not k.startswith('DSH_')})
@@ -21,7 +23,9 @@ MUTS = [
  ('J03', '有 kickoff relay 就当开过场', '    opened_before_human = first_open is not None and (first_human is None or first_open < first_human)', '    opened_before_human = any(_is_kickoff_relay(e) for e in evs) or (first_open is not None and (first_human is None or first_open < first_human))'),
  ('J04', '第一锚也放松：人格字样在人之后直接算 PASS', '            if first_human is None or i < first_human:\n                return "PASS"', '            if True:\n                return "PASS"'),
 ]
-out = ['# 第 38 轮：开场判据 A3（scripts/fresh_boot_evidence.py）的变异检查；被测提交 e1de334c + 本提交的改动（作者；只改 fresh_boot_evidence.py 的判定，按字节还原）']
+import subprocess
+HEAD = subprocess.run(['git', '-C', src, 'rev-parse', '--short=8', 'HEAD'], capture_output=True, text=True).stdout.strip()
+out = ['# 第 38 轮：开场判据 A3（scripts/fresh_boot_evidence.py）的变异检查；被测提交 %s（干净检出；作者；只改 fresh_boot_evidence.py 的判定，按字节还原）' % HEAD]
 out.append('BASELINE rc=%d %s' % (rc, summ))
 killed = 0
 for name, what, a, b in MUTS:

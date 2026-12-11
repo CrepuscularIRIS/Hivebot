@@ -1,0 +1,13 @@
+K-081 的诊断材料（作者；2026-12-11 第 38 轮）。原件在第 4 遍那套试验目录里（/tmp/bot-r38l-accept，不入库），这里是从原件读出来的文字。
+DS-Bot 0.4.7（node_modules/ds-bot/src/host/parts.js）里手动 New part 被拒的两处，和「还有活动」的判定（只引关键行）：
+  2064: if (typeof existingDb.getWorkBySessionId === 'function') addWork(existingDb.getWorkBySessionId(id))
+  2066: addWork(existingDb.getForegroundWork(place.botId))
+  2069: for (const work of works) {
+  2070: const openRequired = existingDb.listWaits({ workId: work.workId, status: 'open', limit: null })
+  2071: .filter(wait => wait && wait.required !== false)
+  2072: if (openRequired.length > 0) {
+  2073: if (!reasons.includes('waiting-work')) reasons.push('waiting-work')
+  2803: const isAgentIdle = agent => agent.status === 'idle' && rt.live?.get(agent.id)?.turn === undefined
+  6420: if (!isAgentIdle(agent)) throw new Error('Wait for the current turn to finish before starting a new part')
+  6455: if (manualClean && activeWorkSignals(agent).hasLiveActivity) {
+  6456: throw new Error('Wait for the current turn to finish before starting a new part')

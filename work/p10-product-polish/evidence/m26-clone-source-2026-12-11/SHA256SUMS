@@ -103,6 +103,15 @@ f0f4fcdeb15e4f949102bd15f2229e1883444a980e04bf442978449f161acb6b  ./rerun-soak/s
 bde0d1488e6bd93f56712cbc41bcaf09188e6ec898eecb414bbc1aac30a9438b  ./rerun-soak/soak-out/soak.out
 e44b34ee84b481499ad0afc345840e38ca3a0fea434e4ee782165f61c17ed5d5  ./rerun-soak/soak.driver
 25c4e4dfcc9e140371f09e952e8fc5cfab9c270b3b7d2f864ba3216b0c1af5a1  ./rerun-soak/soak.out
+da1fa639b345a8ab52e0f260b2b577b9532bc84571d0c355a01fea60542824b7  ./reviews/README.md
+ee39f2e417c829d7822d78251639d8343528a8c3c198a40112f4faa68b441e6a  ./reviews/model-check.out
+61569079e39a2b309276f34c09535d3dd6878e19f423bc8377878c6e819f903a  ./reviews/mut-author-rerun.txt
+17539bfae87812bd76685fc0ec52e33ce5e6c644ec9f709f06255599f6baad89  ./reviews/mut-review-b.txt
+d0cfe5f86b2d5a927626434eeda964b05a8ecdb800ce9a4cd4718a7081c40a8c  ./reviews/mut-review.txt
+987839dec642399588648964c7ebed97b7a877186448ca898a8b2e15548bac8c  ./reviews/mutate-review-b.py
+6b1414a56f94f55846f36d05b80089c8991ec9d06ed6f23903a3f7f9b0dc07d6  ./reviews/mutate-review.py
+fc83ac585c72e12f32edb13bdc45a39d9db48126dbfff780689a08bb015acd43  ./reviews/review-1-notes.md
+2a2bfeece2c285c24aae5becf679d28b437a1d1ed87a525f75d4ed3afe747cec  ./reviews/walk_probe.py
 e07e86359b513006a8a5977707e6bbe7cce1f703a1bf905243d6e168d938112b  ./tdd/green-1-seven-tests-failed.txt
 06c0c9bb75b533059b8e61da61acdc05d357538ca80539015699dd090ff17c03  ./tdd/green-2.txt
 dac6921d40a2734af707ec7e5a0073f9e250e645d9156d16062a86e9754f9578  ./tdd/green-3.txt

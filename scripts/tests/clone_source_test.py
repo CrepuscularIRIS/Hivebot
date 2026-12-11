@@ -202,6 +202,7 @@ class CloneKindLib(unittest.TestCase):
         lib = LIB.read_text(encoding="utf-8")
         self.assertIn('scripts/lib/clone-source.sh', lib)
         self.assertIn("declare -F clone_kind", lib)
+        self.assertIn("declare -F clone_failed_note", lib)       # 两个函数都要认：失败时靠后一个换掉 git 的报错
         self.assertIn('scripts/lib/clone-source.sh', ACCEPT.read_text(encoding="utf-8"))
         self.assertIn("declare -F clone_kind", ACCEPT.read_text(encoding="utf-8"))
 

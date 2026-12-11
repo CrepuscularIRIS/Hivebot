@@ -56,7 +56,7 @@ class NewpartIdle(unittest.TestCase):
     def test_the_poll_interval_and_the_default_timeout_are_pinned(self):
         """每 3 秒试一次、默认 60 秒：这两个数写在说明里（测试里为了快自己定成 5 毫秒，所以这里对原文断言）。"""
         text = PROBE.read_text(encoding="utf-8")
-        self.assertIn("const NEWPART_POLL_MS = 3000", text)
+        self.assertIn("const NEWPART_POLL_MS = 3000\n", text)      # 连着换行符一起比：「3000」是「30000」的子串，只比子串钉不住
         self.assertIn("Number(a2 || 60000)", text)
 
     def test_the_old_timeout_wording_is_gone(self):

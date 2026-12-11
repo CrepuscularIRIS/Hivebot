@@ -324,6 +324,18 @@ def test_the_walk_cleanup_only_waits_for_what_it_started():
     assert body.count('wait_gone ||') == 1, body
 
 
+def test_the_walk_marks_the_app_as_up_right_after_starting_it():
+    # 写法（第 37 轮只读审查存活的变异）：APP_UP=1 紧跟在启动那一行后面。挪到「等应用就绪」之后的话，
+    # 应用起来了、却没等到就绪的那条路上，收尾会当成没起过应用，不去等它退出。
+    text = (REPO / MP).read_text(encoding='utf-8')
+    lines = text.split('\n')
+    start = next(i for i, l in enumerate(lines) if 'setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT"' in l)
+    assert lines[start + 1].strip() == 'APP_UP=1', lines[start:start + 2]
+    ready = next(i for i, l in enumerate(lines) if 'hands ready 60000' in l)
+    assert start + 1 < ready, (start, ready)
+    assert sum(1 for l in lines if l.strip() == 'APP_UP=1') == 1
+
+
 def _under_a_harness_whose_command_line_mentions_the_app(script):
     # 一个不是 bash 的祖先进程，命令行里带着应用解包目录的字样（跑测试的外壳、计时器、编辑器都会这样）
     prog = '"squashfs-root/dsbot"; import subprocess, sys; sys.exit(subprocess.call(["bash", sys.argv[1]]))'

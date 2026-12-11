@@ -53,12 +53,13 @@ for _ in $(seq 1 30); do
 done
 # 开、关设置窗都等到为止（K-073）。原来是点左下角、sleep 1.5、点 Settings、sleep 3，关的时候 sleep 1：机器慢的时候设置窗还没开就去点下一项、
 #   读 R1 了，或者还没关就去点底栏的插件图标。
-#   左下角那个钮每点一次，菜单开或关一次：所以先等菜单里的 Settings 出现（最多 3 秒），没出现再点一次，最多 8 轮。
+#   左下角那个钮每点一次，菜单开或关一次：所以先等菜单里的 Settings 出现（最多 8 秒），没出现再点一次，最多 8 轮。
+#   （原来只等 3 秒：nav-dump 那一遍点了 2 秒菜单还没出来，不宽裕——第 37 轮只读审查。）
 open_settings() {
   local i
   for i in $(seq 1 8); do
     $P xy 30 827 >/dev/null
-    page_wait_eval 3 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
+    page_wait_eval 8 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
   done
   $P click button 'Settings' >/dev/null 2>&1
   # 设置窗的左栏画出来（Team 那一项在；它的文字是「Team」加换行加角标，只比第一行）才算打开
@@ -102,7 +103,8 @@ else
   # 在已经打开的设置窗 Team 页里点那个 Bot 的那一行。不用探针的「按文字精确匹配」——那会命中侧栏里同名的会话行，把设置窗留在后面、
   # 回到聊天页；聊天页上没有 Agent preset 那一块，于是「找不到下拉」。同一个名字在 Team 页上出现两次：页签里的 chip（只有名字）和
   # 列表里的行（名字 + 模型，两行）——取后面那个。
-  # 页面出错和「找不到」分开判：探针出错时不看返回是不是空。名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
+  # 页面出错和「找不到」分开判：探针出错时不看返回是不是空；探针自己的退出码是 1 时 page_wait_eval 回 125（1 只表示「没等到」），下面按退出码分。
+  #   名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
   XYERR="$(mktemp)"   # 这个临时文件在 cleanup 里删（测试钉着 cleanup 必须是最后挂的那个 EXIT trap：再挂一个会把它顶掉）
   XYR="$(page_wait_eval 15 "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYRC=$?

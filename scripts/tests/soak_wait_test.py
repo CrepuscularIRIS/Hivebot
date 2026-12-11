@@ -184,6 +184,14 @@ class MedianIsSorted(unittest.TestCase):
         self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
         self.assertEqual(json.loads(proc.stdout), [12000, 2000, 2500, 5000, 0])
 
+    def test_the_median_ignores_values_that_are_not_finite_numbers(self):
+        # 第 37 轮只读审查存活的变异：去掉 Number.isFinite 那一层过滤，没有测试变红。NaN、Infinity 排不进序，会把中位数带坏
+        code = ("import { median } from " + json.dumps(WAIT.as_uri()) + "; "
+                "console.log(JSON.stringify([[NaN, 3000, 1000], [NaN, Infinity], [Infinity, -Infinity, 4000]].map((a) => median(a))))")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
+        self.assertEqual(json.loads(proc.stdout), [2000, 0, 4000])
+
     def test_soak_uses_it_for_the_summary_and_the_slowdown_check(self):
         text = SOAK.read_text(encoding="utf-8")
         self.assertIn("median, ", text[text.index("import {"):text.index("} from './soak-wait.mjs'")])
@@ -225,13 +233,30 @@ class SoakUsesTheSharedWaits(unittest.TestCase):
         # 现在三处都是这一步没测到：记一条不过、这个单元不计通过
         self.has("if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }")
         self.assertNotIn("if (rec.busyMs < 0) log(", self.text, "没等到 worker 开工还是只打一行日志、照样中断")
-        self.has("if (!stopped) { fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）'); return }")
+        # 没做成那一步：记一条不过，这个单元就到这里（不接着当它重启过了）。但引擎这时多半已经停了——先把旧的清掉、把引擎拉起来，
+        # 后面的单元才不会都报「会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        self.assertIn("fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')", block)
+        self.assertIn("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }", block)
+        self.assertIn("if (!(await startEngine('没做成那一步之后'))) throw new Error('ENGINE_DOWN')", block)
+        self.assertTrue(block.rstrip().endswith("return\n    }"), block)
+        self.assertNotIn("waitPausedOrFile(", block, "这一步没做成的单元不接着测中断之后的事")
+        self.assertNotIn("if (!stopped) { fail(", self.text, "没做成就直接 return、不起引擎的旧写法")
+        # 重启没起来就停（第 37 轮只读审查存活的变异：这一行不等结果，没有测试变红）
+        self.has("if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')")
         self.has("const stopped = rec.kind === 'graceful-stop' ? await stopGracefully(")
 
     def test_the_engines_left_behind_are_counted_as_a_failure_once(self):
         # K-072：单元收尾等会话尾超时原来记两条 FAIL（fail() 一次、rec.ok=false 一次）；现在只让这个单元不过
         self.has("rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0")
         self.has("!rec.leftoverPaused && rec.tailsAtEnd")
+
+    def test_rotation_records_when_the_chief_never_quiets_down_first(self):
+        # 第 37 轮只读审查：轮转前等 Chief 空下来的返回值原来没人接（基线就有）——超时了也不记
+        self.has("if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')")
+        self.assertNotIn("  await waitQuiet(chief, 120000, '轮转前等 Chief')\n", self.text, "轮转前等 Chief 的结果还是没人接")
 
     def test_units_take_their_baseline_only_after_both_tails_are_loaded(self):
         self.assertEqual(self.text.count("await waitTails(state, [chief, worker.id], 30000)"), 2)

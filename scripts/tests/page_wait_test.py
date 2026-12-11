@@ -144,6 +144,27 @@ class PageWaitEval(unittest.TestCase):
         self.assertEqual((rc, out), ("rc=127", "out=[]"))
         self.assertIn("No such file or directory", err, "探针的 stderr 要原样交给判据（判据据此写「页面出错」的原因）")
 
+    def test_a_probe_that_exits_with_1_is_told_apart_from_not_found(self):
+        # 第 37 轮只读审查：探针出错退出 1 时，和「没等到」的 1 分不开——判据先看退出码，把「找不到成员 Bot」说成「页面出错」。
+        # 探针自己退出 1 时返回 125（1 只留给「没等到」）
+        fake = self.dir / "fake-probe-exit1"
+        fake.write_text('#!/usr/bin/env bash\necho "boom" >&2; exit 1\n', encoding="utf-8")
+        fake.chmod(0o755)
+        rc, out, calls, err = self.ev([""], 2, probe=str(fake))
+        self.assertEqual((rc, out), ("rc=125", "out=[]"), (rc, out, err))
+        self.assertIn("boom", err)
+
+    def test_output_from_a_failed_call_does_not_count_as_found(self):
+        # 第 37 轮只读审查存活的变异：去掉「退出码是 0」这一半以后，出错那一次探针打印的东西会被当成读到了。
+        # 这里探针每次都打印一个值、可是退出码是 1：不算有，等到上限；返回的是「页面出错」那一边的码，不是 0
+        fake = self.dir / "fake-probe-out-rc1"
+        # 这个假探针自己数被调了几次（写进 <脚本>.n）
+        fake.write_text('#!/usr/bin/env bash\nn=$(cat "$0.n" 2>/dev/null || echo 0); n=$((n + 1)); echo "$n" > "$0.n"; echo "75 830"; exit 1\n', encoding="utf-8")
+        fake.chmod(0o755)
+        rc, out, calls, err = self.ev([""], 2, probe=str(fake))
+        self.assertEqual(rc, "rc=125", (rc, out, err))
+        self.assertGreaterEqual(int(Path(str(fake) + ".n").read_text()), 2, "出错那一次不算有，要接着等")
+
     def test_the_expression_reaches_the_probe_as_one_argument(self):
         # 表达式里有空格、括号、引号：必须是探针「eval」后面的那一个参数
         fake = self.dir / "fake-probe2"
@@ -198,10 +219,16 @@ class TheFootprintCheckWaits(unittest.TestCase):
         self.assertNotIn("sleep ", body, "开设置窗不再靠固定秒数")
         self.assertIn("for i in $(seq 1 8); do", body, "左下角的菜单没出来就再点一次，有上限")
         self.assertIn("$P click button 'Settings' >/dev/null 2>&1", body)
-        self.assertIn("page_wait_eval 3 ", body, "菜单里的 Settings 最多等 3 秒（等不到就再点一次左下角）")
+        # 第 37 轮只读审查：3 秒不宽裕（nav-dump 那一遍点了 2 秒菜单还没出来）；菜单慢过上限就一开一关、永远等不到。下限 5 秒
+        import re
+        m = re.search(r"page_wait_eval ([0-9]+) ", body)
+        self.assertTrue(m and int(m.group(1)) >= 5, body)
         self.assertIn("page_wait_eval 15", body, "点了之后要等设置窗的左栏")
+        # 等不到的时候要留一行痕迹（第 37 轮只读审查存活的变异：这一行整行去掉，没有测试变红）
+        self.assertIn('|| echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"', body)
         close = text[text.index("close_settings() {"):text.index("# 打开设置窗的 Team 页")]
         self.assertIn("page_wait_eval 15", close)
+        self.assertIn('|| echo "注意：15 秒内设置窗还没有关（下面照常判）"', close)
         self.assertNotIn("sleep ", close, "关设置窗不再靠固定秒数")
         # 三条等待各等的是哪一个钮
         waits = [l for l in text.split("\n") if l.strip().startswith("page_wait_eval ") and "role=option" not in l]   # 不算 R3 等下拉选项的那一行

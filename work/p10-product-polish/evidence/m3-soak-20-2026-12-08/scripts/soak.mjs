@@ -220,7 +220,8 @@ async function checkpoint(label) {
 }
 
 async function rotate(chief) {
-  await waitQuiet(chief, 120000, '轮转前等 Chief')
+  // 等 Chief 空下来的结果要接住：超时了就记一条（轮转多半也会跟着不成，那是另一条）（第 37 轮只读审查）
+  if ((await waitQuiet(chief, 120000, '轮转前等 Chief')) < 0) fail('轮转：轮转前 Chief 120 秒内没有空下来')
   const v0 = await state()
   const before = String(botOf(v0, chief).sessionId)
   let r = null, after = before
@@ -274,7 +275,14 @@ async function unit(i, chief, worker) {
     await sleep(FAST ? 3000 : 20000) // worker 开工 20 秒后再中断：它的 sleep 40 肯定已经在跑
     // 正常退出、崩溃这两步没做成（找不到引擎子进程、launcher 没退）就是这一步没测到，不能接着当它重启过了（K-070）
     const stopped = rec.kind === 'graceful-stop' ? await stopGracefully('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）') : await crash('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）')
-    if (!stopped) { fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）'); return }
+    if (!stopped) {
+      fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）')
+      // 这一步没做成，这个单元就到这里。但引擎这时多半已经停了（或者只剩一个没有引擎的 launcher）：先把旧的清掉、把引擎拉起来，
+      // 后面的单元才不会都报「30 秒内会话尾没加载出来」（第 37 轮只读审查）。拉不起来就停，和下面重启失败一样。
+      if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }
+      if (!(await startEngine('没做成那一步之后'))) throw new Error('ENGINE_DOWN')
+      return
+    }
     if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')
     // 2026-12-08 实测的两种形态：正常退出后 worker 自己接着干（不要人点，整件事从头重做一遍）；崩溃后出一条暂停的委派
     // （interrupted_tools），点了 Continue 才重做。这里两种都接受，只记下看到的是哪一种；活有没有丢看结果文件。

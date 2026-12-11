@@ -7,11 +7,14 @@ PR #66 合并后的回测里那一次读早了（读到的文字里没有「Inst
   · 等到那一段出现才返回 0，并把读到的页面文字留在 PAGE_TEXT 里；
   · 一直没出现就等到上限、返回 1；
   · 探针出错或输出是空的那些次不算出现；
-  · 界面三处核对（R1、R2）读之前先等，不再等固定秒数。
+  · 界面三处核对（R1、R2）读之前先等，不再等固定秒数；等的是页面内容（预设卡片、我们那一行插件），不是设置窗一开就在的左栏文字；
+  · R1 判「没有插件的预设」之前，带「Set as new task default」的卡片至少要有一张（卡片没画出来时文字里当然没有插件）；
+  · 开、关设置窗都是等到为止，不再数秒；
 下半（同一天，R3）：读 Team 页的成员行、Bot 详情里的下拉、下拉的选项，都是「等到有再读」（page_wait_eval），
   不再是点完等固定秒数读一次。
 """
 import os
+import shutil
 import subprocess
 import tempfile
 import textwrap
@@ -156,11 +159,140 @@ class TheFootprintCheckWaits(unittest.TestCase):
         text = FOOT.read_text(encoding="utf-8")
         self.assertIn('scripts/lib/page-wait.sh', text)
         self.assertIn("declare -F page_wait_text", text)
-        self.assertIn('page_wait_text 15 "Agent presets" $P', text)
-        self.assertIn('page_wait_text 15 "Installed plugins" $P', text)
+        # 等的必须是「内容画出来了才有」的那一段：左栏的「Agent presets」设置窗一开就在，等它等于没等（第一版就错在这里）
+        self.assertIn('page_wait_text 15 "New task default" $P', text)
+        self.assertIn('page_wait_text 15 "record-keeping plugin" $P', text)
+        self.assertNotIn('page_wait_text 15 "Agent presets" $P', text, "左栏的文字设置窗一开就在，等它等于没等")
+        self.assertNotIn('page_wait_text 15 "Installed plugins" $P', text, "标题比列表先出来：要等的是我们那一行")
         self.assertNotIn("sleep 2.5   # 底栏的插头 = Plugins", text, "还在等固定秒数")
-        self.assertLess(text.index('page_wait_text 15 "Installed plugins" $P'), text.index('R2="$('), "等的那一行要排在读 R2 之前")
-        self.assertLess(text.index('page_wait_text 15 "Agent presets" $P'), text.index('R1="$('), "等的那一行要排在读 R1 之前")
+        self.assertLess(text.index('page_wait_text 15 "record-keeping plugin" $P'), text.index('R2="$('), "等的那一行要排在读 R2 之前")
+        self.assertLess(text.index('page_wait_text 15 "New task default" $P'), text.index('R1="$('), "等的那一行要排在读 R1 之前")
+
+    def test_r1_does_not_pass_before_the_cards_are_drawn(self):
+        # R1 判的是「预设页的文字里没有插件的预设」：卡片还没画出来的时候，文字里当然没有——那不算数。
+        # 带 「Set as new task default」的卡片至少要有一张。
+        text = FOOT.read_text(encoding="utf-8")
+        lines = text.split("\n")
+        start = [i for i, l in enumerate(lines) if l.startswith('R1CARDS="$(printf')]
+        self.assertEqual(len(start), 1, "R1 读出来之后要把卡片数取出来")
+        i = start[0]
+        j = next(k for k in range(i, len(lines)) if lines[k] == "esac")
+        block = "\n".join(lines[i:j + 1])
+        self.assertIn('"setDefaultCards":', block)
+        good = '{"page":true,"hasWorkerPreset":false,"hasRouterPreset":false,"hasSuperagent":false,"setDefaultCards":3}'
+        early = '{"page":true,"hasWorkerPreset":false,"hasRouterPreset":false,"hasSuperagent":false,"setDefaultCards":0}'
+        ours = '{"page":true,"hasWorkerPreset":true,"hasRouterPreset":false,"hasSuperagent":true,"setDefaultCards":4}'
+        for name, r1, want in (("卡片画出来了、没有插件的", good, "R1 OK"), ("卡片还没画出来", early, "R1 FAIL: 预设页的卡片还没有画出来"), ("有插件的预设", ours, "R1 FAIL")):
+            cmd = subprocess.run(["bash", "-c", 'FAIL=0; R1="$1"; ' + block + '; echo "FAIL=$FAIL"', "t", r1],
+                                 capture_output=True, text=True, timeout=30)
+            self.assertEqual(cmd.returncode, 0, cmd.stderr)
+            got = cmd.stdout.splitlines()
+            self.assertTrue(got[0].startswith(want), (name, got, cmd.stderr))
+            self.assertEqual(got[1], "FAIL=0" if want == "R1 OK" else "FAIL=1", (name, got))
+
+    def test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds(self):
+        # 原来是：点左下角、sleep 1.5、点 Settings、sleep 3；关的时候 sleep 1。机器慢的时候设置窗还没开就去点下一项了。
+        text = FOOT.read_text(encoding="utf-8")
+        self.assertNotIn("sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3", text)
+        body = text[text.index("open_settings() {"):text.index("# 关：")]
+        self.assertNotIn("sleep ", body, "开设置窗不再靠固定秒数")
+        self.assertIn("for i in $(seq 1 8); do", body, "左下角的菜单没出来就再点一次，有上限")
+        self.assertIn("$P click button 'Settings' >/dev/null 2>&1", body)
+        self.assertIn("page_wait_eval 3 ", body, "菜单里的 Settings 最多等 3 秒（等不到就再点一次左下角）")
+        self.assertIn("page_wait_eval 15", body, "点了之后要等设置窗的左栏")
+        close = text[text.index("close_settings() {"):text.index("# 打开设置窗的 Team 页")]
+        self.assertIn("page_wait_eval 15", close)
+        self.assertNotIn("sleep ", close, "关设置窗不再靠固定秒数")
+        # 三条等待各等的是哪一个钮
+        waits = [l for l in text.split("\n") if l.strip().startswith("page_wait_eval ") and "role=option" not in l]   # 不算 R3 等下拉选项的那一行
+        self.assertEqual([self._label(l) for l in waits], ["Settings", "Team", "Close settings"], waits)
+
+    @staticmethod
+    def _label(line):
+        # 那一行里 trim() === 后面跟着的名字
+        import re
+        m = re.search(r"trim\(\) === '([^']+)'", line)
+        return m and m.group(1)
+
+    def test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there(self):
+        # 让 bash 自己解析那一行的引号（假探针把它收到的参数原样写出来），再把表达式交给 node、配一个假的 document 求值。
+        # 第一版把表达式内外都写成双引号，bash 把它切碎了——找子串的写法检查查不出来，这里会。
+        text = FOOT.read_text(encoding="utf-8")
+        waits = [l.strip() for l in text.split("\n") if l.strip().startswith("page_wait_eval ") and "role=option" not in l]   # 不算 R3 等下拉选项的那一行
+        self.assertEqual(len(waits), 3, waits)
+        with tempfile.TemporaryDirectory(prefix="page-wait-expr-") as d:
+            fake = Path(d) / "fake-probe"
+            cap = Path(d) / "args.txt"
+            fake.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "' + str(cap) + '"\necho x\n', encoding="utf-8")
+            fake.chmod(0o755)
+            stub = Path(d) / "stub.mjs"
+            stub.write_text(textwrap.dedent("""
+                const expr = process.argv[2], LABEL = process.argv[3]
+                const visible = (text) => ({ innerText: text, getClientRects: () => [1], getAttribute: () => null })
+                const hidden = (text) => ({ innerText: text, getClientRects: () => [], getAttribute: () => null })
+                const ariaOnly = (label) => ({ innerText: "", getClientRects: () => [1], getAttribute: () => label })
+                const cases = [
+                  ["withIt", [visible("Overview"), ariaOnly(LABEL), visible("About DS Bot")]],
+                  ["withItText", [visible(LABEL), visible("Overview")]],
+                  ["hiddenOnly", [hidden(LABEL), visible("Overview")]],
+                  ["similar", [visible(LABEL + " x"), visible("Open settings file"), visible("About DS Bot"), visible("Overview")]],
+                  ["none", []],
+                ]
+                let BUTTONS = []
+                globalThis.document = { querySelectorAll: (sel) => (sel === "button" ? BUTTONS : []) }
+                for (const [name, buttons] of cases) {
+                  BUTTONS = buttons
+                  try { console.log(name + "=" + JSON.stringify(eval(expr))) } catch (e) { console.log(name + "=ERR " + String(e.message).slice(0, 80)) }
+                }
+            """), encoding="utf-8")
+            for line in waits:
+                label = self._label(line)
+                self.assertTrue(label, line)
+                r = subprocess.run(["bash", "-c", 'P="$1"; . "$2"; ' + line.replace(" && break", ""), "t", str(fake), str(LIB)],
+                                   capture_output=True, text=True, timeout=30)
+                self.assertEqual(r.returncode, 0, (line, r.stdout, r.stderr))
+                args = cap.read_text(encoding="utf-8").split("\n")
+                self.assertEqual((args[0], len(args)), ("eval", 3), (line, args))
+                expr = args[1]
+                out = subprocess.run(["node", str(stub), expr, label or ""], capture_output=True, text=True, timeout=30)
+                self.assertEqual(out.returncode, 0, (label, out.stderr))
+                got = dict(l.split("=", 1) for l in out.stdout.splitlines())
+                self.assertNotIn("ERR", " ".join(got.values()), (label, got, expr))
+                if "'closed'" in line:   # 关：钮在的时候回空串，钮不见了才回非空
+                    for case in ("withIt", "withItText", "hiddenOnly", "similar", "none"):
+                        self.assertEqual(got[case], '""' if case.startswith("withIt") else '"closed"', (label, case, got))
+                else:   # 开：钮在的时候回非空，不在回空串
+                    for case in ("hiddenOnly", "similar", "none"):
+                        self.assertEqual(got[case], '""', (label, "那个钮不在的时候要回空", case, got))
+                    for case in ("withIt", "withItText"):
+                        self.assertNotEqual(got[case], '""', (label, "那个钮在的时候要回非空", case, got))
+
+
+
+    def test_the_footprint_check_refuses_to_start_without_the_wait_functions(self):
+        # 行为：page-wait.sh 在、里面是空的 → 什么都还没起就退出 2，话里点名 page_wait 的函数， stderr 上说
+        import xvfb_reap_test as xr
+        xr.need_reap_allowed()
+        tmp = Path(tempfile.mkdtemp(prefix="page-wait-guard-"))
+        try:
+            bad = tmp / "badrepo/scripts/lib"
+            bad.mkdir(parents=True)
+            (bad / "xvfb.sh").write_text((ROOT / "scripts/lib/xvfb.sh").read_text(encoding="utf-8"), encoding="utf-8")
+            (bad / "page-wait.sh").write_text("# 文件在，但是空的\n", encoding="utf-8")
+            disp = xr.unique_display()
+            env = {"PATH": os.environ["PATH"], "HIVEBOT_REPO": str(tmp / "badrepo"), "ACCEPT_APPIMAGE": __file__,
+                   "ACCEPT_SQUASHFS_ROOT": str(ROOT), "ACCEPT_DIR": str(tmp / "acc")}
+            r = subprocess.run(["bash", str(FOOT), str(tmp), str(tmp), str(tmp / "shots"), "File & shell"],
+                               env=env, capture_output=True, text=True, timeout=60)
+            self.assertEqual(r.returncode, 2, (r.returncode, r.stdout[-300:], r.stderr[-300:]))
+            self.assertIn("page-wait", r.stderr, r.stderr[-300:])
+            self.assertIn("page_wait_text", r.stderr, r.stderr[-300:])
+            self.assertIn("page_wait_eval", r.stderr, r.stderr[-300:])
+            self.assertEqual(xr.xvfb_pids(disp), [], "说什么都没起，却起了东西")
+            self.assertFalse((tmp / "acc").exists())
+        finally:
+            xr.kill_xvfb(disp)
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_r3_waits_for_the_row_the_dropdown_and_the_options(self):
         # 点完成员行、点开下拉之后，原来各等固定秒数（2.5 秒、1.5 秒）读一次；页面慢一点就判「找不到下拉」或 R3 FAIL

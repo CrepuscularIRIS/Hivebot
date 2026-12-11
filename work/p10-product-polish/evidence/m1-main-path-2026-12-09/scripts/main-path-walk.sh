@@ -41,8 +41,12 @@ app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/nu
 wait_gone() { local i; for i in $(seq 1 80); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1; }
 # 收尾（由 verdict.sh 的 EXIT trap 调一次）：关应用、等进程退净、清掉自己起的 Xvfb。这里不判对错、不 exit。
 cleanup() {
-  if [ "$APP_UP" = 1 ] && [ -n "$(app_pids)" ]; then hands close >/dev/null 2>&1; fi
-  wait_gone || printf '  NOTE 收尾：还有应用或引擎进程没退干净（app: %s | engine: %s）\n' "$(app_pids)" "$(engine_pids)" >&2
+  # 只在这个脚本起过应用之后才等它退（第 37 轮，K-074）：参数不对、前提不成立被拒的时候什么都没起，不等。
+  #   以前这里等的是全机器当前用户的应用和引擎（最多 40 秒）——别的套件同时在跑时白等一遍，还报「没退干净」。
+  if [ "$APP_UP" = 1 ]; then
+    [ -n "$(app_pids)" ] && hands close >/dev/null 2>&1
+    wait_gone || printf '  NOTE 收尾：还有应用或引擎进程没退干净（app: %s | engine: %s）\n' "$(app_pids)" "$(engine_pids)" >&2
+  fi
   if [ "$XVFB_MINE" = 1 ]; then X="$(pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)")"; [ -n "$X" ] && python3 "$REPO/scripts/bot-reap" $X >/dev/null 2>&1; fi
   return 0
 }

@@ -51,22 +51,46 @@ for _ in $(seq 1 30); do
   case "$T" in *"is out."*) $P click button 'Not now' >/dev/null 2>&1; sleep 1; echo "dialog: update dialog dismissed (Not now)"; break;; esac
   sleep 0.5
 done
-open_settings() { $P xy 30 827 >/dev/null; sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3; }
-close_settings() { $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null; sleep 1; }
+# 开、关设置窗都等到为止（K-073）。原来是点左下角、sleep 1.5、点 Settings、sleep 3，关的时候 sleep 1：机器慢的时候设置窗还没开就去点下一项、
+#   读 R1 了，或者还没关就去点底栏的插件图标。
+#   左下角那个钮每点一次，菜单开或关一次：所以先等菜单里的 Settings 出现（最多 3 秒），没出现再点一次，最多 8 轮。
+open_settings() {
+  local i
+  for i in $(seq 1 8); do
+    $P xy 30 827 >/dev/null
+    page_wait_eval 3 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
+  done
+  $P click button 'Settings' >/dev/null 2>&1
+  # 设置窗的左栏画出来（Team 那一项在）才算打开
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Team') ? 'yes' : '')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"
+}
+# 关：点右上角的叉（Close settings），不行就按 Esc；等到那个钮不见了才算关了（最多 15 秒）
+close_settings() {
+  $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Close settings') ? '' : 'closed')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗还没有关（下面照常判）"
+}
 # 打开设置窗的 Team 页，并等到页面标题真的是 Team（探针按文字精确匹配点左栏那一项；没点到时后面会在别的页上乱找）。
 goto_team() {
   $P click button 'Team' >/dev/null
   for _ in $(seq 1 20); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
   return 1
 }
-# 页面切过去要一点时间（负载高的时候超过 2 秒也有）：等到页面文字里出现这一页的标题再读。没等到也照常判（R1 自己看 page 在不在）
-open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; page_wait_text 15 "Agent presets" $P || echo "注意：15 秒内预设页的文字还没有出现（下面照常判）"
+# 页面切过去要一点时间：等到预设页的卡片画出来（带「New task default」的那张在）再读。没等到也照常判（R1 自己看卡片数）。
+open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; page_wait_text 15 "New task default" $P || echo "注意：15 秒内预设页的卡片还没有画出来（下面照常判）"
 R1="$($P eval '(() => { const t = document.body.innerText; return JSON.stringify({ page: t.includes("Agent presets"), hasWorkerPreset: t.includes("dsh-superagent 执行器"), hasRouterPreset: t.includes("dsh-superagent 主 Session"), hasSuperagent: t.includes("dsh-superagent"), setDefaultCards: [...document.querySelectorAll("button")].filter(e => e.getClientRects().length > 0 && /Set as new task default/.test(e.innerText)).length }) })()')"
 SHOTS_OK=1; $P shot "$SHOTS/01-agent-presets.png" >/dev/null || { echo "截图没存下来：01-agent-presets.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R1 $R1"
-case "$R1" in *'"page":true'*'"hasSuperagent":false'*) echo "R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片数见上，默认那张显示的是「New task default」）";; *) echo "R1 FAIL"; FAIL=1;; esac
+# 「文字里没有插件的预设」在卡片画出来之前不算数：带「Set as new task default」的卡片至少要有一张。
+#   （第一版等的是左栏就有的「Agent presets」——设置窗一开它就在，等于没等。）
+R1CARDS="$(printf '%s' "$R1" | sed -n 's/.*"setDefaultCards":\([0-9]*\).*/\1/p')"
+case "$R1" in *'"page":true'*'"hasSuperagent":false'*)
+  if [ "${R1CARDS:-0}" -ge 1 ]; then echo "R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片 $R1CARDS 张；默认那张显示的是「New task default」）"
+  else echo "R1 FAIL: 预设页的卡片还没有画出来（带「Set as new task default」的卡片 0 张）——卡片没画出来的时候文字里当然没有插件的预设，这句话不算数"; FAIL=1; fi ;;
+  *) echo "R1 FAIL"; FAIL=1;;
+esac
 close_settings
-$P xy 75 827 >/dev/null; page_wait_text 15 "Installed plugins" $P || echo "注意：15 秒内 Plugins 页的文字还没有出现（下面照常判）"   # 底栏的插头 = Plugins
+# 插件页的标题和筛选按钮比列表先出来（PR #66 合并后回测那一遍的截图里，列表那块还是 Loading…）：等到我们那一行的描述出现再读。没等到也照常判
+$P xy 75 827 >/dev/null; page_wait_text 15 "record-keeping plugin" $P || echo "注意：15 秒内 Plugins 页还没有画出我们那一行（下面照常判）"   # 底栏的插头 = Plugins
 R2="$($P eval '(() => { const t = document.body.innerText.replace(/\\s+/g, " "); const i = t.indexOf("Installed plugins"); return JSON.stringify({ i, row: t.slice(i, i + 170), hasOld: t.includes("Watch one GitHub") }) })()')"
 $P shot "$SHOTS/02-plugins.png" >/dev/null || { echo "截图没存下来：02-plugins.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R2 $R2"

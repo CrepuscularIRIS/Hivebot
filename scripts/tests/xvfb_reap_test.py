@@ -405,6 +405,9 @@ def test_the_callers_refuse_to_start_when_the_library_has_no_such_function(tmp_p
     bad = tmp_path / 'badrepo/scripts/lib'
     bad.mkdir(parents=True)
     (bad / 'xvfb.sh').write_text('# 文件在，但是空的\n', encoding='utf-8')
+    # 界面核对有两道库守卫（第 37 轮加了 page-wait.sh）：这里被测的只有 xvfb.sh，别的库原样给它，否则先撞上另一道守卫
+    if rel == FOOT:
+        shutil.copy(REPO / 'scripts/lib/page-wait.sh', bad / 'page-wait.sh')
     disp = unique_display()
     env = {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(tmp_path / 'badrepo'), 'ACCEPT_APPIMAGE': __file__, 'ACCEPT_SQUASHFS_ROOT': str(REPO), 'ACCEPT_DIR': str(tmp_path / 'acc')}
     r = subprocess.run(['bash', str(REPO / rel), *[str(a) for a in make_args(tmp_path, disp)]], env=env, capture_output=True, text=True, timeout=60)

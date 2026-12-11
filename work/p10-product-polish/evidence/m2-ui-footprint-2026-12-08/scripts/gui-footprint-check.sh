@@ -70,10 +70,18 @@ close_settings() {
   $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null
   page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Close settings') ? '' : 'closed')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗还没有关（下面照常判）"
 }
-# 打开设置窗的 Team 页，并等到页面标题真的是 Team（探针按文字精确匹配点左栏那一项；没点到时后面会在别的页上乱找）。
+# 打开设置窗的 Team 页，并等到页面标题真的是 Team。
+#   （第 38 轮第六遍，K-082）以前用探针的「按文字点」：它先比整段文字，比不上再退到「包含」。左栏那一项的文字是「Team」加换行加角标，
+#   整段比不上，于是退到「包含」；那一遍 Chief 给成员 Bot 起的名字是 TeamTools，侧栏里它的会话行先被命中，点过去开的是聊天页。
+#   成员叫 TEAM_TOOLS、Worker、Ops 的那几遍，「包含」命中的才是左栏那一项，所以一直没露出来。
+#   现在按「第一行正好是 Team」找左栏那一项的坐标再点（和 open_settings 认设置窗开没开是同一个比法）；点了页面没切过去就再点，最多三次。
 goto_team() {
-  $P click button 'Team' >/dev/null
-  for _ in $(seq 1 20); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
+  local i _ XY T
+  for i in 1 2 3; do
+    XY="$($P eval '(() => { const b = [...document.querySelectorAll("button")].find(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team"); if (!b) return ""; const r = b.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + " " + Math.round(r.y + r.height / 2) })()' 2>/dev/null)"
+    [ -n "$XY" ] && $P xy $XY >/dev/null 2>&1
+    for _ in $(seq 1 10); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
+  done
   return 1
 }
 # 页面切过去要一点时间：等到预设页的卡片画出来（带「New task default」的那张在）再读。没等到也照常判（R1 自己看卡片数）。

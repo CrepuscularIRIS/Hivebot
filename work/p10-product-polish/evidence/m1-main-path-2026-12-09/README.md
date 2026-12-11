@@ -94,6 +94,14 @@ DSH_LITELLM_API_KEY=<你自己的 key> bash work/p10-product-polish/evidence/m1-
 
 每次要用**全新的 home**（脚本会拒绝已有同名成员或结果文件的 home）；要重跑就从走完安装段的干净 home 复制一份。
 
+## 第 36 轮补记：建群后读群名只读一次（K-068）
+
+¤mp-hands.mjs¤ 的 ¤newgroup¤ 原来在侧栏里群那一行一出现就读一次 ¤document.title¤ 当群名。窗口切得慢时读到的是上一个会话的标题，¤main-path-walk.sh¤ 把它传给 ¤mp_evidence.py¤，会话证据全按这个错群名找，整遍判不过（第 35 轮第二次重跑 3 遍里 2 遍）。产品本身是好的。
+
+现在：等到窗口标题就是新群为止（¤mp-title.mjs¤）；等不到时群名留空、走查脚本记一条不过，由 ¤mp_evidence.py¤ 自己认群；¤mp_evidence.py¤ 拿到的名字不以「You, 」开头时也不当群名用。测试 ¤scripts/tests/mp_group_title_test.py¤ 6 条、¤main_path_evidence_test.py¤ 加 1 条。
+
+修后作者重跑演示 3 遍（2026-12-10 21:55:15–22:03:55，¤b73afb84¤）：3 遍全过（189.5、157.5、155.5 秒，从开始到结束 516.8 秒），三遍建群后读到的群名分别是「You, Chief, Recorder-A」「You, Chief, Recorder-A」「You, Chief, Recorder-A」。记录在 ¤m22-criteria-race-fix-2026-12-10/¤。
+
 ## 没做的
 
 - 真新装的系统、带托盘和窗口管理器的真实桌面；真新手照文档走（AC-10）。

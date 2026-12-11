@@ -1,0 +1,114 @@
+demo start 21:55:15
+[21:55:15 T+.0035s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+[21:55:16 T+1.133s] D1 取仓库：git clone（/tmp/bot-wt/r35m；各遍共用）
+Note: switching to 'b73afb84c19b1babc1f8b396ca8812ede35dfb9e'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[21:55:18 T+2.972s]   OK   clone 好了（1.832 秒；提交 b73afb84）
+[21:55:18 T+3.275s]   OK   在下载目录里核对 sha256 对得上
+[21:55:18 T+3.283s] ===== 第 1 遍 =====
+[21:55:18 T+3.290s] S1 [1] 首启 DS-Bot 一次，然后完全退出（教程第 1 步）
+[21:55:27 T+12.46s]   NOTE AppImage 直接启动没出窗口（dlopen(): error loading libfuse.so.2）——按教程排障：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+[21:55:34 T+19.13s]   NOTE 解包 6.572 秒（1.4G）
+[21:55:39 T+24.19s]   OK   [1] 首启的隐私框：点了 Turn all off，对话框关了（K-021）
+[21:55:40 T+25.55s]   OK   [1] 首启后完全退出（Browser.close 之后 40 秒内应用和引擎都退干净；这一步 16.93 秒）
+[21:55:40 T+25.55s] S2 [1] 网关 key：这个进程的环境里已经有 DSH_LITELLM_API_KEY（教程第 2 步方法 B；不打印）
+[21:55:40 T+25.56s] S3 [1] 安装：scripts/dsbot-provision/provision.sh "/tmp/bot-r36-demo/run-1/home" --appimage "/tmp/bot-r36-demo/run-1/home/DS-Bot-0.4.7-linux-x86_64.AppImage"（教程第 3 步）
+[21:56:35 T+80.38s]   OK   [1] 安装成功（54.81 秒；含构建插件）
+[21:56:35 T+80.39s] S4 [1] 启动（带着 key 的同一个终端），给 Chief 选模型，等开场
+[21:56:38 T+83.10s]   OK   [1] 启动到窗口页 2.705 秒
+[21:56:44 T+89.32s]   OK   [1] 首屏有模型按钮 glm-5.3-flash（key 传到了）
+[21:56:55 T+100.5s]   OK   [1] 点了模型之后 11.24 秒出开场
+[21:56:55 T+100.6s]   OK   [1] 教程第 2 步的自检：引擎环境里有 key（读数 1）
+[21:56:55 T+100.6s] S5 [1] 健康检查和模型检查（教程第 5、8 步）
+[21:56:56 T+100.9s]   OK   [1] RESULT: SuperAgent 就绪（绑定一致性未核对）（.2160 秒）
+[21:57:01 T+106.3s]   OK   [1] RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+[21:57:02 T+107.7s]   OK   [1] 健康检查之后应用退出干净（主路径判据要自己起界面）
+[21:57:03 T+107.7s] S6 [1] 主路径：建成员 → 建群 → 提及 Chief 派活 → 拿到结果（教程第 5b 节）
+[21:58:15 T+180.4s]   OK   [1] 主路径走通（72.71 秒）
+[21:58:15 T+180.4s] S7 [1] 撤销接入（回滚演示）：scripts/dsbot-provision/uninstall.sh
+[21:58:17 T+181.9s]   OK   [1] 撤销成功（1.548 秒）：插件目录和安装记录都没了
+[21:58:17 T+182.0s]   OK   [1] 撤销保留了 DS-Bot 自己的会话和成员（Recorder-A 还在）
+[21:58:17 T+182.0s]   OK   [1] 撤销后团队工作区里的结果文件 classroom-A.txt 还在
+[21:58:17 T+182.0s] S8 [1] 撤销之后 DS-Bot 照常能启动（界面出来、Chief 还在）
+[21:58:26 T+191.4s]   OK   [1] 撤销后启动正常（9.375 秒；页面上有 Chief）
+[21:58:28 T+192.8s]   OK   [1] 这一遍结束时应用和引擎都退干净了
+[21:58:28 T+192.8s] TIMES [1] 首启并退出=16.93 安装=54.81 选模型到开场=11.24 健康与模型检查=5.676 主路径=72.72 撤销=1.554 撤销后启动=10.76 这一遍合计=189.5（单位：秒）
+[21:58:28 T+192.8s]   OK   [1] 这一遍通过
+[21:58:31 T+196.3s] ===== 第 2 遍 =====
+[21:58:31 T+196.3s] S1 [2] 首启 DS-Bot 一次，然后完全退出（教程第 1 步）
+[21:58:40 T+205.5s]   NOTE AppImage 直接启动没出窗口（dlopen(): error loading libfuse.so.2）——按教程排障：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+[21:58:47 T+212.0s]   NOTE 解包 6.367 秒（1.4G）
+[21:58:52 T+217.0s]   OK   [2] 首启的隐私框：点了 Turn all off，对话框关了（K-021）
+[21:58:53 T+218.3s]   OK   [2] 首启后完全退出（Browser.close 之后 40 秒内应用和引擎都退干净；这一步 16.67 秒）
+[21:58:53 T+218.3s] S2 [2] 网关 key：这个进程的环境里已经有 DSH_LITELLM_API_KEY（教程第 2 步方法 B；不打印）
+[21:58:53 T+218.3s] S3 [2] 安装：scripts/dsbot-provision/provision.sh "/tmp/bot-r36-demo/run-2/home" --appimage "/tmp/bot-r36-demo/run-2/home/DS-Bot-0.4.7-linux-x86_64.AppImage"（教程第 3 步）
+[21:59:11 T+236.2s]   OK   [2] 安装成功（17.89 秒；不用构建）
+[21:59:11 T+236.2s] S4 [2] 启动（带着 key 的同一个终端），给 Chief 选模型，等开场
+[21:59:14 T+238.9s]   OK   [2] 启动到窗口页 2.705 秒
+[21:59:20 T+245.2s]   OK   [2] 首屏有模型按钮 glm-5.3-flash（key 传到了）
+[21:59:32 T+257.0s]   OK   [2] 点了模型之后 11.82 秒出开场
+[21:59:32 T+257.1s]   OK   [2] 教程第 2 步的自检：引擎环境里有 key（读数 1）
+[21:59:32 T+257.1s] S5 [2] 健康检查和模型检查（教程第 5、8 步）
+[21:59:32 T+257.4s]   OK   [2] RESULT: SuperAgent 就绪（绑定一致性未核对）（.2170 秒）
+[21:59:36 T+261.5s]   OK   [2] RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+[21:59:38 T+262.8s]   OK   [2] 健康检查之后应用退出干净（主路径判据要自己起界面）
+[21:59:38 T+262.8s] S6 [2] 主路径：建成员 → 建群 → 提及 Chief 派活 → 拿到结果（教程第 5b 节）
+[22:00:56 T+340.9s]   OK   [2] 主路径走通（78.10 秒）
+[22:00:56 T+340.9s] S7 [2] 撤销接入（回滚演示）：scripts/dsbot-provision/uninstall.sh
+[22:00:57 T+342.5s]   OK   [2] 撤销成功（1.542 秒）：插件目录和安装记录都没了
+[22:00:57 T+342.5s]   OK   [2] 撤销保留了 DS-Bot 自己的会话和成员（Recorder-A 还在）
+[22:00:57 T+342.5s]   OK   [2] 撤销后团队工作区里的结果文件 classroom-A.txt 还在
+[22:00:57 T+342.5s] S8 [2] 撤销之后 DS-Bot 照常能启动（界面出来、Chief 还在）
+[22:01:07 T+352.4s]   NOTE [2] 撤销后启动：更新框点完 Not now 还在（截图里会挡着 Chief 的话）
+[22:01:07 T+352.4s]   OK   [2] 撤销后启动正常（9.911 秒；页面上有 Chief）
+[22:01:09 T+353.8s]   OK   [2] 这一遍结束时应用和引擎都退干净了
+[22:01:09 T+353.9s] TIMES [2] 首启并退出=16.67 安装=17.89 选模型到开场=11.82 健康与模型检查=4.336 主路径=78.11 撤销=1.549 撤销后启动=11.32 这一遍合计=157.5（单位：秒）
+[22:01:09 T+353.9s]   OK   [2] 这一遍通过
+[22:01:12 T+357.4s] ===== 第 3 遍 =====
+[22:01:12 T+357.4s] S1 [3] 首启 DS-Bot 一次，然后完全退出（教程第 1 步）
+[22:01:21 T+366.6s]   NOTE AppImage 直接启动没出窗口（dlopen(): error loading libfuse.so.2）——按教程排障：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+[22:01:28 T+373.0s]   NOTE 解包 6.370 秒（1.4G）
+[22:01:33 T+378.1s]   OK   [3] 首启的隐私框：点了 Turn all off，对话框关了（K-021）
+[22:01:34 T+379.4s]   OK   [3] 首启后完全退出（Browser.close 之后 40 秒内应用和引擎都退干净；这一步 16.68 秒）
+[22:01:34 T+379.4s] S2 [3] 网关 key：这个进程的环境里已经有 DSH_LITELLM_API_KEY（教程第 2 步方法 B；不打印）
+[22:01:34 T+379.4s] S3 [3] 安装：scripts/dsbot-provision/provision.sh "/tmp/bot-r36-demo/run-3/home" --appimage "/tmp/bot-r36-demo/run-3/home/DS-Bot-0.4.7-linux-x86_64.AppImage"（教程第 3 步）
+[22:01:52 T+396.9s]   OK   [3] 安装成功（17.52 秒；不用构建）
+[22:01:52 T+396.9s] S4 [3] 启动（带着 key 的同一个终端），给 Chief 选模型，等开场
+[22:01:54 T+399.7s]   OK   [3] 启动到窗口页 2.722 秒
+[22:02:01 T+405.9s]   OK   [3] 首屏有模型按钮 glm-5.3-flash（key 传到了）
+[22:02:10 T+415.4s]   OK   [3] 点了模型之后 9.480 秒出开场
+[22:02:10 T+415.5s]   OK   [3] 教程第 2 步的自检：引擎环境里有 key（读数 1）
+[22:02:10 T+415.5s] S5 [3] 健康检查和模型检查（教程第 5、8 步）
+[22:02:10 T+415.7s]   OK   [3] RESULT: SuperAgent 就绪（绑定一致性未核对）（.1869 秒）
+[22:02:16 T+420.9s]   OK   [3] RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+[22:02:17 T+422.3s]   OK   [3] 健康检查之后应用退出干净（主路径判据要自己起界面）
+[22:02:17 T+422.3s] S6 [3] 主路径：建成员 → 建群 → 提及 Chief 派活 → 拿到结果（教程第 5b 节）
+[22:03:35 T+500.6s]   OK   [3] 主路径走通（78.29 秒）
+[22:03:35 T+500.6s] S7 [3] 撤销接入（回滚演示）：scripts/dsbot-provision/uninstall.sh
+[22:03:37 T+502.1s]   OK   [3] 撤销成功（1.510 秒）：插件目录和安装记录都没了
+[22:03:37 T+502.1s]   OK   [3] 撤销保留了 DS-Bot 自己的会话和成员（Recorder-A 还在）
+[22:03:37 T+502.1s]   OK   [3] 撤销后团队工作区里的结果文件 classroom-A.txt 还在
+[22:03:37 T+502.1s] S8 [3] 撤销之后 DS-Bot 照常能启动（界面出来、Chief 还在）
+[22:03:46 T+511.5s]   OK   [3] 撤销后启动正常（9.387 秒；页面上有 Chief）
+[22:03:48 T+512.9s]   OK   [3] 这一遍结束时应用和引擎都退干净了
+[22:03:48 T+513.0s] TIMES [3] 首启并退出=16.68 安装=17.52 选模型到开场=9.480 健康与模型检查=5.423 主路径=78.29 撤销=1.516 撤销后启动=10.80 这一遍合计=155.5（单位：秒）
+[22:03:48 T+513.0s]   OK   [3] 这一遍通过
+[22:03:52 T+516.8s] TIMES clone=1.832 秒；各遍合计（秒）：第1 遍=189.5 第2 遍=157.5 第3 遍=155.5；从开始到结束 516.8 秒（不含下载 AppImage）
+[22:03:52 T+516.8s]   NOTE 每一遍都走完了（通过 3 遍，没通过 0 遍）
+[22:03:55 T+520.0s] RESULT: PASS on DS-Bot 0.4.7 × 3（repo b73afb84；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r36-demo）
+demo rc=0 22:03:55

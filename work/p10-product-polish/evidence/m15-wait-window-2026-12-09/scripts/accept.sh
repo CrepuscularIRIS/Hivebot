@@ -7,6 +7,9 @@
 #   ACCEPT_APPIMAGE  DS-Bot 0.4.7 的 AppImage（干净安装实走和演示脚本要用）
 #   ACCEPT_SQUASHFS_ROOT  0.4.7 解开的目录（squashfs-root 本身）
 #   ACCEPT_DIR       工作目录（默认 /tmp/hivebot-accept）；要留原始时序样本再设 STARTUP_TIMING_KEEP=<证据目录下的目录>
+#   ACCEPT_CLONE_URL 第 11 步（干净安装实走）和第 12 步（演示）从哪里 clone 仓库。不设就是这个检出——这两步测到的才是被测的提交
+#                    （第 38 轮，K-075：以前这两步克隆的是公开仓库当时的主干，合并前跑的清单测不到手上的提交）。
+#                    合并之后要按新人走的路测，就设成公开仓库的地址。地址原样写进汇总；本地路径不写（可能是个人目录），带着用户名或令牌的地址也不写。
 # 占用：显示号 :96、调试口 9443–9447、代理口 4105、工作目录下的 trial 与 trial-fi。跑的期间这台机器上不要同时起别的 DS-Bot 判据。
 # 期望：除 04（退出码 4 实走，期望 rc=4）以外每步 rc=0；各判据的最后一行 RESULT: PASS。
 #       汇总里每一步那一行只留 RESULT 行的前 110 个字符，按字符截（第 32 轮，K-059：以前 cut -c 按字节截，截出过半个字符）；每一步自己的输出不截。
@@ -37,6 +40,14 @@ mkdir -p "$OUT" "$T" "$F" "$R/shots"
 cd "$REPO"
 X0=$(xvfb_n)   # 起跑时显示号上有几个 Xvfb（不是我们起的，不动；跑完不能比这个多）
 { echo "repo: $(git rev-parse --short HEAD) $(git branch --show-current)"; echo "dirty: $(git status --porcelain | wc -l) 个文件"; echo "DS-Bot: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SQUASH/resources/app/package.json")"; } | tee -a "$SUMMARY"
+CLONE="${ACCEPT_CLONE_URL:-$REPO}"   # 第 11、12 步 clone 的来源：默认是这个检出（被测的提交），K-075
+case "$CLONE" in
+  *://*@*) CLONE_KIND="地址（带着用户名或令牌，不写）" ;;   # 形如 https://用户:令牌@主机/…：地址不进汇总
+  http://*|https://*|git://*|ssh://*) CLONE_KIND="$CLONE" ;;
+  git@*) CLONE_KIND="$CLONE" ;;                           # scp 的写法，@ 前面是用户名
+  *) CLONE_KIND="这个检出（不写本地的路径）" ;;             # 被测的检出
+esac
+echo "第 11、12 步 clone 自：$CLONE_KIND（这两步克隆到的提交应当等于上面 repo 那一行的）" | tee -a "$SUMMARY"
 step() {   # step <名字> <期望退出码> <命令…>
   local n="$1" want="$2"; shift 2; local t0; t0=$(date +%s)
   { echo "start $(date +%T)"; "$@"; echo "rc=$? $(date +%T)"; } > "$OUT/$n.txt" 2>&1
@@ -68,8 +79,8 @@ else echo '02 没过：02b 到 07 没有跑（没有可用的 home）' | tee -a 
 if step 08-fresh-boot-fi 0 env DSBOT_TRIAL="$F" bash scripts/fresh-boot.sh && step 09-provision-fi 0 bash scripts/dsbot-provision/provision.sh "$F/home-fresh" --app-dir "$F/squashfs-root/resources/app" --state-dir "$F/sa-state-fresh" --base-url http://127.0.0.1:4105/v1; then
   step 10-fault-injection 0 bash "$E/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh" "$F" "$F/home-fresh" :96 9445 4105 "$R/shots/fi"
 else echo '08 或 09 没过：10 没有跑' | tee -a "$SUMMARY"; fi
-step 11-clean-install-walk 0 bash "$E/m1-clean-install-2026-12-09/scripts/ac1-walk.sh" "$R/ac1-run" "$APPIMAGE"
-step 12-demo 0 bash scripts/demo/demo-run.sh "$R/demo-run" "$APPIMAGE" 1
+step 11-clean-install-walk 0 env AC1_CLONE_URL="$CLONE" bash "$E/m1-clean-install-2026-12-09/scripts/ac1-walk.sh" "$R/ac1-run" "$APPIMAGE"   # clone 的地址传给走查脚本和演示脚本：测被测的提交
+step 12-demo 0 env DEMO_CLONE_URL="$CLONE" bash scripts/demo/demo-run.sh "$R/demo-run" "$APPIMAGE" 1
 X1=$(xvfb_n)
 # 「多出了 Xvfb」这一行放在「结束时」前面：读汇总的脚本取的是最后两行，形状不变
 if [ "$X1" -gt "$X0" ]; then echo "注意：跑完多出了 $((X1 - X0)) 个 Xvfb $DISP（起跑时 $X0 个，结束时 $X1 个）——有一步没清自己起的 Xvfb（K-058）" | tee -a "$SUMMARY"; fi

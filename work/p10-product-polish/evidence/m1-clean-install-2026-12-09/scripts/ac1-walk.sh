@@ -5,6 +5,9 @@
 # 退出这一步：带托盘的桌面上要点托盘菜单的 Quit DS Bot；Xvfb 里没有托盘，用 Browser.close 代替（同一个 app.quit()）。
 # 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本见 scripts/dsbot-provision/verified-versions.txt）>
 #       AppImage 由使用者自己从上游下载，不计时；可选：HIVEBOT_REPO=<开发机上的仓库>（收尾时用它的 scripts/bot-reap 清 Xvfb）
+#       仓库从哪里 clone：默认是公开仓库 https://github.com/CrepuscularIRIS/Hivebot（README「准备」一步写的地址）。要测某一个提交时设
+#       AC1_CLONE_URL=<被测检出的路径>——除了 clone 的地址，其余命令和 README 相同。输出里写「clone 来源：本地检出」，不写路径
+#       （可能是个人目录）；带着用户名或令牌的地址也不写（第 38 轮，K-075：以前写死公开地址，合并前跑的清单测不到被测的提交）。
 # 退出码：0 全过；1 有判据不过；2 这份检出里没有等窗口的函数（scripts/lib/wait-window.sh），什么都没起；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
 set -u
 export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
@@ -30,9 +33,16 @@ XVFB_PID="$(pgrep -f "[X]vfb $DISP " | head -n 1)"
 date +%s.%N > "$T0_FILE"
 os="$(. /etc/os-release; echo "$PRETTY_NAME")"
 
-mark "S0.1 准备：git clone（$os）"
+AC1_CLONE_URL="${AC1_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"   # 要测某个提交时指到本地的检出（K-075）；默认还是 README 里写的公开地址
+case "$AC1_CLONE_URL" in
+  *://*@*) CLONE_KIND="地址（带着用户名或令牌，不写）" ;;   # 形如 https://用户:令牌@主机/…：地址不进输出
+  http://*|https://*|git://*|ssh://*) CLONE_KIND="$AC1_CLONE_URL" ;;
+  git@*) CLONE_KIND="$AC1_CLONE_URL" ;;                   # scp 的写法，@ 前面是用户名
+  *) CLONE_KIND="本地检出" ;;                              # 路径不进输出（可能是个人目录）
+esac
+mark "S0.1 准备：git clone（$os；clone 来源：$CLONE_KIND）"
 T=$(now)
-user 'cd "$HOME" && git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot' > "$STEPS/00-clone.txt" 2>&1; rc=$?
+user 'cd "$HOME" && git clone "$1" Hivebot && cd Hivebot' _ "$AC1_CLONE_URL" > "$STEPS/00-clone.txt" 2>&1; rc=$?   # 目录名固定叫 Hivebot（clone 本地路径时默认名字不是它）；地址当参数传，带空格也不会被切碎
 CLONE_S=$(since "$T")
 [ "$rc" = 0 ] && pass "W1a git clone 成功（$CLONE_S 秒）" || bad "W1a git clone rc=$rc"
 REPO_SHA="$(user 'cd "$HOME/Hivebot" && git log --format=%h -1' 2>/dev/null)"
@@ -144,5 +154,5 @@ if [ -z "$TOTAL_S" ] || [ "$TOTAL_S" = 0 ]; then bad 'W10 计时函数没有给�
 [ -n "$DSBOT_V" ] || DSBOT_V='（没读到版本）'
 mark "TIMES clone=$CLONE_S 秒  provision=$PROV_S 秒  出开场=$OPEN_S 秒  从 clone 到 SuperAgent 就绪合计=$TOTAL_S 秒（不含下载 AppImage；含测试员看界面的几秒）"
 DONE=1
-if [ "$FAILS" = 0 ]; then mark "RESULT: PASS on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1）"; exit 0; fi
-mark "RESULT: FAIL ($FAILS) on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1）"; exit 1
+if [ "$FAILS" = 0 ]; then mark "RESULT: PASS on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1；clone 来源：$CLONE_KIND）"; exit 0; fi
+mark "RESULT: FAIL ($FAILS) on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1；clone 来源：$CLONE_KIND）"; exit 1

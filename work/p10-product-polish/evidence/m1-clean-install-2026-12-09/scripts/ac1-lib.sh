@@ -26,10 +26,11 @@ mark() {   # mark <步骤名>：把 T+ 秒写进 walk.log
 pass() { mark "  OK   $*"; }
 bad() {  FAILS=$((FAILS + 1)); BAD=1; mark "  FAIL $*"; }
 note() { mark "  NOTE $*"; }
-user() {   # user <命令…>：以「用户终端」的身份执行（干净环境；带着第 2 步导出的 key，不打印）
+user() {   # user <命令…>：以「用户终端」的身份执行（干净环境；带着第 2 步导出的 key，不打印）。第 1 个参数后面还有参数的话，
+  #            原样交给那条命令当它的 $1、$2…（比如 clone 的地址：路径带空格也不会被切碎，也不会进模拟机的环境变量）
   env -i HOME="$SIM_HOME" PATH=/usr/bin:/bin LANG=C.UTF-8 DISPLAY="$DISP" TMPDIR="$SIM_HOME/tmp" \
       XDG_RUNTIME_DIR="$SIM_HOME/run" DBUS_SESSION_BUS_ADDRESS="unix:path=$SIM_HOME/run/no-bus" \
-      ${DSH_LITELLM_API_KEY+DSH_LITELLM_API_KEY="$DSH_LITELLM_API_KEY"} bash --noprofile --norc -c "$*"
+      ${DSH_LITELLM_API_KEY+DSH_LITELLM_API_KEY="$DSH_LITELLM_API_KEY"} bash --noprofile --norc -c "$@"
 }
 hands() { "$NODE" "$HERE/cdp.mjs" "$CDP_PORT" "$@" 2>/dev/null; }
 shot() {   # shot <文件名>

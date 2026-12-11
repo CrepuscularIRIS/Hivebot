@@ -19,6 +19,8 @@ for v in TRIAL H SHOTS; do case "${!v}" in /*) ;; *) printf -v "$v" "%s/%s" "$(p
 PORT=9444; DISP=:96
 mkdir -p "$SHOTS"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 清 Xvfb 的函数在仓库的 scripts/lib 里（第 32 轮）
+# 等页面文字出现的函数（K-073）：读页面文字之前先等那一段出现，不再等固定秒数、只读一次
+. "$REPO/scripts/lib/page-wait.sh" 2>/dev/null; declare -F page_wait_text >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）" >&2; exit 2; }
 . "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
 XVF="$SHOTS/xvfb.pid"; rm -f "$XVF"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
 # 这个脚本起的应用和它的引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向这个 home 的那些（别的一律不碰）——和启动器、安顿脚本同一个口径
@@ -57,13 +59,14 @@ goto_team() {
   for _ in $(seq 1 20); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
   return 1
 }
-open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; sleep 2
+# 页面切过去要一点时间（负载高的时候超过 2 秒也有）：等到页面文字里出现这一页的标题再读。没等到也照常判（R1 自己看 page 在不在）
+open_settings; $P click button 'Skip' >/dev/null 2>&1; $P click button 'Agent presets' >/dev/null; page_wait_text 15 "Agent presets" $P || echo "注意：15 秒内预设页的文字还没有出现（下面照常判）"
 R1="$($P eval '(() => { const t = document.body.innerText; return JSON.stringify({ page: t.includes("Agent presets"), hasWorkerPreset: t.includes("dsh-superagent 执行器"), hasRouterPreset: t.includes("dsh-superagent 主 Session"), hasSuperagent: t.includes("dsh-superagent"), setDefaultCards: [...document.querySelectorAll("button")].filter(e => e.getClientRects().length > 0 && /Set as new task default/.test(e.innerText)).length }) })()')"
 SHOTS_OK=1; $P shot "$SHOTS/01-agent-presets.png" >/dev/null || { echo "截图没存下来：01-agent-presets.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R1 $R1"
 case "$R1" in *'"page":true'*'"hasSuperagent":false'*) echo "R1 OK: 预设页的文字里没有插件的预设（带「Set as new task default」的卡片数见上，默认那张显示的是「New task default」）";; *) echo "R1 FAIL"; FAIL=1;; esac
 close_settings
-$P xy 75 827 >/dev/null; sleep 2.5   # 底栏的插头 = Plugins
+$P xy 75 827 >/dev/null; page_wait_text 15 "Installed plugins" $P || echo "注意：15 秒内 Plugins 页的文字还没有出现（下面照常判）"   # 底栏的插头 = Plugins
 R2="$($P eval '(() => { const t = document.body.innerText.replace(/\\s+/g, " "); const i = t.indexOf("Installed plugins"); return JSON.stringify({ i, row: t.slice(i, i + 170), hasOld: t.includes("Watch one GitHub") }) })()')"
 $P shot "$SHOTS/02-plugins.png" >/dev/null || { echo "截图没存下来：02-plugins.png（探针退出码 $?）"; SHOTS_OK=0; }
 echo "R2 $R2"

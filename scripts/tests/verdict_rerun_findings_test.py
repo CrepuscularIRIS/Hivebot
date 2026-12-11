@@ -37,6 +37,15 @@ class DemoFailCounter(unittest.TestCase):
         self.assertNotIn('| while IFS= read -r l; do bad ', text)
 
 
+class SoakEnginesCounted(unittest.TestCase):
+    def test_the_engines_line_counts_engines_not_launchers(self):
+        # K-070：这一行原来数的是 engine-host.mjs（启动器），引擎本身（host.mjs）退没退并没有看
+        text = SOAK.read_text(encoding="utf-8")
+        self.assertIn('ENGINES="$(engine_pids)"', text)
+        self.assertIn('engines=$(echo $ENGINES | wc -w)', text)
+        self.assertNotIn("engines=$(pgrep -f '[e]ngine-host[.]mjs' | wc -l)", text)
+
+
 class SoakHealthCheckHome(unittest.TestCase):
     def test_the_health_check_gets_the_trial_home_and_no_inherited_dsh_home(self):
         text = SOAK.read_text(encoding="utf-8")

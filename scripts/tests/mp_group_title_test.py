@@ -4,7 +4,8 @@
 2026-12-10 第 35 轮第二次重跑：侧栏里群那一行一出现脚本就读了一次标题，窗口切得慢，读到的是上一个会话的「Recorder-A」，
 3 遍里 2 遍跟着它认错了群、整遍判不过（K-068；产品本身是好的，文件照常落盘）。这里守着三处：
   · 标题等到就是新群（以「You, 」开头、带着两个成员的名字）为止；等不到就留空、记下读到的是什么；
-  · 走查脚本不把空的群名写成「None」，记一条不过（走查脚本后面还留着基线的默认群名，「自己认群」在走查里走不到，K-072）；
+  · 走查脚本不把空的群名写成「None」，记一条不过，在下一个检查点就停——不带着猜的群名去找证据（第 37 轮去掉了基线留下的默认群名那一行，K-072）；
+  · 读到的第一下就要等它读完、等标题只用剩下的时间、没等到要记下原因（第 36 轮只读审查的变异 T2、T6、T7 存活过）。
   · 会话证据脚本拿到的名字不是群窗口标题的样子时，不拿它当群名。
 """
 import json
@@ -48,6 +49,13 @@ class TitleAfterNewGroup(unittest.TestCase):
         self.assertEqual(got["reads"], 5, got)
         self.assertEqual(got["out"]["titleMs"], 600, got)
 
+    def test_the_first_reading_is_awaited(self):
+        # 标题一开始就是新群：读一次就该收工（不等第一下的写法会先拿到「[object Promise]」，多读一次、多等 150 毫秒）
+        got = settle([GROUP + " — DS Bot"])
+        self.assertEqual(got["out"]["title"], GROUP, got)
+        self.assertEqual(got["reads"], 1, got)
+        self.assertEqual(got["out"]["titleMs"], 0, got)
+
     def test_it_gives_up_with_an_empty_title_and_says_what_it_saw(self):
         got = settle(["Recorder-A"], 1000)
         self.assertEqual(got["out"]["title"], "", got)
@@ -72,12 +80,17 @@ class TheThreeFilesAgree(unittest.TestCase):
         self.assertTrue("await settleTitle(" in text)
         self.assertTrue("o.title = await ev('document.title')" not in text, "还在只读一次标题")
         self.assertTrue("o.titleSeen = st.seen" in text, "没等到标题时没记下读到的是什么")
+        self.assertTrue("o.why = 'window title is not the new group'" in text, "没等到标题时没记下原因")
+        # 等标题只用这一步剩下的时间（从点「Create group chat」起算），不是整段上限
+        self.assertTrue("settleTitle(() => ev('document.title'), [a1, a2], Math.max(0, ms - (Date.now() - t0)))" in text, "等标题没有用剩下的时间")
 
     def test_the_walk_does_not_turn_an_empty_title_into_a_group_name(self):
         text = WALK.read_text(encoding="utf-8")
         self.assertTrue("""jget 'v.get("title") or ""'""" in text)
         self.assertTrue("""jget 'v.get("title")'""" not in text, "空的群名会变成「None」")
         self.assertTrue('if [ -n "$GROUP" ]; then ok "建好了' in text, "群名是空的时候不能说建好了")
+        self.assertTrue('GROUP="You, Chief, $BOT"' not in text, "走查脚本还留着基线的默认群名：标题没读到时它会把猜的群名传给会话证据脚本")
+        self.assertTrue("不带着猜的群名去找证据" in text, "没读到标题时要说明走查到此为止")
 
     def test_the_evidence_script_ignores_a_name_that_is_not_a_group_title(self):
         text = (SCRIPTS / "mp_evidence.py").read_text(encoding="utf-8")

@@ -120,17 +120,17 @@ if [ "$V_FAILS" -gt 0 ]; then v_done; exit 1; fi
 mark "P3 建群：New… → Create group chat → 选 Chief 和 $BOT → Create group chat（输入框留空）"
 T3="$(now)"; R="$(hands newgroup Chief "$BOT" 30000)"
 if [ "$(printf '%s' "$R" | jget 'v.get("ok")')" = True ]; then
-  # 群名取窗口标题（mp-hands 等到标题就是新群为止，K-068）。等不到时 title 是空的：记一条不过，群名交给会话证据脚本自己认
+  # 群名取窗口标题（mp-hands 等到标题就是新群为止，K-068）。等不到时 title 是空的：记一条不过——走查在下一个检查点就停，
+  # 不会带着猜的群名去找证据（第 37 轮，K-072：这里原来还留着一行基线的默认群名，和说明对不上）
   GROUP="$(printf '%s' "$R" | jget 'v.get("title") or ""')"
   if [ -n "$GROUP" ]; then ok "建好了：群「$GROUP」；这一步 $(since "$T3") 秒"
-  else bad "建群后窗口标题没有切到新群（等到最后读到的是「$(printf '%s' "$R" | jget 'v.get("titleSeen") or ""')」）；群名交给会话证据脚本自己认"; fi
+  else bad "建群后窗口标题没有切到新群（等到最后读到的是「$(printf '%s' "$R" | jget 'v.get("titleSeen") or ""')」）；走查到这里就停，不带着猜的群名去找证据"; fi
 else bad "建群没走完：$(printf '%s' "$R" | jget 'v.get("why") or v.get("error")')"; GROUP=""; fi
 D3="$(since "$T3")"
 sleep 2
 hands page 3000 > "$OUT/page-after-newgroup.txt"
 JUNK="$(grep -cxE '[@ ]*' "$OUT/page-after-newgroup.txt")"
 [ "$JUNK" = 0 ] || bad "建群时输入框里的草稿被当成消息发进了群里（空行或只有一个 @ 的行：$JUNK 条）"
-[ -n "$GROUP" ] || GROUP="You, Chief, $BOT"
 shot 03-group.png
 if [ "$V_FAILS" -gt 0 ]; then v_done; exit 1; fi
 mark "P4 在群里用成员选择器提及 Chief，发演示数据 A"

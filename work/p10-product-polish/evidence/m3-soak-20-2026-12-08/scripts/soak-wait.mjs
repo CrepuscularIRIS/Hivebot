@@ -22,7 +22,14 @@ export const lastTurn = turnOf
 export const replyAt = (v, id) => Number(botOf(v, id).lastBotAt) || 0
 export const idleNow = (v, id) => { const a = ((v && v.activity) || {})[id]; return a === undefined || a === null || a === 'idle' }
 
-// 等这几个 Bot 的会话尾加载出来（latestTurn 和 preview 都有值）。没等到 -1
+// 一组数的中位数（排序后取中间一个；偶数个取中间两个的平均；空的是 0）。K-069：soak.mjs 原来取的是按时间顺序排在中间的那一个
+export const median = (arr) => {
+  const a = arr.filter((x) => Number.isFinite(x)).sort((p, q) => p - q)
+  const n = a.length
+  return n ? (n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2) : 0
+}
+
+// 等这几个 Bot 的会话尾加载出来（看 lastAt 在不在；latestTurn、preview 空会话可以没有）。没等到 -1
 export async function waitTails(read, ids, limit, { now = Date.now, pause = sleep } = {}) {
   const t0 = now()
   while (now() - t0 < limit) {
@@ -61,8 +68,10 @@ export async function waitTurn(read, id, turn0, limit, { now = Date.now, pause =
 
 // 等它对一句话做出回应并空下来。before 是发话之前记下的 { replyAt, preview }（那时会话尾要已经加载出来）。
 // 三种收工的情形，都还要连着三次读到空闲：
-//   replied = true  —— 它的新回话落进了会话（lastBotAt 比 before.replyAt 晚）。正常回话、报错卡都走这一种；
-//   replied = false —— 它干过活（读到过「忙」）并且界面上的末条换了，但没有新的回话条目；
+//   replied = true  —— 它的新回话落进了会话（lastBotAt 比 before.replyAt 晚）。
+//   replied = false —— 它干过活（读到过「忙」）并且界面上的末条换了，但没有新的回话条目：这一轮结束了却没有回话
+//                       （末条是我们发的那句，或者别的不是回话的条目）。这一种是照读数写的，没有在真引擎上对照过源码：
+//                       第 36 轮只读审查指出，按 parts.js 读报错卡不是会话条目、不会换末条——模型服务不通时要等满上限才判不过（K-072）；
 //   超时            —— ms = -1。
 // 只看轮次号不行：轮次号在发话那一刻就前进，Chief 还没开口时也是「轮次变大了、人空着」，末条还是上一句，
 // 甚至是我们自己发的那句（里面也有 PONG 这个词）——第 35 轮第二次重跑就是这样拿上一句判了不过。

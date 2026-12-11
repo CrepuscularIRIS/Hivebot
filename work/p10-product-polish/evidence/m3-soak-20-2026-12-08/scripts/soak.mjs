@@ -13,7 +13,7 @@ import { spawn, execFileSync } from 'node:child_process'
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 // 「等」的函数和读会话尾的小函数在 soak-wait.mjs 里（能用假状态序列测：scripts/tests/soak_wait_test.py）
-import { botOf, lastTurn, replyAt, waitIdle, waitReplied, waitTails, waitTurn } from './soak-wait.mjs'
+import { botOf, lastTurn, median, replyAt, waitIdle, waitReplied, waitTails, waitTurn } from './soak-wait.mjs'
 
 const argv = process.argv.slice(2)
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d }
@@ -269,10 +269,13 @@ async function unit(i, chief, worker) {
   rec.sent = true
   if (interrupted) {
     rec.busyMs = await waitTurn(state, worker.id, w0, 150000)
-    if (rec.busyMs < 0) log('  单元 ' + i + '：150 秒没等到 worker 开新一轮，照样中断')
-    else await sleep(FAST ? 3000 : 20000) // worker 开工 20 秒后再中断：它的 sleep 40 肯定已经在跑
-    if (rec.kind === 'graceful-stop') { await stopGracefully('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）'); if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN') }
-    else { await crash('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）'); if (!(await startEngine('崩溃之后'))) throw new Error('ENGINE_DOWN') }
+    // 没等到 worker 开工就不中断：旧写法「照样中断」只打一行日志，中断可能打在 Chief 还没派活的时候，活没有被打断，这一步就白测了（K-070）
+    if (rec.busyMs < 0) { fail('单元 ' + i + '：150 秒内 worker 没有开新一轮，没有中断'); return }
+    await sleep(FAST ? 3000 : 20000) // worker 开工 20 秒后再中断：它的 sleep 40 肯定已经在跑
+    // 正常退出、崩溃这两步没做成（找不到引擎子进程、launcher 没退）就是这一步没测到，不能接着当它重启过了（K-070）
+    const stopped = rec.kind === 'graceful-stop' ? await stopGracefully('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）') : await crash('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）')
+    if (!stopped) { fail('单元 ' + i + '：' + (rec.kind === 'graceful-stop' ? '正常退出' : '崩溃') + '这一步没做成（看上面那行日志）'); return }
+    if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')
     // 2026-12-08 实测的两种形态：正常退出后 worker 自己接着干（不要人点，整件事从头重做一遍）；崩溃后出一条暂停的委派
     // （interrupted_tools），点了 Continue 才重做。这里两种都接受，只记下看到的是哪一种；活有没有丢看结果文件。
     const first = await waitPausedOrFile(file, 'ok-' + i, rec.kind === 'graceful-stop' ? 240000 : 60000)
@@ -296,18 +299,19 @@ async function unit(i, chief, worker) {
     rec.leftoverPaused = left
     if (rec.fileMs < 0) rec.fileMs = await waitFile(file, 'ok-' + i, 240000)
   }
-  if ((await waitTails(state, [chief, worker.id], 30000)) < 0) fail('单元 ' + i + '：收尾时会话尾没加载出来')
+  rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0   // 没等到只让这个单元不过（rec.ok），不再另记一条 FAIL（K-072）
   const v1 = await state()
   rec.chiefTurns = v1 ? lastTurn(v1, chief) - c0 : -1
   rec.workerTurns = v1 ? lastTurn(v1, worker.id) - w0 : -1
   rec.preview = v1 ? String(botOf(v1, chief).preview || '').replace(/\s+/g, ' ').slice(0, 100) : ''
   rec.errorCard = ERROR_CARD.test(rec.preview)
   rec.totalMs = Date.now() - t0
-  rec.ok = rec.fileMs >= 0 && rec.idleMs >= 0 && rec.chiefTurns >= 1 && !rec.errorCard && !rec.leftoverPaused
+  rec.ok = rec.fileMs >= 0 && rec.idleMs >= 0 && rec.chiefTurns >= 1 && !rec.errorCard && !rec.leftoverPaused && rec.tailsAtEnd
   log('单元 ' + i + '/' + UNITS + '（' + rec.kind + '）：' + (rec.ok ? 'OK' : 'FAIL') + ' — 结果文件 ' + ms(rec.fileMs) + '，Chief 空下来 ' + ms(rec.idleMs) + '，Chief ' + rec.chiefTurns + ' 轮，worker ' + rec.workerTurns + ' 轮'
     + (rec.paused ? '；重启后 ' + ms(rec.paused.afterMs) + ' 出现暂停的委派（' + rec.paused.reason + '）→ Continue ' + rec.resume : '') + (rec.autoResumed ? '；重启后活被自动续跑（没有要人点的 Continue）' : '')
     + (rec.leftoverPaused ? '；收尾时还剩 ' + rec.leftoverPaused + ' 条暂停的委派，已点 Continue' : '')
-    + (rec.errorCard ? '；末条像报错卡：' + rec.preview : ''))
+    + (rec.errorCard ? '；末条像报错卡：' + rec.preview : '')
+    + (rec.tailsAtEnd === false ? '；收尾时会话尾没加载出来（轮次数不可信）' : ''))
   if (!rec.ok) fails += 1
 }
 
@@ -336,7 +340,8 @@ async function main() {
   // 会话尾要先加载出来（引擎刚起来那几秒 bot 条目上还没有 latestTurn、preview、lastBotAt）：2026-12-10 第 35 轮第二次重跑，
   // 就是在它加载完之前记了起点，加载完一看「轮次号变大了、Chief 空着」，30 秒后拿着上一句的末条判了不过（K-067）。
   if ((await waitTails(state, [chief], 30000)) < 0) { fail('暖场：30 秒内 Chief 的会话尾没加载出来（latestTurn 和 preview 一直没有值）'); log('RESULT: FAIL (1)'); process.exit(2) }
-  await waitQuiet(chief, 120000, '暖场前')
+  // 2026-12-10 第 36 轮只读审查：这里的返回值原来没人接——120 秒没空下来照发，Chief 正忙着时这一句会排在一轮之后才被答，暖场会提前判不过（K-072）
+  if ((await waitQuiet(chief, 120000, '暖场前')) < 0) { fail('暖场：Chief 120 秒内没有空下来'); log('RESULT: FAIL (1)'); process.exit(2) }
   const b0 = botOf(await state(), chief)
   const before = { replyAt: replyAt(b0, chief), preview: String(b0.preview || '') }
   const hello = await call('send', { sessionId: botOf(await state(), chief).sessionId, text: 'Reply with exactly the word PONG and nothing else. Do not use any tools.' })
@@ -366,9 +371,9 @@ async function main() {
   if (rotations < (FAST ? 2 : 3)) fail('会话段轮转只成了 ' + rotations + ' 次')
   // 按时间先后取前一半和后一半比较（2026-12-08 第一次提交前发现写成了排序后取头尾：那是「最快的几个对最慢的几个」，和退化无关）
   const normal = units.filter((u) => u.ok && u.kind === 'normal').map((u) => u.totalMs)
-  const med = (arr) => (arr.length ? arr[Math.floor(arr.length / 2)] : 0)
   const half = Math.max(1, Math.min(6, Math.floor(normal.length / 2)))
-  const first = med(normal.slice(0, half)), last = med(normal.slice(-half))
+  // 中位数要排序（K-069：以前取的是按时间顺序排在中间的那一个）
+  const first = median(normal.slice(0, half)), last = median(normal.slice(-half))
   if (normal.length && last > first * 3 + 30000) fail('耗时退化：正常单元的中位数，前 ' + half + ' 个 ' + ms(first) + '，后 ' + half + ' 个 ' + ms(last))
   for (const u of units) if (u.sent && (u.kind === 'crash' || u.kind === 'graceful-stop') && u.fileMs < 0) lostAfterRestart.push(u.i)
   if (lostAfterRestart.length) fail('重启后这件活没做完（结果文件到上限也没落盘）：' + lostAfterRestart.join(', '))
@@ -382,7 +387,7 @@ async function main() {
   if (end.master !== base.master || end.masters !== 1 || end.masterId !== end.chiefSession) fail('结束时的绑定或权限不对：' + JSON.stringify({ master: end.master, masters: end.masters }))
   if (end.stateJson > base.stateJson * 5 + 500000) fail('state.json 涨得太多：' + base.stateJson + ' → ' + end.stateJson)
   log('汇总：' + UNITS + ' 个单元里 ' + units.filter((u) => u.ok).length + ' 个通过；引擎启动 ' + starts + ' 次；轮转 ' + rotations + ' 次；总耗时 ' + ms(Date.now() - T0)
-    + '；正常单元耗时中位数 ' + ms(med(normal)) + '（前 ' + half + ' 个 ' + ms(first) + '，后 ' + half + ' 个 ' + ms(last) + '）'
+    + '；正常单元耗时中位数 ' + ms(median(normal)) + '（前 ' + half + ' 个 ' + ms(first) + '，后 ' + half + ' 个 ' + ms(last) + '）'
     + '；正常退出后自动续跑 ' + units.filter((u) => u.kind === 'graceful-stop' && u.autoResumed).length + '/' + units.filter((u) => u.kind === 'graceful-stop').length + '，崩溃后出现暂停的委派 ' + units.filter((u) => u.kind === 'crash' && u.paused).length + '/' + units.filter((u) => u.kind === 'crash').length
     + '；state.json ' + base.stateJson + ' → ' + end.stateJson + ' 字节；会话目录 ' + base.sessions + ' → ' + end.sessions
     + '；插件库 ' + JSON.stringify(c0) + ' → ' + JSON.stringify(c1))

@@ -22,7 +22,7 @@ WALK = EVID / "m1-clean-install-2026-12-09/scripts/ac1-walk.sh"
 LIB = EVID / "m1-clean-install-2026-12-09/scripts/ac1-lib.sh"
 ACCEPT = EVID / "m15-wait-window-2026-12-09/scripts/accept.sh"
 PUBLIC = "https://github.com/CrepuscularIRIS/Hivebot"
-SECRET = "ghp_NOTAREALSECRET0123456789"
+SECRET = "NOT-A-REAL-SECRET-0123456789"      # 故意不像真的令牌：扫凭证的模式不会命中它
 MASKED = "地址（带着用户名或令牌，不写）"
 LOCAL = "本地检出"
 FAKE_WALK = "work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh"
@@ -205,6 +205,14 @@ class ChecklistCloneSource(Tmp):
         self.assertIn("walk saw AC1_CLONE_URL=[%s]" % PUBLIC, out.steps["11-clean-install-walk"])
         self.assertIn("demo saw DEMO_CLONE_URL=[%s]" % PUBLIC, out.steps["12-demo"])
         self.assertIn("clone 自：%s" % PUBLIC, out.summary)
+
+    def test_an_scp_style_address_is_written_as_itself(self):
+        url = "git@github.com:owner/repo.git"          # scp 的写法：@ 前面是用户名，不是令牌
+        out = self.run_checklist(url)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("walk saw AC1_CLONE_URL=[%s]" % url, out.steps["11-clean-install-walk"])
+        self.assertIn("demo saw DEMO_CLONE_URL=[%s]" % url, out.steps["12-demo"])
+        self.assertIn("clone 自：%s" % url, out.summary)
 
     def test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary(self):
         url = "https://x-access-token:" + SECRET + "@example.invalid/o/r.git"

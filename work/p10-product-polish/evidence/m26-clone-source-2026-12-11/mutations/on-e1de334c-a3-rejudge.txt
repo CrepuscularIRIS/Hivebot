@@ -1,0 +1,4 @@
+# 同一批会话文件，用修好的判据（fa85326b）重判。旧判据（e1de334c）：
+A3=FAIL A3-reason=judged A4-worker=PASS A4-chief=PASS
+# 修好的判据（fa85326b）：
+A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS

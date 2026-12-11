@@ -1,0 +1,172 @@
+# 被测提交 e1de334c（干净检出 /tmp/bot-wt/r38i）；三份测试：clone_source_test.py、engine_pids_test.py、verdict_rerun_findings_test.py
+BASELINE rc=0 38 passed, 7 subtests passed in 11.63s
+
+== A 老批·作者 27 项（原样重跑）
+KILLED   A01 clone 的命令又写死公开地址
+         4 failed, 34 passed, 7 subtests passed in 11.48s
+SKIPPED A02 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+SKIPPED A03 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+SKIPPED A04 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+KILLED   A05 默认值改没了
+         1 failed, 37 passed, 7 subtests passed in 11.45s
+KILLED   A06 结论行不写 clone 的来源
+         1 failed, 37 passed, 7 subtests passed in 11.22s
+KILLED   A07 clone 那一步不写来源
+         5 failed, 33 passed, 7 subtests passed in 10.72s
+SKIPPED A08 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+KILLED   B01 user 又把参数拼成一个字符串
+         2 failed, 36 passed, 7 subtests passed in 11.01s
+KILLED   C01 清单不把 clone 地址传给第 11 步
+         5 failed, 33 passed, 7 subtests passed in 10.75s
+KILLED   C02 清单不把 clone 地址传给第 12 步
+         4 failed, 34 passed, 7 subtests passed in 10.66s
+KILLED   C03 清单的默认值又是公开仓库
+         1 failed, 37 passed, 7 subtests passed in 10.69s
+SKIPPED C04 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+SKIPPED C05 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+SKIPPED C06 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+SKIPPED C07 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+SKIPPED C08 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+KILLED   D01 给了 home 也不过滤
+         3 failed, 35 passed, 7 subtests passed in 9.86s
+KILLED   D02 引擎记的 home 不先过 readlink
+         1 failed, 37 passed, 7 subtests passed in 9.71s
+KILLED   D03 要找的 home 不先过 readlink
+         1 failed, 37 passed, 7 subtests passed in 9.99s
+KILLED   E01 收后又数全机器的
+         2 failed, 36 passed, 7 subtests passed in 10.88s
+KILLED   E02 收之前不数
+         2 failed, 36 passed, 7 subtests passed in 10.79s
+SKIPPED E03 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh（锚点对不上）
+SKIPPED E04 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh（锚点对不上）
+KILLED   E05 收之前的个数写死成 1
+         3 failed, 35 passed, 7 subtests passed in 11.05s
+KILLED   E06 只杀启动器，不杀它那一组
+         1 failed, 37 passed, 7 subtests passed in 11.02s
+# A 老批·作者 27 项（原样重跑）：合计 26 项，KILLED 15，SURVIVED 0，SKIPPED 11
+
+== B 老批·只读审查者 21 项（原样重跑）
+SKIPPED R01 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+SKIPPED R02 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+KILLED   R03 走查：S0.1 那一行另把地址原样写出来
+         4 failed, 34 passed, 7 subtests passed in 10.77s
+SKIPPED R04 work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh（锚点对不上）
+KILLED   R05 走查：默认值多了 .git
+         1 failed, 37 passed, 7 subtests passed in 11.01s
+KILLED   R06 走查：结论行里的 repo 取自被克隆的检出，不取自克隆下来的那份
+         5 failed, 33 passed, 7 subtests passed in 10.57s
+KILLED   R07 清单：给了 ACCEPT_CLONE_URL 也不用
+         8 failed, 30 passed, 7 subtests passed in 10.43s
+KILLED   R08 清单：第 12 步拿的是检出不是 CLONE
+         3 failed, 35 passed, 7 subtests passed in 11.21s
+KILLED   R09 清单：第 11 步没设 ACCEPT_CLONE_URL 时传空串（走查会退回公开地址）
+         1 failed, 37 passed, 7 subtests passed in 11.48s
+SKIPPED R10 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+SKIPPED R11 work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.sh（锚点对不上）
+KILLED   R12 库：匹配 DSH_HOME 不认行首（DS_BOT_USER_DSH_HOME= 也会中）
+         1 failed, 37 passed, 7 subtests passed in 11.87s
+KILLED   R13 库：引擎的 home 不过 readlink，直接比字符串
+         1 failed, 37 passed, 7 subtests passed in 10.85s
+KILLED   R14 库：要找的 home 忘了拼 /.ds-bot
+         3 failed, 35 passed, 7 subtests passed in 10.77s
+KILLED   R15 soak：收之前数的是全机器的
+         2 failed, 36 passed, 7 subtests passed in 11.64s
+SKIPPED R16 work/p10-product-polish/evidence/m3-soak-20-2026-12-08/scripts/soak-20.sh（锚点对不上）
+KILLED   R18 soak：收之前的个数写成了收之后的
+         2 failed, 36 passed, 7 subtests passed in 11.60s
+KILLED   R04 走查：两条结论行写地址不写来源
+         1 failed, 37 passed, 7 subtests passed in 12.10s
+KILLED   R20 走查：默认值把空串也当没设（:- 改成 -）
+         1 failed, 37 passed, 7 subtests passed in 13.04s
+KILLED   R23 走查：地址放在 $0（git clone 拿到的是空串）
+         1 failed, 37 passed, 7 subtests passed in 13.05s
+KILLED   R24 走查：clone 之后把地址追加进 00-clone.txt
+         5 failed, 33 passed, 7 subtests passed in 13.05s
+# B 老批·只读审查者 21 项（原样重跑）：合计 21 项，KILLED 15，SURVIVED 0，SKIPPED 6
+
+== C 新批·返修之后的写法
+KILLED   N01 库：带令牌的那一支删了（令牌地址原样写）
+         4 failed, 34 passed, 7 subtests passed in 13.03s
+KILLED   N02 库：带令牌的那一支只剩 https（审查者存活的 R02、R11 按现在的写法重做）
+         4 failed, 34 passed, 7 subtests passed in 12.82s
+KILLED   N03 库：查询串那一支删了
+         7 failed, 31 passed, 7 subtests passed in 11.07s
+KILLED   N04 库：查询串那一支连路径也算（带着 ? 的路径被说成地址）
+         4 failed, 34 passed, 7 subtests passed in 10.92s
+KILLED   N05 库：查询串那一支排到了地址原样的后面
+         7 failed, 31 passed, 7 subtests passed in 10.98s
+KILLED   N06 库：本地检出那一支照写路径
+         7 failed, 31 passed, 7 subtests passed in 10.60s
+KILLED   N07 库：scp 写法的那一支删了（当成路径）
+         3 failed, 35 passed, 7 subtests passed in 10.80s
+KILLED   N08 库：失败时那一句不写「里面会带着地址」
+         1 failed, 37 passed, 7 subtests passed in 10.58s
+KILLED   N09 库：失败时那一句不写退出码
+         6 failed, 32 passed, 7 subtests passed in 10.78s
+KILLED   N10 ac1-lib.sh：不取 clone-source.sh（走查、演示脚本里 clone_kind 没有定义）
+         11 failed, 27 passed, 7 subtests passed in 10.93s
+KILLED   N11 ac1-lib.sh：不认 clone_failed_note 在不在
+         1 failed, 37 passed, 7 subtests passed in 10.82s
+KILLED   N12 走查：clone 失败时 git 的报错照收（本地路径、令牌进了输出）
+         2 failed, 36 passed, 7 subtests passed in 10.80s
+KILLED   N13 走查：地址可以写时 clone 失败也不收 git 的报错
+         1 failed, 37 passed, 7 subtests passed in 10.96s
+KILLED   N14 走查：自己又留一份判断，一律说「本地检出」
+         4 failed, 35 passed, 6 subtests passed in 11.05s
+KILLED   N15 走查：来源那一栏照写地址
+         5 failed, 34 passed, 6 subtests passed in 11.27s
+KILLED   N16 走查：三处「clone 来源」都照写地址（审查者 R04 按现在的写法重做）
+         5 failed, 33 passed, 7 subtests passed in 11.81s
+KILLED   N17 走查：clone 那一步不写来源（作者 A07）
+         2 failed, 36 passed, 7 subtests passed in 11.79s
+KILLED   N18 演示：D1 那一行照写地址（返修之前的样子）
+         5 failed, 33 passed, 7 subtests passed in 12.32s
+KILLED   N19 演示：clone 失败时 git 的报错照收
+         3 failed, 35 passed, 7 subtests passed in 11.42s
+KILLED   N20 演示：地址可以写时也不收 git 的报错
+         1 failed, 37 passed, 7 subtests passed in 11.43s
+KILLED   N21 演示：clone 的报错不收进文件（地址可以写时那一行引不到它）
+         4 failed, 34 passed, 7 subtests passed in 11.63s
+KILLED   N22 演示：clone 的命令又写死公开地址
+         3 failed, 35 passed, 7 subtests passed in 12.47s
+KILLED   N23 清单：结尾不核对了
+         3 failed, 35 passed, 7 subtests passed in 13.96s
+KILLED   N24 清单：设了 ACCEPT_CLONE_URL 也核对
+         4 failed, 34 passed, 7 subtests passed in 12.91s
+KILLED   N25 清单：对不上也不多算不一致
+         1 failed, 37 passed, 7 subtests passed in 12.46s
+KILLED   N26 清单：缩写长短要一模一样才算同一个提交
+         3 failed, 35 passed, 7 subtests passed in 13.93s
+KILLED   N27 清单：读的是第一行结论，不是最后一行
+         3 failed, 35 passed, 7 subtests passed in 11.68s
+KILLED   N28 清单：没读到结论行也算不一致
+         1 failed, 37 passed, 7 subtests passed in 10.95s
+KILLED   N29 清单：汇总头照写 clone 的地址（作者 C04）
+         3 failed, 35 passed, 7 subtests passed in 10.98s
+KILLED   N30 清单：汇总头不写进汇总（作者 C08）
+         7 failed, 31 passed, 7 subtests passed in 10.26s
+KILLED   N31 清单：来源那一栏照写本地的路径（审查者 R10、作者 C06）
+         9 failed, 30 passed, 6 subtests passed in 10.25s
+KILLED   N32 清单：来源那一栏一律说「本地检出」（作者 A04 的清单版）
+         9 failed, 30 passed, 6 subtests passed in 10.37s
+KILLED   N33 soak：没数到引擎也不往结论行上带话
+         2 failed, 36 passed, 7 subtests passed in 11.51s
+KILLED   N34 soak：带话的条件反了
+         2 failed, 36 passed, 7 subtests passed in 11.88s
+KILLED   N35 soak：上面另起一行的那句「注意」删了（作者 E03）
+         1 failed, 37 passed, 7 subtests passed in 12.37s
+KILLED   N36 soak：PASS 那一行不带话
+         1 failed, 37 passed, 7 subtests passed in 11.95s
+KILLED   N37 soak：FAIL 那一行不带话
+         1 failed, 37 passed, 7 subtests passed in 11.55s
+KILLED   N38 库：带令牌的那一支排到了地址原样的后面（审查者 R01 按现在的写法重做）
+         4 failed, 34 passed, 7 subtests passed in 12.55s
+KILLED   N39 soak：带「注意」的那一行只剩两个字，说明在另一行（审查者 R16 按现在的写法重做）
+         2 failed, 36 passed, 7 subtests passed in 12.26s
+# C 新批·返修之后的写法：合计 39 项，KILLED 39，SURVIVED 0，SKIPPED 0
+
+== D 对照
+KILLED   R00 六个脚本还原成 61fb02bc、删掉 clone-source.sh（返修都没有）
+         27 failed, 14 passed, 4 subtests passed in 12.04s
+
+# 合计 87 项：KILLED 70，SURVIVED 0，SKIPPED 17

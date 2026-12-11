@@ -1,0 +1,3 @@
+第 38 轮返修的测试再补一处：ac1-lib.sh 取库之后两个函数都要认（clone_kind、clone_failed_note）
+
+- clone_source_test.py 的静态那条多一句断言：库里有 declare -F clone_failed_note。条数不变（25 条）。

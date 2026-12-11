@@ -1,0 +1,11 @@
+第 38 轮：补上 m26 的 SHA256SUMS（reviews/ 的 9 个文件漏在清单外）
+
+上一个提交（8bbd5bc7）把第一位只读审查者的笔记和变异脚本收进
+evidence/m26-clone-source-2026-12-11/reviews/，却没有重生成这个目录的
+SHA256SUMS。在它的干净检出上跑全量，evidence_checksums_test 的
+test_no_tracked_evidence_file_is_left_out_of_its_manifest 是红的
+（1 failed, 422 passed, 7 subtests passed）。提交前只跑了凭证扫描，
+没跑文档守卫——这是作者的错，记进幻觉日志。
+
+这一处只重生成清单；脚本、测试、别的文档都没动。
+在 python3 里按 m26 已有的办法重生成：对被跟踪的文件逐个算 sha256，按路径排序。

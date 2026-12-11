@@ -1,0 +1,6 @@
+起跑 2026-12-11 11:47:31 负载 8.68 10.19 9.90 被测提交 8bbd5bc7 干净=[0]
+变异 rc=0 # 合计 87 项：KILLED 70，SURVIVED 0，SKIPPED 17 12:00:57
+全量：1 failed, 422 passed, 7 subtests passed in 221.62s (0:03:41) pytest rc=1 
+model_check：pass=15 fail=0 model_check rc=0 
+检出是否干净：[] 负载 14.10 15.37 12.79 12:04:40
+全量那一段 rc=0 12:04:40

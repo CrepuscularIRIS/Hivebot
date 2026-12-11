@@ -1,0 +1,19 @@
+第 38 轮：开场判据 A3 不把 Chief 回答里的「Chief of Staff」当成迟到的开场
+
+返修之后在 e1de334c 的干净检出上重跑入库的验收清单，第 8 步（fresh-boot-fi）不一致：
+evidence: A3=FAIL A3-reason=judged。会话文件里 Chief 的开场（12:43:29，「你好！我是 Chief，
+你的首席管家 Bot」）比首条人类消息（12:43:31）早 2 秒，只是没有 "chief of staff" 字样；
+剧本重启引擎后用英语问它「who are you」，它答 "I'm Chief, your Chief of Staff Bot"。
+旧判据把首条人类消息之后第一句带人格字样的消息当成迟到的开场，判 FAIL。
+
+改法：那一句之前 Chief 已经在首条人类消息之前开过场（有文字的一条 assistant 消息）时，
+不判 FAIL，交给「kickoff relay 之后先于人开口」的第二锚；之前没有开过场的仍是 FAIL。
+只带工具调用、没有文字的 assistant 消息不算开场。
+
+测试（先红后绿）：新增 3 条——回答里带人格字样不算迟到的开场（对着旧判据红：1 failed,
+65 passed）；人先说话、第一句回答才带人格字样仍是 FAIL；人之前只有一条没有文字的
+assistant 消息不算开过场。fresh_boot_evidence_test.py 63 → 66 条；全量 423 → 426。
+对着出问题的那一遍会话文件重判：A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS。
+变异 4 项（放宽的四种写法）都变红。
+
+记进已知缺陷 K-080、幻觉日志 H-199。

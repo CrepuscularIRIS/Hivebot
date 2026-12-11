@@ -1,0 +1,42 @@
+13:38:21 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+13:38:24 engine 初始：3184ms 就绪（第 1 次启动）
+13:38:26 检查点「开始」：Chief 会话 session-db25106a，插件 masterId session-db25106a（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2714 字节，会话目录 2 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+13:38:26 Bot 名单：session-482bef23-0c6a-4abc-9758-1019e038bdf4:TEAM_TOOLS | session-db25106a-4fd1-4072-bb5d-3c48582de706:Chief；worker：TEAM_TOOLS
+13:38:28 清场：取消了这个 home 上遗留的暂停委派 1 条（repeated_restart_interruption）
+13:38:52 暖场：Chief 5.0 秒 回了 PONG
+13:39:14 单元 1/20（normal）：OK — 结果文件 11.0 秒，Chief 空下来 10.1 秒，Chief 2 轮，worker 1 轮
+13:39:21 单元 2/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:39:38 单元 3/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 11.1 秒，Chief 3 轮，worker 1 轮
+13:39:44 单元 4/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:39:59 单元 5/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 9.2 秒，Chief 3 轮，worker 1 轮
+13:40:05 单元 6/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:40:21 单元 7/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 10.1 秒，Chief 3 轮，worker 1 轮
+13:40:23 轮转 1：Chief 会话 session-db25106a → session-70f29ad6（new-part ok），插件 510ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+13:40:36 单元 8/20（normal）：OK — 结果文件 12.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:40:52 单元 9/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 10.2 秒，Chief 3 轮，worker 1 轮
+13:40:58 单元 10/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:41:22 正常退出 （单元 11，worker 开工后 3.6 秒）：201ms，launcher {"code":0,"signal":null}，state.lock 已清
+13:41:25 engine 正常退出之后：3057ms 就绪（第 2 次启动）
+13:42:18   单元 11：重启后没有暂停的委派，结果文件 51.6 秒 自己落盘了（活被自动续跑完）
+13:42:19 单元 11/20（graceful-stop）：OK — 结果文件 51.6 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 2 轮；重启后活被自动续跑（没有要人点的 Continue）
+13:42:19 检查点「单元 11 之后」：Chief 会话 session-70f29ad6，插件 masterId session-70f29ad6（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3219 字节，会话目录 3 个，插件库 {"kv":2,"trigger":14,"disposition":14,"thread":2,"ticket":0,"decision":14,"outbox":0,"trigger_thread":14,"effect":0}
+13:42:36 单元 12/20（normal）：OK — 结果文件 8.0 秒，Chief 空下来 8.1 秒，Chief 3 轮，worker 1 轮
+13:42:42 单元 13/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 1 轮
+13:42:50 单元 14/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 2.0 秒，Chief 2 轮，worker 1 轮
+13:42:56 轮转 2：Chief 会话 session-70f29ad6 → session-41ac5bdd（new-part ok），插件 510ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+13:43:27 崩溃 （单元 15，worker 开工后 10.2 秒）：SIGKILL 引擎 pid 2566274 → launcher {"code":1,"signal":null}（200ms），state.lock 留着（下次启动接管）
+13:43:30 engine 正常退出之后：3014ms 就绪（第 3 次启动）
+13:44:27 单元 15/20（crash）：OK — 结果文件 55.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 2 轮；重启后 0.0 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+13:44:27 检查点「单元 15 之后」：Chief 会话 session-41ac5bdd，插件 masterId session-41ac5bdd（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3517 字节，会话目录 4 个，插件库 {"kv":2,"trigger":18,"disposition":18,"thread":3,"ticket":0,"decision":18,"outbox":0,"trigger_thread":18,"effect":0}
+13:44:54 崩溃 （单元 16，worker 开工后 6.6 秒）：SIGKILL 引擎 pid 2589121 → launcher {"code":1,"signal":null}（201ms），state.lock 留着（下次启动接管）
+13:44:57 engine 正常退出之后：3013ms 就绪（第 4 次启动）
+13:45:50 单元 16/20（crash）：OK — 结果文件 50.0 秒，Chief 空下来 1.1 秒，Chief 2 轮，worker 2 轮；重启后 0.1 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+13:45:50 检查点「单元 16 之后」：Chief 会话 session-41ac5bdd，插件 masterId session-41ac5bdd（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3523 字节，会话目录 4 个，插件库 {"kv":2,"trigger":19,"disposition":19,"thread":3,"ticket":0,"decision":19,"outbox":0,"trigger_thread":19,"effect":0}
+13:46:08 单元 17/20（normal）：OK — 结果文件 9.0 秒，Chief 空下来 9.1 秒，Chief 3 轮，worker 1 轮
+13:46:16 单元 18/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 2.0 秒，Chief 1 轮，worker 1 轮
+13:46:26 单元 19/20（normal）：OK — 结果文件 7.0 秒，Chief 空下来 3.1 秒，Chief 2 轮，worker 1 轮
+13:46:39 单元 20/20（normal）：OK — 结果文件 5.0 秒，Chief 空下来 8.1 秒，Chief 3 轮，worker 1 轮
+13:46:41 轮转 3：Chief 会话 session-41ac5bdd → session-7c3f802c（new-part ok），插件 508ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+13:46:41 检查点「结束」：Chief 会话 session-7c3f802c，插件 masterId session-7c3f802c（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3818 字节，会话目录 5 个，插件库 {"kv":2,"trigger":23,"disposition":23,"thread":3,"ticket":0,"decision":23,"outbox":0,"trigger_thread":23,"effect":0}
+13:46:41 汇总：20 个单元里 20 个通过；引擎启动 4 次；轮转 3 次；总耗时 499.8 秒；正常单元耗时中位数 13.3 秒（前 6 个 10.8 秒，后 6 个 9.3 秒）；正常退出后自动续跑 1/1，崩溃后出现暂停的委派 2/2；state.json 2714 → 3818 字节；会话目录 2 → 5；插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0} → {"kv":2,"trigger":23,"disposition":23,"thread":3,"ticket":0,"decision":23,"outbox":0,"trigger_thread":23,"effect":0}
+13:46:41 RESULT: PASS

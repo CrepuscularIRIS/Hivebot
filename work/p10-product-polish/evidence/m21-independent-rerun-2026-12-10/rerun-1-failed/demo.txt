@@ -1,0 +1,8 @@
+demo start 19:59:30
+[19:59:30 T+.0140s] D0 准备：工具齐了；模拟一台干净机器（全新的 HOME、PATH 里只有系统目录、不继承 DSH_* 变量、没有 DBus、自己的 Xvfb）
+[19:59:31 T+1.155s] D1 取仓库：git clone（§DEMO_CLONE_URL；各遍共用）
+hivebot-demo: line 1: cd: Hivebot: No such file or directory
+[19:59:34 T+3.733s]   FAIL clone 失败 rc=1：
+[19:59:34 T+3.741s] ABORTED：准备阶段失败，后面的步骤没法走
+[19:59:37 T+6.984s] RESULT: ABORTED on 演示——判据没跑完，只到上面最后一行为止；不能当通过
+demo rc=4 19:59:37

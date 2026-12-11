@@ -1,0 +1,8 @@
+[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7
+[更新] Automatic updates 开着（直接运行 AppImage 时会自动下载新版本、退出时换上；解包启动只弹更新框）
+[1/4 引擎] processes=1
+[2/4 web] port=43101 code=401
+[3/4 面板] chief=OK 580398c0
+[4/4 SuperAgent] orchestrator=ready masterId=580398c0 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康

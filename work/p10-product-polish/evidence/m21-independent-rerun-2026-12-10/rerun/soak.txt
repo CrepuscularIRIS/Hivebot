@@ -1,0 +1,44 @@
+soak start 20:15:18
+== 1/5 fresh-boot：建干净 home ==
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+A1.7 OK: 安装记录写了 DS-Bot 0.4.7（验证过）
+A1.8 OK: 没验证过的版本被拦下（什么都没动）；--allow-unverified 放行并记成 unverified；装回 0.4.7 后记录跟着变回来
+A2 OK: chief session-6033ca50-b758-4d42-9beb-873cb16efeb3
+A2.5 OK: orchestrator activated, masterId=chief (bound 517ms after Chief appeared; limit 10000ms)
+A5 OK: chief permission workspace-write/ask = profile default; chief session left native (plugin did not decorate it)
+A8 OK: internal presets left out of the preset list (dsh-superagent-worker, dsh-superagent-router); registry lists 4: standard, ptc, minimal, cordis
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+A10 OK: dsBot.ui = {"name":"SuperAgent 记账","entry":"lib/dsbot-ui.js"}; lib/dsbot-ui.js exports apply (5748 bytes)
+== 2/5 soak.mjs：主路径单元 ==
+20:16:54 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+20:16:57 engine 初始：3064ms 就绪（第 1 次启动）
+20:16:58 检查点「开始」：Chief 会话 session-6033ca50，插件 masterId session-6033ca50（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2104 字节，会话目录 2 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+20:16:58 Bot 名单：session-339182c1-8202-44c7-9646-9f6856423dec:TEAM_TOOLS | session-6033ca50-b758-4d42-9beb-873cb16efeb3:Chief；worker：TEAM_TOOLS
+20:17:32 FAIL: 暖场：Chief 90 秒内没有回 PONG（末条：Done ✅ — TEAM_TOOLS created `boot-check.txt` in the workspace with content "ok" and verified the rea）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY
+20:17:32 RESULT: FAIL (1)
+soak.mjs exit=2，耗时 38 秒
+== 3/5 health-check（引擎还开着）==
+[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7
+[更新] Automatic updates 开着（直接运行 AppImage 时会自动下载新版本、退出时换上；解包启动只弹更新框）
+[1/4 引擎] processes=1
+[2/4 web] port=43101 code=401
+[3/4 面板] chief=OK 6033ca50
+[4/4 SuperAgent] orchestrator=ready masterId=6033ca50 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+== 收引擎 ==
+launcher=2835337 alive=no state.lock=已清 engines=0（应为 no 已清 0）
+== 4/5 文件层证据（引擎已收）==
+no-echo=ok plugin_messages=0 triggers=3 tickets=0 effects=0 problems=[]
+chief-native=ok problems=[] requests=3 prompt_chars=19801 tools=51
+worker-wrote: 0 files
+chief-wrote: none
+no-author: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+FAIL: 这些结果文件在会话记录里找不到写入者: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+
+== 5/5 汇总 ==
+fresh-boot=0 soak=2 health-check=0 no-echo=0 chief-native=0 authorship=1
+SOAK RESULT: FAIL
+soak rc=1 20:17:34

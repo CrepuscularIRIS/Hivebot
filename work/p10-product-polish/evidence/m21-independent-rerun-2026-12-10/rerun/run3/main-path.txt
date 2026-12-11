@@ -1,0 +1,39 @@
+[20:13:56 T+.0082s] P0 守卫：被测的 DS-Bot 版本
+[20:13:56 T+.0157s] base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/bot-r35-demo-3/run-3/home；repo 8d770776）
+[20:13:56 T+.0187s] P0.2 前提：这个 home 已接入、给 Chief 选过模型、现在没在运行
+[20:13:57 T+.1280s] P1 启动（教程第 4 步：从带着 key 的同一个终端启动 DS-Bot）
+[20:14:06 T+9.720s]   NOTE 对话框：Not now=False Turn all off=False
+[20:14:06 T+9.931s] P2 建成员：New… → Create new Bot → 名字填 Recorder-A → Create → 在它的设置里把职责填进 Instructions
+[20:14:07 T+10.69s]   OK   建好了：点 Create 后 1/10 秒侧栏出现 Recorder-A；职责保存提示 0 秒后出现；这一步共 .7616 秒
+[20:14:07 T+10.74s]   OK   落盘核对：state.json 里 Recorder-A 的 instructions 就是「记录验收结果」
+[20:14:07 T+10.80s] P3 建群：New… → Create group chat → 选 Chief 和 Recorder-A → Create group chat（输入框留空）
+[20:14:11 T+14.21s]   OK   建好了：群「Recorder-A」；这一步 3.408 秒
+[20:14:13 T+16.35s] P4 在群里用成员选择器提及 Chief，发演示数据 A
+[20:14:18 T+21.56s]   OK   发出去了：成员选择器 8 毫秒里出现 Chief；等发送键回来 48/10 秒（有人在回话时它是「Stop generating」）；输入框里是「@Chief 请派 Recorder-A…」
+[20:14:18 T+21.56s] P5 等结果：团队工作区里的 classroom-A.txt
+[20:14:36 T+39.59s]   OK   文件落盘：发出后 23.22 秒（/tmp/bot-r35-demo-3/run-3/home/DS Bot/classroom-A.txt）
+[20:14:36 T+39.59s]   OK   文件内容就是「HIVEBOT-A-OK」（13 字节）
+[20:14:56 T+59.82s]   OK   群里安静了：发出后 43.45 秒时已连着 8 秒没人在干活
+[20:14:56 T+59.89s]   OK   页面上 classroom-A.txt 出现 10 次（我发的那句、成员的回复、Chief 的收尾）
+[20:14:56 T+59.98s]   NOTE Recorder-A 开场那一轮提了一个问题（见 02-new-bot.png），这次没人回答，它照样接了群里的活
+[20:14:56 T+59.98s]   OK   页面上没有报错字样
+[20:14:56 T+60.04s] P6 会话文件里的证据（mp_evidence.py）
+[20:14:57 T+60.09s]   FAIL 会话证据：main-path writer=FAIL  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=0 段
+[20:14:57 T+60.09s]   FAIL 会话证据：main-path delegated=FAIL  Chief 的 delegate_work=0 次；群=Recorder-A
+[20:14:57 T+60.10s]   FAIL 会话证据：main-path reported=FAIL  成员发过带文件名的回复=False
+[20:14:57 T+60.10s]   FAIL 会话证据：main-path wrapup=FAIL  成员交活之后 Chief 在群里回过话=0 条；其中带文件名的=0 条
+[20:14:57 T+60.10s]   FAIL 会话证据：main-path human=FAIL  Chief 群会话里带文件名的转投=0 条，重复=0
+[20:14:57 T+60.11s]   FAIL mp  会话证据脚本没有正常结束（退出码 5），见 /tmp/bot-r35-demo-3/run-3/main-path/mp-evidence.txt（退出码 5）
+main-path writer=FAIL  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=0 段
+main-path delegated=FAIL  Chief 的 delegate_work=0 次；群=Recorder-A
+main-path reported=FAIL  成员发过带文件名的回复=False
+main-path wrapup=FAIL  成员交活之后 Chief 在群里回过话=0 条；其中带文件名的=0 条
+main-path plugin=ok  插件投进来的消息=0
+main-path native=ok  Chief 主会话原生=ok
+main-path human=FAIL  Chief 群会话里带文件名的转投=0 条，重复=0
+main-path toolerr=ok  isError 的工具结果=0
+main-path RESULT: FAIL (5)
+[20:14:57 T+60.11s] 收尾：退出应用（Browser.close，等同托盘菜单的 Quit DS Bot）
+[20:14:58 T+61.06s]   OK   应用和引擎都退干净了
+[20:14:58 T+61.07s] TIMES 建成员=.7670秒 建群=3.414秒 发出到文件落盘=23.22秒 发出到群里安静=43.41秒 从启动到拿结果共 61.07秒
+[20:14:58 T+61.19s] RESULT: FAIL (6) on DS-Bot 0.4.7（repo 8d770776；试验目录 /tmp/bot-r35-demo-3/run-3/home；home /tmp/bot-r35-demo-3/run-3/home）

@@ -1,0 +1,17 @@
+== 2026-12-10 19:16:41 EST 进程盘点（uid 1000）==
+-- Xvfb --
+(无)
+-- DS-Bot 图形应用（命令行以 /…/squashfs-root/dsbot 开头）--
+(无)
+-- 全部 host.mjs 引擎进程（任何 home；本机 node 进程的 ps comm 是 MainThread，不按 node 认）--
+host.mjs 引擎总数=0，其中 DSH_HOME 在 /tmp/bot-r35-* 下的=0
+-- 我的进程全量（DSH_HOME/HOME 在 /tmp/bot-r35-* 下，或命令行带 /tmp/bot-r35-）--
+我的进程数=0（含引擎、它的子进程、启动器；Xvfb 单列在上面）
+
+9.8M	/tmp/bot-r35-restore
+76K	/tmp/bot-r35-accept/out
+
+2026-12-10 19:16:43
+ 19:16:43 up 9 days, 51 min,  1 user,  load average: 6.42, 6.68, 7.89
+
+[exit 0]

@@ -5,7 +5,7 @@ d2100773afc6c7545c9459609299b526455a941b16d1973d6a45db90e94435db  ./runs/run0-no
 c172d55ea9226e9090ba068b96e865d2fc64ceb92e3b9f1226b95741179d07f7  ./runs/run2-20-units-interrupts-too-early.txt
 9ca071e10e9c5b155ae6fdd260936e3afdea16754c83b989dee1302cf3778f07  ./runs/run3-20-units-interrupts-too-early.txt
 ea5abd41a8e8f4499707b352a2aa2026ad7abdaa72be2ab69dc0cf38830abd78  ./runs/run4-two-false-alarms.txt
-bdff5e27f95f3d640f7475e0d079d4b0eaf772836951d7ce5ea6609e301cbef5  ./scripts/soak-20.sh
+077e27ecb7516c7e5a64fc36ba43b43fe0779ff5fb7d019e9541a8e56cdd0851  ./scripts/soak-20.sh
 49b9901d38793b743842f2828698c2e27ea1215421d21e14c000337dbc62746b  ./scripts/soak-authorship.py
 301c06713e3b8457a07552d8ddca9252c16ae6b9c28528476cd7aaf4ad3f9738  ./scripts/soak-timeline.py
 f9f34535ea0d02232bf2ffadf312f0e7d8eddce59b5846865e81062f1f64fcae  ./scripts/soak.mjs

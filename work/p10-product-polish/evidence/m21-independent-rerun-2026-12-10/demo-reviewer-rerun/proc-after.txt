@@ -1,0 +1,21 @@
+== 2026-12-10 19:41:56 EST 进程盘点（uid 1000）==
+-- Xvfb --
+(无)
+-- DS-Bot 图形应用（命令行以 /…/squashfs-root/dsbot 开头）--
+(无)
+-- 全部 host.mjs 引擎进程（任何 home；本机 node 进程的 ps comm 是 MainThread，不按 node 认）--
+host.mjs 引擎总数=0，其中 DSH_HOME 在 /tmp/bot-r35-* 下的=0
+-- 我的进程全量（DSH_HOME/HOME 在 /tmp/bot-r35-* 下，或命令行带 /tmp/bot-r35-）--
+我的进程数=0（含引擎、它的子进程、启动器；Xvfb 单列在上面）
+
+2.6G	/tmp/bot-r35-demo
+1.1G	/tmp/bot-r35-demo-2
+258M	/tmp/bot-r35-soak
+9.8M	/tmp/bot-r35-restore
+172K	/tmp/bot-r35-accept
+128 36 4 
+ports 9336/9337: 无监听
+HEAD=f6c84a93038c0b5933d7f48f052e527b4332429a status_lines=0
+2026-12-10 19:42:00
+
+[exit 0]

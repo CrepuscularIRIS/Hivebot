@@ -1,0 +1,8 @@
+20:02:13 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+20:02:16 engine 初始：3044ms 就绪（第 1 次启动）
+20:02:18 检查点「开始」：Chief 会话 session-580398c0，插件 masterId session-580398c0（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2287 字节，会话目录 2 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+20:02:18 Bot 名单：session-580398c0-778c-49f8-b473-30e71cd84987:Chief | session-b6e764f4-fce3-456d-b401-ee2500a39275:TEAM_TOOLS；worker：TEAM_TOOLS
+20:02:20 清场：取消了这个 home 上遗留的暂停委派 1 条（repeated_restart_interruption）
+20:03:20   等空闲超时：暖场前（60 秒）
+20:04:51 FAIL: 暖场：Chief 90 秒内没有回 PONG（末条：）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY
+20:04:51 RESULT: FAIL (1)

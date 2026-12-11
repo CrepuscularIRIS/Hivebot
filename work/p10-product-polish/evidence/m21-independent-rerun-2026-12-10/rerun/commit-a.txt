@@ -1,0 +1,20 @@
+第 35 轮：验收子代理复跑三个稳定性判据，照它的发现修判据（第一版）
+
+非执行者（子代理 accept-r35）在 f6c84a93 的干净检出上从头跑了三个不在验收清单上的判据：
+连续 20 个主路径单元通过、卸载后逐字节还原通过、演示 3 遍不通过（第 1 遍 Chief 的收尾只有一句
+「[PASS]」，不带文件名；补跑 3 遍全过）。它还指出判据脚本自己的几处毛病，都在这个提交里修：
+
+- engine_pids 只认进程名是 node 的；DS-Bot 0.4.7 自带的 node（v24）在 Linux 上把主线程叫
+  MainThread，所以「引擎退干净了」那一半检查从换到 0.4.7 起一直是空的。收成
+  scripts/lib/engine-pids.sh 一份（两种名字都认），三份脚本从它取，取不到就退出 2。
+- demo-run.sh 把主路径的 FAIL 行转成自己的 FAIL 时接了管道，循环在子 shell 里，计数留不到外面：
+  结论行写 FAIL (2)，日志里其实 3 行。改成进程替换。
+- soak-20.sh 调 health-check 时把 home 传成 DSH_HOME（它只认 DSBOT_HOME），健康检查退回去读了
+  真实 home 的安装记录和更新偏好（只读）。改成 DSBOT_HOME，并去掉继承来的 DSH_HOME。
+- demo-run.sh 写死从公开仓库 clone。加 DEMO_CLONE_URL，默认不变；要测某个提交时指到本地检出。
+- 主路径判据的 wrapup 不再看 Chief 的措辞：成员交活之后 Chief 在群里回过话就算，带不带文件名只记
+  读数（Chief 是 DS-Bot 原生的，措辞我们管不了；成员已经把文件名发进群里）。交活之前提到文件名不算。
+
+测试：新增 engine_pids_test.py（3 条，起名字叫 MainThread / node 的替身进程和一个命令行里碰巧带
+这几个字的假引擎）、verdict_rerun_findings_test.py（4 条）；main_path_evidence_test.py 加 3 条。
+DEMO-SCRIPT 和主路径证据页的 README 跟着改一句。证据、验收表、已知缺陷、日志在下一个提交。

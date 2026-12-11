@@ -1,0 +1,18 @@
+  runtime: DS-Bot 自带 node v24.21.0 / pnpm 11.7.0
+  version: DS-Bot 0.4.7（验证过）
+  bundle:  backed up the original package.json to package.json.pre-hivebot
+  plugin:  installed dsh-superagent from /tmp/bot-r35-demo-3/run-3/home/Hivebot/app/superagent (source 2288e30af8bb727337ada5007af5ef013f1915c0aac7eff2c1a04d11db505fc3)
+  plugin:  source staged to /tmp/bot-r35-demo-3/run-3/home/.ds-bot/superagent-src
+  bundle:  registered dsh-superagent into dsh.profile.bundles
+  patch:   backed up the original to cordis.patch.yml.pre-hivebot
+  patch:   written /tmp/bot-r35-demo-3/run-3/home/.ds-bot/profiles/ds-bot/cordis.patch.yml（原来是首启的空骨架）
+  record:  wrote /tmp/bot-r35-demo-3/run-3/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+provisioned: /tmp/bot-r35-demo-3/run-3/home
+  patch:   /tmp/bot-r35-demo-3/run-3/home/.ds-bot/profiles/ds-bot/cordis.patch.yml (5 id refs)
+  plugin:  /tmp/bot-r35-demo-3/run-3/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  state:   /tmp/bot-r35-demo-3/run-3/home/.ds-bot/superagent-state
+  record:  /tmp/bot-r35-demo-3/run-3/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+update:  DS-Bot 的 Automatic updates 开着：直接运行 AppImage 时，它会自动下载新版本、退出时换上（换上的版本多半没验证过）；解包启动不换，只弹更新框。想留在验证过的 0.4.7：第一次启动前关掉它，做法见 scripts/dsbot-provision/README.md「自动更新」。
+next: 1) 启动 DS-Bot（home: /tmp/bot-r35-demo-3/run-3/home）；环境里没有 DSH_LITELLM_API_KEY 时，在 Settings → Models → LiteLLM (local) 里粘 key，
+      2) 在界面里给 Chief 选模型「glm-5.3-flash · LiteLLM (local)」，
+      3) 开发验收跑 scripts/fresh-boot.sh（它要的是方法 B 的环境变量）；撤销接入跑 scripts/dsbot-provision/uninstall.sh。

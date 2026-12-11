@@ -67,7 +67,7 @@
 | 9 | 「六张截图」和归档脚本对不上（列的是 5 个文件名） | 改了 |
 | 10 | 验收表的标点 | 改了 |
 | 11 | `soak.mjs` 两处残留 | 记进 K-072 |
-| 12 | 入库的变异记录都是在没提交的工作区上跑的 | 审查者在干净的检出上重跑 24 项全红（`reviews/mutation-author-rerun.txt`）；返修之后作者又在干净检出上把两份都跑了一遍（`reviews/mutation-after-rework.txt`，@@MUT@@） |
+| 12 | 入库的变异记录都是在没提交的工作区上跑的 | 审查者在干净的检出上重跑 24 项全红（`reviews/mutation-author-rerun.txt`）；返修之后作者又在干净检出上把两份都跑了一遍（`reviews/mutation-after-rework.txt`，入库的 24 项：变红 24、存活 0（`reviews/mutation-after-rework-mine.txt`）；审查者的 45 项：变红 35、存活 10——存活的还是它自己指出的那 10 项，这一版没有补（K-071；`reviews/mutation-after-rework-reviewer.txt`）；全量 pytest 356 passed, 3 subtests passed in 195.44s（`reviews/pytest-after-rework.txt`）） |
 
 它核过没问题的：数逐个对过（20/20、612.2 秒、演示三遍的秒数、0.24 秒、24 项全红、356 条、159 条、67 条）；修复的道理对照 `parts.js`、`channel.js`、`turns.js`；不该进公开仓的东西（新增的行模式扫描 0 命中，7 张 PNG 逐张看过）。
 

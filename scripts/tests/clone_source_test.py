@@ -339,6 +339,14 @@ class DemoCloneSource(Tmp):
         for needle in (str(src), "个人的 检出", "does not exist"):
             self.assertNotIn(needle, r.everything)
 
+    def test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept(self):
+        # 地址本来就可以写（不带令牌的地址）：失败时 git 的报错照收，结论里那一行引得到它，排错要靠它
+        url = "https://example.invalid/o/r.git"
+        r = self.run_demo(url)
+        self.assertRegex(r.everything, r"(?m)^  FAIL clone 失败 rc=128：[^\\n]*unable to access")
+        self.assertIn(url, r.everything)
+        self.assertNotIn("它的报错不收", r.everything)
+
     def test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output(self):
         url = "https://example.invalid/o/r.git?token=" + SECRET
         r = self.run_demo(url)
@@ -358,16 +366,19 @@ class ChecklistCloneSource(Tmp):
         shutil.copy(CLONE_LIB, repo / "scripts/lib/clone-source.sh")
         w = repo / FAKE_WALK
         w.parent.mkdir(parents=True)
+        # 假的走查脚本：先打一行更早的 RESULT（repo 2222222），再打这一步自己的结论行——清单要读的是最后一行
         w.write_text('#!/usr/bin/env bash\n'
                      'printf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n'
-                     '[ "${FAKE_WALK_RESULT-}" = none ] || printf "[%s] RESULT: PASS on DS-Bot x（repo %s；测试机）\\n" "$(date +%T)" '
-                     '"${FAKE_WALK_SHA:-$(git rev-parse --short=7 HEAD)}"\n', encoding="utf-8")
+                     '[ "${FAKE_WALK_RESULT-}" = none ] || { printf "[%s] RESULT: PASS on DS-Bot x（repo 2222222；测试机）\\n" "$(date +%T)"; '
+                     'printf "[%s] RESULT: PASS on DS-Bot x（repo %s；测试机）\\n" "$(date +%T)" '
+                     '"${FAKE_WALK_SHA:-$(git rev-parse --short=7 HEAD)}"; }\n', encoding="utf-8")
         d = repo / FAKE_DEMO
         d.parent.mkdir(parents=True)
         d.write_text('#!/usr/bin/env bash\n'
                      'printf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n'
-                     '[ "${FAKE_DEMO_RESULT-}" = none ] || printf "[%s] RESULT: PASS on DS-Bot x × 1（repo %s；测试机）\\n" "$(date +%T)" '
-                     '"${FAKE_DEMO_SHA:-$(git rev-parse --short=7 HEAD)}"\n', encoding="utf-8")
+                     '[ "${FAKE_DEMO_RESULT-}" = none ] || { printf "[%s] RESULT: PASS on DS-Bot x × 1（repo 1111111；测试机）\\n" "$(date +%T)"; '
+                     'printf "[%s] RESULT: PASS on DS-Bot x × 1（repo %s；测试机）\\n" "$(date +%T)" '
+                     '"${FAKE_DEMO_SHA:-$(git rev-parse --short=7 HEAD)}"; }\n', encoding="utf-8")
         text = ACCEPT.read_text(encoding="utf-8")
         self.parts = [
             span(text, '. "$REPO/scripts/lib/clone-source.sh"', lambda l: True),      # 清单自己取库的那一行：取不到就退出 2

@@ -232,6 +232,28 @@ class A3Kickoff(unittest.TestCase):
         v = judge({"chief": [kickoff_relay(), assistant("Hey, I'm Chief."), human("do it")]})
         self.assertEqual(v["A3"], "PASS")
 
+    def test_persona_wording_in_a_later_answer_is_not_a_late_kickoff(self):
+        # 第 38 轮返修之后重跑清单（e1de334c，12:43，第 8 步假 FAIL）：Chief 的开场是中文「你好！我是 Chief，你的首席管家 Bot」，
+        # 比首条人类消息早 2 秒，里面没有 "chief of staff" 字样；剧本重启引擎后用英语问它「who are you」，它答
+        # "I'm Chief, your Chief of Staff Bot"。旧判据把首条人类消息之后第一句带人格字样的消息当成迟到的开场 → FAIL。
+        # 开场明明先于人：这一句是回答，不是开场 → PASS。
+        v = judge({"chief": [kickoff_relay(), assistant("你好！我是 Chief，你的首席管家 Bot 🫡"),
+                             human("Use one of your worker Bots to create boot-check.txt"), DELEGATE(),
+                             human("In one short line: who are you?"),
+                             assistant("I'm Chief, your Chief of Staff Bot — I run your Bot team")]})
+        self.assertEqual(v["A3"], "PASS")
+        self.assertEqual(v["A3-reason"], "judged")
+
+    def test_persona_wording_after_a_human_message_without_an_opening_is_still_fail(self):
+        # 人先说话，Chief 的第一句回答才带人格字样——之前没有任何开场：仍是 FAIL（迟到的开场）。不能因为上面的改动变松。
+        v = judge({"chief": [kickoff_relay(), human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "FAIL")
+
+    def test_an_empty_assistant_message_before_the_human_is_not_an_opening(self):
+        # 首条人类消息之前只有一条没有文字的 assistant 消息（只带工具调用的那种）：不算开过场——之后的回答带人格字样仍是 FAIL
+        v = judge({"chief": [kickoff_relay(), assistant(""), human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "FAIL")
+
     def test_unreleased_kickoff_stays_skip(self):
         # kickoff relay 在场但 Chief 没先开口——判据层保持 SKIP（不得变 FAIL；放不放行由剧本决定）
         v = judge({"chief": [kickoff_relay()]})

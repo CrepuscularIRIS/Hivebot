@@ -122,11 +122,22 @@ def _is_main_session(key, main_ids):
 def judge_a3(evs):
     """单个主 bot 会话的 A3：PASS | FAIL | SKIP。"""
     first_human = next((i for i, e in enumerate(evs) if _is_human_user(e)), None)
+    # Chief 在首条人类消息之前有没有真的开口：有文字的一条 assistant 消息才算（只带工具调用、没有文字的不算）。
+    first_open = next((i for i, e in enumerate(evs)
+                       if e.get("type") == "assistant/message" and any(x.strip() for x in _assistant_texts(e))), None)
+    opened_before_human = first_open is not None and (first_human is None or first_open < first_human)
     for i, ev in enumerate(evs):
         if ev.get("type") != "assistant/message":
             continue
         if any(PERSONA in x.lower() for x in _assistant_texts(ev)):
-            return "PASS" if (first_human is None or i < first_human) else "FAIL"
+            if first_human is None or i < first_human:
+                return "PASS"
+            # 人格字样出现在首条人类消息之后，而 Chief 在那之前已经开过场：这一句是人问话之后的回答
+            # （实测 2026-12-11：开场是中文「首席管家」，剧本重启后用英语问「who are you」，它答 "Chief of Staff Bot"），
+            # 不是迟到的开场——不在这里判 FAIL，交给下面「kickoff relay 之后先于人开口」的第二锚。
+            # 首条人类消息之前没有开过场的，带人格字样的这一句才是迟到的开场：FAIL。
+            if not opened_before_human:
+                return "FAIL"
     if any(_is_kickoff_relay(e) for e in evs):
         # 开场没有 "chief of staff" 字样时的第二锚：kickoff relay 之后 Chief 先于首条人类消息开口。
         # 只把 SKIP 升为 PASS，绝不升为 FAIL——有 relay 但 Chief 没在首条人类消息前开口的仍是 SKIP（成因由 A3-reason 报）。
@@ -155,7 +166,9 @@ def judge_sessions(sessions, main_ids=None):
         kickoff 开场（事件形状与主 bot同形），不认身份就会被 worker 的开场顶成假 PASS；
         身份未解析（None/空集）时 A3 恒 SKIP，不报 FAIL。
     A3: 人格开场（'chief of staff'，大小写不敏感）必须出现在首条人类 user 消息之前（真 kickoff），
-        否则该会话 FAIL；无开场时若有 kickoff relay 且 Chief 先于首条人类消息开口也算 PASS；
+        否则该会话 FAIL——除非 Chief 在首条人类消息之前已经开过场：那一句带人格字样的是人问话后的回答，
+        不是迟到的开场（实测：开场写「首席管家」，之后用英语问「who are you」才出现 "Chief of Staff"）；
+        无开场时若有 kickoff relay 且 Chief 先于首条人类消息开口也算 PASS；
         其余=SKIP（不掩盖，也不替剧本判死）。多会话聚合：任一 FAIL 即 FAIL（最严，
         审查 F3：不允许后遍历会话的结果覆盖先前的 FAIL）。
     A4-worker: 某会话写了 marker（路径级因果）且全程无编排工具 = 真委派落盘（看全部会话）。

@@ -1,0 +1,123 @@
+...F..FF..                                                           [100%]
+=================================== FAILURES ===================================
+__ EnginePids.test_with_a_home_it_lists_only_the_engines_started_on_that_home __
+
+self = <engine_pids_test.EnginePids testMethod=test_with_a_home_it_lists_only_the_engines_started_on_that_home>
+
+    def test_with_a_home_it_lists_only_the_engines_started_on_that_home(self):
+        # K-078（第 38 轮）：20 单元判据收尾那一行原来数的是全机器的引擎。给了 home 目录，就只数在这个 home 上起的。
+        home_a = os.path.join(self.tmp, "home a")      # 带空格
+        home_b = os.path.join(self.tmp, "home-b")
+        os.makedirs(home_a)
+        os.makedirs(home_b)
+        mine = self.start("MainThread", "/x/node " + PATTERN, env="DSH_HOME=" + home_a + "/.ds-bot")
+        theirs = self.start("node", "/usr/bin/node " + PATTERN, env="DSH_HOME=" + home_b + "/.ds-bot/")
+        bare = self.start("MainThread", "/x/node " + PATTERN)                                            # 没带 DSH_HOME：不算任何一个 home 的
+        lookalike = self.start("node", "/usr/bin/node " + PATTERN, env="DSH_HOME=" + home_a + "/.ds-bot-old")   # 名字只差一点点的另一个 home，不能混进来
+>       self.wait_until_listed(mine, theirs, bare, lookalike)
+
+scripts/tests/engine_pids_test.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <engine_pids_test.EnginePids testMethod=test_with_a_home_it_lists_only_the_engines_started_on_that_home>
+wanted = (2131420, 2131421, 2131422, 2131423), _ = 0
+
+    def wait_until_listed(self, *wanted):
+        """等替身都被 exec 进 sleep（名字、命令行、环境都就位），engine_pids 认出它们。"""
+        for _ in range(100):
+>           if set(map(str, wanted)) <= self.pids():
+                                        ^^^^^^^^^^^
+E           TypeError: 'list' object is not callable
+
+scripts/tests/engine_pids_test.py:90: TypeError
+_ SoakEnginesCounted.test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home _
+
+self = <verdict_rerun_findings_test.SoakEnginesCounted testMethod=test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home>
+
+    def test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home(self):
+        """「收引擎」那一段原样拿出来跑。假启动器自己一个进程组，命令行像 engine-host.mjs --home <试验 home>，它带的一个「引擎」
+        留在它的进程组里；另一个「引擎」是别的 home 的，不在它的进程组里。要数得出收之前 1 个、收之后 0 个，别的 home 的那个不动。"""
+        d = os.path.realpath(tempfile.mkdtemp(prefix="soak-reap-test-"))
+        home = os.path.join(d, "home-fresh")
+        out = os.path.join(d, "out")
+        os.makedirs(os.path.join(home, ".ds-bot", "bot"))
+        os.makedirs(out)
+        for comm in ("MainThread", "node"):      # 拷一份 sleep、改文件名就是改进程名
+            shutil.copy("/bin/sleep", os.path.join(d, comm))
+        launcher_src = textwrap.dedent('''
+            DSH_HOME="$1/.ds-bot" exec -a "/x/node resources/app/src/host.mjs" "$2/MainThread" 300 &
+            echo $! > "$3/engine.pid"
+            echo $$ > "$3/launcher.pid"
+            exec -a "node /x/engine-host.mjs --home $1 " "$2/node" 300
+        ''')
+        # 套一层马上退出的外壳：假启动器的父进程不能是这个测试自己——被收掉之后没人给它收尸，它在 /proc 里下不去，
+        # 「等它退出」的那一段就会白等 40 秒（真的 soak.mjs 跑完就退了，启动器是孤儿，由 init 收尸）。
+        wrapper = subprocess.Popen(["bash", "-c", 'setsid bash -c "$1" l "$2" "$3" "$4" >/dev/null 2>&1 &', "w", launcher_src, home, d, out])
+        wrapper.wait(timeout=30)
+        bystander = subprocess.Popen(["env", "DSH_HOME=" + os.path.join(d, "another-home") + "/.ds-bot", "bash", "-c",
+                                      'exec -a "/x/node resources/app/src/host.mjs" "$0" 300', os.path.join(d, "node")], start_new_session=True)
+        started = [bystander.pid]
+    
+        def comm(pid):
+            try:
+                with open("/proc/%d/comm" % pid) as f:
+                    return f.read().strip()
+            except OSError:
+                return ""
+    
+        def written(name):      # 启动器自己写的进程号（setsid 在有的情形下会先 fork 一次，所以不用 Popen 的那个）
+            try:
+                with open(os.path.join(out, name)) as f:
+                    s = f.read().strip()
+                return int(s) if s.isdigit() else None
+            except OSError:
+                return None
+    
+        leader = own = None
+        for _ in range(200):     # 等三个替身都被 exec 进 sleep（名字、命令行、环境都就位）
+            leader = leader or written("launcher.pid")
+            own = own or written("engine.pid")
+            if leader and own and leader not in started:
+                started += [leader, own]
+            if leader and own and comm(own) == "MainThread" and comm(leader) == "node" and comm(bystander.pid) == "node":
+                break
+            time.sleep(0.05)
+    
+        def reap():              # 只清这个测试自己起的进程；自己生的自己收尸
+            for p in started:
+                try:
+                    os.kill(p, 9)
+                except OSError:
+                    pass
+            bystander.wait(timeout=10)
+    
+        self.addCleanup(shutil.rmtree, d, True)
+        self.addCleanup(reap)
+        self.assertTrue(leader and own, "假启动器没有把自己的进程号写出来")
+        self.assertEqual((comm(own), comm(leader), comm(bystander.pid)), ("MainThread", "node", "node"))
+        script = 'set -u\nT="$1"; OUT="$2"; REPO="$3"\n. "$REPO/scripts/lib/engine-pids.sh"\n' + cut_between(
+            SOAK.read_text(encoding="utf-8"), 'echo "== 收引擎 =="', 'echo "== 4/5')
+        r = subprocess.run(["bash", "-c", script, "t", d, out, str(ROOT)], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+>       self.assertRegex(r.stdout, r"launcher=\d+ alive=no state\.lock=已清 engines=0（应为 no 已清 0；收之前数到 1 个，应不少于 1）")
+E       AssertionError: Regex didn't match: 'launcher=\\d+ alive=no state\\.lock=已清 engines=0（应为 no 已清 0；收之前数到 1 个，应不少于 1）' not found in '== 收引擎 ==\nlauncher=2131434 alive=no state.lock=已清 engines=1（应为 no 已清 0）\n'
+
+scripts/tests/verdict_rerun_findings_test.py:130: AssertionError
+_ SoakEnginesCounted.test_the_engines_line_counts_this_runs_engines_not_the_whole_machine _
+
+self = <verdict_rerun_findings_test.SoakEnginesCounted testMethod=test_the_engines_line_counts_this_runs_engines_not_the_whole_machine>
+
+    def test_the_engines_line_counts_this_runs_engines_not_the_whole_machine(self):
+        # K-070：这一行原来数的是 engine-host.mjs（启动器），引擎本身（host.mjs）退没退并没有看
+        # K-078（第 38 轮）：数的又是全机器的引擎，别的 home 的也算进来；现在只数这个试验 home 起的，收之前、收之后各数一次
+        text = SOAK.read_text(encoding="utf-8")
+>       self.assertIn('BEFORE="$(engine_pids "$T/home-fresh")"', text)
+E       AssertionError: 'BEFORE="$(engine_pids "$T/home-fresh")"' not found in '#!/usr/bin/env bash\n# soak-20.sh <试验目录> [--fast] —— AC-5：连续 20 个主路径单元不卡死、不丢状态（无界面引擎，DS-Bot 0.4.7）。\n# 试验目录里要有 squashfs-root（DS-Bot 的解包，或指向它的软链）。本脚本先用 fresh-boot.sh 建一个干净 home\n# （已装插件、Chief 已选模型、有一个 worker），再跑 soak.mjs（引擎由它起停：1 次正常退出、2 次崩溃、3 次会话段轮转），\n# 最后在还开着的引擎上跑 health-check（它认的 home 是 DSBOT_HOME，不是 DSH_HOME；第 35 轮之前这里传的是 DSH_HOME，\n# 健康检查退回去读了真实 home 下的安装记录和更新偏好——只读，但 [0/5 版本]、[更新] 两行说的不是这个试验 home，K-065），\n# 收掉引擎后读文件层证据（不回灌、Chief 原生、结果文件是谁写的）。\n# 环境变量：HIVEBOT_REPO（仓库根）。--fast = 3 个单元的小跑，先把脚本本身调通。\n# 退出码：0 = SOAK RESULT: PASS；1 = FAIL；2 = 前置条件没满足（fresh-boot 没过）。输出都在 <试验目录>/soak-out/。\nset -uo pipefail\nT=$(readlink -f -- "${1:?用法: soak-20.sh <试验目录> [--fast]}")\nFAST="${2:-}"\nHERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)\nexport HIVEBOT_REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"  # soak-authorship.py 要用它找 scripts/fresh_boot_evidence.py\nREPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"\n[ -d "$T/squashfs-root/resources/app" ] || { echo "试验目录里没有 squashfs-root：$T"; exit 2; }\n# 认引擎进程的函数（收引擎那一行要数引擎本身，不数启动器；第 37 轮，K-070）\n. "$REPO/scripts/lib/engine-pids.sh" 2>/dev/null; declare -F engine_pids >/dev/null || { echo "soak-20.sh：取不到 $REPO/scripts/lib/engine-pids.sh，或者里面没有 engine_pids 函数（文件是空的，或者不是这一份）" >&2; exit 2; }\nOUT="$T/soak-out"; rm -rf "$OUT"; mkdir -p "$OUT"\nHIDE=\'s/token=[A-Za-z0-9_-]{8,}/token=<hidden>/g\'\n\n# 模型网关的 key：引擎进程要从环境里读到 DSH_LITELLM_API_KEY（安装器只登记 provider 的 apiKeyEnv，不存 key）。\n# 默认从仓库的 app/ui/.env 读；也可以用 DSBOT_KEYFILE 指向别的文件（一行以 LITELLM_MASTER_KEY 开头），或事先 export DSH_LITELLM_API_KEY。\nif [ -z "${DSH_LITELLM_API_KEY:-}" ]; then\n  KEY=$(grep -E \'^LITELLM_MASTER_KEY[ ]*=\' "${DSBOT_KEYFILE:-$REPO/app/ui/.env}" 2>/dev/null | tail -n 1 | cut -d= -f2- | tr -d \'"\\r \')\n  [ -n "$KEY" ] || { echo "没有模型网关的 key：export DSH_LITELLM_API_KEY=… ，或用 DSBOT_KEYFILE 指一个文件"; exit 2; }\n  export DSH_LITELLM_API_KEY="$KEY"\nfi\n\necho "== 1/5 fresh-boot：建干净 home =="\nDSBOT_TRIAL="$T" bash "$REPO/scripts/fresh-boot.sh" > "$OUT/fresh-boot.out" 2>&1; FB=$?\nsed -i -E "$HIDE" "$OUT/fresh-boot.out"\ngrep -E \'^(A[0-9.]+ (OK|FAIL)|evidence)\' "$OUT/fresh-boot.out" | cut -c1-150\n[ "$FB" -eq 0 ] || { echo "fresh-boot 没过（exit $FB），看 $OUT/fresh-boot.out"; exit 2; }\n\necho "== 2/5 soak.mjs：主路径单元 =="\nAPP="$T/squashfs-root/resources/app"\nNODE="$T/squashfs-root/resources/primary-runtime/dependencies/node/bin/node"\nSINCE=$(date +%s)\nenv -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR node "$HERE/soak.mjs" --home "$T/home-fresh" --app "$APP" --node "$NODE" \\\n  --launcher "$REPO/scripts/engine-host.mjs" --url-file "$T/engine.url" --out "$OUT" --state-dir "$T/sa-state-fresh" ${FAST:+--fast} 2>&1 | tee "$OUT/soak.out"\nRC=${PIPESTATUS[0]}\necho "soak.mjs exit=$RC，耗时 $(( $(date +%s) - SINCE )) 秒"\n\necho "== 3/5 health-check（引擎还开着）=="\nenv -u DSH_HOME DSBOT_TRIAL="$T" DSBOT_HOME="$T/home-fresh" bash "$REPO/scripts/health-check.sh" > "$OUT/health-check.out" 2>&1; HC=$?\nsed -i -E "$HIDE" "$OUT/health-check.out"\ngrep -E \'^\\[|RESULT\' "$OUT/health-check.out" | cut -c1-150\n\necho "== 收引擎 =="\nLP=$(cat "$OUT/launcher.pid" 2>/dev/null)\n# 只动自己起的进程：先核对 pid 文件的进程确实是本 home 的 engine-host.mjs（cmdline 里参数以 NUL 分隔，先换成空格再匹配）\nif [ -n "$LP" ] && [ "$(tr "\\0" " " < "/proc/$LP/cmdline" 2>/dev/null)" != "" ] && tr "\\0" " " < "/proc/$LP/cmdline" 2>/dev/null | grep -qE "engine-host\\.mjs .*--home $T/home-fresh "; then\n  kill -TERM -- "-$LP" 2>/dev/null\n  for _ in $(seq 1 40); do [ -d "/proc/$LP" ] || break; sleep 1; done\n  [ -d "/proc/$LP" ] && { kill -KILL -- "-$LP" 2>/dev/null; sleep 1; }\nfi\nENGINES="$(engine_pids)"   # 数的是引擎本身（host.mjs），不是启动器 engine-host.mjs（K-070）；这份脚本只收自己起的进程，这里只读数\necho "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(echo $ENGINES | wc -w)（应为 no 已清 0）"\n\necho "== 4/5 文件层证据（引擎已收）=="\nDSBOT_TRIAL="$T" DSBOT_STATE="$T/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" --no-echo > "$OUT/no-echo.out" 2>&1; NE=$?; cut -c1-220 "$OUT/no-echo.out"\nDSBOT_TRIAL="$T" python3 "$REPO/scripts/fresh_boot_evidence.py" --chief-native > "$OUT/chief-native.out" 2>&1; CN=$?; cut -c1-220 "$OUT/chief-native.out"\nUNITS=20; [ "$FAST" = "--fast" ] && UNITS=3\npython3 "$HERE/soak-authorship.py" "$T/home-fresh" "$UNITS" > "$OUT/authorship.out" 2>&1; AU=$?; cut -c1-220 "$OUT/authorship.out"\nfind "$T/home-fresh/.ds-bot/bot/workspace" -maxdepth 1 -name \'soak-*.txt\' | sort -V | while read -r f; do printf \'%s=%s \' "$(basename "$f")" "$(cat "$f")"; done; echo\n\necho "== 5/5 汇总 =="\necho "fresh-boot=$FB soak=$RC health-check=$HC no-echo=$NE chief-native=$CN authorship=$AU"\nif [ "$RC" -eq 0 ] && [ "$HC" -eq 0 ] && [ "$NE" -eq 0 ] && [ "$CN" -eq 0 ] && [ "$AU" -eq 0 ]; then echo "SOAK RESULT: PASS"; exit 0; fi\necho "SOAK RESULT: FAIL"; exit 1\n'
+
+scripts/tests/verdict_rerun_findings_test.py:58: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/engine_pids_test.py::EnginePids::test_with_a_home_it_lists_only_the_engines_started_on_that_home
+FAILED scripts/tests/verdict_rerun_findings_test.py::SoakEnginesCounted::test_the_cleanup_counts_and_stops_only_the_engines_of_its_own_home
+FAILED scripts/tests/verdict_rerun_findings_test.py::SoakEnginesCounted::test_the_engines_line_counts_this_runs_engines_not_the_whole_machine
+3 failed, 7 passed, 4 subtests passed in 7.07s
+rc=1

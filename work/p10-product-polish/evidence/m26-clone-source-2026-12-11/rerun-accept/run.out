@@ -1,0 +1,23 @@
+accept start 08:27:50
+repo: d22d100f 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+第 11、12 步 clone 自：这个检出（不写本地的路径）（这两步克隆到的提交应当等于上面 repo 那一行的）
+01-pytest              rc=0（期望 0）一致  用时 212 秒  404 passed, 4 subtests passed in 211.37s (0:03:31)
+02-fresh-boot          rc=0（期望 0）一致  用时 98 秒  RESULT: PASS on DS-Bot 0.4.7（repo d22d100f；试验目录 /tmp/bot-r38-accept/trial）
+02b-settle             rc=0（期望 0）一致  用时 18 秒  
+03-startup-timing      rc=0（期望 0）一致  用时 12 秒  
+04-exit-code-4         rc=4（期望 4）一致  用时 64 秒  
+04 之后：app=0 engines=0
+04b-settle             rc=0（期望 0）一致  用时 30 秒  
+05-crash-recovery      rc=0（期望 0）一致  用时 191 秒  RESULT: PASS on DS-Bot 0.4.7（repo d22d100f；试验目录 /tmp/bot-r38-accept/trial）
+06-idle-look           rc=0（期望 0）一致  用时 98 秒  RESULT: PASS on DS-Bot 0.4.7（repo d22d100f；试验目录 /tmp/bot-r38-accept/trial）
+07-ui-footprint        rc=0（期望 0）一致  用时 42 秒  RESULT: PASS
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 90 秒  RESULT: PASS on DS-Bot 0.4.7（repo d22d100f；试验目录 /tmp/bot-r38-accept/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 1 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 113 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 96 秒  08:45:36	T+91.26	RESULT: PASS on DS-Bot 0.4.7（repo d22d100f；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-accept/ac1-ru
+12-demo                rc=0（期望 0）一致  用时 159 秒  [08:48:18 T+158.7s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo d22d100f；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-accept
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 08:48:18
+和期望一致的步骤：14；不一致的步骤：0
+accept rc=0 08:48:18

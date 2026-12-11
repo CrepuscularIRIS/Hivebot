@@ -1,0 +1,17 @@
+driver: 被测提交 d22d100f；起跑时 Xvfb=0 负载 6.71, 8.75, 9.79 08:15:32 | soak 跑完 Xvfb=0 负载 5.04, 5.83, 7.45 08:27:50
+units: 20 里 20 通过；启动 4 次；轮转 3 次；总耗时 621.4 秒
+warmup: 7.1
+normal n=17 file s: min 6.005 max 25.024 median 9.006； total s: min 8.184 max 26.276 median 10.317
+rotation retry: 08:20:06   轮转第 1 次没成：{"ok":false,"error":{"code":"bot/refused","messag
+interrupt: 08:21:11 正常退出 （单元 11，worker 开工后 4.1 秒）：200ms，launcher {"code
+   -> 单元 11/20（graceful-stop）：OK — 结果文件 57.6 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 2 轮；重启后活被自动续跑（没有要人点的 Continue）
+rotation retry: 08:23:20   轮转第 1 次没成：{"ok":false,"error":{"code":"bot/refused","messag
+interrupt: 08:23:57 崩溃 （单元 15，worker 开工后 6.7 秒）：SIGKILL 引擎 pid 2595400 
+   -> 单元 15/20（crash）：OK — 结果文件 56.0 秒，Chief 空下来 1.0 秒，Chief 1 轮，worker 2 轮；重启后 0.0 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+interrupt: 08:25:25 崩溃 （单元 16，worker 开工后 6.2 秒）：SIGKILL 引擎 pid 2628336 
+   -> 单元 16/20（crash）：OK — 结果文件 54.0 秒，Chief 空下来 1.0 秒，Chief 2 轮，worker 2 轮；重启后 0.0 秒 出现暂停的委派（interrupted_tools）→ Continue ok
+rotation retry: 08:27:38   轮转第 1 次没成：{"ok":false,"error":{"code":"bot/refused","messag
+cleanup line: launcher=2645244 alive=no state.lock=已清 engines=0（应为 no 已清 0；收之前数到 1 个，应不少于 1）
+注意 lines: 0
+health: 全链健康
+final: ['fresh-boot=0 soak=0 health-check=0 no-echo=0 chief-native=0 authorship=0', 'SOAK RESULT: PASS']

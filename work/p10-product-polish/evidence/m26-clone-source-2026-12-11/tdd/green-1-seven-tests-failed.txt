@@ -1,0 +1,137 @@
+FF.FFFF...F......................................................... [ 48%]
+........................................................................ [100%]
+=================================== FAILURES ===================================
+_ WalkCloneSource.test_an_address_is_written_as_itself_unless_it_carries_a_secret _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_an_address_is_written_as_itself_unless_it_carries_a_secret>
+
+    def test_an_address_is_written_as_itself_unless_it_carries_a_secret(self):
+        cases = [
+            ("https://example.invalid/owner/repo.git", "https://example.invalid/owner/repo.git"),
+            ("http://example.invalid/o/r", "http://example.invalid/o/r"),
+            ("git://example.invalid/o/r", "git://example.invalid/o/r"),
+            ("git@github.com:owner/repo.git", "git@github.com:owner/repo.git"),     # scp 的写法，@ 前面是用户名
+            ("https://x-access-token:" + SECRET + "@example.invalid/o/r.git", MASKED),
+            ("https://" + SECRET + "@example.invalid/o/r.git", MASKED),
+            ("/tmp/nowhere/repo", LOCAL),
+            ("../some/checkout", LOCAL),
+            ("file:///tmp/nowhere/repo", LOCAL),
+        ]
+        bad = []      # 一种地址没对上就记下来，最后一起报（不用 subTest：它的父测试在子项失败时仍记成通过）
+        for i, (url, kind) in enumerate(cases):
+            rec = Path(self.tmp) / ("rec-%d.txt" % i)
+            r = self.run_walk(url, record=rec)
+            if r.returncode != 0:
+                bad.append((url, "退出码 %d" % r.returncode, r.stderr[-300:]))
+                continue
+            args = rec.read_text(encoding="utf-8").splitlines()
+            if args != ['ARG=<cd "$HOME" && git clone "$1" Hivebot && cd Hivebot>', "ARG=<_>", "ARG=<%s>" % url]:
+                bad.append((url, "地址不是单独一个参数传给 clone 的命令（带空格会被切碎）", args))   # 目录入固定名字 Hivebot
+            if "clone 来源：%s" % kind not in r.stdout or "KIND=%s\n" % kind not in r.stdout:
+                bad.append((url, "输出里写的来源不对", [l for l in r.stdout.splitlines() if "clone 来源" in l or l.startswith("KIND=")]))
+            if kind != url and (url in r.everything or SECRET in r.everything):
+                bad.append((url, "不该写的地址或令牌写进了输出", ""))
+>       self.assertEqual(bad, [])
+E       AssertionError: Lists differ: [('https://example.invalid/owner/repo.git'[1136 chars]>'])] != []
+E       
+E       First list contains 9 additional elements.
+E       First extra element 0:
+E       ('https://example.invalid/owner/repo.git', '地址不是单独一个参数传给 clone 的命令（带空格会被切碎）', ['ARG=<cd "$HOME/Hivebot" && git log --format=%h -1>'])
+E       
+E       Diff is 1287 characters long. Set self.maxDiff to None to see it.
+
+scripts/tests/clone_source_test.py:139: AssertionError
+_ WalkCloneSource.test_by_default_it_still_clones_the_public_repo_that_the_readme_names _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_by_default_it_still_clones_the_public_repo_that_the_readme_names>
+
+    def test_by_default_it_still_clones_the_public_repo_that_the_readme_names(self):
+        text = WALK.read_text(encoding="utf-8")
+        m = re.search(r'^AC1_CLONE_URL="$\{AC1_CLONE_URL:-([^}]*)\}"', text, re.M)
+>       self.assertIsNotNone(m, "没有带默认值的 AC1_CLONE_URL 这一行")
+E       AssertionError: unexpectedly None : 没有带默认值的 AC1_CLONE_URL 这一行
+
+scripts/tests/clone_source_test.py:83: AssertionError
+_ WalkCloneSource.test_the_conclusion_lines_say_where_the_repo_was_cloned_from _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_the_conclusion_lines_say_where_the_repo_was_cloned_from>
+
+    def test_the_conclusion_lines_say_where_the_repo_was_cloned_from(self):
+        text = WALK.read_text(encoding="utf-8")
+        for first in ('mark "RESULT: PASS on DS-Bot ', 'mark "RESULT: FAIL ($FAILS) on DS-Bot '):
+            L = [l for l in text.splitlines() if l.startswith(first)]
+>           self.assertEqual(len(L), 1, first)
+E           AssertionError: 0 != 1 : mark "RESULT: PASS on DS-Bot
+
+scripts/tests/clone_source_test.py:145: AssertionError
+_ ChecklistCloneSource.test_an_address_given_to_the_checklist_reaches_both_steps _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_an_address_given_to_the_checklist_reaches_both_steps>
+
+    def test_an_address_given_to_the_checklist_reaches_both_steps(self):
+        out = self.run_checklist(PUBLIC)
+>       self.assertEqual(out.returncode, 0, out.stderr)
+E       AssertionError: 127 != 0 : t: line 29: APPIMAGE: unbound variable
+
+scripts/tests/clone_source_test.py:202: AssertionError
+_ ChecklistCloneSource.test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary>
+
+    def test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary(self):
+        url = "https://x-access-token:" + SECRET + "@example.invalid/o/r.git"
+        out = self.run_checklist(url)
+>       self.assertEqual(out.returncode, 0, out.stderr)
+E       AssertionError: 127 != 0 : t: line 29: APPIMAGE: unbound variable
+
+scripts/tests/clone_source_test.py:210: AssertionError
+_ ChecklistCloneSource.test_by_default_both_steps_clone_the_checkout_under_test _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_by_default_both_steps_clone_the_checkout_under_test>
+
+    def test_by_default_both_steps_clone_the_checkout_under_test(self):
+        out = self.run_checklist()
+>       self.assertEqual(out.returncode, 0, out.stderr)
+E       AssertionError: 127 != 0 : t: line 29: APPIMAGE: unbound variable
+
+scripts/tests/clone_source_test.py:189: AssertionError
+__ EnginePids.test_with_a_home_it_lists_only_the_engines_started_on_that_home __
+
+self = <engine_pids_test.EnginePids testMethod=test_with_a_home_it_lists_only_the_engines_started_on_that_home>
+
+    def test_with_a_home_it_lists_only_the_engines_started_on_that_home(self):
+        # K-078（第 38 轮）：20 单元判据收尾那一行原来数的是全机器的引擎。给了 home 目录，就只数在这个 home 上起的。
+        home_a = os.path.join(self.tmp, "home a")      # 带空格
+        home_b = os.path.join(self.tmp, "home-b")
+        os.makedirs(home_a)
+        os.makedirs(home_b)
+        mine = self.start("MainThread", "/x/node " + PATTERN, env="DSH_HOME=" + home_a + "/.ds-bot")
+        theirs = self.start("node", "/usr/bin/node " + PATTERN, env="DSH_HOME=" + home_b + "/.ds-bot/")
+        bare = self.start("MainThread", "/x/node " + PATTERN)                                            # 没带 DSH_HOME：不算任何一个 home 的
+        lookalike = self.start("node", "/usr/bin/node " + PATTERN, env="DSH_HOME=" + home_a + "/.ds-bot-old")   # 名字只差一点点的另一个 home，不能混进来
+>       self.wait_until_listed(mine, theirs, bare, lookalike)
+
+scripts/tests/engine_pids_test.py:105: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <engine_pids_test.EnginePids testMethod=test_with_a_home_it_lists_only_the_engines_started_on_that_home>
+wanted = (2178963, 2178964, 2178965, 2178966), _ = 0
+
+    def wait_until_listed(self, *wanted):
+        """等替身都被 exec 进 sleep（名字、命令行、环境都就位），engine_pids 认出它们。"""
+        for _ in range(100):
+>           if set(map(str, wanted)) <= self.pids():
+                                        ^^^^^^^^^^^
+E           TypeError: 'list' object is not callable
+
+scripts/tests/engine_pids_test.py:90: TypeError
+=========================== short test summary info ============================
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_an_address_is_written_as_itself_unless_it_carries_a_secret
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_by_default_it_still_clones_the_public_repo_that_the_readme_names
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_the_conclusion_lines_say_where_the_repo_was_cloned_from
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_an_address_given_to_the_checklist_reaches_both_steps
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_by_default_both_steps_clone_the_checkout_under_test
+FAILED scripts/tests/engine_pids_test.py::EnginePids::test_with_a_home_it_lists_only_the_engines_started_on_that_home
+7 failed, 133 passed, 4 subtests passed in 185.68s (0:03:05)
+rc=1

@@ -1,0 +1,14 @@
+第 38 轮：合并前的验收清单测得到被测的提交了（K-075）；20 单元判据只数自己起的引擎（K-078）；测试先红后绿
+
+- K-075：干净安装实走（ac1-walk.sh）加 clone 地址开关 AC1_CLONE_URL（默认还是 README 里写的公开地址），
+  验收清单（accept.sh）默认把被测的检出传给第 11、12 步（ACCEPT_CLONE_URL 可以改成别的地址，比如合并之后测公开仓库）。
+  本地的路径不写进输出（可能是个人目录），带着用户名或令牌的地址也不写；走查的结论行和清单的汇总里写明 clone 的来源。
+  ac1-lib.sh 的 user 把第 1 个参数后面的参数原样交给那条命令（地址带空格不会被切碎，也不进模拟机的环境变量）。
+- K-078：engine_pids 加可选的 home 目录参数，只数在这个 home 上起的引擎（host.mjs 进程的 DSH_HOME 指向 <home>/.ds-bot，
+  两边都过 readlink -f）；soak-20.sh 收尾那一行改用它，收之前先数一次（应不少于 1），数不到就出「注意」。
+- 测试：新 clone_source_test.py 7 条（走查的 clone 那几行接在真的 ac1-lib.sh 后面跑：带空格的本地路径真的 clone 得下来、
+  地址和令牌不进输出；清单的默认值和开关用假的走查、演示脚本接真的 step() 跑）；engine_pids_test.py 加 1 条（替身带着 DSH_HOME）；
+  verdict_rerun_findings_test.py 的 20 单元那一条改写，加 2 条（「收引擎」那一段原样拿出来跑：假启动器和它的引擎被收掉、
+  别的 home 的引擎不动；收之前一个都没数到时出「注意」）。全量 393 → 403。
+- ACCEPTANCE 的 pytest 行；m1-clean-install、m15-wait-window、m3-soak-20 三个证据目录的 SHA256SUMS 重生成。
+- 产品代码、安装器、教程没有动（demo-run.sh 没改）。

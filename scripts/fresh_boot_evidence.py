@@ -459,13 +459,15 @@ def work_status(fresh, ref):
     db = os.path.join(fresh, ".ds-bot", "bot", "coordination.sqlite")
     if not os.path.isfile(db):
         return None, "no-coordination-db（{} 不存在）".format(db)
-    con = sqlite3.connect("file:{}?mode=ro".format(db), uri=True, timeout=5)
+    con = None
     try:
+        con = sqlite3.connect("file:{}?mode=ro".format(db), uri=True, timeout=5)   # 连接本身出错也算读不到（退出码 4），不是 traceback
         rows = con.execute("select status from works where work_ref = ?", (ref,)).fetchall()
     except sqlite3.Error as e:
         return None, "coordination-db-error（{}）".format(str(e).strip())
     finally:
-        con.close()
+        if con is not None:
+            con.close()
     if not rows:
         return None, "no-such-work（协调库里没有 {} 这件委派）".format(ref)
     return rows[0][0], None

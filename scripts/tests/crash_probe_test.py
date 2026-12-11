@@ -46,6 +46,19 @@ class NewpartIdle(unittest.TestCase):
         self.assertEqual(got["code"], 4)
         self.assertIn("最后一次页面求值出错：fetch failed", got["out"])
 
+    def test_timeout_keeps_the_last_answer_even_if_the_last_evaluation_failed(self):
+        """先被拒、后来页面求值出错：最后一次的返回和最后一次的出错都要带出来（返回不能被后一次出错清掉）。"""
+        got = self.run_probe([REFUSED] + ["__ERR__"] * 60, 60)      # 答案要够用完整个期限
+        self.assertEqual(got["code"], 4)
+        self.assertIn("（最后一次 new-part 的返回：" + REFUSED + "）", got["out"])
+        self.assertIn("（最后一次页面求值出错：fetch failed）", got["out"])
+
+    def test_the_poll_interval_and_the_default_timeout_are_pinned(self):
+        """每 3 秒试一次、默认 60 秒：这两个数写在说明里（测试里为了快自己定成 5 毫秒，所以这里对原文断言）。"""
+        text = PROBE.read_text(encoding="utf-8")
+        self.assertIn("const NEWPART_POLL_MS = 3000", text)
+        self.assertIn("Number(a2 || 60000)", text)
+
     def test_the_old_timeout_wording_is_gone(self):
         self.assertNotIn("out = v ?? 'timeout'; if (!v)", PROBE.read_text(encoding="utf-8"))
 

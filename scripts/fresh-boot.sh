@@ -267,6 +267,7 @@ for i in $(seq 1 40); do
 done
 case "$ok" in
   0) echo "A4.1 OK: $OUT（等到 worker 把 W1 做完才停引擎）";;
+  4) echo "注意（A4.1）：读不到 worker 接的第一件委派的状态——$OUT；这一步照旧往下走，后面第 5 步要是不过先看这里";;
   *) echo "注意（A4.1）：$OUT——停引擎的时候 worker 接的第一件委派还没有做完；它要是留着没回答的提问，后面第 5 步 Chief 的 New part 会被拒（K-081）";;
 esac
 kill_own # 先停引擎：会话文件和插件库都落盘后再读

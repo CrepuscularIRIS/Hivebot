@@ -750,7 +750,7 @@ class WorkStatus(unittest.TestCase):
                 fh.write("\n".join(answers.split()) + "\n")      # 一个返回占一行；读完了就当作还在 waiting
             fake = (
                 "probe() { n=$(head -n 1 " + ans + "); sed -i '1d' " + ans + "; [ -z \"$n\" ] && n=3; "
-                '[ "$n" = 3 ] && { echo "W1=waiting"; return 3; }; echo "W1=done"; return "${n:-0}"; }' + "\n")
+                '[ "$n" = 3 ] && { echo "W1=waiting"; return 3; }; [ "$n" = 4 ] && { echo "work-status=unknown reason=no-such-work（协调库里没有 W1 这件委派）"; return 4; }; echo "W1=done"; return "${n:-0}"; }' + "\n")
             return subprocess.run(["bash", "-c", fake + loop], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
 
     def test_the_wait_loop_stops_waiting_once_the_work_is_done(self):
@@ -765,6 +765,39 @@ class WorkStatus(unittest.TestCase):
         self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
         self.assertTrue(r.stdout.startswith("注意（A4.1）：W1=waiting"), r.stdout)
         self.assertIn("K-081", r.stdout)
+
+    def test_the_wait_loop_says_when_it_cannot_read_the_work(self):
+        """读不到这件委派的状态（退出码 4）时那一行要说「读不到」并带上原因，不能说成「还没有做完」。"""
+        r = self.run_loop("4")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
+        self.assertTrue(r.stdout.startswith("注意（A4.1）：读不到"), r.stdout)
+        self.assertIn("no-such-work", r.stdout)
+        self.assertNotIn("还没有做完", r.stdout)
+
+    def test_the_wait_is_at_most_two_minutes(self):
+        """最多 40 次、每次 3 秒（说明里写的「最多等 120 秒」）：两个数都钉住。"""
+        text = (Path(__file__).resolve().parent.parent / "fresh-boot.sh").read_text(encoding="utf-8")
+        a = text.index("# A4.1（")
+        piece = text[a:text.index("kill_own # 先停引擎", a)]
+        self.assertIn("for i in $(seq 1 40)", piece)
+        self.assertIn("  sleep 3\n", piece)
+
+    def test_a_database_that_cannot_be_opened_is_4_and_says_why(self):
+        """连接本身就出错（比如 -shm 建不了）也是 4 并说出原因，不是一段 traceback、退出码 1。"""
+        import sqlite3 as s3
+        import types
+        from unittest import mock
+        root = self.trial([("W1", "done")])
+
+        def boom(*args, **kwargs):
+            raise s3.OperationalError("unable to open database file")
+        stub = types.SimpleNamespace(connect=boom, Error=s3.Error)
+        with mock.patch.object(evidence, "sqlite3", stub):
+            rc, out = self.run_main(root)
+        self.assertEqual(rc, 4)
+        self.assertIn("coordination-db-error", out)
+        self.assertIn("unable to open database file", out)
 
 
 if __name__ == "__main__":

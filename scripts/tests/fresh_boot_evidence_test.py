@@ -244,6 +244,13 @@ class A3Kickoff(unittest.TestCase):
         self.assertEqual(v["A3"], "PASS")
         self.assertEqual(v["A3-reason"], "judged")
 
+    def test_an_ordinary_opening_before_the_human_and_the_persona_wording_after_it_pass(self):
+        # 只读复核指出的角上的顺序：人之前 Chief 说过一句不带人格字样的话，人在前，带人格字样的那句在后。
+        # 这是按第二锚的本意放宽的：人之前 Chief 已经开口（开场释放了），后面带人格字样的那句是回答——和 12:43 那一遍同形。
+        v = judge({"chief": [kickoff_relay(), assistant("你好！我是 Chief，你的首席管家 Bot"),
+                             human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "PASS")
+
     def test_persona_wording_after_a_human_message_without_an_opening_is_still_fail(self):
         # 人先说话，Chief 的第一句回答才带人格字样——之前没有任何开场：仍是 FAIL（迟到的开场）。不能因为上面的改动变松。
         v = judge({"chief": [kickoff_relay(), human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})

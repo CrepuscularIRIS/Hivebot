@@ -156,6 +156,11 @@ class CloneKindLib(unittest.TestCase):
         # 地址后面带着查询串或片段：里面可能有令牌
         ("https://example.invalid/o/r.git?token=" + SECRET, QUERY),
         ("http://example.invalid/o/r#" + SECRET, QUERY),
+        ("git@github.com:owner/repo.git?token=" + SECRET, QUERY),               # scp 的写法后面带着查询串：也不写（只读复核指出以前漏了这一支）
+        ("git@github.com:owner/repo.git#" + SECRET, QUERY),
+        ("ssh://example.invalid/o/r.git", "ssh://example.invalid/o/r.git"),     # 不带用户名的 ssh 地址：原样
+        ("/tmp/nowhere/a@b/repo", LOCAL),                                       # 路径里带 @ 的仍是路径
+        ("deploy@example.invalid:owner/repo.git", LOCAL),                       # @ 前面不是 git 的 scp 写法不认识：当路径，不写
         # 路径：可能是个人目录。带着 ? 或 # 的路径也是路径
         ("/tmp/nowhere/repo", LOCAL),
         ("../some/checkout", LOCAL),
@@ -329,6 +334,24 @@ class DemoCloneSource(Tmp):
                 bad.append((url, "不该写的地址或令牌写进了输出", ""))
         self.assertEqual(bad, [])
 
+    def test_the_conclusion_line_does_not_write_the_address(self):
+        # 只读复核的变异：演示脚本的结论行（verdict_label）里写地址。演示脚本的结论行在测试里跑不到（测试只接了 clone 那一段），只能静态守。
+        # 地址只在四处用到：定义那一行、交给 clone_kind 那一行、交给 git clone 那一行（当位置参数）、失败时那一行的比较。
+        text = DEMO.read_text(encoding="utf-8")
+        L = [l for l in text.splitlines() if l.startswith('verdict_label "DS-Bot ')]
+        self.assertEqual(len(L), 1, L)
+        self.assertIn("（repo $REPO_SHA；", L[0])
+        self.assertNotIn("CLONE", L[0])
+        defs = [l for l in text.splitlines() if l.startswith('DEMO_CLONE_URL="')]
+        self.assertEqual(len(defs), 1)      # 定义那一行：默认还是教程写的公开地址
+        self.assertTrue(defs[0].startswith('DEMO_CLONE_URL="${DEMO_CLONE_URL:-%s}"' % PUBLIC), defs[0])
+        users = [l for l in text.splitlines() if "$DEMO_CLONE_URL" in l and not l.lstrip().startswith("#")]
+        self.assertEqual([l.split()[0] for l in users], ['CLONE_KIND="$(clone_kind', "user", "["], users)
+        # 清单的汇总头、走查和演示的 D1 行、结论行：写的都是 CLONE_KIND，不是地址
+        for first in ('mark "RESULT: PASS on DS-Bot ', 'mark "RESULT: FAIL ($FAILS) on DS-Bot '):
+            line = [l for l in WALK.read_text(encoding="utf-8").splitlines() if first in l][0]
+            self.assertIn("clone 来源：$CLONE_KIND）", line)
+
     def test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output(self):
         src = Path(self.tmp) / "个人的 检出[1]*?"
         r = self.run_demo(str(src))
@@ -370,6 +393,7 @@ class ChecklistCloneSource(Tmp):
         # 假的走查脚本：先打一行更早的 RESULT（repo 2222222），再打这一步自己的结论行——清单要读的是最后一行
         w.write_text('#!/usr/bin/env bash\n'
                      'printf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n'
+                     '[ "${FAKE_WALK_RESULT-}" = fail ] && { printf "[%s] RESULT: FAIL (3) on DS-Bot x（repo %s；测试机）\\n" "$(date +%T)" "${FAKE_WALK_SHA:-$(git rev-parse --short=7 HEAD)}"; exit 1; }\n'
                      '[ "${FAKE_WALK_RESULT-}" = none ] || { printf "[%s] RESULT: PASS on DS-Bot x（repo 2222222；测试机）\\n" "$(date +%T)"; '
                      'printf "[%s] RESULT: PASS on DS-Bot x（repo %s；测试机）\\n" "$(date +%T)" '
                      '"${FAKE_WALK_SHA:-$(git rev-parse --short=7 HEAD)}"; }\n', encoding="utf-8")
@@ -390,14 +414,15 @@ class ChecklistCloneSource(Tmp):
             span(text, "step 12-demo ", lambda l: True),
             cut(text, "# 第 11、12 步克隆到的提交", lambda l: l.startswith("X1=$(xvfb_n)")),
         ]
+        self.last = span(text, '[ "$FAIL_N" = 0 ] && [ "$X1" -le "$X0" ]', lambda l: True)      # 清单的最后一行：退出码
 
     def run_checklist(self, url=..., **fake):
         script = textwrap.dedent('''
             set -u
             cd "$1"
             REPO="$1"; E="$REPO/work/p10-product-polish/evidence"; R="$2"; OUT="$R/out"; SUMMARY="$R/summary.txt"; APPIMAGE=dummy-appimage
-            mkdir -p "$OUT"; : > "$SUMMARY"; PASS_N=0; FAIL_N=0
-        ''') + "\n".join(self.parts) + '\necho "PASS_N=$PASS_N FAIL_N=$FAIL_N"\n'
+            mkdir -p "$OUT"; : > "$SUMMARY"; PASS_N=0; FAIL_N=0; X0=0; X1=0
+        ''') + "\n".join(self.parts) + '\necho "PASS_N=$PASS_N FAIL_N=$FAIL_N"\n' + self.last + "\n"
         env = dict(os.environ)
         env.pop("ACCEPT_CLONE_URL", None)
         env.update(fake)
@@ -468,10 +493,34 @@ class ChecklistCloneSource(Tmp):
     def test_a_step_that_tested_another_commit_is_reported_and_counted(self):
         # 这就是 K-075 的样子：这一步走完了、rc=0，可它测的不是被测的提交。以前只有人读输出才看得出来。
         out = self.run_checklist(FAKE_WALK_SHA="0000000")
-        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.returncode, 1, out.stderr)      # 多算的那一步不一致也进退出码（最后一行）
         self.assertIn("PASS_N=2 FAIL_N=1", out.stdout)      # rc 都对（PASS_N=2）；克隆到的提交对不上的那一步多算一步不一致
         self.assertRegex(out.summary, r"(?m)^第 11-clean-install-walk 步克隆到的提交：0000000；被测的提交：%s；不一致$" % self.head())
         self.assertRegex(out.summary, r"(?m)^第 12-demo 步克隆到的提交：[0-9a-f]+；被测的提交：%s；一致$" % self.head())
+
+    def test_a_failed_walk_line_is_read_too(self):
+        # 只读复核指出：走查不过的那一行是「RESULT: FAIL (N) on DS-Bot …」，旧模式读不到，汇总里写成「没读到」——其实走到了。
+        # 这一步 rc 不对，已经算过一遍不一致；克隆到的提交读得到，是对的就说一致（不会多算）。
+        out = self.run_checklist(FAKE_WALK_RESULT="fail")
+        self.assertEqual(out.returncode, 1, out.stderr)
+        self.assertIn("PASS_N=1 FAIL_N=1", out.stdout)
+        self.assertIn("第 11-clean-install-walk 步克隆到的提交：%s；被测的提交：%s；一致" % (self.head()[:7], self.head()), out.summary)
+        self.assertNotIn("没读到", out.summary)
+
+    def test_a_longer_abbreviation_on_the_cloned_side_is_still_the_same_commit(self):
+        # 只读复核的变异：缩写的比较只留一个方向。克隆下来的那份是 40 位、被测的这份是 8 位：也要认成同一个提交
+        full = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        self.assertEqual(len(full), 40)
+        out = self.run_checklist(FAKE_WALK_SHA=full)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("第 11-clean-install-walk 步克隆到的提交：%s；被测的提交：%s；一致" % (full, self.head()), out.summary)
+
+    def test_when_the_commit_under_test_cannot_be_read_nothing_is_claimed(self):
+        # 只读复核指出：读不到被测的提交（HEAD_SHA 为空）时，后半个比较恒真、会写「一致」。要明说没有核对，不说一致。
+        out = self.run_checklist(GIT_DIR="/nonexistent-git-dir")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("读不到被测的提交", out.summary)
+        self.assertEqual([l for l in out.summary.splitlines() if "步克隆到的提交" in l and l.rstrip().endswith("一致")], [])
 
     def test_those_lines_come_before_the_last_two_lines_of_the_summary(self):
         # 读汇总的脚本取的是最后两行（「结束时」「和期望一致的步骤」）：核对的这几行加在它们前面

@@ -83,14 +83,19 @@ step 12-demo 0 env DEMO_CLONE_URL="$CLONE" bash scripts/demo/demo-run.sh "$R/dem
 # 以前只有人读输出才看得出来。设了 ACCEPT_CLONE_URL 的不比（那是冲着别的仓库去的）。对不上：每一步多算一步不一致；
 # 没读到（这一步没走到带 repo 的结论行）只说一声，不重复算（那一步 rc 对不对已经算过一遍了）。
 if [ -z "${ACCEPT_CLONE_URL:-}" ]; then
-  HEAD_SHA="$(git rev-parse --short=8 HEAD)"
+  HEAD_SHA="$(git rev-parse --short=8 HEAD 2>/dev/null || true)"
+  if [ -z "$HEAD_SHA" ]; then
+    echo "注意：读不到被测的提交（这里不是 git 检出？），第 11、12 步克隆到的提交没有核对" | tee -a "$SUMMARY"
+  else
   for n in 11-clean-install-walk 12-demo; do
-    GOT="$(grep -E 'RESULT: [A-Z]+ on DS-Bot ' "$OUT/$n.txt" | sed -n 's/.*（repo \([0-9a-f]\{7,40\}\)[；）].*/\1/p' | tail -n 1)"
+    # 结论行有两种：PASS 的「RESULT: PASS on DS-Bot …」和走查不过的「RESULT: FAIL (N) on DS-Bot …」（N 是不过的条数）——两种都读
+    GOT="$(grep -E 'RESULT: [A-Z]+( \([0-9]+\))? on DS-Bot ' "$OUT/$n.txt" | sed -n 's/.*（repo \([0-9a-f]\{7,40\}\)[；）].*/\1/p' | tail -n 1)"
     if [ -z "$GOT" ]; then v='没读到（这一步没有走到带 repo 的结论行），不算'
     elif [ "${HEAD_SHA:0:${#GOT}}" = "$GOT" ] || [ "${GOT:0:${#HEAD_SHA}}" = "$HEAD_SHA" ]; then v=一致    # 两边缩写的长短可以不一样（按各自的仓库算）：一个是另一个的开头就是同一个提交
     else v=不一致; FAIL_N=$((FAIL_N + 1)); fi
     echo "第 $n 步克隆到的提交：${GOT:-无}；被测的提交：$HEAD_SHA；$v" | tee -a "$SUMMARY"
   done
+  fi
 fi
 X1=$(xvfb_n)
 # 「多出了 Xvfb」这一行放在「结束时」前面：读汇总的脚本取的是最后两行，形状不变

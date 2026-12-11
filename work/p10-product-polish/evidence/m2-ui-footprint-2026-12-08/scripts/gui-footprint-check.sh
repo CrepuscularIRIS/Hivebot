@@ -58,16 +58,16 @@ open_settings() {
   local i
   for i in $(seq 1 8); do
     $P xy 30 827 >/dev/null
-    page_wait_eval 3 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
+    page_wait_eval 3 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Settings') ? 'menu' : '')()" $P >/dev/null 2>&1 && break
   done
   $P click button 'Settings' >/dev/null 2>&1
-  # 设置窗的左栏画出来（Team 那一项在）才算打开
-  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Team') ? 'yes' : '')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"
+  # 设置窗的左栏画出来（Team 那一项在；它的文字是「Team」加换行加角标，只比第一行）才算打开
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Team') ? 'yes' : '')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"
 }
 # 关：点右上角的叉（Close settings），不行就按 Esc；等到那个钮不见了才算关了（最多 15 秒）
 close_settings() {
   $P click button 'Close settings' >/dev/null 2>&1 || $P eval 'document.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))' >/dev/null
-  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && (e.innerText || e.getAttribute(\"aria-label\") || '').trim() === 'Close settings') ? '' : 'closed')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗还没有关（下面照常判）"
+  page_wait_eval 15 "(() => [...document.querySelectorAll('button')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\"aria-label\") || '').trim().split('\n')[0]).trim() === 'Close settings') ? '' : 'closed')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗还没有关（下面照常判）"
 }
 # 打开设置窗的 Team 页，并等到页面标题真的是 Team（探针按文字精确匹配点左栏那一项；没点到时后面会在别的页上乱找）。
 goto_team() {

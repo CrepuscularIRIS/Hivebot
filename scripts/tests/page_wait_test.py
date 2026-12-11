@@ -234,6 +234,7 @@ class TheFootprintCheckWaits(unittest.TestCase):
                 const cases = [
                   ["withIt", [visible("Overview"), ariaOnly(LABEL), visible("About DS Bot")]],
                   ["withItText", [visible(LABEL), visible("Overview")]],
+                  ["withBadge", [visible(LABEL + "\\n2"), visible("Overview")]],
                   ["hiddenOnly", [hidden(LABEL), visible("Overview")]],
                   ["similar", [visible(LABEL + " x"), visible("Open settings file"), visible("About DS Bot"), visible("Overview")]],
                   ["none", []],
@@ -259,12 +260,12 @@ class TheFootprintCheckWaits(unittest.TestCase):
                 got = dict(l.split("=", 1) for l in out.stdout.splitlines())
                 self.assertNotIn("ERR", " ".join(got.values()), (label, got, expr))
                 if "'closed'" in line:   # 关：钮在的时候回空串，钮不见了才回非空
-                    for case in ("withIt", "withItText", "hiddenOnly", "similar", "none"):
-                        self.assertEqual(got[case], '""' if case.startswith("withIt") else '"closed"', (label, case, got))
+                    for case in ("withIt", "withItText", "withBadge", "hiddenOnly", "similar", "none"):
+                        self.assertEqual(got[case], '""' if case in ("withIt", "withItText", "withBadge") else '"closed"', (label, case, got))
                 else:   # 开：钮在的时候回非空，不在回空串
                     for case in ("hiddenOnly", "similar", "none"):
                         self.assertEqual(got[case], '""', (label, "那个钮不在的时候要回空", case, got))
-                    for case in ("withIt", "withItText"):
+                    for case in ("withIt", "withItText", "withBadge"):
                         self.assertNotEqual(got[case], '""', (label, "那个钮在的时候要回非空", case, got))
 
 

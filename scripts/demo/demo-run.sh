@@ -101,11 +101,11 @@ XVFB_MINE=0
 pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)" >/dev/null || { XVFB_MINE=1; setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 & sleep 1; }
 
 DEMO_CLONE_URL="${DEMO_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"   # 要测某个提交时指到本地的检出
-mark "D1 取仓库：git clone（§DEMO_CLONE_URL；各遍共用）"
+mark "D1 取仓库：git clone（$DEMO_CLONE_URL；各遍共用）"
 T=$(now)
 CLONE_HOME="$RUN/home0"; rm -rf "$CLONE_HOME"; mkdir -p "$CLONE_HOME/tmp" "$CLONE_HOME/run"
 cp "$APPIMAGE" "$CLONE_HOME/$APP"
-uo "$STEPS/00-clone.txt" 'cd "$1" && git clone -q "$2" && cd Hivebot && git log --format=%h -1' "$CLONE_HOME" "$DEMO_CLONE_URL"; rc=$?
+uo "$STEPS/00-clone.txt" 'cd "$1" && git clone -q "$2" Hivebot && cd Hivebot && git log --format=%h -1' "$CLONE_HOME" "$DEMO_CLONE_URL"; rc=$?
 CLONE_S=$(since "$T")
 REPO_SHA="$(tail -n 1 "$STEPS/00-clone.txt" 2>/dev/null)"
 if [ "$rc" = 0 ] && [ -n "$REPO_SHA" ]; then ok "clone 好了（$CLONE_S 秒；提交 $REPO_SHA）"; else bad "clone 失败 rc=$rc：$(tail -n 2 "$STEPS/00-clone.txt" | tr '\n' ' ' | cut -c1-160)"; v_abort "准备阶段失败，后面的步骤没法走"; fi

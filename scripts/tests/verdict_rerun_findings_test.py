@@ -48,7 +48,9 @@ class DemoCloneSource(unittest.TestCase):
     def test_the_clone_url_can_be_pointed_at_a_checkout(self):
         text = DEMO.read_text(encoding="utf-8")
         self.assertIn('DEMO_CLONE_URL="${DEMO_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"', text)
-        self.assertIn('git clone -q "$2" && cd Hivebot', text)
+        self.assertIn('git clone -q "$2" Hivebot && cd Hivebot', text)   # 目录取固定名字：clone 本地路径时目录名不是 Hivebot（第 35 轮作者自己踩到）
+        self.assertIn('git clone（$DEMO_CLONE_URL；各遍共用）', text)
+        self.assertNotIn('§', text)
         self.assertNotIn("git clone -q https://github.com/CrepuscularIRIS/Hivebot", text)
 
 

@@ -8,7 +8,7 @@ ea5abd41a8e8f4499707b352a2aa2026ad7abdaa72be2ab69dc0cf38830abd78  ./runs/run4-tw
 077e27ecb7516c7e5a64fc36ba43b43fe0779ff5fb7d019e9541a8e56cdd0851  ./scripts/soak-20.sh
 49b9901d38793b743842f2828698c2e27ea1215421d21e14c000337dbc62746b  ./scripts/soak-authorship.py
 301c06713e3b8457a07552d8ddca9252c16ae6b9c28528476cd7aaf4ad3f9738  ./scripts/soak-timeline.py
-0986c787b109864b05f022ab22d53bbdb94650a43a7c49711ad53bb110e30a53  ./scripts/soak-wait.mjs
+0cb570c0cc257f8026bf8ad2383c38605e577f9cc8a9af325c4179657d787666  ./scripts/soak-wait.mjs
 9f1ebdf8c9a326a1ecda3428b46d5850208aaa3fcf32bc80c24869dec49bafec  ./scripts/soak.mjs
 380a5ebcd817e88ff173f93d2dfda582efd876283dd0af9b1a5b94390f2f95c1  ./sessions-run4.tgz
 7e7f219fc0607f663cf3e0228fdcc7c0b3aac7d1eb319b54cebee6951028dbe0  ./soak-20-post-merge.txt

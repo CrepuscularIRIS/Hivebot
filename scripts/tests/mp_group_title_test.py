@@ -24,7 +24,8 @@ NODE = """
 import { settleTitle } from WAIT_URI;
 const a = JSON.parse(process.argv[1]);
 const titles = a.titles; let i = 0; let t = 0; let reads = 0;
-const read = () => { reads += 1; const v = titles[Math.min(i, titles.length - 1)]; i += 1; return v; };
+// 和 mp-hands.mjs 里真正读标题的 ev() 一样是异步的（第一版测试用的是同步函数，漏掉了「没等它读完」这个错）
+const read = async () => { reads += 1; const v = titles[Math.min(i, titles.length - 1)]; i += 1; return v; };
 const out = await settleTitle(read, a.members, a.leftMs, { now: () => t, pause: async (ms) => { t += ms; } });
 console.log(JSON.stringify({ out, reads, elapsed: t }));
 """

@@ -1,0 +1,63 @@
+{
+  "home": "/tmp/bot-r36-soak/home-fresh",
+  "secs": 45,
+  "reads": {
+    "ok": 219,
+    "failed": 0
+  },
+  "first": {
+    "session-c97fc7de-7c99-47db-a88c-15116f3e23d9": {
+      "name": "Chief",
+      "sessionId": "session-3c9bcb35-cf19-4abb-b629-44c2cce8888e",
+      "seenAtMs": 32,
+      "keys": {
+        "lastAt": 241,
+        "preview": 241
+      }
+    },
+    "session-09441335-4287-482b-9f52-7230038ee1b4": {
+      "name": "Runner",
+      "sessionId": "session-09441335-4287-482b-9f52-7230038ee1b4",
+      "seenAtMs": 32,
+      "keys": {
+        "lastAt": 241,
+        "preview": 241,
+        "latestTurn": 241,
+        "lastBotAt": 241
+      }
+    }
+  },
+  "snaps": {
+    "session-c97fc7de-7c99-47db-a88c-15116f3e23d9": {
+      "lastAt": 0,
+      "preview": ""
+    },
+    "session-09441335-4287-482b-9f52-7230038ee1b4": {
+      "lastAt": 1796955566475,
+      "preview": "Hi! I'm Runner, your file & shell worker — ready when you are.",
+      "latestTurn": 10,
+      "lastBotAt": 1796955566475
+    }
+  },
+  "end": {
+    "session-c97fc7de-7c99-47db-a88c-15116f3e23d9": {
+      "name": "Chief",
+      "sessionId": "session-3c9bcb35-cf19-4abb-b629-44c2cce8888e",
+      "lastAt": 0,
+      "preview": ""
+    },
+    "session-09441335-4287-482b-9f52-7230038ee1b4": {
+      "name": "Runner",
+      "sessionId": "session-09441335-4287-482b-9f52-7230038ee1b4",
+      "lastAt": 1796955566475,
+      "preview": "Hi! I'm Runner, your file & shell worker — ready when you are.",
+      "latestTurn": 10,
+      "lastBotAt": 1796955566475
+    }
+  },
+  "launcherExit": {
+    "code": 0,
+    "signal": null
+  },
+  "lockLeft": false
+}

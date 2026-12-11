@@ -13,10 +13,11 @@ export const isGroupTitle = (t, members) => {
 // 2026-12-10 第 35 轮第二次重跑：侧栏里群那一行一出来就读标题，窗口还停在上一个会话上，3 遍里 2 遍读成了成员自己的名字（K-068）。
 export async function settleTitle(read, members, leftMs, { now = Date.now, pause = sleep } = {}) {
   const t0 = now()
-  let seen = stripTitle(read()), reads = 1
+  // read 可以是异步的（mp-hands.mjs 传的是 ev()）——第一版没有等它读完，读到的是「[object Promise]」
+  let seen = stripTitle(await read()), reads = 1
   while (!isGroupTitle(seen, members) && now() - t0 < leftMs) {
     await pause(150)
-    seen = stripTitle(read())
+    seen = stripTitle(await read())
     reads += 1
   }
   return { title: isGroupTitle(seen, members) ? seen : '', seen, titleMs: now() - t0, reads }

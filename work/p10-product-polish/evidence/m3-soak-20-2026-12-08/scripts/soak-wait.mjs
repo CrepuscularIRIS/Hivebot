@@ -11,13 +11,16 @@
 
 export const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 export const botOf = (v, id) => ((v && v.bots) || []).find((b) => b.id === id) || {}
-// 它现在到第几轮。会话尾没加载出来时是 undefined（和任何数比大小都是 false），不是 0
-export const turnOf = (v, id) => { const n = botOf(v, id).latestTurn; return Number.isFinite(n) ? n : undefined }
+// 它的会话尾加载出来没有。DS-Bot 的 bot 条目上带着会话尾（channel.js 的 …botTailOf(bot.id)）：没加载出来时 lastAt、preview 整个不在；
+// 加载出来之后 lastAt 一定有（空的会话是 0），preview 是 '' 或者最后一条的预览；latestTurn、lastBotAt 要有过才会有。
+// 不能拿轮次号当标志：轮转之后 Chief 的新会话是空的，一直没有轮次号（第 36 轮第一次重跑，轮转之后 13 个单元全被这一条挡住）。
+export const tailReady = (v, id) => botOf(v, id).lastAt !== undefined
+// 它现在到第几轮。会话尾没加载出来时是 undefined（和任何数比大小都是 false）；加载出来的空会话是 0
+export const turnOf = (v, id) => { if (!tailReady(v, id)) return undefined; const n = botOf(v, id).latestTurn; return Number.isFinite(n) ? n : 0 }
 export const lastTurn = turnOf
 // 它上一条回话落进会话的时间（毫秒时间戳）；一条都没有、或者还没加载出来，是 0
 export const replyAt = (v, id) => Number(botOf(v, id).lastBotAt) || 0
 export const idleNow = (v, id) => { const a = ((v && v.activity) || {})[id]; return a === undefined || a === null || a === 'idle' }
-export const tailReady = (v, id) => { const b = botOf(v, id); return b.latestTurn !== undefined && b.preview !== undefined }
 
 // 等这几个 Bot 的会话尾加载出来（latestTurn 和 preview 都有值）。没等到 -1
 export async function waitTails(read, ids, limit, { now = Date.now, pause = sleep } = {}) {

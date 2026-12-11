@@ -33,19 +33,26 @@ console.log(JSON.stringify({ out, reads, elapsed: t }));
 """
 
 
-def state(turn=7, reply_at=1000, preview=DONE, activity="idle", with_preview=True):
-    """一次 state() 的读数里和一个 Bot 有关的部分。没有值的字段就不写（和 DS-Bot 会话尾没加载完时一样）。"""
+def state(turn=7, reply_at=1000, preview=DONE, activity="idle", last_at=5000):
+    """一次 state() 的读数里和一个 Bot 有关的部分（DS-Bot 的 bot 条目 = Bot 自己 + 会话尾）。没有值的字段就不写。"""
     bot = {"id": CHIEF, "name": "Chief"}
+    if last_at is not None:
+        bot["lastAt"] = last_at
     if turn is not None:
         bot["latestTurn"] = turn
     if reply_at is not None:
         bot["lastBotAt"] = reply_at
-    if with_preview:
+    if preview is not None:
         bot["preview"] = preview
     return {"bots": [bot], "activity": {CHIEF: activity}}
 
 
-UNLOADED = state(turn=None, with_preview=False)
+# 会话尾还没从记录里加载出来：bot 条目上只有它自己，没有 lastAt、preview、latestTurn、lastBotAt
+UNLOADED = state(turn=None, reply_at=None, preview=None, last_at=None)
+# 加载出来的空会话（轮转之后 Chief 的新会话）：lastAt 是 0、preview 是空的，没有轮次号
+EMPTY = state(turn=None, reply_at=None, preview="", last_at=0)
+# 轮次号先到、会话尾还没到（DS-Bot 的轮次号另有一份实时的记法，会比会话尾先出现）
+TURN_ONLY = state(turn=8, reply_at=None, preview=None, last_at=None)
 
 
 def call(function, args, states, limit=LIMIT):
@@ -110,6 +117,9 @@ class TailNotLoadedYet(unittest.TestCase):
         proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
         self.assertEqual(proc.returncode, 0, proc.stderr[-400:])
         self.assertEqual(json.loads(proc.stdout), [None, 6], "会话尾没加载出来时应该回 undefined，不是 0")
+        code = code.replace(" ?? null, ", " ?? null, turnOf(" + json.dumps(EMPTY) + ", " + json.dumps(CHIEF) + ") ?? null, ")
+        proc = subprocess.run(["node", "--input-type=module", "-e", code], capture_output=True, text=True, timeout=60)
+        self.assertEqual(json.loads(proc.stdout), [None, 0, 6], "加载出来的空会话是第 0 轮")
 
     def test_waiting_for_the_tails_returns_once_they_are_loaded(self):
         got = call("waitTails", [[CHIEF]], [UNLOADED] * 3 + [state()], 30000)
@@ -120,13 +130,23 @@ class TailNotLoadedYet(unittest.TestCase):
         # Chief 的到了、worker 的还没到：接着等
         loaded = state()["bots"][0]
         half = {"bots": [loaded, {"id": "worker", "name": "TEAM_TOOLS"}], "activity": {}}
-        both = {"bots": [loaded, {"id": "worker", "name": "TEAM_TOOLS", "latestTurn": 0, "preview": ""}], "activity": {}}
+        both = {"bots": [loaded, {"id": "worker", "name": "TEAM_TOOLS", "lastAt": 0, "preview": ""}], "activity": {}}
         got = call("waitTails", [[CHIEF, "worker"]], [half] * 4 + [both], 30000)
         self.assertEqual(got["reads"], 5, got)
 
-    def test_a_tail_that_has_a_turn_number_but_no_preview_is_not_loaded_yet(self):
-        got = call("waitTails", [[CHIEF]], [state(turn=7, with_preview=False)] * 3 + [state()], 30000)
+    def test_a_turn_number_alone_does_not_mean_the_tail_is_there(self):
+        got = call("waitTails", [[CHIEF]], [TURN_ONLY] * 3 + [state()], 30000)
         self.assertEqual(got["reads"], 4, got)
+        got = call("waitTurn", [CHIEF, 7], [TURN_ONLY] * 3 + [state(turn=6)] * 2 + [state(turn=8)], 30000)
+        self.assertEqual(got["reads"], 6, got)
+
+    def test_an_empty_session_is_loaded_the_moment_its_tail_is_there(self):
+        # 第 36 轮第一次重跑：轮转之后 Chief 的新会话是空的，第一版拿轮次号当「加载完」的标志，13 个单元全被挡住
+        got = call("waitTails", [[CHIEF]], [UNLOADED] * 2 + [EMPTY], 30000)
+        self.assertGreaterEqual(got["out"], 0, got)
+        self.assertEqual(got["reads"], 3, got)
+        got = call("waitTurn", [CHIEF, 0], [EMPTY] * 2 + [state(turn=1)], 30000)
+        self.assertEqual(got["reads"], 3, got)
 
     def test_waiting_for_the_tails_gives_up_at_the_limit(self):
         got = call("waitTails", [[CHIEF, "worker"]], [UNLOADED], 5000)

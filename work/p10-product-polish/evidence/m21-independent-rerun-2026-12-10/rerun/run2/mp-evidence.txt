@@ -1,0 +1,9 @@
+main-path writer=FAIL  写它的会话=Recorder-A · You, Chief, Recorder-A；成员的群会话=0 段
+main-path delegated=FAIL  Chief 的 delegate_work=0 次；群=Recorder-A
+main-path reported=FAIL  成员发过带文件名的回复=False
+main-path wrapup=FAIL  成员交活之后 Chief 在群里回过话=0 条；其中带文件名的=0 条
+main-path plugin=ok  插件投进来的消息=0
+main-path native=ok  Chief 主会话原生=ok
+main-path human=FAIL  Chief 群会话里带文件名的转投=0 条，重复=0
+main-path toolerr=ok  isError 的工具结果=0
+main-path RESULT: FAIL (5)

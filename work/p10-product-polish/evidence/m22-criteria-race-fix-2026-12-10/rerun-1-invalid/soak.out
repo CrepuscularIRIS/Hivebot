@@ -1,0 +1,77 @@
+soak start 21:17:27
+== 1/5 fresh-boot：建干净 home ==
+A1.6 OK: 源码重建后重跑安装器，已装插件跟着更新（标记出现后又消失）
+A1.7 OK: 安装记录写了 DS-Bot 0.4.7（验证过）
+A1.8 OK: 没验证过的版本被拦下（什么都没动）；--allow-unverified 放行并记成 unverified；装回 0.4.7 后记录跟着变回来
+A2 OK: chief session-c97fc7de-7c99-47db-a88c-15116f3e23d9
+A2.5 OK: orchestrator activated, masterId=chief (bound 512ms after Chief appeared; limit 10000ms)
+A5 OK: chief permission workspace-write/ask = profile default; chief session left native (plugin did not decorate it)
+A8 OK: internal presets left out of the preset list (dsh-superagent-worker, dsh-superagent-router); registry lists 4: standard, ptc, minimal, cordis
+A2.7 OK: model picked for Chief
+A2.7 OK: Chief opened (kickoff relay + persona)
+evidence: A3=PASS A3-reason=judged A4-worker=PASS A4-chief=PASS
+A10 OK: dsBot.ui = {"name":"SuperAgent 记账","entry":"lib/dsbot-ui.js"}; lib/dsbot-ui.js exports apply (5748 bytes)
+== 2/5 soak.mjs：主路径单元 ==
+21:19:59 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+21:20:01 engine 初始：2104ms 就绪（第 1 次启动）
+21:20:03 检查点「开始」：Chief 会话 session-c97fc7de，插件 masterId session-c97fc7de（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2581 字节，会话目录 2 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+21:20:03 Bot 名单：session-09441335-4287-482b-9f52-7230038ee1b4:Runner | session-c97fc7de-7c99-47db-a88c-15116f3e23d9:Chief；worker：Runner
+21:20:04 清场：取消了这个 home 上遗留的暂停委派 1 条（repeated_restart_interruption）
+21:21:10 暖场：Chief 6.0 秒 回了 PONG
+21:21:27 单元 1/20（normal）：OK — 结果文件 12.0 秒，Chief 空下来 4.0 秒，Chief 1 轮，worker 1 轮
+21:21:56 单元 2/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 23.2 秒，Chief 3 轮，worker 1 轮
+21:22:12 单元 3/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 10.1 秒，Chief 2 轮，worker 1 轮
+21:22:23 单元 4/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 4.1 秒，Chief 1 轮，worker 1 轮
+21:22:38 单元 5/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 9.2 秒，Chief 3 轮，worker 1 轮
+21:22:48 单元 6/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 4.1 秒，Chief 1 轮，worker 1 轮
+21:23:04 单元 7/20（normal）：OK — 结果文件 6.0 秒，Chief 空下来 9.1 秒，Chief 3 轮，worker 1 轮
+21:23:05 轮转 1：Chief 会话 session-c97fc7de → session-3d970425（new-part ok），插件 507ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+21:23:36 FAIL: 单元 8：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:24:06 FAIL: 单元 9：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:24:36 FAIL: 单元 10：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:25:06 FAIL: 单元 11：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:25:06 检查点「单元 11 之后」：Chief 会话 session-3d970425，插件 masterId session-3d970425（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3020 字节，会话目录 3 个，插件库 {"kv":2,"trigger":10,"disposition":10,"thread":1,"ticket":0,"decision":10,"outbox":0,"trigger_thread":10,"effect":0}
+21:25:06 FAIL: 重启后之前的文件丢了：7/10
+21:25:37 FAIL: 单元 12：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:26:07 FAIL: 单元 13：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:26:37 FAIL: 单元 14：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:26:39 轮转 2：Chief 会话 session-3d970425 → session-25389d3c（new-part ok），插件 509ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+21:27:09 FAIL: 单元 15：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:27:09 检查点「单元 15 之后」：Chief 会话 session-25389d3c，插件 masterId session-25389d3c（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3299 字节，会话目录 4 个，插件库 {"kv":2,"trigger":10,"disposition":10,"thread":1,"ticket":0,"decision":10,"outbox":0,"trigger_thread":10,"effect":0}
+21:27:09 FAIL: 重启后之前的文件丢了：7/14
+21:27:39 FAIL: 单元 16：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:27:39 检查点「单元 16 之后」：Chief 会话 session-25389d3c，插件 masterId session-25389d3c（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3299 字节，会话目录 4 个，插件库 {"kv":2,"trigger":10,"disposition":10,"thread":1,"ticket":0,"decision":10,"outbox":0,"trigger_thread":10,"effect":0}
+21:27:39 FAIL: 重启后之前的文件丢了：7/15
+21:28:10 FAIL: 单元 17：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:28:40 FAIL: 单元 18：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:29:10 FAIL: 单元 19：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:29:40 FAIL: 单元 20：30 秒内 Chief 或 worker 的会话尾没加载出来
+21:29:42 轮转 3：Chief 会话 session-25389d3c → session-3c9bcb35（new-part ok），插件 508ms 跟上，master 会话数 1，权限 workspace-write/ask/decorated=false
+21:29:42 检查点「结束」：Chief 会话 session-3c9bcb35，插件 masterId session-3c9bcb35（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 3578 字节，会话目录 5 个，插件库 {"kv":2,"trigger":10,"disposition":10,"thread":1,"ticket":0,"decision":10,"outbox":0,"trigger_thread":10,"effect":0}
+21:29:42 FAIL: 结果文件：内容正确的只有 7/20 份
+21:29:42 汇总：20 个单元里 7 个通过；引擎启动 1 次；轮转 3 次；总耗时 582.8 秒；正常单元耗时中位数 10.3 秒（前 3 个 29.4 秒，后 3 个 10.3 秒）；正常退出后自动续跑 0/1，崩溃后出现暂停的委派 0/2；state.json 2581 → 3578 字节；会话目录 2 → 5；插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0} → {"kv":2,"trigger":10,"disposition":10,"thread":1,"ticket":0,"decision":10,"outbox":0,"trigger_thread":10,"effect":0}
+21:29:42 RESULT: FAIL (17)
+soak.mjs exit=1，耗时 583 秒
+== 3/5 health-check（引擎还开着）==
+[0/5 版本] 装插件时 DS-Bot 0.4.7，现在运行的也是 0.4.7
+[更新] Automatic updates 开着（直接运行 AppImage 时会自动下载新版本、退出时换上；解包启动只弹更新框）
+[1/4 引擎] processes=1
+[2/4 web] port=43101 code=401
+[3/4 面板] chief=OK c97fc7de
+[4/4 SuperAgent] orchestrator=ready masterId=3c9bcb35 bind=CONSISTENT
+[5/5 权限] chief=workspace-write/ask default=workspace-write/ask OK
+RESULT: 全链健康
+== 收引擎 ==
+launcher=3384698 alive=no state.lock=已清 engines=0（应为 no 已清 0）
+== 4/5 文件层证据（引擎已收）==
+no-echo=ok plugin_messages=0 triggers=10 tickets=0 effects=0 problems=[]
+chief-native=ok problems=[] requests=3 prompt_chars=19801 tools=51
+worker-wrote: 7 files
+chief-wrote: none
+no-author: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+FAIL: 这些结果文件在会话记录里找不到写入者: [8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20]
+soak-1.txt=ok-1 soak-2.txt=ok-2 soak-3.txt=ok-3 soak-4.txt=ok-4 soak-5.txt=ok-5 soak-6.txt=ok-6 soak-7.txt=ok-7 
+== 5/5 汇总 ==
+fresh-boot=0 soak=1 health-check=0 no-echo=0 chief-native=0 authorship=1
+SOAK RESULT: FAIL
+soak rc=1 21:29:44

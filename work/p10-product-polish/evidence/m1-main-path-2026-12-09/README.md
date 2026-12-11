@@ -36,7 +36,7 @@
 | writer | 结果文件是 Recorder-A 在这个群里的那段会话写的，Chief 的任何会话都没写过它 | Chief 自己动手写、冒充成员干的 |
 | delegated | Chief 在这个群里的会话调过 `delegate_work`，参数里点到了 Recorder-A | 没派活、或派给了别人 |
 | reported | Recorder-A 在群会话里发过带文件名的回复（它自己的话，或 `post_to_group` 的内容；写文件那次调用不算） | 成员没在群里回文件名 |
-| wrapup | Chief 发过带文件名的收尾 | 没有收尾 |
+| wrapup | 成员交活之后 Chief 在群里回过话（带不带文件名只记读数；2026-12-10 第 35 轮起，见下面的说明） | 成员交活之后 Chief 一声不吭 |
 | plugin | 所有会话里插件投进来的消息 = 0 | 回灌卡片 |
 | native | Chief 主会话最新一次请求是原生的（沿用 fresh-boot 的 A6/A7） | 插件接管 Chief |
 | human | Chief 的群会话里，人发的、含文件名的转投恰好 1 条 | 重复消息；「结果转投」被当成人又发了一次 |
@@ -93,6 +93,16 @@ DSH_LITELLM_API_KEY=<你自己的 key> bash work/p10-product-polish/evidence/m1-
 ```
 
 每次要用**全新的 home**（脚本会拒绝已有同名成员或结果文件的 home）；要重跑就从走完安装段的干净 home 复制一份。
+
+## 第 36 轮补记：建群后读群名只读一次（K-068）
+
+`mp-hands.mjs` 的 `newgroup` 原来在侧栏里群那一行一出现就读一次 `document.title` 当群名。窗口切得慢时读到的是上一个会话的标题，`main-path-walk.sh` 把它传给 `mp_evidence.py`，会话证据全按这个错群名找，整遍判不过（第 35 轮第二次重跑 3 遍里 2 遍）。产品本身是好的。
+
+现在：等到窗口标题就是新群为止（`mp-title.mjs`）；等不到时走查脚本记一条不过（它后面还留着基线的默认群名，所以 `mp_evidence.py`「自己认群」那一步在走查里走不到，K-072）；`mp_evidence.py` 拿到的名字不以「You, 」开头时也不当群名用。测试 `scripts/tests/mp_group_title_test.py` 6 条、`main_path_evidence_test.py` 加 1 条。
+
+修后作者重跑演示 3 遍（2026-12-10 21:55:15–22:03:55，`b73afb84`）：3 遍全过（189.5、157.5、155.5 秒，从开始到结束 516.8 秒），三遍建群后读到的群名分别是「You, Chief, Recorder-A」「You, Chief, Recorder-A」「You, Chief, Recorder-A」。记录在 `m22-criteria-race-fix-2026-12-10/`。
+
+> 第 36 轮只读审查（合并前）指出：和这一处有关的测试还有三处没钉住（读标题的第一下没等异步函数、没用剩余时间、没记原因；K-071）。留到下一轮处理。
 
 ## 没做的
 

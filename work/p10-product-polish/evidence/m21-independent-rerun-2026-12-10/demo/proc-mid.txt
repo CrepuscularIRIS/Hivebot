@@ -1,0 +1,37 @@
+== 2026-12-10 19:19:42 EST 进程盘点（uid 1000）==
+-- Xvfb --
+2142750 Xvfb :96 -screen 0 1320x860x24
+-- DS-Bot 图形应用（命令行以 /…/squashfs-root/dsbot 开头）--
+2178721 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --remote-debugging-port=9337 --no-sandbox 
+2178734 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=zygote --no-zygote-sandbox --no-sandbox 
+2178735 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=zygote --no-sandbox 
+2178807 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=gpu-process --no-sandbox --ozone-platform=x11 --enable-crash-reporter=7684f40f-377c-46cb-85ea-1848155b08
+2178814 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sa
+2179356 /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=renderer --enable-crash-reporter=7684f40f-377c-46cb-85ea-1848155b0840,no_channel --user-data-dir=/tmp/bo
+-- 全部 host.mjs 引擎进程（任何 home；本机 node 进程的 ps comm 是 MainThread，不按 node 认）--
+2178945 comm=MainThread etimes=7 DSH_HOME=/tmp/bot-r35-demo/run-1/home/.ds-bot [MINE]
+host.mjs 引擎总数=1，其中 DSH_HOME 在 /tmp/bot-r35-* 下的=1
+-- 我的进程全量（DSH_HOME/HOME 在 /tmp/bot-r35-* 下，或命令行带 /tmp/bot-r35-）--
+2142275 ppid=13233 comm=bash etimes=180 DSH_HOME=/home/lingxufeng/.dsh HOME=/home/lingxufeng
+     cmd: bash /tmp/bot-r35-accept/out/run-step.sh demo key env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR bash scripts/demo/demo-run.sh /tmp/bot-r35-demo /tmp/bot-demo-047/DS-Bot-0.4.7-linux-x86_6
+2142691 ppid=2142275 comm=bash etimes=178 DSH_HOME=<未设> HOME=/home/lingxufeng
+     cmd: bash scripts/demo/demo-run.sh /tmp/bot-r35-demo /tmp/bot-demo-047/DS-Bot-0.4.7-linux-x86_64.AppImage 3 
+2178636 ppid=2142691 comm=bash etimes=10 DSH_HOME=<未设> HOME=/home/lingxufeng
+     cmd: bash /tmp/bot-r35-demo/home0/Hivebot/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh /tmp/bot-r35-demo/run-1/home /tmp/bot-r35-demo/run-1/home :96 9337 /tm
+2178719 ppid=2182 comm=bash etimes=10 DSH_HOME=<未设> HOME=/home/lingxufeng
+     cmd: bash /tmp/bot-r35-demo/home0/Hivebot/work/p10-product-polish/evidence/m1-main-path-2026-12-09/scripts/main-path-walk.sh /tmp/bot-r35-demo/run-1/home /tmp/bot-r35-demo/run-1/home :96 9337 /tm
+2178721 ppid=2178719 comm=dsbot etimes=10 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --remote-debugging-port=9337 --no-sandbox 
+2178734 ppid=2178721 comm=dsbot etimes=10 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=zygote --no-zygote-sandbox --no-sandbox 
+2178735 ppid=2178721 comm=dsbot etimes=10 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=zygote --no-sandbox 
+2178807 ppid=2178734 comm=dsbot etimes=10 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=gpu-process --no-sandbox --ozone-platform=x11 --enable-crash-reporter=7684f40f-377c-46cb-85ea-1848155b0840,no_channel --user-data-dir=
+2178814 ppid=2178721 comm=dsbot etimes=10 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=utility --utility-sub-type=network.mojom.NetworkService --lang=en-US --service-sandbox-type=none --no-sandbox --enable-crash-reporter=
+2178945 ppid=2178721 comm=MainThread etimes=10 DSH_HOME=/tmp/bot-r35-demo/run-1/home/.ds-bot HOME=/tmp/bot-r35-demo/run-1/home
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/resources/primary-runtime/dependencies/node/bin/node --expose-internals /tmp/bot-r35-demo/run-1/home/squashfs-root/resources/app/src/host.mjs /tmp/
+2179356 ppid=2178735 comm=dsbot etimes=7 DSH_HOME=<未设> HOME=<未设>
+     cmd: /tmp/bot-r35-demo/run-1/home/squashfs-root/dsbot --type=renderer --enable-crash-reporter=7684f40f-377c-46cb-85ea-1848155b0840,no_channel --user-data-dir=/tmp/bot-r35-demo/run-1/home/.config/
+我的进程数=11（含引擎、它的子进程、启动器；Xvfb 单列在上面）

@@ -1,0 +1,6 @@
+20:16:54 soak 开始：20 个单元；中途事件 {"rotateAfter":[7,14,20],"gracefulAt":[11],"crashAt":[15,16]}
+20:16:57 engine 初始：3064ms 就绪（第 1 次启动）
+20:16:58 检查点「开始」：Chief 会话 session-6033ca50，插件 masterId session-6033ca50（一致），master workspace-write/ask/decorated=false，默认 {"preset":"workspace-write","sandbox":"workspace-write","approval":"ask"}，master 会话数 1，泄露的预设 0，state.json 2104 字节，会话目录 2 个，插件库 {"kv":2,"trigger":2,"disposition":2,"thread":1,"ticket":0,"decision":2,"outbox":0,"trigger_thread":2,"effect":0}
+20:16:58 Bot 名单：session-339182c1-8202-44c7-9646-9f6856423dec:TEAM_TOOLS | session-6033ca50-b758-4d42-9beb-873cb16efeb3:Chief；worker：TEAM_TOOLS
+20:17:32 FAIL: 暖场：Chief 90 秒内没有回 PONG（末条：Done ✅ — TEAM_TOOLS created `boot-check.txt` in the workspace with content "ok" and verified the rea）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY
+20:17:32 RESULT: FAIL (1)

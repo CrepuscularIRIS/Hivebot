@@ -1,0 +1,2 @@
+bash scripts/tests/model_check_test.sh（第 35 轮分支，提交前）
+pass=15 fail=0

@@ -1,0 +1,80 @@
+..............................F....F................................. [ 19%]
+........................................................................ [ 39%]
+............................................................F........... [ 59%]
+........................................................................ [ 80%]
+.......................................................................  [100%]
+=================================== FAILURES ===================================
+_ EnginePids.test_it_lists_engines_started_by_both_runtimes_and_skips_other_processes _
+
+self = <engine_pids_test.EnginePids testMethod=test_it_lists_engines_started_by_both_runtimes_and_skips_other_processes>
+
+    def test_it_lists_engines_started_by_both_runtimes_and_skips_other_processes(self):
+        bundled = self.start("MainThread", "/x/node " + PATTERN)      # DS-Bot 自带的 node（v24）
+        system = self.start("node", "/usr/bin/node " + PATTERN)       # 系统 node
+        decoy = self.start("MainThread", "/x/something-else --trace")  # 名字像、命令行不像
+        os.makedirs(os.path.join(self.tmp, "wl"), exist_ok=True)
+        script = textwrap.dedent("""
+            . "$1"
+            for _ in $(seq 1 50); do [ "$(pgrep -f 'exec -a' | wc -l)" -ge 3 ] && break; sleep 0.1; done
+            engine_pids
+        """)
+        out = run_bash(script, "_" if False else None) if False else run_bash(script.replace("$1", str(LIB)), cwd=os.path.join(self.tmp, "wl"))
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = out.stdout.split()
+        self.assertIn(str(bundled), got)
+        self.assertIn(str(system), got)
+        self.assertNotIn(str(decoy), got)
+>       self.assertEqual(len(got), 2, got)
+E       AssertionError: 3 != 2 : ['3587985', '3589433', '3589434']
+
+scripts/tests/engine_pids_test.py:68: AssertionError
+____________ test_every_manifest_verifies_inside_its_own_directory _____________
+
+    def test_every_manifest_verifies_inside_its_own_directory():
+        failed = []
+        for m in MANIFESTS:
+            r = subprocess.run(["sha256sum", "-c", "--quiet", "SHA256SUMS"], cwd=m.parent, capture_output=True, text=True, timeout=120)
+            if r.returncode != 0:
+                failed.append((str(m.relative_to(REPO)), r.returncode, (r.stdout + r.stderr).strip().splitlines()[:2]))
+>       assert failed == [], failed
+E       AssertionError: [('work/p10-product-polish/evidence/m1-main-path-2026-12-09/SHA256SUMS', 1, ['./scripts/mp-title.mjs: FAILED', 'sha256...26-12-08/SHA256SUMS', 1, ['./scripts/soak-wait.mjs: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match'])]
+E       assert [('work/p10-p... NOT match'])] == []
+E         
+E         Left contains 2 more items, first extra item: ('work/p10-product-polish/evidence/m1-main-path-2026-12-09/SHA256SUMS', 1, ['./scripts/mp-title.mjs: FAILED', 'sha256sum: WARNING: 1 computed checksum did NOT match'])
+E         Use -v to get more diff
+
+scripts/tests/evidence_checksums_test.py:51: AssertionError
+_____ Tables.test_the_pytest_line_in_acceptance_matches_what_is_collected ______
+
+self = <product_docs_tables_test.Tables testMethod=test_the_pytest_line_in_acceptance_matches_what_is_collected>
+
+    def test_the_pytest_line_in_acceptance_matches_what_is_collected(self):
+        # 第二次验收复验发现：这一行还写着 wait_window_test.py 50 条（实际是 54 条）——第三轮小修把测试加到 54 条，
+        # 改了同一个文件里的另一处，漏了这一行。行里写的总数和逐文件的条数，必须和现在收集到的一致。
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines()
+                 if TICK + "python3 -m pytest -q scripts/tests" + TICK in line]
+        self.assertEqual(len(lines), 1, "ACCEPTANCE.md 里讲 pytest scripts/tests 的应该恰好一行")
+        total = re.search("([0-9]+) 条全过", lines[0])
+        listed = re.findall(TICK + "([a-z0-9_]+_test[.]py)" + TICK + " ([0-9]+) 条", lines[0])
+        self.assertTrue(total and listed, "这一行里没找到「N 条全过」或逐文件的「x_test.py N 条」")
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "scripts/tests"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        actual = {}
+        for row in out.splitlines():
+            if "::" in row:
+                name = row.split("::")[0].rsplit("/", 1)[-1]
+                actual[name] = actual.get(name, 0) + 1
+        wrong = {name: (int(n), actual.get(name, 0)) for name, n in listed if actual.get(name) != int(n)}
+>       self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
+E       AssertionError: {'soak_wait_test.py': (13, 14)} != {}
+E       - {'soak_wait_test.py': (13, 14)}
+E       + {} : ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）
+
+scripts/tests/product_docs_tables_test.py:132: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/engine_pids_test.py::EnginePids::test_it_lists_engines_started_by_both_runtimes_and_skips_other_processes
+FAILED scripts/tests/evidence_checksums_test.py::test_every_manifest_verifies_inside_its_own_directory
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_the_pytest_line_in_acceptance_matches_what_is_collected
+3 failed, 353 passed, 3 subtests passed in 216.12s (0:03:36)
+rc=1

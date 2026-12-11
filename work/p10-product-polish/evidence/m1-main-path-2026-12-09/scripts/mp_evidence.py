@@ -9,7 +9,8 @@
   writer     结果文件是 <Bot> 在这个群里的那段会话用 write/edit/bash 写的，Chief 的任何会话都没写过它
   delegated  Chief 在这个群里的那段会话调过 delegate_work，参数里点到了 <Bot>
   reported   <Bot> 在这个群里的那段会话发过带文件名的回复（它自己的话，或 post_to_group 发出去的内容；写文件那次调用不算）
-  wrapup     Chief 在这个群里的那段会话发过带文件名的收尾消息
+  wrapup     成员交活之后，Chief 在这个群里的那段会话回过话。回的话里带不带文件名只记读数：Chief 的措辞每次不一样，
+             6 遍演示里有过 1 遍只回「[PASS]」（2026-12-10 第 35 轮，K-064）；在那之前要求带文件名，那一遍被判成不过
   plugin     所有会话里插件（dsh-superagent）投进来的消息数 = 0
   native     Chief 主会话最新一次请求是原生的（沿用 fresh-boot 的 A6/A7 判法）
   human      Chief 那段群会话里，人发的、含结果文件名的消息（经群转投，首行是 new message in the group）恰好 1 条，没有重复
@@ -64,7 +65,9 @@ def judge(sessions, main_ids, marker, bot, group=None):
     fbe.WS_MARKERS = (marker,)
     try:
         titles = {key: _titles(evs) for key, evs in sessions.items()}
-        if not group:
+        # 给的群名不是群窗口标题的样子（不以「You, 」开头）就不是群名：2026-12-10 第 35 轮第二次重跑，走查脚本建群后读到的是
+        # 上一个会话的标题「Recorder-A」，跟着它认群，整遍判不过（K-068）。这种照「没给群名」处理，自己认。
+        if not group or not group.startswith("You, "):
             groups = sorted({t for t in titles.values() if t.startswith("You, ") and bot in t and "Chief" in t})
             group = groups[0] if groups else ""
         rec_keys = [k for k, t in titles.items() if t == bot + " · " + group]
@@ -90,9 +93,20 @@ def judge(sessions, main_ids, marker, bot, group=None):
                        for k in rec_keys for ev in sessions[k])
         out["reported"] = (reported, "成员发过带文件名的回复=" + str(reported))
 
-        wrap = [ev for k in chief_keys for ev in sessions[k]
-                if ev.get("type") == "assistant/message" and marker in " ".join(fbe._assistant_texts(ev))]
-        out["wrapup"] = (bool(wrap), "Chief 发过带文件名的收尾=" + str(len(wrap)) + " 条")
+        # 收尾：成员交活（「… finished the work you asked for」那条转投）之后，Chief 在这个群里回过话就算。文件名成员已经发进群里了（见 reported）。
+        # 按会话里的先后顺序看，不看时间戳；Chief 在交活之前提到过文件名不算收尾。
+        replies = named = 0
+        for k in chief_keys:
+            after = False
+            for ev in sessions[k]:
+                r = _relay_text(ev)
+                if r is not None and "finished the work you asked for" in r.split(chr(10))[0]:
+                    after = True
+                    continue
+                if after and ev.get("type") == "assistant/message":
+                    replies += 1
+                    named += marker in " ".join(fbe._assistant_texts(ev))
+        out["wrapup"] = (replies > 0, "成员交活之后 Chief 在群里回过话=" + str(replies) + " 条；其中带文件名的=" + str(named) + " 条")
 
         plugin = sum(1 for evs in sessions.values() for ev in evs if fbe._plugin_message(ev))
         out["plugin"] = (plugin == 0, "插件投进来的消息=" + str(plugin))

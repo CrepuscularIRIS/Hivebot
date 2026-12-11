@@ -108,6 +108,11 @@ class MainPathHappyPath(unittest.TestCase):
         out = mp_evidence.judge(scene(), MAIN_IDS, MARKER, "Recorder-A")
         self.assertTrue(out["delegated"][0])
 
+    def test_a_name_that_is_not_a_group_title_is_replaced_by_the_real_group(self):
+        # 走查脚本建群后窗口标题还没切过来，读到的是成员自己的名字（第 35 轮第二次重跑，K-068）——不能拿它当群名
+        self.assertEqual(verdicts(scene(), "Recorder-A"), verdicts(scene()))
+
+
 
 class MainPathCounterexamples(unittest.TestCase):
     def assert_only(self, sessions, *names):
@@ -182,6 +187,37 @@ class MainPathCounterexamples(unittest.TestCase):
 
     def test_wrong_group_name_fails_loudly_without_raising(self):
         self.assertEqual(bad_names(scene(), "You, Chief, Nobody"), ["delegated", "human", "reported", "wrapup", "writer"])
+
+
+class WrapupWording(unittest.TestCase):
+    """第 35 轮：Chief 的收尾措辞会变（6 遍演示里有过 1 遍只回「[PASS]」，K-064）。收尾看的是「成员交活之后 Chief 回过话」，不看措辞。"""
+
+    @staticmethod
+    def chief_scene(after_finished):
+        s = scene()
+        evs = s[CHIEF_G]
+        i = max(k for k, ev in enumerate(evs) if "finished the work you asked for" in (mp_evidence._relay_text(ev) or ""))
+        s[CHIEF_G] = evs[:i + 1] + after_finished
+        return s
+
+    def test_a_terse_pass_counts_as_a_wrapup(self):
+        out = verdicts(self.chief_scene([tool_call("read", {"file_path": "/ws/" + MARKER}), tool_result(), assistant("[PASS]")]))
+        self.assertEqual([n for n, (ok, _) in out.items() if not ok], [])
+        self.assertIn("回过话=1 条", out["wrapup"][1])
+        self.assertIn("带文件名的=0 条", out["wrapup"][1])
+
+    def test_naming_the_file_before_the_result_is_not_a_wrapup(self):
+        s = self.chief_scene([])
+        s[CHIEF_G] = [title("Chief · " + GROUP), post("@Chief 请派 Recorder-A 创建 " + MARKER),
+                      assistant("已派给 Recorder-A，它创建好 " + MARKER + " 会在群里回复。"),
+                      tool_call("delegate_work", {"goal": "创建 " + MARKER, "assignee": "Recorder-A"}), tool_result(),
+                      finished("已完成：" + MARKER)]
+        self.assertEqual(bad_names(s), ["wrapup"])
+
+    def test_the_reading_still_counts_the_wrapups_that_name_the_file(self):
+        ok, why = verdicts(scene())["wrapup"]
+        self.assertTrue(ok, why)
+        self.assertIn("带文件名的=1 条", why)
 
 
 class MainPathCli(unittest.TestCase):

@@ -6,6 +6,7 @@
 //   dismiss                             更新框点 Not now、隐私框点 Turn all off（有才点）
 //   newbot <名字> <职责> [毫秒=30000]     New… → Create new Bot → 填名字 → Create → 在它的设置里把「职责」填进 Instructions
 //   newgroup <成员1> <成员2> [毫秒=30000] New… → Create group chat → 选成员 → Create group chat（输入框留空）
+//                                         回 {ok, title, titleMs, titleSeen, row, …}；title 要等到窗口标题就是新群才有，等不到是空的
 //   send <提及> <全文> [毫秒=15000]       在当前群的输入框里输入 @ → 成员选择器里选「提及」→ 接着输入全文 → 发送
 //   page [最多字符数=1500]               当前页的文字
 //   settle [毫秒=300000]                等到连着 8 秒没有「Stop generating」、侧栏也没有 Working / On it；回 {ok,settledMs}
@@ -14,6 +15,8 @@
 const [port, cmd, a1, a2, a3] = process.argv.slice(2)
 const J = async (u) => (await fetch(u)).json()
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
+// 建群后等窗口标题切到新群的那一小段在 mp-title.mjs 里（能用假的标题序列测：scripts/tests/mp_group_title_test.py）
+import { settleTitle } from './mp-title.mjs'
 // 应用还没把调试口开出来时 fetch 会直接抛——这时要回空列表让调用方接着等，不能当成出错
 const pages = async () => { try { return (await J('http://127.0.0.1:' + port + '/json/list')).filter((t) => t.type === 'page' && t.url.indexOf('http://127.0.0.1') === 0) } catch (e) { return [] } }
 let s, target
@@ -120,8 +123,13 @@ const DUTY_EXPR = "(async () => { const r = await fetch(\"/api/bot\", { method: 
     await ev('window.__mp.click("Create group chat", true)')
     o.groupMs = await waitFor('window.__mp.rows().some((r) => r.text.indexOf("You, ") === 0 && r.text.indexOf(' + JSON.stringify(a1) + ') > 0 && r.text.indexOf(' + JSON.stringify(a2) + ') > 0)', ms)
     if (o.groupMs < 0) { o.why = 'group row not in sidebar'; out(o); process.exit(4) }
-    o.title = await ev('document.title')
     o.row = await ev('JSON.stringify(window.__mp.rows().find((r) => r.text.indexOf("You, ") === 0))')
+    // 行一出来就读标题，读到的是上一个会话的（窗口切得慢时）——2026-12-10 第 35 轮第二次重跑，3 遍里 2 遍读成了成员自己的名字，
+    // 会话证据脚本跟着认错了群（K-068）。现在等到标题就是新群为止；等不到 title 留空、titleSeen 记读到的。
+    const st = await settleTitle(() => ev('document.title'), [a1, a2], Math.max(0, ms - (Date.now() - t0)))
+    o.title = st.title
+    o.titleMs = st.titleMs
+    if (!st.title) { o.titleSeen = st.seen; o.why = 'window title is not the new group' }
     o.ok = true
     out(o)
   } else if (cmd === 'send') {

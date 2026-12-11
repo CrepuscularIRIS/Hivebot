@@ -12,6 +12,8 @@
 import { spawn, execFileSync } from 'node:child_process'
 import { closeSync, existsSync, mkdirSync, openSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
+// 「等」的函数和读会话尾的小函数在 soak-wait.mjs 里（能用假状态序列测：scripts/tests/soak_wait_test.py）
+import { botOf, lastTurn, replyAt, waitIdle, waitReplied, waitTails, waitTurn } from './soak-wait.mjs'
 
 const argv = process.argv.slice(2)
 const opt = (k, d) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : d }
@@ -121,11 +123,9 @@ async function orch() {
     return { status: r.status, masterId: j.masterId, masters: ps.filter((s) => s.role === 'master').length, master: m ? m.sandbox + '/' + m.approval + '/decorated=' + m.decorated : null, def: JSON.stringify((j.permissions || {}).default || null), leaked: ((j.presets || {}).leaked || []).length }
   } catch (e) { return { status: 0, masterId: undefined, masters: 0, master: null, def: null, leaked: -1, error: String(e).slice(0, 100) } }
 }
-const botOf = (v, id) => (v.bots || []).find((b) => b.id === id) || {}
 const chiefOf = (v) => (v.mainBotIds || [])[0]
-// turn 号取 bot 条目的 latestTurn（界面数的那个）。exchangeTurns 只列「一问一答」式的轮次，暖场那一句 90 秒都没让它变（2026-12-08 小跑二）。
-const lastTurn = (v, id) => { const n = Number(botOf(v, id).latestTurn); return Number.isFinite(n) ? n : 0 }
-const idleNow = (v, id) => { const a = (v.activity || {})[id]; return a === undefined || a === null || a === 'idle' }
+// botOf、lastTurn、idleNow 在 soak-wait.mjs 里。轮次号取 bot 条目的 latestTurn（界面数的那个）；exchangeTurns 只列「一问一答」式的轮次，
+// 暖场那一句 90 秒都没让它变（2026-12-08 小跑二）。latestTurn 是 DS-Bot 异步加载的，没加载出来时 lastTurn 回 undefined，不是 0。
 const botsSnap = (v) => (v.bots || []).map((b) => b.id + ':' + b.name).sort().join(' | ')
 function sizes() {
   let sj = -1
@@ -149,44 +149,17 @@ function counts() {
   ].join('\n')
   try { return JSON.parse(execFileSync('python3', ['-c', code, path.join(STATEDIR, 'orchestrator.sqlite')]).toString()) } catch { return {} }
 }
-async function waitIdle(id, ms, label) {
-  const t0 = Date.now()
-  let calm = 0
-  while (Date.now() - t0 < ms) {
-    const v = await state()
-    if (v) { calm = idleNow(v, id) ? calm + 1 : 0; if (calm >= 2) return Date.now() - t0 }
-    await sleep(1000)
-  }
-  log('  等空闲超时：' + label + '（' + Math.round(ms / 1000) + ' 秒）')
-  return -1
+// 等它空下来（连着两次读到空闲）；超时记一行日志。返回等到的毫秒数，超时 -1
+async function waitQuiet(id, limit, label) {
+  const got = await waitIdle(state, id, limit)
+  if (got < 0) log('  等空闲超时：' + label + '（' + Math.round(limit / 1000) + ' 秒）')
+  return got
 }
 async function waitFile(file, want, ms) {
   const t0 = Date.now()
   while (Date.now() - t0 < ms) {
     try { if (readFileSync(file, 'utf8').trim() === want) return Date.now() - t0 } catch {}
     await sleep(1000)
-  }
-  return -1
-}
-// 等 Chief 接上话并空下来（turn 号前进且连续两次读到空闲）。返回 {ms, preview}；超时 ms=-1
-async function waitReplied(chief, turn0, ms) {
-  const t0 = Date.now()
-  let calm = 0
-  while (Date.now() - t0 < ms) {
-    const v = await state()
-    if (v && lastTurn(v, chief) > turn0) { calm = idleNow(v, chief) ? calm + 1 : 0; if (calm >= 3) return { ms: Date.now() - t0, preview: String(botOf(v, chief).preview || '') } }
-    await sleep(1000)
-  }
-  return { ms: -1, preview: '' }
-}
-// 等这个 Bot 真的开新一轮（latestTurn 在 turn 开始时就前进）。只看 activity 不行：上一件活的 work 记录会晚一点才从 running 变成完成，
-// 那一刻 activity 已经不是空闲——2026-12-08 第二次 20 单元，单元 11 和 16 因此在 Chief 还没派活的时候就「中断」了。
-async function waitTurn(id, turn0, ms) {
-  const t0 = Date.now()
-  while (Date.now() - t0 < ms) {
-    const v = await state()
-    if (v && lastTurn(v, id) > turn0) return Date.now() - t0
-    await sleep(500)
   }
   return -1
 }
@@ -247,7 +220,7 @@ async function checkpoint(label) {
 }
 
 async function rotate(chief) {
-  await waitIdle(chief, 120000, '轮转前等 Chief')
+  await waitQuiet(chief, 120000, '轮转前等 Chief')
   const v0 = await state()
   const before = String(botOf(v0, chief).sessionId)
   let r = null, after = before
@@ -274,6 +247,8 @@ async function unit(i, chief, worker) {
   const interrupted = PLAN.gracefulAt.includes(i) || PLAN.crashAt.includes(i)
   const rec = { i, kind: interrupted ? (PLAN.gracefulAt.includes(i) ? 'graceful-stop' : 'crash') : 'normal', ok: false, sent: false }
   units.push(rec)
+  // 会话尾要先加载出来：刚重启完那几秒 latestTurn 还没有值，这时记下起点，「开工了」「过了几轮」都会数错
+  if ((await waitTails(state, [chief, worker.id], 30000)) < 0) { fail('单元 ' + i + '：30 秒内 Chief 或 worker 的会话尾没加载出来'); return }
   const v0 = await state()
   if (!v0) { fail('单元 ' + i + '：读不到状态'); return }
   const file = path.join(WS, 'soak-' + i + '.txt')
@@ -293,7 +268,7 @@ async function unit(i, chief, worker) {
   if (!(await send())) { fail('单元 ' + i + '：发送失败'); return }
   rec.sent = true
   if (interrupted) {
-    rec.busyMs = await waitTurn(worker.id, w0, 150000)
+    rec.busyMs = await waitTurn(state, worker.id, w0, 150000)
     if (rec.busyMs < 0) log('  单元 ' + i + '：150 秒没等到 worker 开新一轮，照样中断')
     else await sleep(FAST ? 3000 : 20000) // worker 开工 20 秒后再中断：它的 sleep 40 肯定已经在跑
     if (rec.kind === 'graceful-stop') { await stopGracefully('（单元 ' + i + '，worker 开工后 ' + ms(rec.busyMs) + '）'); if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN') }
@@ -315,12 +290,13 @@ async function unit(i, chief, worker) {
   // 只按时间等，不按「看起来停住了」提前下结论：2026-12-08 第四次 20 单元，worker 在等后台任务（job_output wait）时 activity 显示空闲，
   // 我据此判「停住了」，两个崩溃单元被误判——实际点 Continue 后 55 秒和 48 秒文件都落盘了。
   if (!rec.autoResumed) rec.fileMs = await waitFile(file, 'ok-' + i, 360000)
-  rec.idleMs = rec.fileMs < 0 ? -1 : await waitIdle(chief, 180000, '单元 ' + i + ' 等 Chief')
+  rec.idleMs = rec.fileMs < 0 ? -1 : await waitQuiet(chief, 180000, '单元 ' + i + ' 等 Chief')
   const left = await resumeAll('单元 ' + i)
   if (left) {
     rec.leftoverPaused = left
     if (rec.fileMs < 0) rec.fileMs = await waitFile(file, 'ok-' + i, 240000)
   }
+  if ((await waitTails(state, [chief, worker.id], 30000)) < 0) fail('单元 ' + i + '：收尾时会话尾没加载出来')
   const v1 = await state()
   rec.chiefTurns = v1 ? lastTurn(v1, chief) - c0 : -1
   rec.workerTurns = v1 ? lastTurn(v1, worker.id) - w0 : -1
@@ -357,18 +333,23 @@ async function main() {
   }
   if (stale.length) log('清场：取消了这个 home 上遗留的暂停委派 ' + stale.length + ' 条（' + stale.join(', ') + '）')
   // 暖场：先确认 Chief 真能回话。没有 key 时它每一轮都立刻出错，不先验会白等几分钟。
-  await waitIdle(chief, 60000, '暖场前')
-  const h0 = lastTurn(await state(), chief)
+  // 会话尾要先加载出来（引擎刚起来那几秒 bot 条目上还没有 latestTurn、preview、lastBotAt）：2026-12-10 第 35 轮第二次重跑，
+  // 就是在它加载完之前记了起点，加载完一看「轮次号变大了、Chief 空着」，30 秒后拿着上一句的末条判了不过（K-067）。
+  if ((await waitTails(state, [chief], 30000)) < 0) { fail('暖场：30 秒内 Chief 的会话尾没加载出来（latestTurn 和 preview 一直没有值）'); log('RESULT: FAIL (1)'); process.exit(2) }
+  await waitQuiet(chief, 120000, '暖场前')
+  const b0 = botOf(await state(), chief)
+  const before = { replyAt: replyAt(b0, chief), preview: String(b0.preview || '') }
   const hello = await call('send', { sessionId: botOf(await state(), chief).sessionId, text: 'Reply with exactly the word PONG and nothing else. Do not use any tools.' })
   if (!hello || hello.ok === false) { fail('暖场：发送失败 ' + JSON.stringify(hello).slice(0, 140)); log('RESULT: FAIL (1)'); process.exit(2) }
   sentCount += 1
-  const warmed = await waitReplied(chief, h0, 90000)
-  if (warmed.ms < 0 || !/PONG/i.test(warmed.preview)) {
-    fail('暖场：Chief 90 秒内没有回 PONG（末条：' + warmed.preview.replace(/\s+/g, ' ').slice(0, 100) + '）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY')
+  const warmed = await waitReplied(state, chief, before, 180000)
+  if (warmed.ms < 0 || !warmed.replied || !/PONG/i.test(warmed.preview)) {
+    fail('暖场：Chief 180 秒内没有回 PONG（末条：' + warmed.preview.replace(/\s+/g, ' ').slice(0, 100) + '）——先查模型网关和 key：引擎进程的环境里要有 DSH_LITELLM_API_KEY')
     log('RESULT: FAIL (1)')
     process.exit(2)
   }
-  log('暖场：Chief ' + ms(warmed.ms) + ' 回了 PONG')
+  log('暖场：Chief ' + ms(warmed.ms) + ' 回了 PONG'
+    + (warmed.ms > 30000 ? '（慢。等它空下来用的是 ' + Math.round((Date.now() - T0) / 1000) + ' 秒里的；负载高或网关慢时见过更慢的）' : ''))
   for (let i = 1; i <= UNITS; i++) {
     await unit(i, chief, worker)
     if (PLAN.rotateAfter.includes(i)) await rotate(chief)

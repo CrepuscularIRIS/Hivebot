@@ -299,8 +299,10 @@ def test_the_second_walk_is_pinned_by_its_numbers_and_its_unverified_steps():
     assert "作者之外只走过两次" in ac and "作者之外只走过这一次" not in ac
     assert "两个新人那两遍都是按进程号结束进程" in ac and "新人那一遍是按进程号" not in ac  # 最后一眼的变异 D12
     assert "（第 4、10 条只改了一部分）" in ac  # 最后一眼的变异 D10：「都改了」要说清有两处只改了一部分
-    rn_top = text("docs-public/RELEASE-NOTES.md").split(chr(10) + "## ", 1)[0]  # 顶上那一节
-    assert "（有的只改了一部分）" in rn_top  # 最后一眼的变异 D9
+    rn = text("docs-public/RELEASE-NOTES.md")
+    rn_sec = rn[rn.index("## 2026-12-10 · 第二个没见过这个项目的人"):]  # 第 34 轮那一节（以后上面还会插进新的节，所以按标题找）
+    rn_sec = rn_sec.split(chr(10) + "## ", 1)[0]
+    assert "（有的只改了一部分）" in rn_sec  # 最后一眼的变异 D9
     plan = text("work/p10-product-polish/PLAN.md")
     assert "只有子代理走过两次" in plan and "只有子代理走过一次" not in plan
     ac = text("docs/product/ACCEPTANCE.md")

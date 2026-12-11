@@ -1,0 +1,7 @@
+E       AssertionError: '[object Promise]' != 'Recorder-A'
+scripts/tests/mp_group_title_test.py:54: AssertionError
+E       AssertionError: '' != 'You, Chief, Recorder-A'
+scripts/tests/mp_group_title_test.py:47: AssertionError
+FAILED scripts/tests/mp_group_title_test.py::TitleAfterNewGroup::test_it_gives_up_with_an_empty_title_and_says_what_it_saw
+FAILED scripts/tests/mp_group_title_test.py::TitleAfterNewGroup::test_the_title_read_right_after_the_row_appears_can_still_be_the_old_chat
+2 failed, 4 passed in 0.12s

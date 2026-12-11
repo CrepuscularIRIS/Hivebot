@@ -1,0 +1,5 @@
+page_wait_test rc=0 secs=17.027 last=18 passed in 16.60s
+soak_wait_test rc=0 secs=1.0940 last=24 passed in 0.66s
+verdict_library_test rc=0 secs=22.172 last=27 passed in 21.76s
+model_check_test.sh rc=0 secs=.71381 last=ok   没有 /models 的网关加 --no-chat：只报能连上（rc=0） pass=15 fail=0 
+ALLDONE

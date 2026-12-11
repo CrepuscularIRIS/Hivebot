@@ -1,0 +1,36 @@
+................F...                                                     [100%]
+=================================== FAILURES ===================================
+_ TheFootprintCheckWaits.test_r3_tells_a_broken_page_from_options_that_were_not_read _
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_r3_tells_a_broken_page_from_options_that_were_not_read>
+
+    def test_r3_tells_a_broken_page_from_options_that_were_not_read(self):
+        # 第三处读（下拉的选项）不经 page_wait_eval，直接问探针：探针出错（退出 1、2、3）要说「页面出错」，不能说成选项里没有我们的预设
+        lines = FOOT.read_text(encoding="utf-8").split("\n")
+        i = self._one(lines, 'R3="$($P eval')
+        j = self._one(lines, 'case "$R3" in', i)
+        self.assertEqual(lines[j + 1].strip(), "fi", "读到 case 那一行之后就是这个 if 的 fi")
+        block = "\n".join(lines[i:j + 2])
+        d = Path(tempfile.mkdtemp(prefix="r3-options-"))
+        self.addCleanup(shutil.rmtree, d, True)
+        probe = d / "probe"
+        probe.write_text('#!/usr/bin/env bash\n[ "$1" = shot ] && { printf x > "$2"; exit 0; }\nprintf \'%s\\n\' "$FAKE_OUT"; exit "$FAKE_RC"\n',
+                         encoding="utf-8")
+        probe.chmod(0o755)
+        broken = "R3 FAIL: 读下拉选项时页面出错："
+        cases = ((3, "", broken), (2, "", broken), (1, "", broken),
+                 (0, '{"options":["Creator mode","PTC mode"],"hasOurs":false}', "R3 OK: Bot 的预设下拉里没有插件的预设"),
+                 (0, '{"options":["dsh-superagent"],"hasOurs":true}', "R3 FAIL"))
+        for rc, out, want in cases:
+            body = 'FAIL=0; SHOTS="$1"; XYERR="$(mktemp)"\n' + block + '\necho "FAIL=$FAIL"'
+            got = run_bash(body, "r3-options", str(d), env={"FAKE_RC": str(rc), "FAKE_OUT": out, "P": str(probe)})
+            self.assertEqual(got.returncode, 0, (rc, out, got.stderr))
+            got_lines = got.stdout.splitlines()
+            if want == broken:
+>               self.assertTrue(got_lines[0].startswith(want), (rc, out, got_lines, got.stderr))
+E               AssertionError: False is not true : (3, '', ['R3 ', 'R3 FAIL', 'FAIL=1'], '')
+
+scripts/tests/page_wait_test.py:396: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_r3_tells_a_broken_page_from_options_that_were_not_read
+1 failed, 19 passed in 16.55s

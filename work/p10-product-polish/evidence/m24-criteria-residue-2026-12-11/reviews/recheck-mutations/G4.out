@@ -1,0 +1,19 @@
+............F.....                                                       [100%]
+=================================== FAILURES ===================================
+_ TheFootprintCheckWaits.test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds _
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds>
+
+    def test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds(self):
+        # 原来是：点左下角、sleep 1.5、点 Settings、sleep 3；关的时候 sleep 1。机器慢的时候设置窗还没开就去点下一项了。
+        text = FOOT.read_text(encoding="utf-8")
+        self.assertNotIn("sleep 1.5; $P click button 'Settings' >/dev/null; sleep 3", text)
+        body = text[text.index("open_settings() {"):text.index("# 关：")]
+        self.assertNotIn("sleep ", body, "开设置窗不再靠固定秒数")
+>       self.assertIn("for i in $(seq 1 8); do", body, "左下角的菜单没出来就再点一次，有上限")
+E       AssertionError: 'for i in $(seq 1 8); do' not found in 'open_settings() {\n  local i\n  for i in $(seq 1 2); do\n    $P xy 30 827 >/dev/null\n    page_wait_eval 8 "(() => [...document.querySelectorAll(\'button\')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\\"aria-label\\") || \'\').trim().split(\'\\n\')[0]).trim() === \'Settings\') ? \'menu\' : \'\')()" $P >/dev/null 2>&1 && break\n  done\n  $P click button \'Settings\' >/dev/null 2>&1\n  # 设置窗的左栏画出来（Team 那一项在；它的文字是「Team」加换行加角标，只比第一行）才算打开\n  page_wait_eval 15 "(() => [...document.querySelectorAll(\'button\')].some(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute(\\"aria-label\\") || \'\').trim().split(\'\\n\')[0]).trim() === \'Team\') ? \'yes\' : \'\')()" $P >/dev/null 2>&1 || echo "注意：15 秒内设置窗的左栏（Team 那一项）还没有出现（下面照常判）"\n}\n' : 左下角的菜单没出来就再点一次，有上限
+
+scripts/tests/page_wait_test.py:220: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_opening_and_closing_the_settings_window_waits_instead_of_counting_seconds
+1 failed, 17 passed in 16.52s

@@ -25,6 +25,9 @@ for n in (1, 2, 3, 4, 5, 6, 7):
 add(RUN / "tdd-green-15.txt", "tdd/green-page-wait-and-guards.txt")
 add(RUN / "green-1.txt", "tdd/green-1-first-batch.txt")
 add(RUN / "green-2.txt", "tdd/green-2-first-batch.txt")
+# 复核返修（22ec65fa）：对着没改的调用处跑，红的那一条就是 K-076 没改完
+add(RUN / "tdd-red-9.txt", "tdd/red-9-recheck.txt")
+add(RUN / "tdd-green-17.txt", "tdd/green-17-recheck.txt")
 # 变异记录和全量测试的输出（按被测提交分）
 for name in ("mut-reviewer.txt", "mut-mine.txt", "mut-r37.txt", "pytest-a.txt"):
     add(RUN / name, "mutations/on-9a737779-" + name)
@@ -105,6 +108,10 @@ add(RUN / "pytest-e.txt", "mutations/on-6a1b916f-pytest-e.txt")
 add(RUN / "model-check-e.out", "mutations/on-6a1b916f-model-check-e.txt")
 add(RUN / "pytest-g.txt", "mutations/on-87661a7b-pytest-g.txt")
 add(RUN / "model-check-g.out", "mutations/on-87661a7b-model-check-g.txt")
+RV = RUN / "run-v"   # 复核返修提交 22ec65fa 的干净检出上跑的
+for f, rel in (("pytest.txt", "on-22ec65fa-pytest.txt"), ("model-check.txt", "on-22ec65fa-model-check.txt"),
+               ("mut-r37v.txt", "on-22ec65fa-mut-r37v.txt"), ("mut-r37v.log", "on-22ec65fa-mut-r37v.log.txt")):
+    add(RV / f, "mutations/" + rel)
 RF = ACC / "rerun-f"
 add(RF / "rerun-07.driver", "rerun4/foot.driver")
 for n in (1, 2, 3):
@@ -118,18 +125,40 @@ for f in ("driver.out", "soak.out"):
 for f in sorted(os.listdir(SOAKF)):
     if (SOAKF / f).is_file() and (SOAKF / f).suffix in (".out", ".json"):
         add(SOAKF / f, "rerun4/soak/soak-out/" + f)
+# 复核返修之后的第 07 步重跑（被测 22ec65fa，同一个 home）
+RVF = ACC / "rerun-v"
+add(RVF / "rerun-07.driver", "rerun5/foot.driver")
+for n in (1, 2, 3):
+    add(RVF / ("rerun-07-%d" % n) / "07-ui-footprint.txt", "rerun5/foot-%d/07-ui-footprint.txt" % n)
+    for f in sorted(os.listdir(RVF / ("rerun-07-%d" % n) / "shots")):
+        if f.endswith(".png"):
+            add(RVF / ("rerun-07-%d" % n) / "shots" / f, "rerun5/foot-%d/shots/%s" % (n, f), "png")
 # 只读审查者的记录，原样入库（recheck.md 复核之后才有）
 REV = Path("/tmp/r37-review")
 for name, rel in (("review.md", "review-1.md"), ("recheck.md", "recheck-1.md"), ("mutate.py", "reviewer-mutate.py")):
     if (REV / name).exists():
         add(REV / name, "reviews/" + rel)
-for sub, rel in (("mutations", "reviewer-mutations"), ("author-mut", "reviewer-reran-author-scripts"), ("tests", "reviewer-tests")):
+for name, rel in (("recheck-2.md", "recheck-2.md"), ("recheck-mutate.py", "recheck-mutate.py"),
+                  ("mutations2.log", "recheck-mutations.log.txt"), ("recheck2-mutate.py", "recheck2-mutate.py"),
+                  ("mutations3.log", "recheck2-mutations.log.txt"), ("mutations3.done", "recheck2-mutations.done.txt")):
+    if (REV / name).exists():
+        add(REV / name, "reviews/" + rel)
+for sub, rel in (("mutations", "reviewer-mutations"), ("author-mut", "reviewer-reran-author-scripts"), ("tests", "reviewer-tests"),
+                 ("mutations2", "recheck-mutations"), ("author-mut2", "recheck-reran-author-scripts"), ("tests2", "recheck-tests"),
+                 ("mutations3", "recheck2-mutations"), ("author-mut3", "recheck2-reran-author-scripts"), ("tests3", "recheck2-tests")):
+    if not (REV / sub).is_dir():
+        continue
     for f in sorted(os.listdir(REV / sub)):
-        if (REV / sub / f).is_file():
+        if (REV / sub / f).is_file() and not f.endswith(".log"):   # .log 被 .gitignore 挡着
             add(REV / sub / f, "reviews/" + rel + "/" + f)
 for f in ("scan.py", "scan2.py", "audit.sh", "audit2.sh", "audit3.sh", "run-tests.sh", "emptyprobe.sh"):
     add(REV / f, "reviews/reviewer-tools/" + f)
+for f in ("recheck-readings.py", "recheck-run-tests.sh", "recheck-author-mut.sh", "scan3.py",
+          "recheck2-run-tests.sh", "recheck2-mut.sh", "recheck2-e2e.sh", "recheck2-collect.py", "recheck2-mutate-r37v-copy.py", "p-empty.sh", "p-exit1.sh"):
+    add(REV / f, "reviews/reviewer-tools/" + f)
 add(RUN / "review-prompt.md", "patches/review-prompt.md")
+add(RUN / "recheck-prompt.md", "patches/recheck-prompt.md")
+add(RUN / "recheck2-prompt.md", "patches/recheck2-prompt.md")
 # 补丁、变异、读数、探针脚本
 for f in sorted(os.listdir(RUN)):
     if f.endswith((".py", ".sh")) and not f.startswith(("fix-c5fix",)):
@@ -142,9 +171,10 @@ png_src = {"rerun2": sum(1 for f in os.listdir(DEMO / "shots") if f.endswith(".p
            "rerun3": sum(1 for f in os.listdir(DEMO2 / "shots") if f.endswith(".png")),
            "accept": sum(1 for root, _, files in os.walk(ACC / "shots") for f in files if f.endswith(".png")),
            "rerun": sum(1 for n in (1, 2, 3) for root, _, files in os.walk(ACC / ("rerun-07-%d" % n)) for f in files if f.endswith(".png")),
-           "rerun-f": sum(1 for root, _, files in os.walk(ACC / "rerun-f") for f in files if f.endswith(".png"))}
+           "rerun-f": sum(1 for root, _, files in os.walk(ACC / "rerun-f") for f in files if f.endswith(".png")),
+           "rerun-v": sum(1 for root, _, files in os.walk(ACC / "rerun-v") for f in files if f.endswith(".png"))}
 rels = [r for _, r, _ in plan]
-assert len(rels) == len(set(rels)), "入库后的路径有重复"
+assert len(rels) == len(set(rels)), "入库后的路径有重复：%s" % sorted({r for r in rels if rels.count(r) > 1})
 print("计划：文本和脚本", sum(1 for x in plan if x[2] == "text"), "截图", sum(1 for x in plan if x[2] == "png"), "；源目录里的截图", png_src)
 assert sum(1 for x in plan if x[2] == "png") == sum(png_src.values()), "截图清单和源目录对不上"
 bad = 0

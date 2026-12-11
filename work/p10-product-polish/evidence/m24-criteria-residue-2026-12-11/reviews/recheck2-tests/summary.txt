@@ -1,0 +1,8 @@
+page_wait_test rc=0 secs=16.626 last=20 passed in 16.19s
+soak_wait_test rc=0 secs=.99743 last=25 passed in 0.65s
+verdict_library_test rc=0 secs=22.185 last=27 passed in 21.78s
+evidence_checksums_test rc=0 secs=.76935 last=5 passed in 0.41s
+product_docs_tables_test rc=0 secs=1.0451 last=11 passed in 0.69s
+newcomer_docs_test rc=0 secs=.92969 last=16 passed in 0.56s
+model_check_test.sh rc=0 secs=.71744 last=pass=15 fail=0
+ALLDONE

@@ -1,0 +1,10 @@
+检出 22ec65fab7103ba1c879b827798b0499a9501192
+KILLED                   V01 读成员行：退出码不是 0 就算页面出错（返修 3a851ca0 时的写法，1 被说成「页面出错」）  [16.2s 1 failed, 15 passed in 15.82s]
+KILLED                   V02 读成员行：只有 125 才算出错（复核的 G3；超时 3、no page 2 被说成「找不到」）  [15.7s 1 failed, 15 passed in 15.29s]
+KILLED                   V03 读成员行：不是 0 或者输出是空的都算页面出错（复核的 G2）  [16.2s 1 failed, 15 passed in 15.82s]
+KILLED                   V04 读下拉：退出码不是 0 就算页面出错  [16.2s 1 failed, 15 passed in 15.82s]
+KILLED                   V05 读下拉：只有 125 才算出错  [15.7s 1 failed, 15 passed in 15.32s]
+KILLED                   V06 读选项：只有 125 才算出错（探针退出 2、3 被说成选项里没有）  [16.2s 1 failed, 16 passed in 15.85s]
+KILLED                   V07 没做成之后先起新引擎、再清旧 launcher（复核的 G7）  [1.1s 1 failed, 22 passed in 0.67s]
+合计：变红 7，存活 0，锚点过期跳过 0
+跑完之后 git status --porcelain：（干净）

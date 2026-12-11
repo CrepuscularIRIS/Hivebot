@@ -1,0 +1,21 @@
+.......................F...                                              [100%]
+=================================== FAILURES ===================================
+__________ test_the_walk_marks_the_app_as_up_right_after_starting_it ___________
+
+    def test_the_walk_marks_the_app_as_up_right_after_starting_it():
+        # 写法（第 37 轮只读审查存活的变异）：APP_UP=1 紧跟在启动那一行后面。挪到「等应用就绪」之后的话，
+        # 应用起来了、却没等到就绪的那条路上，收尾会当成没起过应用，不去等它退出。
+        text = (REPO / MP).read_text(encoding='utf-8')
+        lines = text.split('\n')
+        start = next(i for i, l in enumerate(lines) if 'setsid nohup ./squashfs-root/AppRun --remote-debugging-port="$PORT"' in l)
+>       assert lines[start + 1].strip() == 'APP_UP=1', lines[start:start + 2]
+E       AssertionError: ['( cd "$TRIAL" && env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR DS_BOT_HOME="$H/.ds-bot" DS_BOT_WORKSPACE="$H/DS ...AppRun --remote-debugging-port="$PORT" --no-sandbox > "$OUT/gui.log" 2>&1 < /dev/null & )', 'R="$(hands ready 60000)"']
+E       assert 'R="$(hands ready 60000)"' == 'APP_UP=1'
+E         
+E         - APP_UP=1
+E         + R="$(hands ready 60000)"
+
+scripts/tests/verdict_library_test.py:333: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/verdict_library_test.py::test_the_walk_marks_the_app_as_up_right_after_starting_it
+1 failed, 26 passed in 21.77s

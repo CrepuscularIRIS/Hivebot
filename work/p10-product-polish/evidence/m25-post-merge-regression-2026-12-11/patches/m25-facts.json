@@ -1,0 +1,20 @@
+{
+ "merge_sha": "6ba1f245",
+ "pre_sha": "928a10f5",
+ "ff_backup": "/tmp/r32-run/ff-backup-064222",
+ "pytest_main": "/tmp/r37-run/pytest-main.txt",
+ "model_main": "/tmp/r37-run/model-check-main.txt",
+ "pre_pytest": "/tmp/r37-run/run-g/pytest.txt",
+ "pre_model": "/tmp/r37-run/run-g/model-check.txt",
+ "k075_hit": "这一遍第 11、12 步克隆到的就是合并提交 `6ba1f24`（K-075 说的那一处：合并前跑的清单测不到被测提交，合并后才落到新代码上）。",
+ "k075_miss": "这一遍第 11、12 步克隆到的不是合并提交。",
+ "k075_log": "第 11、12 步克隆到的就是合并提交 `6ba1f24`（K-075 说的那一处，合并后才落到新代码上）。",
+ "not_done": [
+  "20 单元、演示 3 遍这两个不在清单里的判据，合并后没有重跑（合并前在 `9a737779`、`3a851ca0`、`61844b06` 上作者跑过；见 m24）。",
+  "13 张截图作者打开看过 4 张（`foot/02-plugins.png`、`crash/02-engine-stopped.png`、`fi/01-gateway-down.png`、`idle/04-idle-after.png`：插件页有 SuperAgent 一行、开关开着；引擎停掉后出现带 Continue 的卡片；网关停掉后出现等待卡，写着重试；空闲后侧栏没有「在干活」的标记），其余只核了张数。这一遍没有请人复核。",
+  "K-075 没修：合并前跑的清单第 11、12 步测的仍是公开仓库当时的主干。",
+  "`m24-supplement/` 是合并后补收的：演示每一遍里主路径走查自己拍的开场、建群两张（m24 入库时只收了演示顶层的 `shots/`，没收每一遍 `run-N/main-path/shots/` 里的）。建群那两张我打开看过（rerun3 第 1 遍的）：画面干净，和同一遍的读数对得上。"
+ ],
+ "supp": "演示 3 遍是 01:19–01:40 在 `9a737779` 上跑的（m24 的 `rerun2/`），03:44–03:52 在 `61844b06` 上又跑了一遍（`rerun3/`）。m24 入库时只收了演示顶层的 `shots/`（12 张 × 2），每一遍里主路径走查自己拍的 `run-N/main-path/shots/` 4 张 × 3 遍只把文字收了、截图没收；其中「新建成员」「结果」两张和顶层的那两张逐字节相同，「开场」「建群」两张各遍不同、库里没有。这里补收这 12 张（`rerun2/`、`rerun3/` 各 6 张）。我打开看过 `rerun3/run-1/main-path/shots/` 的两张：开场是 Chief 的自我介绍和三个按钮；建群是群聊的输入框上方写着「与 Chief, Recorder-A」。",
+ "log_wrap": "**收尾（06:54–07:12）。** 入库副本和原件逐字节核对（m24 里 202 个文件、补收的 12 张截图之外，/tmp 下这一轮的试验目录和审查者的工作目录里只剩 `.log`、`.err`、pid 文件和测试的临时文件没有副本）之后，删了 /tmp/bot-r37-accept、-soak、-soak-f、-demo、-demo-d 和 /tmp/r37-review（06:59:08–06:59:09，共约 7 G）；本地和远端的分支 `p10-r37-criteria-residue` 删了；worktree r37d、r37g、r37v 删了。留着 /tmp/r37-run、/tmp/r32-run、/tmp/bot-demo-047、/tmp/bot-r37-postmerge（等这份证据的 PR 合并后删）和 worktree r37log、r37m2。结束时应用 0、引擎 0、Xvfb 0。"
+}

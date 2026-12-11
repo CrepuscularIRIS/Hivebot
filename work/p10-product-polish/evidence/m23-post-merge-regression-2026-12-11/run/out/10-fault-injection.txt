@@ -1,0 +1,19 @@
+start 00:19:56
+00:19:56 base: DS-Bot 0.4.7, home=/tmp/r36-postmerge/trial-fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4105
+00:20:58 OK   G0 空下来了：Chief 和别的 Bot 都没有在进行的一轮（busy(chief:thinking)->quiet 54.2s）
+00:21:01 OK   G0 对照：正常时 Chief 回 PONG（3 秒）
+00:21:02 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
+00:21:19 OK   F1b 界面出现「Could not reach the model service.」：found 16.0s
+00:21:20 OK   F1c Chief 停下来等用户，没有假装回答
+00:21:20 OK   F1d 卡片上有 Retry 和 Technical details
+00:21:25 OK   F1f 恢复转发后点 Retry：3 秒回 PONG，不用重启
+/tmp/bot-wt/r36m/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/1270720/environ: No such file or directory
+/tmp/bot-wt/r36m/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/1270721/environ: No such file or directory
+00:21:51 OK   F2a 带错误的 key：found 1.0s 出现新的「…refused this request」卡片
+00:21:51 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
+/tmp/bot-wt/r36m/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/1286900/environ: No such file or directory
+/tmp/bot-wt/r36m/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/1286901/environ: No such file or directory
+00:22:22 OK   F2c 换回正确的 key 重启后点 Retry：6 秒回 PONG
+00:22:24 OK   收尾：应用 0、转发已退出、state.lock 不在
+RESULT: PASS（11 项通过）
+rc=0 00:22:27

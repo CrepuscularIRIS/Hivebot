@@ -20,7 +20,7 @@ PORT=9444; DISP=:96
 mkdir -p "$SHOTS"
 REPO="${HIVEBOT_REPO:-$(cd "$HERE/../../../../.." && pwd)}"   # 清 Xvfb 的函数在仓库的 scripts/lib 里（第 32 轮）
 # 等页面文字出现的函数（K-073）：读页面文字之前先等那一段出现，不再等固定秒数、只读一次
-. "$REPO/scripts/lib/page-wait.sh" 2>/dev/null; declare -F page_wait_text >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/page-wait.sh，或者里面没有 page_wait_text 函数，什么都没起（退出码 2）" >&2; exit 2; }
+. "$REPO/scripts/lib/page-wait.sh" 2>/dev/null; declare -F page_wait_text >/dev/null && declare -F page_wait_eval >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）" >&2; exit 2; }
 . "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "gui-footprint-check.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没起（退出码 2）" >&2; exit 2; }
 XVF="$SHOTS/xvfb.pid"; rm -f "$XVF"   # 启动器起了 Xvfb 才会往里写进程号；上一次跑剩下的先删掉
 # 这个脚本起的应用和它的引擎：进程环境里 DS_BOT_HOME 或 DSH_HOME 指向这个 home 的那些（别的一律不碰）——和启动器、安顿脚本同一个口径
@@ -81,14 +81,15 @@ else
   # 页面出错和「找不到」分开判：探针出错时不看返回是不是空。名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
   XYERR="$(mktemp)"   # 这个临时文件在 cleanup 里删（测试钉着 cleanup 必须是最后挂的那个 EXIT trap：再挂一个会把它顶掉）
-  XYR="$($P eval "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYRC=$?
+  XYR="$(page_wait_eval 15 "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYRC=$?
   if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
   elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
-  else $P xy $XYR >/dev/null; sleep 2.5
-    XYB="$($P eval "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" 2>"$XYERR")"; XYBC=$?
+  else $P xy $XYR >/dev/null   # 点开成员 Bot 的详情；下面读到下拉那颗钮才算（最多等 15 秒，K-073）
+    XYB="$(page_wait_eval 15 "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYBC=$?
     if [ "$XYBC" != 0 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
     elif [ -z "$XYB" ]; then echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1
-    else $P xy $XYB >/dev/null; sleep 1.5
+    else $P xy $XYB >/dev/null   # 点开下拉；下一行等到选项画出来（最多等 15 秒，K-073）
+    page_wait_eval 15 "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0); return o.length ? 'open' : '' })()" $P >/dev/null 2>&1   # 等下拉的选项画出来再读
       R3="$($P eval "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || '').split('\\n')[0].trim()); return JSON.stringify({ options: o, hasOurs: o.some(t => t.includes('dsh-superagent')) }) })()" 2>"$XYERR")"; R3RC=$?
       $P shot "$SHOTS/03-bot-preset-dropdown.png" >/dev/null || { echo "截图没存下来：03-bot-preset-dropdown.png（探针退出码 $?）"; SHOTS_OK=0; }
       if [ "$R3RC" != 0 ]; then echo "R3 FAIL: 读下拉选项时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1

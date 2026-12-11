@@ -43,13 +43,14 @@ class EnginePids(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def start(self, comm, argv0, env=None):
-        """起一个进程名是 comm、命令行第 0 项是 argv0 的替身（拷一份 sleep，改文件名就是改进程名）。给了 env 就带进它的环境。"""
+        """起一个进程名是 comm、命令行第 0 项是 argv0 的替身（拷一份 sleep，改文件名就是改进程名）。给了 env 就带进它的环境：
+        一个「名字=值」，或者几个组成的列表（按列表的顺序排在环境里）。"""
         exe = os.path.join(self.tmp, comm)
         if not os.path.exists(exe):
             shutil.copy("/bin/sleep", exe)
         cmd = ["bash", "-c", 'exec -a "$1" "$0" 30', exe, argv0]
         if env:
-            cmd = ["env", env] + cmd
+            cmd = ["env", *(env if isinstance(env, (list, tuple)) else [env])] + cmd
         p = subprocess.Popen(cmd, cwd=self.tmp)
         self.pids.append(p.pid)
         return p.pid
@@ -109,6 +110,18 @@ class EnginePids(unittest.TestCase):
             self.assertEqual(self.listed(how), {str(mine)}, how)
         self.assertEqual(self.listed(home_b), {str(theirs)})
         self.assertEqual(self.listed(os.path.join(self.tmp, "no-such-home")), set())   # 给了 home：别的 home 的、没带 DSH_HOME 的、机器上别的引擎都不算
+
+    def test_a_variable_whose_name_ends_with_dsh_home_is_not_mistaken_for_dsh_home(self):
+        # 真引擎的环境里还有一个 DS_BOT_USER_DSH_HOME=<home>/.dsh（scripts/engine-host.mjs），而且可能排在 DSH_HOME 的前面：
+        # 认 DSH_HOME 必须认行首。只读审查者把行首的锚点去掉，三份测试没有一条变红（它的变异 R12 存活）。
+        home_a = os.path.join(self.tmp, "home-a")
+        home_b = os.path.join(self.tmp, "home-b")
+        os.makedirs(home_a)
+        os.makedirs(home_b)
+        mine = self.start("node", "/usr/bin/node " + PATTERN, env=["DS_BOT_USER_DSH_HOME=" + home_b + "/.dsh", "DSH_HOME=" + home_a + "/.ds-bot"])
+        self.wait_until_listed(mine)
+        self.assertEqual(self.listed(home_a), {str(mine)})
+        self.assertEqual(self.listed(home_b), set())
 
     def test_the_three_verdict_scripts_take_the_function_from_the_library(self):
         for rel in USERS:

@@ -9,7 +9,9 @@
 #   ACCEPT_DIR       工作目录（默认 /tmp/hivebot-accept）；要留原始时序样本再设 STARTUP_TIMING_KEEP=<证据目录下的目录>
 #   ACCEPT_CLONE_URL 第 11 步（干净安装实走）和第 12 步（演示）从哪里 clone 仓库。不设就是这个检出——这两步测到的才是被测的提交
 #                    （第 38 轮，K-075：以前这两步克隆的是公开仓库当时的主干，合并前跑的清单测不到手上的提交）。
-#                    合并之后要按新人走的路测，就设成公开仓库的地址。地址原样写进汇总；本地路径不写（可能是个人目录），带着用户名或令牌的地址也不写。
+#                    合并之后要按新人走的路测，就设成公开仓库的地址。汇总里怎么称呼它见 scripts/lib/clone-source.sh：地址原样；本地检出（不写路径，
+#                    可能是个人目录）；带着用户名或令牌的、后面带着 ? 或 # 的地址不写。
+#                    不设的时候，结尾清单自己核对这两步克隆到的提交（各自最后一行 RESULT 里的 repo）是不是被测的提交；对不上，每一步多算一步不一致。
 # 占用：显示号 :96、调试口 9443–9447、代理口 4105、工作目录下的 trial 与 trial-fi。跑的期间这台机器上不要同时起别的 DS-Bot 判据。
 # 期望：除 04（退出码 4 实走，期望 rc=4）以外每步 rc=0；各判据的最后一行 RESULT: PASS。
 #       汇总里每一步那一行只留 RESULT 行的前 110 个字符，按字符截（第 32 轮，K-059：以前 cut -c 按字节截，截出过半个字符）；每一步自己的输出不截。
@@ -24,6 +26,7 @@ SQUASH="${ACCEPT_SQUASHFS_ROOT:?先设 ACCEPT_SQUASHFS_ROOT=<0.4.7 解开的目�
 E=$REPO/work/p10-product-polish/evidence
 # 各步自己清自己起的 Xvfb（scripts/lib/xvfb.sh）；这份清单只管 04 那一步（它直接调启动器）和结尾的清点
 . "$REPO/scripts/lib/xvfb.sh" 2>/dev/null; declare -F xvfb_reap_pidfile >/dev/null || { echo "accept.sh：取不到 $REPO/scripts/lib/xvfb.sh，或者里面没有 xvfb_reap_pidfile 函数（文件是空的，或者不是这一份），什么都没跑（退出码 2）。" >&2; exit 2; }
+. "$REPO/scripts/lib/clone-source.sh" 2>/dev/null; declare -F clone_kind >/dev/null || { echo "accept.sh：取不到 $REPO/scripts/lib/clone-source.sh，或者里面没有 clone_kind 函数，什么都没跑（退出码 2）。" >&2; exit 2; }
 DISP=:96
 xvfb_n() { pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)" 2>/dev/null | wc -l; }   # 这个显示号上现在有几个 Xvfb
 trap 'xvfb_reap_pidfile "${XVF04:-/nonexistent}" "$DISP" "$REPO"' EXIT   # 04 那一步起的 Xvfb：中途被打断也要清
@@ -41,13 +44,8 @@ cd "$REPO"
 X0=$(xvfb_n)   # 起跑时显示号上有几个 Xvfb（不是我们起的，不动；跑完不能比这个多）
 { echo "repo: $(git rev-parse --short HEAD) $(git branch --show-current)"; echo "dirty: $(git status --porcelain | wc -l) 个文件"; echo "DS-Bot: $(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["version"])' "$SQUASH/resources/app/package.json")"; } | tee -a "$SUMMARY"
 CLONE="${ACCEPT_CLONE_URL:-$REPO}"   # 第 11、12 步 clone 的来源：默认是这个检出（被测的提交），K-075
-case "$CLONE" in
-  *://*@*) CLONE_KIND="地址（带着用户名或令牌，不写）" ;;   # 形如 https://用户:令牌@主机/…：地址不进汇总
-  http://*|https://*|git://*|ssh://*) CLONE_KIND="$CLONE" ;;
-  git@*) CLONE_KIND="$CLONE" ;;                           # scp 的写法，@ 前面是用户名
-  *) CLONE_KIND="这个检出（不写本地的路径）" ;;             # 被测的检出
-esac
-echo "第 11、12 步 clone 自：$CLONE_KIND（这两步克隆到的提交应当等于上面 repo 那一行的）" | tee -a "$SUMMARY"
+CLONE_KIND="$(clone_kind "$CLONE")"   # 汇总里只写这个（三份脚本共用的那一份判断在 scripts/lib/clone-source.sh）：本地的路径、带着用户名或令牌的地址不写
+echo "第 11、12 步 clone 自：$CLONE_KIND（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）" | tee -a "$SUMMARY"
 step() {   # step <名字> <期望退出码> <命令…>
   local n="$1" want="$2"; shift 2; local t0; t0=$(date +%s)
   { echo "start $(date +%T)"; "$@"; echo "rc=$? $(date +%T)"; } > "$OUT/$n.txt" 2>&1
@@ -81,6 +79,19 @@ if step 08-fresh-boot-fi 0 env DSBOT_TRIAL="$F" bash scripts/fresh-boot.sh && st
 else echo '08 或 09 没过：10 没有跑' | tee -a "$SUMMARY"; fi
 step 11-clean-install-walk 0 env AC1_CLONE_URL="$CLONE" bash "$E/m1-clean-install-2026-12-09/scripts/ac1-walk.sh" "$R/ac1-run" "$APPIMAGE"   # clone 的地址传给走查脚本和演示脚本：测被测的提交
 step 12-demo 0 env DEMO_CLONE_URL="$CLONE" bash scripts/demo/demo-run.sh "$R/demo-run" "$APPIMAGE" 1
+# 第 11、12 步克隆到的提交（各自最后一行 RESULT 里的「repo <短 sha>」）应当就是被测的提交——K-075 说的就是这两步悄悄测了别的提交，
+# 以前只有人读输出才看得出来。设了 ACCEPT_CLONE_URL 的不比（那是冲着别的仓库去的）。对不上：每一步多算一步不一致；
+# 没读到（这一步没走到带 repo 的结论行）只说一声，不重复算（那一步 rc 对不对已经算过一遍了）。
+if [ -z "${ACCEPT_CLONE_URL:-}" ]; then
+  HEAD_SHA="$(git rev-parse --short=8 HEAD)"
+  for n in 11-clean-install-walk 12-demo; do
+    GOT="$(grep -E 'RESULT: [A-Z]+ on DS-Bot ' "$OUT/$n.txt" | sed -n 's/.*（repo \([0-9a-f]\{7,40\}\)[；）].*/\1/p' | tail -n 1)"
+    if [ -z "$GOT" ]; then v='没读到（这一步没有走到带 repo 的结论行），不算'
+    elif [ "${HEAD_SHA:0:${#GOT}}" = "$GOT" ] || [ "${GOT:0:${#HEAD_SHA}}" = "$HEAD_SHA" ]; then v=一致    # 两边缩写的长短可以不一样（按各自的仓库算）：一个是另一个的开头就是同一个提交
+    else v=不一致; FAIL_N=$((FAIL_N + 1)); fi
+    echo "第 $n 步克隆到的提交：${GOT:-无}；被测的提交：$HEAD_SHA；$v" | tee -a "$SUMMARY"
+  done
+fi
 X1=$(xvfb_n)
 # 「多出了 Xvfb」这一行放在「结束时」前面：读汇总的脚本取的是最后两行，形状不变
 if [ "$X1" -gt "$X0" ]; then echo "注意：跑完多出了 $((X1 - X0)) 个 Xvfb $DISP（起跑时 $X0 个，结束时 $X1 个）——有一步没清自己起的 Xvfb（K-058）" | tee -a "$SUMMARY"; fi

@@ -6,9 +6,10 @@
 # 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本见 scripts/dsbot-provision/verified-versions.txt）>
 #       AppImage 由使用者自己从上游下载，不计时；可选：HIVEBOT_REPO=<开发机上的仓库>（收尾时用它的 scripts/bot-reap 清 Xvfb）
 #       仓库从哪里 clone：默认是公开仓库 https://github.com/CrepuscularIRIS/Hivebot（README「准备」一步写的地址）。要测某一个提交时设
-#       AC1_CLONE_URL=<被测检出的路径>——除了 clone 的地址，其余命令和 README 相同。输出里写「clone 来源：本地检出」，不写路径
-#       （可能是个人目录）；带着用户名或令牌的地址也不写（第 38 轮，K-075：以前写死公开地址，合并前跑的清单测不到被测的提交）。
-# 退出码：0 全过；1 有判据不过；2 这份检出里没有等窗口的函数（scripts/lib/wait-window.sh），什么都没起；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
+#       AC1_CLONE_URL=<被测检出的路径>——除了 clone 的地址，其余命令和 README 相同。输出里写 clone 的来源（怎么称呼见 scripts/lib/clone-source.sh）：
+#       本地检出（不写路径，可能是个人目录）；地址原样；带着用户名或令牌的、后面带着 ? 或 # 的地址不写（第 38 轮，K-075：以前写死公开地址，
+#       合并前跑的清单测不到被测的提交）。clone 失败时 git 的报错里带着地址：地址不进输出的那几种，不收它的报错，改收一句。
+# 退出码：0 全过；1 有判据不过；2 这份检出里没有等窗口的函数（scripts/lib/wait-window.sh），或者没有称呼 clone 地址的函数（scripts/lib/clone-source.sh），什么都没起；3 缺 key / 缺文件；4 起不来、被中止（不能当通过）。RESULT 行写明被测的 DS-Bot 版本和仓库提交。
 set -u
 export AC1="${1:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
 SRC="${2:?用法: ac1-walk.sh <运行目录> <已下载的 DS-Bot AppImage>}"
@@ -34,15 +35,11 @@ date +%s.%N > "$T0_FILE"
 os="$(. /etc/os-release; echo "$PRETTY_NAME")"
 
 AC1_CLONE_URL="${AC1_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"   # 要测某个提交时指到本地的检出（K-075）；默认还是 README 里写的公开地址
-case "$AC1_CLONE_URL" in
-  *://*@*) CLONE_KIND="地址（带着用户名或令牌，不写）" ;;   # 形如 https://用户:令牌@主机/…：地址不进输出
-  http://*|https://*|git://*|ssh://*) CLONE_KIND="$AC1_CLONE_URL" ;;
-  git@*) CLONE_KIND="$AC1_CLONE_URL" ;;                   # scp 的写法，@ 前面是用户名
-  *) CLONE_KIND="本地检出" ;;                              # 路径不进输出（可能是个人目录）
-esac
+CLONE_KIND="$(clone_kind "$AC1_CLONE_URL")"   # 输出里只写这个，不写地址本身（三份脚本共用的那一份判断在 scripts/lib/clone-source.sh）
 mark "S0.1 准备：git clone（$os；clone 来源：$CLONE_KIND）"
 T=$(now)
 user 'cd "$HOME" && git clone "$1" Hivebot && cd Hivebot' _ "$AC1_CLONE_URL" > "$STEPS/00-clone.txt" 2>&1; rc=$?   # 目录名固定叫 Hivebot（clone 本地路径时默认名字不是它）；地址当参数传，带空格也不会被切碎
+[ "$rc" = 0 ] || [ "$CLONE_KIND" = "$AC1_CLONE_URL" ] || clone_failed_note "$rc" "$CLONE_KIND" > "$STEPS/00-clone.txt"   # 失败了，而地址不进输出：git 的报错里带着地址（路径、查询串里的令牌），不收，改收一句
 CLONE_S=$(since "$T")
 [ "$rc" = 0 ] && pass "W1a git clone 成功（$CLONE_S 秒）" || bad "W1a git clone rc=$rc"
 REPO_SHA="$(user 'cd "$HOME/Hivebot" && git log --format=%h -1' 2>/dev/null)"

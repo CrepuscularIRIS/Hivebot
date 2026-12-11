@@ -6,6 +6,13 @@
 修法：走查脚本加一个和演示脚本一样的 clone 地址开关（AC1_CLONE_URL；默认还是 README 里写的公开地址，新人照 README 走不变）；
 清单默认把被测的检出传给这两步（ACCEPT_CLONE_URL 可以改成别的地址，比如合并之后测公开仓库）。
 输出里不写本地的路径（可能是个人目录），也不写带着用户名或令牌的地址。
+
+同轮只读审查之后返修（审查者的记录在 m26-clone-source-2026-12-11/reviews/）：
+- 「输出里怎么称呼这个地址」只留一份：scripts/lib/clone-source.sh 的 clone_kind。以前走查和清单各写一份，演示脚本没有——
+  清单把被测的检出交给演示脚本之后，它输出里写的就是本机的路径。
+- 地址后面带着 ? 或 # 的（查询串、片段里可能有令牌）也不写。
+- clone 失败时 git 的报错里带着地址（实测：本地的路径、查询串里的令牌）：地址不进输出的那几种，失败时不收 git 的报错，改收一句。
+- 清单自己核对第 11、12 步克隆到的提交是不是被测的提交（以前只靠人读），不是就多算一步不一致。
 """
 import os
 import re
@@ -21,12 +28,20 @@ EVID = ROOT / "work/p10-product-polish/evidence"
 WALK = EVID / "m1-clean-install-2026-12-09/scripts/ac1-walk.sh"
 LIB = EVID / "m1-clean-install-2026-12-09/scripts/ac1-lib.sh"
 ACCEPT = EVID / "m15-wait-window-2026-12-09/scripts/accept.sh"
+DEMO = ROOT / "scripts/demo/demo-run.sh"
+CLONE_LIB = ROOT / "scripts/lib/clone-source.sh"
 PUBLIC = "https://github.com/CrepuscularIRIS/Hivebot"
 SECRET = "NOT-A-REAL-SECRET-0123456789"      # 故意不像真的令牌：扫凭证的模式不会命中它
 MASKED = "地址（带着用户名或令牌，不写）"
+QUERY = "地址（后面带着 ? 或 #，不写）"
 LOCAL = "本地检出"
 FAKE_WALK = "work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh"
 FAKE_DEMO = "scripts/demo/demo-run.sh"
+# 模拟机里不让连外网：这两个主机的 http 都指向本机一个没有服务的口（clone 那条命令要是又写死公开地址，或者用例给的是一个地址，
+# 立刻失败，不去等网络）
+DEAD_PROXY = ('[http "https://github.com/"]\n\tproxy = http://127.0.0.1:9\n'
+             '[http "https://example.invalid/"]\n\tproxy = http://127.0.0.1:9\n'
+             '[http "http://example.invalid/"]\n\tproxy = http://127.0.0.1:9\n')
 
 
 def span(text, first, last):
@@ -40,18 +55,33 @@ def span(text, first, last):
 
 
 def cut(text, first, stop):
-    """同 span，但结束的那一行不要（到 stop 成立的那一行之前）。"""
+    """同 span，但结束的那一行不要（到 stop 成立的那一行之前）。两处都必须只对上一行。"""
     L = text.splitlines()
     a = [i for i, l in enumerate(L) if l.startswith(first)]
     assert len(a) == 1, (first, a)
     b = [i for i in range(a[0], len(L)) if stop(L[i])]
-    assert b, first
+    assert len(b) == 1, (stop, b)
     return "\n".join(L[a[0]:b[0]])
+
+
+def make_repo(path):
+    """建一个只有一个提交的仓库，返回它的短 sha。"""
+    path.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(path)], check=True)
+    (path / "README.md").write_text("x\n", encoding="utf-8")
+    git = ["git", "-C", str(path), "-c", "user.name=t", "-c", "user.email=t@example.invalid", "-c", "commit.gpgsign=false"]
+    subprocess.run(git + ["add", "README.md"], check=True)
+    subprocess.run(git + ["commit", "-q", "-m", "init"], check=True)
+    return subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+
+
+def read(path):
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
 
 
 class Tmp(unittest.TestCase):
     def setUp(self):
-        self.tmp = tempfile.mkdtemp(prefix="k075-clone-")
+        self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="k075-clone-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def run_walk(self, url, record=None):
@@ -64,16 +94,116 @@ class Tmp(unittest.TestCase):
             since() { echo 0; }
             os=测试机
             mkdir -p "$SIM_HOME"
+            printf '%s' "$(cat "$4")" > "$SIM_HOME/.gitconfig"
             REC="$3"; if [ -n "$REC" ]; then user() { { printf -- '--\\n'; printf 'ARG=<%s>\\n' "$@"; } >> "$REC"; }; fi
         ''') + fragment + textwrap.dedent('''
             printf 'SHA=%s\\nFAILS=%s\\nKIND=%s\\n' "$REPO_SHA" "$FAILS" "$CLONE_KIND"
         ''')
         ac1 = Path(self.tmp) / "ac1"
+        proxy = Path(self.tmp) / "proxy.gitconfig"
+        proxy.write_text(DEAD_PROXY, encoding="utf-8")
         env = dict(os.environ, AC1_CLONE_URL=url)
-        r = subprocess.run(["bash", "-c", script, "t", str(ac1), str(LIB), str(record or "")], env=env, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["bash", "-c", script, "t", str(ac1), str(LIB), str(record or ""), str(proxy)], env=env,
+                           capture_output=True, text=True, timeout=120)
         log = ac1 / "walk.log"
-        r.everything = r.stdout + r.stderr + (log.read_text(encoding="utf-8") if log.exists() else "")
+        r.everything = r.stdout + r.stderr + read(log) + read(ac1 / "steps" / "00-clone.txt")
         return r
+
+    def run_demo(self, url):
+        """把演示脚本里 clone 那一段（从开关那一行到取 clone 下来的目录之前）和它自己的 user() 原样拿出来，接在真的 ac1-lib.sh 后面跑。
+        演示脚本会先删掉模拟机的 home 再建，所以「不让连外网」那份 git 配置由包了一层的 user() 在每条命令之前放回去（测试员的仪器）。"""
+        text = DEMO.read_text(encoding="utf-8")
+        user_fn = span(text, "user() {", lambda l: l == "}")
+        fragment = cut(text, 'DEMO_CLONE_URL="${DEMO_CLONE_URL:-', lambda l: l.startswith("CLONE_DIR="))
+        script = textwrap.dedent('''
+            set -u
+            RUN="$1"; AC1="$RUN"; export AC1; APPIMAGE="$RUN/dummy-appimage"; export APPIMAGE; PROXY_FILE="$3"
+            echo x > "$APPIMAGE"; mkdir -p "$RUN/steps"
+            . "$2"
+            since() { echo 0; }
+            mark() { printf '%s\\n' "$*" | tee -a "$RUN/demo.log"; }
+            ok()   { mark "  OK   $*"; }
+            bad()  { mark "  FAIL $*"; }
+            v_abort() { mark "ABORTED：$*"; }
+        ''') + user_fn + textwrap.dedent('''
+            eval "$(declare -f user | sed '1s/^user/user_real/')"
+            user() { cat "$PROXY_FILE" > "$CLONE_HOME/.gitconfig" 2>/dev/null; user_real "$@"; }
+        ''') + fragment + textwrap.dedent('''
+            printf 'SHA=%s\\nKIND=%s\\n' "$REPO_SHA" "$CLONE_KIND"
+        ''')
+        proxy = Path(self.tmp) / "proxy.gitconfig"
+        proxy.write_text(DEAD_PROXY, encoding="utf-8")
+        env = dict(os.environ, DEMO_CLONE_URL=url)
+        r = subprocess.run(["bash", "-c", script, "t", str(self.tmp), str(LIB), str(proxy)], env=env, capture_output=True, text=True, timeout=120)
+        r.everything = r.stdout + r.stderr + read(Path(self.tmp) / "demo.log") + read(Path(self.tmp) / "steps" / "00-clone.txt")
+        return r
+
+
+class CloneKindLib(unittest.TestCase):
+    """scripts/lib/clone-source.sh：三份脚本共用的那一份「输出里怎么称呼 clone 的地址」。"""
+    CASES = [
+        ("https://example.invalid/owner/repo.git", "https://example.invalid/owner/repo.git"),
+        ("http://example.invalid/o/r", "http://example.invalid/o/r"),
+        ("git://example.invalid/o/r", "git://example.invalid/o/r"),
+        ("git@github.com:owner/repo.git", "git@github.com:owner/repo.git"),      # scp 的写法，@ 前面是用户名
+        # 带着用户名或令牌的地址：哪一种协议都一样（只守 https 的话，http、git、ssh 的会漏——审查者的变异 R02、R11 存活过）
+        ("https://x-access-token:" + SECRET + "@example.invalid/o/r.git", MASKED),
+        ("http://x-access-token:" + SECRET + "@example.invalid/o/r", MASKED),
+        ("git://x-access-token:" + SECRET + "@example.invalid/o/r", MASKED),
+        ("ssh://x-access-token:" + SECRET + "@example.invalid/o/r", MASKED),
+        ("https://" + SECRET + "@example.invalid/o/r.git", MASKED),
+        ("ssh://git@example.invalid/o/r.git", MASKED),                            # 只有用户名的也归到这里：分不清，宁可不写
+        # 地址后面带着查询串或片段：里面可能有令牌
+        ("https://example.invalid/o/r.git?token=" + SECRET, QUERY),
+        ("http://example.invalid/o/r#" + SECRET, QUERY),
+        # 路径：可能是个人目录。带着 ? 或 # 的路径也是路径
+        ("/tmp/nowhere/repo", LOCAL),
+        ("../some/checkout", LOCAL),
+        ("file:///tmp/nowhere/repo", LOCAL),
+        ("/tmp/nowhere/repo?x=1#y", LOCAL),
+    ]
+
+    def kind(self, url):
+        out = subprocess.run(["bash", "-c", '. "$1"; clone_kind "$2"', "t", str(CLONE_LIB), url], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        return out.stdout
+
+    def test_it_names_each_kind_of_address(self):
+        bad = []      # 一种地址没对上就记下来，最后一起报（不用 subTest：它的父测试在子项失败时仍记成通过）
+        for url, kind in self.CASES:
+            got = self.kind(url)
+            if got != kind + "\n" or (kind != url and (url in got or SECRET in got)):
+                bad.append((url, got))
+        self.assertEqual(bad, [])
+
+    def test_a_failure_note_names_the_exit_code_and_the_kind_but_not_the_address(self):
+        url = "https://example.invalid/o/r.git?token=" + SECRET
+        out = subprocess.run(["bash", "-c", '. "$1"; clone_failed_note 128 "$(clone_kind "$2")"', "t", str(CLONE_LIB), url],
+                             capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertEqual(out.stdout, "git clone 失败（rc=128）。它的报错不收：里面会带着 clone 的地址（clone 来源：%s）\n" % QUERY)
+        self.assertNotIn(SECRET, out.stdout)
+
+    def test_the_library_only_defines_functions(self):
+        out = subprocess.run(["bash", str(CLONE_LIB)], capture_output=True, text=True)
+        self.assertEqual(out.returncode, 0)   # 被点进去只定义函数，不做事
+        self.assertEqual(out.stdout, "")
+
+    def test_the_three_scripts_take_the_name_from_the_library_and_keep_no_copy_of_their_own(self):
+        for rel in (WALK, ACCEPT, DEMO):
+            text = rel.read_text(encoding="utf-8")
+            with self.subTest(script=str(rel.relative_to(ROOT))):
+                self.assertIn('CLONE_KIND="$(clone_kind "$', text)
+                self.assertNotIn('CLONE_KIND="本地检出"', text)            # 自己的那一份判断不能再留着
+                self.assertNotIn('CLONE_KIND="$AC1_CLONE_URL"', text)
+                self.assertNotIn('CLONE_KIND="$CLONE"', text)
+                self.assertNotIn('CLONE_KIND="$DEMO_CLONE_URL"', text)
+        # 走查和演示脚本经 ac1-lib.sh 取；取不到就不接着跑（退出码 2），不悄悄退回「地址原样写」
+        lib = LIB.read_text(encoding="utf-8")
+        self.assertIn('scripts/lib/clone-source.sh', lib)
+        self.assertIn("declare -F clone_kind", lib)
+        self.assertIn('scripts/lib/clone-source.sh', ACCEPT.read_text(encoding="utf-8"))
+        self.assertIn("declare -F clone_kind", ACCEPT.read_text(encoding="utf-8"))
 
 
 class WalkCloneSource(Tmp):
@@ -88,40 +218,20 @@ class WalkCloneSource(Tmp):
 
     def test_it_clones_the_checkout_it_is_pointed_at_even_if_the_path_has_spaces(self):
         src = Path(self.tmp) / "被测 仓库" / "repo with spaces"
-        src.mkdir(parents=True)
-        subprocess.run(["git", "init", "-q", "-b", "main", str(src)], check=True)
-        (src / "README.md").write_text("x\n", encoding="utf-8")
-        git = ["git", "-C", str(src), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
-        subprocess.run(git + ["add", "README.md"], check=True)
-        subprocess.run(git + ["commit", "-q", "-m", "init"], check=True)
-        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
-        ac1 = Path(self.tmp) / "ac1"
-        # 模拟机里不让连 GitHub（本机 9 口没有服务）：谁把 clone 那条命令改回写死的公开地址，这里立刻失败，不是去等网络
-        (ac1 / "home").mkdir(parents=True)
-        (ac1 / "home" / ".gitconfig").write_text('[http "https://github.com/"]\n\tproxy = http://127.0.0.1:9\n', encoding="utf-8")
+        sha = make_repo(src)
         r = self.run_walk(str(src))
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertIn("SHA=%s\n" % sha, r.stdout)           # 结论行里的 repo 就是 clone 到的那个提交
         self.assertIn("FAILS=0\n", r.stdout)
         self.assertIn("KIND=%s\n" % LOCAL, r.stdout)
-        self.assertTrue((ac1 / "home" / "Hivebot" / ".git").exists())   # 目录名固定叫 Hivebot（clone 本地路径时默认名字不是它）
+        self.assertTrue((Path(self.tmp) / "ac1" / "home" / "Hivebot" / ".git").exists())   # 目录名固定叫 Hivebot（clone 本地路径时默认名字不是它）
         self.assertIn("clone 来源：%s" % LOCAL, r.stdout)
         for needle in (str(src), "被测 仓库", "repo with spaces"):       # 路径不进任何输出
             self.assertNotIn(needle, r.everything)
-            self.assertNotIn(needle, (ac1 / "steps" / "00-clone.txt").read_text(encoding="utf-8"))
+            self.assertNotIn(needle, read(Path(self.tmp) / "ac1" / "steps" / "00-clone.txt"))
 
     def test_an_address_is_written_as_itself_unless_it_carries_a_secret(self):
-        cases = [
-            ("https://example.invalid/owner/repo.git", "https://example.invalid/owner/repo.git"),
-            ("http://example.invalid/o/r", "http://example.invalid/o/r"),
-            ("git://example.invalid/o/r", "git://example.invalid/o/r"),
-            ("git@github.com:owner/repo.git", "git@github.com:owner/repo.git"),     # scp 的写法，@ 前面是用户名
-            ("https://x-access-token:" + SECRET + "@example.invalid/o/r.git", MASKED),
-            ("https://" + SECRET + "@example.invalid/o/r.git", MASKED),
-            ("/tmp/nowhere/repo", LOCAL),
-            ("../some/checkout", LOCAL),
-            ("file:///tmp/nowhere/repo", LOCAL),
-        ]
+        cases = [(u, k) for u, k in CloneKindLib.CASES]
         bad = []      # 一种地址没对上就记下来，最后一起报（不用 subTest：它的父测试在子项失败时仍记成通过）
         for i, (url, kind) in enumerate(cases):
             rec = Path(self.tmp) / ("rec-%d.txt" % i)
@@ -139,6 +249,43 @@ class WalkCloneSource(Tmp):
                 bad.append((url, "不该写的地址或令牌写进了输出", ""))
         self.assertEqual(bad, [])
 
+    def test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output(self):
+        # git 的报错里带着路径（fatal: repository '<路径>' does not exist）：只读审查者的探针查出来的
+        src = Path(self.tmp) / "个人的 检出[1]*?"
+        r = self.run_walk(str(src))
+        self.assertEqual(r.returncode, 0, r.stderr)                    # 走查脚本不因为这一步退出，是记一条 FAIL
+        self.assertIn("FAILS=1\n", r.stdout)
+        self.assertIn("W1a git clone rc=128", r.everything)           # 真的是因为仓库不存在而失败
+        clone_out = read(Path(self.tmp) / "ac1" / "steps" / "00-clone.txt")
+        self.assertIn("git clone 失败（rc=128）。它的报错不收", clone_out)
+        self.assertIn("clone 来源：" + LOCAL, clone_out)
+        for needle in (str(src), "个人的 检出", "does not exist"):
+            self.assertNotIn(needle, r.everything)
+
+    def test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output(self):
+        url = "https://example.invalid/o/r.git?token=" + SECRET
+        r = self.run_walk(url)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("FAILS=1\n", r.stdout)
+        self.assertIn("W1a git clone rc=128", r.everything)
+        self.assertIn("KIND=%s\n" % QUERY, r.stdout)
+        clone_out = read(Path(self.tmp) / "ac1" / "steps" / "00-clone.txt")
+        self.assertIn("git clone 失败（rc=128）。它的报错不收", clone_out)
+        self.assertIn("clone 来源：" + QUERY, clone_out)
+        self.assertNotIn(SECRET, r.everything)
+        self.assertNotIn("example.invalid", r.everything)
+
+    def test_when_the_clone_fails_with_an_address_that_may_be_written_the_output_is_kept(self):
+        # 地址本来就可以写（不带令牌的地址）：失败时 git 的报错照收，排错要靠它
+        url = "https://example.invalid/o/r.git"
+        r = self.run_walk(url)
+        self.assertIn("FAILS=1\n", r.stdout)
+        self.assertIn("W1a git clone rc=128", r.everything)
+        clone_out = read(Path(self.tmp) / "ac1" / "steps" / "00-clone.txt")
+        self.assertIn("unable to access", clone_out)
+        self.assertIn(url, clone_out)
+        self.assertNotIn("它的报错不收", clone_out)
+
     def test_the_conclusion_lines_say_where_the_repo_was_cloned_from(self):
         text = WALK.read_text(encoding="utf-8")
         for first in ('mark "RESULT: PASS on DS-Bot ', 'mark "RESULT: FAIL ($FAILS) on DS-Bot '):
@@ -147,28 +294,92 @@ class WalkCloneSource(Tmp):
             self.assertIn("（repo $REPO_SHA；$os；运行目录 $AC1；clone 来源：$CLONE_KIND）", L[0])
 
 
+class DemoCloneSource(Tmp):
+    def test_by_default_it_still_clones_the_public_repo_that_the_readme_names(self):
+        text = DEMO.read_text(encoding="utf-8")
+        m = re.search(r'^DEMO_CLONE_URL="\$\{DEMO_CLONE_URL:-([^}]*)\}"', text, re.M)
+        self.assertIsNotNone(m, "没有带默认值的 DEMO_CLONE_URL 这一行")
+        self.assertEqual(m.group(1), PUBLIC)
+        others = [l for l in text.splitlines() if PUBLIC in l and not l.startswith("#") and not l.startswith('DEMO_CLONE_URL="')]
+        self.assertEqual(others, [])
+
+    def test_it_names_the_checkout_it_is_pointed_at_without_its_path(self):
+        src = Path(self.tmp) / "被测 仓库" / "demo repo"
+        sha = make_repo(src)
+        r = self.run_demo(str(src))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("SHA=%s\n" % sha, r.stdout)
+        self.assertIn("D1 取仓库：git clone（%s；各遍共用）" % LOCAL, r.everything)   # 以前这一行原样写地址
+        self.assertIn("clone 好了", r.everything)
+        self.assertNotIn("ABORTED", r.everything)
+        self.assertNotIn("  FAIL ", r.everything)
+        for needle in (str(src), "被测 仓库", "demo repo"):
+            self.assertNotIn(needle, r.everything)
+
+    def test_an_address_is_written_as_itself_unless_it_may_carry_a_secret(self):
+        bad = []
+        for i, (url, kind) in enumerate(CloneKindLib.CASES):
+            if kind == url or kind == LOCAL or not url.startswith(("http://", "https://")):
+                continue      # 这两类的成功和失败各有专门的用例；只有 http、https 走得通「指向一个没有服务的口」（git://、ssh:// 不走 http 代理，会去等网络）
+            r = self.run_demo(url)
+            if "KIND=%s\n" % kind not in r.stdout or "D1 取仓库：git clone（%s；各遍共用）" % kind not in r.everything:
+                bad.append((url, "输出里写的来源不对", [l for l in r.everything.splitlines() if "D1 取仓库" in l or l.startswith("KIND=")]))
+            if url in r.everything or SECRET in r.everything:
+                bad.append((url, "不该写的地址或令牌写进了输出", ""))
+        self.assertEqual(bad, [])
+
+    def test_when_the_clone_fails_because_of_a_local_path_the_path_stays_out_of_the_output(self):
+        src = Path(self.tmp) / "个人的 检出[1]*?"
+        r = self.run_demo(str(src))
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("KIND=%s\n" % LOCAL, r.stdout)
+        self.assertIn("clone 失败 rc=128", r.everything)
+        self.assertIn("ABORTED", r.everything)
+        self.assertIn("git clone 失败（rc=128）。它的报错不收", r.everything)
+        for needle in (str(src), "个人的 检出", "does not exist"):
+            self.assertNotIn(needle, r.everything)
+
+    def test_when_the_clone_fails_because_of_a_token_in_the_query_string_it_stays_out_of_the_output(self):
+        url = "https://example.invalid/o/r.git?token=" + SECRET
+        r = self.run_demo(url)
+        self.assertIn("KIND=%s\n" % QUERY, r.stdout)
+        self.assertIn("clone 失败 rc=128", r.everything)
+        self.assertNotIn(SECRET, r.everything)
+        self.assertNotIn("example.invalid", r.everything)
+
+
 class ChecklistCloneSource(Tmp):
     def setUp(self):
         super().setUp()
         repo = Path(self.tmp) / "被测的 检出"       # 路径带空格：传参数的时候不能被切碎
         self.repo = repo
+        make_repo(repo)
+        (repo / "scripts/lib").mkdir(parents=True)
+        shutil.copy(CLONE_LIB, repo / "scripts/lib/clone-source.sh")
         w = repo / FAKE_WALK
         w.parent.mkdir(parents=True)
-        w.write_text('#!/usr/bin/env bash\nprintf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        w.write_text('#!/usr/bin/env bash\n'
+                     'printf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n'
+                     '[ "${FAKE_WALK_RESULT-}" = none ] || printf "[%s] RESULT: PASS on DS-Bot x（repo %s；测试机）\\n" "$(date +%T)" '
+                     '"${FAKE_WALK_SHA:-$(git rev-parse --short=7 HEAD)}"\n', encoding="utf-8")
         d = repo / FAKE_DEMO
         d.parent.mkdir(parents=True)
-        d.write_text('#!/usr/bin/env bash\nprintf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        d.write_text('#!/usr/bin/env bash\n'
+                     'printf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n'
+                     '[ "${FAKE_DEMO_RESULT-}" = none ] || printf "[%s] RESULT: PASS on DS-Bot x × 1（repo %s；测试机）\\n" "$(date +%T)" '
+                     '"${FAKE_DEMO_SHA:-$(git rev-parse --short=7 HEAD)}"\n', encoding="utf-8")
         text = ACCEPT.read_text(encoding="utf-8")
         self.parts = [
-            span(text, 'CLONE="${ACCEPT_CLONE_URL:-', lambda l: True),      # 这一行后面带着注释，不是以引号结尾：只取它本身
-            span(text, 'case "$CLONE" in', lambda l: l.rstrip().endswith("esac")),
-            span(text, 'echo "第 11、12 步 clone 自：', lambda l: l.endswith('tee -a "$SUMMARY"')),
+            span(text, '. "$REPO/scripts/lib/clone-source.sh"', lambda l: True),      # 清单自己取库的那一行：取不到就退出 2
+            span(text, 'CLONE="${ACCEPT_CLONE_URL:-', lambda l: l.startswith('CLONE_KIND="$(clone_kind "$CLONE")"')),
+            span(text, 'CLONE_KIND="$(clone_kind "$CLONE")"', lambda l: l.rstrip().endswith('tee -a "$SUMMARY"')),
             span(text, "step() {", lambda l: l == "}"),
             span(text, "step 11-clean-install-walk ", lambda l: True),
             span(text, "step 12-demo ", lambda l: True),
+            cut(text, "# 第 11、12 步克隆到的提交", lambda l: l.startswith("X1=$(xvfb_n)")),
         ]
 
-    def run_checklist(self, url=...):
+    def run_checklist(self, url=..., **fake):
         script = textwrap.dedent('''
             set -u
             cd "$1"
@@ -177,6 +388,7 @@ class ChecklistCloneSource(Tmp):
         ''') + "\n".join(self.parts) + '\necho "PASS_N=$PASS_N FAIL_N=$FAIL_N"\n'
         env = dict(os.environ)
         env.pop("ACCEPT_CLONE_URL", None)
+        env.update(fake)
         if url is not ...:
             env["ACCEPT_CLONE_URL"] = url
         r = Path(self.tmp) / "r"
@@ -186,6 +398,9 @@ class ChecklistCloneSource(Tmp):
         out.everything = out.stdout + out.stderr + out.summary
         return out
 
+    def head(self):
+        return subprocess.run(["git", "-C", str(self.repo), "rev-parse", "--short=8", "HEAD"], capture_output=True, text=True).stdout.strip()
+
     def test_by_default_both_steps_clone_the_checkout_under_test(self):
         out = self.run_checklist()
         self.assertEqual(out.returncode, 0, out.stderr)
@@ -193,18 +408,24 @@ class ChecklistCloneSource(Tmp):
         self.assertIn("demo saw DEMO_CLONE_URL=[%s]" % self.repo, out.steps["12-demo"])
         self.assertIn("PASS_N=2 FAIL_N=0", out.stdout)
         for step in ("11-clean-install-walk", "12-demo"):
-            self.assertEqual(len([l for l in out.summary.splitlines() if l.startswith(step) and "一致" in l]), 1, step)
-        self.assertIn("clone 自：", out.summary)
-        self.assertNotIn(str(self.repo), out.everything)      # 汇总里只说「这个检出」，不写本地的路径
-        self.assertNotIn("被测的", out.everything)
-        self.assertNotIn(PUBLIC, out.everything)
+            self.assertEqual(len([l for l in out.summary.splitlines() if l.startswith(step) and "一致" in l and "rc=0" in l]), 1, step)
+        self.assertIn("clone 自：" + LOCAL, out.summary)
+        for step in ("11-clean-install-walk", "12-demo"):      # 清单自己核对：这一步克隆到的提交就是被测的提交（缩写长短可以不一样）
+            m = re.search(r"第 %s 步克隆到的提交：([0-9a-f]+)；被测的提交：([0-9a-f]+)；一致$" % step, out.summary, re.M)
+            self.assertIsNotNone(m, out.summary)
+            self.assertEqual(m.group(2), self.head())
+            self.assertTrue(self.head().startswith(m.group(1)), (m.group(1), self.head()))
+        for needle in (str(self.repo), PUBLIC):
+            self.assertNotIn(needle, out.everything)      # 汇总里只说「本地检出」，不写本地的路径
 
-    def test_an_address_given_to_the_checklist_reaches_both_steps(self):
+    def test_an_address_given_to_the_checklist_reaches_both_steps_and_is_not_compared(self):
         out = self.run_checklist(PUBLIC)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("walk saw AC1_CLONE_URL=[%s]" % PUBLIC, out.steps["11-clean-install-walk"])
         self.assertIn("demo saw DEMO_CLONE_URL=[%s]" % PUBLIC, out.steps["12-demo"])
         self.assertIn("clone 自：%s" % PUBLIC, out.summary)
+        for step in ("11-clean-install-walk", "12-demo"):
+            self.assertNotIn("第 %s 步克隆到的提交" % step, out.summary)      # 设了 ACCEPT_CLONE_URL：那是冲着别的仓库去的，不比
 
     def test_an_scp_style_address_is_written_as_itself(self):
         url = "git@github.com:owner/repo.git"          # scp 的写法：@ 前面是用户名，不是令牌
@@ -215,13 +436,43 @@ class ChecklistCloneSource(Tmp):
         self.assertIn("clone 自：%s" % url, out.summary)
 
     def test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary(self):
-        url = "https://x-access-token:" + SECRET + "@example.invalid/o/r.git"
+        url = "http://x-access-token:" + SECRET + "@example.invalid/o/r"     # http：以前只守 https 的会漏
         out = self.run_checklist(url)
         self.assertEqual(out.returncode, 0, out.stderr)
         self.assertIn("walk saw AC1_CLONE_URL=[%s]" % url, out.steps["11-clean-install-walk"])
         self.assertIn("demo saw DEMO_CLONE_URL=[%s]" % url, out.steps["12-demo"])
         self.assertIn("clone 自：%s" % MASKED, out.summary)
         self.assertNotIn(SECRET, out.everything)
+
+    def test_an_address_with_a_query_string_reaches_the_steps_but_not_the_summary(self):
+        url = "https://example.invalid/o/r.git?token=" + SECRET
+        out = self.run_checklist(url)
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("walk saw AC1_CLONE_URL=[%s]" % url, out.steps["11-clean-install-walk"])
+        self.assertIn("clone 自：%s" % QUERY, out.summary)
+        self.assertNotIn(SECRET, out.everything)
+        self.assertNotIn("example.invalid", out.everything)
+
+    def test_a_step_that_tested_another_commit_is_reported_and_counted(self):
+        # 这就是 K-075 的样子：这一步走完了、rc=0，可它测的不是被测的提交。以前只有人读输出才看得出来。
+        out = self.run_checklist(FAKE_WALK_SHA="0000000")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("PASS_N=2 FAIL_N=1", out.stdout)      # rc 都对（PASS_N=2）；克隆到的提交对不上的那一步多算一步不一致
+        self.assertRegex(out.summary, r"(?m)^第 11-clean-install-walk 步克隆到的提交：0000000；被测的提交：%s；不一致$" % self.head())
+        self.assertRegex(out.summary, r"(?m)^第 12-demo 步克隆到的提交：[0-9a-f]+；被测的提交：%s；一致$" % self.head())
+
+    def test_those_lines_come_before_the_last_two_lines_of_the_summary(self):
+        # 读汇总的脚本取的是最后两行（「结束时」「和期望一致的步骤」）：核对的这几行加在它们前面
+        text = ACCEPT.read_text(encoding="utf-8")
+        self.assertLess(text.index("# 第 11、12 步克隆到的提交"), text.index("X1=$(xvfb_n)"))
+        self.assertLess(text.index("X1=$(xvfb_n)"), text.index('echo "结束时：'))
+
+    def test_a_step_that_never_reached_its_conclusion_line_is_only_reported(self):
+        out = self.run_checklist(FAKE_WALK_RESULT="none")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        self.assertIn("PASS_N=2 FAIL_N=0", out.stdout)      # 没读到不重复算（那一步 rc 对不对已经算过一遍了）
+        self.assertIn("第 11-clean-install-walk 步克隆到的提交：无；被测的提交：%s；没读到" % self.head(), out.summary)
+        self.assertIn("第 12-demo 步克隆到的提交：", out.summary)
 
 
 if __name__ == "__main__":

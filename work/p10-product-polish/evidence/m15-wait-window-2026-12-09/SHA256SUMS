@@ -68,7 +68,7 @@ ea091aee5f7c5ec959bcc4ffe8c17c141d1ee2f58b9dc6a4179398683e8e2520  ./runs/startup
 7d0a51209753d24c4d170b4aa13bb3ee29ff088cf59904426acd261ce0dfbfbe  ./runs/ui-footprint-old-plugin-first-try.txt
 b9fef871af9ae5865441ae6139b34c99b7c166cae824d2a5cd30dec6cb338653  ./runs/ui-footprint-old-plugin.txt
 927e049cbc626f1f37bddcbe7a4f07e691cbdd3a6ad5db5e21dfa2d18f955c3e  ./runs/ui-footprint.txt
-3c680a1fa0630dab0d8a3c46717f78b0f50792310e1b5ae1e0430af632bdafae  ./scripts/accept.sh
+8438a613eca229018461e1e36c650360832566ee619961ed70ed3a6aba74ebb4  ./scripts/accept.sh
 8824bd32da6ee09a3c8941a78cbaaaeaceba24d0d1cbcfa872417bc8b8a98c1f  ./scripts/settle-home.sh
 f8bd31ab126ace5ea42751d500f43b0c698c3e194c3c4357b53f8a5abc15e869  ./scripts/startup-timing.sh
 78a6040f2a1592555a60b15184eb7ba47d08fb455952c20718dd46d86bc34d2e  ./scripts/wait-window.sh

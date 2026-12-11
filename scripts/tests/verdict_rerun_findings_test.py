@@ -124,11 +124,12 @@ class SoakEnginesCounted(unittest.TestCase):
         self.assertTrue(leader and own, "假启动器没有把自己的进程号写出来")
         self.assertEqual((comm(own), comm(leader), comm(bystander.pid)), ("MainThread", "node", "node"))
         script = 'set -u\nT="$1"; OUT="$2"; REPO="$3"\n. "$REPO/scripts/lib/engine-pids.sh"\n' + cut_between(
-            SOAK.read_text(encoding="utf-8"), 'echo "== 收引擎 =="', 'echo "== 4/5')
+            SOAK.read_text(encoding="utf-8"), 'echo "== 收引擎 =="', 'echo "== 4/5') + '\nprintf "NOTE=[%s]\\\\n" "$ENG_NOTE"\n'
         r = subprocess.run(["bash", "-c", script, "t", d, out, str(ROOT)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertRegex(r.stdout, r"launcher=\d+ alive=no state\.lock=已清 engines=0（应为 no 已清 0；收之前数到 1 个，应不少于 1）")
         self.assertNotIn("注意", r.stdout)
+        self.assertIn("NOTE=[]", r.stdout)                    # 数到了自己起的引擎：结论行后面不带那句话
         self.assertEqual((comm(leader), comm(own)), ("", ""))     # 启动器和它带的引擎都被收掉
         self.assertEqual(comm(bystander.pid), "node")              # 别的 home 的引擎不动
 
@@ -138,11 +139,20 @@ class SoakEnginesCounted(unittest.TestCase):
         self.addCleanup(shutil.rmtree, d, True)
         os.makedirs(os.path.join(d, "home-fresh", ".ds-bot", "bot"))
         script = 'set -u\nT="$1"; OUT="$2"; REPO="$3"\n. "$REPO/scripts/lib/engine-pids.sh"\n' + cut_between(
-            SOAK.read_text(encoding="utf-8"), 'echo "== 收引擎 =="', 'echo "== 4/5')
+            SOAK.read_text(encoding="utf-8"), 'echo "== 收引擎 =="', 'echo "== 4/5') + '\nprintf "NOTE=[%s]\\\\n" "$ENG_NOTE"\n'
         r = subprocess.run(["bash", "-c", script, "t", d, d, str(ROOT)], capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr)
         self.assertRegex(r.stdout, r"engines=0（应为 no 已清 0；收之前数到 0 个，应不少于 1）")
         self.assertIn("注意：收引擎之前就没数到这一遍的引擎", r.stdout)
+        self.assertIn("NOTE=[（注意：收引擎之前没数到这一遍的引擎，engines=0 不能当「退干净了」看）]\n", r.stdout)   # 结论行后面会带上的那句话
+
+
+    def test_the_result_lines_carry_that_warning(self):
+        """只看结论行的人也要看得到：收之前没数到这一遍的引擎时，两行结论的后面都带着那句话（以前只在上面另起一行）"""
+        text = SOAK.read_text(encoding="utf-8")
+        self.assertIn("ENG_NOTE='（注意：收引擎之前没数到这一遍的引擎，engines=0 不能当「退干净了」看）'", text)
+        self.assertIn('echo "SOAK RESULT: PASS$ENG_NOTE"; exit 0', text)
+        self.assertIn('echo "SOAK RESULT: FAIL$ENG_NOTE"; exit 1', text)
 
 
 class SoakHealthCheckHome(unittest.TestCase):
@@ -157,7 +167,9 @@ class DemoCloneSource(unittest.TestCase):
         text = DEMO.read_text(encoding="utf-8")
         self.assertIn('DEMO_CLONE_URL="${DEMO_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"', text)
         self.assertIn('git clone -q "$2" Hivebot && cd Hivebot', text)   # 目录取固定名字：clone 本地路径时目录名不是 Hivebot（第 35 轮作者自己踩到）
-        self.assertIn('git clone（$DEMO_CLONE_URL；各遍共用）', text)
+        self.assertIn('CLONE_KIND="$(clone_kind "$DEMO_CLONE_URL")"', text)              # 输出里怎么称呼这个地址：取共用的那一份（scripts/lib/clone-source.sh）
+        self.assertIn('mark "D1 取仓库：git clone（$CLONE_KIND；各遍共用）"', text)    # 以前这一行原样写地址（第 38 轮只读审查指出）
+        self.assertNotIn('git clone（$DEMO_CLONE_URL', text)
         self.assertNotIn('§', text)
         self.assertNotIn("git clone -q https://github.com/CrepuscularIRIS/Hivebot", text)
 

@@ -61,7 +61,9 @@ fi
 ENGINES="$(engine_pids "$T/home-fresh")"   # 数的是引擎本身（host.mjs），不是启动器 engine-host.mjs（K-070）；只数这个试验 home 起的，
 #                                           不数全机器的——以前别的判据、别的 home 的引擎也算进来（第 38 轮，K-078）。这里只读数
 echo "launcher=$LP alive=$([ -d "/proc/$LP" ] && echo yes || echo no) state.lock=$([ -e "$T/home-fresh/.ds-bot/bot/state.lock" ] && echo 还在 || echo 已清) engines=$(echo $ENGINES | wc -w)（应为 no 已清 0；收之前数到 $(echo $BEFORE | wc -w) 个，应不少于 1）"
-[ "$(echo $BEFORE | wc -w)" -ge 1 ] || echo "注意：收引擎之前就没数到这一遍的引擎——按 home 认引擎可能不对（看 scripts/lib/engine-pids.sh），上面的 engines=0 不能当「退干净了」看"
+# 没数到时打一行「注意」，结论行后面也带上那句话（第 38 轮只读审查：只看 RESULT 行的人看不到上面那一行）。不进 PASS 条件（K-078 的口径不变）。
+ENG_NOTE=''; [ "$(echo $BEFORE | wc -w)" -ge 1 ] || ENG_NOTE='（注意：收引擎之前没数到这一遍的引擎，engines=0 不能当「退干净了」看）'
+[ -z "$ENG_NOTE" ] || echo "注意：收引擎之前就没数到这一遍的引擎——按 home 认引擎可能不对（看 scripts/lib/engine-pids.sh），上面的 engines=0 不能当「退干净了」看"
 
 echo "== 4/5 文件层证据（引擎已收）=="
 DSBOT_TRIAL="$T" DSBOT_STATE="$T/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" --no-echo > "$OUT/no-echo.out" 2>&1; NE=$?; cut -c1-220 "$OUT/no-echo.out"
@@ -72,5 +74,5 @@ find "$T/home-fresh/.ds-bot/bot/workspace" -maxdepth 1 -name 'soak-*.txt' | sort
 
 echo "== 5/5 汇总 =="
 echo "fresh-boot=$FB soak=$RC health-check=$HC no-echo=$NE chief-native=$CN authorship=$AU"
-if [ "$RC" -eq 0 ] && [ "$HC" -eq 0 ] && [ "$NE" -eq 0 ] && [ "$CN" -eq 0 ] && [ "$AU" -eq 0 ]; then echo "SOAK RESULT: PASS"; exit 0; fi
-echo "SOAK RESULT: FAIL"; exit 1
+if [ "$RC" -eq 0 ] && [ "$HC" -eq 0 ] && [ "$NE" -eq 0 ] && [ "$CN" -eq 0 ] && [ "$AU" -eq 0 ]; then echo "SOAK RESULT: PASS$ENG_NOTE"; exit 0; fi
+echo "SOAK RESULT: FAIL$ENG_NOTE"; exit 1

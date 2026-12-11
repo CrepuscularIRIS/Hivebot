@@ -15,7 +15,7 @@
 //   newpart <bot id>              调 new-part；输出原始结果
 //   newpart-busy <bot id> <Chief 当前会话 id>   给 Chief 发一句话，等它忙起来（state 的 activity）后调 new-part；输出 busy=<状态> 加返回原文，或 never-refused
 //     问的是个要多想一会儿的问题：一句话就能答完的问题，Chief 一两秒就空下来，碰不到「忙」这个窗口（2026-12-08 实测）。
-//   newpart-idle <bot id> [毫秒]  每 3 秒试一次 new-part，直到成功；输出结果或 timeout
+//   newpart-idle <bot id> [毫秒]  每 3 秒试一次 new-part，直到成功；输出结果，或 timeout 加最后一次 new-part 的返回
 //   close                         Browser.close（优雅退出）
 // 每个命令只输出一行。页面里的 /api/bot 一旦连不上（引擎被杀）就输出 ERR。
 const [port, cmd, a1, a2, a3] = process.argv.slice(2)
@@ -50,6 +50,7 @@ const ORCH = '(async () => { const r = await fetch("/orchestrator/api/state", {h
 // 轮询要容错：引擎刚被杀、刚重启的那一两秒里，页面里的 fetch("/api/bot") 会抛 Failed to fetch；以前这会直接变成 ERR 让判据立刻判失败（2026-12-09 00:15 那次 C3 就是这样），
 // 现在当作「还没好」继续等到期限，超时时带上最后一次的出错内容。
 let lastPollErr = ''
+const NEWPART_POLL_MS = 3000
 const poll = async (expr, ms) => { const end = Date.now() + Number(ms); for (;;) { let v = null; try { v = await evaluate(expr); lastPollErr = '' } catch (e) { lastPollErr = String(e && e.message ? e.message : e).slice(0, 120) } if (v !== null && v !== undefined && v !== false) return v; if (Date.now() > end) return null; await new Promise(r => setTimeout(r, 1000)) } }
 let out
 try {
@@ -104,8 +105,23 @@ try {
     const busy = await poll('(async () => { const v = await ' + STATE + '; const a = (v.activity || {})[' + JSON.stringify(a1) + ']; return a ? String(a) : null })()', 15000)
     if (!busy) { out = 'never-refused'; process.exitCode = 4 }
     else out = 'busy=' + busy + ' ' + await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"new-part", payload:{botId:' + JSON.stringify(a1) + ', manual:true}})}); return (await r.text()).slice(0, 160) })()')  } else if (cmd === 'newpart-idle') {
-    const v = await poll('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"new-part", payload:{botId:' + JSON.stringify(a1) + ', manual:true}})}); const t = await r.text(); return t.includes("\\"ok\\":true") ? t.slice(0, 160) : null })()', a2 || 60000)
-    out = v ?? 'timeout'; if (!v) process.exitCode = 4
+    // <newpart-idle>
+    // 自己轮询，不用上面的 poll：超时的时候要带上最后一次 new-part 的返回（以前只打 timeout——第 38 轮第 4 遍清单第 5 步不过，
+    // 从输出里看不出是被什么拦下的；其实是一件没做完的委派和一个没回答的提问，K-081）。每 NEWPART_POLL_MS 试一次。
+    const end = Date.now() + Number(a2 || 60000)
+    let last = '', v = null
+    for (;;) {
+      try {
+        last = await evaluate('(async () => { const r = await fetch("/api/bot", {method:"POST", headers:{"content-type":"application/json"}, body: JSON.stringify({endpoint:"new-part", payload:{botId:' + JSON.stringify(a1) + ', manual:true}})}); return (await r.text()).slice(0, 200) })()')
+        lastPollErr = ''
+      } catch (e) { lastPollErr = String(e && e.message ? e.message : e).slice(0, 120) }
+      if (last.includes('"ok":true')) { v = last.slice(0, 160); break }
+      if (Date.now() >= end) break
+      await new Promise(r => setTimeout(r, NEWPART_POLL_MS))
+    }
+    out = v ?? 'timeout' + (last ? '（最后一次 new-part 的返回：' + last + '）' : '') + (lastPollErr ? '（最后一次页面求值出错：' + lastPollErr + '）' : '')
+    if (!v) process.exitCode = 4
+    // </newpart-idle>
   } else if (cmd === 'close') { await send('Browser.close'); await new Promise(r => setTimeout(r, 1000)); out = 'Browser.close sent' }
   else { out = 'usage'; process.exitCode = 2 }
 } catch (e) { out = 'ERR ' + String(e.message).slice(0, 200); process.exitCode = 3 }

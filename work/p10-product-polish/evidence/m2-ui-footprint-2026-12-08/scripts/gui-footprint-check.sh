@@ -78,7 +78,8 @@ close_settings() {
 goto_team() {
   local i _ XY T
   for i in 1 2 3; do
-    XY="$($P eval '(() => { const b = [...document.querySelectorAll("button")].find(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team"); if (!b) return ""; const r = b.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + " " + Math.round(r.y + r.height / 2) })()' 2>/dev/null)"
+    # 同名的钮取页面顺序里的最后一个：设置窗画在侧栏之后，成员 Bot 要是正好叫「Team」，先被找到的会是侧栏里它的会话行（第三次复核第 6 条）
+    XY="$($P eval '(() => { const all = [...document.querySelectorAll("button")].filter(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team"); const b = all[all.length - 1]; if (!b) return ""; const r = b.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + " " + Math.round(r.y + r.height / 2) })()' 2>/dev/null)"
     [ -n "$XY" ] && $P xy $XY >/dev/null 2>&1
     for _ in $(seq 1 10); do T="$($P eval '(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
   done

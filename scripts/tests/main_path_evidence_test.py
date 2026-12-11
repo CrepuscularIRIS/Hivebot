@@ -108,6 +108,11 @@ class MainPathHappyPath(unittest.TestCase):
         out = mp_evidence.judge(scene(), MAIN_IDS, MARKER, "Recorder-A")
         self.assertTrue(out["delegated"][0])
 
+    def test_a_name_that_is_not_a_group_title_is_replaced_by_the_real_group(self):
+        # 走查脚本建群后窗口标题还没切过来，读到的是成员自己的名字（第 35 轮第二次重跑，K-068）——不能拿它当群名
+        self.assertEqual(verdicts(scene(), "Recorder-A"), verdicts(scene()))
+
+
 
 class MainPathCounterexamples(unittest.TestCase):
     def assert_only(self, sessions, *names):

@@ -120,8 +120,10 @@ if [ "$V_FAILS" -gt 0 ]; then v_done; exit 1; fi
 mark "P3 建群：New… → Create group chat → 选 Chief 和 $BOT → Create group chat（输入框留空）"
 T3="$(now)"; R="$(hands newgroup Chief "$BOT" 30000)"
 if [ "$(printf '%s' "$R" | jget 'v.get("ok")')" = True ]; then
-  GROUP="$(printf '%s' "$R" | jget 'v.get("title")' | sed 's/ — DS Bot$//')"
-  ok "建好了：群「$GROUP」；这一步 $(since "$T3") 秒"
+  # 群名取窗口标题（mp-hands 等到标题就是新群为止，K-068）。等不到时 title 是空的：记一条不过，群名交给会话证据脚本自己认
+  GROUP="$(printf '%s' "$R" | jget 'v.get("title") or ""')"
+  if [ -n "$GROUP" ]; then ok "建好了：群「$GROUP」；这一步 $(since "$T3") 秒"
+  else bad "建群后窗口标题没有切到新群（等到最后读到的是「$(printf '%s' "$R" | jget 'v.get("titleSeen") or ""')」）；群名交给会话证据脚本自己认"; fi
 else bad "建群没走完：$(printf '%s' "$R" | jget 'v.get("why") or v.get("error")')"; GROUP=""; fi
 D3="$(since "$T3")"
 sleep 2

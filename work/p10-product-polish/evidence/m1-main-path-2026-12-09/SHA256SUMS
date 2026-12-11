@@ -5,9 +5,10 @@ f3491b94d3d10a4cc382d5baad5f0f5499e3300ca4c5e0fd2ef72fb95f8f3621  ./out-run5/pag
 1d4890702d59fe83477da66b5ed9b32115ec888bbfcd4d1d662e09a8ef4c322d  ./runs/main-path-walk-run4.txt
 d2b6f8bb4a15922a9c3bb1e404734980f2b51570ca7e55698712405e54a1d5ab  ./runs/main-path-walk-run5.txt
 0746e24cc14e572ce2b12954d412b977a612484311f9b65364821cc40f209dce  ./runs/main-path-walk-run6.txt
-ecade894404ac8d205e058fa2ca5bc401b780b05134ac12bbdaea26b2b9c5ec5  ./scripts/main-path-walk.sh
-56ea783659f70761b7184679db24f35bd6ae5293d1bcb04305e920eb5f71b1e8  ./scripts/mp-hands.mjs
-2f88e5f7d9007d5667dc31927320500536d6c7c19c7b59d6d14d9b1d84bb0656  ./scripts/mp_evidence.py
+88e2e3009c9bb57f5da097e299bf9d569b3ee1375f494fc2bd76bebeed005b5a  ./scripts/main-path-walk.sh
+9879920cbde6c81cf660e429e93388a60067b50d63cd819ed210e5de3b0f44dd  ./scripts/mp-hands.mjs
+3642e3b31b37aea4cf7355c45d0c014612ab90b0e99487e6dd995d5196de7d87  ./scripts/mp-title.mjs
+f68b1def4e2084ea076c7cf61109823d69d9bcdaea9a1478bf2e3898155f7359  ./scripts/mp_evidence.py
 89f9eb91e20ad0f2acd5502266bcdf4f5d9b82c517ef8b0906fabca9d6038f75  ./shots/01-chief-opening.png
 067faac948c83d5b5e815a3fa709471094ed867f6890d07e85c9c05424a8f57d  ./shots/02-new-bot.png
 4a1030bace7849099cbb3843a708f46abdf435ccb057e885225041d752d0f3a6  ./shots/03-group.png

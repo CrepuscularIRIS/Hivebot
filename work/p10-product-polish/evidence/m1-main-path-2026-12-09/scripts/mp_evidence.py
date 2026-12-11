@@ -65,7 +65,9 @@ def judge(sessions, main_ids, marker, bot, group=None):
     fbe.WS_MARKERS = (marker,)
     try:
         titles = {key: _titles(evs) for key, evs in sessions.items()}
-        if not group:
+        # 给的群名不是群窗口标题的样子（不以「You, 」开头）就不是群名：2026-12-10 第 35 轮第二次重跑，走查脚本建群后读到的是
+        # 上一个会话的标题「Recorder-A」，跟着它认群，整遍判不过（K-068）。这种照「没给群名」处理，自己认。
+        if not group or not group.startswith("You, "):
             groups = sorted({t for t in titles.values() if t.startswith("You, ") and bot in t and "Chief" in t})
             group = groups[0] if groups else ""
         rec_keys = [k for k, t in titles.items() if t == bot + " · " + group]

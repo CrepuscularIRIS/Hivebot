@@ -59,13 +59,15 @@ class EnginePids(unittest.TestCase):
             for _ in $(seq 1 50); do [ "$(pgrep -f 'exec -a' | wc -l)" -ge 3 ] && break; sleep 0.1; done
             engine_pids
         """)
-        out = run_bash(script, "_" if False else None) if False else run_bash(script.replace("$1", str(LIB)), cwd=os.path.join(self.tmp, "wl"))
+        out = run_bash(script.replace("$1", str(LIB)), cwd=os.path.join(self.tmp, "wl"))
         self.assertEqual(out.returncode, 0, out.stderr)
         got = out.stdout.split()
         self.assertIn(str(bundled), got)
         self.assertIn(str(system), got)
         self.assertNotIn(str(decoy), got)
-        self.assertEqual(len(got), 2, got)
+        # 机器上别的引擎（比如同时在跑的 20 单元判据起的那个）也会被列出来——engine_pids 本来就是「这台机器上所有的引擎」。
+        # 所以只管自己起的两个在、名字像的那个不在。原来写的是「正好两个」：2026-12-10 第 36 轮全量测试和 20 单元重跑同时进行，这一条红了
+        self.assertTrue(all(pid != str(decoy) for pid in got), got)
 
     def test_the_three_verdict_scripts_take_the_function_from_the_library(self):
         for rel in USERS:

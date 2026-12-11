@@ -103,6 +103,8 @@ for name in ("mut-r37f", "mut-r37c", "mut-r37b", "mut-r37", "mut-reviewer-r37", 
 add(RUN / "pytest-f.txt", "mutations/on-3a851ca0-pytest-f.txt")
 add(RUN / "pytest-e.txt", "mutations/on-6a1b916f-pytest-e.txt")
 add(RUN / "model-check-e.out", "mutations/on-6a1b916f-model-check-e.txt")
+add(RUN / "pytest-g.txt", "mutations/on-87661a7b-pytest-g.txt")
+add(RUN / "model-check-g.out", "mutations/on-87661a7b-model-check-g.txt")
 RF = ACC / "rerun-f"
 add(RF / "rerun-07.driver", "rerun4/foot.driver")
 for n in (1, 2, 3):

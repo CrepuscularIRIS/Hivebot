@@ -1,0 +1,36 @@
+# 审查者的变异检查；被测提交 61fb02bc（干净检出 /tmp/bot-wt/r38-review）；共 17 项
+BASELINE rc=0 19 passed, 4 subtests passed in 9.32s
+KILLED   R01 走查：带令牌的那一支排到 http(s) 后面（https 的令牌地址原样写）
+         1 failed, 18 passed, 4 subtests passed in 9.38s
+SURVIVED R02 走查：带令牌的那一支只剩 https（http://、git:// 的令牌地址原样写）
+         19 passed, 4 subtests passed in 9.29s
+KILLED   R03 走查：S0.1 那一行另把地址原样写出来
+         2 failed, 17 passed, 4 subtests passed in 9.12s
+SKIPPED R04 走查：两条结论行写地址不写来源（锚点对上 3 处，应 2 处）
+KILLED   R05 走查：默认值多了 .git
+         1 failed, 18 passed, 4 subtests passed in 9.25s
+KILLED   R06 走查：结论行里的 repo 取自被克隆的检出，不取自克隆下来的那份
+         2 failed, 17 passed, 4 subtests passed in 9.00s
+KILLED   R07 清单：给了 ACCEPT_CLONE_URL 也不用
+         4 failed, 15 passed, 4 subtests passed in 8.83s
+KILLED   R08 清单：第 12 步拿的是检出不是 CLONE
+         3 failed, 16 passed, 4 subtests passed in 9.13s
+KILLED   R09 清单：第 11 步没设 ACCEPT_CLONE_URL 时传空串（走查会退回公开地址）
+         1 failed, 18 passed, 4 subtests passed in 9.20s
+KILLED   R10 清单：汇总里照写本地的路径
+         1 failed, 18 passed, 4 subtests passed in 9.39s
+SURVIVED R11 清单：带令牌的那一支只剩 https
+         19 passed, 4 subtests passed in 9.30s
+SURVIVED R12 库：匹配 DSH_HOME 不认行首（DS_BOT_USER_DSH_HOME= 也会中）
+         19 passed, 4 subtests passed in 9.13s
+KILLED   R13 库：引擎的 home 不过 readlink，直接比字符串
+         1 failed, 18 passed, 4 subtests passed in 8.40s
+KILLED   R14 库：要找的 home 忘了拼 /.ds-bot
+         2 failed, 17 passed, 4 subtests passed in 9.34s
+KILLED   R15 soak：收之前数的是全机器的
+         2 failed, 17 passed, 4 subtests passed in 9.11s
+KILLED   R16 soak：带「注意」的那一行只剩两个字，说明在另一行
+         1 failed, 18 passed, 4 subtests passed in 9.31s
+KILLED   R18 soak：收之前的个数写成了收之后的
+         2 failed, 17 passed, 4 subtests passed in 9.31s
+# 合计 17 项：KILLED 13，SURVIVED 3，SKIPPED 1

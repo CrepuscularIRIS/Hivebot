@@ -37,7 +37,7 @@ except Exception:
 shot() { xwd -root -silent -display "$DISP" | "$FFMPEG" -loglevel error -y -i - -frames:v 1 "$OUT/shots/$1"; }
 # 认应用进程看命令行的开头（/…/squashfs-root/dsbot）。以前按「命令行里含有这几个字」找：跑测试的外壳、计时器的命令行里带着这段字时，会被数成没退干净的应用（第 21 轮收尾时查到）
 app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | tr '\n' ' '; }
-engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }
+# engine_pids 从 scripts/lib/engine-pids.sh 取（在判定库之后加载，见下面）：判定库找不到时要先报判定库，第 21 轮的守卫认这一句
 wait_gone() { local i; for i in $(seq 1 80); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1; }
 # 收尾（由 verdict.sh 的 EXIT trap 调一次）：关应用、等进程退净、清掉自己起的 Xvfb。这里不判对错、不 exit。
 cleanup() {
@@ -47,6 +47,7 @@ cleanup() {
   return 0
 }
 . "$REPO/scripts/lib/verdict.sh" || { printf '找不到 %s/scripts/lib/verdict.sh：判定脚本没法给结论，按「前提不成立」退出（退出码 2）。HIVEBOT_REPO 指对了吗？\n' "$REPO" >&2; exit 2; }
+. "$REPO/scripts/lib/engine-pids.sh" 2>/dev/null; declare -F engine_pids >/dev/null || { echo "main-path-walk.sh：取不到 scripts/lib/engine-pids.sh，或者里面没有 engine_pids 函数。HIVEBOT_REPO 指对了吗？" >&2; exit 2; }
 V_SAY=mark; verdict_init "主路径"; verdict_cleanup cleanup
 # 参数在 verdict_init 之后才读：参数个数不对时，下面这一行用得上 $1 吗？用不上——先判个数，再赋值。
 if [ $# != 5 ]; then

@@ -42,7 +42,7 @@ shot() {   # shot <文件名>
 wait_pages() { wait_window "$CDP_PORT" 60; }
 # 认应用进程看命令行的开头（/…/squashfs-root/dsbot）。以前按「命令行里含有这几个字」找：跑测试的外壳、计时器的命令行里带着这段字时，会被数成没退干净的应用（第 21 轮收尾时查到）
 app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | tr '\n' ' '; }
-engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }
+. "$REPO/scripts/lib/engine-pids.sh" 2>/dev/null; declare -F engine_pids >/dev/null || { echo "ac1-lib.sh：取不到 scripts/lib/engine-pids.sh，或者里面没有 engine_pids 函数。HIVEBOT_REPO 指对了吗？" >&2; exit 2; }
 wait_gone() {   # 等应用和引擎都没了
   local i; for i in $(seq 1 60); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1
 }

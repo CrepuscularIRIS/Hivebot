@@ -2,7 +2,9 @@
 # soak-20.sh <试验目录> [--fast] —— AC-5：连续 20 个主路径单元不卡死、不丢状态（无界面引擎，DS-Bot 0.4.7）。
 # 试验目录里要有 squashfs-root（DS-Bot 的解包，或指向它的软链）。本脚本先用 fresh-boot.sh 建一个干净 home
 # （已装插件、Chief 已选模型、有一个 worker），再跑 soak.mjs（引擎由它起停：1 次正常退出、2 次崩溃、3 次会话段轮转），
-# 最后在还开着的引擎上跑 health-check，收掉引擎后读文件层证据（不回灌、Chief 原生、结果文件是谁写的）。
+# 最后在还开着的引擎上跑 health-check（它认的 home 是 DSBOT_HOME，不是 DSH_HOME；第 35 轮之前这里传的是 DSH_HOME，
+# 健康检查退回去读了真实 home 下的安装记录和更新偏好——只读，但 [0/5 版本]、[更新] 两行说的不是这个试验 home，K-065），
+# 收掉引擎后读文件层证据（不回灌、Chief 原生、结果文件是谁写的）。
 # 环境变量：HIVEBOT_REPO（仓库根）。--fast = 3 个单元的小跑，先把脚本本身调通。
 # 退出码：0 = SOAK RESULT: PASS；1 = FAIL；2 = 前置条件没满足（fresh-boot 没过）。输出都在 <试验目录>/soak-out/。
 set -uo pipefail
@@ -39,7 +41,7 @@ RC=${PIPESTATUS[0]}
 echo "soak.mjs exit=$RC，耗时 $(( $(date +%s) - SINCE )) 秒"
 
 echo "== 3/5 health-check（引擎还开着）=="
-DSBOT_TRIAL="$T" DSH_HOME="$T/home-fresh" bash "$REPO/scripts/health-check.sh" > "$OUT/health-check.out" 2>&1; HC=$?
+env -u DSH_HOME DSBOT_TRIAL="$T" DSBOT_HOME="$T/home-fresh" bash "$REPO/scripts/health-check.sh" > "$OUT/health-check.out" 2>&1; HC=$?
 sed -i -E "$HIDE" "$OUT/health-check.out"
 grep -E '^\[|RESULT' "$OUT/health-check.out" | cut -c1-150
 

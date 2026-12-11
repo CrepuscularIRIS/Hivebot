@@ -4,6 +4,8 @@
 # 用法：DSH_LITELLM_API_KEY=<你自己的 key> bash scripts/demo/demo-run.sh <运行目录> <已下载的 DS-Bot AppImage（验证过的版本）> [遍数=1]
 #   key 只进进程环境，不落文件、不打印（不读仓库里的任何 .env）。AppImage 由使用者自己从上游下载（AC-1 的口径：下载不计时）。
 #   每一遍用一个全新的 home；仓库只 clone 一次、三遍共用。
+#   仓库从哪里 clone：默认是公开仓库 https://github.com/CrepuscularIRIS/Hivebot。要测的是某一个提交时，设 DEMO_CLONE_URL=<本地检出的路径或别的地址>——
+#   结论行里的 repo 是 clone 到的那个提交；不设的话测到的是公开仓库当时的主干，不一定是你手上这一份（第 35 轮，验收子代理指出）。
 # 退出码：0 每一遍都通过；1 跑完了、有判据不过；2 用法或前提不成立（包括这台机器上已经有 DS-Bot 在运行、调试口被占用）；3 缺 key 或缺文件；4 中途没跑完（不能当通过）。取不到等窗口的库（scripts/lib/wait-window.sh）时，安装实走那一页起不来，
 #         经判定库的出口报 RESULT: ABORTED、退出码 4——什么都没起，不会当通过（不是 2：模拟机里那份脚本的退出码被出口统一接管了）。
 # 全过程写 <运行目录>/demo.log（屏幕上也看得到）；每遍的安装 / 健康检查 / 撤销的原始输出在 steps/，主路径的输出和截图在 run-N/main-path/。最后一行 RESULT: PASS|FAIL|ABORTED|REFUSED on DS-Bot <版本> × <遍数>（repo <短 sha>；<os>；…）——由 scripts/lib/verdict.sh 出（第 21 轮起）。
@@ -41,7 +43,7 @@ note() { v_note "$*"; }
 bad()  { v_fail - "$*"; }
 # 认应用进程看命令行的开头（/…/squashfs-root/dsbot）。以前按「命令行里含有这几个字」找：跑测试的外壳、计时器的命令行里带着这段字时，会被数成没退干净的应用（第 21 轮收尾时查到）
 app_pids() { pgrep -u "$(id -u)" -f '^/[^ ]*/squashfs-root/dsbot( |$)' 2>/dev/null | tr '\n' ' '; }
-engine_pids() { for p in $(pgrep -u "$(id -u)" -f 'resources/app/src/host[.]mjs' 2>/dev/null); do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = node ] && echo "$p"; done | tr '\n' ' '; }
+. "$REPO/scripts/lib/engine-pids.sh" 2>/dev/null; declare -F engine_pids >/dev/null || { echo "demo-run.sh：取不到 scripts/lib/engine-pids.sh，或者里面没有 engine_pids 函数。HIVEBOT_REPO 指对了吗？" >&2; exit 2; }
 wait_gone() { local i; for i in $(seq 1 80); do [ -z "$(app_pids)" ] && [ -z "$(engine_pids)" ] && return 0; sleep 0.5; done; return 1; }
 # 收尾（由 verdict.sh 的 EXIT trap 调一次）：清掉自己起的应用和 Xvfb。这里不判对错、不 exit。
 cleanup() {
@@ -98,11 +100,12 @@ uo() { local f="$1"; shift; user "$@" > "$f"; }
 XVFB_MINE=0
 pgrep -u "$(id -u)" -f "^Xvfb $DISP( |$)" >/dev/null || { XVFB_MINE=1; setsid nohup Xvfb "$DISP" -screen 0 1320x860x24 >/dev/null 2>&1 & sleep 1; }
 
-mark "D1 取仓库：git clone（公开仓库 CrepuscularIRIS/Hivebot；各遍共用）"
+DEMO_CLONE_URL="${DEMO_CLONE_URL:-https://github.com/CrepuscularIRIS/Hivebot}"   # 要测某个提交时指到本地的检出
+mark "D1 取仓库：git clone（§DEMO_CLONE_URL；各遍共用）"
 T=$(now)
 CLONE_HOME="$RUN/home0"; rm -rf "$CLONE_HOME"; mkdir -p "$CLONE_HOME/tmp" "$CLONE_HOME/run"
 cp "$APPIMAGE" "$CLONE_HOME/$APP"
-uo "$STEPS/00-clone.txt" 'cd "$1" && git clone -q https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot && git log --format=%h -1' "$CLONE_HOME"; rc=$?
+uo "$STEPS/00-clone.txt" 'cd "$1" && git clone -q "$2" && cd Hivebot && git log --format=%h -1' "$CLONE_HOME" "$DEMO_CLONE_URL"; rc=$?
 CLONE_S=$(since "$T")
 REPO_SHA="$(tail -n 1 "$STEPS/00-clone.txt" 2>/dev/null)"
 if [ "$rc" = 0 ] && [ -n "$REPO_SHA" ]; then ok "clone 好了（$CLONE_S 秒；提交 $REPO_SHA）"; else bad "clone 失败 rc=$rc：$(tail -n 2 "$STEPS/00-clone.txt" | tr '\n' ' ' | cut -c1-160)"; v_abort "准备阶段失败，后面的步骤没法走"; fi
@@ -208,7 +211,8 @@ for n in $(seq 1 "$N"); do
   if env DSH_LITELLM_API_KEY="$DSH_LITELLM_API_KEY" HIVEBOT_REPO="$CLONE_DIR" NODE="$NODE_BIN" bash "$WALK" "$H" "$H" "$DISP" "$((PORT + 1))" "$MP" > "$R/main-path.txt" 2>&1; then
     ok "[$n] 主路径走通（$(since "$T") 秒）"
   else
-    sed -n 's/^.*  FAIL /  FAIL /p' "$R/main-path.txt" | while IFS= read -r l; do bad "[$n] 主路径：$l"; done
+    # 用进程替换喂给循环，不接管道：接管道时循环跑在子 shell 里，bad 加的计数留不到外面，结论行的 FAIL (N) 会少算（第 35 轮，验收子代理指出）
+    while IFS= read -r l; do bad "[$n] 主路径：$l"; done < <(sed -n 's/^.*  FAIL /  FAIL /p' "$R/main-path.txt")
     bad "[$n] 主路径没走通（看 $R/main-path.txt）"
   fi
   S6_S=$(since "$T")

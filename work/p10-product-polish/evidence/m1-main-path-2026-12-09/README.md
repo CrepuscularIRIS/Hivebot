@@ -36,7 +36,7 @@
 | writer | 结果文件是 Recorder-A 在这个群里的那段会话写的，Chief 的任何会话都没写过它 | Chief 自己动手写、冒充成员干的 |
 | delegated | Chief 在这个群里的会话调过 `delegate_work`，参数里点到了 Recorder-A | 没派活、或派给了别人 |
 | reported | Recorder-A 在群会话里发过带文件名的回复（它自己的话，或 `post_to_group` 的内容；写文件那次调用不算） | 成员没在群里回文件名 |
-| wrapup | Chief 发过带文件名的收尾 | 没有收尾 |
+| wrapup | 成员交活之后 Chief 在群里回过话（带不带文件名只记读数；2026-12-10 第 35 轮起，见下面的说明） | 成员交活之后 Chief 一声不吭 |
 | plugin | 所有会话里插件投进来的消息 = 0 | 回灌卡片 |
 | native | Chief 主会话最新一次请求是原生的（沿用 fresh-boot 的 A6/A7） | 插件接管 Chief |
 | human | Chief 的群会话里，人发的、含文件名的转投恰好 1 条 | 重复消息；「结果转投」被当成人又发了一次 |

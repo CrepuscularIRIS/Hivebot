@@ -11,6 +11,7 @@ a3386a23d8a0fca720de15b61a3ff49369901293ed11140d4da7f52d99a6f62d  ./patches/reru
 35bd995f92190cc1f52444a85b0b7ab5393a6af8997e3e1653daa0ac71e791fa  ./probe/tail-probe.json
 3883593cc11e9032311c74c11a3581e6309bdaf282e55fea6038f7ba13444dc2  ./probe/tail-probe.mjs
 473bbdb30951f0e6a75d0e6db133d235a4f1f472f0de8ee41a6ee900ff5e794a  ./pytest-after-fixes.txt
+e00ed1a0836104994eb78082ecb7e0f57228342971f9adb7bd395d159fec256a  ./pytest-d-while-soak-runs.txt
 56454eb8529c4b26d87db5f10abf9270238ec317015fa77a7bef813b77930878  ./pytest.txt
 df09ee894835084a3c325121f4bc4abfcce3f90572d90014f6a400a79da23d31  ./rerun-1-invalid/demo.out
 d28f25e9412ee3e8eb73db35eb3dea04c13006a8394a5de5ce967b560ba3bbeb  ./rerun-1-invalid/driver.out

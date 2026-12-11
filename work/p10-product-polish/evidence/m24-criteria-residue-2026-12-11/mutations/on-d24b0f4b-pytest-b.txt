@@ -1,0 +1,35 @@
+.................................................................... [ 17%]
+........................................................................ [ 36%]
+........................................................................ [ 55%]
+........................................................................ [ 74%]
+....................................................................F... [ 93%]
+.......................                                                  [100%]
+=================================== FAILURES ===================================
+_ test_the_callers_refuse_to_start_when_the_library_has_no_such_function[ui-footprint] _
+
+tmp_path = PosixPath('/tmp/pytest-of-lingxufeng/pytest-1720/test_the_callers_refuse_to_sta2')
+rel = 'work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh'
+make_args = <function <lambda> at 0x7e5c70c1fb00>
+
+    @GUARD_RUNS
+    def test_the_callers_refuse_to_start_when_the_library_has_no_such_function(tmp_path, rel, make_args):
+        """整改复查 N5：这一条以前只有写法检查。库文件在、里面没有这个函数：什么都还没起就退出 2，话说在 stderr 上。"""
+        need_reap_allowed()
+        bad = tmp_path / 'badrepo/scripts/lib'
+        bad.mkdir(parents=True)
+        (bad / 'xvfb.sh').write_text('# 文件在，但是空的\n', encoding='utf-8')
+        disp = unique_display()
+        env = {'PATH': os.environ['PATH'], 'HIVEBOT_REPO': str(tmp_path / 'badrepo'), 'ACCEPT_APPIMAGE': __file__, 'ACCEPT_SQUASHFS_ROOT': str(REPO), 'ACCEPT_DIR': str(tmp_path / 'acc')}
+        r = subprocess.run(['bash', str(REPO / rel), *[str(a) for a in make_args(tmp_path, disp)]], env=env, capture_output=True, text=True, timeout=60)
+        try:
+>           assert r.returncode == 2 and 'xvfb_reap_pidfile' in r.stderr, (r.returncode, r.stdout, r.stderr)
+E           AssertionError: (2, '', 'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1720/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）
+E             ')
+E           assert (2 == 2 and 'xvfb_reap_pidfile' in 'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1720/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）\n')
+E            +  where 2 = CompletedProcess(args=['bash', '/tmp/bot-wt/r37e/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/g...st_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）\n').returncode
+E            +  and   'gui-footprint-check.sh：取不到 /tmp/pytest-of-lingxufeng/pytest-1720/test_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）\n' = CompletedProcess(args=['bash', '/tmp/bot-wt/r37e/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/g...st_the_callers_refuse_to_sta2/badrepo/scripts/lib/page-wait.sh，或者里面没有 page_wait_text、page_wait_eval 函数，什么都没起（退出码 2）\n').stderr
+
+scripts/tests/xvfb_reap_test.py:412: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/xvfb_reap_test.py::test_the_callers_refuse_to_start_when_the_library_has_no_such_function[ui-footprint]
+1 failed, 378 passed, 4 subtests passed in 210.38s (0:03:30)

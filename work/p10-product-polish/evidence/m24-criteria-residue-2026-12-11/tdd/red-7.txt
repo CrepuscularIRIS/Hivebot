@@ -1,0 +1,55 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+_ TheFootprintCheckWaits.test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there _
+
+self = <page_wait_test.TheFootprintCheckWaits testMethod=test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there>
+
+    def test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there(self):
+        # 让 bash 自己解析那一行的引号（假探针把它收到的参数原样写出来），再把表达式交给 node、配一个假的 document 求值。
+        # 第一版把表达式内外都写成双引号，bash 把它切碎了——找子串的写法检查查不出来，这里会。
+        text = FOOT.read_text(encoding="utf-8")
+        waits = [l.strip() for l in text.split("\n") if l.strip().startswith("page_wait_eval ") and "role=option" not in l]   # 不算 R3 等下拉选项的那一行
+        self.assertEqual(len(waits), 3, waits)
+        with tempfile.TemporaryDirectory(prefix="page-wait-expr-") as d:
+            fake = Path(d) / "fake-probe"
+            cap = Path(d) / "args.txt"
+            fake.write_text('#!/usr/bin/env bash\nprintf "%s\\n" "$@" > "' + str(cap) + '"\necho x\n', encoding="utf-8")
+            fake.chmod(0o755)
+            stub = Path(d) / "stub.mjs"
+            stub.write_text(textwrap.dedent("""
+                const expr = process.argv[2], LABEL = process.argv[3]
+                const visible = (text) => ({ innerText: text, getClientRects: () => [1], getAttribute: () => null })
+                const hidden = (text) => ({ innerText: text, getClientRects: () => [], getAttribute: () => null })
+                const ariaOnly = (label) => ({ innerText: "", getClientRects: () => [1], getAttribute: () => label })
+                const cases = [
+                  ["withIt", [visible("Overview"), ariaOnly(LABEL), visible("About DS Bot")]],
+                  ["withItText", [visible(LABEL), visible("Overview")]],
+                  ["withBadge", [visible(LABEL + "\n2"), visible("Overview")]],
+                  ["hiddenOnly", [hidden(LABEL), visible("Overview")]],
+                  ["similar", [visible(LABEL + " x"), visible("Open settings file"), visible("About DS Bot"), visible("Overview")]],
+                  ["none", []],
+                ]
+                let BUTTONS = []
+                globalThis.document = { querySelectorAll: (sel) => (sel === "button" ? BUTTONS : []) }
+                for (const [name, buttons] of cases) {
+                  BUTTONS = buttons
+                  try { console.log(name + "=" + JSON.stringify(eval(expr))) } catch (e) { console.log(name + "=ERR " + String(e.message).slice(0, 80)) }
+                }
+            """), encoding="utf-8")
+            for line in waits:
+                label = self._label(line)
+                self.assertTrue(label, line)
+                r = subprocess.run(["bash", "-c", 'P="$1"; . "$2"; ' + line.replace(" && break", ""), "t", str(fake), str(LIB)],
+                                   capture_output=True, text=True, timeout=30)
+                self.assertEqual(r.returncode, 0, (line, r.stdout, r.stderr))
+                args = cap.read_text(encoding="utf-8").split("\n")
+                self.assertEqual((args[0], len(args)), ("eval", 3), (line, args))
+                expr = args[1]
+                out = subprocess.run(["node", str(stub), expr, label or ""], capture_output=True, text=True, timeout=30)
+>               self.assertEqual(out.returncode, 0, (label, out.stderr))
+E               AssertionError: 1 != 0 : ('Settings', 'file:///tmp/page-wait-expr-oflgmwbn/stub.mjs:9\n                  ["withBadge", [visible(LABEL + "\n                                                 ^\n\nSyntaxError: Invalid or unexpected token\n    at compileSourceTextModule (node:internal/modules/esm/utils:346:16)\n    at ModuleLoader.moduleStrategy (node:internal/modules/esm/translators:110:18)\n    at #translate (node:internal/modules/esm/loader:559:20)\n    at afterLoad (node:internal/modules/esm/loader:612:29)\n    at ModuleLoader.loadAndTranslate (node:internal/modules/esm/loader:617:12)\n    at #createModuleJob (node:internal/modules/esm/loader:640:36)\n    at #getJobFromResolveResult (node:internal/modules/esm/loader:353:34)\n    at ModuleLoader.getModuleJobForImport (node:internal/modules/esm/loader:321:41)\n    at async onImport.tracePromise.__proto__ (node:internal/modules/esm/loader:680:25)\n\nNode.js v22.23.4\n')
+
+scripts/tests/page_wait_test.py:259: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/page_wait_test.py::TheFootprintCheckWaits::test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there
+1 failed, 15 deselected in 0.06s

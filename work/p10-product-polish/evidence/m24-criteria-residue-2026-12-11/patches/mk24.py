@@ -1,0 +1,133 @@
+#!/usr/bin/env python3
+"""m24：第 37 轮（K-069 到 K-074）的证据入库。只拷文本、脚本和截图；拷完逐字节核对、按类型数一遍；按值查 key。
+用法：python3 mk24.py <检出> [--write]"""
+import hashlib, os, shutil, sys
+from pathlib import Path
+
+REPO = Path(sys.argv[1]); WRITE = "--write" in sys.argv
+RUN = Path("/tmp/r37-run"); SOAK = Path("/tmp/bot-r37-soak/soak-out"); DEMO = Path("/tmp/bot-r37-demo"); DEMO2 = Path("/tmp/bot-r37-demo-d"); ACC = Path("/tmp/bot-r37-accept")
+DST = REPO / "work/p10-product-polish/evidence/m24-criteria-residue-2026-12-11"
+key = None
+for line in Path("/home/lingxufeng/bot/app/ui/.env").read_text(encoding="utf-8").splitlines():
+    if line.startswith("LITELLM_MASTER_KEY="):
+        key = line.split("=", 1)[1].strip().strip('"').strip("'")
+assert key and len(key) > 20
+plan = []   # (源, 入库后的相对路径, 类型)
+
+
+def add(src, rel, kind="text"):
+    plan.append((src, rel, kind))
+
+
+# 先红后绿的输出
+for n in (1, 2, 3, 4, 5, 6, 7):
+    add(RUN / ("tdd-red-%d.txt" % n), "tdd/red-%d.txt" % n)
+add(RUN / "tdd-green-15.txt", "tdd/green-page-wait-and-guards.txt")
+add(RUN / "green-1.txt", "tdd/green-1-first-batch.txt")
+add(RUN / "green-2.txt", "tdd/green-2-first-batch.txt")
+# 变异记录和全量测试的输出（按被测提交分）
+for name in ("mut-reviewer.txt", "mut-mine.txt", "mut-r37.txt", "pytest-a.txt"):
+    add(RUN / name, "mutations/on-9a737779-" + name)
+for name in ("mut-r37-b.txt", "mut-r37b.txt", "pytest-b.txt"):
+    add(RUN / name, "mutations/on-d24b0f4b-" + name)
+for name in ("mut-reviewer-c.txt", "mut-mine-c.txt", "mut-r37-c.txt", "mut-r37b-c.txt", "mut-r37c.txt"):
+    add(RUN / name, "mutations/on-5127bdde-" + name)
+for name in ("mut-r37-d.txt", "mut-r37b-d.txt", "mut-r37c-d.txt", "pytest-d.txt"):
+    add(RUN / name, "mutations/on-61844b06-" + name)
+# 20 单元 + 演示 3 遍的重跑（被测提交 9a737779）
+for f in ("driver.out", "soak.out", "demo.out"):
+    add(RUN / "rerun2" / f, "rerun2/" + f)
+for f in sorted(os.listdir(SOAK)):
+    if (SOAK / f).is_file() and (SOAK / f).suffix in (".out", ".json"):   # .log 被 .gitignore 的 *.log 挡着，进不了库（内容同 soak.out）
+        add(SOAK / f, "rerun2/soak-out/" + f)
+for f in sorted(os.listdir(DEMO / "steps")):
+    if f.endswith(".txt"):
+        add(DEMO / "steps" / f, "rerun2/demo/steps/" + f)
+for n in (1, 2, 3):
+    base = DEMO / ("run-%d" % n)
+    for f in sorted(os.listdir(base)):
+        if f.endswith(".txt"):
+            add(base / f, "rerun2/demo/run-%d/%s" % (n, f))
+    for f in sorted(os.listdir(base / "main-path")):
+        if f.endswith(".txt") and (base / "main-path" / f).stat().st_size < 300000:
+            add(base / "main-path" / f, "rerun2/demo/run-%d/main-path/%s" % (n, f))
+for f in sorted(os.listdir(DEMO / "shots")):
+    if f.endswith(".png"):
+        add(DEMO / "shots" / f, "rerun2/demo/shots/" + f, "png")
+# 入库的验收清单（被测提交 5127bdde）和第 07 步的三遍单独重跑（被测提交 61844b06）
+for f in ("summary.txt", "run.out", "driver.out"):
+    add(ACC / f, "accept/" + f)
+for f in sorted(os.listdir(ACC / "out")):
+    if (ACC / "out" / f).is_file() and not f.endswith(".log"):   # exit4-gui.log 同样被 *.log 挡着
+        add(ACC / "out" / f, "accept/out/" + f)
+for root, _, files in os.walk(ACC / "shots"):
+    for f in sorted(files):
+        if f.endswith(".png"):
+            p = Path(root) / f
+            add(p, "accept/" + os.path.relpath(p, ACC), "png")
+add(ACC / "rerun-07.driver", "accept/rerun-07.driver")
+for n in (1, 2, 3):
+    base = ACC / ("rerun-07-%d" % n)
+    add(base / "07-ui-footprint.txt", "accept/" + ("rerun-07-%d" % n) + "/07-ui-footprint.txt")
+    for root, _, files in os.walk(base):
+        for f in sorted(files):
+            if f.endswith(".png"):
+                p = Path(root) / f
+                add(p, "accept/" + os.path.relpath(p, ACC), "png")
+# 演示 3 遍在最后的提交（61844b06）上的重跑：目录结构和上面那份演示一样
+for f in ("driver.out", "demo.out"):
+    add(RUN / "rerun2d" / f, "rerun3/" + f)
+for f in sorted(os.listdir(DEMO2 / "steps")):
+    if f.endswith(".txt"):
+        add(DEMO2 / "steps" / f, "rerun3/demo/steps/" + f)
+for n in (1, 2, 3):
+    base = DEMO2 / ("run-%d" % n)
+    for f in sorted(os.listdir(base)):
+        if f.endswith(".txt"):
+            add(base / f, "rerun3/demo/run-%d/%s" % (n, f))
+    for f in sorted(os.listdir(base / "main-path")):
+        if f.endswith(".txt") and (base / "main-path" / f).stat().st_size < 300000:
+            add(base / "main-path" / f, "rerun3/demo/run-%d/main-path/%s" % (n, f))
+for f in sorted(os.listdir(DEMO2 / "shots")):
+    if f.endswith(".png"):
+        add(DEMO2 / "shots" / f, "rerun3/demo/shots/" + f, "png")
+# 真界面上读到的钮的文字、调试那一遍的输出
+add(RUN / "nav-dump.txt", "probe/nav-dump.txt")
+add(RUN / "foot-dbg.out", "probe/gui-footprint-on-5127bdde-debug-run.txt")
+# 补丁、变异、读数、探针脚本
+for f in sorted(os.listdir(RUN)):
+    if f.endswith((".py", ".sh")) and not f.startswith(("fix-c5fix",)):
+        add(RUN / f, "patches/" + f)
+add(RUN / "readings37.out", "patches/readings37.out")
+add(Path("/tmp/r32-run/accept-run.sh"), "patches/accept-run.sh")   # 和 m23 归档的那一份逐字节相同
+add(RUN / "pr-body.md", "patches/pr-body.md") if (RUN / "pr-body.md").exists() else None
+
+png_src = {"rerun2": sum(1 for f in os.listdir(DEMO / "shots") if f.endswith(".png")),
+           "rerun3": sum(1 for f in os.listdir(DEMO2 / "shots") if f.endswith(".png")),
+           "accept": sum(1 for root, _, files in os.walk(ACC / "shots") for f in files if f.endswith(".png")),
+           "rerun": sum(1 for n in (1, 2, 3) for root, _, files in os.walk(ACC / ("rerun-07-%d" % n)) for f in files if f.endswith(".png"))}
+rels = [r for _, r, _ in plan]
+assert len(rels) == len(set(rels)), "入库后的路径有重复"
+print("计划：文本和脚本", sum(1 for x in plan if x[2] == "text"), "截图", sum(1 for x in plan if x[2] == "png"), "；源目录里的截图", png_src)
+assert sum(1 for x in plan if x[2] == "png") == sum(png_src.values()), "截图清单和源目录对不上"
+bad = 0
+for s, rel, kind in plan:
+    assert s.is_file(), s
+    b = s.read_bytes()
+    if kind == "text":
+        t = b.decode("utf-8")          # 严格解码，解不了就停
+        if key in t:
+            print("KEY IN", s); bad += 1
+    if WRITE:
+        d = DST / rel
+        d.parent.mkdir(parents=True, exist_ok=True)
+        d.write_bytes(b)
+        if hashlib.sha256(d.read_bytes()).digest() != hashlib.sha256(b).digest():
+            print("COPY DIFF", rel); bad += 1
+assert bad == 0, bad
+if WRITE:
+    files = [os.path.relpath(Path(r) / f, DST) for r, _, fs in os.walk(DST) for f in fs]
+    extra = sorted(set(files) - set(rels) - {"README.md", "SHA256SUMS"})
+    print("入库后目录里的文件", len(files), "（计划", len(plan), "，另有 README.md / SHA256SUMS）；不在计划里的：", extra[:12])
+    assert not extra, extra
+    print("其中截图", sum(1 for x in plan if x[2] == "png"))

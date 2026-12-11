@@ -1,0 +1,13 @@
+检出 5127bddef87bebac43a7681e0b725a2c1d6c99fb
+KILLED                   R30 R1 又回去等左栏就有的「Agent presets」  [12.7s 1 failed, 11 passed in 12.23s]
+KILLED                   R31 R2 又回去只等标题「Installed plugins」  [12.6s 1 failed, 11 passed in 12.24s]
+KILLED                   R32 R1 卡片一张都没有也算过  [12.1s 1 failed, 12 passed in 11.74s]
+KILLED                   R33 R1 的卡片数取错了字段（永远是 0 张）  [12.1s 1 failed, 12 passed in 11.74s]
+KILLED                   R34 点了 Settings 之后不等设置窗的左栏  [12.1s 1 failed, 10 passed in 11.73s]
+KILLED                   R35 关设置窗又回去数 1 秒  [11.7s 1 failed, 10 passed in 11.24s]
+KILLED                   R36 左下角只点一轮，菜单没出来也不再点  [12.1s 1 failed, 10 passed in 11.74s]
+KILLED                   R37 等菜单里的 Settings 不给时间（上限 0 秒）  [12.1s 1 failed, 10 passed in 11.73s]
+KILLED                   R38 点 Settings 之前不等菜单出来  [12.2s 1 failed, 10 passed in 11.74s]
+KILLED                   R39 走查的收尾在自己没起过应用时也去等全机器的引擎  [52.3s 1 failed, 21 passed in 51.98s]
+合计：变红 10，存活 0，锚点过期跳过 0
+跑完之后 git status --porcelain：（干净）

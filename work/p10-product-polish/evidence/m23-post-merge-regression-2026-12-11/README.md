@@ -39,7 +39,7 @@
 - 脚本（`m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh`）第 66–67 行：点底栏的插件图标之后 `sleep 2.5` 就读 `document.body.innerText`，只读一次。
 - **同一个 home、同一份脚本单独重跑 3 遍：3 遍都是 R1、R2、R3 全 OK**（`rerun-07/`，R2 读到「Installed plugins SuperAgent Hivebot's record-keeping plugin for you…」）。所以不是产品回退，是那一次读的时候插件页还没渲染出来。
 - 没有修（记成 K-073）：修法是和 K-068 一样——等到页面里出现「Installed plugins」再读（设上限），读不到再判不过。
-  - 更正（第 37 轮只读审查指出）：上一句写的修法和实际修的不一样。实际等的是我们那一行插件的描述「record-keeping plugin」出现再读（标题「Installed plugins」比列表先出来，等它不够）；R1 另要求预设卡片至少一张。见 ``m24-criteria-residue-2026-12-11`/README.md`。
+  - 更正（第 37 轮只读审查指出）：上一句写的修法和实际修的不一样。实际等的是我们那一行插件的描述「record-keeping plugin」出现再读（标题「Installed plugins」比列表先出来，等它不够）；R1 另要求预设卡片至少一张。见 `m24-criteria-residue-2026-12-11/README.md`。
 
 ## 主工作区
 

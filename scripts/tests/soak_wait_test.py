@@ -248,6 +248,16 @@ class SoakUsesTheSharedWaits(unittest.TestCase):
         self.has("if (!(await startEngine('正常退出之后'))) throw new Error('ENGINE_DOWN')")
         self.has("const stopped = rec.kind === 'graceful-stop' ? await stopGracefully(")
 
+    def test_the_old_launcher_is_cleared_before_the_engine_is_started_again(self):
+        # 第 37 轮复核（存活的变异）：两行对调——先起新引擎、再清旧 launcher——新引擎和没清掉的旧引擎同时在一个 home 上，没有测试变红。
+        unit = self.text[self.text.index("async function unit("):self.text.index("async function main(")]
+        block = unit[unit.index("if (!stopped) {"):]
+        block = block[:block.index("\n    }\n") + len("\n    }\n")]
+        kill = block.index("if (!launcherExit) { try { process.kill(-launcher.pid, 'SIGKILL') } catch {}; await waitLauncherExit(5000) }")
+        start = block.index("startEngine('没做成那一步之后')")
+        self.assertLess(kill, start, "先把旧的 launcher 清掉、等它退出，再起新引擎")
+        self.assertLess(block.index("await waitLauncherExit(5000)"), start, "等旧 launcher 退出也要在起新引擎之前")
+
     def test_the_engines_left_behind_are_counted_as_a_failure_once(self):
         # K-072：单元收尾等会话尾超时原来记两条 FAIL（fail() 一次、rec.ok=false 一次）；现在只让这个单元不过
         self.has("rec.tailsAtEnd = (await waitTails(state, [chief, worker.id], 30000)) >= 0")

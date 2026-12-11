@@ -103,17 +103,19 @@ else
   # 在已经打开的设置窗 Team 页里点那个 Bot 的那一行。不用探针的「按文字精确匹配」——那会命中侧栏里同名的会话行，把设置窗留在后面、
   # 回到聊天页；聊天页上没有 Agent preset 那一块，于是「找不到下拉」。同一个名字在 Team 页上出现两次：页签里的 chip（只有名字）和
   # 列表里的行（名字 + 模型，两行）——取后面那个。
-  # 页面出错和「找不到」分开判：探针出错时不看返回是不是空；探针自己的退出码是 1 时 page_wait_eval 回 125（1 只表示「没等到」），下面按退出码分。
+  # 页面出错和「找不到」分开判：page_wait_eval 回 0 并且有输出才算读到；回 1 是等到上限也没有（「找不到」）；
+  #   其余（探针自己退出 1 时它回 125、超时 3、no page 2……）是「页面出错」。所以先判「大于 1」，再判「不是 0、或者输出是空的」。
+  #   （第 37 轮返修只改了库函数，这里还是「不是 0」：1 仍然被说成「页面出错」。复核之后给这两处补了行为测试才看到。）
   #   名字按 JSON 字面量带进表达式（带引号、反斜杠也不会弄坏它）。
   WANT="$(printf '%s' "$BOT" | python3 -c 'import json,sys; print(json.dumps(sys.stdin.read()))')"
   XYERR="$(mktemp)"   # 这个临时文件在 cleanup 里删（测试钉着 cleanup 必须是最后挂的那个 EXIT trap：再挂一个会把它顶掉）
   XYR="$(page_wait_eval 15 "(() => { const want = $WANT; const rows = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 300 && e.getBoundingClientRect().x < 720).map(e => ({ e, lines: (e.innerText || '').split(/\n/).map(t => t.trim()).filter(Boolean) })).filter(x => x.lines.length > 1 && x.lines[0] === want); if (!rows.length) return ''; const r = rows[rows.length - 1].e.getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYRC=$?
-  if [ "$XYRC" != 0 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
-  elif [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
+  if [ "$XYRC" -gt 1 ]; then echo "R3 FAIL: 读 Team 页时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
+  elif [ "$XYRC" != 0 ] || [ -z "$XYR" ]; then echo "R3 FAIL: 设置窗的 Team 页上找不到名字是「$BOT」的成员 Bot——先核对前提：这个 home 里没有这样的成员 Bot 就是前提不成立（见用法行）；有的话，就是 Team 页没把它列出来，那是界面的问题"; FAIL=1
   else $P xy $XYR >/dev/null   # 点开成员 Bot 的详情；下面读到下拉那颗钮才算（最多等 15 秒，K-073）
     XYB="$(page_wait_eval 15 "(() => { const b = [...document.querySelectorAll('button')].filter(e => e.getClientRects().length > 0 && e.getBoundingClientRect().x > 900 && /default \\((Standard)\\)|mode$/.test(e.innerText.trim())); if (!b.length) return ''; const r = b[0].getBoundingClientRect(); return Math.round(r.x + r.width / 2) + ' ' + Math.round(r.y + r.height / 2) })()" $P 2>"$XYERR")"; XYBC=$?
-    if [ "$XYBC" != 0 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
-    elif [ -z "$XYB" ]; then echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1
+    if [ "$XYBC" -gt 1 ]; then echo "R3 FAIL: 读 Bot 详情时页面出错：$(tail -n 2 "$XYERR" | tr '\n' ' ' | cut -c1-200)"; FAIL=1
+    elif [ "$XYBC" != 0 ] || [ -z "$XYB" ]; then echo "R3 FAIL: Bot 详情里找不到 Agent preset 下拉"; FAIL=1
     else $P xy $XYB >/dev/null   # 点开下拉；下一行等到选项画出来（最多等 15 秒，K-073）
     page_wait_eval 15 "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0); return o.length ? 'open' : '' })()" $P >/dev/null 2>&1   # 等下拉的选项画出来再读
       R3="$($P eval "(() => { const o = [...document.querySelectorAll('[role=option],[role=menuitem],[role=menuitemradio]')].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || '').split('\\n')[0].trim()); return JSON.stringify({ options: o, hasOurs: o.some(t => t.includes('dsh-superagent')) }) })()" 2>"$XYERR")"; R3RC=$?

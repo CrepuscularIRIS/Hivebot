@@ -1,0 +1,15 @@
+start 18:22:57
+18:22:57 base: DS-Bot 0.4.7, home=/tmp/bot-r38q4-accept/trial-fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4105
+18:23:13 OK   G0 空下来了：Chief 和别的 Bot 都没有在进行的一轮（busy(chief:working)->quiet 8.3s）
+18:23:15 OK   G0 对照：正常时 Chief 回 PONG（2 秒）
+18:23:17 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
+18:23:33 OK   F1b 界面出现「Could not reach the model service.」：found 16.2s
+18:23:34 OK   F1c Chief 停下来等用户，没有假装回答
+18:23:35 OK   F1d 卡片上有 Retry 和 Technical details
+18:23:41 OK   F1f 恢复转发后点 Retry：5 秒回 PONG，不用重启
+18:24:06 OK   F2a 带错误的 key：found 0.0s 出现新的「…refused this request」卡片
+18:24:07 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
+18:24:36 OK   F2c 换回正确的 key 重启后点 Retry：4 秒回 PONG
+18:24:37 OK   收尾：应用 0、转发已退出、state.lock 不在
+RESULT: PASS（11 项通过）
+rc=0 18:24:40

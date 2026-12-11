@@ -1,0 +1,15 @@
+page: DS Bot file:///tmp/bot-demo-047/squashfs-root/resources/app/src/start/start.h
+page: DS Bot http://127.0.0.1:37497/
+--- 设置窗刚打开：可见的标题
+["SuperAgent 记账","TeamTools","Overview","Team","Models","Connect","Tools","Last 7 days","Scheduled tasks","Appearance"]
+--- 设置窗刚打开：左栏各钮（第一行）
+["Add","Search","Inbox","New…","Collapse sidebar","SuperAgent 记账","Chief","TeamTools","Account","Plugins","Search","Overview","Account","General","Appearance","Models","Team","Connect","Tools","Plugins","Usage","Agent presets","About DS Bot"]
+--- 点 Team（探针按文字精确匹配）
+Reply from TeamTools
+--- 点完之后：可见的标题
+["SuperAgent 记账","TeamTools","Connect","Recommended","Developer","Docs & files","Work","Design","Data","Commerce","Search","IM","Choose a platform","Phone\nBeta","Connection","Pair a phone","Paired devices","API","Local API server","Access tokens","Recent API activity"]
+--- 点完之后：左栏各钮（第一行）
+["Add","Search","Inbox","New…","Collapse sidebar","SuperAgent 记账","Chief","TeamTools","Account","Plugins","Search","Overview","Account","General","Appearance","Models","Team","Connect","Tools","Plugins","Usage","Agent presets","About DS Bot"]
+--- Team 那颗钮
+[{"vis":true,"x":122,"y":322,"w":187,"h":34,"text":"Team\n2","aria":null}]
+结束：Xvfb(:96)=0 应用=0 引擎=0

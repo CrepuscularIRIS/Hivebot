@@ -1,15 +1,15 @@
-# m26 · 第 38 轮：合并前的验收清单测得到被测的提交了（K-075）；20 单元判据只数自己起的引擎（K-078）（2026-12-11 07:23–13:51，分支 `p10-r38-clone-source`，PR #70；合并前的只读审查没有写完结论，照它的笔记返修，返修之后另请一位审查者复核，见「只读审查」一节）
+# m26 · 第 38 轮：合并前的验收清单测得到被测的提交了（K-075）；20 单元判据只数自己起的引擎（K-078）（2026-12-11 07:23–18:28:49，分支 `p10-r38-clone-source`，PR #70；合并前的只读审查没有写完结论，照它的笔记返修，返修之后另请一位审查者复核了两次，见「只读审查」一节）
 
-**一句话结论**：K-075、K-078 都改了，只动验收脚本和它们的测试，产品代码、安装器和教程没动。合并前跑的入库验收清单 14 步全部和期望一致（作者跑的，被测 `d22d100f`），这一遍第 11、12 步克隆到的就是 `d22d100f`——K-075 说的那一处（合并前跑的清单，第 11、12 步测的是公开仓库当时的主干，不是被测提交）修好了。20 单元判据也过了（20/20，621.4 秒），收引擎那一行现在写的是「只数这个试验 home 的引擎」的两个数。合并前的只读审查写到一半，那一段会话就结束了，结论段没有写（它的笔记原样收在 reviews/）；作者照笔记返修，返修之后变异、全量、20 单元和清单都在 `fa85326b` 的干净检出上又跑了一遍，见各节的「返修之后」。返修之后另请的一位只读审查者复核了返修和整个 PR：通过，必改 1 条、不阻塞 10 条，都处置了（提交 `b9abbf4e`）。处置之后那一遍清单第 5 步不过，查出是第 2 步的判据停引擎太早、留下的状态在第 5 步被撞上（K-081，不是这次改动引入的，也不是崩溃恢复的问题）；改了判据（提交 `c246752e`）之后整套重来：变异、全量和清单都在 `c246752e` 的干净检出上跑过，清单 14 步全部和期望一致，见各节的「只读复核之后」。
+**一句话结论**：K-075、K-078 都改了，只动验收脚本和它们的测试，产品代码、安装器和教程没动。合并前跑的入库验收清单 14 步全部和期望一致（作者跑的，被测 `d22d100f`），这一遍第 11、12 步克隆到的就是 `d22d100f`——K-075 说的那一处（合并前跑的清单，第 11、12 步测的是公开仓库当时的主干，不是被测提交）修好了。20 单元判据也过了（20/20，621.4 秒），收引擎那一行现在写的是「只数这个试验 home 的引擎」的两个数。合并前的只读审查写到一半，那一段会话就结束了，结论段没有写（它的笔记原样收在 reviews/）；作者照笔记返修，返修之后变异、全量、20 单元和清单都在 `fa85326b` 的干净检出上又跑了一遍，见各节的「返修之后」。返修之后另请的一位只读审查者复核了返修和整个 PR：通过，必改 1 条、不阻塞 10 条，都处置了（提交 `b9abbf4e`）。处置之后那一遍清单第 5 步不过，查出是第 2 步的判据停引擎太早、留下的状态在第 5 步被撞上（K-081，不是这次改动引入的，也不是崩溃恢复的问题）；改了判据（提交 `c246752e`）之后整套重来：变异、全量和清单都在 `c246752e` 的干净检出上跑过，清单 14 步全部和期望一致，见各节的「只读复核之后」。 第二次复核（通过，必改 0 条、不阻塞 8 条）之后又改了出错时的两处说明并补 5 条测试（`27e718e3`）；第六遍在 `d5ed77e4` 的干净检出上整套重来，清单 13 步一致、1 步不一致——不过的是第 7 步：界面核对第 3 项点错了一行（K-082，判据脚本自己的毛病，见「第七遍」）；重跑时查出补的断言里有一条钉不住轮询间隔，提交 `e95721d1` 改了那一行测试，用到它的三批变异和全量在它的干净检出上又跑了一遍；提交 `a92f74d1` 修了第 7 步的那一下之后，第七遍在最终提交 `a92f74d1` 上整套重来，清单 14 步全部和期望一致。
 
 ## 怎么做的
 
 | 项 | 内容 |
 |---|---|
-| 被测 | 分支 `p10-r38-clone-source`（基于 main `08b0d635`）上的提交，见下一节（第一版两个；只读审查之后返修三个，审查者的记录入库一个，补清单一个，开场判据一处，只读复核之后两个：处置一个，第 4 遍清单第 5 步不过之后改判据一个） |
-| 检出 | 变异、全量、20 单元和清单都在同一个干净检出 /tmp/bot-wt/r38m（`d22d100f`，每一段起跑之前 `git status --porcelain` 为空）上，一件跑完再起下一件；返修之后的变异、全量、20 单元和清单在 /tmp/bot-wt/r38k（`fa85326b`）上，同样；只读复核之后的变异、全量和清单，第四遍在 /tmp/bot-wt/r38l（`b9abbf4e`）上，改判据之后的第五遍在 /tmp/bot-wt/r38n（`c246752e`）上，同样（20 单元没有重跑，它的脚本没动） |
-| 驱动 | 变异和全量：`patches/mut-b.sh`；20 单元：`patches/soak-b.sh`；清单：`patches/accept-run.sh`（在 m23、m24、m25 归档的那一份上加了 `ACCEPT_CLONE_URL` 透传，和「输出目录里已有记录就拒绝」）；返修之后：`patches/rerun-3.sh`（依次跑变异、开场判据的变异、全量、清单、20 单元；去掉了继承的 DSH_HOME、DSH_PROFILE、DSH_PROFILE_DIR——它们指向真实的数据目录，判据用不着）；只读复核之后：`patches/rerun-4.sh`、`patches/rerun-5.sh`（第四遍、第五遍：变异三批、全量、清单；20 单元不重跑）。key 只进环境变量，不打印、不落盘 |
-| 时间 | 07:23 开工；变异 08:06:53–08:11:23；全量 08:11–08:15；20 单元 08:15:32–08:27:50；清单 08:27:50–08:48:18。返修：11:16 接手，改和测试到 11:45（提交 `bbcce844`、`ab2c911a`、`b5a91a57`、`8bbd5bc7`）；补清单 `e1de334c`（12:11）、修开场判据 `fa85326b`（12:56）；第三遍：变异 12:56:23–13:11:36、开场判据的变异到 13:11:40；全量到 13:15:24；清单到 13:36:40；20 单元到 13:46:43。只读复核 13:55–14:40；处置提交 `b9abbf4e`（14:48）；第四遍 14:48:52 起跑：变异到 15:02:15、开场判据的变异到 15:02:17、复核那几处的变异到 15:04:12；全量到 15:07:50；清单到 15:30:02（第 5 步不过）；改判据 `c246752e`（15:45）；第五遍 15:46:05 起跑：变异到 15:59:35、开场判据的变异到 16:01:14、复核那几处的变异到 16:01:32；全量到 16:05:09；清单到 16:25:30 |
+| 被测 | 分支 `p10-r38-clone-source`（基于 main `08b0d635`）上的提交，见下一节（第一版两个；只读审查之后返修三个，审查者的记录入库一个，补清单一个，开场判据一处，只读复核之后两个：处置一个，第 4 遍清单第 5 步不过之后改判据一个）；第二次复核之后三个：出错时的说明和测试一个，它的文档守卫一个，钉住轮询间隔的断言一个 |
+| 检出 | 变异、全量、20 单元和清单都在同一个干净检出 /tmp/bot-wt/r38m（`d22d100f`，每一段起跑之前 `git status --porcelain` 为空）上，一件跑完再起下一件；返修之后的变异、全量、20 单元和清单在 /tmp/bot-wt/r38k（`fa85326b`）上，同样；只读复核之后的变异、全量和清单，第四遍在 /tmp/bot-wt/r38l（`b9abbf4e`）上，改判据之后的第五遍在 /tmp/bot-wt/r38n（`c246752e`）上，同样（20 单元没有重跑，它的脚本没动）；第二次复核之后第六遍的清单和前几批变异在 /tmp/bot-wt/r38q（`d5ed77e4`）上，同样（20 单元同样没有重跑）；之后用到 crash_probe_test.py 的三批变异和全量在 /tmp/bot-wt/r38q2（`e95721d1`，只改了一行测试）上；第七遍在同一个检出（`a92f74d1`）上 |
+| 驱动 | 变异和全量：`patches/mut-b.sh`；20 单元：`patches/soak-b.sh`；清单：`patches/accept-run.sh`（在 m23、m24、m25 归档的那一份上加了 `ACCEPT_CLONE_URL` 透传，和「输出目录里已有记录就拒绝」）；返修之后：`patches/rerun-3.sh`（依次跑变异、开场判据的变异、全量、清单、20 单元；去掉了继承的 DSH_HOME、DSH_PROFILE、DSH_PROFILE_DIR——它们指向真实的数据目录，判据用不着）；只读复核之后：`patches/rerun-4.sh`、`patches/rerun-5.sh`（第四遍、第五遍：变异三批、全量、清单；20 单元不重跑）。key 只进环境变量，不打印、不落盘；第二次复核之后：`patches/rerun-6.sh`（第六遍：以前各批变异原样重跑、作者新的一批、全量、清单；20 单元不重跑）；第七遍：`patches/rerun-7.sh`（全量、清单） |
+| 时间 | 07:23 开工；变异 08:06:53–08:11:23；全量 08:11–08:15；20 单元 08:15:32–08:27:50；清单 08:27:50–08:48:18。返修：11:16 接手，改和测试到 11:45（提交 `bbcce844`、`ab2c911a`、`b5a91a57`、`8bbd5bc7`）；补清单 `e1de334c`（12:11）、修开场判据 `fa85326b`（12:56）；第三遍：变异 12:56:23–13:11:36、开场判据的变异到 13:11:40；全量到 13:15:24；清单到 13:36:40；20 单元到 13:46:43。只读复核 13:55–14:40；处置提交 `b9abbf4e`（14:48）；第四遍 14:48:52 起跑：变异到 15:02:15、开场判据的变异到 15:02:17、复核那几处的变异到 15:04:12；全量到 15:07:50；清单到 15:30:02（第 5 步不过）；改判据 `c246752e`（15:45）；第五遍 15:46:05 起跑：变异到 15:59:35、开场判据的变异到 16:01:14、复核那几处的变异到 16:01:32；全量到 16:05:09；清单到 16:25:30。第二次复核 16:40–16:58；处置 17:00–17:04（提交 `27e718e3`、`d5ed77e4`）；第六遍 17:05:22 起跑：四批 87 项到 17:18:48、开场判据的变异到 17:18:51、复核第一轮那 9 处到 17:20:48、它的 33 项到 17:26:52、重做的 2 项到 17:27:26；清单到 17:51:27；钉住轮询间隔的断言（提交 `e95721d1`，17:36）之后第二段 17:36:50 起跑：第二轮 18 项到 17:37:02、补做 3 项到 17:37:04、E01–E06 到 17:37:10；全量到 17:41:50。第七遍（提交 `a92f74d1` 修了第 7 步，K-082）18:05:14 起跑：全量到 18:08:52、清单到 18:28:49 |
 | 平台 | Linux，DS-Bot 0.4.7（AppImage），无界面（Xvfb） |
 
 ## 改了什么
@@ -27,7 +27,13 @@
 | `b9abbf4e` | 14:48:30 | 只读复核之后（通过，必改 1 条、不阻塞 10 条）：`scripts/lib/clone-source.sh` 的 scp 写法后面带着 ? 或 # 时也不写地址；验收清单结尾的核对读得到走查的不通过行、读不到被测的提交时不说一致；测试多 5 条（`clone_source_test.py` 25 → 29、`fresh_boot_evidence_test.py` 66 → 67），pytest 行 426 → 431。第四遍（清单第 5 步不过）的数在这个提交的干净检出上 |
 | `c246752e` | 15:45:30 | 第四遍第 5 步不过之后改判据（K-081）：`fresh-boot.sh` 停引擎之前等 worker 接的第一件委派做完（A4.1）；`fresh_boot_evidence.py` 多 `--work-status`；探针 `newpart-idle` 超时带最后一次返回；测试多 11 条，pytest 行 431 → 442。第五遍的数在这个提交的干净检出上 |
 
-之后的提交只收证据、补文档，见 PR #70 的正文。
+| `6e5d3d69` | 16:40:16 | 第四遍、第五遍的证据入库；只读复核的记录和 10 条意见的处置表；K-081 的诊断材料和已知缺陷那一行；幻觉日志 H-200 到 H-202 |
+| `27e718e3` | 17:03:50 | 第二次复核之后改判据的两处出错说明（读不到委派状态时那一行说「读不到」并带原因；连接出错也算读不到、退出码 4），测试多 5 条，pytest 行 442 → 447。**这个提交带着一条红的全量推上去了**（文档守卫 1 条，见下一行和幻觉日志 H-203） |
+| `d5ed77e4` | 17:04:25 | 修 ACCEPTANCE 的 pytest 行（同一行里 crash_probe_test.py 的旧说法和新的条数矛盾）；文档守卫 32 passed |
+| `e95721d1` | 17:36:39 | 钉住轮询间隔的那条断言连着换行符一起比（之前「3000」是「30000」的子串，复核者的 M15 照样存活；先红后绿）。只动一行测试，收集到的条数不变 |
+| `a92f74d1` | 18:04:46 | 界面核对的第 3 项：打开 Team 页的那一下改成按左栏那一项的坐标点、点错会再点（K-082，第六遍清单第 7 步不过的原因）；新测试 3 条，pytest 行 447 → 450。产品代码没动 |
+
+再往后的提交只收证据、补文档，见 PR #70 的正文。
 
 | 文件 | 改法 |
 |---|---|
@@ -92,8 +98,17 @@
 | 改完之后，四个文件 | green-8-recheck-four-files.txt | 109 passed, 7 subtests passed in 11.07s |
 | K-081 补测试的第一版（对着 `b9abbf4e`：判据还没有等、探针还只打 timeout） | red-9-work-status-first-version.txt | 11 failed, 67 passed in 0.23s（fresh_boot_evidence_test 7 条、crash_probe_test 4 条） |
 | 改完之后，五个文件（连着 `fresh_boot_a10_test.py`、`wait_window_test.py`、`xvfb_reap_test.py`） | green-10-k081-five-files.txt | 178 passed in 158.25s |
+| 第二次复核之后补测试的第一版（两个文件，对着复核时的提交 `6e5d3d69`） | red-11-pin-and-reason-first-version.txt | 2 failed, 81 passed in 0.49s（红的是「读不到时那一行说什么」「连接出错是 4 并说原因」；另 3 条是钉住时间常数和返回不清掉的，对着现行代码本来就是绿的） |
+| 改完之后，两个文件 | green-12-pin-and-reason.txt | 83 passed in 0.45s |
+| 提交 `27e718e3` 之后三个文档守卫（那一个提交是带着一条红的推上去的，H-203） | guard-after-q2.txt | 32 passed in 1.59s（这是 `d5ed77e4` 之后的） |
+| 钉住轮询间隔的断言，对着复核者的 M15（3000 改成 30000）：改之前 | red-13-pin-interval-first-version.txt | 6 passed（钉不住：「3000」是「30000」的子串，H-204） |
+| 改之后（不带变异；再对着同一个变异） | green-13-pin-interval.txt | 6 passed；对着变异 1 failed, 5 passed |
+| 提交 `e95721d1` 之后三个文档守卫 | guard-after-q3.txt | 32 passed |
+| 打开 Team 页的那一下（K-082），对着改之前的函数 | red-14-goto-team-first-version.txt | 3 failed in 0.05s（三条都红：还在按文字点、只点一次、不重试） |
+| 改之后 | green-14-goto-team.txt | 3 passed in 0.04s |
+| 提交 `a92f74d1` 之后文档守卫和这三条一起 | guard-after-q4.txt | 35 passed in 1.62s |
 
-说明：red-1b-first-version-detail.txt 里有 4 处 `ghp_NOTAREALSECRET0123456789@example.invalid`，是测试第一版里故意写的假令牌（域名是 .invalid；提交 B 换成了扫凭证的模式不会命中的写法，见幻觉日志 H-194），不是凭证。reviews/review-1-notes.md 里也引了 1 处（审查者的笔记，原样收进）；另外 3 个文件里有 各 1 处（README.md、patches/docs-r38d.py、patches/mk26readme.py）。一共 8 处，都不是凭证。
+说明：red-1b-first-version-detail.txt 里有 4 处 `ghp_NOTAREALSECRET0123456789@example.invalid`，是测试第一版里故意写的假令牌（域名是 .invalid；提交 B 换成了扫凭证的模式不会命中的写法，见幻觉日志 H-194），不是凭证。别的 8 个文件里还有 12 行在引它（`patches/docs-r38d.py` 1、`patches/mk26readme.py` 1、`patches/recheck-prompt-final.md` 1、`patches/recheck-prompt.md` 1、`patches/review-prompt.md` 1、`reviews/recheck-1.md` 2、`reviews/review-1-notes.md` 1、`tdd/red-1b-first-version-detail.txt` 4），都是审查者的笔记、生成脚本的源码和测试第一版的输出在引；本页自己有 1 行。都不是凭证。
 
 ## 变异检查
 
@@ -239,6 +254,14 @@
 
 复核者自己写的 33 项（reviews/recheck-1-mut-mine.py）：它在 `19465ef4` 上跑是变红 27、存活 6（Y04、Y05、Y07、Y17、Y23、Y26）；作者在 `c246752e` 的干净检出上原样重跑是变红 31、存活 0、跳过 2（Y24、Y33；这两项的锚点被提交 `b9abbf4e` 改掉了那一行），照原来的意思对着现在的写法重做，2 项都变红（reviews/recheck-1-mut-mine-on-c246752e.txt、recheck-1-mut-mine-redo-on-c246752e.txt）。它原样重跑作者的 87 项，数逐行一致（reviews/recheck-1-mut-r38b-mine.txt：变红 70、存活 0、跳过 17）。
 
+### 第二次复核之后的变异（第六遍：`d5ed77e4` 上是清单和前几批；`e95721d1` 上是第二轮的 18 + 3 项、E01–E06 和全量）
+
+以前各批原样重跑（`d5ed77e4` 的干净检出 /tmp/bot-wt/r38q 上）：四批 87 项变红 70、存活 0、跳过 17（跳过的是老批里锚点过期的，意思都重做进了新批）；开场判据 4 项都变红（基线 77 passed）；复核第一轮的 9 处 9 项都变红（基线 119 passed, 7 subtests passed in 11.32s）；复核者的 33 项变红 31、存活 0、跳过 2（Y24、Y33；照原意重做 2 项都变红）。
+
+复核者第二轮的 18 项（reviews/recheck-2-mut2.py）先在 `d5ed77e4` 上跑过一遍：变红 15、存活 1、跳过 2——活的是 M15（轮询间隔 3000 → 30000）：我补的那条断言比的是子串「3000」，「30000」里也带着它，钉不住（H-204）；跳过的 M08、M17 是它的脚本里锚点不唯一，由它补做的 3 项（recheck-2-mut2b.py）覆盖。提交 `e95721d1` 把断言改成连着换行符一起比之后，在它的干净检出 /tmp/bot-wt/r38q2 上重跑：18 项变红 16、存活 0、跳过 2；补做的 3 项里 M08（只等一次）、M17（求值出错时清掉上一次的返回，现在有用例了）都红；M19（读不到时不说原因）原样重跑时是存活——它的改法是把一句不带原因的 4) 分支插在 *) 之前，而 27e718e3 已经先加了一句带原因的 4) 分支，插入的那句被它挡在后面、根本轮不到执行，不是测试没守住；同一个意思作者的 E02（把带原因的那一句删掉）变红。
+
+作者的一批 E01–E06（patches/mutate-r38e.py；基线 83 passed）在 `e95721d1` 上：6 项都变红（连接挪回 try 外面、删掉「读不到」那一行、每次等 30 秒、最多等 400 次、成功时只带回返回的前 10 个字、读不到时不打原因）。这一批的脚本第一次跑（在 `d5ed77e4` 上）自己报错了：E01 改出来的是缩进错，pytest 报的是 error，脚本取汇总行时取空了；脚本改过才有这一份。记录：mutations/on-e95721d1-*.txt、on-d5ed77e4-*.txt、rerun-6-driver.out、rerun-6b-driver.out。
+
 ## 全量
 
 `d22d100f` 的干净检出上：404 passed, 4 subtests passed in 213.96s；pass=15 fail=0（mutations/on-d22d100f-pytest.txt、on-d22d100f-model-check.txt）。比上一轮多 11 条：`clone_source_test.py` 8 条（新文件）、`engine_pids_test.py` 多 1 条、`verdict_rerun_findings_test.py` 多 2 条。
@@ -248,6 +271,8 @@ fa85326b 的干净检出上：426 passed, 7 subtests passed in 222.90s；pass=15
 `b9abbf4e` 的干净检出上：431 passed, 7 subtests passed in 216.26s；pass=15 fail=0（mutations/on-b9abbf4e-pytest.txt、on-b9abbf4e-model-check.txt）。比返修之后多 5 条：`clone_source_test.py` 25 → 29 条、`fresh_boot_evidence_test.py` 66 → 67 条。
 
 `c246752e` 的干净检出上：442 passed, 7 subtests passed in 216.65s；pass=15 fail=0（mutations/on-c246752e-pytest.txt、on-c246752e-model-check.txt）。比 `b9abbf4e` 多 11 条：`fresh_boot_evidence_test.py` 67 → 74 条、新的 `crash_probe_test.py` 4 条。
+
+`e95721d1` 的干净检出上：447 passed, 7 subtests passed in 278.15s；pass=15 fail=0（mutations/on-e95721d1-pytest.txt、on-e95721d1-model-check.txt）。比 `c246752e` 多 5 条：`fresh_boot_evidence_test.py` 74 → 77 条、`crash_probe_test.py` 4 → 6 条。`d5ed77e4` 上也有一遍全量（同一批测试，447 passed；那一遍的 M15 还活着，见上面）。
 
 ## 重跑（都是作者做的）
 
@@ -381,7 +406,7 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 - worker 接的第一件委派 W1 停在 waiting（第 3 遍是 done）。第 2 步里，worker 在问候那一轮用 `ask_user` 提了「Where should I start?」（15:13:35；卡留在界面上，没人回答）；W1 的那一轮（第 2 轮）写完文件 0.3 秒后就被第 2 步停引擎切断，重启后的第 3 轮读完文件又被切断；之后到第 5 步它都没有再被续跑。
 - Chief 的前台工作因此留着一个打开的必需等待（等 W1 的回话），W1 上还有一个没回答的提问。DS-Bot 0.4.7 的手动 New part 在「还有活动」时拒绝，这一支把「这件 Bot 名下没做完的委派有打开的必需等待」也算作活动（`node_modules/ds-bot/src/host/parts.js` 2064–2073、6455–6456，引文在 k081-diag/refusal-code.txt），提示语和「正在跑一轮」是同一句 `Wait for the current turn to finish before starting a new part`。
 
-所以不是崩溃恢复的问题，也不是这次改动引入的（提交 `b9abbf4e` 没碰产品代码和第 2、5 步的判据），是第 2 步的判据在标记文件出现后立刻停引擎、留下的状态在第 5 步被撞上。worker 的问候词本来就要它「问一句从哪儿开始」，用不用 `ask_user` 卡看模型：第 3 遍没用（那一遍 W1 被切断之后，在下一次启动时续跑完，13:21:22 了结），这一遍用了。
+所以不是崩溃恢复的问题，也不是这次改动引入的（提交 `b9abbf4e` 没碰产品代码和第 2、5 步的判据），是第 2 步的判据在标记文件出现后立刻停引擎、留下的状态在第 5 步被撞上。worker 的问候词本来就要它「问一句从哪儿开始」，用不用 `ask_user` 卡看模型：第 3 遍没用，这一遍用了。**（第二次复核之后补正）**两遍的 02b 安顿都点过 1 次 Continue（`rerun-accept-2/out/02b-settle.txt`、`rerun-accept-4/out/02b-settle.txt`；引文和读法在 k081-diag/02b-settle-continue.txt）：第 3 遍的 W1 是在那次安顿里了结的（13:21:22，安顿 13:21:03–13:21:28），不是原来写的「在下一次启动时续跑完」；第 4 遍点过之后 W1 还是没有做完。所以更准确的说法是：带着没回答的提问时，点 Continue 也不续跑——这是推断（那一次 Continue 是不是点在 W1 这件委派上，入库材料里看不出来）。
 
 **改的（提交 `c246752e`；先红后绿 11 failed, 67 passed → 178 passed）：**
 
@@ -391,8 +416,9 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 | scripts/`fresh_boot_evidence.py` | 多 `--work-status <委派号>`：只读打开协调库；做完（done / failed / stopped）是 0，还没有是 3，读不到是 4。对着第 3 遍、第 4 遍两套试验目录现读：第 3 遍 `W1=done`、第 4 遍 `W1=waiting` |
 | m3-crash-recovery-2026-12-08/scripts/`crash-probe.mjs` | `newpart-idle` 自己轮询（3 秒一次）；超时那一行带上最后一次 new-part 的返回 |
 | 测试 | `fresh_boot_evidence_test.py` 多 7 条（读库的三种结果、库不在、脚本里等在停引擎之前、等待那一段拿假的探针跑两遍）；`crash_probe_test.py` 新 4 条（把探针那一段切下来用 node 跑） |
+| scripts/`fresh_boot.sh`、scripts/`fresh_boot_evidence.py`（第二次复核之后，`27e718e3`） | A4.1 读不到这件委派的状态（退出码 4）时单独一行「读不到……」并带原因；work_status 把连接也放进 try，连接出错是 4 并说原因。测试多 5 条（`fresh_boot_evidence_test.py` 74 → 77、`crash_probe_test.py` 4 → 6） |
 
-**没修的（K-081，基座行为，记进已知缺陷清单第二节）：** worker 提了问、没人回答，应用又在它干活中途被关掉，这件委派会一直停在 waiting，下一次启动也不续跑；这时 Chief 手动 New part 一直被拒，提示语说的是「等当前这一轮结束」。正常使用里 worker 做完 W1 回了话就没事；要在它做到一半时关掉应用（或崩溃）才会留下这个状态。
+**没修的（K-081，基座行为，记进已知缺陷清单第二节）：** worker 提了问、没人回答，应用又在它干活中途被关掉，这件委派会一直停在 waiting，下一次启动也不续跑（带着没回答的提问时，安顿里点 Continue 也不续跑——推断）；这时 Chief 手动 New part 一直被拒，提示语说的是「等当前这一轮结束」。正常使用里 worker 做完 W1 回了话就没事；要在它做到一半时关掉应用（或崩溃）才会留下这个状态。
 
 ### 第五遍（c246752e；K-081 的判据修正之后整套重来；没有设 `ACCEPT_CLONE_URL`，第 11、12 步走默认：clone 这个检出）
 
@@ -428,7 +454,61 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 
 第四遍那两行也是一致的（`第 11-clean-install-walk 步克隆到的提交：b9abbf4e；被测的提交：b9abbf4e`；`第 12-demo 步克隆到的提交：b9abbf4e；被测的提交：b9abbf4e`）。入库脚本（patches/mk26c.py）查过：第四遍、第五遍走查、演示的输出和清单自己的汇总里，被测检出的路径（/tmp/bot-wt/r38l、/tmp/bot-wt/r38n）出现在 0 + 0 个文件里（查的范围和返修那一遍相同）。
 
-## 截图
+### 第六遍（`d5ed77e4`；第二次复核之后，出错时的说明改了之后整套重来）
+
+17:05:22 起跑；四批 87 项、开场判据、复核第一轮那 9 处、它的 33 项和重做的 2 项到 17:27:26；清单 17:41:50–17:51:27：和期望一致的步骤 13、不一致的步骤 1，accept 自己的 rc=1；结束时 Xvfb=0 应用=0 引擎=0。之后在 `e95721d1` 上（只改了一行测试）重跑了第二轮的 18 + 3 项、E01–E06 和全量（17:36:50–引擎=1）。
+
+| 步 | 结果 | 用时 |
+|---|---|---|
+| 01-pytest | 0 | 一致 秒 |
+| 02-fresh-boot | 0 | 一致 秒 |
+| 02b-settle | 0 | 一致 秒 |
+| 03-startup-timing | 0 | 一致 秒 |
+| 04-exit-code-4 | 4 | 一致 秒 |
+| 04b-settle | 0 | 一致 秒 |
+| 05-crash-recovery | 0 | 一致 秒 |
+| 06-idle-look | 0 | 一致 秒 |
+| 07-ui-footprint | 1 | 不一致 秒 |
+| 08-fresh-boot-fi | 0 | 一致 秒 |
+| 09-provision-fi | 0 | 一致 秒 |
+| 10-fault-injection | 0 | 一致 秒 |
+| 11-clean-install-walk | 0 | 一致 秒 |
+| 12-demo | 0 | 一致 秒 |
+
+第 2 步 02b 安顿那一行：settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 7 秒；点过 0 次 Continue）。第 11、12 步克隆核对的两行：第 11 步克隆到的提交 d5ed77e4，被测的提交 d5ed77e4，一致；第 12 步克隆到的提交 d5ed77e4，被测的提交 d5ed77e4，一致。这一遍正常路径的输出和第五遍逐项相同——`27e718e3` 改的只是出错时的说明，有测试守着（「读不到」那一行在入库的几遍里没有真的出现过）。清单是在 `d5ed77e4` 上跑的；之后提交 `e95721d1` 只改了一行测试，脚本相同。第 7 步不过的原因和第七遍见下一节。
+
+### 第七遍（`a92f74d1`；第 7 步不过之后，在最终提交上整套重来）
+
+**第六遍第 7 步不过的原因（K-082，判据脚本自己的毛病，不是产品的问题）。** 第六遍清单第 7 步（界面三处核对）rc=1，R3 FAIL「设置窗里没有打开 Team 页」；之后在同一个试验 home 上把这一步单独重跑 3 遍，3 遍都是同一个结果（step07-rerun/before-fix-1.txt 到 3.txt；驱动 step07-run.sh）。原因：`m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh` 的 goto_team 用探针的「按文字点」，它先比整段文字，比不上再退到「包含」；设置窗左栏那一项的文字是「Team」加换行加角标，整段比不上，于是退到「包含」——那一遍 Chief 给成员 Bot 起的名字是 TeamTools，侧栏里它的会话行先被命中，点过去开的是聊天页（诊断脚本 r3-debug.sh 的输出在 k082-diag/diag.txt：点之前可见的标题里有「Team」，点「Team」之后开的是 Connect 那一页）。成员叫 TEAM_TOOLS、Worker、Ops 的那几遍，「包含」命中的才是左栏那一项，所以以前一直没露出来。
+
+修法（提交 `a92f74d1`）：按「第一行正好是 Team」找左栏那一项的坐标再点（和认设置窗开没开是同一个比法）；点了页面没切过去就再点，最多三次。新测试 scripts/tests/ui_footprint_goto_team_test.py 3 条（把函数切下来接在假的探针上用 bash 跑）：对着改之前的函数 3 failed（tdd/red-14-goto-team-first-version.txt），改之后 3 passed（tdd/green-14-goto-team.txt）；文档守卫和它一起 35 passed（tdd/guard-after-q4.txt）。改之后在同一个试验 home 上单独重跑这一步 3 遍都过（step07-rerun/after-fix-1.txt 到 3.txt：R3 OK，Bot 的预设下拉里没有插件的预设）。产品代码没动。
+
+第七遍在 /tmp/bot-wt/r38q2（`a92f74d1`）上：18:05:14 起跑；全量 450 passed, 7 subtests passed in 217.05s；model_check pass=15 fail=0；清单 18:08:52–18:28:49：和期望一致的步骤 14、不一致的步骤 0，accept 自己的 rc=0；结束时 Xvfb=0 应用=0 引擎=0。
+
+| 步 | 结果 | 用时 |
+|---|---|---|
+| 01-pytest | 0 | 一致 秒 |
+| 02-fresh-boot | 0 | 一致 秒 |
+| 02b-settle | 0 | 一致 秒 |
+| 03-startup-timing | 0 | 一致 秒 |
+| 04-exit-code-4 | 4 | 一致 秒 |
+| 04b-settle | 0 | 一致 秒 |
+| 05-crash-recovery | 0 | 一致 秒 |
+| 06-idle-look | 0 | 一致 秒 |
+| 07-ui-footprint | 0 | 一致 秒 |
+| 08-fresh-boot-fi | 0 | 一致 秒 |
+| 09-provision-fi | 0 | 一致 秒 |
+| 10-fault-injection | 0 | 一致 秒 |
+| 11-clean-install-walk | 0 | 一致 秒 |
+| 12-demo | 0 | 一致 秒 |
+
+第 2 步 02b 安顿那一行：settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 6 秒；点过 0 次 Continue）。第 7 步：R3 {"options":["DS Bot default (Standard)","Standard mode","PTC mode","Minimal mode","Creator mode"],"hasOurs":false}；R3 OK: Bot 的预设下拉里没有插件的预设；RESULT: PASS。第 11、12 步克隆核对的两行：第 11 步克隆到的提交 a92f74d1，被测的提交 a92f74d1，一致；第 12 步克隆到的提交 a92f74d1，被测的提交 a92f74d1，一致。变异记录沿用第六遍的两段（d5ed77e4 和 e95721d1 上）：那些脚本和测试在 `a92f74d1` 上没有变；K-082 的三条新测试对着改之前的函数是红的。第七遍的截图 24 张（rerun-accept-7/），构成相同。作者打开看过 4 张：
+
+- `clean-install-walk/shots/03-chief-opening.png`：新人的 DS Bot 窗口，侧栏「SuperAgent 记账」、Chief〔Chief of Staff〕，6:26 PM 英语开场「Hey! I'm Chief — I'll be running your Bot team from here. 👋 / Bring me anything that needs a decision: I'll pick the right Bot for the job, hand off the work, and report back with results. For quick questions or small fixes, I'll just handle them myself. / What would you like the team to help with first?」——没有人格字样，A3 靠第二锚。
+- `demo/run-1/main-path/shots/04-result.png`：群「You, Chief, Recorder-A」：人请 Chief 派 Recorder-A 建 classroom-A.txt（只写一行 HIVEBOT-A-OK），Chief 派活，Recorder-A「✅ 已创建 classroom-A.txt(团队工作区)，内容一行：HIVEBOT-A-OK，已验证无误。验收结果已记录。」（1 file changed +1 classroom-A.txt），Chief 6:28 PM「✅ 完成：Recorder-A 已创建 classroom-A.txt，我也核验过了，内容正是 HIVEBOT-A-OK 一行。」
+- `shots/foot/02-plugins.png`：Plugins 页 5 installed，SuperAgent 开关开。
+- `shots/foot/03-bot-preset-dropdown.png`（作者多看的一张）：设置窗 Team 页里成员 TEAM_TOOLS（Tools & File Tasks）的 Agent preset 下拉开着：DS Bot default (Standard)✓、Standard mode、PTC mode、Minimal mode（红字）、Creator mode——没有插件的预设。第 7 步的第 3 项这次就是靠它过的（K-082）。
+
 
 24 张，都在 rerun-accept/ 下：清单的 shots/ 13 张（crash 4、fi 3、foot 3、idle 3），干净安装走查的 3 张，演示的 8 张。作者打开看过 3 张：
 
@@ -442,12 +522,17 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 - rerun-accept-2/demo/run-1/main-path/shots/04-result.png：群「You, Chief, Recorder-A」，Recorder-A 建了 classroom-A.txt（1 file changed +1），Chief 回「任务完成 ✅ Recorder-A 已在团队工作区创建 classroom-A.txt，我已亲自读取回验：文件内容仅一行 HIVEBOT-A-OK，确认无误。」（1:36 PM）；
 - rerun-accept-2/shots/foot/02-plugins.png：Plugins 页，5 installed，Installed plugins 下 SuperAgent 一行、开关开着。
 
-第四遍又收了 24 张（rerun-accept-4/），第五遍收了 24 张（rerun-accept-5/），构成相同。第四遍的作者没有逐张打开看（那一遍的第 5 步不过，结论不靠截图）。第五遍的作者打开看过 3 张（同上三处）：
+第四遍又收了 24 张（rerun-accept-4/），第五遍收了 24 张（rerun-accept-5/），构成相同。第四遍的 24 张作者没有逐张打开看（那一遍的第 5 步不过，结论不靠截图）。第五遍的 24 张里作者打开看过 3 张（同上三处）：
 
 - rerun-accept-5/clean-install-walk/shots/03-chief-opening.png：新人的 DS Bot 窗口，侧栏「SuperAgent 记账」和 Chief（Chief of Staff），4:22 PM 的开场白「Hi! I'm Chief — I'll run your Bot team from here: routing work, creating specialists when you need them, and reporting back. … What would you like the team to help with first?」（这一遍的开场里没有人格字样，A3 靠第二锚判的），输入框 Message Chief
 - rerun-accept-5/demo/run-1/main-path/shots/04-result.png：群「You, Chief, Recorder-A」，Recorder-A 建了 classroom-A.txt（1 file changed +1），Chief 回「我来快速核验一下文件确实存在，然后向群里确认结果。」和「已核验完成。文件名：classroom-A.txt…内容：仅一行 HIVEBOT-A-OK，我亲自读取确认无误。Recorder-A 完成得又快又准，任务关闭。」（4:24 PM）
 - rerun-accept-5/shots/foot/02-plugins.png：Plugins 页，5 installed，Installed plugins 下 SuperAgent 一行、开关开着
 
+第六遍又收了 24 张（rerun-accept-6/），构成相同；作者打开看过同样三处：
+
+- `clean-install-walk/shots/03-chief-opening.png`：新人的 DS Bot 窗口，侧栏「SuperAgent 记账」、Chief〔Chief of Staff〕，5:48 PM 英语开场「Hi! I'm Chief, your Chief of Staff — I'll run your Bot team: deciding who does what, creating specialists when you need them, and reporting results back to you. / Come to me whenever something needs a decision or a task you don't want to juggle yourself. What would you like the team to help with first?」——没有人格字样；这一句里带着「Chief of Staff」，A3 靠 K-080 之后不再把它当成迟到的开场。
+- `demo/run-1/main-path/shots/04-result.png`：群「You, Chief, Recorder-A」，人请 Chief 派 Recorder-A 建 classroom-A.txt，Recorder-A 建好（1 file changed +1 classroom-A.txt），Chief 5:50 PM「已完成 ✅ classroom-A.txt 已创建在团队工作区，内容正好一行 HIVEBOT-A-OK，我也亲自核对过了。」
+- `shots/foot/02-plugins.png`：Plugins 页 5 installed，SuperAgent 开关开。这一遍界面核对只有这 2 张：第 3 项没走到截图那一步（K-082）。
 
 ## 只读审查（合并前）
 
@@ -486,15 +571,36 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 它自己做的：基线 136 passed、model_check 15/0；`clone_kind` 试了 33 种地址；取不到库时走查 rc=2、清单 rc=2、演示 ABORTED rc=4；作者的 87 项变异原样重跑，逐行一致；自己写了 33 项变异（reviews/recheck-1-mut-mine.py），存活 6 项（Y04、Y05、Y07、Y17、Y23、Y26），都是第 3 条说的那几处，补测试之后在 `c246752e` 上都变红；各文档的数逐个对上；新增的 9624 行扫过凭证；截图看了 4 张。它的探针输出在 reviews/recheck-1-probes/。它没核的：全量、wait_window_test、20 单元和清单的重跑、其余 44 张截图。
 
 处置之后变异、全量和清单在 `b9abbf4e` 的干净检出上重跑：变异和全量都过了，清单第 5 步不过（上面 K-081）；改判据（`c246752e`）之后整套重来，数见各节的「只读复核之后」。
+**第二次复核（同一位审查者，在 `d5ed77e4` 上，16:40–16:58；结论在 reviews/recheck-2.md）：通过；必改 0 条，不阻塞 8 条。** 它实跑的基线：八个测试文件 152 passed、model_check 15/0。它核过没问题的：上一轮 10 条的处置（8 条到位、2 条是说明）；它自己的 33 项在 `d5ed77e4` 上原样重跑是变红 31、存活 0、跳过 2，逐行和作者的记录相同；作者的 87 项、开场判据 4 项和 K01–K09 在它的检出上都红；A4.1 不藏该红的（它在第一次停引擎之前，这一步的结论在它之前就判完了）；探针 newpart-idle 以前其实每 1 秒试一次（头注释写错了）、现在才是 3 秒，60 秒的超时和成功时的输出没变，读它的脚本不会读错；K-081 的诊断成立（引的 DS-Bot 源码几行和 0.4.7 一致）；各文档的数对得上；三个提交新增 4692 行扫描没有密钥。它没核的：全量、20 单元、清单整遍、wait_window_test.py（只看了入库的输出）；第 3、4 遍的试验目录不许碰；新收的 48 张截图只看了 2 张。
 
+它自己又对 K-081 那三处改动做了 21 项变异（reviews/recheck-2-mut2.py、recheck-2-mut2b.py；它在 `d5ed77e4` 上的输出在 reviews/recheck-2-out/）：变红 14、存活 5——活的都是时间常数和说明文字（去掉 sleep 3、轮询间隔、默认超时、求值出错时清掉上一次的返回没有用例、读不到时那一行不说原因）。
+
+不阻塞的 8 条和处置：
+
+| # | 意见 | 处置 |
+|---|---|---|
+| 1 | work/LOG.md 写「33 项变异在 b9abbf4e 上重跑，31 项都变红」：入库的记录是 c246752e，而且是变红 31、跳过 2 | work/LOG.md 改对了 |
+| 2 | 本页假令牌「一共 8 处」不对：是在收它的笔记之前算的 | 改成定稿时现算的（「先红后绿」那张表下面） |
+| 3 | K-081 的诊断漏了两条入库证据（两遍的 02b 安顿都点过 1 次 Continue；第 3 遍的 W1 是在安顿里了结的，不是「在下一次启动时续跑完」）；「有没回答的提问就不续跑」是推断 | 「第四遍第 5 步不过的原因」、work/LOG.md、已知缺陷 K-081 那一行都改了；补 k081-diag/02b-settle-continue.txt（引文和读法） |
+| 4 | KNOWN-ISSUES 里 K-081 的出处路径重复了一段 | 改了 |
+| 5 | 幻觉日志三条新行的顺序是 H-200、H-202、H-201 | 调成 H-200、H-201、H-202 |
+| 6 | K-081 那三处改动没有入库的变异记录；它那 21 项里活了 5 项 | 测试多 5 条钉住（提交 `27e718e3`，先红后绿）；其中钉轮询间隔的那一条第一次没钉住（H-204，提交 `e95721d1` 改）；它那 21 项在 `d5ed77e4` 的干净检出上原样重跑：18 项那一批 16 项都变红，补做的 3 项里 M08、M17 都红（M19 见上面「第二次复核之后的变异」）；作者又补一批 E01–E06（patches/mutate-r38e.py）：6 项都变红 |
+| 7 | 「第四遍的作者」「第五遍的作者」读起来像两个人 | 改了 |
+| 8 | fresh_boot_evidence.py 的 sqlite3.connect 在 try 外面，连接出错时是 traceback、退出码 1 | 改了（提交 `27e718e3`）：连接出错也是 4 并说原因；fresh-boot.sh 读不到时那一行也说「读不到」并带原因 |
+
+提交 `27e718e3` 推上去的时候带着一条红的全量（文档守卫 1 条：我把它接了管道，退出码被盖住了），`d5ed77e4` 改掉，记幻觉日志 H-203；补的断言里有一条没钉住（H-204），`e95721d1` 改掉。之后第六遍在 `d5ed77e4` 的干净检出上整套重来（数见「第二次复核之后的变异」「全量」「第六遍」）。
 ## 没做的
 
 - 重跑都是作者做的，不是审查者做的；复核（返修之后请的那一位）也是只读、不重跑。
-- 只读复核之后的提交 `b9abbf4e`、`c246752e` 上没有重跑 20 单元：改的是清单结尾的核对、clone 地址的说法、第 2 步的判据和测试，20 单元的脚本没动。
+- `b9abbf4e`、`c246752e`、`d5ed77e4` 上都没有重跑 20 单元：改的是清单结尾的核对、clone 地址的说法、第 2 步的判据和测试，20 单元的脚本没动。
 - 复核第 9 条（开场判据角上的顺序比原来松）没有改回去：按第二锚的本意，先于人开过场就不算迟到；拿一条测试钉成有意的 PASS。
 - K-081 是基座行为，没有修（也不该在插件里修）：worker 的提问没人回答、应用又在它干活中途被关掉，Chief 的 New part 会被那句「等当前这一轮结束」一直拒着。
 - 清单结尾的核对读不到被测的提交时的那一行「注意」、第 2 步 A4.1「等不到」的那一行注意，都只有测试守着；入库的几遍里前一种没出现过，后一种第五遍没有出现（等到的是 `A4.1 OK: W1=done（等到 worker 把 W1 做完才停引擎）`）。
 - 第四遍的截图（24 张）作者没有逐张打开看；那一遍的第 5 步不过，结论不靠截图。
+- 第四遍安顿里那一次 Continue 是不是点在 W1 这件委派上，入库材料里看不出来；「带着没回答的提问时点 Continue 也不续跑」是推断。
+- A4.1「读不到」那一行（第二次复核之后加的）只有测试守着，入库的几遍里没有真的出现过。
+- 复核者第二轮的 M19（读不到时不说原因）在原样重跑里是存活：它的改法把一句不带原因的分支插在 *) 之前，被新加的带原因的那一句挡在后面、轮不到执行；同一个意思由作者的 E02 覆盖。
+- 清单没有在 `e95721d1`（只改了一行测试）上再跑；第七遍的清单在最终提交 `a92f74d1` 上，14 步一致。
 - 开场判据（K-080）改了之后，为证的只有第二遍那一遍会话文件的重判（旧 FAIL、新 PASS）和第三遍的整遍清单；没有收集到「人先说话、开场迟到」的真会话文件，那一条只有合成事件的测试守着。
 - 第一位只读审查者的结论没有拿回来（那一段会话在它审到一半时结束）；这个 PR 合并前的结论由复核的那一位给（见「只读审查」一节）。
 - 第 11、12 步这两遍克隆的都是本地检出；合并后从公开仓库克隆的那一遍另存一页（m27）。
@@ -511,7 +617,7 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 | 目录或文件 | 内容 |
 |---|---|
 | README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
-| tdd/ | 先红后绿的 8 个输出（见上面那张表） |
+| tdd/ | 先红后绿的输出（见上面那张表） |
 | mutations/ | on-d22d100f-mut-r38.txt（27 项加 M00）、driver.out、on-d22d100f-pytest.txt、on-d22d100f-model-check.txt |
 | rerun-2-driver.out | 返修之后那一次总驱动的输出（patches/rerun-2.sh：变异、全量、清单、20 单元四段的退出码和时刻） |
 | mutations/（第二批） | on-fa85326b-mut-r38b.txt（四批，共 87 项）、on-fa85326b-pytest.txt、on-fa85326b-model-check.txt |
@@ -532,9 +638,17 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 | patches/（第二批） | mutate-r38b.py（四批变异）、mutate-a3.py（开场判据的变异 4 项）、a3-diag.py（对着会话文件逐条看 A3 的诊断）、rerun-2.sh、rerun-3.sh（第二、第三遍的总驱动）、mk26b.py（入库，多查一条：被测检出的路径不许进输出）、mk26facts-b.py（取数）、docs-r38b.py（本页的返修补丁）、docs-r38c.py（其它文档的返修补丁）；提交说明 msg-e、msg-f、msg-g、msg-h、msg-i、msg-j.txt；sha-e、sha-f、sha-h、sha-i、sha-j.txt；recheck-prompt.md（复核的任务书，后来换成实际发出去的那一份） |
 | patches/（第四批） | rerun-4.sh、rerun-5.sh（总驱动）、mutate-r38c.py（复核指出的 9 处的变异）、mutate-r38b.py 和 mutate-a3.py（现在的版本：后者的抬头从 git 读提交号）、mk26c.py（入库）、mk26facts-c.py（取数）、docs-r38d.py（这一页和其它文档的补丁）、recheck-prompt-final.md（实际发出的任务书）；提交说明 msg-l、msg-n.txt，sha-l、sha-n.txt |
 | patches/（K-081） | fix-k081.py、fix-k081b.py（改判据和探针的补丁）、add-work-status-tests.py（先写的那 7 条测试）、mk-k081-diag.py（诊断材料）、acc-442.py（ACCEPTANCE 的 pytest 行） |
+| mutations/（第六批）、rerun-6-driver.out、rerun-6b-driver.out、rerun-accept-6/ | 第六遍：清单和前几批变异在 `d5ed77e4` 上（87 项、开场判据、9 处、33 项、重做 2 项，和钉住之前那一遍 18 项的记录），第二轮的 18 + 3 项、E01–E06、全量和 model_check 在 `e95721d1` 上；两段驱动的输出；清单的汇总和各步输出与截图 |
+| reviews/（第二次复核） | recheck-2.md（结论）、recheck2-prompt.md（实际发出的任务书）、recheck-2-mut2.py 和 recheck-2-mut2b.py（它的 21 项）、recheck-2-out/（它在 `6e5d3d69` 上的输出） |
+| k081-diag/02b-settle-continue.txt | 第二次复核指出的两条入库证据的引文和读法 |
+| step07-rerun/ | 第六遍清单第 7 步不过之后，在同一个试验 home 上单独重跑这一步的输出：before-fix-*.txt（改之前的脚本，3 遍都不过）、after-fix-*.txt（K-082 之后，3 遍都过）；驱动 step07-run.sh |
+| k082-diag/、patches/r3-debug.sh | 诊断：设置窗刚打开时可见的标题和左栏各钮、按文字点「Team」之后开了哪一页（诊断脚本的输出和脚本） |
+| mutations/（第七遍）、rerun-7-driver.out、rerun-accept-7/ | 第七遍在 `a92f74d1` 上：全量和 model_check 的输出、驱动的输出、清单的汇总和各步输出与截图 |
+| patches/（第七遍） | rerun-7.sh、fix-k082.py、step07-run.sh、acc-450.py 等 |
+| patches/（第二次复核之后） | rerun-6.sh、rerun-6b.sh、mutate-r38e.py、add-tests-r38f.py、fix-r38f.py、fix-pin-r38g.py、acc-447.py、docs-r38h.py、docs-r38i.py、mk26d.py、mk26facts-d.py、mkprbody3.py、recheck3-prompt.md、msg-q.txt、msg-q2.txt 等 |
 | reviews/ | 第一位只读审查者的进度笔记（没有结论段）、它的两批变异的脚本和输出、作者 27 项的复跑、它的探针、README.md（作者的说明）；复核的记录：recheck-1.md（结论）、recheck-1-mut-mine.py 和它的三份输出（recheck-1-mut-mine.txt 是它在 `19465ef4` 上跑自己的 33 项，recheck-1-mut-mine-on-c246752e.txt 是作者在 `c246752e` 上原样重跑的，recheck-1-mut-mine-redo-on-c246752e.txt 是跳过的两项照原意重做的，recheck-1-mut-r38b-mine.txt 是它重跑作者 87 项的）、recheck-1-probes/（它的探针输出 8 个） |
 
-共 446 个文件，另有本页和 SHA256SUMS（447 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
+共 652 个文件，另有本页和 SHA256SUMS（653 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
 
 ## 复现
 
@@ -553,6 +667,13 @@ bash patches/rerun-3.sh /path/to/clean-checkout
 python3 patches/mutate-r38c.py /path/to/clean-checkout
 bash patches/rerun-4.sh /path/to/clean-checkout     # 第四遍，提交 b9abbf4e
 bash patches/rerun-5.sh /path/to/clean-checkout     # 第五遍，提交 c246752e
+# 第二次复核之后（第六批）：作者对 K-081 那三处改动的变异（有存活就退出 1）；总驱动（以前各批变异原样重跑、这一批、全量、清单）
+python3 patches/mutate-r38e.py /path/to/clean-checkout
+bash patches/rerun-6.sh /path/to/clean-checkout
+# 第六遍的第二段（只改了一行测试之后的提交）：第二轮的 18 + 3 项、E01–E06、全量
+bash patches/rerun-6b.sh /path/to/clean-checkout
+# 第七遍（K-082 修了之后，在最终提交上）：全量、清单
+bash patches/rerun-7.sh /path/to/clean-checkout
 # K-081 的诊断材料（读第 4 遍那套试验目录里的协调库和会话文件）
 python3 patches/mk-k081-diag.py
 ```

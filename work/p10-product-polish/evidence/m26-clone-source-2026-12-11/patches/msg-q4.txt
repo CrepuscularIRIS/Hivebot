@@ -1,0 +1,13 @@
+界面核对的第 3 项：打开 Team 页的那一下按左栏那一项的坐标点，点错会再点（K-082）
+
+第六遍入库的验收清单第 7 步不过（R3 FAIL: 设置窗里没有打开 Team 页），之后单独重跑这一步 3 遍都是同一个结果。
+原因在判据脚本自己：goto_team 用探针的「按文字点」，它先比整段文字、比不上再退到「包含」；设置窗左栏那一项的文字是「Team」加换行加角标，
+整段比不上，于是退到「包含」——那一遍 Chief 给成员 Bot 起的名字是 TeamTools，侧栏里它的会话行先被命中，点过去开的是聊天页。
+成员叫 TEAM_TOOLS、Worker、Ops 的那几遍，「包含」命中的才是左栏那一项，所以以前一直没露出来。
+
+- m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh：按「第一行正好是 Team」找左栏那一项的坐标再点（和 open_settings 认设置窗开没开是同一个比法）；点了页面没切过去就再点，最多三次
+- 新测试 scripts/tests/ui_footprint_goto_team_test.py 3 条（把函数切下来接在假的探针上跑）：先红（对着改之前的函数 3 failed）后绿
+- ACCEPTANCE 的 pytest 行 447 → 450；这个证据目录的 SHA256SUMS 重生成
+- 在第六遍那个试验 home 上（成员就叫 TeamTools）用改好的脚本单独重跑这一步 3 遍，3 遍都过（R3 OK）
+
+产品代码、安装器没动。

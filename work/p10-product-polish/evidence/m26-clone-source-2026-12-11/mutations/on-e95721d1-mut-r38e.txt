@@ -1,0 +1,23 @@
+# 作者对 K-081 那三处改动做的变异；被测提交 e95721d1（干净检出 /tmp/bot-wt/r38q2；mutate-r38e.py）
+BASELINE rc=0 83 passed in 0.46s
+KILLED E01 连接又挪回 try 外面（连接本身出错时是一段 traceback、退出码 1）
+    1 failed, 82 passed in 0.48s
+    FAILED test_a_database_that_cannot_be_opened_is_4_and_says_why
+KILLED E02 A4.1 读不到（退出码 4）的那一行删掉，又说成「还没有做完」
+    1 failed, 82 passed in 0.51s
+    FAILED test_the_wait_loop_says_when_it_cannot_read_the_work
+KILLED E03 A4.1 每次等 30 秒（说明里写的是最多 120 秒）
+    1 failed, 82 deselected in 0.04s
+    FAILED test_the_wait_is_at_most_two_minutes
+KILLED E04 A4.1 最多等 400 次（说明里写的是最多 120 秒）
+    1 failed, 82 deselected in 0.06s
+    FAILED test_the_wait_is_at_most_two_minutes
+KILLED E05 newpart-idle 成功时只带回返回的前 10 个字
+    1 failed, 82 passed in 0.48s
+    FAILED test_success_returns_the_ok_line_and_0
+KILLED E06 --work-status 读不到时不打原因
+    3 failed, 80 passed in 0.49s
+    FAILED test_a_database_that_cannot_be_opened_is_4_and_says_why
+    FAILED test_a_missing_database_is_4_and_says_so
+    FAILED test_a_work_that_is_not_there_is_4_and_says_so
+# 合计 6 项：KILLED 6，SURVIVED 0，SKIPPED 0

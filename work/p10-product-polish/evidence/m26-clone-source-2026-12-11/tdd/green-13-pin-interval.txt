@@ -1,0 +1,6 @@
+# 改之后：不带变异
+1 failed, 5 passed in 0.24s
+# 改之后，对着同一个变异（M15）
+=========================== short test summary info ============================
+FAILED scripts/tests/crash_probe_test.py::NewpartIdle::test_the_poll_interval_and_the_default_timeout_are_pinned
+1 failed, 5 passed in 0.22s

@@ -1,0 +1,14 @@
+# K-081 诊断的补充：两遍的 02b 安顿都点过 1 次 Continue（第二次复核 review-r38b 不阻塞第 3 条指出的；作者补）
+
+复核之前写的诊断（本目录另外四个文件、证据页「第四遍第 5 步不过的原因」）说：第 3 遍里 W1「在下一次启动时续跑完」。这句不准，漏了两条已经入库的证据：
+
+- 第 3 遍（fa85326b，清单通过）：rerun-accept-2/out/02b-settle.txt 第 4 行
+  「settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 20 秒；点过 1 次 Continue）」，第 6 行「rc=0 13:21:28」。
+  W1 了结在 13:21:22——落在这 20 秒的安顿里，也就是那一次 Continue 点下去之后，不是「在下一次启动时」。
+- 第 4 遍（b9abbf4e，第 5 步不过）：rerun-accept-4/out/02b-settle.txt 第 4 行
+  「settle-home.sh：安顿好了（worker 空闲、没有暂停的委派；用了 10 秒；点过 1 次 Continue）」。
+  点过之后 W1 还是没有做完：worker 会话 15:14:00 到 15:17:02 没有新一轮（worker-session-window.txt），协调库里 W1 到第 5 步还是 waiting（coordination-works-and-waits.txt）。
+
+怎么读：两遍的安顿都点了 1 次 Continue，只有带着没回答的提问的那一遍（第 4 遍）没有续跑。这比原来的诊断更支持「有没回答的提问，点 Continue 也不续跑」；
+但这句话仍是推断——那一次 Continue 是不是点在 W1 这件委派上，入库的材料里看不出来（安顿脚本的输出只记次数）。归类不变：
+状态是第 2 步的判据留下的，拒绝 New part 是 DS-Bot 自己的规则。

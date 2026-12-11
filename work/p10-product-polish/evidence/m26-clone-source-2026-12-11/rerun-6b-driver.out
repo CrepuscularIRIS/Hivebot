@@ -1,0 +1,9 @@
+起跑 2026-12-11 17:36:50 负载 9.60 8.72 8.53 被测提交 e95721d1 干净=[0]
+复核者第二轮 18 项 rc=0 # 合计 18 项：KILLED 16，SURVIVED 0 17:37:02
+复核者第二轮补做 3 项 rc=0 # 合计 3 项：KILLED 2，SURVIVED 1 17:37:04
+作者的 E01–E06 rc=0 # 合计 6 项：KILLED 6，SURVIVED 0，SKIPPED 0 17:37:10
+全量：447 passed, 7 subtests passed in 278.15s (0:04:38) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+检出是否干净：[] 负载 7.46 8.31 8.44 17:41:50
+全量那一段 rc=0 17:41:50
+结束时 Xvfb=1 应用=6 引擎=1 负载 7.46 8.31 8.44 17:41:50

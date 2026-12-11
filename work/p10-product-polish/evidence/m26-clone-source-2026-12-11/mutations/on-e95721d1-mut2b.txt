@@ -1,0 +1,11 @@
+# recheck-2 的变异检查补做（M08、M17、M19）；检出 r38q2；共 3 项
+KILLED M08 只等一次（40 次改成 1 次）
+         2 failed, 75 passed in 0.21s in 0.6s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_is_at_most_two_minutes
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_stops_waiting_once_the_work_is_done
+KILLED M17 求值出错时把上一次的返回清掉
+         1 failed, 5 passed in 0.22s in 0.6s
+           red: scripts/tests/crash_probe_test.py::NewpartIdle::test_timeout_keeps_the_last_answer_even_if_the_last_evaluation_failed
+SURVIVED M19 读不到（退出码 4）的时候不说原因、直接往下比
+         77 passed in 0.25s in 0.7s
+# 合计 3 项：KILLED 2，SURVIVED 1

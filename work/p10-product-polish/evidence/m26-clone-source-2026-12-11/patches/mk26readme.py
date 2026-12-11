@@ -7,6 +7,10 @@ from pathlib import Path
 BT = chr(96)
 F = json.loads(Path("/tmp/r38-run/m26-facts.json").read_text(encoding="utf-8"))
 M = Path("/tmp/bot-wt/r38/work/p10-product-polish/evidence/m26-clone-source-2026-12-11")
+ALL = [p for p in M.rglob("*") if p.is_file()]
+NFILES = len([p for p in ALL if p.name not in ("README.md", "SHA256SUMS")])
+NPNG = len([p for p in ALL if p.suffix == ".png"])
+assert NPNG == 24, NPNG
 END = sys.argv[1] if len(sys.argv) > 1 else subprocess.run(["date", "+%H:%M"], capture_output=True, text=True).stdout.strip()
 g = lambda k: F[k]
 num = lambda s: "%.1f" % float(s)
@@ -18,7 +22,6 @@ assert [g("mut_total"), g("mut_killed"), g("mut_survived")] == [27, 27, 0]
 R = {r[0]: r for r in g("rows")}
 assert len(R) == 14 and g("acc_same") == ["14", "0"] and g("acc_repo") == g("pytest_b_head").split("（")[0] == "d22d100f"
 assert g("soak_units")[:3] == ["20", "20", "4"] and g("soak_units_passed") == 20 and g("soak_note") == 0 and g("foot_note") == 0
-assert g("png") == 24 and g("files") == 106
 q = lambda s: BT + s + BT
 dm = (M / "rerun-accept/out/12-demo.txt").read_text(encoding="utf-8").splitlines()
 D_RESULT = [l.split("] ", 1)[1] for l in dm if "RESULT: PASS on DS-Bot" in l and "×" in l][0]
@@ -157,7 +160,7 @@ A("要说明的：这一遍 clone 用 1.7 秒和 1.9 秒，是本地检出；从
 A("")
 A("## 截图")
 A("")
-A("24 张，都在 rerun-accept/ 下：清单的 shots/ 13 张（crash 4、fi 3、foot 3、idle 3），干净安装走查的 3 张，演示的 8 张。作者打开看过 3 张：")
+A("%d 张，都在 rerun-accept/ 下：" % NPNG)清单的 shots/ 13 张（crash 4、fi 3、foot 3、idle 3），干净安装走查的 3 张，演示的 8 张。作者打开看过 3 张：")
 A("")
 A("- rerun-accept/clean-install-walk/shots/03-chief-opening.png：新人的 DS Bot 窗口，侧栏「SuperAgent 记账」和 Chief（Chief of Staff），8:45 AM 的开场白，输入框 Message Chief；")
 A("- rerun-accept/demo/run-1/main-path/shots/04-result.png：群「You, Chief, Recorder-A」，Chief 派给 Recorder-A，Recorder-A 建了 classroom-A.txt（1 file changed +1），Chief 回「完成：classroom-A.txt 已创建…」；")
@@ -187,10 +190,10 @@ A("| tdd/ | 先红后绿的 8 个输出（见上面那张表） |")
 A("| mutations/ | on-d22d100f-mut-r38.txt（27 项加 M00）、driver.out、on-d22d100f-pytest.txt、on-d22d100f-model-check.txt |")
 A("| rerun-soak/ | readings.txt（readings38.py 的复算）、driver.out（rerun-b.sh 的总驱动）、soak.driver、soak-driver.out、soak.out、soak-out/（soak.json 和各单元的结果文件） |")
 A("| rerun-accept/ | accept.driver、summary.txt、run.out、driver.out、out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出，00-clone.txt 起；3 张截图）、demo/（演示每一步的输出、run-1 的文本和 4 张截图、3 张） |")
-A("| patches/ | 这一轮的脚本：mutate-r38.py、mut-b.sh、soak-b.sh、rerun-b.sh、accept-run.sh、readings38.py、dbg-reap.py、fix-tests-*.py、mk26.py、mk26facts.py；提交说明 msg-a.txt、sha-a.txt、sha-b.txt；pr-body.md、review-prompt.md、recheck-prompt.md（有了才收） |")
+A("| patches/ | 这一轮的脚本：mutate-r38.py、mut-b.sh、soak-b.sh、rerun-b.sh、accept-run.sh、readings38.py、dbg-reap.py、fix-tests-a 到 fix-tests-e.py、mk26.py、mk26facts.py、mk26readme.py（本页的生成稿）、docs-r38.py（文档补丁）、scan-staged.py（提交前扫暂存行里的凭证模式）；提交说明 msg-a.txt、msg-c.txt、sha-a.txt、sha-b.txt；pr-body.md、review-prompt.md、recheck-prompt.md（有了才收） |")
 A("| reviews/ | 只读审查者的记录（有了才收） |")
 A("")
-A("共 %d 个文件加 README.md 和 SHA256SUMS。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。" % g("files"))
+A("共 %d 个文件，另有本页和 SHA256SUMS（%d 行）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。" % (NFILES, NFILES + 1))
 A("")
 A("## 复现")
 A("")

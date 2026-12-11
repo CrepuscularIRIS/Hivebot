@@ -1,4 +1,4 @@
-# m26 · 第 38 轮：合并前的验收清单测得到被测的提交了（K-075）；20 单元判据只数自己起的引擎（K-078）（2026-12-11 07:23–09:15，分支 `p10-r38-clone-source`，PR #70；@@TITLE_REVIEW@@）
+# m26 · 第 38 轮：合并前的验收清单测得到被测的提交了（K-075）；20 单元判据只数自己起的引擎（K-078）（2026-12-11 07:23–09:18，分支 `p10-r38-clone-source`，PR #70；@@TITLE_REVIEW@@）
 
 **一句话结论**：K-075、K-078 都改了，只动验收脚本和它们的测试，产品代码、安装器和教程没动。合并前跑的入库验收清单 14 步全部和期望一致（作者跑的，被测 `d22d100f`），这一遍第 11、12 步克隆到的就是 `d22d100f`——K-075 说的那一处（合并前跑的清单，第 11、12 步测的是公开仓库当时的主干，不是被测提交）修好了。20 单元判据也过了（20/20，621.4 秒），收引擎那一行现在写的是「只数这个试验 home 的引擎」的两个数。@@ONE_REVIEW@@
 
@@ -54,7 +54,6 @@
 ## 变异检查
 
 27 项，都是作者写的（`mutate-r38.py`，入库在 patches/）：26 项变异（A01 到 A08、B01、C01 到 C08、D01 到 D03、E01 到 E06）加 1 项对照 M00（五份脚本还原成 `08b0d635`，实现都没有）。在 `d22d100f` 的干净检出上一项一项地改，每改一项跑三份测试（clone_source、engine_pids、verdict_rerun_findings，共 19 条）。基线 19 passed, 4 subtests passed in 9.37s。结果：KILLED 27，SURVIVED 0，SKIPPED 0。
-
 
 | 编号 | 改了什么 | 结果 | 被测的那一处 |
 |---|---|---|---|
@@ -175,10 +174,10 @@
 | mutations/ | on-d22d100f-mut-r38.txt（27 项加 M00）、driver.out、on-d22d100f-pytest.txt、on-d22d100f-model-check.txt |
 | rerun-soak/ | readings.txt（readings38.py 的复算）、driver.out（rerun-b.sh 的总驱动）、soak.driver、soak-driver.out、soak.out、soak-out/（soak.json 和各单元的结果文件） |
 | rerun-accept/ | accept.driver、summary.txt、run.out、driver.out、out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出，00-clone.txt 起；3 张截图）、demo/（演示每一步的输出、run-1 的文本和 4 张截图、3 张） |
-| patches/ | 这一轮的脚本：mutate-r38.py、mut-b.sh、soak-b.sh、rerun-b.sh、accept-run.sh、readings38.py、dbg-reap.py、fix-tests-*.py、mk26.py、mk26facts.py；提交说明 msg-a.txt、sha-a.txt、sha-b.txt；pr-body.md、review-prompt.md、recheck-prompt.md（有了才收） |
+| patches/ | 这一轮的脚本：mutate-r38.py、mut-b.sh、soak-b.sh、rerun-b.sh、accept-run.sh、readings38.py、dbg-reap.py、fix-tests-a 到 fix-tests-e.py、mk26.py、mk26facts.py、mk26readme.py（本页的生成稿）、docs-r38.py（文档补丁）、scan-staged.py（提交前扫暂存行里的凭证模式）；提交说明 msg-a.txt、msg-c.txt、sha-a.txt、sha-b.txt；pr-body.md、review-prompt.md、recheck-prompt.md（有了才收） |
 | reviews/ | 只读审查者的记录（有了才收） |
 
-共 106 个文件加 README.md 和 SHA256SUMS。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
+共 112 个文件，另有本页和 SHA256SUMS（113 行）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
 
 ## 复现
 

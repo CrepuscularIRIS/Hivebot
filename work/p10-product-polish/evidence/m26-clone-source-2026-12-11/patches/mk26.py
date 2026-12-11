@@ -62,7 +62,7 @@ tree(ACC / "demo-run/shots", "rerun-accept/demo/shots/")
 for p in sorted(RUN.iterdir()):
     if p.is_file() and p.suffix in (".py", ".sh") and not p.name.startswith("why"):
         add(p, "patches/" + p.name)
-for name in ("msg-a.txt", "sha-a.txt", "sha-b.txt", "pr-body.md", "review-prompt.md", "recheck-prompt.md"):
+for name in ("msg-a.txt", "msg-c.txt", "sha-a.txt", "sha-b.txt", "pr-body.md", "review-prompt.md", "recheck-prompt.md"):
     if (RUN / name).is_file():
         add(RUN / name, "patches/" + name)
 for d in sorted(RUN.glob("reviews")):

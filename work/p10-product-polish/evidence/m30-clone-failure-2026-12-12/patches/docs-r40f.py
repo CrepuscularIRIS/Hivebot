@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """第 40 轮的文档（第五个提交，PR #74）：第四个提交的复查（review-r40a，在 8420f345 上）1 条阻塞、1 条不阻塞的处置。
 先跑 docs-r40a.py，再跑 docs-r40c.py、docs-r40b.py、docs-r40d.py、docs-r40e.py，最后跑这一个。要改的行从 SA（第四个提交 8420f345）里取；幂等。
-用法：docs-r40e.py <检出> [--write] [--strict-first]
+用法：docs-r40f.py <检出> [--write] [--strict-first]
 """
 import io, os, re, subprocess, sys
 R = sys.argv[1].rstrip("/")

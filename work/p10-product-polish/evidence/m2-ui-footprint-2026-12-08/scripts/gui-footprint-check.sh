@@ -85,7 +85,8 @@ goto_team() {
     [ -n "$XY" ] && $P xy $XY >/dev/null 2>&1
     # 成功的条件改认「设置窗的左栏把 Team 标成当前页」（aria-current="page"；0.4.7 实测：停在 Overview 上标的是 Overview，点了 Team 之后标的是 Team）。
     #   以前按「整页里可见的标题正好有一个是 Team」判：Overview 页上那一节的小标题就是 Team，侧栏里叫 Team 的成员也带一个——停在 Overview 上也算成功
-    #   （实走到：成员叫 Team 时三次调用都回 0，设置窗三次都停在 Overview 上）。
+    #   （实走到：成员叫 Team 时改前三次调用都回 0，落点是「Team」那个 Bot 的详情页、Team 页、详情页；另有一遍引导框没点掉、停在 Overview 上也回 0。证据 m34）。
+    #   这个条件在 Team 里某个 Bot 的详情页上也成立（左栏仍标着 Team），是必要的、不是充分的：现在判得对靠的是上面找钮只在左栏里找。
     for _ in $(seq 1 10); do T="$($P eval '(() => { const cur = [...document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button[aria-current=page]")].find(e => e.getClientRects().length > 0); if (!cur) return "no"; return ((cur.innerText || cur.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team" ? "team" : "no" })()' 2>/dev/null)"; [ "$T" = team ] && return 0; sleep 0.5; done
   done
   return 1

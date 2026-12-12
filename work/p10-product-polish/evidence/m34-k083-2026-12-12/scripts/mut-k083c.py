@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""K-083 第 3 处的变异实跑：把 gui-footprint-check.sh 改坏五种样子，各跑一遍 goto_team 和 page_wait 两个测试文件，看该红的红不红。
+"""K-083 第 3 处的变异实跑：把 gui-footprint-check.sh 改坏七种样子，各跑一遍 goto_team 和 page_wait 两个测试文件，看该红的红不红。
 只写 /tmp/r43-run/k083/out/mut-*.txt；跑完把脚本还原，核对 sha256 和改好的那一份相同。用法：python3 mut-k083c.py <检出>"""
 import hashlib, io, subprocess, sys, datetime
 R = sys.argv[1]; OUT = "/tmp/r43-run/k083/out/mut"      # 和 red.txt、mut-4-first.txt 放在一起
@@ -11,12 +11,16 @@ XY = 'document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button")
 TNEW = '''(() => { const cur = [...document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button[aria-current=page]")].find(e => e.getClientRects().length > 0); if (!cur) return "no"; return ((cur.innerText || cur.getAttribute("aria-label") || "").trim().split("\\n")[0]).trim() === "Team" ? "team" : "no" })()'''
 TOLD = '''(() => { const h = [...document.querySelectorAll("h1,h2,h3,[class*=title]")].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no" })()'''
 WAIT = "document.querySelectorAll('[role=dialog] nav[class*=settings-nav] button')"
+VIS = '].find(e => e.getClientRects().length > 0); if (!cur) return "no";'
+FIRST = 'const b = all[0]; if (!b) return "";'
 muts = [
     ("mut-0", "对照：不改", {}),
     ("mut-1", "找钮的那一条退回整个页面上找（document.querySelectorAll(\"button\")）", {XY: 'document.querySelectorAll("button")'}),
     ("mut-2", "成功的条件退回「整页里可见的标题正好有一个是 Team」", {TNEW: TOLD}),
     ("mut-3", "成功的条件不认 aria-current：左栏里有一项叫 Team 就算", {TNEW: '''(() => { const cur = [...document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button")].find(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\\n")[0]).trim() === "Team"); if (!cur) return "no"; return "team" })()'''}),
     ("mut-4", "open_settings 里等设置窗左栏的那一条退回整个页面上找", {WAIT: "document.querySelectorAll('button')"}),
+    ("mut-5", "认成功那一条拿掉可见过滤（review-r43a 的变异 mA；补测试之前活着）", {VIS: ".find(() => true)"}),
+    ("mut-6", "找钮那一条 all[0] 改成 all.at(-1)（另一种取最后一个的写法；review-r43a 的变异 mB，补测试之前活着）", {FIRST: 'const b = all.at(-1); if (!b) return "";'}),
 ]
 ok_all = True
 for name, what, subs in muts:
@@ -43,4 +47,4 @@ for name, what, subs in muts:
         f.write("结论：" + (("全绿（对照）" if not want_red else "该红的都红了") if good else "不对：和预期不符") + "\n")
     print(name, "rc=" + str(r.returncode), "|", "；".join(x[:150] for x in tail[-3:]), "|", "红的有：" + ",".join(red) if red else "")
 assert io.open(F, encoding="utf-8").read() == orig
-print("脚本已还原（sha256 前 16 位 " + sha(io.open(F, encoding="utf-8").read()) + "）；" + ("五个变异的结论都和预期相符" if ok_all else "有和预期不符的"))
+print("脚本已还原（sha256 前 16 位 " + sha(io.open(F, encoding="utf-8").read()) + "）；" + ("七个变异的结论都和预期相符" if ok_all else "有和预期不符的"))

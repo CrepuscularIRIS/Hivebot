@@ -19,7 +19,7 @@ finally:
 assert io.open(R + "/" + F, "rb").read() == orig
 tail = [l for l in r.stdout.splitlines() if l.startswith("FAILED") or " passed" in l or " failed" in l]
 with io.open(OUT, "w", encoding="utf-8") as f:
-    f.write("# 改好的测试（" + head + " 里的那两个文件）对着没改的脚本（80aeb909 的 " + F + "，sha256 前 16 位 " + sha(old) + "）跑；跑完还原成 " + sha(orig) + "。\n")
+    f.write("# 改好的测试（工作区里的那两个测试文件；跑的时候 HEAD 是 " + head + "）对着没改的脚本（80aeb909 的 " + F + "，sha256 前 16 位 " + sha(old) + "）跑；跑完还原成 " + sha(orig) + "。\n")
     f.write("# 在 " + R + " 上跑；" + datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S") + "。跑的是 python3 -m pytest -q " + " ".join(T) + "\n")
     f.write("pytest 退出码：" + str(r.returncode) + "\n")
     for l in tail: f.write(l + "\n")

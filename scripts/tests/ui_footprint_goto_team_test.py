@@ -7,7 +7,9 @@
 所以「成功的条件」「点的是哪里」这两样靠静态断言钉住（第三次复核第 6 条：只靠行为测试，把条件改成恒真、把坐标固定成 1 1 都照样过）。
 第 43 轮（K-083 的第 3 处）：在 0.4.7 的真界面上真的建了一个叫「Team」的成员 Bot，看到 goto_team 点到的是 Overview 页上它的卡片；而且
 「整页里可见的标题正好是 Team」在 Overview 上就成立（那一节的小标题就是 Team）。改成只在设置窗自己的左栏里找、只认左栏把 Team 标成当前页。
-找钮和认成功的两条页面表达式另外交给 node、配一个照 0.4.7 真界面结构搭的假页面求值（FAKE_DOM）。"""
+找钮和认成功的两条页面表达式另外交给 node、配一个照 0.4.7 真界面结构搭的假页面求值（FAKE_DOM）。
+只读审查（review-r43a）之后补三种情形：左栏里藏着一颗没画出来的、标成当前页的 Team 钮；Team 那一项后面还有一颗同名的钮；
+开着 Team 里某个 Bot 的详情页时左栏仍标着 Team（已知局限，写成测试）。"""
 import os
 import re
 import subprocess
@@ -48,12 +50,17 @@ const body = el("body", {}, "", R(0, 0, 1320, 860))
 const row = el("button", {}, "Team\nOn it…", R(12, 256, 255, 44)); link(row, [el("span", { class: "bt-title" }, "Team", R(16, 258, 60, 18))])
 link(body, [el("div", { class: "bt-leftcol" }, "", R(0, 0, 290, 860), [el("div", { class: "bt-side" }, "", R(0, 230, 290, 300), [el("div", { role: "region", class: "bt-list" }, "", R(8, 236, 280, 250), [row])])]),
              el("main", { class: "dsb-main" }, "", R(290, 0, 1030, 860), [el("div", { class: "dsb-head" }, "", R(290, 0, 1030, 60), [el("div", { class: "bt-head" }, "", R(360, 8, 900, 44), [el("button", {}, "Team\nMemory updated", R(582, 16, 115, 28))])])])])
-const navBtn = (text, y, current) => el("button", { type: "button", class: "bt-settings-item", ...(current ? { "aria-current": "page" } : {}) }, text, R(121, y, 187, 34))
+const navBtn = (text, y, current, rect) => el("button", { type: "button", class: "bt-settings-item", ...(current ? { "aria-current": "page" } : {}) }, text, rect === undefined ? R(121, y, 187, 34) : rect)
+const onTeam = scenario === "team-page" || scenario === "detail-page"      // detail-page：开着 Team 里「Team」这个 Bot 的详情页，左栏仍把 Team 标成当前页
 const nav = link(el("nav", { class: "bt-settings-nav" }, "", R(109.5, 140, 211, 520)), [
-  navBtn("Overview", 148, scenario !== "team-page"), navBtn("Account", 190, false), navBtn("Team\n3", 322, scenario === "team-page")])
+  ...(scenario === "hidden-current" ? [navBtn("Team\n3", 322, true, null)] : []),      // hidden-current：左栏最前面藏着一颗没画出来的、标成当前页的 Team 钮
+  navBtn("Overview", 148, !onTeam), navBtn("Account", 190, false), navBtn("Team\n3", 322, onTeam),
+  ...(scenario === "two-in-nav" ? [navBtn("Team\n2", 500, false)] : [])])      // two-in-nav：Team 那一项后面还有一颗第一行也是 Team 的钮
 const page = scenario === "team-page"
   ? link(el("div", { class: "bt-settings-page" }, "", R(322, 60, 890, 780)), [el("h2", {}, "Team", R(350, 90, 100, 30)),
       el("div", { class: "bt-main-bots" }, "", R(350, 200, 500, 300), [el("button", {}, "Chief\nglm-5.3-flash", R(367, 240, 120, 60)), el("button", {}, "TeamTools\nglm-5.3-flash", R(475, 240, 120, 60)), el("button", {}, "Team\nglm-5.3-flash", R(613, 240, 120, 60))])])
+  : scenario === "detail-page" ? link(el("div", { class: "bt-settings-page" }, "", R(322, 60, 890, 780)), [el("h2", {}, "Team", R(350, 90, 100, 30)), el("h3", {}, "Profile", R(350, 140, 60, 24)),
+      el("div", { class: "bt-ov-team" }, "", R(350, 170, 500, 130), [el("button", {}, "Team\nglm-5.3-flash", R(657, 174, 146, 116))])])
   : link(el("div", { class: "bt-settings-page" }, "", R(322, 60, 890, 780)), [el("h2", {}, "Overview", R(350, 90, 120, 30)), el("h3", {}, "Team", R(350, 140, 60, 24)),
       el("div", { class: "bt-ov-team" }, "", R(350, 170, 500, 130), [el("button", {}, "TeamTools\nglm-5.3-flash", R(504, 174, 146, 116)), el("button", {}, "Team\nglm-5.3-flash", R(657, 174, 146, 116))])])
 if (scenario !== "no-dialog") link(body, [el("div", { class: "bt-settings-layer" }, "", R(110, 60, 1100, 740), [el("div", { role: "dialog", class: "bt-settings" }, "", R(110, 60, 1100, 740), [el("div", { class: "bt-settings-rail" }, "", R(110, 60, 211, 740), [nav]), el("div", { class: "bt-settings-main" }, "", R(321, 60, 889, 740), [page])])])])
@@ -117,6 +124,25 @@ class GotoTeam(unittest.TestCase):
         self.assertIn('document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button[aria-current=page]")', t)
         self.assertIn('=== "Team" ? "team" : "no"', t)
         self.assertNotIn("h1,h2,h3,[class*=title]", t)
+
+    def test_a_hidden_button_marked_as_the_current_page_does_not_count(self):
+        """左栏里藏着一颗没画出来的、标成当前页的 Team 钮（可见的那颗标的是 Overview）：认成功要回 no。
+        （只读审查 review-r43a 的变异 mA：拿掉认成功那一条的可见过滤，补这条之前没有测试变红。）"""
+        _, ok = self.exprs()
+        self.assertEqual(self.run_dom("hidden-current", ok), '"no"')
+
+    def test_only_the_first_team_button_in_the_left_nav_is_picked(self):
+        """左栏里 Team 那一项后面还有一颗第一行也是 Team 的钮：取第一个（215 339），不取最后一个。
+        （review-r43a 的变异 mB：all[0] 换成 all.at(-1)，补这条之前只靠一条静态断言钉着。）"""
+        xy, _ = self.exprs()
+        self.assertEqual(self.run_dom("two-in-nav", xy), '"215 339"')
+
+    def test_on_a_bot_detail_page_the_left_nav_still_says_team(self):
+        """已知局限（只读审查第 3 条）：开着 Team 里某个 Bot 的详情页时，左栏仍把 Team 标成当前页——认成功这一个条件是必要的、不是充分的。
+        现在判得对靠的是找钮只在左栏里找（在详情页上点左栏那一项会回到 Team 列表页，见 m34 的 before-run.out）。"""
+        xy, ok = self.exprs()
+        self.assertEqual(self.run_dom("detail-page", xy), '"215 339"')
+        self.assertEqual(self.run_dom("detail-page", ok), '"team"')
 
     def test_it_does_not_click_by_loose_text_match(self):
         """左栏那一项按「第一行正好是 Team」找坐标再点，不再用探针的按文字点（它会退到「包含」，命中侧栏里名字带着 Team 的会话行）。"""

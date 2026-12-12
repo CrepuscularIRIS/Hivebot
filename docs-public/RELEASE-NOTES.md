@@ -1,3 +1,13 @@
+## 2026-12-12 · clone 失败时 git 报错里的令牌不再进输出（K-085）；文档守卫钉住「PLAN 和更新说明真的被查」（K-084）
+
+- **对你的影响**：装了 SuperAgent 增强包的用户看不到变化：产品代码、安装器、教程都没动，动的是我们自己的判据脚本和测试。规则只看报错里地址的样子：服务器在报错正文里回显令牌（不是地址的一部分）的收不住；报错里只要有一处像带令牌的地址，整段报错都换成那一句。只有一种情况的结果变了——判据脚本 clone 仓库失败时，如果 git 的报错里出现了带着用户名、令牌、查询串或片段的地址（服务器把地址重定向过去的），这一句报错不再原样写进 `00-clone.txt`，改收一句「它的报错不收」。普通的失败（仓库不存在、口令不对）照旧收 git 的报错，排错不受影响。
+- **改了什么**：`scripts/lib/clone-source.sh` 多一个函数 `clone_stderr_safe`（不是普通文件、读不到、grep 自己出错都算不安全）；干净安装实走（`ac1-walk.sh`）和演示（`scripts/demo/demo-run.sh`）clone 失败时先问它；`ac1-lib.sh` 取库时三个函数都要认。`scripts/tests/clone_source_test.py` 从 29 条到 39 条，新加的 10 条里 7 条用的是第 39 轮 K-079 实测留下的 git 原样报错（近亲）；原地址不带令牌、服务器重定向过去的那一种，只读审查者用真 git 补造了 301、302 两种。`scripts/tests/product_docs_tables_test.py` 多 1 条（K-084）。
+- **重跑**：在 `9cb10cef` 的干净检出上全量 `469 passed, 11 subtests passed in 217.95s (0:03:37)`、model_check pass=15 fail=0、入库的验收清单 14 步一致、0 步不一致（`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/pytest.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/model-check.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/accept/`）。只读审查处置的那一笔（`bf8fbe82`）多 1 条测试：在它的干净检出上全量 `470 passed, 11 subtests passed in 218.64s (0:03:38)`、model_check pass=15 fail=0，文档脚本从 c9c39f0e 挨着重放、六个文档和提交里的逐字节相同（`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/pytest-2.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/model-check-2.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/verify-2.out`）。先红后绿和变异在 `work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/tdd/`。
+- **证据**：`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/`（先红后绿、变异、全量和清单的输出、只读审查的结论）。
+- **作者的更正**：写变异驱动时出的一处错记成 H-224，现在共 224 条。
+- **只读审查**：第一笔（`9cb10cef`，review-r40a）不通过：阻塞 4 条、不阻塞 6 条（m30 的 `reviews/review-1.md`）——阻塞的 4 条都是和事实对不上的话（3 条在文档里，1 条是脚本里的报错话），第二个提交处置；改法本身它用真 git 核过是对的。第二个提交（`bf8fbe82`）的复查不通过：阻塞 2 条、不阻塞 4 条（m30 的 `reviews/recheck-1.md`），第三个提交处置；它的复查见 PR #74 正文。
+- **没做的**：K-083 还没修；路径段里带令牌的地址看不出来（KNOWN-ISSUES 的 K-085 留档里写明）；主工作区还没有快进；PR #29（Windows 11 真机实测的交付）要不要并主线，等用户答复。
+
 ## 2026-12-12 · 第 38 轮的日志和证据入库（PR #71）；合并后的回测；演示 3 遍在合并后的主线上重跑；第 39 轮收尾（PR #72 合并、合并后的回测）；K-079 实测清楚
 
 - **对你的影响**：没有。产品代码、安装器、教程都没动：PR #71 只收证据和文档（`scripts/`、`app/` 相对 PR #70 的合并提交一个字节没动），之后第 39 轮的几笔只动文档、证据和两条文档守卫的测试。

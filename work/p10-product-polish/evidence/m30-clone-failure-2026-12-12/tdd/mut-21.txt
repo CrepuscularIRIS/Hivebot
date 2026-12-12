@@ -1,0 +1,6 @@
+基线：1 passed in 0.03s
+变异 1（真正查表的那一条只查 docs/product）：1 failed in 0.04s
+变异 2（problems() 对这两个文件不读表）：1 failed in 0.03s
+变异 3（那一条把查出来的问题切成空列表）：1 failed in 0.05s
+变异 4（给那一条加 skip）：1 failed in 0.05s
+还原之后：1 passed in 0.03s

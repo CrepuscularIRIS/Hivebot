@@ -6,6 +6,8 @@
 修法：走查脚本加一个和演示脚本一样的 clone 地址开关（AC1_CLONE_URL；默认还是 README 里写的公开地址，新人照 README 走不变）；
 清单默认把被测的检出传给这两步（ACCEPT_CLONE_URL 可以改成别的地址，比如合并之后测公开仓库）。
 输出里不写本地的路径（可能是个人目录），也不写带着用户名或令牌的地址。
+clone 失败时 git 的报错收不收（K-085，第 40 轮）：只看报错本身里有没有不该写的地址——同一串非空白字符里，:// 后面有 @、? 或 # 的就不收。
+地址本身可以写、服务器却把它重定向到带令牌的地址之后又失败的，git 的报错里带着重定向后的地址，以前会原样收进输出。
 
 同轮只读审查之后返修（审查者的记录在 m26-clone-source-2026-12-11/reviews/）：
 - 「输出里怎么称呼这个地址」只留一份：scripts/lib/clone-source.sh 的 clone_kind。以前走查和清单各写一份，演示脚本没有——
@@ -35,6 +37,8 @@ SECRET = "NOT-A-REAL-SECRET-0123456789"      # 故意不像真的令牌：扫凭
 MASKED = "地址（带着用户名或令牌，不写）"
 QUERY = "地址（后面带着 ? 或 #，不写）"
 LOCAL = "本地检出"
+K079 = EVID / "m28-post-merge-71-2026-12-12/k079"     # 第 39 轮 K-079 实测留下的 git 原样报错（里面是假令牌）
+K079_TOKEN = "FAKE.token.for-K079"                   # 那一批实测用的假令牌：输出里出现它，就说明令牌进了输出
 FAKE_WALK = "work/p10-product-polish/evidence/m1-clean-install-2026-12-09/scripts/ac1-walk.sh"
 FAKE_DEMO = "scripts/demo/demo-run.sh"
 # 模拟机里不让连外网：这两个主机的 http 都指向本机一个没有服务的口（clone 那条命令要是又写死公开地址，或者用例给的是一个地址，
@@ -84,8 +88,9 @@ class Tmp(unittest.TestCase):
         self.tmp = os.path.realpath(tempfile.mkdtemp(prefix="k075-clone-"))
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
-    def run_walk(self, url, record=None):
-        """把走查脚本里 clone 那几行原样拿出来，接在真的 ac1-lib.sh 后面跑。给了 record 就用一个只记参数的 user 代替真的。"""
+    def run_walk(self, url, record=None, fail_with=None):
+        """把走查脚本里 clone 那几行原样拿出来，接在真的 ac1-lib.sh 后面跑。给了 record 就用一个只记参数的 user 代替真的；
+        给了 fail_with（一个文件的路径），第一次 user（clone）不出声地失败：把那个文件的内容打到标准错误，退出码 128。"""
         fragment = span(WALK.read_text(encoding="utf-8"), 'AC1_CLONE_URL="', lambda l: l.startswith('REPO_SHA="$(user '))
         script = textwrap.dedent('''
             set -u
@@ -96,6 +101,7 @@ class Tmp(unittest.TestCase):
             mkdir -p "$SIM_HOME"
             printf '%s' "$(cat "$4")" > "$SIM_HOME/.gitconfig"
             REC="$3"; if [ -n "$REC" ]; then user() { { printf -- '--\\n'; printf 'ARG=<%s>\\n' "$@"; } >> "$REC"; }; fi
+            FAIL_TEXT="$5"; DID=0; if [ -n "$FAIL_TEXT" ]; then user() { if [ "$DID" = 0 ]; then DID=1; cat "$FAIL_TEXT" >&2; fi; return 128; }; fi
         ''') + fragment + textwrap.dedent('''
             printf 'SHA=%s\\nFAILS=%s\\nKIND=%s\\n' "$REPO_SHA" "$FAILS" "$CLONE_KIND"
         ''')
@@ -103,21 +109,22 @@ class Tmp(unittest.TestCase):
         proxy = Path(self.tmp) / "proxy.gitconfig"
         proxy.write_text(DEAD_PROXY, encoding="utf-8")
         env = dict(os.environ, AC1_CLONE_URL=url)
-        r = subprocess.run(["bash", "-c", script, "t", str(ac1), str(LIB), str(record or ""), str(proxy)], env=env,
+        r = subprocess.run(["bash", "-c", script, "t", str(ac1), str(LIB), str(record or ""), str(proxy), str(fail_with or "")], env=env,
                            capture_output=True, text=True, timeout=120)
         log = ac1 / "walk.log"
         r.everything = r.stdout + r.stderr + read(log) + read(ac1 / "steps" / "00-clone.txt")
         return r
 
-    def run_demo(self, url):
+    def run_demo(self, url, fail_with=None):
         """把演示脚本里 clone 那一段（从开关那一行到取 clone 下来的目录之前）和它自己的 user() 原样拿出来，接在真的 ac1-lib.sh 后面跑。
-        演示脚本会先删掉模拟机的 home 再建，所以「不让连外网」那份 git 配置由包了一层的 user() 在每条命令之前放回去（测试员的仪器）。"""
+        演示脚本会先删掉模拟机的 home 再建，所以「不让连外网」那份 git 配置由包了一层的 user() 在每条命令之前放回去（测试员的仪器）。
+        给了 fail_with（一个文件的路径），第一次 user（clone）不出声地失败：把那个文件的内容打到标准错误，退出码 128。"""
         text = DEMO.read_text(encoding="utf-8")
         user_fn = span(text, "user() {", lambda l: l == "}")
         fragment = cut(text, 'DEMO_CLONE_URL="${DEMO_CLONE_URL:-', lambda l: l.startswith("CLONE_DIR="))
         script = textwrap.dedent('''
             set -u
-            RUN="$1"; AC1="$RUN"; export AC1; APPIMAGE="$RUN/dummy-appimage"; export APPIMAGE; PROXY_FILE="$3"
+            RUN="$1"; AC1="$RUN"; export AC1; APPIMAGE="$RUN/dummy-appimage"; export APPIMAGE; PROXY_FILE="$3"; FAIL_TEXT="$4"; DID=0
             echo x > "$APPIMAGE"; mkdir -p "$RUN/steps"
             . "$2"
             since() { echo 0; }
@@ -127,14 +134,14 @@ class Tmp(unittest.TestCase):
             v_abort() { mark "ABORTED：$*"; }
         ''') + user_fn + textwrap.dedent('''
             eval "$(declare -f user | sed '1s/^user/user_real/')"
-            user() { cat "$PROXY_FILE" > "$CLONE_HOME/.gitconfig" 2>/dev/null; user_real "$@"; }
+            user() { cat "$PROXY_FILE" > "$CLONE_HOME/.gitconfig" 2>/dev/null; if [ -n "$FAIL_TEXT" ] && [ "$DID" = 0 ]; then DID=1; cat "$FAIL_TEXT" >&2; return 128; fi; user_real "$@"; }
         ''') + fragment + textwrap.dedent('''
             printf 'SHA=%s\\nKIND=%s\\n' "$REPO_SHA" "$CLONE_KIND"
         ''')
         proxy = Path(self.tmp) / "proxy.gitconfig"
         proxy.write_text(DEAD_PROXY, encoding="utf-8")
         env = dict(os.environ, DEMO_CLONE_URL=url)
-        r = subprocess.run(["bash", "-c", script, "t", str(self.tmp), str(LIB), str(proxy)], env=env, capture_output=True, text=True, timeout=120)
+        r = subprocess.run(["bash", "-c", script, "t", str(self.tmp), str(LIB), str(proxy), str(fail_with or "")], env=env, capture_output=True, text=True, timeout=120)
         r.everything = r.stdout + r.stderr + read(Path(self.tmp) / "demo.log") + read(Path(self.tmp) / "steps" / "00-clone.txt")
         return r
 
@@ -207,7 +214,8 @@ class CloneKindLib(unittest.TestCase):
         lib = LIB.read_text(encoding="utf-8")
         self.assertIn('scripts/lib/clone-source.sh', lib)
         self.assertIn("declare -F clone_kind", lib)
-        self.assertIn("declare -F clone_failed_note", lib)       # 两个函数都要认：失败时靠后一个换掉 git 的报错
+        self.assertIn("declare -F clone_failed_note", lib)       # 三个函数都要认：失败时先问 clone_stderr_safe，再靠后一个换掉 git 的报错
+        self.assertIn("declare -F clone_stderr_safe", lib)
         self.assertIn('scripts/lib/clone-source.sh', ACCEPT.read_text(encoding="utf-8"))
         self.assertIn("declare -F clone_kind", ACCEPT.read_text(encoding="utf-8"))
 
@@ -538,3 +546,99 @@ class ChecklistCloneSource(Tmp):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CloneFailureOutput(Tmp):
+    """K-085（第 40 轮）：clone 失败时 git 的报错收不收，只看报错本身里有没有不该写的地址。
+    用的报错是第 39 轮 K-079 实测留下的原样输出（m28 的 k079/）：那一次地址本身带着查询串里的令牌，被 clone_kind 挡住了；
+    地址本身不带令牌、服务器把它重定向到带令牌的地址之后又失败的，以前没有防护——报错里带着重定向后的地址，会原样收进输出。"""
+    REDIRECT = K079 / "http-redirect" / "stderr.txt"       # 报错两行都带着令牌（「asked for」「redirect」）
+    NOT_FOUND = K079 / "http-404" / "stderr.txt"           # 普通的失败：仓库不存在，报错里只有不带令牌的地址
+    WRONG_TOKEN = K079 / "https-userinfo-wrong" / "stderr.txt"   # 口令不对：git 自己把用户名和令牌去掉了
+    FRAGMENT = K079 / "http-fragment" / "stderr.txt"       # 地址里带着片段：片段原样打印
+    PLAIN = "https://example.invalid/o/r.git"              # 地址本身可以写（不带令牌）
+
+    def lib_says(self, text):
+        f = Path(self.tmp) / "stderr.txt"
+        f.write_text(text, encoding="utf-8")
+        r = subprocess.run(["bash", "-c", '. "$1"; clone_stderr_safe "$2" && echo SAFE || echo UNSAFE', "t", str(CLONE_LIB), str(f)],
+                           capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(r.stderr, "")
+        return r.stdout.strip()
+
+    def test_a_report_that_names_a_redirected_address_with_a_token_is_not_kept(self):
+        self.assertEqual(self.lib_says(self.REDIRECT.read_text(encoding="utf-8")), "UNSAFE")
+
+    def test_a_report_that_names_an_address_with_a_username_or_a_fragment_is_not_kept(self):
+        self.assertEqual(self.lib_says(self.FRAGMENT.read_text(encoding="utf-8")), "UNSAFE")
+        self.assertEqual(self.lib_says("Cloning into 'clone'...\nfatal: unable to access 'https://user:" + SECRET
+                                       + "@example.invalid/o/r.git/': The requested URL returned error: 403\n"), "UNSAFE")
+
+    def test_an_ordinary_failure_is_still_kept(self):
+        # 排错要靠 git 的报错：仓库不存在、口令不对这两种，报错里的地址不带令牌（用户名和令牌 git 自己去掉了）
+        for f in (self.NOT_FOUND, self.WRONG_TOKEN):
+            with self.subTest(which=f.parent.name):
+                text = f.read_text(encoding="utf-8")
+                self.assertNotIn(K079_TOKEN, text)
+                self.assertEqual(self.lib_says(text), "SAFE")
+
+    def test_it_fails_closed_when_the_report_cannot_be_read(self):
+        r = subprocess.run(["bash", "-c", '. "$1"; clone_stderr_safe "$2/no-such-file.txt" && echo SAFE || echo UNSAFE', "t", str(CLONE_LIB), str(Path(self.tmp))],
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "UNSAFE")
+
+    def test_a_directory_is_not_safe_either(self):
+        # 只读审查的不阻塞第 6 条：grep 自己出错（比如传进来的是目录）时，以前那一行取反之后当成「没有不安全的地址」
+        r = subprocess.run(["bash", "-c", '. "$1"; clone_stderr_safe "$2" && echo SAFE || echo UNSAFE', "t", str(CLONE_LIB), str(Path(self.tmp))],
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "UNSAFE")
+
+    def test_the_walk_and_the_demo_ask_before_keeping_a_failed_clone_output(self):
+        for rel in (WALK, DEMO):
+            with self.subTest(script=str(rel.relative_to(ROOT))):
+                self.assertEqual(rel.read_text(encoding="utf-8").count("clone_stderr_safe"), 1)
+
+
+class WalkRedirectLeak(Tmp):
+    def clone_out(self):
+        return read(Path(self.tmp) / "ac1" / "steps" / "00-clone.txt")
+
+    def test_when_the_report_names_a_redirected_address_with_a_token_the_token_stays_out(self):
+        err = (K079 / "http-redirect" / "stderr.txt").read_text(encoding="utf-8")
+        r = self.run_walk("https://example.invalid/o/r.git", fail_with=err)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("FAILS=1\n", r.stdout)
+        self.assertIn("W1a git clone rc=128", r.everything)           # 是因为 clone 失败，不是别的
+        self.assertIn("KIND=https://example.invalid/o/r.git\n", r.stdout)   # 地址本身可以写，输出里照写
+        self.assertIn("git clone 失败（rc=128）。它的报错不收", self.clone_out())
+        self.assertNotIn(K079_TOKEN, r.everything)
+        self.assertNotIn("redirect:", r.everything)
+
+    def test_when_the_report_carries_no_secret_it_is_still_kept(self):
+        err = (K079 / "http-404" / "stderr.txt").read_text(encoding="utf-8")
+        r = self.run_walk("https://example.invalid/o/r.git", fail_with=err)
+        self.assertIn("W1a git clone rc=128", r.everything)
+        self.assertIn("not found", self.clone_out())
+        self.assertNotIn("它的报错不收", self.clone_out())
+
+
+class DemoRedirectLeak(Tmp):
+    def clone_out(self):
+        return read(Path(self.tmp) / "steps" / "00-clone.txt")
+
+    def test_when_the_report_names_a_redirected_address_with_a_token_the_token_stays_out(self):
+        err = (K079 / "http-redirect" / "stderr.txt").read_text(encoding="utf-8")
+        r = self.run_demo("https://example.invalid/o/r.git", fail_with=err)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertIn("KIND=https://example.invalid/o/r.git\n", r.stdout)
+        self.assertRegex(r.everything, r"(?m)^  FAIL clone 失败 rc=128：git clone 失败")
+        self.assertIn("ABORTED", r.everything)
+        self.assertNotIn(K079_TOKEN, r.everything)
+        self.assertNotIn("redirect:", r.everything)
+
+    def test_when_the_report_carries_no_secret_it_is_still_kept(self):
+        err = (K079 / "http-404" / "stderr.txt").read_text(encoding="utf-8")
+        r = self.run_demo("https://example.invalid/o/r.git", fail_with=err)
+        self.assertRegex(r.everything, r"(?m)^  FAIL clone 失败 rc=128：[^\n]*not found")
+        self.assertNotIn("它的报错不收", r.everything)

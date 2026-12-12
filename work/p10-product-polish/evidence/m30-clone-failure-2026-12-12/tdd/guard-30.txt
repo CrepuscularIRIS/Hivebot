@@ -1,0 +1,2 @@
+1) 重复的键（拿第四个提交里的 mk30.py 试）：rc=0；重复的键：响了 ['recheck-2.md']
+2) sha256（在拷贝里把 reviews/recheck-2.md 换成第四个提交里那份，干跑 mk30.py）：响了，rc=1

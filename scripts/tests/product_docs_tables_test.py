@@ -6,12 +6,14 @@
 # 第 39 轮第一次复核之后又钉两处：ACCEPTANCE §4 证据目录索引第三格里的提交短号（全是数字的不算）和版本号要在那一页自己的文件里找得到
 # （第二次复核之后收紧：第三格里所有短号、所有版本号，不算 reviews/、tdd/ 两个子目录）；幻觉日志版本行的「覆盖到」不许早于
 # work/LOG.md 里最晚的带日期小节（改了表却没改日期，出过两次；第二次复核之后改成取所有以日期开头的二级标题里最大的）。
+# 第 40 轮（K-084）：把「PLAN 和更新说明真的被查」也钉住——读这两个文件的时候各塞一张坏表，查一遍必须报出来。
 import os
 import re
 import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent.parent
 # 第四次复核指出 work/p10-product-polish/PLAN.md 有一行多出一格（结尾竖线后面又接了一句），守卫没看着它；
@@ -65,6 +67,10 @@ def problems(path):
             if got != width:
                 out.append(path.name + ":" + str(number) + " 有 " + str(got) + " 格，表头是 " + str(width) + " 格")
     return out
+
+
+def problems_in_scope():
+    return [p for doc in DOCS for p in problems(doc)]
 
 
 _PAGE = {}
@@ -142,7 +148,7 @@ class Tables(unittest.TestCase):
         self.assertTrue(DOCS)
 
     def test_every_row_has_the_header_width(self):
-        found = [p for doc in DOCS for p in problems(doc)]
+        found = problems_in_scope()
         self.assertEqual(found, [])
 
 
@@ -150,6 +156,35 @@ class Tables(unittest.TestCase):
         # 第五次复核指出：把范围缩回 docs/product，其余 12 条照样全过，往 PLAN.md 里注入坏行也不报。范围本身要钉住。
         self.assertIn(ROOT / "work" / "p10-product-polish" / "PLAN.md", DOCS)
         self.assertIn(ROOT / "docs-public" / "RELEASE-NOTES.md", DOCS)
+
+    def test_a_broken_table_in_the_plan_or_the_release_notes_is_really_reported(self):
+        # K-084（第 38 轮第六次复核指出）：上面那条只钉住「在名单里」，没钉住「真的被查」——让真正查表的那条跳过这两个文件，
+        # 或者读不到它们的表，其余照样全过。读这两个文件的时候各塞一张坏表（只在读取时换，不动仓库里的文件），查一遍必须报出来。
+        bad = chr(10) + "| 甲 | 乙 |" + chr(10) + "|---|---|" + chr(10) + "| 只有一格 |" + chr(10)
+        targets = {ROOT / "work" / "p10-product-polish" / "PLAN.md", ROOT / "docs-public" / "RELEASE-NOTES.md"}
+        real = Path.read_text
+
+        def read_with_a_broken_table(path, *args, **kwargs):
+            text = real(path, *args, **kwargs)
+            return text + bad if path in targets else text
+
+        with mock.patch.object(Path, "read_text", read_with_a_broken_table):
+            found = problems_in_scope()
+        self.assertEqual(sorted(f.split(":")[0] for f in found), ["PLAN.md", "RELEASE-NOTES.md"], found)
+        # 真正查表的那一条也要真的报（只读审查指出：只在源代码里找字样不够——切成空列表、加 skip 都能骗过）。
+        # 直接调那一条测试：读的时候塞了坏表，它必须抛 AssertionError，话里提到这两个文件。
+        # 它要是被 skip 了，直接调会抛 SkipTest，整条测试会被记成「跳过」而不是红——所以接住它，判不过。
+        reported = None
+        with mock.patch.object(Path, "read_text", read_with_a_broken_table):
+            try:
+                Tables("test_every_row_has_the_header_width").test_every_row_has_the_header_width()
+            except AssertionError as error:
+                reported = str(error)
+            except unittest.SkipTest:
+                self.fail("真正查表的那一条被跳过了")
+        self.assertIsNotNone(reported, "真正查表的那一条没有报出这张坏表")
+        for name in ("PLAN.md", "RELEASE-NOTES.md"):
+            self.assertIn(name, reported)
 
     def test_hallucination_log_category_counts_match_rows(self):
         # 第 23 轮加：往主表加了七行、分类计数表却把「工具误用」多写了一条（H-53）。

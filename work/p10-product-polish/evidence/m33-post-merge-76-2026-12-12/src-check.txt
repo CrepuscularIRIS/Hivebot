@@ -1,0 +1,5 @@
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m33-post-merge-76-2026-12-12/patches/mk33.py（sha256 前 16 位 ce5317dd37028fa5）；在 /tmp/bot-wt/r42 上干跑；2026-12-12 11:41:32。改法：拿掉来源清单里第一个 patches/ 条目所在的整行。
+没改过的干跑：rc=0；这一页和重出来的一样（108 行，26 个文件）
+拿掉的条目：patches/mk33.py
+改坏的干跑：rc=1；断言信息是「目录里有、来源清单里没有的文件」2 处；AssertionError: ('m33 的 patches/ 目录里有、来源清单里没有的文件（来源清单是不是被改掉了？）', ['mk33.py'])
+结论：拦住了

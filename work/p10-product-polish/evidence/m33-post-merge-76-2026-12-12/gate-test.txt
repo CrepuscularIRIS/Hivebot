@@ -1,0 +1,15 @@
+对照提交 2c286ca7（改前，没有 trap；取自它的 m32 入库脚本）；改后取自 /tmp/r43-run/build-43.sh（9 行）。2026-12-12 11:33:55 跑的；每一条都是新开的临时小仓。
+rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list --porcelain 的条数（起跑前 → 收尾后）；「留下的」是这个临时小仓自己登记、收尾后还在的那个；暂存的树看 git write-tree 前后。
+old pass：通过；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 BLOCK-DONE
+old early-exit：不过（rc=1）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 提交前核对：FAIL
+old missing：不过（rc=1）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 提交前核对：FAIL
+old sigterm：不过（rc=143）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 
+old sigint：不过（rc=130）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 
+old sigkill：不过（rc=137）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 
+new pass：通过；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 BLOCK-DONE
+new early-exit：不过（rc=1）；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 检出不干净
+new missing：不过（rc=1）；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 bash: /tmp/bot-wt/verify-tmp.Pvapn7/work
+new sigterm：不过（rc=143）；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 Terminated
+new sigint：不过（rc=130）；worktree 回到 1；自己登记的、收尾后还在的 worktree 0；暂存的树前后相同；用时 0.1s；最后一步 
+new sigkill：不过（rc=137）；worktree 留下（1 → 2）；自己登记的、收尾后还在的 worktree 1；暂存的树前后相同；用时 0.1s；最后一步 
+收尾：十二个临时小仓都删了；别的会话的 verify-tmp.*、gate-tmp.* 没碰；整遍用时 2.1s

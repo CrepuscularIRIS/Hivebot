@@ -1,0 +1,6 @@
+scripts/ app/ 相对 f00298eb 的改动：[]
+全量：470 passed, 11 subtests passed in 216.39s (0:03:36) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.20s guards rc=0 
+检出是否干净：[] 负载 6.29 6.06 6.12 11:20:33
+driver rc=0

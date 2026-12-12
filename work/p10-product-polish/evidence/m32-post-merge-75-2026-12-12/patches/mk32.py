@@ -22,12 +22,18 @@ SRC = [("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.tx
        ("driver.out", P + "driver.out"), ("sums.txt", P + "sums.txt"), ("verify.stdout", P + "verify.stdout"),
        ("verify-r41.out", P + "verify/verify.out"), ("pr-merge.json", P + "pr-merge.json"),
        ("reviews/recheck41-2.md", R + "keep/recheck41-2.md"), ("reviews/recheck41-2-prompt.md", R + "keep/recheck41-2-prompt.md"),
+       ("reviews/review-1.md", R + "keep/review42-1.md"), ("reviews/review42-1-prompt.md", R + "keep/review42-1-prompt.md"),
        ("patches/mk32.py", Q + "mk32.py"), ("patches/docs-r42a.py", Q + "docs-r42a.py"), ("patches/build-42.sh", Q + "build-42.sh"),
-       ("patches/verify-r42.sh", Q + "verify-r42.sh"), ("patches/msg-r42a.txt", Q + "msg-r42a.txt"), ("patches/msg-r42a0.txt", Q + "msg-r42a0.txt")]
-DESC = {"mk32.py": "入库和写这一页", "docs-r42a.py": "改文档的脚本", "build-42.sh": "入库脚本（往 reviews/ 放新文件之前先查目标路径；五个文档先退回基线再重放）",
-        "verify-r42.sh": "核对文档脚本：从 d4dee199 重放，四个文档要和提交里的逐字节相同", "msg-r42a.txt": "第二个提交的提交说明", "msg-r42a0.txt": "第一个提交（m31 的 build-41.sh 注释改正）的提交说明"}
-REV = {"recheck41-2.md": "第 41 轮第二次复查的结论（review-r41a，在 df62f178 上）", "recheck41-2-prompt.md": "它的任务书"}
-REV_SHA = {"recheck41-2.md": "2baf011679e3f8e5", "recheck41-2-prompt.md": "d3a9b776eb577dd0"}
+       ("patches/verify-r42.sh", Q + "verify-r42.sh"), ("patches/msg-r42a.txt", Q + "msg-r42a.txt"), ("patches/msg-r42a0.txt", Q + "msg-r42a0.txt"),
+       ("patches/docs-r42b.py", Q + "docs-r42b.py"), ("patches/msg-r42b0.txt", Q + "msg-r42b0.txt"), ("patches/msg-r42b.txt", Q + "msg-r42b.txt")]
+DESC = {"mk32.py": "入库和写这一页", "docs-r42a.py": "改文档的脚本", "build-42.sh": "入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖）",
+        "verify-r42.sh": "核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同", "msg-r42a.txt": "第二个提交的提交说明", "msg-r42a0.txt": "第一个提交（m31 的 build-41.sh 注释改正）的提交说明",
+        "docs-r42b.py": "处置只读审查的文档脚本", "msg-r42b0.txt": "第三个提交（m31 的两处说法改正）的提交说明", "msg-r42b.txt": "第四个提交的提交说明"}
+REV = {"recheck41-2.md": "第 41 轮第二次复查的结论（review-r41a，在 df62f178 上）", "recheck41-2-prompt.md": "它的任务书",
+       "review-1.md": "这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a）", "review42-1-prompt.md": "它的任务书"}
+REV_SHA = {"recheck41-2.md": "2baf011679e3f8e5", "recheck41-2-prompt.md": "d3a9b776eb577dd0", "review-1.md": "bca7df193a2d9de7", "review42-1-prompt.md": "5f13839aa347970b"}
+REV_SRC = {"recheck41-2.md": R + "keep/recheck41-2.md", "recheck41-2-prompt.md": R + "keep/recheck41-2-prompt.md", "review-1.md": R + "keep/review42-1.md", "review42-1-prompt.md": R + "keep/review42-1-prompt.md"}
+REV_MTIME = {"review-1.md": "08:36:24", "review42-1-prompt.md": "08:10:55"}      # 原件（/tmp/r42-review/ 下）的修改时间，作者拷贝之前 stat 读到的；拷贝的修改时间不是这个
 def _dup_keys(src):
     import ast
     dups = []
@@ -71,15 +77,27 @@ CT = int(git("show", "-s", "--format=%ct", MC))
 LOC = datetime.datetime.fromtimestamp(CT).strftime("%H:%M:%S")
 assert LOC == "07:53:10", LOC          # 机器当地时间；gh 的 mergedAt 2026-12-12T12:53:10Z 也是 07:53:10
 assert rd(R + "keep/recheck41-2.md").count(NL) == 41 and rd(R + "keep/recheck41-2.md").rstrip(NL).endswith("结论：不阻塞通过")
+import re as _re
+_ms = _re.search(r"(2026-12-12 \d\d:\d\d:\d\d)", PSTART)
+assert _ms and _ms.group(1)[11:] == "07:54:52", PSTART            # 全量起跑的时刻（pytest.txt 头一行）
+START = _ms.group(1)[11:]
+_me = _re.search(r"(\d\d:\d\d:\d\d)$", [l for l in drv.split(NL) if l.startswith("检出是否干净")][0].strip())
+assert _me and _me.group(1) == "07:58:35"
+END = _me.group(1)                                                   # 驱动收尾的时刻（driver.out 末尾那一行）
+NCOM = int(git("rev-list", "--count", PM + ".." + SH))
+FIRST = git("rev-list", "--reverse", PM + ".." + SH).split(NL)[0][:8]
+assert NCOM == 5 and FIRST == "9eb7fa4d", (NCOM, FIRST)
+assert rd(R + "keep/review42-1.md").count(NL) == 155 and rd(R + "keep/review42-1.md").startswith("审查 PR #76")
 REVIEW = rd(Q + "m32-review.txt").strip() if os.path.exists(Q + "m32-review.txt") else "还没有请。"
 OWN = rd(Q + "m32-own-review.txt").strip() if os.path.exists(Q + "m32-own-review.txt") else "还没有请。"
+LOGCMD = 'git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 6'   # 和下面 git(...) 实际传的参数一致
 MERGE = NL.join([
     "PR #75（第 41 轮第一笔）的合并记录。mk32.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那一行带着提交自己的时区（合并提交是 +08:00，这一个提交的作者是 -05:00），换算过来才是机器当地时间。",
     "合并提交：" + git("rev-parse", MC) + "（提交时刻 07:53:10；gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，也是 07:53:10）",
     "父提交：" + PAR[0] + "（main，PR #74 的合并提交 " + PM + "）、" + PAR[1] + "（PR #75 的头 " + SH + "）",
     "树：" + TREE[0] + "（合并提交）、" + TREE[1] + "（" + SH + "）；相同",
     FENCE,
-    "$ git log --format=%h %p %ad %s --date=format:%m-%d_%H:%M:%S -n 6 " + MC,
+    "$ " + LOGCMD + " " + MC,          # 写出来的命令就是下面真跑的那一条
     git("log", "--format=%h %p %ad %s", "--date=format:%m-%d %H:%M:%S", "-n", "6", MC),
     FENCE,
     "gh pr view 75 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：",
@@ -92,17 +110,18 @@ L = []
 def A(s): L.append(s)
 A("# m32 · PR #75 合并后的回测；第 41 轮第二次复查的结论和任务书")
 A("")
-A("这一页（第 42 轮第一笔）记三样，都是作者跑的、在合并提交 " + T(MC) + " 的干净检出上出的：PR #75 的合并记录；合并之后的回测；第 41 轮第二次复查（review-r41a，在 " + T(SH) + " 上）的结论和任务书。"
-  "数都从输出文件和 git 里读（" + T("patches/mk32.py") + "）。" + T("reviews/") + " 的每个文件记了入库时的 sha256 前 16 位，重出这一页时核对。"
+A("这一页（第 42 轮第一笔）记三样：PR #75 的合并记录（" + T("patches/mk32.py") + " 用 git 和 gh 的输出生成）；合并之后的回测（作者在合并提交 " + T(MC) + " 的干净检出上跑的）；第 41 轮第二次复查（review-r41a，在 " + T(SH) + " 上做的）的结论和任务书。"
+  "回测的数、起止时刻、提交数都从输出文件和 git 里读。" + T("reviews/") + " 的每个文件记了入库时的 sha256 前 16 位，重出这一页时核对；审查者原件的修改时间记在第 3、4 节（入库的是拷贝，修改时间不是原件的）。"
+  "「合并前 MERGEABLE、CLEAN」是作者合并前在屏幕上看到的，没有留下输出文件。"
   "基座 DS-Bot 0.4.7（第三方开源）、界面主体、Chief、TEAM_TOOLS 是 DS-Bot 的；判据脚本、文档守卫、安装器、SuperAgent 插件、这一页是我们的。")
 A("")
 A("## 1. PR #75 合并")
 A("")
 A("1. **合并提交 " + T(MC) + "**（提交时刻 07:53:10，gh 记的 mergedAt 也是 07:53:10；父提交 " + T(PM) + "（PR #74 的合并提交）和 " + T(SH) + "（PR #75 的头）；树和 " + T(SH) + " 的相同，" + T(TREE[0][:12]) + "）。合并前核过：头是 " + T(SH) + "，MERGEABLE、CLEAN。")
-A("2. **它并进来的是第 41 轮第一笔**（五个提交，" + T("9eb7fa4d") + " 到 " + T(SH) + "）：PR #74 的合并记录和合并后的回测、第 40 轮验收清单留下的 20 张界面截图（m31）、m30 的一处用法行改正，以及两次审查的处置。只动文档和证据：相对 " + T(PM) + "，" + T("scripts/") + "、" + T("app/") + " 一个字节没动（" + T("driver.out") + " 第一行）。")
+A("2. **它并进来的是第 41 轮第一笔**（" + str(NCOM) + " 个提交，" + T(FIRST) + " 到 " + T(SH) + "）：PR #74 的合并记录和合并后的回测、第 40 轮验收清单留下的 20 张界面截图（m31）、m30 的一处用法行改正，以及两次审查的处置。只动文档和证据：相对 " + T(PM) + "，" + T("scripts/") + "、" + T("app/") + " 一个字节没动（" + T("driver.out") + " 第一行）。")
 A("3. git 和 gh 的原样输出在 " + T("merge.txt") + "。")
 A("")
-A("## 2. 合并后回测（都在 " + T(MC) + " 的干净检出上；07:54 起跑，07:58 收）")
+A("## 2. 合并后回测（都在 " + T(MC) + " 的干净检出上；" + START + " 起跑，" + END + " 收）")
 A("")
 A("| 查什么 | 结果 | 文件 |")
 A("|---|---|---|")
@@ -118,13 +137,15 @@ A("**没有重跑的**：入库的验收清单、20 单元、演示。这一笔�
 A("")
 A("## 3. 第 41 轮第二次复查（review-r41a，在 " + T(SH) + " 上）")
 A("")
-A("全文和任务书：" + T("reviews/recheck41-2.md") + "、" + T("reviews/recheck41-2-prompt.md") + "；结论 41 行，入库时的 sha256 前 16 位是 " + REV_SHA["recheck41-2.md"] + "、" + REV_SHA["recheck41-2-prompt.md"] + "。")
+A("全文和任务书：" + T("reviews/recheck41-2.md") + "、" + T("reviews/recheck41-2-prompt.md") + "；结论 41 行，入库时的 sha256 前 16 位是 " + REV_SHA["recheck41-2.md"] + "、" + REV_SHA["recheck41-2-prompt.md"] + "。结论原件的修改时间作者没有记下（拷贝时没 stat）。")
 A("")
 A(REVIEW)
 A("")
 A("## 4. 这一笔（PR #76）自己的只读审查")
 A("")
 A(OWN)
+A("")
+A("全文和任务书：" + T("reviews/review-1.md") + "、" + T("reviews/review42-1-prompt.md") + "；结论 155 行，入库时的 sha256 前 16 位是 " + REV_SHA["review-1.md"] + "、" + REV_SHA["review42-1-prompt.md"] + "；原件的修改时间是 " + REV_MTIME["review-1.md"] + "、" + REV_MTIME["review42-1-prompt.md"] + "（2026-12-12，机器当地时间；原件在 /tmp/r42-review/ 下，收尾不删）。")
 A("")
 A("## 文件表")
 A("")
@@ -162,6 +183,7 @@ for rel, src in SRC:
 if os.path.exists(D + "merge.txt"):
     assert rd(D + "merge.txt") == MERGE, "merge.txt 入库之后被换掉了"
 for k, v in REV_SHA.items():
+    assert sha16(REV_SRC[k]) == v, ("审查者原件的拷贝变了", k, sha16(REV_SRC[k]), v)
     got = sha16(D + "reviews/" + k)
     assert got == v, ("reviews/" + k + " 入库之后被换掉了：入库时是 " + v + "，现在是 " + got, k, v, got)
 cur = rd(D + "README.md") if os.path.exists(D + "README.md") else None

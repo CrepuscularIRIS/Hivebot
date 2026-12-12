@@ -1,5 +1,8 @@
 #!/usr/bin/env bash
-# 第 42 轮第一笔的入库（在 d4dee199 之上跑；可以重跑：已经一样的不动，有一份不一样的就拒绝）。哪一步失败就停。
+# 第 42 轮第一笔的入库（在 d4dee199 之上跑；可以重跑）。哪一步失败就停。
+# 重跑时哪些会被覆盖：只有 reviews/ 的文件受 put() 保护（HEAD 里已有而且和源文件不一样、工作区里有一份不一样的，都拒绝）；
+#   patches/ 和各个输出文件是 mk32.py --write 按运行目录（/tmp/r39-run、/tmp/r41-run、/tmp/r42-run）里的现状重出的，会直接覆盖——所以暂存之前把
+#   patches/ 相对 HEAD 的改动打出来（应当只有这一次有意改的）（第 42 轮只读审查：以前的头注释说成「有一份不一样的就拒绝」）。
 # 顺序：复查结论入库 → m32 重出 → 文档脚本 docs-r42a（四个文档先退回 d4dee199 再重放）→ 暂存 → 守卫 → sha256sum -c → 扫暂存行。
 set -euo pipefail
 R="$1"; cd "$R"
@@ -17,24 +20,34 @@ put() { # put <m32 里的路径> <源文件>：目标在 HEAD 里有了而且和
   if [ -e "$M32/$1" ]; then echo "拒绝：$1 工作区里已有一份不一样的"; return 1; fi
   mkdir -p "$(dirname "$M32/$1")"; cp "$2" "$M32/$1"; chmod 600 "$M32/$1"; echo "放入  $1"
 }
-# 1) 前提：工作树里只有 m32 和四个文档可以不干净
-[ -z "$(git status --porcelain | grep -v "$M32/" | grep -v -e "work/LOG.md" -e "work/p10-product-polish/PLAN.md" -e "docs/product/ACCEPTANCE.md" -e "docs-public/RELEASE-NOTES.md")" ] \
-  || { echo "m32 和四个文档之外还有改动"; git status --porcelain | grep -v "$M32/"; exit 1; }
+# 1) 前提：工作树里只有 m32 和五个文档可以不干净
+[ -z "$(git status --porcelain | grep -v "$M32/" | grep -v -e "work/LOG.md" -e "work/p10-product-polish/PLAN.md" -e "docs/product/ACCEPTANCE.md" -e "docs-public/RELEASE-NOTES.md" -e "docs/product/AI-HALLUCINATION-LOG.md")" ] \
+  || { echo "m32 和五个文档之外还有改动"; git status --porcelain | grep -v "$M32/"; exit 1; }
 python3 /tmp/r41-run/mk31.py "$R" | tail -n 1
 # 2) 第 41 轮第二次复查的结论和任务书入库（先查目标路径）
 put reviews/recheck41-2.md $run/keep/recheck41-2.md
 put reviews/recheck41-2-prompt.md $run/keep/recheck41-2-prompt.md
+put reviews/review-1.md $run/keep/review42-1.md
+put reviews/review42-1-prompt.md $run/keep/review42-1-prompt.md
 # 3) m32 重出
 python3 $Q/mk32.py "$R" --write | tail -n 1
 python3 /tmp/r32-run/mksums.py "$M32" | tail -n 1
 # 4) 文档：四个文档先退回 d4dee199 的状态，从头重放
-git checkout d4dee199 -- work/LOG.md work/p10-product-polish/PLAN.md docs/product/ACCEPTANCE.md docs-public/RELEASE-NOTES.md
+git checkout d4dee199 -- work/LOG.md work/p10-product-polish/PLAN.md docs/product/ACCEPTANCE.md docs-public/RELEASE-NOTES.md docs/product/AI-HALLUCINATION-LOG.md
 if grep -q '^## 2026-12-12 第 42 轮' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第一次入库（这一节还没有）带 --strict-first
 python3 $Q/docs-r42a.py "$R" --write $S > $Q/docs-r42a.out 2>&1 || { echo "docs-r42a 失败"; tail -n 8 $Q/docs-r42a.out; exit 1; }
 echo "docs-r42a --write $S：$(tail -n 1 $Q/docs-r42a.out)"
 if [ -n "$S" ] && [ ! -f $Q/strict-a.txt ]; then cp $Q/docs-r42a.out $Q/strict-a.txt; fi     # 第一次入库时留下的那份不覆盖
 grep -v '已有' $Q/docs-r42a.out | tail -n 16
 python3 $Q/docs-r42a.py "$R" | tail -n 1
+# 4b) 处置只读审查的文档
+if grep -qF '处置（第三个和第四个提交）' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r42b.py "$R" --write $S > $Q/docs-r42b.out 2>&1 || { echo "docs-r42b 失败"; tail -n 8 $Q/docs-r42b.out; exit 1; }
+echo "docs-r42b --write $S：$(tail -n 1 $Q/docs-r42b.out)"
+if [ -n "$S" ]; then cp $Q/docs-r42b.out $Q/strict-b.txt; fi
+grep -v '已有' $Q/docs-r42b.out | tail -n 16
+python3 $Q/docs-r42b.py "$R" | tail -n 1
+echo "入库脚本相对 HEAD 的改动（应当只有这一次有意改的）："; git diff --stat HEAD -- "$M32/patches/" | tail -n 12
 # 5) 暂存、守卫、清单、扫暂存行
 git add -A
 guards | tee $Q/guard.txt

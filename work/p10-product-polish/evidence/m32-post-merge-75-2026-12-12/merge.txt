@@ -3,7 +3,7 @@ PR #75（第 41 轮第一笔）的合并记录。mk32.py 生成。前几行的�
 父提交：51523a64b8a91246462de6d6a892848328d9eec2（main，PR #74 的合并提交 51523a64）、df62f178d31a5310594c9b88367e19a89e05ad78（PR #75 的头 df62f178）
 树：2445a6bc75bd79b1b33b3ec6b386da635fa3f1b5（合并提交）、2445a6bc75bd79b1b33b3ec6b386da635fa3f1b5（df62f178）；相同
 ```
-$ git log --format=%h %p %ad %s --date=format:%m-%d_%H:%M:%S -n 6 f00298eb
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 6 f00298eb
 f00298eb 51523a64 df62f178 12-12 20:53:10 Merge pull request #75 from CrepuscularIRIS/p10-r41-log
 df62f178 cd8975ed 12-12 07:43:28 第 41 轮第一笔（5/5）：复查（recheck41-1）4 条不阻塞的处置；H-234、H-235
 cd8975ed b76d0504 12-12 07:18:19 第 41 轮第一笔（4/4）：入库的核对脚本 verify-r41.sh 步骤顺序改正

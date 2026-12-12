@@ -1,0 +1,9 @@
+# 9cb10cef（游离检出 /tmp/bot-wt/r40m，跑之前 git status --porcelain 为空）；2026-12-12 04:49:00；负载 6.70 6.24 6.11
+全量：469 passed, 11 subtests passed in 217.95s (0:03:37) pytest rc=0   04:52:38
+model_check：pass=15 fail=0 model_check rc=0   04:52:39
+清单：accept-run rc=0  05:13:41
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 05:13:41
+和期望一致的步骤：14；不一致的步骤：0
+accept rc=0 05:13:41
+和期望一致的步骤：14；不一致的步骤：0
+收 05:13:41

@@ -7,7 +7,6 @@
 # （第二次复核之后收紧：第三格里所有短号、所有版本号，不算 reviews/、tdd/ 两个子目录）；幻觉日志版本行的「覆盖到」不许早于
 # work/LOG.md 里最晚的带日期小节（改了表却没改日期，出过两次；第二次复核之后改成取所有以日期开头的二级标题里最大的）。
 # 第 40 轮（K-084）：把「PLAN 和更新说明真的被查」也钉住——读这两个文件的时候各塞一张坏表，查一遍必须报出来。
-import inspect
 import os
 import re
 import subprocess
@@ -172,8 +171,20 @@ class Tables(unittest.TestCase):
         with mock.patch.object(Path, "read_text", read_with_a_broken_table):
             found = problems_in_scope()
         self.assertEqual(sorted(f.split(":")[0] for f in found), ["PLAN.md", "RELEASE-NOTES.md"], found)
-        # 真正查表的那一条用的必须就是这一份范围（不然上面钉住的就不是它）
-        self.assertIn("problems_in_scope()", inspect.getsource(Tables.test_every_row_has_the_header_width))
+        # 真正查表的那一条也要真的报（只读审查指出：只在源代码里找字样不够——切成空列表、加 skip 都能骗过）。
+        # 直接调那一条测试：读的时候塞了坏表，它必须抛 AssertionError，话里提到这两个文件。
+        # 它要是被 skip 了，直接调会抛 SkipTest，整条测试会被记成「跳过」而不是红——所以接住它，判不过。
+        reported = None
+        with mock.patch.object(Path, "read_text", read_with_a_broken_table):
+            try:
+                Tables("test_every_row_has_the_header_width").test_every_row_has_the_header_width()
+            except AssertionError as error:
+                reported = str(error)
+            except unittest.SkipTest:
+                self.fail("真正查表的那一条被跳过了")
+        self.assertIsNotNone(reported, "真正查表的那一条没有报出这张坏表")
+        for name in ("PLAN.md", "RELEASE-NOTES.md"):
+            self.assertIn(name, reported)
 
     def test_hallucination_log_category_counts_match_rows(self):
         # 第 23 轮加：往主表加了七行、分类计数表却把「工具误用」多写了一条（H-53）。

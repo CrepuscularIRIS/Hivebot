@@ -588,6 +588,12 @@ class CloneFailureOutput(Tmp):
                            capture_output=True, text=True)
         self.assertEqual(r.stdout.strip(), "UNSAFE")
 
+    def test_a_directory_is_not_safe_either(self):
+        # 只读审查的不阻塞第 6 条：grep 自己出错（比如传进来的是目录）时，以前那一行取反之后当成「没有不安全的地址」
+        r = subprocess.run(["bash", "-c", '. "$1"; clone_stderr_safe "$2" && echo SAFE || echo UNSAFE', "t", str(CLONE_LIB), str(Path(self.tmp))],
+                           capture_output=True, text=True)
+        self.assertEqual(r.stdout.strip(), "UNSAFE")
+
     def test_the_walk_and_the_demo_ask_before_keeping_a_failed_clone_output(self):
         for rel in (WALK, DEMO):
             with self.subTest(script=str(rel.relative_to(ROOT))):

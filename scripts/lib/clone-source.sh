@@ -19,7 +19,8 @@
 #   clone_stderr_safe <收着 git clone 报错的文件>
 #     第 40 轮，K-085：服务器把不带令牌的地址重定向到带令牌的地址之后又失败，git 的报错里带着重定向后的地址（第 39 轮 K-079 实测过它的近亲：
 #     地址本身带令牌时，报错两行都带）。clone 失败时先问它：报错里同一串非空白字符里，:// 后面有 @（用户名或令牌）、或者有 ? 或 #
-#     （查询串、片段）的，返回 1——这种报错不收；都没有返回 0。读不到文件也返回 1（宁可少收一句排错的话，不把令牌写进输出）。
+#     （查询串、片段）的，返回 1——这种报错不收；都没有返回 0。读不到文件、不是普通文件、grep 自己出错，也都返回 1
+#     （宁可少收一句排错的话，不把令牌写进输出；只读审查指出：以前 grep 出错时取反会当成「没有」）。
 #     路径段里带令牌的地址看不出来，不在这一条里。
 #   只在 Linux 上的 git 上测过。
 clone_kind() {   # clone_kind <clone 的地址>
@@ -35,7 +36,8 @@ clone_kind() {   # clone_kind <clone 的地址>
 clone_failed_note() {   # clone_failed_note <git clone 的退出码> <clone_kind 打印的那句话>
   printf 'git clone 失败（rc=%s）。它的报错不收：里面会带着 clone 的地址（clone 来源：%s）\n' "$1" "$2"
 }
-clone_stderr_safe() {   # clone_stderr_safe <收着 git clone 报错的文件>：报错里没有不该写的地址返回 0；有，或者读不到，返回 1
-  [ -r "$1" ] || return 1
-  ! grep -qE '://[^[:space:]]*@|://[^[:space:]]*[?#]' "$1"
+clone_stderr_safe() {   # clone_stderr_safe <收着 git clone 报错的文件>：报错里没有不该写的地址返回 0；有、读不到、不是普通文件，返回 1
+  [ -f "$1" ] && [ -r "$1" ] || return 1
+  grep -qE '://[^[:space:]]*@|://[^[:space:]]*[?#]' "$1" && return 1
+  [ "$?" = 1 ]      # 走到这里 $? 是 grep 的退出码：1 是没有匹配（安全），2 是 grep 自己出错（不安全）
 }

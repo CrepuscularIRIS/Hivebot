@@ -1,0 +1,3 @@
+=========================== short test summary info ============================
+FAILED scripts/tests/clone_source_test.py::CloneFailureOutput::test_a_directory_is_not_safe_either
+1 failed, 38 passed, 7 subtests passed in 3.88s

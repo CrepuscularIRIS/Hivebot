@@ -141,7 +141,10 @@ A("## 截图")
 A("")
 cnt = lambda sub: sum(1 for p in (M / "run" / sub).rglob("*.png"))
 SHOTS = os.environ.get("M27_SHOTS", "@@SHOTS@@")     # 看过这一遍的 3 张截图之后用环境变量给进来；真跑时不许留着
-A("%d 张，都在 run/ 下：清单的 shots/ %d 张，干净安装走查的 %d 张，演示的 %d 张。%s" % (F["npng"], cnt("shots"), cnt("clean-install-walk"), cnt("demo"), SHOTS))
+A("%d 张，都在 run/ 下：清单的 shots/ %d 张，干净安装走查的 %d 张，演示的 %d 张。" % (F["npng"], cnt("shots"), cnt("clean-install-walk"), cnt("demo")))
+A("")
+for _l in SHOTS.split(chr(10)):     # 说明是一行一条；第一条要另起一行，不能接在计数句后面
+    A(_l)
 assert STANDIN or "@@" not in SHOTS, "截图的说明还没给"
 A("")
 A("## 没做的")

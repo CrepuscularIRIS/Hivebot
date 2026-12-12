@@ -58,9 +58,15 @@
 
 ## 截图
 
-24 张，都在 run/ 下：清单的 shots/ 13 张，干净安装走查的 3 张，演示的 8 张。- `clean-install-walk/shots/03-chief-opening.png`：从公开仓库克隆之后装好的 DS Bot 窗口，侧栏「SuperAgent 记账」、Chief〔Chief of Staff〕，8:49 PM 英语开场「Hi! I'm Chief, your team's Chief of Staff — I'll run the crew: creating specialists, handing out work, and reporting back. / Anything that needs a decision comes to me first, so you only have to make the call. / What should the team help with first?」——没有人格字样。
+24 张，都在 run/ 下：清单的 shots/ 13 张，干净安装走查的 3 张，演示的 8 张。
+
+- `clean-install-walk/shots/03-chief-opening.png`：从公开仓库克隆之后装好的 DS Bot 窗口，侧栏「SuperAgent 记账」、Chief〔Chief of Staff〕，8:49 PM 英语开场「Hi! I'm Chief, your team's Chief of Staff — I'll run the crew: creating specialists, handing out work, and reporting back. / Anything that needs a decision comes to me first, so you only have to make the call. / What should the team help with first?」——没有人格字样。
 - `demo/run-1/main-path/shots/04-result.png`：群「You, Chief, Recorder-A」：人请 Chief 派 Recorder-A 建 classroom-A.txt（只写一行 HIVEBOT-A-OK），Chief 8:53 PM「收到，我把任务派给 Recorder-A。」并派出，Recorder-A「我来创建 classroom-A.txt 并写入 HIVEBOT-A-OK，然后在群里回复文件名。」「文件已创建。先确认内容无误，然后在群里回复文件名。」（1 file changed +1 classroom-A.txt），Chief「任务完成 ✅ classroom-A.txt 已在团队工作区创建，内容仅一行 HIVEBOT-A-OK（13 字节，含行尾换行）。我已亲自读回校验无误，Recorder-A 也在群里回复了文件名。」
 - `shots/foot/02-plugins.png`：Plugins 页 5 installed，Installed plugins 里 SuperAgent（Hivebot's record-keeping plugin for your Bot tea…）开关开着。
+
+## 只读审查（合并后，审这个日志提交）
+
+**第七次复核（同一位审查者，在 af556adb 上，审这个日志提交，21:01–21:09；结论在 reviews/recheck-7.md）：通过；必改 0 条，不阻塞 2 条，可以合并。** 它逐个到入库的输出里核过这一页的数（14 步一致、repo、两步的 clone 用时和 RESULT 行里的短号、主工作区的全量和 model_check、驱动的起止和 Xvfb 0→0）；「产品没有变」（那个 git diff --stat 为空）和 24 个提交；三张截图它自己也打开看了，和说明逐句对得上，另看的 `02-first-screen-with-key.png` 画面上没有 key；m26 里第六次复核那两段和它写的一致，入库的 recheck-6.md 与它的文件逐字节相同；LOG 四段、PLAN 三处、KNOWN-ISSUES 83 行、幻觉日志 212 行和分类计数；H-212 说的三处错对着 5b536066 的版本逐处看过，都真的在、都改了；两个证据目录的 SHA256SUMS 列全、哈希全对；5b536066..af556adb 新增 2523 行没有凭证和带密码的地址。不阻塞的 2 条：(1) PR #71 正文写「证据页 m27（70 个原始文件，作者看过 3 张截图）」，70 是 mk27.py 入库时计划里的数（那时还没有 reviews/ 和多出来的 patches/），和最后的目录对不上——PR 正文改正；(2) 这一页「## 截图」那一段，计数句和第一条说明挤在同一行（生成脚本拼接时少了一个换行）——改了。它没核的：全量、清单、20 单元（只看了入库的输出）；24 张截图只看了 4 张；patches/ 里的生成脚本没有逐个读；K-079 仍然没有实测（这一遍用的是不带令牌的公开地址）。
 
 ## 没做的
 
@@ -74,13 +80,13 @@
 | 目录或文件 | 内容 |
 |---|---|
 | README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
-| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、recheck6-prompt.md、shots-m27.txt |
+| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、recheck6-prompt.md、shots-m27.txt |
 | pytest-main.txt、model-check-main.txt | 主工作区在 `5b536066` 上的全量和 model_check 的输出 |
 | run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出 10 个、3 张截图）、demo/（演示每一步的输出和截图：文件 20 个、其中截图 8 张） |
-| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录） |
-| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
+| reviews/ | recheck-6.md、recheck6-prompt.md、recheck-6-out/scope-mut.txt（第六次复核：结论、任务书、它试的三种绕法的记录）；recheck-7.md（第七次复核，审这个日志提交的结论） |
+| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
 
-共 91 个文件，另有本页和 SHA256SUMS（92 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
+共 93 个文件，另有本页和 SHA256SUMS（94 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
 
 ## 复现
 

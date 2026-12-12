@@ -26,6 +26,9 @@ PLAN = [
     ("/tmp/r38-run/msg-s3.txt", "patches/msg-s3.txt"),
     ("/tmp/r38-run/msg-log.txt", "patches/msg-log.txt"),
     ("/tmp/r38-run/pr-body-published2.md", "patches/pr-body-published.md"),
+    ("/tmp/r38-run/docs-r38n.py", "patches/docs-r38n.py"),
+    ("/tmp/r38-run/patch-docs-n.py", "patches/patch-docs-n.py"),
+    ("/tmp/r38-run/msg-log2.txt", "patches/msg-log2.txt"),
 ]
 key = None
 for l in io.open("/home/lingxufeng/bot/app/ui/.env", encoding="utf-8"):

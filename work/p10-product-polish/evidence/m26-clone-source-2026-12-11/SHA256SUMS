@@ -1,4 +1,4 @@
-afcc6749d798c8622ee38ff6ac74f8a8dedfb01a7ea8cf4aa0d9acbf612c60dc  ./README.md
+403080d88ccc3b88905b8dbf5f3032e90b41a5bafd49308b231d9e249f1d8df3  ./README.md
 dde59999c106812f1f0f00a71b79e8b2ec5bf321e85fa27c1636bbd7cf9b423b  ./k081-diag/02b-settle-continue.txt
 45302f34559f6738912bf6d084100a7a99ff3fe4100d8ecee4800c9ce543fcd0  ./k081-diag/chief-session-window.txt
 41f28d0f2f3c7cd926fb3393628a3f44cc794699b28106d0b7a3160451cd0292  ./k081-diag/coordination-works-and-waits.txt
@@ -69,6 +69,7 @@ b3e307b6c2b089ea5b51fc1d8bddd2832876a896bec6d5fc4e9f2b3dbe7165d3  ./patches/docs
 d9bf67f6a7bc4ab4c93d88a2636672cd6f3acb2e6457aa8f4fdc1ff4c75de456  ./patches/docs-r38i.py
 78f3d3a32cfcfd2ec2dfb96010d3e2a43810d245a3ee8600754670dde65ed11e  ./patches/docs-r38j.py
 0abf5c2bf380c9fe167306a47bdebef74f1ce8020943393340728d7b8a9d603f  ./patches/docs-r38k.py
+7e295603bbfd5d7a30181b0c20f256117e031a433b57f003e7104ceeaf2fb3dc  ./patches/docs-r38m.py
 f538012627ab8cf0df6e28100531ca7e162535fdf0650b9161baa2402696eb34  ./patches/fill-recheck2.py
 cccd209433e9d90550dfa50a331ea5a37b7364eb4bdd7b10fa63414b0f31a7a9  ./patches/fix-goto-test.py
 2e155a7eab06b217fd05ddf40576593b4d4e5b994697d8ec3de956482c2b3b6d  ./patches/fix-goto-test2.py
@@ -97,7 +98,10 @@ aa6f5ecd3b0c7e3889c1896fbfe2861d6307f8c47bb985989b0dcc74bed221da  ./patches/mk26
 c8d10820edde729738cff2b0b0279745e2fb33e3412677d0e04bffe28605993f  ./patches/mk26facts-e.py
 93339059623ec7f51f7bb5b43365ee576497716b1396123c5bd9d98b75e0203d  ./patches/mk26facts.py
 5888181b32e3c74e92253ea9fce860b05140e10c425ffa237c16c997028861f0  ./patches/mk26g.py
+eb1907813656e33efab2347c5ad10c6888b082622e1a70e3a3b645f3b118bd34  ./patches/mk26h.py
 7cf6d244626e3daaf1a2b57790b6576e7c8170cfb5b210252c73d7690cfc5314  ./patches/mk26readme.py
+c78b4c2a309cea8bb9b6814d9292146dce195f0387ceb31867dff280d0a74779  ./patches/mk27.py
+d8626b892ba2d63d86e8f8bf4ca825cd1737e690cc37133cf68834be4a88dd32  ./patches/mk27readme2.py
 f3880bd7d9bdebffa2f80df85793ba0c9f497af72fa7616081f3ec360fa35312  ./patches/mkprbody2.py
 eea94096c586cdaec5a3d9085eca1aa9a1e9e0da8ed1d246ef555a9660b7864f  ./patches/mkprbody3.py
 4eea65e1f807eaef006a6714e3059d9508f01732af9a4edeca8f34aba409873f  ./patches/mkprbody4.py
@@ -112,6 +116,7 @@ a72ce6871d239e76437a296cb30d875f3634af3f05c8ee9cd930b7eeed5e7c0b  ./patches/msg-
 717e0891434abec7c3a57fb709b5e29c00102d30c055a4108ce4b908681c1dd0  ./patches/msg-i.txt
 e67e62c67966b22f85ac60522ec3e1b71e2cb99b45acc9ed4c238e09bb4c1fda  ./patches/msg-j.txt
 c86a374a1d8913a1dab634b18700c75683cb144f163492efeb9ade724d58e60f  ./patches/msg-l.txt
+49cae498b32f61333d00dfc8e7ff9ece36499f41e5cd38fea9ff3f3251d724b1  ./patches/msg-log.txt
 ac2bc221db009c4e64598fd8c9f26b4e763088bdc6e3897b39ad14f3e7e969e7  ./patches/msg-m.txt
 62186006586122755f366bf29dd58e68b924d0eeca042976d1c738e8c82a0388  ./patches/msg-n.txt
 cabb0128f0b54b5ddbf734497e47f14e3b06436257ec9bb7f87aedf19c52aee1  ./patches/msg-q.txt
@@ -136,7 +141,14 @@ fb1523a4810d7d3f61d0f7f2e9c2dd56492c544f7f527aa8737be6c252393a4c  ./patches/muta
 9077f24ac417a66dc2a6415acd41e1fe98621a7da11ba60e2c8e638c1e318f46  ./patches/patch-docs-j2.py
 5ae0273e504f1f98bd22ccf0998f6c8ec7e63846b87255b347c225f7546afc00  ./patches/patch-docs-j3.py
 1f7239b1b51948e969e28d7b638c005ac23ba41afe18c3f37d041fab8a1c0c6f  ./patches/patch-docs-k.py
+9a8c48697ff991bd914e884b9f6edec666befb9b5f5be7fb0c4882dbefee991b  ./patches/patch-docs-m.py
+fbafb84640a95c0751f44abdf2d4f3c6738a47c50d6d5561017f6b38beee4de7  ./patches/patch-docs-m2.py
+5a01d7f2c64415950f9d523fb47898ca75daa86a45c5833ef367d0ca28208a31  ./patches/patch-docs-m3.py
+120e2f14d29f1da6758c1d0fb081cb7f260d0c1893e30aee63d8dba5a00c24b8  ./patches/patch-docs-m4.py
+f398678ea51ba06e35c33837b881a0aa828437f7a18280c6b4f5b042cc040c42  ./patches/patch-docs-m5.py
 a24c52c11b2e6dcd8c97a4e4a5b5243b57c49a28acf0be6479a0c267b6d49d86  ./patches/patch-s2a.py
+01e2d3762e853c7b0d14b6ebfb856ab15628d3f9703d050d1ec500c54f526406  ./patches/post-merge.sh
+f46b31a935784bcca28e91264b5f7b8543fa02d76e450f7695caf6a71cc6332b  ./patches/pr-body-published.md
 c1408af4b7070de7898e22480237325e87d97e9e8cc67220a649f98e6b1a6671  ./patches/r3-debug.sh
 69c159f0c441c00ce9b029ae31e15d9a4cd164884bdfe5e670e145716d89ce4f  ./patches/readings38.py
 d8363b8bd0481e0c1b6c6674f6302cf0c70823b0fab50c307676a82110e02a7a  ./patches/recheck-prompt-final.md
@@ -144,6 +156,7 @@ d8363b8bd0481e0c1b6c6674f6302cf0c70823b0fab50c307676a82110e02a7a  ./patches/rech
 06c5f23b62367949ef7c859b73b610ded78e8d0ed76c62ce170b26f05165ec61  ./patches/recheck3-prompt.md
 8cd5af1509acb51bc96dc5a7894f433476238bd320dd1badc81372861f35c1db  ./patches/recheck4-prompt.md
 afb918dd4d113ae83d0a29d7abfab53545e98c6c08a8c11fbc2d53e5b39d5d18  ./patches/recheck5-prompt.md
+fe45680030a113f5f9830d6b8a36b9375ae18cfe6c384c813689a2e3defdd661  ./patches/recheck6-prompt.md
 aa5d22dbc5db061e17fcf01f77a7c0bf4e3ba1fa3bec6828ae20370a6bc609f9  ./patches/rerun-2.sh
 6a0e8db92c0e0c099c7844df3875c69c51b14acb0ca51ea21ec62bd22d44402a  ./patches/rerun-3.sh
 844c166866def07b0d05d6bfee8566f33c9cfacb2a81ec9407866d0ea0d6c1c5  ./patches/rerun-4.sh
@@ -794,10 +807,13 @@ d5d352917c1ba70ba93541a44e9adecd7b4794a23a763414dd0fe2d9706c9731  ./reviews/rech
 7c3562996dc5648e3dea8d39d82daf5c28dbf0fa794a12839ae965c600f99925  ./reviews/recheck-5-out/gfm.md
 4f516fd0d192be52c79a82b9738db5ee6e25a369b1985882488e0763ff69a353  ./reviews/recheck-5-out/mut5b.txt
 2a8ab7a1c05d9e1139fd9a5048e1b687f4706ba1d9cfd29b65c016c2e4d17481  ./reviews/recheck-5.md
+d68649e93976b5c88b57ddfd60b5909af7844ed1a822f55ed1f2c65f92727996  ./reviews/recheck-6-out/scope-mut.txt
+76e541144c15c40480b59d3be5a72fc0332d94728276f732de46c2d76fd00aef  ./reviews/recheck-6.md
 3354c098fd4251581fcf88882bd7a1f9a82d1f47fc3ca3f49669cebaef9c9350  ./reviews/recheck2-prompt.md
 7e6765eebd811cd845e05cfa23ae5c24047b1c7d54dc574912446ae7aeb7f03d  ./reviews/recheck3-prompt.md
 8cd5af1509acb51bc96dc5a7894f433476238bd320dd1badc81372861f35c1db  ./reviews/recheck4-prompt.md
 afb918dd4d113ae83d0a29d7abfab53545e98c6c08a8c11fbc2d53e5b39d5d18  ./reviews/recheck5-prompt.md
+fe45680030a113f5f9830d6b8a36b9375ae18cfe6c384c813689a2e3defdd661  ./reviews/recheck6-prompt.md
 fc83ac585c72e12f32edb13bdc45a39d9db48126dbfff780689a08bb015acd43  ./reviews/review-1-notes.md
 2a2bfeece2c285c24aae5becf679d28b437a1d1ed87a525f75d4ed3afe747cec  ./reviews/walk_probe.py
 f5c99b1da4434cdb1d5d93225edce96105692c78af9c0cd5717f8603db5d35b6  ./step07-rerun/after-fix-1.txt

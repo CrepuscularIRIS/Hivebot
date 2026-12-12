@@ -1,0 +1,6 @@
+原样 | 真文档: pass (13 passed in 0.97s) | PLAN 注入坏行: RED (1 failed, 12 passed in 0.90s)
+范围缩回 docs/product（作者的改法）| RED (1 failed, 12 passed in 0.94s)
+B1 范围不动，查的那条测试跳过 docs/product 以外的 | 真文档: pass (13 passed in 0.90s) | PLAN 坏行: pass (13 passed in 0.93s)
+B2 problems() 对 docs/product 以外直接回空 | 真文档: RED (1 failed, 12 passed in 0.89s) | PLAN 坏行: RED (1 failed, 12 passed in 1.38s)
+B3 problems() 对 PLAN/RELEASE-NOTES 不读表 | 真文档: pass (13 passed in 0.96s) | PLAN 坏行: pass (13 passed in 0.97s)
+restored: ''

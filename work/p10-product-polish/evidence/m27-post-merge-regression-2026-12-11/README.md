@@ -1,0 +1,90 @@
+# m27 · PR #70 合并后的回测（2026-12-11 20:30:48–20:54:13，main `5b536066`）
+
+**一句话结论**：入库的验收清单 14 步里 14 步和期望一致。产品没有变（这个 PR 没有动产品代码、安装器和新人照着走的 README：`git diff --stat 08b0d635..5b536066 -- app/ scripts/dsbot-provision README.md` 为空）。这一遍第 11、12 步按新人走的路从公开仓库克隆（设了 `ACCEPT_CLONE_URL`），克隆到的就是合并提交 `5b536066`；clone 用了 82.59 秒和 73.79 秒——这才是新人从 GitHub 克隆的用时（合并前那一遍克隆的是本机的检出，1.7 到 1.9 秒，见 m26）。
+
+## 怎么做的
+
+| 项 | 内容 |
+|---|---|
+| 被测 | main 的合并提交 `5b536066`（08b0d635 之后 24 个提交，含合并提交；PR 一共 23 个提交加 1 个合并提交；产品代码、安装器、教程没动） |
+| 检出 | /tmp/bot-wt/r38m2（游离，`5b536066`，跑之前 `git status --porcelain` 为空） |
+| 驱动 | `patches/accept-run.sh`（在 m26 归档的那一份上没有再改）：key 只进环境变量；先记 Xvfb 数和负载，再跑 `m15-wait-window-2026-12-09/scripts/accept.sh`；第 11、12 步的 clone 地址设成 `https://github.com/CrepuscularIRIS/Hivebot` |
+| 时间 | 20:30:48–20:54:13；起跑时负载 12.03, 10.95, 10.65，结束时 9.39, 10.63, 10.93；起跑时 Xvfb 0 个、结束时 0 个 |
+| 顺序 | 先在主工作区跑全量 pytest 和 `model_check_test.sh`，跑完再起清单（两件事不同时跑；`patches/post-merge.sh`） |
+
+## 结果
+
+汇总头：`repo: 5b536066`、dirty 0 个文件；`第 11、12 步 clone 自：https://github.com/CrepuscularIRIS/Hivebot（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）`。和期望一致的步骤 14，不一致 0；结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0。
+
+| 步 | 结果 | 用时 |
+|---|---|---|
+| 01 pytest | 457 passed, 7 subtests passed in 217.66s | 218 秒 |
+| 02 fresh-boot | PASS | 158 秒 |
+| 02b 安顿 | 一致 | 12 秒 |
+| 03 启动时序 | 第一个 page 0.27 秒；团队窗口页 3.08 秒（相差 2.81 秒） | 12 秒 |
+| 04 退出码 4 | rc=4（期望 4） | 64 秒 |
+| 04b 安顿 | 一致 | 30 秒 |
+| 05 崩溃恢复 | PASS（点 Try again 后 54 秒结果文件落盘） | 139 秒 |
+| 06 空闲观感 | PASS | 95 秒 |
+| 07 界面三处核对 | PASS（输出里「注意」0 行；R1、R2、R3 各 1 行 OK） | 44 秒 |
+| 08 fresh-boot（故障注入用的 home） | PASS | 95 秒 |
+| 09 provision（故障注入用的 home） | 一致 | 0 秒 |
+| 10 故障注入 | PASS（11 项通过） | 104 秒 |
+| 11 干净安装实走 | PASS（clone 82.59 秒、安装 34.85 秒、出开场 6.047 秒、合计 170.1 秒；从公开仓库克隆，克隆到的提交就是合并提交） | 175 秒 |
+| 12 演示 | PASS × 1（这一遍合计 172.6 秒；clone 73.79 秒；克隆到的提交就是合并提交；从开始到结束 251.5 秒） | 255 秒 |
+
+### 第 11、12 步的输出里带「clone」和「repo」的行（原样）；设了 `ACCEPT_CLONE_URL`，清单自己不核对克隆到的提交，所以看 RESULT 行里的 repo 是不是 `5b53606`（RESULT 行里写的是 7 位短号，和合并提交是同一个）
+
+> S0.1 准备：git clone（Ubuntu 24.04.5 LTS；clone 来源：https://github.com/CrepuscularIRIS/Hivebot）
+>   OK   W1a git clone 成功（82.59 秒）
+> TIMES clone=82.59 秒  provision=34.85 秒  出开场=6.047 秒  从 clone 到 SuperAgent 就绪合计=170.1 秒（不含下载 AppImage；含测试员看界面的几秒）
+> RESULT: PASS on DS-Bot 0.4.7（repo 5b53606；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-postmerge/ac1-run；clone 来源：https://github.com/CrepuscularIRIS/Hivebot）
+> D1 取仓库：git clone（https://github.com/CrepuscularIRIS/Hivebot；各遍共用）
+> TIMES clone=73.79 秒；各遍合计（秒）：第1 遍=172.6；从开始到结束 251.5 秒（不含下载 AppImage）
+> RESULT: PASS on DS-Bot 0.4.7 × 1（repo 5b53606；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-postmerge/demo-run）
+> 第 11、12 步 clone 自：https://github.com/CrepuscularIRIS/Hivebot（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）
+
+## 主工作区
+
+- 主工作区 main 5b536066（带着另一个会话没提交的改动：CLAUDE.md、work/LOG.md、PLAN.md）；2026-12-11 20:27:08；负载 10.76 10.56 10.49
+- 全量：457 passed, 7 subtests passed in 216.62s (0:03:36)（`pytest rc=0`）。
+- pass=15 fail=0（`model_check rc=0`）。
+
+## 只读审查（合并前的最后一次）
+
+**第六次复核（同一位审查者，在 `dc7f6906` 上，只看第五次之后那一个提交和 PR 正文，20:21–20:26；结论在 reviews/recheck-6.md）：通过；必改 0 条，不阻塞 1 条，可以合并。** 第五次的 4 条都改到位：ACCEPTANCE 的 pytest 行写明 457 是收集到的条数（它实跑文档守卫 13 passed）；幻觉日志第 277 行是一个反斜杠；范围测试对着「缩回 docs/product」的改法变红，和作者的 red-17a 一致；PR 正文的提交表顺序、「数」的标题、第八遍和第九遍的起止都对。它顺手核过的：证据页和 LOG 里第五次那几段、H-209 和 H-210（幻觉日志 210 行，分类 29 + 27 + 74 + 73 + 7）、RELEASE-NOTES、KNOWN-ISSUES 第四节；`62818493..dc7f6906` 新增 655 行没有凭证、占位、坏表。它没核的：全量、清单、20 单元没有跑（全量就是这一页「主工作区」那一段，清单就是这一页的主体，都是作者跑的）。
+
+不阻塞的 1 条：新加的范围测试只钉住「两个路径在名单里」，没钉住「它们真的被查」——让真正查表的那条测试跳过 docs/product 以外的文档（它的 B1），或让 problems() 对这两个文件不读表（B3），13 条照样全过。记成 K-084（`docs/product/KNOWN-ISSUES.md`），没有再改：两种活法都要有人专门去改查表的那一段才会发生，合并前不再动。以后要钉得更死：在那条范围测试里给这两个路径塞一张坏表，断言 problems() 报出来，再把逐文档的断言改成一个个文档比。
+
+## 截图
+
+24 张，都在 run/ 下：清单的 shots/ 13 张，干净安装走查的 3 张，演示的 8 张。- `clean-install-walk/shots/03-chief-opening.png`：从公开仓库克隆之后装好的 DS Bot 窗口，侧栏「SuperAgent 记账」、Chief〔Chief of Staff〕，8:49 PM 英语开场「Hi! I'm Chief, your team's Chief of Staff — I'll run the crew: creating specialists, handing out work, and reporting back. / Anything that needs a decision comes to me first, so you only have to make the call. / What should the team help with first?」——没有人格字样。
+- `demo/run-1/main-path/shots/04-result.png`：群「You, Chief, Recorder-A」：人请 Chief 派 Recorder-A 建 classroom-A.txt（只写一行 HIVEBOT-A-OK），Chief 8:53 PM「收到，我把任务派给 Recorder-A。」并派出，Recorder-A「我来创建 classroom-A.txt 并写入 HIVEBOT-A-OK，然后在群里回复文件名。」「文件已创建。先确认内容无误，然后在群里回复文件名。」（1 file changed +1 classroom-A.txt），Chief「任务完成 ✅ classroom-A.txt 已在团队工作区创建，内容仅一行 HIVEBOT-A-OK（13 字节，含行尾换行）。我已亲自读回校验无误，Recorder-A 也在群里回复了文件名。」
+- `shots/foot/02-plugins.png`：Plugins 页 5 installed，Installed plugins 里 SuperAgent（Hivebot's record-keeping plugin for your Bot tea…）开关开着。
+
+## 没做的
+
+- 20 单元、演示 3 遍这两个不在清单里的判据，合并后没有重跑。合并前：20 单元最后一次是 `fa85326b` 上的 20/20（之后改的是开场和崩溃恢复两处判据，没动 20 单元的脚本；见 m26 的「返修之后的 20 单元」）；演示只跑了清单第 12 步那 1 遍。
+- 主工作区的全量是带着另一个会话没提交的改动跑的（CLAUDE.md、work/LOG.md、PLAN.md 里各有一小段，不是这个 PR 的）；清单是在合并提交的干净检出上跑的。
+- 合并后的回测是作者做的；合并前最后一次复核（第六次）那一条不阻塞的记成 K-084，没有再改（见上面「只读审查」）。
+清单的 clone 地址设成了公开仓库的地址，所以汇总里写的就是这个地址；在个人目录下的检出上不设它时写的是「本地检出」。
+
+## 文件
+
+| 目录或文件 | 内容 |
+|---|---|
+| README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
+| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、recheck6-prompt.md、shots-m27.txt |
+| pytest-main.txt、model-check-main.txt | 主工作区在 `5b536066` 上的全量和 model_check 的输出 |
+| run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出 10 个、3 张截图）、demo/（演示每一步的输出和截图：文件 20 个、其中截图 8 张） |
+| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录） |
+| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
+
+共 91 个文件，另有本页和 SHA256SUMS（92 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
+
+## 复现
+
+```sh
+# <合并提交> 先确认主工作区在它上面；输出目录里已有记录就拒绝
+bash patches/post-merge.sh 5b536066
+```

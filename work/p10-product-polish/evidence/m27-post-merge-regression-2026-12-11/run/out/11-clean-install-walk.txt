@@ -1,0 +1,42 @@
+start 20:47:03
+20:47:04	T+.0049	S0.1 准备：git clone（Ubuntu 24.04.5 LTS；clone 来源：https://github.com/CrepuscularIRIS/Hivebot）
+20:48:27	T+82.60	  OK   W1a git clone 成功（82.59 秒）
+20:48:27	T+82.61	S0.2 chmod +x，在下载目录里核对 sha256
+20:48:27	T+82.93	  OK   W1b sha256 对得上
+20:48:27	T+82.94	S1.1 第 1 步："$APPIMAGE" 首启一次
+launched
+20:48:37	T+92.12	  NOTE AppImage 直接启动没出窗口，第一行输出：dlopen(): error loading libfuse.so.2
+20:48:37	T+92.12	S1.1b 按 README 排障「系统缺 FUSE」：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+extract rc=0
+20:48:45	T+100.2	  NOTE 解包用时 7.978 秒，占盘 1.4G
+launched
+20:48:48	T+103.4	  OK   W2b 首启后窗口出来了（解包后用 AppRun 启动到团队窗口页 3.258 秒）
+20:48:53	T+108.5	  NOTE 更新对话框：点了 Not now（焦点原来在 Download 上）
+20:48:53	T+108.6	  OK   W2c 隐私框：点了 Turn all off（对话框自己关了）
+20:48:54	T+109.9	  NOTE 首屏文字：[Chief — DS Bot | http://127.0.0.1:34915/] Chief/Memory updated/Hi, I'm Chief. I don't have a model yet. How do you want to set one up?/Sign in to DeepSeek/Op
+20:48:57	T+113.0	  NOTE 关窗口不等于退出：窗口关掉后应用和引擎都还在运行（上游设计：留在托盘里）
+20:48:57	T+113.0	S1.2 完全退出（托盘菜单 Quit DS Bot；这里用 Browser.close 代替）
+Browser.close sent
+20:48:59	T+114.3	  OK   W2e 退出后应用进程 0、引擎 0
+20:49:00	T+115.4	  OK   W2f 第 1 步的 ls：profile 骨架三个文件都在
+20:49:00	T+115.4	  OK   W2g 退出后没有 state.lock
+20:49:00	T+115.4	S2 第 2 步：key 用方法 B（同一个终端里 export；本脚本从环境继承，不打印）
+20:49:00	T+115.4	S3 第 3 步：provision.sh "$HOME" --appimage "$APPIMAGE"（首次安装含构建插件）
+20:49:35	T+150.2	  OK   W4 安装成功（34.85 秒；含构建插件）
+20:49:35	T+150.2	S4 第 4 步：同一个终端启动，给 Chief 选模型
+launched
+20:49:38	T+153.5	  OK   W5a 启动到窗口页 3.269 秒
+20:49:42	T+157.6	  OK   W5b 第 2 步的自检：引擎输出 1（变量传到了）
+20:49:43	T+158.7	  OK   W6a 首屏有「LiteLLM (local)」分组和 glm-5.3-flash 按钮
+20:49:43	T+158.8	  ..   点了 glm-5.3-flash，等开场
+20:49:49	T+164.8	  OK   W6b 点了模型之后 6.047 秒出开场
+20:49:51	T+167.0	S5 第 5 步：DSBOT_HOME="$HOME" scripts/health-check.sh
+20:49:52	T+167.2	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
+20:49:52	T+167.2	S8 第 8 步：scripts/model-check.sh（key 在环境里）
+20:49:53	T+168.7	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+20:49:53	T+168.7	收尾：退出应用
+Browser.close sent
+20:49:55	T+170.1	  OK   W9 退出后应用进程 0、引擎 0
+20:49:55	T+170.1	TIMES clone=82.59 秒  provision=34.85 秒  出开场=6.047 秒  从 clone 到 SuperAgent 就绪合计=170.1 秒（不含下载 AppImage；含测试员看界面的几秒）
+20:49:55	T+170.1	RESULT: PASS on DS-Bot 0.4.7（repo 5b53606；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-postmerge/ac1-run；clone 来源：https://github.com/CrepuscularIRIS/Hivebot）
+rc=0 20:49:58

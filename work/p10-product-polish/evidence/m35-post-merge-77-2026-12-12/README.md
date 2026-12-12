@@ -1,6 +1,6 @@
 # m35 · PR #77 合并后的回测；入库的验收清单在合并提交上重跑
 
-这一页是第 43 轮收尾（PR #78）的证据。合并记录（`merge.txt`）和读数都是脚本（`patches/mk35.py`）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。PR #77 一共六个提交：`e010848e`（m33 和文档）、`faa6dbdf`、`ae0bedae`（K-083 的改法和测试）、`a695af73`（m34 第一版和文档）、`a8f2b8ca`（只读审查的处置）、`63eea6ba`（复查的处置）。
+这一页是第 43 轮收尾（PR #78）的证据。合并记录（`merge.txt`）和读数都是脚本（`patches/mk35.py`）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。PR #77 一共六个提交：`e010848e`（m33 和文档）、`faa6dbdf`、`ae0bedae`（K-083 的改法和测试）、`a695af73`（m34 第一版和文档）、`a8f2b8ca`（只读审查的处置）、`63eea6ba`（复查的处置）。这一页在 PR #78 的第二个提交里重出：第一个提交 `e7bf9ef2` 之后做了只读审查（第 5 节）。
 
 回测跑了两遍。第一遍（`14:21:36` 起跑）的裁决是 FAIL，有两个原因（第 4 节）：驱动是第六个提交之前写的（13:50，那时最新的核对脚本就是它调的那个），核对脚本那一步调的还是 `verify-r35.sh`（只适用于 `a8f2b8ca`），在合并提交上 FAIL；清单跑着的时候驱动被原地重写，收尾读乱了几行。回测的各项本身都过了。驱动只改了核对脚本那一处，整个再跑一遍（第二遍起跑之后没有再碰驱动文件）；下面第 2、3 节是第二遍的数（`14:50:58` 起跑）。
 
@@ -55,18 +55,18 @@ K-083 改的就是这份清单（m15 的 `scripts/accept.sh`）第 7 步用的�
 
 **原因一：核对脚本调错了（幻觉日志 H-266）。** 核对脚本那一步调的是 `verify-r35.sh`——第五个提交的核对脚本，比的是那一个提交的 m34（133 行 51 个文件），在合并提交上对不上，所以 `检出还原干净 VERIFY RESULT: FAIL verify-r35 rc=1`。这一步的输出在 `first/verify.txt`、`first/verify/verify.out`。第二版驱动的头注释里写的是「第五、六个提交把核对脚本换成 verify-r36.sh」，不准——只有第六个提交换了；那个文件第二遍跑完之后没有再动（它的修改时刻是一个证据），就不改了。
 
-**原因二：跑着的时候驱动被原地重写了，收尾读乱（幻觉日志 H-267）。** 清单那一遍 `14:25:17` 起跑；`14:27:57` 作者把驱动改成第二版（第一版另存为 `post-merge-77-first.sh`）——是在原来的文件上重写，没有换文件；当时以为换了文件、正在跑的那一遍不受影响，没有核。bash 是边读边执行的：清单跑完（`14:47:58`）之后，正在跑的驱动从错的位置读了三行，就是 `first/driver.out` 的第 9 到 11 行——先执行到半截的一句（`verify-r35 rc=1: command not found`），又把「验收清单起跑」和调用 `accept-run.sh` 的两行各执行了一遍。第二次调用被 `accept-run.sh` 拒了（目录里已经有跑过的记录，退出码 2），它那一句提示被驱动的重定向写进 `first/accept-driver.out`，把第一遍的那一份盖掉了；那一份只是 `run.out` 末四行的副本，内容还在。
+**原因二：跑着的时候驱动被原地重写了，收尾读乱（幻觉日志 H-267、H-268）。** 清单那一遍 `14:25:17` 起跑。作者先后改了两次：先 `cp -p` 另存第一版（`post-merge-77-first.sh`），再用 Python 的 `open(…, "w")` 把驱动原地重写成第二版——头注释里带着一个笔误 a8f2bca；`14:27:57` 又用 `sed -i` 把笔误补成 a8f2b8ca。原地进行重写，正在跑的 bash 手里那一份就换了内容；`sed -i` 是换文件（新的 inode），它手里一直是少 1 个字节的那一版（4858 个字节，入库的第二版是 4859 个）。bash 是边读边执行的：清单跑完（`14:47:58`）之后，它从第 43 行之后的读出位置（第 3792 个字节）接着读手里的那一版，那个位置落在裁决那一行的中间——`"$VRC"` 的引号前，VRC 的值就是第一版核对脚本留下的 `verify-r35 rc=1`，于是有了第 9 行那一句 `line 44: verify-r35 rc=1: command not found`；接着又把「验收清单起跑」和调用 `accept-run.sh` 的两行各执行了一遍。第二次调用被 `accept-run.sh` 拒了（目录里已经有跑过的记录，退出码 2），它那一句提示被驱动的重定向写进 `first/accept-driver.out`，把第一遍的那一份盖掉了；那一份只是 `run.out` 末四行的副本，内容还在。
 
 所以第一遍的 `driver.out` 里：第 8 行（`14:25:17` 起跑）和清单自己的输出是那一遍的；第 11 行「验收清单：rc=2」记的是第二次被拒的那一次的退出码，不是清单的结果；第 9、10 行是读乱多出来的。清单自己的文件（`first/accept/run.out`、`first/accept/summary.txt`、`first/accept/driver.out`）没有被碰，是完整的（下表最后一行）。
 
-机制是事后实测的（`patches/exp-rewrite.sh`，输出 `exp-rewrite.out`）：一个 6 行的脚本在第 4 行 `sleep 2` 的时候改它——原地进行重写，sleep 之后 bash 先执行到半截的一句（command not found），又把新文件里从「起跑」那一行起的几行执行了一遍；写成新文件再 `mv` 盖上来，不受影响。第二遍起跑之后没有再碰驱动文件（它的修改时刻就是上面那个）。
+这几句是实测和重放出来的。`patches/exp-rewrite.sh`（输出 `exp-rewrite.out`）在一个 6 行的小脚本上实测机制：趁 `sleep 2` 的时候原地进行重写，sleep 之后 bash 先执行到半截的一句（command not found），又把新文件里从「起跑」那一行起的几行执行了一遍；写成新文件再 `mv` 盖上来，不受影响。`patches/exp-rewrite-driver.py`（输出 `exp-rewrite-driver.out`）把这一份驱动的收尾重放一遍：按入库的两份驱动，把会动真文件的每一行换成等长的空操作（读出位置不变），趁第 43 行在跑的时候改脚本——原地写成少 1 个字节的那一版（情形 A），出第 9 行那一句和后面五行，和 `first/driver.out` 第 8 到 13 行一一对应；原地写成入库的第二版（情形 B）没有那一句报错；写成新文件再 `mv` 盖上来（情形 C）收尾只有一遍。只读审查的 N1（第 5 节）说按入库的两份重放不出第 9 行，差的就是那 1 个字节——第一稿在这里写的「先执行到半截的一句」当时并没有对这一份驱动重放过（H-268）。第二遍起跑之后没有再碰驱动文件（它的修改时刻就是上面那个）。
 
 | 项 | 第一遍 |
 |---|---|
 | 全量 pytest | `478 passed, 11 subtests passed in 216.50s (0:03:36)`（`14:21:36` 起跑，负载 `5.93 5.93 5.80`；`first/pytest.txt`） |
-| model_check | `pass=15 fail=0` |
-| 三个文档守卫 | `37 passed in 2.25s` |
-| m1 到 m34 的清单 | 11 个目录都是 rc=0 |
+| model_check | `pass=15 fail=0`（`14:25:13`；`first/model-check.txt`） |
+| 三个文档守卫 | `37 passed in 2.25s`（`14:25:13`；`first/doc-guards.txt`） |
+| m1 到 m34 的清单 | 11 个目录 `sha256sum -c` 都是 rc=0（`first/sums.txt`） |
 | 入库的核对脚本 | `verify-r35.sh` FAIL（rc=1；逐行见下表） |
 | 入库的验收清单整遍重跑（`14:25:17`–`14:47:58`；清单自己的输出，没被碰） | `和期望一致的步骤：14；不一致的步骤：0`，`结束时：app=0 engines=0 Xvfb :96=0（起跑时 0）`；克隆到的提交 `4eedec91`（`first/accept/`） |
 | 驱动里「验收清单」那一项 | `rc=2`——第二次（被拒的）调用的退出码，读乱的结果；不是清单的结果 |
@@ -82,7 +82,23 @@ K-083 改的就是这份清单（m15 的 `scripts/accept.sh`）第 7 步用的�
 
 合并之后这份清单在界面上跟着整遍跑了两遍（第一遍、第二遍），第 7 步两遍都是 RESULT: PASS（43 秒、42 秒）。
 
-## 5. 没做的
+## 5. 只读审查（review44-1，在 `e7bf9ef2` 上）
+
+第一个提交 `e7bf9ef2` 入库之后、合并之前派的只读审查（review-r44a，另一家厂商的模型，全新的小上下文；任务书 `reviews/review44-1-prompt.md`，sha16 `60e231d7db9f73b6`，mtime `15:25:15`；结论 `reviews/review44-1.md`，112 行，sha16 `a54290af14614619`，mtime `15:53:39`）。结论：**通过，阻塞 0 条、不阻塞 5 条**。
+
+它核过的：m35 里 31 个带来源的文件和原件逐字节相同；第二遍 PASS、两遍清单 14 步一致都有原件；抽 12 组数回到原件；文件表和目录一一对应；在干净检出里三个守卫 37 passed、十二个目录的清单、`verify-r37.sh` PASS；`verify-r35.sh` 在 `4eedec91` 上重跑，输出和 `first/verify.txt` 相同（它把这一步比的是什么说准了：红 9 条、27 passed 都成立，对不上的是七个变异各自的红数——脚本要的是第五个提交的 [0, 5, 5, 3, 1, 4, 1]，合并提交上是 [0, 5, 5, 3, 1, 1, 1]）；给 `patches/mk35.py` 解析清单的那一段喂了 5 个改坏的 run.out，都被拦下；把驱动逐行换成等长的空操作做重放。它没核的：全量 pytest 和验收清单没有重跑（要 key、要起界面）。
+
+| 条 | 它指出的 | 处置（第二个提交） |
+|---|---|---|
+| N1 | 第一遍 `first/driver.out` 第 9 行那一句，按入库的两份驱动重放不出来（读出位置差 2 个字节）；README、H-267、PR 正文把成因写成了已查清 | 查清了：两份之间还有一版（原地重写的、少 1 个字节），见第 4 节；把中间那一版重建出来重放，六行全对上（`patches/exp-rewrite-driver.py`）；README 第 4 节和 H-267 改准，记 H-268 |
+| N2 | H-265 的「何时」写成「写第六个提交的脚本时」，和提交说明、脚本的修改时刻对不上 | 改成「写 PR #78 第一笔的脚本时」，记 H-269 |
+| N3 | 第一遍的 model_check、文档守卫、清单三项只有汇总行入库，原件还只在 /tmp | 三份原件补进来（`first/model-check.txt`、`first/doc-guards.txt`、`first/sums.txt`），第 4 节那张表的每一行都有原件 |
+| N4 | 提交说明里「第 7 步 RESULT: PASS（42 秒）。」重复了一遍 | 不 amend（会换提交号，PR 正文里已经写了第一个提交的号）；记 H-270，第二个提交的说明里不重复 |
+| N5 | work/LOG.md 合并那一句把「gh 报 MERGEABLE、CLEAN」写成既成事实，没写那一下没有留输出 | 那一句后面补「（那一下没有留输出文件）」；事实没有错，不进幻觉日志 |
+
+它另记了一条可记可不记的：第二版驱动的头注释里「第五、六个提交把核对脚本换成 verify-r36.sh」不准（只有第六个提交换了），第 4 节已经说明并保留原样。
+
+## 6. 没做的
 
 - 演示只跑 ×1（两遍都是）。演示 3 遍、20 单元这一轮没有重跑：PR #77 没动演示脚本和 soak 的判据（只动了上面那两个文件），第 42 轮在 `80aeb909` 上跑过的那两样还在 m33 里。
 - 这一遍没有单独收界面截图：清单第 7 步自己看的三处（预设页、插件行、Bot 的预设下拉）只留了输出里的三行。
@@ -115,15 +131,26 @@ K-083 改的就是这份清单（m15 的 `scripts/accept.sh`）第 7 步用的�
 | `first/accept/driver.out` | 第一遍起跑和收尾时的 Xvfb、负载 |
 | `first/accept-driver.out` | 第一遍里被盖掉的那一份：只剩第二次（被拒的）调用的一句提示（H-267） |
 | `patches/mk35.py` | 入库和写这一页 |
-| `patches/build-47.sh` | 入库脚本（在 4eedec91 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名） |
-| `patches/verify-r37.sh` | 核对文档脚本：六个文档退回 4eedec91 的状态重放 docs-r43e.py，要和提交里的逐字节相同；m35 重出一样 |
-| `patches/docs-r43e.py` | 这一笔的文档脚本 |
-| `patches/msg-r43e.txt` | 这一笔的提交说明 |
+| `patches/build-47.sh` | 第一个提交的入库脚本（在 4eedec91 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名） |
+| `patches/verify-r37.sh` | 第一个提交的核对脚本：六个文档退回 4eedec91 的状态重放 docs-r43e.py，要和提交里的逐字节相同；m35 重出一样 |
+| `patches/docs-r43e.py` | 第一个提交的文档脚本 |
+| `patches/msg-r43e.txt` | 第一个提交的提交说明（第 3 条末尾有一句重复——只读审查的 N4，没有回改） |
 | `patches/post-merge-77.sh` | 合并后回测的驱动（第二遍；第 2、3 节） |
 | `patches/post-merge-77-first.sh` | 合并后回测的驱动的第一版（第 4 节） |
 | `patches/accept-run.sh` | 在干净检出上跑入库的验收清单的驱动（和第 42 轮用的同一份，没有改） |
 | `patches/exp-rewrite.sh` | 实测：正在跑的 bash 脚本被原地重写、被换文件，各会怎样（第 4 节） |
 | `exp-rewrite.out` | 实测的输出（两种情形） |
+| `first/model-check.txt` | 第一遍的 model_check 输出（只读审查 N3 之后补进来） |
+| `first/doc-guards.txt` | 第一遍的三个文档守卫（同上） |
+| `first/sums.txt` | 第一遍 m1 到 m34 的 sha256sum -c（同上） |
+| `patches/exp-rewrite-driver.py` | 把这一份驱动的收尾重放一遍（第 4 节；只读审查 N1 的答复） |
+| `exp-rewrite-driver.out` | 重放的输出（三种情形） |
+| `reviews/review44-1.md` | 只读审查的结论（在 e7bf9ef2 上；第 5 节） |
+| `reviews/review44-1-prompt.md` | 只读审查的任务书 |
+| `patches/build-48.sh` | 第二个提交的入库脚本（在 e7bf9ef2 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名） |
+| `patches/verify-r38.sh` | 第二个提交的核对脚本：六个文档退回 4eedec91，依次重放 docs-r43e.py、docs-r43f.py，要和提交里的逐字节相同；m35 重出一样 |
+| `patches/docs-r43f.py` | 第二个提交的文档脚本 |
+| `patches/msg-r43f.txt` | 第二个提交的提交说明 |
 
 ## 复现
 
@@ -131,9 +158,10 @@ K-083 改的就是这份清单（m15 的 `scripts/accept.sh`）第 7 步用的�
 
 ```
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的
-bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/verify-r37.sh . /tmp/m35-verify   # 六个文档退回 4eedec91 重放 docs-r43e.py；m35 重出一样
+bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/verify-r38.sh . /tmp/m35-verify   # 六个文档退回 4eedec91，依次重放 docs-r43e.py、docs-r43f.py；m35 重出一样
 bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/post-merge-77.sh 4eedec91   # 第 2、3 节整个再跑一遍（要 key；约 30 分钟；会开游离检出 /tmp/bot-wt/r42pm77、写 /tmp/r43-run/postmerge77/）
 bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/exp-rewrite.sh /tmp/exp-rewrite.out   # 第 4 节的实测，几秒钟（在临时目录里做，不动别的文件）
+python3 work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/exp-rewrite-driver.py work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/post-merge-77-first.sh work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/post-merge-77.sh /tmp/exp-rewrite-driver.out   # 第 4 节的重放，几秒钟（同上）
 ```
 
 m35 里的文件重出：`python3 work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/mk35.py .`（不带 --write 只比对）。

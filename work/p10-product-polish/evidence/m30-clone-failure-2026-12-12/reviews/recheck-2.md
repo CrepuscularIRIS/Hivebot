@@ -1,50 +1,39 @@
-被审的提交 `1bcc33eb`（PR #74 的第三个提交，上一个提交 `bf8fbe82`）；检出 `/tmp/bot-wt/r40-review1` 游离在 `1bcc33eb`，工作区干净（审前、审后 `git status --porcelain` 都是 0 行）。结论只对这个提交有效。
+# PR #73（第 39 轮的日志提交）只读复查 · 第 2 份（只审 3f4d5fab，对 review-4 的处置）
 
-# PR #74（第 40 轮）第三个提交的只读复查 · 第 2 份
+被审的提交：`3f4d5fab`（PR #73 的第二个提交；上一个提交 `2fcea2a2`）。检出 `/tmp/bot-wt/r39-review4` 游离在 `3f4d5fab`，审前、审后 `git status --porcelain` 都是 0 行。
 
-## 结论：**不通过**
+## 结论：**通过**
 
-阻塞合并 1 条，记录不阻塞 2 条。
+阻塞合并 0 条，记录不阻塞 1 条。上一份的 1 条阻塞、1 条不阻塞都落地；这一笔改动的行逐句对过，没有和事实对不上的。
 
-上一份的 2 条阻塞、4 条不阻塞都落地。这一个提交只动文档和证据（18 个文件：文档 5 个、m30 13 个，`scripts/`、`app/` 没动），全量、87.87、幻觉日志、m30 的数都重算过，对得上。阻塞的 1 条是幻觉日志新加的 H-226 和 work/LOG.md 里同一个安错了提交号的说法，各改一个词。
+下面 M28、M29 指 `work/p10-product-polish/evidence/m28-post-merge-71-2026-12-12`、`…/m29-post-merge-72-2026-12-12`。探针 3 个，是把 `docs-r39f.py` 里新加的自查复刻出来、对着 work/LOG.md 三段的拷贝做的（`/tmp/r39-review3/probes4.py`），没有跑脚本本身。
 
-下面 m30 指 `work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/`。拷贝 `/tmp/r40-review1/copy/r40` 已挪到 1bcc33eb，核对脚本的输出在 `/tmp/r40-review1/verify/`。没动被审的检出，没动作者的 `/tmp/r39-run`（只读），没有留下进程。
-
-## 一、上一份 6 条落没落地
+## 一、上一份 1 条阻塞、1 条不阻塞的处置
 
 | 条 | 落没落地 | 在哪、依据 |
 |---|---|---|
-| 阻塞 1（「这些之后在 ed3b560e 上…」挂在第 40 轮两句后面） | 落地 | `docs/product/ACCEPTANCE.md:104`：这半句现在紧跟第 39 轮「只跑过三个文档守卫」那一句；第 40 轮另起一句，末尾是「这 11 条在 `bf8fbe82` 上跟着全量整遍跑过」。连带的 `work/p10-product-polish/PLAN.md:125`、m30 `README.md:59`、`:61`、`docs-public/RELEASE-NOTES.md:8` 改成逐条写清哪一笔处置 |
-| 阻塞 2（「只多了…测试和文档」漏了证据） | 落地 | `docs/product/ACCEPTANCE.md:104`：`9cb10cef` 那一处是「判据脚本 clone 失败那一支、测试、文档和证据」 |
-| 不阻塞 1（87.88 和 87.87） | 落地 | `work/LOG.md:3070`、m30 `README.md:8`、`:53`：87.87 秒（走查自己计的合计；RESULT 行的 T+ 是 87.88） |
-| 不阻塞 2（「新加的 10 条都用 K-079 的报错」） | 落地 | `docs-public/RELEASE-NOTES.md:4`：「新加的 10 条里 7 条用的是…」 |
-| 不阻塞 3（转述结论两处走样） | 落地 | m30 `README.md:59`、`RELEASE-NOTES.md:8`：「3 条在文档里，1 条是脚本里的报错话」；H-225 的（1）改成 work/LOG.md 写「全红」、README 和提交说明写「9 failed」 |
-| 不阻塞 4（两处小地方） | 落地 | `work/LOG.md:3070`「收尾时 app=0…」不重复了；m30 `patches/docs-r40b.py:3` 的说明补上了 docs-r40c.py |
+| 阻塞 1（「复查」那一段把 recheck-1.md 写成 review-1.md） | 落地 | `work/LOG.md:3050` 现在是「全文和任务书入 m28 的 reviews/recheck-1.md、recheck1-prompt.md」。这一段里没有 review-1.md 了。work/LOG.md 第 39 轮里还写着 review-1.md 的只有两处，都是对的：`:3038`（第一次复核那一段，引的本来就是第一次复核的结论）、`:3056`（新段里引述旧错误）。来源 `M28/patches/docs-r39f.py:135` 也改了 |
+| 不阻塞 1（两份脚本重复入库） | 落地 | `git show --name-status 3f4d5fab` 里 `M29/patches/docs-r39f.py`、`M29/patches/verify-r39.sh` 是 D；`M29/patches/` 现在是 mk29.py、msg-r39log.txt、msg-r39log2.txt、post-merge72b.sh、pr-body-72.md 五个。`mk29.py` 的 SRC、DESC 去掉了这两项 |
 
-## 二、阻塞合并（1 条）
+## 二、记录不阻塞（1 条）
 
-1. **H-226 和 work/LOG.md 把「只多了…」那一句安错了提交。**
-   - `docs/product/AI-HALLUCINATION-LOG.md:254`（H-226 的（2））：「同一行写 bf8fbe82 相对 c9c39f0e「只多了判据脚本 clone 失败那一支、测试和文档」，漏了证据（31 个改动文件里 21 个是证据）」；`work/LOG.md:3074` 是同样一句（来源 m30 `patches/docs-r40d.py:188`、`:162`）。
-   - 事实：ACCEPTANCE 里那一句说的是 `9cb10cef`——「`9cb10cef`（PR #74 的第一笔…相对 `c9c39f0e` 只多了…）」（`git show bf8fbe82:docs/product/ACCEPTANCE.md`）。`git diff --name-only c9c39f0e 9cb10cef` 是 31 个文件、证据 21 个；换成 `c9c39f0e..bf8fbe82` 是 65 个文件、证据 55 个。我上一份阻塞 2 写的也是「说 `9cb10cef` 的那一处」。
-   - 改法：两处的 bf8fbe82 改成 9cb10cef（`docs-r40d.py` 两行）。
+1. **新加的自查不看段落里写的「m28 的」「m29 的」。** `M28/patches/docs-r39f.py:171–181`：`cited()` 只取「reviews/」到「）。」之间的文件名，去哪个目录找是循环里写死的（第三段 m28、复查 m28、日志提交审查 m29）。探针 3：把「复查」那一段拷贝里的「入 m28 的 reviews/recheck-1.md」改成「入 m29 的…」，自查没响。文件名写错它能拦（探针 2），目录写错拦不住。
 
-## 三、记录不阻塞（2 条）
+## 三、这一笔新写的话，核过没问题的
 
-1. **版本行「第 40 轮只读审查之后四条」按它自己的数法应是一条。** `docs/product/AI-HALLUCINATION-LOG.md:5`。版本行是按行数记的：H-219、H-220 各记了三处，都是「一条」；H-222 记了三处，也是「一条」。只读审查之后只有 H-225 一行（里面记了四处），分类表那一遍也只加了 1。这句是第二个提交带进来的，我上一份只记了「版本行多了这一句」，没核它的数。同一行新加的「复查之后两条」对（H-226、H-227）。
+- **自查读到的文件名是对的**（你点名要看的）。三段读出来分别是 review-3.md、review3-prompt.md（去 m28 找）；recheck-1.md、recheck1-prompt.md（m28）；review-4.md、review4-prompt.md（m29），六个文件都在。探针 2：把「复查」拷贝里的 recheck-1.md 改回 review-1.md，报「新段落里引的复核文件不对」——上一份那条阻塞，这一道自查能拦。提交说明和 H-223 说的「只钉这三段，不通用」和代码一致（第一次复核、第二次复核两段不在里面）。
+- **范围**：13 个文件——docs/product 1（幻觉日志）、docs-public 1、work/LOG.md、m28 2 个（SHA256SUMS、patches/docs-r39f.py）、m29 9 个。`scripts app README.md`、ACCEPTANCE、KNOWN-ISSUES、PLAN 这个提交没碰。
+- **三个文档守卫**（检出里，HOME、TMPDIR 设在 /tmp/r39-review3 下）：`36 passed in 2.09s`，rc=0。
+- **幻觉日志**：主表 223 行，H-1 到 H-223 连续；逐行数出来 误操作 7、事实记错 35、结论下早了 27、判据写错 76、工具误用 78，合计 223，和分类表相同。版本行 1 行，枚举末尾是「…第三次复核之后一条，写第 39 轮的日志提交时两条」。H-223 在 `:251`，9 个竖线，事实记错；引的那句和 2fcea2a2 的 `work/LOG.md:3050` 一样。
+- **work/LOG.md 新加的两段**（`:3056`、`:3058`）：对得上我上一份结论——1 条阻塞、1 条不阻塞，重算过的十三项，没核的；「结论文件的修改时间是 04:12」对上我那份文件的修改时间 04:12:49。「全文和任务书入 m29 的 reviews/review-4.md、review4-prompt.md」两个文件都在，入库的那份和我那份 `cmp` 逐字节相同。
+- **m29 的 README**：文件表写 10 个文件，目录里除 README.md、SHA256SUMS 外正好 10 个（三份输出、patches/ 5 个、reviews/ 2 个）；patches/ 一行 5 个名字、reviews/ 一行 2 个名字，都和目录对得上。一句话结论的 (4)、「只读审查」那一段（`:54`）和实情一致。
+- **更新说明**：「作者的更正」改成共 223 条；「没做的」加了「主工作区还没有快进到 ed3b560e」和日志提交审查那两句。主工作区的头只读看过，还是 `1f3f874c`。
+- **SHA256SUMS**：m26 898、m27 104、m28 218、m29 11，都列全（没有没列的，也没有列了不存在的）；`sha256sum -c --quiet` 四个都是 rc=0。m28 只换了 docs-r39f.py 那一行。
+- **提交说明**：和 `M29/patches/msg-r39log2.txt` 逐行相同。「docs-r39f 已改 10、新加 5、已有 0」按代码数出来一样（没有跑）。
+- **凭证**：新增的行里像令牌的 0 处。
 
-2. **verify-2.out 和入库的 verify-r40.sh 不是同一版。** m30 `README.md:10`、`:55` 把它们放在一起（「verify-2.out；脚本是 `patches/verify-r40.sh`」）。verify-2.out（05:39:18）是脚本只跑 a、c、b 的那一版出的：里面没有 docs-r40d，m30 重出写的是「81 行，49 个文件」。入库的脚本（05:40:47）多了 d 一步：在拷贝里跑是 PASS，多出「docs-r40d --strict-first…12、2、0」「docs-r40d 再干跑…已有 15」，m30 重出是「89 行，58 个文件」。`README.md:70` 已经写明 verify-2.out 是 bf8fbe82 那一遍，所以只是出处说得不够细。
+## 四、没核的
 
-## 四、核过没问题的
-
-- **470 那一遍**：`pytest-2.txt`（# bf8fbe82；05:24:18）`470 passed, 11 subtests passed in 218.64s (0:03:38)`，`pytest rc=0`；`model-check-2.txt` `pass=15 fail=0`。`ACCEPTANCE.md:104`、`work/LOG.md:3070`、`PLAN.md:125`、`RELEASE-NOTES.md:5`、README `:10`、`:55`、提交说明引的都一样。收集 `470 tests collected`；三个文档守卫 `37 passed in 1.94s`。
-- **87.87**：走查输出里是「从 clone 到 SuperAgent 就绪合计=87.87 秒」，RESULT 行 T+87.88；`docs-r40d.py:136` 取的就是合计那一行。
-- **核对脚本**：入库的 `verify-r40.sh` 在拷贝（1bcc33eb）里跑——a 9/4/0、c 12/1/0、b 5/2/0、d 12/2/0，六个文档和提交里的逐字节相同，d 再干跑 15 个全是「已有」，m30 重出一样，检出还原干净，`VERIFY RESULT: PASS`。提交说明里「docs-r40d.py…已改 12、新加 2、已有 0，再干跑全是已有」对。
-- **幻觉日志**：主表 227 行、H-01 到 H-227 连续；分类 37、27、77、79、7 合计 227，逐类和主表相同；H-225、H-226、H-227 都是 9 个竖线。H-225 改过的话（「第一笔里有四处」；「第 2 条只改了一半，第三个提交改完」）和事实一致。H-226 的（1）（3）、H-227 对 `git diff --quiet` 那个说法在技术上是对的（现在的脚本里是 `git diff --quiet HEAD --`）。
-- **m30**：58 个文件；文件表（tdd/ 7、patches/ 19、reviews/ 6、输出 9 个加 `accept/out/` 15 个）和目录对得上。`SHA256SUMS` 列 57 个、目录里 57 个，`sha256sum -c` rc=0；41 个带 SHA256SUMS 的证据目录都是 rc=0。`mk30.py` 不带 `--write`：「这一页和重出来的一样（89 行，58 个文件）」。
-- **其余**：`reviews/recheck-1.md` 和我那份逐字节相同；`work/LOG.md:3074`、README `:61` 写「结论文件的修改时间是 05:36」，我那份是 05:36:47。`reviews/recheck40-1-prompt.md` 是我收到的那份任务书。`patches/msg-r40c.txt` 和提交说明相同。K-084、K-085 还在 KNOWN-ISSUES 第三节（`:103`、`:104`）。新加的行里像凭证的串 0 处命中。
-
-## 五、没核的
-
-- 1bcc33eb 自己的全量、清单（按规矩没跑；这一笔只动文档和证据）。
-- PR #74 的正文（「四个脚本…核对的结果记在 PR 正文里」）。
-- H-227 说第一版脚本报过一次假的 FAIL：那份输出库里没有原件，只核了现在的脚本和 verify-2.out。
+- `verify-r39.sh` 四条路、`docs-r39f.py` 和 `mk29.py` 干跑没有重跑（规矩只许跑三个文档守卫）。「六个文档脚本串起来逐字节相同」「再干跑五个文件内容没变」「m28、m29 两页都能逐字节重出」只读了代码。
+- `docs-r39f.py` 这次是原地改的（产出 2fcea2a2 的那一版在 2fcea2a2 里还查得到）；它从旧状态起跑是不是还走得通，只读了代码里的 `steps()`（旧样子直接换成新样子、停在第一个提交的换成新的、已是新的算「已有」）。
+- PR #73 的正文这次没有重看；评论和评审记录没看。

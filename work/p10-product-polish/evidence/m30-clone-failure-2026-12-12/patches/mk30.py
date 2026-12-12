@@ -20,7 +20,7 @@ SRC = [("tdd/red-20.txt", RUN + "tdd/red-20.txt"), ("tdd/green-20.txt", RUN + "t
        ("patches/patch-code-40b.py", RUN + "patch-code-40b.py"), ("patches/fix-guard-skip.py", RUN + "fix-guard-skip.py"),
        ("patches/mut-20.sh", RUN + "mut-20.sh"), ("patches/docs-r40a.py", RUN + "docs-r40a.py"), ("patches/docs-r40c.py", RUN + "docs-r40c.py"),
        ("patches/docs-r40b.py", RUN + "docs-r40b.py"), ("patches/msg-r40a.txt", RUN + "msg-r40a.txt"), ("patches/msg-r40b.txt", RUN + "msg-r40b.txt"),
-       ("patches/mk30.py", RUN + "mk30.py"), ("patches/accept-run.sh", "/tmp/r38-run/accept-run.sh"), ("patches/run-all.sh", RUN + "r40-run/run-all.sh")]
+       ("patches/mk30.py", RUN + "mk30.py"), ("patches/accept-run.sh", "/tmp/r38-run/accept-run.sh"), ("patches/run-all.sh", RUN + "r40-run/run-all.sh"), ("tdd/guard-30.txt", RUN + "tdd/guard-30.txt"), ("tdd/strict-f.txt", RUN + "tdd/strict-f.txt")]
 LATER = [("pytest.txt", RUN + "postmerge40/pytest.txt"), ("model-check.txt", RUN + "postmerge40/model-check.txt"),
          ("accept/summary.txt", RUN + "postmerge40/accept/summary.txt"), ("accept/run.out", RUN + "postmerge40/accept/run.out"),
          ("accept/accept.driver", RUN + "postmerge40/accept.driver"), ("accept/driver.out", RUN + "postmerge40/driver.out"),
@@ -29,21 +29,37 @@ LATER = [("pytest.txt", RUN + "postmerge40/pytest.txt"), ("model-check.txt", RUN
          ("verify-2.out", RUN + "postmerge40b/verify2.out"),
          ("patches/verify-r40.sh", RUN + "r40-run/verify-r40.sh"), ("patches/run-b.sh", RUN + "r40-run/run-b.sh"),
          ("patches/docs-r40d.py", RUN + "docs-r40d.py"), ("patches/msg-r40c.txt", RUN + "msg-r40c.txt"),
-         ("verify-3.out", RUN + "postmerge40c.out"), ("patches/docs-r40e.py", RUN + "docs-r40e.py"), ("patches/msg-r40d.txt", RUN + "msg-r40d.txt")]
+         ("verify-3.out", RUN + "postmerge40c.out"), ("patches/docs-r40e.py", RUN + "docs-r40e.py"), ("patches/msg-r40d.txt", RUN + "msg-r40d.txt"),
+         ("verify-4.out", RUN + "postmerge40d.out"), ("guards-4.txt", RUN + "postmerge40d-guards.txt"),
+         ("patches/docs-r40f.py", RUN + "docs-r40f.py"), ("patches/msg-r40e.txt", RUN + "msg-r40e.txt"),
+         ("patches/build-40e.sh", RUN + "build-40e.sh"), ("patches/guard-30.sh", RUN + "guard-30.sh")]
 WHERE = dict(SRC + LATER)
-TDD = {"red-20.txt": "K-085 第一笔加的 9 条，对着没改的代码", "green-20.txt": "第一笔改完", "mut-20.txt": "K-084 第一笔的两个变异", "guard-21.txt": "三个文档守卫",
+TDD = {"red-20.txt": "K-085 第一笔加的 9 条，对着没改的代码", "green-20.txt": "第一笔改完", "mut-20.txt": "K-084 第一笔的两个变异", "guard-21.txt": "三个文档守卫", "guard-30.txt": "mk30.py 新加的两道自查，对着真实出过的那一次各试一遍", "strict-f.txt": "docs-r40f.py 第一遍（带 --strict-first）的输出",
        "red-21.txt": "第二个提交多的那 1 条（目录也不安全），对着没改的代码", "green-21.txt": "第二个提交改完", "mut-21.txt": "K-084 的四个变异"}
 DESC = {"patch-tests-40.py": "给 clone_source_test.py 加 K-085 的 9 条测试的补丁", "patch-code-40.py": "K-085 的改法（库、走查、演示、ac1-lib）",
         "patch-guard-40.py": "给 product_docs_tables_test.py 加 K-084 那条的补丁", "patch-tests-40b.py": "第二个提交：多 1 条测试、守卫改成直接调那一条",
         "patch-code-40b.py": "第二个提交：clone_stderr_safe 在 grep 出错时也算不安全；ac1-lib.sh 的报错话", "fix-guard-skip.py": "第二个提交：守卫接住 SkipTest（做变异的时候查出 skip 会被记成「跳过」）",
         "mut-20.sh": "K-084 的变异驱动（在拷贝里做，四个变异）", "docs-r40a.py": "第一笔改文档的脚本", "docs-r40c.py": "第二个提交里处置只读审查的文档脚本",
-        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本", "docs-r40e.py": "第四个提交里处置第三次复查的文档脚本", "msg-r40d.txt": "第四个提交的提交说明",
+        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本", "docs-r40e.py": "第四个提交里处置第三次复查的文档脚本（它引的 reviews/recheck-2.md 这个路径写错了，第五个提交的 docs-r40f.py 改正；脚本照第四个提交实际跑的样子留着）", "docs-r40f.py": "第五个提交里处置第四次复查的文档脚本", "msg-r40e.txt": "第五个提交的提交说明", "build-40e.sh": "第五个提交的入库脚本（往 reviews/ 放新文件之前先查目标路径）", "guard-30.sh": "试 mk30.py 新加的两道自查", "msg-r40d.txt": "第四个提交的提交说明",
         "verify-r40.sh": "核对文档脚本：从 c9c39f0e 挨着重放，六个文档要和提交里的逐字节相同", "run-b.sh": "在第二个提交的干净检出上跑全量、model_check 和上面的核对", "msg-r40c.txt": "第三个提交的提交说明", "msg-r40a.txt": "第一笔的提交说明", "msg-r40b.txt": "第二个提交的提交说明",
         "mk30.py": "入库和写这一页", "accept-run.sh": "在干净的检出上跑入库的验收清单的驱动", "run-all.sh": "全量、model_check、清单一起跑的驱动"}
 REV = {"recheck-2.md": "日志提交第二个提交（3f4d5fab）的复查结论（review-r39c）", "recheck2-prompt.md": "它的任务书",
        "review-1.md": "第 40 轮第一笔（9cb10cef）的只读审查结论（review-r40a）", "review40-1-prompt.md": "它的任务书",
        "recheck-1.md": "第二个提交（bf8fbe82）的复查结论（review-r40a）", "recheck40-1-prompt.md": "它的任务书",
-       "recheck-2.md": "第三个提交（1bcc33eb）的复查结论（review-r40a）", "recheck40-2-prompt.md": "它的任务书"}
+       "recheck40-2.md": "第三个提交（1bcc33eb）的复查结论（review-r40a）", "recheck40-2-prompt.md": "它的任务书",
+       "recheck40-3.md": "第四个提交（8420f345）的复查结论（review-r40a）", "recheck40-3-prompt.md": "它的任务书"}
+# reviews/ 的每个文件入库时的 sha256 前 16 位：重出 README 时逐个核对（H-229：同一路径被换成别的文件，文件名的集合看不出）
+REV_SHA = {"recheck-2.md": "7f31e574fdff8b17", "recheck2-prompt.md": "f37e7e3a1b2aa036", "review-1.md": "59e969036921d97f", "review40-1-prompt.md": "d85b9b1b3a03ccf8", "recheck-1.md": "977504119e96547d", "recheck40-1-prompt.md": "5d8db4c0bf6c387e", "recheck40-2.md": "19b453baba09175d", "recheck40-2-prompt.md": "513c142b06844e56", "recheck40-3.md": "3a251e14c46ffb8f", "recheck40-3-prompt.md": "201ba45ee7390ee9"}
+def _dup_keys(src):
+    import ast
+    dups = []
+    for node in ast.walk(ast.parse(src)):
+        if isinstance(node, ast.Dict):
+            k = [x.value for x in node.keys if isinstance(x, ast.Constant)]
+            dups += sorted(set(x for x in k if k.count(x) > 1))
+    return sorted(set(dups))
+_ME = io.open(__file__, encoding="utf-8").read()
+assert not _dup_keys(_ME), ("这个脚本的字典字面量里有重复的键（后一个会盖住前一个）", _dup_keys(_ME))
 def tail(p, n=1):
     return "".join(io.open(p, encoding="utf-8").read().rstrip(chr(10)).splitlines(True)[-n:]).strip()
 red, green, green21, guard = tail(SRC[0][1]), tail(SRC[1][1]), tail(SRC[5][1]), tail(SRC[3][1])
@@ -136,7 +152,7 @@ A("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 A("| reviews/ | " + "；".join(k + "（" + v + "）" for k, v in REV.items()) + " |")
 OUT = sorted(k for k, _ in LATER if os.path.isfile(WHERE[k]) and not k.startswith("patches/") and not k.startswith("tdd/") and not k.startswith("DIR:"))
 if OUT:
-    A("| " + "、".join(OUT) + "；accept/out/（每一步的输出） | pytest.txt、model-check.txt、accept/ 是 9cb10cef 那一遍（04:49 起跑）；pytest-2.txt、model-check-2.txt、verify-2.out 是 bf8fbe82 那一遍（verify-2.out 是三步版核对脚本 a、c、b 出的）；verify-3.out 是四步版（a、c、b、d）在 1bcc33eb 上出的 |")
+    A("| " + "、".join(OUT) + "；accept/out/（每一步的输出） | pytest.txt、model-check.txt、accept/ 是 9cb10cef 那一遍（04:49 起跑）；pytest-2.txt、model-check-2.txt、verify-2.out 是 bf8fbe82 那一遍（verify-2.out 是三步版核对脚本 a、c、b 出的）；verify-3.out 是四步版（a、c、b、d）在 1bcc33eb 上出的；verify-4.out 是五步版（a、c、b、d、e）在 8420f345 上出的；guards-4.txt 是 8420f345 的干净检出上三个文档守卫的输出 |")
 A("")
 A("## 复现")
 A("")
@@ -147,13 +163,14 @@ A("# 测试（clone 失败那 10 条、文档守卫的 37 条，都收在全量�
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/clone_source_test.py scripts/tests/product_docs_tables_test.py scripts/tests/evidence_checksums_test.py scripts/tests/newcomer_docs_test.py")
 A("# K-084 的变异（在拷贝里做，不动检出）")
 A("bash " + E + "patches/mut-20.sh . /tmp/m30-mut")
-A("# 文档：从 c9c39f0e 的状态重放（五个脚本挨着跑，顺序不能换）")
+A("# 文档：从 c9c39f0e 的状态重放（六个脚本挨着跑，顺序不能换）")
 A("git checkout c9c39f0e -- work/LOG.md docs/product/AI-HALLUCINATION-LOG.md docs/product/ACCEPTANCE.md docs/product/KNOWN-ISSUES.md work/p10-product-polish/PLAN.md docs-public/RELEASE-NOTES.md")
 A("python3 " + E + "patches/docs-r40a.py . --write --strict-first")
 A("python3 " + E + "patches/docs-r40c.py . --write --strict-first")
 A("python3 " + E + "patches/docs-r40b.py . --write --strict-first     # 数从 /tmp/r39-run/postmerge40/ 和 r40-review.json 读")
 A("python3 " + E + "patches/docs-r40d.py . --write --strict-first     # 数从 /tmp/r39-run/postmerge40b/ 里读")
-A("python3 " + E + "patches/docs-r40e.py . --write --strict-first     # 最后这一个")
+A("python3 " + E + "patches/docs-r40e.py . --write --strict-first     # 第四个提交")
+A("python3 " + E + "patches/docs-r40f.py . --write --strict-first     # 最后这一个")
 A("# 或者直接跑核对：bash " + E + "patches/verify-r40.sh . /tmp/m30-verify")
 A(FENCE)
 A("")
@@ -179,6 +196,10 @@ for rel, src in allsrc:
         if WRITE:
             os.makedirs(os.path.dirname(old), exist_ok=True)
             shutil.copyfile(src, old)
+import hashlib
+for k, v in REV_SHA.items():
+    got = hashlib.sha256(io.open(D + "reviews/" + k, "rb").read()).hexdigest()[:16]
+    assert got == v, ("reviews/" + k + " 入库之后被换掉了：入库时是 " + v + "，现在是 " + got, k, v, got)
 assert sorted(os.listdir(D + "reviews")) == sorted(REV), os.listdir(D + "reviews")
 cur = io.open(D + "README.md", encoding="utf-8").read() if os.path.exists(D + "README.md") else None
 n = sum(len(f) for _, _, f in os.walk(D))

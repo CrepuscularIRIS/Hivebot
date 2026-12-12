@@ -1,0 +1,16 @@
+# 在 4dd590b5 的文档上；旧守卫是 4dd590b5 里的那一版，新守卫是这一次的
+基线（两条都应当过）：旧守卫 2 passed, 13 deselected（rc=0）；新守卫 2 passed, 13 deselected（rc=0）
+I5 m28 那一行的短号改成 6ba1f245（这个串只在 m28 的 reviews/、tdd/ 里出现）：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m28-post-merge-71-2026-12-12`：短号 6ba1f245 在那一页里找不到'] != []
+I6 m17 那一行「repo」后面第二个短号 442f136b 改成 442f136c：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m17-xvfb-reap-2026-12-10`：短号 442f136c 在那一页里找不到'] != []
+I7 m2-ui-footprint 那一行不在开头的版本号 0.4.7 改成 0.4.9：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m2-ui-footprint-2026-12-08`：版本 0.4.9 在那一页里找不到'] != []
+I9 m25 那一行「repo 6ba1f245」改成「提交 6ba1f246」：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m25-post-merge-regression-2026-12-11`：短号 6ba1f246 在那一页里找不到'] != []
+I10 m28 那一行的短号改成大写的 1F3F874D：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m28-post-merge-71-2026-12-12`：短号 1f3f874d 在那一页里找不到'] != []
+I14 m19 那一行不在「repo」后面加一个错的短号 d8fb3a9：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: Lists differ: ['`m19-newcomer-walk-2026-12-10`：短号 d8fb3a9 在那一页里找不到'] != []
+D4 work/LOG.md 加一个标题不带「第 N 轮」写法的更晚小节：旧守卫 1 passed, 14 deselected（rc=0）；新守卫 1 failed, 14 deselected（rc=1）
+AssertionError: '2026-12-13' not less than or equal to '2026-12-12' : work/LOG.md 里最晚的带日期小节比幻觉日志版本行说的「覆盖到」还晚：版本行的日期没跟着改

@@ -3,6 +3,10 @@
 # 为什么要测：往表格里加行之后没有回读，行落错小节、少一格、多一格的情况出过好几次
 # （AI-HALLUCINATION-LOG 的 H-24；第 20 轮核对时又查出 5 行）。少一格时最后一列（常常是「出处」）悄悄丢掉；
 # 多一格时后面的列整体错位。读的人看不出来，只会读错。
+# 第 39 轮第一次复核之后又钉两处：ACCEPTANCE §4 证据目录索引第三格里的提交短号（全是数字的不算）和版本号要在那一页自己的文件里找得到
+# （第二次复核之后收紧：第三格里所有短号、所有版本号，不算 reviews/、tdd/ 两个子目录）；幻觉日志版本行的「覆盖到」不许早于
+# work/LOG.md 里最晚的带日期小节（改了表却没改日期，出过两次；第二次复核之后改成取所有以日期开头的二级标题里最大的）。
+import os
 import re
 import subprocess
 import sys
@@ -61,6 +65,43 @@ def problems(path):
             if got != width:
                 out.append(path.name + ":" + str(number) + " 有 " + str(got) + " 格，表头是 " + str(width) + " 格")
     return out
+
+
+_PAGE = {}
+
+
+def page_text(folder):
+    # 一个证据目录自己的文字（不分大小写；一个目录只读一次）：README.md，再按目录走其余的文本文件（.md、.txt；超过 3 MiB 的不读）；
+    # 不进 reviews/、tdd/ 两个子目录——那里是复核材料和守卫自己的先红后绿，里面会引到别的提交（第二次复核的探针 I5）。
+    # 有的输出文件不是干净的 UTF-8（m16 的 run/summary.txt），所以读的时候用替换而不是报错。
+    key = str(folder)
+    if key not in _PAGE:
+        parts = []
+        first = folder / "README.md"
+        if first.is_file():
+            parts.append(first.read_text(encoding="utf-8", errors="replace").lower())
+        for root, dirs, names in os.walk(folder):
+            dirs[:] = [d for d in dirs if d not in ("reviews", "tdd")]
+            for name in sorted(names):
+                if not name.endswith((".md", ".txt")):
+                    continue
+                path = Path(root) / name
+                if path == first or path.stat().st_size > 3 * 1024 * 1024:
+                    continue
+                parts.append(path.read_text(encoding="utf-8", errors="replace").lower())
+        _PAGE[key] = "\n".join(parts)
+    return _PAGE[key]
+
+
+def page_has(folder, needle):
+    return needle.lower() in page_text(folder)
+
+
+def page_has_short(folder, needle):
+    # 提交短号按前缀比。
+    # 那一页里的短号要不比索引里的短、而且是它的开头：索引写 8 位而那一页只有 7 位时不算找得到（7 位核实不了第 8 位）。
+    return any(len(t) >= len(needle) and t.startswith(needle)
+               for t in re.findall(r"(?<![0-9a-z])[0-9a-f]{7,40}(?![0-9a-z])", page_text(folder)))
 
 
 class SplitCells(unittest.TestCase):
@@ -147,6 +188,52 @@ class Tables(unittest.TestCase):
         self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
         self.assertEqual(sum(actual.values()), int(total.group(1)), "ACCEPTANCE.md 的 pytest 行：总数和实际收集到的对不上")
 
+
+    def _evidence_index_rows(self):
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        rows = []
+        for _, table in tables(path.read_text(encoding="utf-8").splitlines()):
+            if split_cells(table[0][1]) == ["目录", "对应的验收项 / 缺陷", "留证那次跑在哪个版本上"]:
+                rows = [split_cells(line) for _, line in table[2:]]
+        return rows
+
+    def test_acceptance_evidence_index_rows_point_at_real_evidence(self):
+        # 第 39 轮第一次复核指出：§4 证据目录索引里写错目录名、写错提交短号，守卫不拦（它的探针 G3、G4）。
+        # 每一行：目录要在；第三格里所有像提交短号的串（7 到 40 位十六进制、至少带一个 a–f，不分大小写）和所有版本号（x.y.z），
+        # 都要在那一页自己的文件里找得到（README.md 优先，其余是 .md、.txt；不算 reviews/、tdd/）；短号按前缀比，那一页里的不能更短。
+        # 第一版只查「repo」后面第一个短号、只查开头那个版本号，第二次复核的探针 I5 到 I10、I14 都能穿过（m28 的 tdd/tdd-19.txt）。
+        rows = self._evidence_index_rows()
+        self.assertTrue(rows, "找不到 §4 的证据目录索引（表头：目录 | 对应的验收项 / 缺陷 | 留证那次跑在哪个版本上）")
+        bad = []
+        for name, _, version in rows:
+            m = re.fullmatch(TICK + "([^" + TICK + "]+)" + TICK, name)
+            folder = ROOT / "work" / "p10-product-polish" / "evidence" / (m.group(1) if m else name)
+            if not folder.is_dir():
+                bad.append(name + "：目录不在")
+                continue
+            for needle in sorted(set(re.findall(r"(?<![0-9a-z])([0-9a-f]{7,40})(?![0-9a-z])", version.lower()))):
+                if not re.search("[a-f]", needle):
+                    continue          # 全是数字的不是提交短号
+                if not page_has_short(folder, needle):
+                    bad.append(name + "：短号 " + needle + " 在那一页里找不到")
+            for ver in sorted(set(re.findall(r"[0-9]+\.[0-9]+\.[0-9]+", version))):
+                if not page_has(folder, ver):
+                    bad.append(name + "：版本 " + ver + " 在那一页里找不到")
+        self.assertEqual(bad, [], "ACCEPTANCE §4 的这些行在各自那一页里找不到依据")
+
+    def test_hallucination_log_is_not_claimed_to_stop_before_the_last_logged_round(self):
+        # 第 39 轮第一次复核必改 2：幻觉日志版本行写「本表覆盖到 2026-12-11 上午」，可表里最后两行记的是 12-11 深夜和 12-12 的事——
+        # 同一行加过两段枚举，开头的日期没跟着改。work/LOG.md 里最晚的带日期小节（任何以日期开头的二级标题；第一次复核之后
+        # 的那一版只认「## 日期 第 N 轮」这一种写法，第二次复核的探针 D4 换个写法就穿过）不许晚于版本行说的「覆盖到」那一天；只比到日。
+        line = [l for l in (ROOT / "docs" / "product" / "AI-HALLUCINATION-LOG.md").read_text(encoding="utf-8").splitlines()
+                if l.startswith("> **版本行**")]
+        rounds = re.findall(r"^## (20[0-9]{2}-[0-9]{2}-[0-9]{2})", (ROOT / "work" / "LOG.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(len(line), 1, "AI-HALLUCINATION-LOG.md 里应该恰好有一行版本行（以「> **版本行**」开头）")
+        self.assertTrue(rounds, "work/LOG.md 里找不到以日期开头的二级标题（如「## 2026-12-12 第 39 轮：…」）")
+        until = re.search(r"本表覆盖到 (20[0-9]{2}-[0-9]{2}-[0-9]{2})", line[0])
+        self.assertTrue(until, "版本行里没找到「本表覆盖到 2026-12-12」这样的日期")
+        self.assertLessEqual(max(rounds), until.group(1),
+                             "work/LOG.md 里最晚的带日期小节比幻觉日志版本行说的「覆盖到」还晚：版本行的日期没跟着改")
 
 class _fake_doc:
     # 测试自用：一个只有 name 和 read_text 的假文件。

@@ -1,0 +1,4 @@
+Cloning into 'clone'...
+fatal: unable to update url base from redirection:
+  asked for: http://127.0.0.1:18765/redir.git?token=FAKE.token.for-K079/info/refs&service=git-upload-pack
+   redirect: http://127.0.0.1:18765/repo.git/info/refs?token=FAKE.token.for-K079&service=git-upload-pack

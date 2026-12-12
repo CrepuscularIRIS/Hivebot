@@ -78,6 +78,8 @@
 
 **第十一次复核（review-r38e，在 53a39d86 上，23:12–23:33；只看第十次那 7 条的处置；结论在 reviews/recheck-11.md）：不通过；必改 1 条，不阻塞 2 条。** 第十次的 7 条都落地了；工具说法里从 d70740c8 状态带 --strict-first 起跑、从 69bdfc30 状态直接跑两头逐字节相同、H-215 是 8 格且分类加起来 215 这三项，实测和作者说的一样。必改：「那一对错锚点现在起不来」说过了——拦住它的是 --strict-first，不是起跑前那道检查（那一对的新文本是真文本开头的一截、恰好 1 次，那一道放行、记「已有」；不带 --strict-first 它跑得完，段尾的记号原样留着）；同一句里还有两处说过头（「每一处改动起跑前先对一遍」——分类行的条数、这一页的三处插入、文件数那一行没有对旧提交；脚本说明里「第七、八次的文字原样取」——第八次那段取来后换了两句）。不阻塞 2 条：KNOWN-ISSUES 里「换了一位审查者又审了三次」不准（第八、九次是同一位，第十次换了一位）；三处引号里的话不是原文（提交说明的标题是「补上 1fc01747 漏写的六处文档」，没有字面的「六处都写了」；第九次复核的原话是一串文件和行号；PR 正文更正里引的 69bdfc30 提交说明有两处不是原文）。它核过没问题的：第十次的 7 条都在 53a39d86 上；H-215 是 8 格、分类加起来 215、主表 215 行、编号连续；两个证据目录的 SHA256SUMS 列全（rc=0）；三个文档守卫 34 passed；69bdfc30..53a39d86 新增 387 行没有凭证；提交说明 7 条和改动对得上（只有那半句不对）；提到第十次复核的 25 句里 22 句逐句对过；入库的 recheck-10.md 和审查者的文件逐字节相同。它没核的：全量、清单、20 单元、截图；主工作区；PR 的评论和评审记录；第七、八、九次的正文；docs-r38n.py 没有重跑；作者的两句过程说法重不出来。
 
+**第十二次复核（review-r38f，在 9cc786c8 上，23:41–23:59；只看第十一次那 1 条必改、2 条不阻塞的处置，提交 53a39d86..9cc786c8；结论在 reviews/recheck-12.md）：通过；必改 0 条，不阻塞 2 条（都是这一遍新出的小处，不在第十一次的清单里）。** 第十一次的 3 条都落地了；它实测的六项和作者说的一样：那一对错锚点不带 --strict-first 也报「锚点对不上」、一个文件没写；从 d70740c8 的文档状态带 --strict-first 起跑 21 处 = 已改 13 + 新加 8，再干跑七个文件内容没变；从 69bdfc30、53a39d86 两个状态直接跑，七个文件逐字节相同，也和入库的 9cc786c8 相同；15 处 swap 的旧段落全部来自 git 历史。不阻塞 2 条：(1) m26 的 README 文件表 patches 那一行「第七次到第十次复核之后」写旧了一档（msg-log7.txt 是处置第十一次复核那个提交的说明），括号里「改 docs-r38o.py 的补丁（patch-p11 到 p13.py）」没包括最后一次改它的补丁（那一次没有入库）；(2) PR 正文 53a39d86 那一行更正里的引文「那一对错的锚点现在起不来」不是提交说明的原文（原文是「那一对错的锚点在两个旧提交里都找不到，现在起不来」）。它顺手核过没问题的：H-212 到 H-216 都是 8 格、主表 216 行都是 8 格、编号连续，分类 7 + 30 + 27 + 76 + 76 = 216；更新说明「共 216 条」、m26「897 个文件（898 行）」、m27「101 个文件（102 行）」对得上；两个证据目录的 SHA256SUMS 没有多、漏、重复，sha256sum -c 各 rc=0；三个文档守卫 34 passed；53a39d86..9cc786c8 新增 277 行里凭证模式都是 0（命中的只有 recheck-11.md 里引的假令牌）；提交说明 7 条逐条和改动对得上；提到第十一次复核的新句子逐句对过 recheck-11.md；入库的 recheck-11.md 和审查者的文件逐字节相同；work/LOG.md 各行的加粗记号都是偶数个。它没核的：全量、清单整遍、20 单元没跑，截图没看；主工作区没碰；PR 只看了正文和元数据；第七到十次复核的正文没重审；docs-r38n.py 没重跑，mk27readme2.py 重现干净产物没重跑；错锚点只试了两种错法。它指出的两处在下一笔里处置，没有再请复核（这一页之后的改动也还没有经过复核）。
+
 ## 没做的
 
 - 20 单元、演示 3 遍这两个不在清单里的判据，合并后没有重跑。合并前：20 单元最后一次是 `fa85326b` 上的 20/20（之后改的是开场和崩溃恢复两处判据，没动 20 单元的脚本；见 m26 的「返修之后的 20 单元」）；演示只跑了清单第 12 步那 1 遍。
@@ -93,10 +95,10 @@
 | patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、recheck6-prompt.md、shots-m27.txt |
 | pytest-main.txt、model-check-main.txt | 主工作区在 `5b536066` 上的全量和 model_check 的输出 |
 | run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出 10 个、3 张截图）、demo/（演示每一步的输出和截图：文件 20 个、其中截图 8 张）；另有 shots/ 下的文本输出 2 个 |
-| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录）；recheck-7.md（第七次复核）；recheck-8.md（第八次复核，另一位审查者）；recheck-9.md（第九次复核）；recheck-10.md（第十次复核，又一位审查者）；recheck-11.md（第十一次复核，再一位审查者） |
+| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录）；recheck-7.md（第七次复核）；recheck-8.md（第八次复核，另一位审查者）；recheck-9.md（第九次复核）；recheck-10.md（第十次复核，又一位审查者）；recheck-11.md（第十一次复核，再一位审查者）；recheck-12.md（第十二次复核，又一位审查者，通过）；recheck11-prompt.md、recheck12-prompt.md（第十一次、第十二次实际发出的任务书） |
 | patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
 
-共 101 个文件，另有本页和 SHA256SUMS（102 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
+共 103 个文件，另有本页和 SHA256SUMS（104 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
 
 ## 复现
 
@@ -105,4 +107,4 @@
 bash patches/post-merge.sh 5b536066
 ```
 
-这一页本身分三步生成：mk27.py 把原始文件收进来 → mk27readme2.py 写出干净的这一页 → m26 的 patches/docs-r38o.py 在「只读审查」里叠上合并后的几段复核、补 reviews 行（每次从头叠）。后两步的脚本在 patches/ 和 m26 的 patches/ 里。
+这一页本身分三步生成：mk27.py 把原始文件收进来 → mk27readme2.py 写出干净的这一页 → m28 的 patches/docs-r39a.py 在「只读审查」里叠上合并后的几段复核（第七到第十二次）、补 reviews 行（每次从头叠；第七、八次那两段取自 d70740c8 里的这一页，第九到十一次那三段取自 9cc786c8 里的这一页，第十二次那段写在脚本里）。干净的这一页只用库里的东西就能重出：`M27_DIR=<这一页所在的目录> M27_SHOTS="$(cat patches/shots-m27.txt)" python3 patches/mk27readme2.py <仓库> 5b536066 p10-r38-log`（它固定写到 /tmp/r38-run/m27-README.md）。三个脚本在 patches/、m26 的 patches/ 和 m28 的 patches/ 里。

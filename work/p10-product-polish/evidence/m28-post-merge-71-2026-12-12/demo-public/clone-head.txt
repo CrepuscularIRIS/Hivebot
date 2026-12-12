@@ -1,0 +1,3 @@
+# 演示的运行目录 demo-public/home0/Hivebot（三遍共用的克隆）跑完之后核的
+HEAD 1f3f874cb691a007933bcde3d1a4af0c9587f9c3
+status --porcelain 行数 0

@@ -1,0 +1,11 @@
+第 39 轮第三笔：第一次复核的两条必改、七条不阻塞的处置；文档守卫多 2 条
+
+- 第一次复核（review-r39a，在 8996cd52 上）不通过：必改 2 条、不阻塞 7 条。结论和任务书入 m28 的 reviews/（review-1.md、review1-prompt.md，原样）。
+- 必改 1（m28 的 README 里三个不存在的文件名）：改 mk28.py 两处（server-http-log.txt、server-https-log.txt），重出这一页；脚本加一道自查——这一页里写在反引号里的 k079/ 路径都要真的在。
+- 必改 2（幻觉日志版本行的「本表覆盖到 2026-12-11 上午」没跟着改）：改成 2026-12-12 凌晨；加一条守卫 test_hallucination_log_is_not_claimed_to_stop_before_the_last_logged_round——work/LOG.md 最后一个轮次小节的日期不许晚于版本行的「覆盖到」。这条在 8996cd52 的文档上是红的（m28 的 tdd/tdd-18.txt：1 failed、1 passed）。
+- 不阻塞的处置：PLAN 里「演示 3 遍没有重跑」改成「留到第 39 轮重跑」；「判据脚本现在的处理是对的」在 PLAN、work/LOG.md、m28 的 README 里带上范围（地址本身带着用户名、令牌、查询串或片段而 clone 失败时不收 git 的报错），四处「没测的」统一；想到而没测的四种（服务器重定向到带令牌的地址、令牌只在用户名位、insteadOf 改写、GIT_TRACE 开着）记成 K-085（未修）；m28 的 README 里不写个人路径，K-055 的数注明口径（8996cd52 上 313 行、195 个文件）、不再逐轮数；§4 索引的短号统一成 8 位；ACCEPTANCE 的 pytest 那一格按时间从近到远拆开；k079/summary.txt 逐例清单重复一行的事在 m28 的 README 里说明。
+- 另加一条守卫 test_acceptance_evidence_index_rows_point_at_real_evidence：§4 证据目录索引每一行的目录要在，写了「repo 短号」和版本号的要在那一页里找得到。第一次复核的探针 G3（目录名改错）、G4（短号改错）现在都变红（tdd/tdd-18.txt）；基线 39 行都过。
+- 改文档的是 docs-r39c.py（接在前两个脚本后面；要改的行从 8996cd52 里取）；核对它的还是 verify-r39.sh（三个脚本串起来，四个旧状态起跑）。幻觉日志新增 H-219（事实记错 31 到 32，共 219 条），版本行的日期和枚举改掉。ACCEPTANCE 的 pytest 行：现在收集到 459 条；最后一次整遍跑过的仍是 1f3f874c（457 passed）。
+- 判据脚本、产品代码、安装器、教程都没动；没有重跑全量、清单、20 单元、演示。三个文档守卫 36 passed（tdd/guard-18.txt）。
+- 核对：verify-r39.sh 四条路（三个文档脚本串起来；八个文档分别是 9cc786c8、53a39d86、69bdfc30、d70740c8 的状态）跑出来逐字节相同；从 d70740c8 带 --strict-first：docs-r39a 已改 15、新加 10、已有 0，docs-r39b 已改 13、新加 6、已有 0，docs-r39c 已改 15、新加 3、已有 0；docs-r39c 再干跑六个文件内容没变。三个证据目录 sha256sum -c 都是 rc=0；扫暂存行命中 1 行（review-1.md 里引的假令牌，不是凭证）。
+- 处置之后的这一笔还没有请复核。

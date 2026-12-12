@@ -1,0 +1,7 @@
+--- 真的 GitHub（2026-12-12 00:40:24）；用户名和令牌在地址里的那两种用 gh 的登录令牌（不打印、不留文件）；查询串那一种用假令牌
+github-userinfo      rc=0  令牌：出 0 行、误 0 行  仓库地址：出 0 行、误 0 行  stderr 1186 字节：Cloning into 'clone'...
+github-userinfo-q    rc=0  令牌：出 0 行、误 0 行  仓库地址：出 0 行、误 0 行  stderr 0 字节：
+github-query-fake    rc=128  令牌：出 0 行、误 1 行  仓库地址：出 0 行、误 1 行  stderr 147 字节：Cloning into 'clone'...
+--- 用令牌克隆到的提交：1f3f874（公开仓库当时的主干）
+K079 REAL RESULT: 成功 2 种，输出里令牌出现 0 行（0 = 成功时 git 不回显地址里的令牌）
+2026-12-12 00:47:08 github-query-fake（真 GitHub，查询串里是假令牌）：见 out/github-query-fake/stderr.txt

@@ -5,7 +5,9 @@
 先被「包含」命中，点过去开的是聊天页。成员叫 TEAM_TOOLS、Worker、Ops 的那几遍，「包含」命中的才是左栏那一项，所以一直没露出来。
 做法：把函数从脚本里切下来，接在一个假的探针上用 bash 跑（sleep 换成不等）。假探针只认命令种类，不执行页面里的表达式——
 所以「成功的条件」「点的是哪里」这两样靠静态断言钉住（第三次复核第 6 条：只靠行为测试，把条件改成恒真、把坐标固定成 1 1 都照样过）。"""
+import os
 import subprocess
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -13,7 +15,7 @@ SCRIPT = Path(__file__).resolve().parent.parent.parent / "work/p10-product-polis
 
 FAKE = r'''
 HERE=/nowhere/ui-probe.mjs; PORT=1; NEED=%d; CLICKS=0; TEAM=0; POLL_AFTER=%d
-CNT=/tmp/ui-footprint-goto-team-polls.$$      # 读标题的次数记在文件里：那一句是在 $(…) 里跑的，变量加了也带不出来
+CNT="$GTT_CNT"      # 读标题的次数记在文件里：那一句是在 $(…) 里跑的，变量加了也带不出来。文件由 Python 在一个临时目录里给，跑完连目录一起删（K-083：以前写死在 /tmp 下、不看 TMPDIR，被打断会留一个文件）
 P="node $HERE/ui-probe.mjs $PORT"      # 函数里用的是 $P（探针）：真的 node 换成下面这个函数，它先挪掉脚本路径和端口两个参数
 sleep() { :; }
 node() {
@@ -40,10 +42,30 @@ def goto_team_text():
 class GotoTeam(unittest.TestCase):
 
     def run_it(self, need, poll_after=999):      # poll_after：点了之后第几次读标题才看到 Team 页（999 = 永远不；靠 CLICKS 达到 NEED 才切）
-        code = (FAKE % (need, poll_after)) + goto_team_text() + '\ngoto_team; echo "rc=$? clicks=$CLICKS polls=$(cat "$CNT" 2>/dev/null || echo 0)"; rm -f "$CNT"\n'
-        r = subprocess.run(["bash", "-c", code], capture_output=True, text=True, timeout=120)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        return r.stdout.strip().splitlines()[-1]
+        code = (FAKE % (need, poll_after)) + goto_team_text() + '\ngoto_team; echo "rc=$? clicks=$CLICKS polls=$(cat "$CNT" 2>/dev/null || echo 0)"\n'
+        with tempfile.TemporaryDirectory(prefix="ui-footprint-goto-team-") as d:      # 计数文件放在这里；这一段不管怎么退出（超时被杀也一样）目录都会删掉
+            r = subprocess.run(["bash", "-c", code], capture_output=True, text=True, timeout=120,
+                               env=dict(os.environ, GTT_CNT=os.path.join(d, "polls")))
+            self.assertEqual(r.returncode, 0, r.stderr)
+            return r.stdout.strip().splitlines()[-1]
+
+    def test_the_poll_counter_lives_in_a_temp_dir_not_hardcoded_in_tmp(self):
+        """计数文件不再写死在 /tmp 下：路径由 run_it 通过环境变量给（Python 的临时目录，跑完就删）。"""
+        self.assertNotIn("/tmp/ui-footprint-goto-team-polls", FAKE)
+        self.assertIn('CNT="$GTT_CNT"', FAKE)
+        src = Path(__file__).read_text(encoding="utf-8")
+        self.assertIn('GTT_CNT=os.path.join(d, "polls")', src)
+
+    def test_only_visible_buttons_named_team_are_candidates(self):
+        """找左栏那一项只看画出来的钮（K-083 的第一处）：把可见过滤拿掉，侧栏里藏着的同名钮也会进来。"""
+        t = goto_team_text()
+        self.assertIn(r'.filter(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team")', t)
+
+    def test_the_team_title_must_be_a_visible_heading(self):
+        """等 Team 标题：在可见的 h1、h2、h3、[class*=title] 里找正好是「Team」的（K-083 的第二处）：选择器和可见过滤都钉住。"""
+        t = goto_team_text()
+        self.assertIn('document.querySelectorAll("h1,h2,h3,[class*=title]")', t)
+        self.assertIn('].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no"', t)
 
     def test_it_does_not_click_by_loose_text_match(self):
         """左栏那一项按「第一行正好是 Team」找坐标再点，不再用探针的按文字点（它会退到「包含」，命中侧栏里名字带着 Team 的会话行）。"""

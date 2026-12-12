@@ -1,0 +1,12 @@
+合并提交 f86ad56a（PR #79；gh pr merge 79 --merge，输出只留下退出码那一行：gh pr merge rc=0）
+mergedAt 2026-12-12T23:00:31Z（当地 18:00:31）；headRefOid c9d647ecfe2c1a982d59f4a6190abfe919d6366c；baseRefName main；state MERGED
+$ git log -1 --format='%h %p %cI %s' f86ad56a
+f86ad56a f095e31f c9d647ec 2026-12-13T07:00:30+08:00 Merge pull request #79 from CrepuscularIRIS/p10-r44a-log
+树：f86ad56a^{tree} 和 c9d647ec^{tree} 相同（c87d9f621953）
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 4 f86ad56a
+f86ad56a f095e31f c9d647ec 12-13 07:00:30 Merge pull request #79 from CrepuscularIRIS/p10-r44a-log
+c9d647ec 038728a7 12-12 17:58:19 第 44 轮第一笔（PR #79 第三个提交）：复查 review45-2 七条不阻塞的处置；五处小错改准，新记 H-280 到 H-285
+038728a7 6db1ddb7 12-12 17:31:23 第 44 轮第一笔（PR #79 第二个提交）：只读审查 review45-1 七条不阻塞的处置；新记 K-086、H-277 到 H-279
+6db1ddb7 f095e31f 12-12 16:56:27 第 44 轮第一笔：PR #78 的合并记录、合并后的回测（证据 m36）；记下这一笔里作者白跑的四次
+PR #79 的三个提交（从新到旧）：c9d647ec、038728a7、6db1ddb7；相对 f095e31f 改了 40 个文件 = m36 32 + m35 2 + 六个文档 6
+scripts/、app/ 相对 f095e31f 的改动：[]

@@ -211,7 +211,7 @@ A("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 A("")
 A("## 复现")
 A("")
-A("在这个提交的干净检出里：")
+A("在这个提交的干净检出里（第 43 轮回测用的是 /tmp/bot-wt/r42pm，核对脚本用的是 /tmp/bot-wt/r42p）：")
 A("")
 A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")

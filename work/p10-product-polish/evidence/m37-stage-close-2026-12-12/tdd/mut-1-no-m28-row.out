@@ -1,0 +1,23 @@
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section _
+
+    def test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section():
+        unexpected = {name: g for name, g in gaps().items() if name not in KNOWN_GAPS}
+>       assert unexpected == {}, "这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：" + repr(unexpected)
+E       AssertionError: 这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：{'m28-post-merge-71-2026-12-12': {'bot-r39-demo-local': ['mk28.py'], 'bot-r39-demo-pub': ['mk28.py'], 'bot-wt': ['mk28.py'], 'r32-run': ['mk28.py'], 'r39-review1': ['mk28.py'], 'r39-review2': ['mk28.py'], 'r39-review3': ['mk28.py'], 'r39-run': ['mk28.py']}}
+E       assert {'m28-post-me...28.py'], ...}} == {}
+E         
+E         Left contains 1 more item:
+E         {'m28-post-merge-71-2026-12-12': {'bot-r39-demo-local': ['mk28.py'],
+E                                           'bot-r39-demo-pub': ['mk28.py'],
+E                                           'bot-wt': ['mk28.py'],
+E                                           'r32-run': ['mk28.py'],
+E                                           'r39-review1': ['mk28.py'],...
+E         
+E         ...Full output truncated (4 lines hidden), use '-vv' to show
+
+scripts/tests/evidence_readme_sources_test.py:147: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/evidence_readme_sources_test.py::test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section
+1 failed, 4 passed in 0.08s

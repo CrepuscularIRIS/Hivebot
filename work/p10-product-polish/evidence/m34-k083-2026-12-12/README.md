@@ -126,7 +126,7 @@ Python 临时目录的做法：with 块退出时 shutil.rmtree 整个目录；�
 
 ## 复现
 
-在这个提交的干净检出里（要 /tmp/r43-run 在）：
+在这个提交的干净检出里（要 /tmp/r43-run 和 /tmp/r39-run/keep 在：实走的输出、任务书在前者，审查结论的原件在后者；当时的检出是 /tmp/bot-wt/r42p）：
 
 ```
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的

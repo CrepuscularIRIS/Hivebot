@@ -294,7 +294,7 @@ W("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 W("")
 W("## 复现")
 W("")
-W("在这个提交的干净检出里（要 /tmp/r43-run 在）：")
+W("在这个提交的干净检出里（要 /tmp/r43-run 和 /tmp/r39-run/keep 在：实走的输出、任务书在前者，审查结论的原件在后者；当时的检出是 /tmp/bot-wt/r42p）：")
 W("")
 W(FENCE)
 W("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")

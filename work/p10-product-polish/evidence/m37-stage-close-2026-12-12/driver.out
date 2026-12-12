@@ -1,0 +1,10 @@
+scripts/ app/ 相对 f095e31f 的改动：[]
+相对 f095e31f 改了的文件里，不在证据目录和六个文档里的个数：0（0 就是清单不用重跑的依据）
+全量：478 passed, 11 subtests passed in 218.16s (0:03:38) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.30s guards rc=0 
+核对脚本：m35 的树外原件的核对：rc=0；EXT TEST: PASS VERIFY RESULT: PASS verify-r42 rc=0 
+清单：13 个目录 rc=0
+检出是否干净：[] 负载 7.84 7.10 6.91 18:04:33
+POST-MERGE RESULT: PASS
+driver rc=0

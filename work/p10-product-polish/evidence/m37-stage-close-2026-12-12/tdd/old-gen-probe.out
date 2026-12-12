@@ -1,0 +1,11 @@
+mk23.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r36-postmerge/out'
+mk24.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/bot-r37-soak/soak-out'
+mk25.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/bot-r37-postmerge'
+mk25.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/bot-r37-postmerge'
+mk25readme.py rc=1 | IndexError: list index out of range
+mk26.py rc=1 | AssertionError: /tmp/bot-r38-accept/summary.txt
+mk26readme.py rc=1 | SyntaxError: invalid character '（' (U+FF08)
+mk27.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/bot-r38-postmerge'
+mk27readme.py rc=1 | IndexError: list index out of range
+mk28.py rc=1 | FileNotFoundError: [Errno 2] No such file or directory: '/tmp/r39-review1/review-1.md'
+检出有没有被改动：[]

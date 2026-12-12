@@ -354,7 +354,7 @@ A("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 A("")
 A("## 复现")
 A("")
-A("在这个提交的干净检出里：")
+A("在这个提交的干净检出里（重出这一页要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；文字里提到的 /tmp/r38-run 是当时验收驱动的目录、/tmp/r42-review 是审查原件的目录，这一页不读它们）：")
 A("")
 A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")

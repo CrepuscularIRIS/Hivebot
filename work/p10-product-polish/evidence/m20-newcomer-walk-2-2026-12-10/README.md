@@ -165,3 +165,5 @@
 ## 复现
 
 同 m19（目录换成新的）；出发前先把 `ui` 的每个要用的命令试跑一遍。
+
+`patches/mk-mutate.py` 不是重出这一页的脚本，不用重跑：它是第 34 轮开头一次性的工具，读 /tmp/r33-newcomer/mutate-after.py，写出 /tmp/r34-run/mutate-r34.py（给那一轮生成变异脚本；里面写的 /tmp/bot-wt/r34 是那一份里写的检出路径）。

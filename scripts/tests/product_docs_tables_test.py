@@ -105,6 +105,11 @@ class Tables(unittest.TestCase):
         self.assertEqual(found, [])
 
 
+    def test_plan_and_release_notes_are_in_scope(self):
+        # 第五次复核指出：把范围缩回 docs/product，其余 12 条照样全过，往 PLAN.md 里注入坏行也不报。范围本身要钉住。
+        self.assertIn(ROOT / "work" / "p10-product-polish" / "PLAN.md", DOCS)
+        self.assertIn(ROOT / "docs-public" / "RELEASE-NOTES.md", DOCS)
+
     def test_hallucination_log_category_counts_match_rows(self):
         # 第 23 轮加：往主表加了七行、分类计数表却把「工具误用」多写了一条（H-53）。
         # 分类计数表写的条数必须等于主表里各类的实际行数。

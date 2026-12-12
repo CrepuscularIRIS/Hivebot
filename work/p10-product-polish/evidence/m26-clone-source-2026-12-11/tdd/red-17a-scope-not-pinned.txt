@@ -1,0 +1,43 @@
+..........F.F                                                            [100%]
+=================================== FAILURES ===================================
+_______________ Tables.test_plan_and_release_notes_are_in_scope ________________
+
+self = <product_docs_tables_test.Tables testMethod=test_plan_and_release_notes_are_in_scope>
+
+    def test_plan_and_release_notes_are_in_scope(self):
+        # 第五次复核指出：把范围缩回 docs/product，其余 12 条照样全过，往 PLAN.md 里注入坏行也不报。范围本身要钉住。
+>       self.assertIn(ROOT / "work" / "p10-product-polish" / "PLAN.md", DOCS)
+E       AssertionError: PosixPath('/tmp/bot-wt/r38/work/p10-product-polish/PLAN.md') not found in [PosixPath('/tmp/bot-wt/r38/docs/product/ACCEPTANCE.md'), PosixPath('/tmp/bot-wt/r38/docs/product/AI-HALLUCINATION-LOG.md'), PosixPath('/tmp/bot-wt/r38/docs/product/DEMO-SCRIPT.md'), PosixPath('/tmp/bot-wt/r38/docs/product/KNOWN-ISSUES.md'), PosixPath('/tmp/bot-wt/r38/docs/product/SPEC.md')]
+
+scripts/tests/product_docs_tables_test.py:107: AssertionError
+_____ Tables.test_the_pytest_line_in_acceptance_matches_what_is_collected ______
+
+self = <product_docs_tables_test.Tables testMethod=test_the_pytest_line_in_acceptance_matches_what_is_collected>
+
+    def test_the_pytest_line_in_acceptance_matches_what_is_collected(self):
+        # 第二次验收复验发现：这一行还写着 wait_window_test.py 50 条（实际是 54 条）——第三轮小修把测试加到 54 条，
+        # 改了同一个文件里的另一处，漏了这一行。行里写的总数和逐文件的条数，必须和现在收集到的一致。
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        lines = [line for line in path.read_text(encoding="utf-8").splitlines()
+                 if TICK + "python3 -m pytest -q scripts/tests" + TICK in line]
+        self.assertEqual(len(lines), 1, "ACCEPTANCE.md 里讲 pytest scripts/tests 的应该恰好一行")
+        total = re.search("([0-9]+) 条全过", lines[0])
+        listed = re.findall(TICK + "([a-z0-9_]+_test[.]py)" + TICK + " ([0-9]+) 条", lines[0])
+        self.assertTrue(total and listed, "这一行里没找到「N 条全过」或逐文件的「x_test.py N 条」")
+        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", "-p", "no:cacheprovider", "scripts/tests"],
+                             cwd=ROOT, capture_output=True, text=True, check=True).stdout
+        actual = {}
+        for row in out.splitlines():
+            if "::" in row:
+                name = row.split("::")[0].rsplit("/", 1)[-1]
+                actual[name] = actual.get(name, 0) + 1
+        wrong = {name: (int(n), actual.get(name, 0)) for name, n in listed if actual.get(name) != int(n)}
+        self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
+>       self.assertEqual(sum(actual.values()), int(total.group(1)), "ACCEPTANCE.md 的 pytest 行：总数和实际收集到的对不上")
+E       AssertionError: 457 != 456 : ACCEPTANCE.md 的 pytest 行：总数和实际收集到的对不上
+
+scripts/tests/product_docs_tables_test.py:145: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_plan_and_release_notes_are_in_scope
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_the_pytest_line_in_acceptance_matches_what_is_collected
+2 failed, 11 passed in 0.55s

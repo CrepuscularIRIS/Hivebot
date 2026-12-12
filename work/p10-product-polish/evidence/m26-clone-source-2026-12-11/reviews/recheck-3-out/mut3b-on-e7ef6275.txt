@@ -1,0 +1,5 @@
+# recheck-3 补做：goto_team 的成功条件、坐标（G09–G12）
+SURVIVED G09  <- 3 passed in 0.05s
+SURVIVED G10  <- 3 passed in 0.05s
+KILLED G11  <- 1 failed, 2 passed in 0.07s
+KILLED G12  <- 2 failed, 1 passed in 0.05s

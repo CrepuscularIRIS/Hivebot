@@ -1,0 +1,17 @@
+start 19:07:03
+19:07:04 base: DS-Bot 0.4.7, home=/tmp/bot-r38t-accept/trial-fi/home-fresh, gateway=127.0.0.1:4001 via 127.0.0.1:4105
+19:07:21 OK   G0 空下来了：Chief 和别的 Bot 都没有在进行的一轮（busy(chief:working)->quiet 9.3s）
+19:07:24 OK   G0 对照：正常时 Chief 回 PONG（3 秒）
+19:07:25 OK   F1a 网关停：代理端口连接被拒（已有的长连接也断了）
+19:07:43 OK   F1b 界面出现「Could not reach the model service.」：found 17.2s
+19:07:44 OK   F1c Chief 停下来等用户，没有假装回答
+19:07:45 OK   F1d 卡片上有 Retry 和 Technical details
+19:07:50 OK   F1f 恢复转发后点 Retry：4 秒回 PONG，不用重启
+19:08:15 OK   F2a 带错误的 key：found 0.0s 出现新的「…refused this request」卡片
+19:08:15 OK   F2b 卡片文字：「No connected db.」（网关对错误 key 的原话）
+/tmp/bot-wt/r38q2/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/3076454/environ: No such file or directory
+/tmp/bot-wt/r38q2/work/p10-product-polish/evidence/m3-fault-injection-2026-12-08/scripts/fault-injection-check.sh: line 55: /proc/3076455/environ: No such file or directory
+19:08:47 OK   F2c 换回正确的 key 重启后点 Retry：6 秒回 PONG
+19:08:49 OK   收尾：应用 0、转发已退出、state.lock 不在
+RESULT: PASS（11 项通过）
+rc=0 19:08:52

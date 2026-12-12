@@ -1,0 +1,48 @@
+# recheck-3 的变异检查（review-r38b）；检出 r38-review4；共 15 项
+BASELINE rc=0 86 passed in 0.58s
+KILLED W01 4) 那一行不带原因（M19 照原意重做：把带原因的那一句换掉）
+         1 failed, 76 passed in 0.34s in 0.8s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_says_when_it_cannot_read_the_work
+KILLED W02 4) 那一行挪到 *) 后面（轮不到执行）
+         1 failed, 76 passed in 0.41s in 0.8s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_says_when_it_cannot_read_the_work
+KILLED W03 4) 那一行说成「还没有做完」
+         1 failed, 76 passed in 0.35s in 0.7s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_says_when_it_cannot_read_the_work
+SKIPPED W04 每次等 30 秒（锚点对上 0 处，应 1 处）
+KILLED W05 连接出错不算读不到（except 去掉）
+         1 failed, 76 passed in 0.29s in 0.7s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_database_that_cannot_be_opened_is_4_and_says_why
+KILLED W06 finally 里不管有没有连上都 close
+         1 failed, 76 passed in 0.28s in 0.7s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_database_that_cannot_be_opened_is_4_and_says_why
+KILLED W07 连接挪回 try 外面
+         1 failed, 76 passed in 0.28s in 0.7s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_database_that_cannot_be_opened_is_4_and_says_why
+KILLED G01 goto_team：试的次数 3 → 5
+         1 failed, 2 passed in 0.08s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_gives_up_after_three_tries
+KILLED G02 goto_team：第一行的比较放宽成以 Team 开头
+         1 failed, 2 passed in 0.05s in 0.4s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+KILLED G03 goto_team：不点坐标（把点那一句去掉）
+         3 failed in 0.08s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_gives_up_after_three_tries
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_tries_again_when_the_page_did_not_switch
+KILLED G04 goto_team：点了不等页面切过去就算成功
+         1 failed, 2 passed in 0.04s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_tries_again_when_the_page_did_not_switch
+KILLED G05 goto_team：比的是整段文字（不看第一行）
+         1 failed, 2 passed in 0.06s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+KILLED G06 goto_team：回到探针的按文字点
+         2 failed, 1 passed in 0.07s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_tries_again_when_the_page_did_not_switch
+SURVIVED G07 goto_team：等页面切过去每轮只等 1 次
+         3 passed in 0.03s in 0.4s
+KILLED G08 goto_team：不等页面切过去也返回 0（去掉 return 1）
+         1 failed, 2 passed in 0.06s in 0.5s
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_gives_up_after_three_tries
+# 合计 15 项：KILLED 13，SURVIVED 1

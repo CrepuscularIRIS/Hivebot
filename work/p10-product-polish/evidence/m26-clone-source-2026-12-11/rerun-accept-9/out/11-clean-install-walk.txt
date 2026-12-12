@@ -1,0 +1,42 @@
+start 19:34:26
+19:34:27	T+.0051	S0.1 准备：git clone（Ubuntu 24.04.5 LTS；clone 来源：本地检出）
+19:34:29	T+1.817	  OK   W1a git clone 成功（1.806 秒）
+19:34:29	T+1.827	S0.2 chmod +x，在下载目录里核对 sha256
+19:34:29	T+2.109	  OK   W1b sha256 对得上
+19:34:29	T+2.113	S1.1 第 1 步："$APPIMAGE" 首启一次
+launched
+19:34:38	T+11.28	  NOTE AppImage 直接启动没出窗口，第一行输出：dlopen(): error loading libfuse.so.2
+19:34:38	T+11.29	S1.1b 按 README 排障「系统缺 FUSE」：在下载目录里解包一次，之后用 squashfs-root/AppRun 启动
+extract rc=0
+19:34:46	T+18.60	  NOTE 解包用时 7.194 秒，占盘 1.4G
+launched
+19:34:48	T+21.31	  OK   W2b 首启后窗口出来了（解包后用 AppRun 启动到团队窗口页 2.710 秒）
+19:34:53	T+26.40	  NOTE 更新对话框：点了 Not now（焦点原来在 Download 上）
+19:34:53	T+26.49	  OK   W2c 隐私框：点了 Turn all off（对话框自己关了）
+19:34:55	T+27.69	  NOTE 首屏文字：[Chief — DS Bot | http://127.0.0.1:43295/] Chief/Memory updated/Hi, I'm Chief. I don't have a model yet. How do you want to set one up?/Sign in to DeepSeek/Op
+19:34:58	T+30.83	  NOTE 关窗口不等于退出：窗口关掉后应用和引擎都还在运行（上游设计：留在托盘里）
+19:34:58	T+30.83	S1.2 完全退出（托盘菜单 Quit DS Bot；这里用 Browser.close 代替）
+Browser.close sent
+19:34:59	T+32.18	  OK   W2e 退出后应用进程 0、引擎 0
+19:35:00	T+33.19	  OK   W2f 第 1 步的 ls：profile 骨架三个文件都在
+19:35:00	T+33.20	  OK   W2g 退出后没有 state.lock
+19:35:00	T+33.20	S2 第 2 步：key 用方法 B（同一个终端里 export；本脚本从环境继承，不打印）
+19:35:00	T+33.21	S3 第 3 步：provision.sh "$HOME" --appimage "$APPIMAGE"（首次安装含构建插件）
+19:35:34	T+67.23	  OK   W4 安装成功（34.01 秒；含构建插件）
+19:35:34	T+67.24	S4 第 4 步：同一个终端启动，给 Chief 选模型
+launched
+19:35:37	T+70.51	  OK   W5a 启动到窗口页 3.267 秒
+19:35:41	T+74.55	  OK   W5b 第 2 步的自检：引擎输出 1（变量传到了）
+19:35:43	T+75.69	  OK   W6a 首屏有「LiteLLM (local)」分组和 glm-5.3-flash 按钮
+19:35:43	T+75.84	  ..   点了 glm-5.3-flash，等开场
+19:35:49	T+81.76	  OK   W6b 点了模型之后 6.002 秒出开场
+19:35:51	T+83.90	S5 第 5 步：DSBOT_HOME="$HOME" scripts/health-check.sh
+19:35:51	T+84.11	  OK   W7 RESULT: SuperAgent 就绪（绑定一致性未核对）
+19:35:51	T+84.12	S8 第 8 步：scripts/model-check.sh（key 在环境里）
+19:35:55	T+87.92	  OK   W8 RESULT: 模型链路通（http://127.0.0.1:4001/v1，glm-5.3-flash）
+19:35:55	T+87.93	收尾：退出应用
+Browser.close sent
+19:35:56	T+89.27	  OK   W9 退出后应用进程 0、引擎 0
+19:35:56	T+89.28	TIMES clone=1.806 秒  provision=34.01 秒  出开场=6.002 秒  从 clone 到 SuperAgent 就绪合计=89.27 秒（不含下载 AppImage；含测试员看界面的几秒）
+19:35:56	T+89.28	RESULT: PASS on DS-Bot 0.4.7（repo a592d613；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38t2-accept/ac1-run；clone 来源：本地检出）
+rc=0 19:35:59

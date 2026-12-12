@@ -1,0 +1,17 @@
+# 只读复核之后、第 4 遍清单第 5 步不过之后补的测试，对着改之前的脚本（分支工作树，b9abbf4e + 这两个测试文件）：红的就是补的 11 条
+E       ValueError: substring not found
+
+scripts/tests/crash_probe_test.py:19: ValueError
+=========================== short test summary info ============================
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_finished_work_is_0
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_missing_database_is_4_and_says_so
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_work_still_waiting_is_3
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_a_work_that_is_not_there_is_4_and_says_so
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_fresh_boot_waits_for_the_work_before_stopping_the_engine
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_only_notes_when_the_work_never_finishes
+FAILED scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_stops_waiting_once_the_work_is_done
+FAILED scripts/tests/crash_probe_test.py::NewpartIdle::test_success_returns_the_ok_line_and_0
+FAILED scripts/tests/crash_probe_test.py::NewpartIdle::test_the_old_timeout_wording_is_gone
+FAILED scripts/tests/crash_probe_test.py::NewpartIdle::test_timeout_carries_the_last_answer
+FAILED scripts/tests/crash_probe_test.py::NewpartIdle::test_timeout_when_the_page_evaluation_keeps_failing
+11 failed, 67 passed in 0.23s

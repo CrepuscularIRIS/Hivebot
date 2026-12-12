@@ -1,0 +1,4 @@
+ docs/product/ACCEPTANCE.md                |  2 +-
+ scripts/fresh_boot_evidence.py            | 17 +++++++++++++++--
+ scripts/tests/fresh_boot_evidence_test.py | 22 ++++++++++++++++++++++
+ 3 files changed, 38 insertions(+), 3 deletions(-)

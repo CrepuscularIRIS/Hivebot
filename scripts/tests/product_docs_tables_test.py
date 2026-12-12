@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# docs/product/*.md 里每张 Markdown 表的形状：每一行的单元格数必须和表头一样，第二行必须是分隔行。
+# docs/product/*.md、work/p10-product-polish/PLAN.md、docs-public/RELEASE-NOTES.md 里每张 Markdown 表的形状：每一行的单元格数必须和表头一样，第二行必须是分隔行。
 # 为什么要测：往表格里加行之后没有回读，行落错小节、少一格、多一格的情况出过好几次
 # （AI-HALLUCINATION-LOG 的 H-24；第 20 轮核对时又查出 5 行）。少一格时最后一列（常常是「出处」）悄悄丢掉；
 # 多一格时后面的列整体错位。读的人看不出来，只会读错。
@@ -10,15 +10,20 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent.parent
-DOCS = sorted((ROOT / "docs" / "product").glob("*.md"))
+# 第四次复核指出 work/p10-product-polish/PLAN.md 有一行多出一格（结尾竖线后面又接了一句），守卫没看着它；
+# 从这次起 PLAN 和 RELEASE-NOTES 里的表也一起数。
+DOCS = sorted((ROOT / "docs" / "product").glob("*.md")) + [
+    ROOT / "work" / "p10-product-polish" / "PLAN.md",
+    ROOT / "docs-public" / "RELEASE-NOTES.md",
+]
 TICK = chr(96)
 
 
 def split_cells(line):
-    # 一行表格切成单元格：行内代码里的竖线、转义的竖线不算分隔符；两头可有可无的竖线不算。
-    text = line.strip()
-    text = re.sub(TICK + "[^" + TICK + "]*" + TICK, lambda m: m.group(0).replace("|", ""), text)
-    text = text.replace(chr(92) + "|", "")
+    # 一行表格切成单元格：只认转义的竖线（反斜杠加竖线）不算分隔符；两头可有可无的竖线不算。
+    # 行内代码里没转义的竖线照算分隔符——GFM 就是这样切的（GitHub 上读的人看到的就是切错的格数）；
+    # 第四次复核指出的 AI-HALLUCINATION-LOG 那一行（`^Xvfb <显示号>( |$)`）以前被这里放过了。要写竖线就转义。
+    text = re.sub(re.escape(chr(92) + "|"), "", line.strip())
     if text.startswith("|"):
         text = text[1:]
     if text.endswith("|"):
@@ -68,8 +73,13 @@ class SplitCells(unittest.TestCase):
     def test_empty_cell(self):
         self.assertEqual(split_cells("| a | | c |"), ["a", "", "c"])
 
-    def test_pipe_inside_inline_code_is_not_a_separator(self):
-        self.assertEqual(len(split_cells("| " + TICK + "a|b" + TICK + " | c |")), 2)
+    def test_an_unescaped_pipe_inside_inline_code_is_a_separator(self):
+        # 第四次复核指出：GFM（GitHub 的读法）切格时不看反引号——行内代码里没转义的竖线照样把这一格切成两格。
+        # 以前的测试把「不算分隔符」钉成了对的，所以 AI-HALLUCINATION-LOG 里 `a( |$)` 那一行读的人看到的是 5 格，守卫说没事。
+        self.assertEqual(split_cells("| " + TICK + "a|b" + TICK + " | c |"), [TICK + "a", "b" + TICK, "c"])
+
+    def test_an_escaped_pipe_inside_inline_code_is_not_a_separator(self):
+        self.assertEqual(len(split_cells("| " + TICK + "a" + chr(92) + "|b" + TICK + " | c |")), 2)
 
     def test_escaped_pipe_is_not_a_separator(self):
         self.assertEqual(len(split_cells("| a " + chr(92) + "| b | c |")), 2)
@@ -94,6 +104,11 @@ class Tables(unittest.TestCase):
         found = [p for doc in DOCS for p in problems(doc)]
         self.assertEqual(found, [])
 
+
+    def test_plan_and_release_notes_are_in_scope(self):
+        # 第五次复核指出：把范围缩回 docs/product，其余 12 条照样全过，往 PLAN.md 里注入坏行也不报。范围本身要钉住。
+        self.assertIn(ROOT / "work" / "p10-product-polish" / "PLAN.md", DOCS)
+        self.assertIn(ROOT / "docs-public" / "RELEASE-NOTES.md", DOCS)
 
     def test_hallucination_log_category_counts_match_rows(self):
         # 第 23 轮加：往主表加了七行、分类计数表却把「工具误用」多写了一条（H-53）。

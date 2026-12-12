@@ -1,0 +1,7 @@
+........................................................................ [ 85%]
+.......................                                                  [100%]
+160 passed, 7 subtests passed in 13.99s
+pytest rc=0
+pass=15 fail=0
+model_check rc=0
+clone_source=29 engine_pids=5 verdict_rerun_findings=8 fresh_boot_evidence=77 crash_probe=6 ui_footprint_goto_team=3 evidence_checksums=5 product_docs_tables=11 newcomer_docs=16 

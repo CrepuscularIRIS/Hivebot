@@ -1,0 +1,18 @@
+# 被测提交 d5ed77e4；2026-12-11 17:31:18
+ok   网关连不上 → 2（rc=2）
+ok   没有 key → 3（rc=3）
+ok   环境里没有 key、DS-Bot 设置里存了（流式，排第一）→ 0（rc=0）
+ok   DS-Bot 设置里存的 key（流式，不排第一）→ 0（rc=0）
+ok   DS-Bot 设置里存的 key 不对（块式）→ 4（rc=4）
+ok   DS-Bot 设置里存的是别家的 key → 3（rc=3）
+ok   环境变量里的 key 优先于设置里存的 → 0（rc=0）
+ok   key 错（网关回 No connected db.）→ 4（rc=4）
+ok   key 错（网关回 401）→ 4（rc=4）
+ok   网关上没有这个模型 → 5（rc=5）
+ok   全通（含试发一句）→ 0（rc=0）
+ok   --no-chat 不试发 → 0（rc=0）
+ok   不给参数时读 profile 里的地址与模型（rc=0）
+ok   没有 /models 的网关：key 对 → 0（rc=0）
+ok   没有 /models 的网关加 --no-chat：只报能连上（rc=0）
+pass=15 fail=0
+model_check rc=0

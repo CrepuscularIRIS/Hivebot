@@ -1,0 +1,15 @@
+判据：fresh-boot 停引擎之前等 worker 的第一件委派做完；探针 newpart-idle 超时带最后一次返回（K-081）
+
+第 4 遍入库的验收清单（b9abbf4e）第 5 步 C8 不过：Chief 空下来之后 60 秒内 New part 一直被拒。
+查协调库和会话文件：第 2 步里 worker 在问候那一轮用 ask_user 提了「Where should I start?」，没人回答；
+标记文件一出现判据就停了引擎（两次），它的那一轮被切断，W1 一直停在 waiting，下一次启动也不续跑；
+Chief 名下这件没做完的委派有一个打开的必需等待，DS-Bot 把它当作「还有活动」，手动 New part 被拒，
+提示语说的是「等当前这一轮结束」。
+
+- scripts/fresh_boot_evidence.py：--work-status <委派号>（读协调库；0 做完、3 还没有、4 读不到）
+- scripts/fresh-boot.sh：A4.1，停引擎之前最多等 120 秒；等不到只打注意，不算这一步不过
+- m3-crash-recovery-2026-12-08/scripts/crash-probe.mjs：newpart-idle 自己轮询，超时带最后一次 new-part 的返回
+- 测试：fresh_boot_evidence_test.py 多 7 条、crash_probe_test.py 新 4 条（先红：11 failed, 67 passed；绿：178 passed）
+- ACCEPTANCE 的 pytest 行 431 → 442；m3-crash-recovery 的 SHA256SUMS 重生成
+
+产品代码、安装器没动。K-081（基座行为）记进已知缺陷清单，没修。

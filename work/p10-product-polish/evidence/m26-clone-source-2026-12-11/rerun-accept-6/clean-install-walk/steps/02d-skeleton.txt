@@ -1,0 +1,3 @@
+/tmp/bot-r38q-accept/ac1-run/home/.ds-bot/profiles/ds-bot/cordis.patch.yml
+/tmp/bot-r38q-accept/ac1-run/home/.ds-bot/profiles/ds-bot/package.json
+/tmp/bot-r38q-accept/ac1-run/home/.ds-bot/profiles/ds-bot/pnpm-workspace.yaml

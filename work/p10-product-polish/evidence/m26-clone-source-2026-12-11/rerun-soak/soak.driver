@@ -1,0 +1,5 @@
+被测提交 d22d100f；起跑时 Xvfb=0 负载 6.71, 8.75, 9.79 08:15:32
+soak 跑完 Xvfb=0 负载 5.04, 5.83, 7.45 08:27:50
+fresh-boot=0 soak=0 health-check=0 no-echo=0 chief-native=0 authorship=0
+SOAK RESULT: PASS
+soak rc=0 08:27:50

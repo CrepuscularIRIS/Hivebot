@@ -232,6 +232,35 @@ class A3Kickoff(unittest.TestCase):
         v = judge({"chief": [kickoff_relay(), assistant("Hey, I'm Chief."), human("do it")]})
         self.assertEqual(v["A3"], "PASS")
 
+    def test_persona_wording_in_a_later_answer_is_not_a_late_kickoff(self):
+        # 第 38 轮返修之后重跑清单（e1de334c，12:43，第 8 步假 FAIL）：Chief 的开场是中文「你好！我是 Chief，你的首席管家 Bot」，
+        # 比首条人类消息早 2 秒，里面没有 "chief of staff" 字样；剧本重启引擎后用英语问它「who are you」，它答
+        # "I'm Chief, your Chief of Staff Bot"。旧判据把首条人类消息之后第一句带人格字样的消息当成迟到的开场 → FAIL。
+        # 开场明明先于人：这一句是回答，不是开场 → PASS。
+        v = judge({"chief": [kickoff_relay(), assistant("你好！我是 Chief，你的首席管家 Bot 🫡"),
+                             human("Use one of your worker Bots to create boot-check.txt"), DELEGATE(),
+                             human("In one short line: who are you?"),
+                             assistant("I'm Chief, your Chief of Staff Bot — I run your Bot team")]})
+        self.assertEqual(v["A3"], "PASS")
+        self.assertEqual(v["A3-reason"], "judged")
+
+    def test_an_ordinary_opening_before_the_human_and_the_persona_wording_after_it_pass(self):
+        # 只读复核指出的角上的顺序：人之前 Chief 说过一句不带人格字样的话，人在前，带人格字样的那句在后。
+        # 这是按第二锚的本意放宽的：人之前 Chief 已经开口（开场释放了），后面带人格字样的那句是回答——和 12:43 那一遍同形。
+        v = judge({"chief": [kickoff_relay(), assistant("你好！我是 Chief，你的首席管家 Bot"),
+                             human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "PASS")
+
+    def test_persona_wording_after_a_human_message_without_an_opening_is_still_fail(self):
+        # 人先说话，Chief 的第一句回答才带人格字样——之前没有任何开场：仍是 FAIL（迟到的开场）。不能因为上面的改动变松。
+        v = judge({"chief": [kickoff_relay(), human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "FAIL")
+
+    def test_an_empty_assistant_message_before_the_human_is_not_an_opening(self):
+        # 首条人类消息之前只有一条没有文字的 assistant 消息（只带工具调用的那种）：不算开过场——之后的回答带人格字样仍是 FAIL
+        v = judge({"chief": [kickoff_relay(), assistant(""), human("who are you?"), assistant("I'm Chief, your Chief of Staff Bot")]})
+        self.assertEqual(v["A3"], "FAIL")
+
     def test_unreleased_kickoff_stays_skip(self):
         # kickoff relay 在场但 Chief 没先开口——判据层保持 SKIP（不得变 FAIL；放不放行由剧本决定）
         v = judge({"chief": [kickoff_relay()]})
@@ -646,6 +675,129 @@ class FallbackResidue(unittest.TestCase):
             with mock.patch.dict(os.environ, {"DSBOT_TRIAL": trial, "DSBOT_STATE": os.path.join(trial, "sa-state-fresh")}), contextlib.redirect_stdout(out):
                 self.assertEqual(evidence.main(["--fallback-residue"]), code)
             self.assertTrue(out.getvalue().startswith("fallback-residue=" + word + " paths=["), out.getvalue())
+
+
+class WorkStatus(unittest.TestCase):
+    """K-081（第 38 轮）：fresh-boot.sh 在标记文件出现之后、停引擎之前，要等 worker 接的第一件委派（W1）离开 waiting。
+    第 4 遍入库的验收清单（`b9abbf4e`）：worker 在问候那一轮用 ask_user 提了一个没人回答的问题；标记一出现判据就停了引擎，
+    它的那一轮被切断，这件委派之后一直停在 waiting，下一次启动也不续跑（有没回答的提问），第 5 步 Chief 的 New part 因此被拒。"""
+
+    def trial(self, works):
+        import shutil
+        import sqlite3
+        import tempfile
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root, True)
+        home = os.path.join(root, "home-fresh", ".ds-bot", "bot")
+        os.makedirs(home)
+        con = sqlite3.connect(os.path.join(home, "coordination.sqlite"))
+        con.execute("create table works (work_id text primary key, work_ref text, status text)")
+        for i, (ref, status) in enumerate(works):
+            con.execute("insert into works values (?, ?, ?)", ("w%d" % i, ref, status))
+        con.commit()
+        con.close()
+        return root
+
+    def run_main(self, root, ref="W1"):
+        import contextlib
+        import io
+        from unittest import mock
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"DSBOT_TRIAL": root}), contextlib.redirect_stdout(out):
+            rc = evidence.main(["--work-status", ref])
+        return rc, out.getvalue().strip()
+
+    def test_a_finished_work_is_0(self):
+        for status in ("done", "failed", "stopped"):
+            rc, out = self.run_main(self.trial([("W1", status)]))
+            self.assertEqual((rc, out), (0, "W1=" + status))
+
+    def test_a_work_still_waiting_is_3(self):
+        rc, out = self.run_main(self.trial([("W1", "waiting")]))
+        self.assertEqual((rc, out), (3, "W1=waiting"))
+
+    def test_a_work_that_is_not_there_is_4_and_says_so(self):
+        rc, out = self.run_main(self.trial([("W2", "done")]))
+        self.assertEqual(rc, 4)
+        self.assertIn("no-such-work", out)
+
+    def test_a_missing_database_is_4_and_says_so(self):
+        root = self.trial([])
+        os.remove(os.path.join(root, "home-fresh", ".ds-bot", "bot", "coordination.sqlite"))
+        rc, out = self.run_main(root)
+        self.assertEqual(rc, 4)
+        self.assertIn("no-coordination-db", out)
+
+    def test_fresh_boot_waits_for_the_work_before_stopping_the_engine(self):
+        text = (Path(__file__).resolve().parent.parent / "fresh-boot.sh").read_text(encoding="utf-8")
+        a = text.index('echo "boot-check exit: $RC"')
+        b = text.index("kill_own # 先停引擎", a)
+        piece = text[a:b]
+        self.assertIn("probe --work-status W1", piece)
+        self.assertIn("注意（A4.1）", piece)      # 等不到只打注意，不算这一步不过：这一步判的是启动
+        self.assertNotIn("RC=1", piece[piece.index("A4.1（"):])
+
+    def run_loop(self, answers):
+        import subprocess
+        import tempfile
+        text = (Path(__file__).resolve().parent.parent / "fresh-boot.sh").read_text(encoding="utf-8")
+        a = text.index("# A4.1（")
+        b = text.index("kill_own # 先停引擎", a)
+        loop = text[a:b].replace("sleep 3", "true")
+        with tempfile.TemporaryDirectory() as tmp:
+            ans = os.path.join(tmp, "answers")
+            with open(ans, "w", encoding="utf-8") as fh:
+                fh.write("\n".join(answers.split()) + "\n")      # 一个返回占一行；读完了就当作还在 waiting
+            fake = (
+                "probe() { n=$(head -n 1 " + ans + "); sed -i '1d' " + ans + "; [ -z \"$n\" ] && n=3; "
+                '[ "$n" = 3 ] && { echo "W1=waiting"; return 3; }; [ "$n" = 4 ] && { echo "work-status=unknown reason=no-such-work（协调库里没有 W1 这件委派）"; return 4; }; echo "W1=done"; return "${n:-0}"; }' + "\n")
+            return subprocess.run(["bash", "-c", fake + loop], capture_output=True, text=True, env={"PATH": os.environ["PATH"]})
+
+    def test_the_wait_loop_stops_waiting_once_the_work_is_done(self):
+        r = self.run_loop("3 3 0 3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
+        self.assertTrue(r.stdout.startswith("A4.1 OK: W1=done"), r.stdout)
+
+    def test_the_wait_loop_only_notes_when_the_work_never_finishes(self):
+        r = self.run_loop("3")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
+        self.assertTrue(r.stdout.startswith("注意（A4.1）：W1=waiting"), r.stdout)
+        self.assertIn("K-081", r.stdout)
+
+    def test_the_wait_loop_says_when_it_cannot_read_the_work(self):
+        """读不到这件委派的状态（退出码 4）时那一行要说「读不到」并带上原因，不能说成「还没有做完」。"""
+        r = self.run_loop("4")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        self.assertEqual(len(r.stdout.splitlines()), 1, r.stdout)
+        self.assertTrue(r.stdout.startswith("注意（A4.1）：读不到"), r.stdout)
+        self.assertIn("no-such-work", r.stdout)
+        self.assertNotIn("还没有做完", r.stdout)
+
+    def test_the_wait_is_at_most_two_minutes(self):
+        """最多 40 次、每次 3 秒（说明里写的「最多等 120 秒」）：两个数都钉住。"""
+        text = (Path(__file__).resolve().parent.parent / "fresh-boot.sh").read_text(encoding="utf-8")
+        a = text.index("# A4.1（")
+        piece = text[a:text.index("kill_own # 先停引擎", a)]
+        self.assertIn("for i in $(seq 1 40)", piece)
+        self.assertIn("  sleep 3\n", piece)
+
+    def test_a_database_that_cannot_be_opened_is_4_and_says_why(self):
+        """连接本身就出错（比如 -shm 建不了）也是 4 并说出原因，不是一段 traceback、退出码 1。"""
+        import sqlite3 as s3
+        import types
+        from unittest import mock
+        root = self.trial([("W1", "done")])
+
+        def boom(*args, **kwargs):
+            raise s3.OperationalError("unable to open database file")
+        stub = types.SimpleNamespace(connect=boom, Error=s3.Error)
+        with mock.patch.object(evidence, "sqlite3", stub):
+            rc, out = self.run_main(root)
+        self.assertEqual(rc, 4)
+        self.assertIn("coordination-db-error", out)
+        self.assertIn("unable to open database file", out)
 
 
 if __name__ == "__main__":

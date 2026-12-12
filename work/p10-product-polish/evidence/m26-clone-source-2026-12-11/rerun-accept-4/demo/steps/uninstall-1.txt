@@ -1,0 +1,11 @@
+  plugin:  pnpm remove dsh-superagent
+  bundle:  unregistered dsh-superagent
+  bundle:  restored /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/profiles/ds-bot/package.json from package.json.pre-hivebot（逐字节回到接入前）
+  plugin:  removed /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/profiles/ds-bot/node_modules/dsh-superagent
+  plugin:  removed /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/superagent-src
+  record:  removed /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/profiles/ds-bot/.hivebot-install.json
+  profile: no dependencies left — removed node_modules/ and pnpm-lock.yaml
+  patch:   restored /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/profiles/ds-bot/cordis.patch.yml from cordis.patch.yml.pre-hivebot
+  state:   kept /tmp/bot-r38l-accept/demo-run/run-1/home/.ds-bot/superagent-state（加 --purge-state 一并删除）
+undone: /tmp/bot-r38l-accept/demo-run/run-1/home
+next: 重新启动 DS-Bot 即回到未接入状态。

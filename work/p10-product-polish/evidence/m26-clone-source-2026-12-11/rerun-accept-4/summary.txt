@@ -1,0 +1,23 @@
+repo: b9abbf4e 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+第 11、12 步 clone 自：本地检出（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）
+01-pytest              rc=0（期望 0）一致  用时 215 秒  431 passed, 7 subtests passed in 215.03s (0:03:35)
+02-fresh-boot          rc=0（期望 0）一致  用时 166 秒  RESULT: PASS on DS-Bot 0.4.7（repo b9abbf4e；试验目录 /tmp/bot-r38l-accept/trial）
+02b-settle             rc=0（期望 0）一致  用时 15 秒  
+03-startup-timing      rc=0（期望 0）一致  用时 12 秒  
+04-exit-code-4         rc=4（期望 4）一致  用时 64 秒  
+04 之后：app=0 engines=0
+04b-settle             rc=0（期望 0）一致  用时 30 秒  
+05-crash-recovery      rc=1（期望 0）不一致  用时 215 秒  RESULT: FAIL (1) on DS-Bot 0.4.7（repo b9abbf4e；试验目录 /tmp/bot-r38l-accept/trial）
+06-idle-look           rc=0（期望 0）一致  用时 92 秒  RESULT: PASS on DS-Bot 0.4.7（repo b9abbf4e；试验目录 /tmp/bot-r38l-accept/trial）
+07-ui-footprint        rc=0（期望 0）一致  用时 43 秒  RESULT: PASS
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 114 秒  RESULT: PASS on DS-Bot 0.4.7（repo b9abbf4e；试验目录 /tmp/bot-r38l-accept/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 0 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 114 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 89 秒  15:27:20	T+84.73	RESULT: PASS on DS-Bot 0.4.7（repo b9abbf4e；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38l-accept/ac1-r
+12-demo                rc=0（期望 0）一致  用时 159 秒  [15:30:02 T+158.8s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo b9abbf4e；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38l-accep
+第 11-clean-install-walk 步克隆到的提交：b9abbf4e；被测的提交：b9abbf4e；一致
+第 12-demo 步克隆到的提交：b9abbf4e；被测的提交：b9abbf4e；一致
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 15:30:02
+和期望一致的步骤：13；不一致的步骤：1

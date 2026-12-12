@@ -1,0 +1,5 @@
+被测提交 fa85326b；起跑时 Xvfb=0 负载 9.12, 9.78, 12.69 13:36:40
+soak 跑完 Xvfb=0 负载 8.95, 8.68, 10.60 13:46:43
+fresh-boot=0 soak=0 health-check=0 no-echo=0 chief-native=0 authorship=0
+SOAK RESULT: PASS
+soak rc=0 13:46:43

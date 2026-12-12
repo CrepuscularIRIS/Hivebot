@@ -1,0 +1,11 @@
+第 38 轮：第四次复核的记录和 5 条意见的处置；文档守卫按 GitHub 的读法数表格的格数
+
+- 第四次只读复核（review-r38b，在 b33d3703 上）：通过；必改 0 条、不阻塞 5 条。它的结论、任务书、新做的 10 项和输出入库（reviews/recheck-4*）；5 条的处置表写进证据页 README「只读审查」
+- 第 1、2 条（文档）：第六遍清单的时间窗在证据页和 work/LOG.md 里各写错一个（证据页取成全量那一段的结束时刻 17:41:50，LOG 的起止写成同一个时刻、起跑写成第一段变异结束的 17:18:48），照 rerun-6-driver.out 改成 17:05:22 起跑、清单 17:31:19–17:51:27；「它的补做 4 项：[2, 2, 0, 0]」改成照记录写（G09、G10 变红；G11、G12 被跳过、没有重跑）
+- 第 3、4 条（两行表格读起来格数不对）连着守卫一起改：scripts/tests/product_docs_tables_test.py 原来按「行内代码里的竖线不算分隔符」数格，GitHub 不是这样切的，还有一条测试把这一点钉成对的；work/p10-product-polish/PLAN.md 的表也不在它的范围里。现在只认反斜杠加竖线不算分隔符，PLAN 和 docs-public/RELEASE-NOTES.md 的表也一起数，测试 11 → 12 条。PLAN 第 69 行多出的那一格并回第三格；AI-HALLUCINATION-LOG 第 271 行的竖线转义
+- 先红后绿：新测试对着旧的数格规矩 1 failed（tdd/red-16a-gfm-pipe-test-first.txt）；新规矩对着当时的文档 2 failed，正好是复核者指出的两行（tdd/red-16b-gfm-width-against-docs.txt）；改完那一个文件 12 passed（tdd/green-16-gfm-table-guard.txt），三个文档守卫 33 passed（tdd/guard-after-s2.txt）
+- 顺着守卫又查出 PLAN 里 K-082 那一行、PR #70 的正文都把第九遍写成了第八遍，改正
+- 第 5 条记成 K-083（goto_team 里测试还没钉住的两处：找钮时不看可见、找标题只看 h1；假探针的计数文件不看 TMPDIR；设置窗重新开在 Team 页上且成员正好叫 Team 的那一种没有试），脚本没有再改
+- 幻觉日志 H-207（两处时间窗、「补做 4 项」的说法、第九遍写成第八遍）、H-208（文档守卫按错的规矩数格、PLAN 不在范围里），共 208 条；已知缺陷 82 条；ACCEPTANCE 的 pytest 行 456；RELEASE-NOTES、PLAN、work/LOG.md 同步
+- 这个提交只动文档和文档守卫那一个测试文件；全量没有在它上单独跑，合并之后在主线上跑（m27）
+- 不留占位

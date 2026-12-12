@@ -1,0 +1,11 @@
+# 审查者的变异检查第二批；被测提交 61fb02bc（干净检出 /tmp/bot-wt/r38-review）；共 4 项
+BASELINE rc=0 19 passed, 4 subtests passed in 9.25s
+KILLED   R04 走查：两条结论行写地址不写来源
+         1 failed, 18 passed, 4 subtests passed in 9.17s
+KILLED   R20 走查：默认值把空串也当没设（:- 改成 -）
+         1 failed, 18 passed, 4 subtests passed in 9.28s
+KILLED   R23 走查：地址放在 $0（git clone 拿到的是空串）
+         1 failed, 18 passed, 4 subtests passed in 10.59s
+KILLED   R24 走查：clone 之后把地址追加进 00-clone.txt
+         1 failed, 18 passed, 4 subtests passed in 9.22s
+# 合计 4 项：KILLED 4，SURVIVED 0，SKIPPED 0

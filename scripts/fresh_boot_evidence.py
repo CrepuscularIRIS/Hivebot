@@ -8,6 +8,7 @@ import glob
 import json
 import os
 import re
+import sqlite3
 import sys
 
 INJECTED_PREFIXES = ("[Bot team setup]", "[Message from Chief]", "<system-reminder>",
@@ -122,11 +123,22 @@ def _is_main_session(key, main_ids):
 def judge_a3(evs):
     """单个主 bot 会话的 A3：PASS | FAIL | SKIP。"""
     first_human = next((i for i, e in enumerate(evs) if _is_human_user(e)), None)
+    # Chief 在首条人类消息之前有没有真的开口：有文字的一条 assistant 消息才算（只带工具调用、没有文字的不算）。
+    first_open = next((i for i, e in enumerate(evs)
+                       if e.get("type") == "assistant/message" and any(x.strip() for x in _assistant_texts(e))), None)
+    opened_before_human = first_open is not None and (first_human is None or first_open < first_human)
     for i, ev in enumerate(evs):
         if ev.get("type") != "assistant/message":
             continue
         if any(PERSONA in x.lower() for x in _assistant_texts(ev)):
-            return "PASS" if (first_human is None or i < first_human) else "FAIL"
+            if first_human is None or i < first_human:
+                return "PASS"
+            # 人格字样出现在首条人类消息之后，而 Chief 在那之前已经开过场：这一句是人问话之后的回答
+            # （实测 2026-12-11：开场是中文「首席管家」，剧本重启后用英语问「who are you」，它答 "Chief of Staff Bot"），
+            # 不是迟到的开场——不在这里判 FAIL，交给下面「kickoff relay 之后先于人开口」的第二锚。
+            # 首条人类消息之前没有开过场的，带人格字样的这一句才是迟到的开场：FAIL。
+            if not opened_before_human:
+                return "FAIL"
     if any(_is_kickoff_relay(e) for e in evs):
         # 开场没有 "chief of staff" 字样时的第二锚：kickoff relay 之后 Chief 先于首条人类消息开口。
         # 只把 SKIP 升为 PASS，绝不升为 FAIL——有 relay 但 Chief 没在首条人类消息前开口的仍是 SKIP（成因由 A3-reason 报）。
@@ -155,7 +167,9 @@ def judge_sessions(sessions, main_ids=None):
         kickoff 开场（事件形状与主 bot同形），不认身份就会被 worker 的开场顶成假 PASS；
         身份未解析（None/空集）时 A3 恒 SKIP，不报 FAIL。
     A3: 人格开场（'chief of staff'，大小写不敏感）必须出现在首条人类 user 消息之前（真 kickoff），
-        否则该会话 FAIL；无开场时若有 kickoff relay 且 Chief 先于首条人类消息开口也算 PASS；
+        否则该会话 FAIL——除非 Chief 在首条人类消息之前已经开过场：那一句带人格字样的是人问话后的回答，
+        不是迟到的开场（实测：开场写「首席管家」，之后用英语问「who are you」才出现 "Chief of Staff"）；
+        无开场时若有 kickoff relay 且 Chief 先于首条人类消息开口也算 PASS；
         其余=SKIP（不掩盖，也不替剧本判死）。多会话聚合：任一 FAIL 即 FAIL（最严，
         审查 F3：不允许后遍历会话的结果覆盖先前的 FAIL）。
     A4-worker: 某会话写了 marker（路径级因果）且全程无编排工具 = 真委派落盘（看全部会话）。
@@ -436,6 +450,29 @@ def fallback_residue(fresh, state_dir):
                 found.append("storages/workspace.json: workspace " + path)
     return sorted(set(found))
 
+WORK_FINISHED = ("done", "failed", "stopped")
+
+
+def work_status(fresh, ref):
+    """K-081：读 DS-Bot 的协调库，看某一件委派（work_ref，worker 接的第一件是 W1）现在是什么状态。
+    返回 (状态, None)；读不到时返回 (None, 原因)。只读打开（mode=ro）：引擎正开着这个库。"""
+    db = os.path.join(fresh, ".ds-bot", "bot", "coordination.sqlite")
+    if not os.path.isfile(db):
+        return None, "no-coordination-db（{} 不存在）".format(db)
+    con = None
+    try:
+        con = sqlite3.connect("file:{}?mode=ro".format(db), uri=True, timeout=5)   # 连接本身出错也算读不到（退出码 4），不是 traceback
+        rows = con.execute("select status from works where work_ref = ?", (ref,)).fetchall()
+    except sqlite3.Error as e:
+        return None, "coordination-db-error（{}）".format(str(e).strip())
+    finally:
+        if con is not None:
+            con.close()
+    if not rows:
+        return None, "no-such-work（协调库里没有 {} 这件委派）".format(ref)
+    return rows[0][0], None
+
+
 def main(argv=None):
     argv = sys.argv[1:] if argv is None else argv
     fresh = os.environ.get("DSBOT_TRIAL", "/tmp/dsbot-trial") + "/home-fresh"
@@ -458,6 +495,15 @@ def main(argv=None):
         view = chief_view(*load_evidence(fresh))
         print("requests={}".format(view["requests"]))
         return 0 if view["requests"] > need else 3
+    if argv[:1] == ["--work-status"]:
+        # K-081（fresh-boot.sh 的 A4.1，轮询用）：worker 接的第一件委派做完没有。
+        # 退出码：0 做完了（done / failed / stopped）；3 还没有；4 读不到（库不在、没有这件委派）。
+        ref = argv[1] if len(argv) > 1 else "W1"
+        status, why = work_status(fresh, ref)
+        print("{}={}".format(ref, status) if status is not None else "work-status=unknown reason={}".format(why))
+        if status is None:
+            return 4
+        return 0 if status in WORK_FINISHED else 3
     if argv[:1] == ["--a4-trace"]:
         # K-019：A4-worker 不是 PASS 时打印逐会话诊断（见 a4_trace）。退出码恒 0——它只是说明，不是判据。
         for line in trace_lines(a4_trace(*load_evidence(fresh))):

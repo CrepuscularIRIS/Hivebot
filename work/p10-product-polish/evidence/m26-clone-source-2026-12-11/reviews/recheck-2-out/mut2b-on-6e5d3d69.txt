@@ -1,0 +1,9 @@
+# recheck-2 的变异检查补做（M08、M17、M19）；检出 r38-review3；共 3 项
+KILLED M08 只等一次（40 次改成 1 次）
+         1 failed, 73 passed in 0.16s in 0.6s
+           red: scripts/tests/fresh_boot_evidence_test.py::WorkStatus::test_the_wait_loop_stops_waiting_once_the_work_is_done
+SURVIVED M17 求值出错时把上一次的返回清掉
+         4 passed in 0.12s in 0.5s
+SURVIVED M19 读不到（退出码 4）的时候不说原因、直接往下比
+         74 passed in 0.23s in 0.7s
+# 合计 3 项：KILLED 1，SURVIVED 2

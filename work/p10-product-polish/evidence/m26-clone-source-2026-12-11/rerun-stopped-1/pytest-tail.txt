@@ -1,0 +1,26 @@
+（这是尾部：从 FAILURES 那一行起到最后。整份输出在作者机器的 /tmp/r38-run/rerun-h/full/pytest.txt；这一遍在 8bbd5bc7 的干净检出上，12:00:57–12:04:40，是停掉的那一遍）
+
+=================================== FAILURES ===================================
+__________ test_no_tracked_evidence_file_is_left_out_of_its_manifest ___________
+
+    def test_no_tracked_evidence_file_is_left_out_of_its_manifest():
+        left_out = []
+        for m in MANIFESTS:
+            listed = listed_paths(m)
+            for rel in tracked_files(m.parent):
+                if pathlib.PurePosixPath(rel).name.startswith("SHA256SUMS"):
+                    continue
+                if rel not in listed:
+                    left_out.append((str(m.relative_to(REPO)), rel))
+>       assert left_out == [], left_out
+E       AssertionError: [('work/p10-product-polish/evidence/m26-clone-source-2026-12-11/SHA256SUMS', 'reviews/README.md'), ('work/p10-product-....txt'), ('work/p10-product-polish/evidence/m26-clone-source-2026-12-11/SHA256SUMS', 'reviews/mutate-review-b.py'), ...]
+E       assert [('work/p10-p...w-b.py'), ...] == []
+E         
+E         Left contains 9 more items, first extra item: ('work/p10-product-polish/evidence/m26-clone-source-2026-12-11/SHA256SUMS', 'reviews/README.md')
+E         Use -v to get more diff
+
+scripts/tests/evidence_checksums_test.py:83: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/evidence_checksums_test.py::test_no_tracked_evidence_file_is_left_out_of_its_manifest
+1 failed, 422 passed, 7 subtests passed in 221.62s (0:03:41)
+pytest rc=1

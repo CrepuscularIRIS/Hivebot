@@ -1,0 +1,5 @@
+=========================== short test summary info ============================
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_gives_up_after_three_tries
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_tries_again_when_the_page_did_not_switch
+3 failed in 0.05s

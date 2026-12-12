@@ -1,0 +1,7 @@
+起跑 2026-12-11 08:06:53 负载 10.17 12.16 10.80
+mutate rc=0 08:11:23
+# 合计 27 项：KILLED 27，SURVIVED 0，SKIPPED 0
+全量：404 passed, 4 subtests passed in 213.96s (0:03:33) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+检出是否干净：[] 负载 6.72 8.99 9.91 08:14:58
+全量那一段 rc=0 08:14:58

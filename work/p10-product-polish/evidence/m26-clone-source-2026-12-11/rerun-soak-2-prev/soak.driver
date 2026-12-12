@@ -1,0 +1,5 @@
+被测提交 e1de334c；起跑时 Xvfb=0 负载 10.56, 14.88, 18.56 12:49:14
+soak 跑完 Xvfb=0 负载 22.20, 19.67, 18.77 12:59:39
+fresh-boot=0 soak=0 health-check=0 no-echo=0 chief-native=0 authorship=0
+SOAK RESULT: PASS
+soak rc=0 12:59:39

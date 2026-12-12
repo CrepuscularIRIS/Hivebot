@@ -1,0 +1,10 @@
+起跑 2026-12-11 14:48:52 负载 8.05 7.59 8.55 被测提交 b9abbf4e 干净=[0]
+变异 rc=0 # 合计 87 项：KILLED 70，SURVIVED 0，SKIPPED 17 15:02:15
+开场判据的变异 rc=0 # 合计 4 项：KILLED 4，SURVIVED 0，SKIPPED 0 15:02:17
+复核那几处的变异 rc=0 # 合计 9 项：KILLED 9，SURVIVED 0，SKIPPED 0 15:04:12
+全量：431 passed, 7 subtests passed in 216.26s (0:03:36) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+检出是否干净：[] 负载 8.03 8.53 8.50 15:07:50
+全量那一段 rc=0 15:07:50
+清单那一段 rc=0 15:30:02
+结束时 Xvfb=0 应用=0 引擎=0 负载 9.78 9.72 9.06 15:30:02

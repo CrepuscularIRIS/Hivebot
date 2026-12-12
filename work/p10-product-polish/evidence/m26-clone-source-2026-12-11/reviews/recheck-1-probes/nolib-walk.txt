@@ -1,0 +1,1 @@
+ac1-lib.sh：取不到 scripts/lib/clone-source.sh，或者里面没有 clone_kind / clone_failed_note 函数（输出里怎么称呼 clone 的地址）。HIVEBOT_REPO 指对了吗？

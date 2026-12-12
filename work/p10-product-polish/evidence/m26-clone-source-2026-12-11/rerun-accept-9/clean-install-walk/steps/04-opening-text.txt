@@ -1,0 +1,11 @@
+[Chief — DS Bot | http://127.0.0.1:43295/] Chief
+Memory updated
+Today 7:35 PM
+Hi! I'm Chief, your Chief of Staff. 👋
+I'll run your Bot team — assigning work to specialists, creating new ones when you need them, and reporting back to you. Anything that needs a decision or a delegation, just bring it to me.
+So, what would you like the team to help with first?
+7:35 PM
+DS Bot
+SuperAgent 记账
+Chief
+Chief of Staff

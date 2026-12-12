@@ -1,0 +1,13 @@
+# 第三次复核者的 G01、G02、G05 照原意对着现在的写法重做（r38）
+基线 8 passed in 0.15s
+KILLED G01 试的次数 3 → 5
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_gives_up_after_three_tries
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_the_waits_are_pinned
+           2 failed, 6 passed in 0.21s
+KILLED G02 第一行的比较放宽成以 Team 开头
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+           1 failed, 7 passed in 0.16s
+KILLED G05 比的是整段文字（不看第一行）
+           red: scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_it_does_not_click_by_loose_text_match
+           1 failed, 7 passed in 0.16s
+# 合计 3 项：KILLED 3，SURVIVED 0，SKIPPED 0

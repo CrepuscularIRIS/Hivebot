@@ -10,7 +10,7 @@ ec5e5b17673bf4addfd1e43ab12bfbed05c9b8c7dcb02e30e7cc3ba3e22a3486  ./headless-eng
 de2eda8033f831a2120e740598d34aef50ce7d45b6fa0f3725e446cd38786086  ./health-check-engine-count.txt
 2aaee14d6617980b03637f560ffca2b152b54afaffdc394730d3ceae0e7155ed  ./pytest.txt
 61834361e7ed4845f5d0df513325b4c1171c495735b8568154ea9ba2251c4a22  ./scripts/close-browser.mjs
-73344279b3279d67fe8ed2d7e8c30c4f4c7835d890a8601ba8c21bd63366f274  ./scripts/gui-footprint-check.sh
+230a7a409c5e78f473151fbca0d222a3b6dc7c5676b10fdb2ad116083f5b289e  ./scripts/gui-footprint-check.sh
 eda2ec0f6c743a4762bd1c6de7327fa5007f837a6b947b96aba28d1b19124875  ./scripts/gui-up.sh
 a166117ff1a8515c12ec8521b98ed0e416d03a89f4a4133fa691b2cd14f33f16  ./scripts/health-check-two-engines.sh
 981451833cfa24926939a03c115a62cec985969aa15d6b80d4b948a9a55b59ad  ./scripts/ui-probe.mjs

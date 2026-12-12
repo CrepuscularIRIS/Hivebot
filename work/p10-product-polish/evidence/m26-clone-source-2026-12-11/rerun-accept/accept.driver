@@ -1,0 +1,4 @@
+12-demo                rc=0（期望 0）一致  用时 159 秒  [08:48:18 T+158.7s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo d22d100f；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-accept
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 08:48:18
+和期望一致的步骤：14；不一致的步骤：0
+accept rc=0 08:48:18

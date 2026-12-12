@@ -1,0 +1,245 @@
+FFFFFFF                                                                  [100%]
+=================================== FAILURES ===================================
+_ WalkCloneSource.test_an_address_is_written_as_itself_unless_it_carries_a_secret _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_an_address_is_written_as_itself_unless_it_carries_a_secret>
+
+    def test_an_address_is_written_as_itself_unless_it_carries_a_secret(self):
+        cases = [
+            ("https://example.invalid/owner/repo.git", "https://example.invalid/owner/repo.git"),
+            ("http://example.invalid/o/r", "http://example.invalid/o/r"),
+            ("git://example.invalid/o/r", "git://example.invalid/o/r"),
+            ("git@github.com:owner/repo.git", "git@github.com:owner/repo.git"),     # scp 的写法，@ 前面是用户名
+            ("https://x-access-token:" + SECRET + "@example.invalid/o/r.git", MASKED),
+            ("https://" + SECRET + "@example.invalid/o/r.git", MASKED),
+            ("/tmp/nowhere/repo", LOCAL),
+            ("../some/checkout", LOCAL),
+            ("file:///tmp/nowhere/repo", LOCAL),
+        ]
+        bad = []      # 一种地址没对上就记下来，最后一起报（不用 subTest：它的父测试在子项失败时仍记成通过）
+        for url, kind in cases:
+            rec = Path(self.tmp) / "rec-%d.txt" % len(cases) if False else Path(self.tmp) / ("rec-%d.txt" % abs(hash(url)))
+>           r = self.run_walk(url, record=rec)
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/tests/clone_source_test.py:128: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/clone_source_test.py:59: in run_walk
+    fragment = span(WALK.read_text(encoding="utf-8"), 'AC1_CLONE_URL="', lambda l: l.startswith('REPO_SHA="$(user '))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '#!/usr/bin/env bash\n# AC-1 安装段的实走（Linux x64）：照 scripts/dsbot-provision/README.md 从「准备」走到第 5 步（外加第 8 步的 model-check），...A；$os；运行目录 $AC1）"; exit 0; fi\nmark "RESULT: FAIL ($FAILS) on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1）"; exit 1\n'
+first = 'AC1_CLONE_URL="'
+last = <function Tmp.run_walk.<locals>.<lambda> at 0x7b07c14baca0>
+
+    def span(text, first, last):
+        """从以 first 开头的那一行起，到它后面第一行让 last 成立的那一行止（两头都含）。first 必须只对上一行。"""
+        L = text.splitlines()
+        a = [i for i, l in enumerate(L) if l.startswith(first)]
+>       assert len(a) == 1, (first, a)
+E       AssertionError: ('AC1_CLONE_URL="', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+scripts/tests/clone_source_test.py:36: AssertionError
+_ WalkCloneSource.test_by_default_it_still_clones_the_public_repo_that_the_readme_names _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_by_default_it_still_clones_the_public_repo_that_the_readme_names>
+
+    def test_by_default_it_still_clones_the_public_repo_that_the_readme_names(self):
+        text = WALK.read_text(encoding="utf-8")
+        m = re.search(r'^AC1_CLONE_URL="$\{AC1_CLONE_URL:-([^}]*)\}"', text, re.M)
+>       self.assertIsNotNone(m, "没有带默认值的 AC1_CLONE_URL 这一行")
+E       AssertionError: unexpectedly None : 没有带默认值的 AC1_CLONE_URL 这一行
+
+scripts/tests/clone_source_test.py:83: AssertionError
+_ WalkCloneSource.test_it_clones_the_checkout_it_is_pointed_at_even_if_the_path_has_spaces _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_it_clones_the_checkout_it_is_pointed_at_even_if_the_path_has_spaces>
+
+    def test_it_clones_the_checkout_it_is_pointed_at_even_if_the_path_has_spaces(self):
+        src = Path(self.tmp) / "被测 仓库" / "repo with spaces"
+        src.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q", "-b", "main", str(src)], check=True)
+        (src / "README.md").write_text("x\n", encoding="utf-8")
+        git = ["git", "-C", str(src), "-c", "user.name=t", "-c", "user.email=t@example.invalid"]
+        subprocess.run(git + ["add", "README.md"], check=True)
+        subprocess.run(git + ["commit", "-q", "-m", "init"], check=True)
+        sha = subprocess.run(git + ["rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
+        ac1 = Path(self.tmp) / "ac1"
+        # 模拟机里不让连 GitHub（本机 9 口没有服务）：谁把 clone 那条命令改回写死的公开地址，这里立刻失败，不是去等网络
+        (ac1 / "home").mkdir(parents=True)
+        (ac1 / "home" / ".gitconfig").write_text('[http "https://github.com/"]\n\tproxy = http://127.0.0.1:9\n', encoding="utf-8")
+>       r = self.run_walk(str(src))
+            ^^^^^^^^^^^^^^^^^^^^^^^
+
+scripts/tests/clone_source_test.py:102: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/tests/clone_source_test.py:59: in run_walk
+    fragment = span(WALK.read_text(encoding="utf-8"), 'AC1_CLONE_URL="', lambda l: l.startswith('REPO_SHA="$(user '))
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '#!/usr/bin/env bash\n# AC-1 安装段的实走（Linux x64）：照 scripts/dsbot-provision/README.md 从「准备」走到第 5 步（外加第 8 步的 model-check），...A；$os；运行目录 $AC1）"; exit 0; fi\nmark "RESULT: FAIL ($FAILS) on DS-Bot $DSBOT_V（repo $REPO_SHA；$os；运行目录 $AC1）"; exit 1\n'
+first = 'AC1_CLONE_URL="'
+last = <function Tmp.run_walk.<locals>.<lambda> at 0x7b07c14ba700>
+
+    def span(text, first, last):
+        """从以 first 开头的那一行起，到它后面第一行让 last 成立的那一行止（两头都含）。first 必须只对上一行。"""
+        L = text.splitlines()
+        a = [i for i, l in enumerate(L) if l.startswith(first)]
+>       assert len(a) == 1, (first, a)
+E       AssertionError: ('AC1_CLONE_URL="', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+scripts/tests/clone_source_test.py:36: AssertionError
+_ WalkCloneSource.test_the_conclusion_lines_say_where_the_repo_was_cloned_from _
+
+self = <clone_source_test.WalkCloneSource testMethod=test_the_conclusion_lines_say_where_the_repo_was_cloned_from>
+
+    def test_the_conclusion_lines_say_where_the_repo_was_cloned_from(self):
+        text = WALK.read_text(encoding="utf-8")
+        for first in ('mark "RESULT: PASS on DS-Bot ', 'mark "RESULT: FAIL ($FAILS) on DS-Bot '):
+            L = [l for l in text.splitlines() if l.startswith(first)]
+>           self.assertEqual(len(L), 1, first)
+E           AssertionError: 0 != 1 : mark "RESULT: PASS on DS-Bot
+
+scripts/tests/clone_source_test.py:145: AssertionError
+_ ChecklistCloneSource.test_an_address_given_to_the_checklist_reaches_both_steps _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_an_address_given_to_the_checklist_reaches_both_steps>
+
+    def setUp(self):
+        super().setUp()
+        repo = Path(self.tmp) / "被测的 检出"       # 路径带空格：传参数的时候不能被切碎
+        self.repo = repo
+        w = repo / FAKE_WALK
+        w.parent.mkdir(parents=True)
+        w.write_text('#!/usr/bin/env bash\nprintf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        d = repo / FAKE_DEMO
+        d.parent.mkdir(parents=True)
+        d.write_text('#!/usr/bin/env bash\nprintf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        text = ACCEPT.read_text(encoding="utf-8")
+        self.parts = [
+>           span(text, 'CLONE="${ACCEPT_CLONE_URL:-', lambda l: l.endswith('"')),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            span(text, 'case "$CLONE" in', lambda l: l.rstrip().endswith("esac")),
+            span(text, 'echo "第 11、12 步 clone 自：', lambda l: l.endswith('tee -a "$SUMMARY"')),
+            span(text, "step() {", lambda l: l == "}"),
+            span(text, "step 11-clean-install-walk ", lambda l: True),
+            span(text, "step 12-demo ", lambda l: True),
+        ]
+
+scripts/tests/clone_source_test.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '#!/usr/bin/env bash\n# PR #59 的验收命令清单：从被验收的检出把七份判据按顺序各跑一遍，每步的输出写进 <工作目录>/out/<步骤>.txt，最后一行是 rc；\n# 汇总在 <工作目录>/summary... -a "$SUMMARY"\necho "和期望一致的步骤：$PASS_N；不一致的步骤：$FAIL_N" | tee -a "$SUMMARY"\n[ "$FAIL_N" = 0 ] && [ "$X1" -le "$X0" ]\n'
+first = 'CLONE="${ACCEPT_CLONE_URL:-'
+last = <function ChecklistCloneSource.setUp.<locals>.<lambda> at 0x7b07c14ba3e0>
+
+    def span(text, first, last):
+        """从以 first 开头的那一行起，到它后面第一行让 last 成立的那一行止（两头都含）。first 必须只对上一行。"""
+        L = text.splitlines()
+        a = [i for i, l in enumerate(L) if l.startswith(first)]
+>       assert len(a) == 1, (first, a)
+E       AssertionError: ('CLONE="${ACCEPT_CLONE_URL:-', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+scripts/tests/clone_source_test.py:36: AssertionError
+_ ChecklistCloneSource.test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary>
+
+    def setUp(self):
+        super().setUp()
+        repo = Path(self.tmp) / "被测的 检出"       # 路径带空格：传参数的时候不能被切碎
+        self.repo = repo
+        w = repo / FAKE_WALK
+        w.parent.mkdir(parents=True)
+        w.write_text('#!/usr/bin/env bash\nprintf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        d = repo / FAKE_DEMO
+        d.parent.mkdir(parents=True)
+        d.write_text('#!/usr/bin/env bash\nprintf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        text = ACCEPT.read_text(encoding="utf-8")
+        self.parts = [
+>           span(text, 'CLONE="${ACCEPT_CLONE_URL:-', lambda l: l.endswith('"')),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            span(text, 'case "$CLONE" in', lambda l: l.rstrip().endswith("esac")),
+            span(text, 'echo "第 11、12 步 clone 自：', lambda l: l.endswith('tee -a "$SUMMARY"')),
+            span(text, "step() {", lambda l: l == "}"),
+            span(text, "step 11-clean-install-walk ", lambda l: True),
+            span(text, "step 12-demo ", lambda l: True),
+        ]
+
+scripts/tests/clone_source_test.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '#!/usr/bin/env bash\n# PR #59 的验收命令清单：从被验收的检出把七份判据按顺序各跑一遍，每步的输出写进 <工作目录>/out/<步骤>.txt，最后一行是 rc；\n# 汇总在 <工作目录>/summary... -a "$SUMMARY"\necho "和期望一致的步骤：$PASS_N；不一致的步骤：$FAIL_N" | tee -a "$SUMMARY"\n[ "$FAIL_N" = 0 ] && [ "$X1" -le "$X0" ]\n'
+first = 'CLONE="${ACCEPT_CLONE_URL:-'
+last = <function ChecklistCloneSource.setUp.<locals>.<lambda> at 0x7b07c14bb060>
+
+    def span(text, first, last):
+        """从以 first 开头的那一行起，到它后面第一行让 last 成立的那一行止（两头都含）。first 必须只对上一行。"""
+        L = text.splitlines()
+        a = [i for i, l in enumerate(L) if l.startswith(first)]
+>       assert len(a) == 1, (first, a)
+E       AssertionError: ('CLONE="${ACCEPT_CLONE_URL:-', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+scripts/tests/clone_source_test.py:36: AssertionError
+_ ChecklistCloneSource.test_by_default_both_steps_clone_the_checkout_under_test _
+
+self = <clone_source_test.ChecklistCloneSource testMethod=test_by_default_both_steps_clone_the_checkout_under_test>
+
+    def setUp(self):
+        super().setUp()
+        repo = Path(self.tmp) / "被测的 检出"       # 路径带空格：传参数的时候不能被切碎
+        self.repo = repo
+        w = repo / FAKE_WALK
+        w.parent.mkdir(parents=True)
+        w.write_text('#!/usr/bin/env bash\nprintf "walk saw AC1_CLONE_URL=[${AC1_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        d = repo / FAKE_DEMO
+        d.parent.mkdir(parents=True)
+        d.write_text('#!/usr/bin/env bash\nprintf "demo saw DEMO_CLONE_URL=[${DEMO_CLONE_URL-<unset>}]\\n"\n', encoding="utf-8")
+        text = ACCEPT.read_text(encoding="utf-8")
+        self.parts = [
+>           span(text, 'CLONE="${ACCEPT_CLONE_URL:-', lambda l: l.endswith('"')),
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+            span(text, 'case "$CLONE" in', lambda l: l.rstrip().endswith("esac")),
+            span(text, 'echo "第 11、12 步 clone 自：', lambda l: l.endswith('tee -a "$SUMMARY"')),
+            span(text, "step() {", lambda l: l == "}"),
+            span(text, "step 11-clean-install-walk ", lambda l: True),
+            span(text, "step 12-demo ", lambda l: True),
+        ]
+
+scripts/tests/clone_source_test.py:162: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+text = '#!/usr/bin/env bash\n# PR #59 的验收命令清单：从被验收的检出把七份判据按顺序各跑一遍，每步的输出写进 <工作目录>/out/<步骤>.txt，最后一行是 rc；\n# 汇总在 <工作目录>/summary... -a "$SUMMARY"\necho "和期望一致的步骤：$PASS_N；不一致的步骤：$FAIL_N" | tee -a "$SUMMARY"\n[ "$FAIL_N" = 0 ] && [ "$X1" -le "$X0" ]\n'
+first = 'CLONE="${ACCEPT_CLONE_URL:-'
+last = <function ChecklistCloneSource.setUp.<locals>.<lambda> at 0x7b07c1572a20>
+
+    def span(text, first, last):
+        """从以 first 开头的那一行起，到它后面第一行让 last 成立的那一行止（两头都含）。first 必须只对上一行。"""
+        L = text.splitlines()
+        a = [i for i, l in enumerate(L) if l.startswith(first)]
+>       assert len(a) == 1, (first, a)
+E       AssertionError: ('CLONE="${ACCEPT_CLONE_URL:-', [])
+E       assert 0 == 1
+E        +  where 0 = len([])
+
+scripts/tests/clone_source_test.py:36: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_an_address_is_written_as_itself_unless_it_carries_a_secret
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_by_default_it_still_clones_the_public_repo_that_the_readme_names
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_it_clones_the_checkout_it_is_pointed_at_even_if_the_path_has_spaces
+FAILED scripts/tests/clone_source_test.py::WalkCloneSource::test_the_conclusion_lines_say_where_the_repo_was_cloned_from
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_an_address_given_to_the_checklist_reaches_both_steps
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_an_address_with_a_secret_reaches_the_steps_but_not_the_summary
+FAILED scripts/tests/clone_source_test.py::ChecklistCloneSource::test_by_default_both_steps_clone_the_checkout_under_test
+7 failed in 0.09s
+rc=1

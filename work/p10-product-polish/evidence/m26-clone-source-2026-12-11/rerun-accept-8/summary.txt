@@ -1,0 +1,16 @@
+repo: a592d613 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+第 11、12 步 clone 自：本地检出（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）
+01-pytest              rc=0（期望 0）一致  用时 218 秒  455 passed, 7 subtests passed in 217.65s (0:03:37)
+02-fresh-boot          rc=1（期望 0）不一致  用时 245 秒  RESULT: FAIL on DS-Bot 0.4.7（repo a592d613；试验目录 /tmp/bot-r38t-accept/trial）
+02 没过：02b 到 07 没有跑（没有可用的 home）
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 103 秒  RESULT: PASS on DS-Bot 0.4.7（repo a592d613；试验目录 /tmp/bot-r38t-accept/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 0 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 109 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 90 秒  19:10:18	T+85.32	RESULT: PASS on DS-Bot 0.4.7（repo a592d613；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38t-accept/ac1-r
+12-demo                rc=0（期望 0）一致  用时 160 秒  [19:13:02 T+160.7s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo a592d613；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38t-accep
+第 11-clean-install-walk 步克隆到的提交：a592d613；被测的提交：a592d613；一致
+第 12-demo 步克隆到的提交：a592d613；被测的提交：a592d613；一致
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 19:13:03
+和期望一致的步骤：6；不一致的步骤：1

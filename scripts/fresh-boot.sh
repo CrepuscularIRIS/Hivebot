@@ -256,6 +256,20 @@ echo "boot-check exit: $RC"
 # 插件自己的库两头查，--chief-native 读最新一次请求实际用的系统提示和工具清单（不是界面文字）。
 echo "== A6/A7: Chief 会话不被插件接管、不回灌 =="
 probe() { DSBOT_TRIAL="$TRIAL" DSBOT_STATE="$TRIAL/sa-state-fresh" python3 "$REPO/scripts/fresh_boot_evidence.py" "$@" 2>&1; }
+# A4.1（第 38 轮，K-081）：停引擎之前，等 worker 接的第一件委派（W1）做完。以前标记文件一出现就停，worker 的那一轮被切断：
+# 它要是先用 ask_user 提了一个没人回答的问题（问候那一轮就会这么问「从哪儿开始」），这件委派之后一直停在 waiting，下一次启动
+# 也不续跑，后面第 5 步 Chief 的 New part 被拒（第 4 遍入库的验收清单，b9abbf4e）。最多等 120 秒；等不到只打注意——这一步判的是启动。
+ok=3
+for i in $(seq 1 40); do
+  OUT=$(probe --work-status W1); ok=$?
+  [ "$ok" -ne 3 ] && break
+  sleep 3
+done
+case "$ok" in
+  0) echo "A4.1 OK: $OUT（等到 worker 把 W1 做完才停引擎）";;
+  4) echo "注意（A4.1）：读不到 worker 接的第一件委派的状态——$OUT；这一步照旧往下走，后面第 5 步要是不过先看这里";;
+  *) echo "注意（A4.1）：$OUT——停引擎的时候 worker 接的第一件委派还没有做完；它要是留着没回答的提问，后面第 5 步 Chief 的 New part 会被拒（K-081）";;
+esac
 kill_own # 先停引擎：会话文件和插件库都落盘后再读
 OUT=$(probe --no-echo); RC6=$?
 echo "A6 first run: $OUT"

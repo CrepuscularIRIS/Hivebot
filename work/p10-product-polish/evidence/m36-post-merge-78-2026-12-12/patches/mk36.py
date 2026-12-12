@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """m36（第 44 轮第一笔，PR #79）：PR #78 的合并记录和合并后的回测（全量、model_check、三个文档守卫、入库的核对脚本、m1 到 m35 的清单），都在合并提交的干净检出上跑。
-这一笔只动证据和文档：入库的验收清单没有重跑——scripts/、app/ 和清单、判据脚本所在的目录相对 4eedec91 没有改动（驱动里核了，读数在第 3 节）；清单在 4eedec91 上跑过两遍（m35）。
+这一笔只动证据和文档：入库的验收清单没有重跑——相对 4eedec91 的全部改动只有 m35 和六个文档，验收清单、它调的脚本和演示脚本都不读这些（第 3 节）；清单在 4eedec91 上跑过两遍（m35）。
+第 4 节是只读审查（review45-1）和它的处置；这一页在 PR #79 的第二个提交里重出。
 读数都是脚本从输出文件和 git 里读出来的。用法：mk36.py <检出> [--write]"""
-import io, json, os, re, shutil, subprocess, sys
+import glob, hashlib, io, json, os, re, shutil, subprocess, sys, time
 assert ("用法：" + os.path.basename(__file__)) in __doc__, ("用法行里的脚本名和文件对不上", os.path.basename(__file__))
 ROOT = sys.argv[1].rstrip("/")
 WRITE = "--write" in sys.argv
@@ -11,7 +12,8 @@ def T(x): return BT + x + BT
 E = "work/p10-product-polish/evidence/m36-post-merge-78-2026-12-12/"
 D = ROOT + "/" + E
 Q = "/tmp/r43-run/"; P = Q + "postmerge78/"; W = "/tmp/r44-run/"
-PM, MC, SH, C2, C1 = "4eedec91", "f095e31f", "f04799d8", "b21575cf", "e7bf9ef2"      # 之前的主线（PR #77 的合并提交）、合并提交、PR #78 的头、它的第二个、第一个提交
+PM, MC, SH, C2, C1 = "4eedec91", "f095e31f", "f04799d8", "b21575cf", "e7bf9ef2"
+C1P = "6db1ddb7"      # 这一笔的第一个提交（PR #79）      # 之前的主线（PR #77 的合并提交）、合并提交、PR #78 的头、它的第二个、第一个提交
 EVD = "work/p10-product-polish/evidence/"
 def git(*a): return subprocess.check_output(["git", "-C", ROOT] + list(a)).decode("utf-8").strip()
 def rd(p): return io.open(p, encoding="utf-8").read()
@@ -26,6 +28,31 @@ def head(p):      # 输出文件的头一行里：日期时刻、负载
     assert m, lines(p)[0]
     return m.group(1), m.group(2)
 def moment(p): return re.search(r"(\d\d:\d\d:\d\d)", lines(p)[0]).group(1)      # 头一行是「…；2026-12-12 16:4x:xx」，取时刻
+# 这一笔自己的脚本、说明和审查结论：原件在 /tmp/r44-run（只读审查 review45-1 的 N1）。在就以它为准（--write 的时候入库；只比对的时候要逐字节相同），
+# 不在就只用树里入库的那一份——/tmp/r44-run 清掉之后，干净检出里的核对脚本照样跑得通（核对是 patches/ext-test.py）。回测的原件（/tmp/r43-run）没有回退，必须在。
+OWN = {"patches/mk36.py": W + "mk36.py", "patches/build-50.sh": W + "build-50.sh", "patches/verify-r40.sh": W + "verify-r40.sh", "patches/docs-r44a.py": W + "docs-r44a.py",
+       "patches/msg-r44a.txt": W + "msg-r44a.txt", "reviews/review45-1.md": W + "keep/review45-1.md", "reviews/review45-1-prompt.md": W + "review45-1-prompt.final.md",
+       "patches/ext-test.py": W + "ext-test.py", "patches/docs-r44b.py": W + "docs-r44b.py", "patches/build-51.sh": W + "build-51.sh", "patches/verify-r41.sh": W + "verify-r41.sh",
+       "patches/msg-r44b.txt": W + "msg-r44b.txt"}
+def own(rel):
+    tmp, p = OWN[rel], D + rel
+    if not os.path.isfile(tmp):
+        assert os.path.isfile(p), ("树里入库的那一份和 /tmp/r44-run 里的都不在", rel)
+        return
+    b = open(tmp, "rb").read()
+    if os.path.isfile(p):
+        if open(p, "rb").read() == b: return
+        assert WRITE, ("树里入库的和 /tmp/r44-run 里的不一样", rel)
+    else:
+        assert WRITE, ("树里还没有这一份，要先 --write", rel)
+        os.makedirs(os.path.dirname(p), exist_ok=True)
+    shutil.copyfile(tmp, p)
+def own_rd(rel):
+    own(rel); return rd(D + rel)
+def own_mt(rel, pinned):     # 原件的修改时刻：/tmp/r44-run 里在就取它（要和记下的那个相同），不在就用记下的那一个值
+    if os.path.isfile(OWN[rel]):
+        got = time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(OWN[rel]))); assert got == pinned, (rel, got, pinned)
+    return pinned
 L = []
 def A(s): L.append(s)
 # ---------------- 事实：合并
@@ -48,6 +75,15 @@ CHANGED = [c for c in git("diff", "--name-only", PM, MC, "--", "scripts", "app")
 assert CHANGED == [], CHANGED      # scripts/、app/ 一个文件都没动
 CRIT = "scripts app " + EVD + "m2-ui-footprint-2026-12-08/scripts " + EVD + "m15-wait-window-2026-12-09/scripts"
 NCRIT = len([c for c in git("diff", "--name-only", PM, MC, "--", *CRIT.split()).split(NL) if c]); assert NCRIT == 0, NCRIT
+# 验收清单和演示脚本真正调到的脚本（只读审查 review45-1 的 N2：驱动查的四个路径只是其中一部分）；它们所在的目录相对 PM 也一个文件都没改
+ACC = rd(ROOT + "/" + EVD + "m15-wait-window-2026-12-09/scripts/accept.sh"); DEMO = rd(ROOT + "/scripts/demo/demo-run.sh")
+CALLS = sorted(set(re.findall(r"(m\d+-[a-z0-9-]+-2026-12-\d\d)/(scripts/[A-Za-z0-9_./-]+\.sh)", ACC + DEMO)))
+assert CALLS == sorted([("m15-wait-window-2026-12-09", "scripts/settle-home.sh"), ("m15-wait-window-2026-12-09", "scripts/startup-timing.sh"), ("m1-clean-install-2026-12-09", "scripts/ac1-walk.sh"),
+                         ("m2-idle-look-2026-12-08", "scripts/idle-look-check.sh"), ("m2-ui-footprint-2026-12-08", "scripts/gui-footprint-check.sh"),
+                         ("m3-crash-recovery-2026-12-08", "scripts/gui-up.sh"), ("m3-crash-recovery-2026-12-08", "scripts/crash-recovery-check.sh"),
+                         ("m3-fault-injection-2026-12-08", "scripts/fault-injection-check.sh"), ("m1-clean-install-2026-12-09", "scripts/ac1-lib.sh"), ("m1-main-path-2026-12-09", "scripts/main-path-walk.sh")]), CALLS
+CALLDIRS = sorted(set(d for d, _ in CALLS)); assert len(CALLDIRS) == 7, CALLDIRS
+NCALL = len([c for c in git("diff", "--name-only", PM, MC, "--", *(EVD + d for d in CALLDIRS), "scripts/demo", "scripts", "app").split(NL) if c]); assert NCALL == 0, NCALL
 LOGCMD = 'git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 5'
 MERGE = NL.join([
     "PR #78（第 43 轮收尾）的合并记录。mk36.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。",
@@ -87,19 +123,29 @@ assert dl(DR, "核对脚本：") == "树外原件的核对：rc=0；EXT TEST: PA
 DIRS12 = ["m1-clean-install-2026-12-09", "m2-ui-footprint-2026-12-08", "m26-clone-source-2026-12-11", "m27-post-merge-regression-2026-12-11", "m28-post-merge-71-2026-12-12",
           "m29-post-merge-72-2026-12-12", "m30-clone-failure-2026-12-12", "m31-post-merge-74-2026-12-12", "m32-post-merge-75-2026-12-12", "m33-post-merge-76-2026-12-12", "m34-k083-2026-12-12", "m35-post-merge-77-2026-12-12"]
 SUMS = lines(P + "sums.txt"); assert len(SUMS) == 12 and all(l.endswith(" sha256sum -c rc=0") for l in SUMS) and dl(DR, "清单：") == "12 个目录 rc=0", SUMS
+NMAN = len(glob.glob(ROOT + "/" + EVD + "*/SHA256SUMS")); assert NMAN == 47, NMAN      # 带清单的证据目录一共这么多；名单沿用上一页的 12 个，其余的由文档守卫管（只读审查 review45-1 的 N5）
+TESTN = "test_every_manifest_verifies_inside_its_own_directory"; assert TESTN in rd(ROOT + "/scripts/tests/evidence_checksums_test.py")
 assert [l.split()[0] for l in SUMS] == DIRS12, SUMS
 END = re.match(r"检出是否干净：\[\] 负载 ([\d.]+ [\d.]+ [\d.]+) (\d\d:\d\d:\d\d)$", DR[7]); assert END, DR[7]
 assert PYT0[-8:] < END.group(2) and MCT < END.group(2) and GT < END.group(2) and VT < END.group(2), (PYT0, MCT, GT, VT, END.group(2))
+# 只读审查（review45-1，在 6db1ddb7 上）
+for rel in OWN: own(rel)
+REV45 = own_rd("reviews/review45-1.md"); RVL45 = len(REV45.rstrip(NL).split(NL)); RVS45 = hashlib.sha256(REV45.encode("utf-8")).hexdigest()[:16]
+assert REV45.startswith("通过；阻塞 0 条、不阻塞 7 条（N1 到 N7）。") and RVL45 == 118 and RVS45 == "6e33da93c00fa047" and all(("### N%d" % k) in REV45 for k in range(1, 8)), (RVL45, RVS45)
+RVT45 = own_mt("reviews/review45-1.md", "17:12:23")
+RPD45 = own_rd("reviews/review45-1-prompt.md"); RPS45 = hashlib.sha256(RPD45.encode("utf-8")).hexdigest()[:16]
+assert len(RPD45.rstrip(NL).split(NL)) == 13 and RPS45 == "23176c050c06880f" and "6db1ddb7" in RPD45, (RPS45,)
+RPM45 = own_mt("reviews/review45-1-prompt.md", "16:58:07")
 # ---------------- README
 A("# m36 · PR #78（第 43 轮收尾）的合并记录和合并后的回测")
 A("")
 A("一句话结论（都是作者跑的；基座 DS-Bot 0.4.7）：")
 A("")
-A("1. **PR #78 合并。** 合并提交 " + T(MC) + "（gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，就是当地的 16:43:28；父提交 " + T(PM) + "（主线，PR #77 的合并提交）和 " + T(SH) + "（PR #78 的头）；树和 " + T(SH) + " 的相同；" + T("merge.txt") + "）。合并那一下的输出留在 " + T("pr-merge.txt") + "。PR 一共三个提交（" + "、".join(T(c) for c in COMMITS) + "），相对 " + T(PM) + " 改了 " + str(len(ALLF)) + " 个文件：m35 里 " + str(NM35) + " 个，其余是六个文档。")
-A("2. **合并后回测（在 " + T(MC) + " 的干净检出上，" + T(PYT0[-8:]) + " 起跑、" + T(END.group(2)) + " 收）。** 全量 " + T(PYS) + "，rc=0（" + T("pytest.txt") + "）；model_check " + T(MCS) + "（" + T("model-check.txt") + "）；三个文档守卫 " + T(GSUM) + "（" + T("doc-guards.txt") + "）；m35 入库的核对脚本 " + T("verify-r39.sh") + " PASS（" + T("verify.txt") + "）；m1 到 m35 十二个证据目录的清单都是 rc=0（" + T("sums.txt") + "）；" + T("POST-MERGE RESULT: PASS") + "（" + T("driver.out") + "）。")
+A("1. **PR #78 合并。** 合并提交 " + T(MC) + "（gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，就是当地的 16:43:28；父提交 " + T(PM) + "（主线，PR #77 的合并提交）和 " + T(SH) + "（PR #78 的头）；树和 " + T(SH) + " 的相同；" + T("merge.txt") + "）。合并那一段只留下外面记的退出码那一行（" + T("pr-merge.txt") + "；gh pr merge 自己的输出是空的），合并这件事靠的是 " + T("pr-merge.json") + " 和 git。PR 一共三个提交（" + "、".join(T(c) for c in COMMITS) + "），相对 " + T(PM) + " 改了 " + str(len(ALLF)) + " 个文件：m35 里 " + str(NM35) + " 个，其余是六个文档。")
+A("2. **合并后回测（在 " + T(MC) + " 的干净检出上，" + T(PYT0[-8:]) + " 起跑、" + T(END.group(2)) + " 收）。** 全量 " + T(PYS) + "，rc=0（" + T("pytest.txt") + "）；model_check " + T(MCS) + "（" + T("model-check.txt") + "）；三个文档守卫 " + T(GSUM) + "（" + T("doc-guards.txt") + "）；m35 入库的核对脚本 " + T("verify-r39.sh") + " PASS（" + T("verify.txt") + "）；m1 到 m35 十二个证据目录的清单都是 rc=0（" + T("sums.txt") + "；名单沿用上一页——带清单的证据目录一共 " + str(NMAN) + " 个，其余 " + str(NMAN - 12) + " 个由文档守卫里的 " + T("evidence_checksums_test.py") + " 管，也在这一遍的 37 passed 里）；" + T("POST-MERGE RESULT: PASS") + "（" + T("driver.out") + "）。")
 A("3. **入库的验收清单没有重跑。** " + T("scripts/") + "、" + T("app/") + " 相对 " + T(PM) + " 的改动是 " + T("[]") + "，清单和判据脚本所在的目录改了的文件数是 0（驱动自己算的，第 3 节）；清单在 " + T(PM) + " 上跑过两遍，都是 14 步一致（m35）。")
 A("")
-A("产品代码、安装器、教程、判据脚本、测试都没动；这一页是第 44 轮第一笔（PR #79）的证据。合并记录（" + T("merge.txt") + "）和读数都是脚本（" + T("patches/mk36.py") + "）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。这一笔的入库脚本是 " + T("patches/build-50.sh") + "、文档脚本是 " + T("patches/docs-r44a.py") + "、核对脚本是 " + T("patches/verify-r40.sh") + "、提交说明是 " + T("patches/msg-r44a.txt") + "。")
+A("产品代码、安装器、教程、判据脚本、测试都没动；这一页是第 44 轮第一笔（PR #79）的证据。合并记录（" + T("merge.txt") + "）和读数都是脚本（" + T("patches/mk36.py") + "）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。第一个提交的入库脚本是 " + T("patches/build-50.sh") + "、文档脚本是 " + T("patches/docs-r44a.py") + "、核对脚本是 " + T("patches/verify-r40.sh") + "、提交说明是 " + T("patches/msg-r44a.txt") + "；这一页在第二个提交里重出（第 4 节：只读审查和处置）。")
 A("")
 A("## 1. 合并")
 A("")
@@ -117,14 +163,38 @@ A("| 全量 pytest（" + T("scripts/tests") + "） | " + T(PYS) + "，rc=0 | " +
 A("| model_check | " + T(MCS) + "，rc=0 | " + T(MCT) + " | " + T("model-check.txt") + " |")
 A("| 三个文档守卫 | " + T(GSUM) + "，rc=0 | " + T(GT) + " | " + T("doc-guards.txt") + " |")
 A("| 入库的核对脚本 " + T("m35/patches/verify-r39.sh") + " | PASS：docs-r43e.py「" + VE.split("；", 2)[2] + "」；docs-r43f.py「" + VF.split("；", 2)[2] + "」；docs-r43g.py「" + VG.split("；", 2)[2] + "」、再干跑「" + VGD.split("；", 1)[1] + "」；六个文档逐字节相同；m35 重出一样（197 行，54 个文件）；树外原件的核对 PASS | " + T(VT) + " | " + T("verify.txt") + "、" + T("verify/verify.out") + " |")
-A("| m1 到 m35 的清单 | 12 个目录 " + T("sha256sum -c") + " 都是 rc=0 | — | " + T("sums.txt") + " |")
+A("| m1 到 m35 的清单 | 12 个目录 " + T("sha256sum -c") + " 都是 rc=0（名单沿用上一页；其余 " + str(NMAN - 12) + " 个带清单的目录由 " + T("scripts/tests/evidence_checksums_test.py") + " 的 " + T(TESTN) + " 管） | — | " + T("sums.txt") + " |")
 A("")
 A("收尾时检出干净（" + T("git status --porcelain") + " 为空），负载 " + T(END.group(1)) + "，" + T(END.group(2)) + "（" + T("driver.out") + "）。合并提交的树和 " + T(SH) + " 的相同，所以这些数也就是 " + T(SH) + " 的数。")
 A("")
 A("## 3. 验收清单没有重跑的依据")
 A("")
-A("驱动开头自己算了两样（" + T("driver.out") + " 的头两行）：" + T(DR[0]) + "；" + T(DR[1]) + "。K-083 改的判据脚本和清单本身都在这三个目录里，所以清单在这一笔上重跑，跑的还是 " + T(PM) + " 上跑过的同一样东西——那两遍都是 14 步一致、0 步不一致（m35 的第 3 节和第 4 节）。要重跑的话，用 m35 入库的 " + T("accept-run.sh") + "（要 key、要起界面，约 25 分钟；用法见 m35 的 README「复现」）。")
+A("依据是这样一个更宽的事实：相对 " + T(PM) + " 的全部改动只有 m35 的 " + str(NM35) + " 个文件和六个文档（共 " + str(len(ALLF)) + " 个，" + T("patches/mk36.py") + " 里有断言），验收清单、它调的脚本和演示脚本都不读这些。验收清单（m15 的 " + T("scripts/accept.sh") + " 和演示脚本（" + T("scripts/demo/demo-run.sh") + "）调到的脚本在这几个目录里：" + "、".join(T(d) for d in CALLDIRS) + "（演示脚本用的是 m1-clean-install、m1-main-path 下的两个库，其余是验收清单的）。这些目录相对 " + T(PM) + " 一个文件都没改（" + T("patches/mk36.py") + " 里也有断言）。驱动开头自己算的只是其中四个路径——" + T(DR[0]) + "；" + T(DR[1]) + "（" + T("driver.out") + " 的头两行；只读审查 review45-1 的 N2 指出它写窄了，驱动原件不改）。清单上一次整遍跑是 PR #77 合并之后在 " + T(PM) + " 上的两遍，都是 14 步一致、0 步不一致（m35 的第 3 节和第 4 节）。要重跑的话，用 m35 入库的 " + T("accept-run.sh") + "（要 key、要起界面，约 25 分钟；用法见 m35 的 README「复现」）。")
 A("")
+A("## 4. 只读审查（review45-1，在 " + T(C1P) + " 上）")
+A("")
+A("第一个提交 " + T(C1P) + " 入库之后、合并之前派的只读审查（review-r45a，另一家厂商的模型，全新的小上下文；任务书 " + T("reviews/review45-1-prompt.md") + "，sha16 " + T(RPS45) + "，mtime " + T(RPM45) + "，13 行；结论 " + T("reviews/review45-1.md") + "，" + str(RVL45) + " 行，sha16 " + T(RVS45) + "，mtime " + T(RVT45) + "）。结论：**通过，阻塞 0 条、不阻塞 7 条**。")
+A("")
+A("它核过的：m36 里 10 份输出和 /tmp/r43-run/postmerge78/ 的原件逐字节相同；" + T("merge.txt") + " 和 git 一致；时间线自洽（合并 16:43:28，游离检出 16:43:47，全量 16:43:50 起跑，收 16:47:34）；在 " + T(C1P) + " 的干净检出里重跑 " + T("verify-r40.sh") + " PASS，三个文档守卫 37 passed，47 个带清单的目录 " + T("sha256sum -c") + " 都是 rc=0；抽 10 组数回到原件都对。它没重跑的：全量 pytest、model_check 和回测的驱动（会把原件盖掉）。")
+A("")
+A("| 条 | 它指出的 | 处置（第二个提交） |")
+A("|---|---|---|")
+A("| N1 | " + T("patches/mk36.py") + " 读它自己那一笔的五个脚本时只认 /tmp/r44-run，「复现」一节和 " + T("verify-r40.sh") + " 的头注释只写「要 /tmp/r43-run 在」——/tmp/r44-run 一清掉，干净检出里的核对就会失败（和 H-272 同一类） | 这一笔自己的脚本、说明和审查结论改成「/tmp/r44-run 里在就以它为准（只比对时要逐字节相同），不在就只用树里入库的那一份」；核对是 " + T("patches/ext-test.py") + "（三种情形）；「复现」一节和 " + T("verify-r41.sh") + " 的头注释写明。记 H-278、K-086（要落成文档守卫里的一条测试） |")
+A("| N2 |「验收清单不用重跑」的依据写窄了：驱动只查四个路径，清单还调 m3-crash-recovery、m2-idle-look、m3-fault-injection、m1-clean-install 下的脚本，演示脚本还用 m1-main-path 的（结论仍成立） | 第 3 节改成更宽的依据（全部改动只有 m35 和六个文档，清单不读它们），列出清单和演示脚本真正调到的脚本，" + T("patches/mk36.py") + " 里有断言；驱动原件不改 |")
+A("| N3 | 四条幻觉日志里有三条的「何时」和「这一笔里白跑的」对不上盘上的时刻：那四次里三次出在 PR #78 合并之前，是第 43 轮收尾的事 | H-274、H-275、H-276 的「何时」改成「第 43 轮收尾……（记在第 44 轮第一笔）」；work/LOG.md 那一段的小标题改成「这一笔记下的四次」；第一个提交的说明和 " + T("patches/docs-r44a.py") + " 的说明不回改，在这里记一句 |")
+A("| N4 | " + T("pr-merge.txt") + " 里只有退出码那一行，说成「合并那一下的输出」过了头 | 第 1 节、文件表和 work/LOG.md 改成「只留下退出码那一行，gh pr merge 自己的输出是空的」 |")
+A("| N5 |「m1 到 m35 十二个证据目录」是沿用上一页的名单；带清单的目录一共 " + str(NMAN) + " 个 | 各处加半句「名单沿用上一页；其余 " + str(NMAN - 12) + " 个由 " + T("evidence_checksums_test.py") + " 管」 |")
+A("| N6 | 该记而没记的：拿 --help 当参数跑 docs-r43g.py 那一次；build-50 第一遍是过还是没过，盘上看不出来 | 并进 H-275；build-50 第一遍（16:55:28）也是 BUILD RESULT: PASS——作者在屏幕上看到的，输出文件被第二遍盖掉了；strict-a.txt 是第一遍的严跑输出（/tmp/r44-run），和第二遍的逐字节相同 |")
+A("| N7 | work/LOG.md 第一段没有点全入库的文件（pr-merge.json、driver.out、verify/verify.out、mk36.py 没点到；msg-r44a.txt 是提交说明，不是脚本）；PR 正文说「六个文档」，实际改了五个（KNOWN-ISSUES 没动） | 第一段重写；PR 正文改正 |")
+A("")
+A("处置里新记的：H-277（这一笔里又白跑一次——在 JS 程序的第一行写了 Python 的 chr(96)）、H-278（N1）、H-279（在 JS 的 String.raw 模板里写了 bash 的 PIPESTATUS 取值，模板把它当成插值）；KNOWN-ISSUES 加 K-086、PLAN 加一行。第二个提交的入库脚本是 " + T("patches/build-51.sh") + "、文档脚本是 " + T("patches/docs-r44b.py") + "、核对脚本是 " + T("patches/verify-r41.sh") + "、提交说明是 " + T("patches/msg-r44b.txt") + "。")
+A("")
+A("## 5. 没做的")
+A("")
+A("- 入库的验收清单、演示 3 遍、20 单元没有重跑（这一笔和 PR #78 都没动代码、判据脚本和清单）。")
+A("- 主工作区还没有快进到 " + T(MC) + "（另一个会话的暂存区里还有文件）。")
+A("- K-086 还没有落成文档守卫里的测试（下一笔做）。")
+
 A("## 文件表")
 A("")
 A("| 文件 | 是什么 |")
@@ -132,26 +202,35 @@ A("|---|---|")
 SRC = [("merge.txt", None), ("pr-merge.json", Q + "pr-merge-78.json"), ("pr-merge.txt", Q + "pr-merge-78.txt"), ("driver.out", Q + "postmerge78.out"),
        ("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.txt"), ("doc-guards.txt", P + "doc-guards.txt"),
        ("verify.txt", P + "verify.txt"), ("verify/verify.out", P + "verify/verify.out"), ("sums.txt", P + "sums.txt"),
-       ("patches/mk36.py", W + "mk36.py"), ("patches/post-merge-78.sh", Q + "post-merge-78.sh"),
-       ("patches/build-50.sh", W + "build-50.sh"), ("patches/verify-r40.sh", W + "verify-r40.sh"), ("patches/docs-r44a.py", W + "docs-r44a.py"), ("patches/msg-r44a.txt", W + "msg-r44a.txt")]
+       ("patches/mk36.py", None), ("patches/post-merge-78.sh", Q + "post-merge-78.sh"),
+       ("patches/build-50.sh", None), ("patches/verify-r40.sh", None), ("patches/docs-r44a.py", None), ("patches/msg-r44a.txt", None),
+       ("reviews/review45-1.md", None), ("reviews/review45-1-prompt.md", None), ("patches/ext-test.py", None),
+       ("patches/docs-r44b.py", None), ("patches/build-51.sh", None), ("patches/verify-r41.sh", None), ("patches/msg-r44b.txt", None)]
 DESC = {"merge.txt": "合并记录（mk36.py 用 git 和 pr-merge.json 生成）", "pr-merge.json": "合并之后读到的 gh pr view 78 的那一份",
-        "pr-merge.txt": "合并那一下的输出（gh pr merge 78 --merge；这一回留了文件）", "driver.out": "post-merge-78.sh 的输出：回测的汇总行和裁决",
+        "pr-merge.txt": "合并那一段留下的退出码那一行（gh pr merge 78 --merge；gh 自己的输出是空的）", "driver.out": "post-merge-78.sh 的输出：回测的汇总行和裁决",
         "pytest.txt": "第 2 节的全量输出", "model-check.txt": "第 2 节的 model_check 输出", "doc-guards.txt": "第 2 节的三个文档守卫",
-        "verify.txt": "m35 入库的核对脚本 verify-r39.sh 在合并提交上的输出和退出码", "verify/verify.out": "它自己写的那一份汇总", "sums.txt": "m1 到 m35 的 sha256sum -c",
-        "mk36.py": "入库和写这一页", "post-merge-78.sh": "合并后回测的驱动（第 2 节；m35 收尾之后写的，核对脚本那一步用的是 m35 的 verify-r39.sh）",
-        "build-50.sh": "这一笔的入库脚本（在 f095e31f 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名）",
-        "verify-r40.sh": "这一笔的核对脚本：六个文档退回 f095e31f 的状态重放 docs-r44a.py，要和提交里的逐字节相同；m36 重出一样",
-        "docs-r44a.py": "这一笔的文档脚本", "msg-r44a.txt": "这一笔的提交说明"}
+        "verify.txt": "m35 入库的核对脚本 verify-r39.sh 在合并提交上的输出和退出码", "verify/verify.out": "它自己写的那一份汇总", "sums.txt": "m1 到 m35 的 sha256sum -c（名单沿用上一页；带清单的目录一共 47 个，其余的由文档守卫管）",
+        "mk36.py": "入库和写这一页（这一笔自己的脚本、说明和审查结论：原件在 /tmp/r44-run，不在时只用树里的这一份）", "post-merge-78.sh": "合并后回测的驱动（第 2 节；m35 收尾之后写的，核对脚本那一步用的是 m35 的 verify-r39.sh）",
+        "build-50.sh": "第一个提交的入库脚本（在 f095e31f 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名）",
+        "verify-r40.sh": "第一个提交的核对脚本：六个文档退回 f095e31f 的状态重放 docs-r44a.py，要和提交里的逐字节相同；m36 重出一样",
+        "docs-r44a.py": "第一个提交的文档脚本", "msg-r44a.txt": "第一个提交的提交说明",
+        "review45-1.md": "只读审查的结论（在 6db1ddb7 上；第 4 节；原件在 /tmp/r44-run/keep/，不在时只用树里的这一份）", "review45-1-prompt.md": "只读审查的任务书",
+        "ext-test.py": "N1 的核对：/tmp/r44-run 不在时改读树里入库的那一份（重出来的一样），里面的脚本被改过、回测的原件不在时拦下（三种情形）",
+        "docs-r44b.py": "第二个提交的文档脚本",
+        "build-51.sh": "第二个提交的入库脚本（在 6db1ddb7 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名）",
+        "verify-r41.sh": "第二个提交的核对脚本：六个文档退回 f095e31f，依次重放 docs-r44a.py、docs-r44b.py，要和提交里的逐字节相同；m36 重出一样；最后跑 ext-test.py",
+        "msg-r44b.txt": "第二个提交的提交说明"}
 for rel, src in SRC:
     A("| " + T(rel) + " | " + DESC[rel if rel in DESC else rel.split("/")[-1]] + " |")      # patches/ 下的在 DESC 里按文件名记
 A("")
 A("## 复现")
 A("")
-A("在这个提交的干净检出里（要 /tmp/r43-run 在——回测的原件和驱动都在它下面）：")
+A("在这个提交的干净检出里（要 /tmp/r43-run 在——回测的原件和驱动都在它下面。这一笔自己的脚本、说明和审查结论的原件在 /tmp/r44-run 里：在就和树里入库的那一份逐字节比，不在就只用树里的——它清掉之后这里照样跑得通，" + T("patches/ext-test.py") + " 核的就是这件事）：")
 A("")
 A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
-A("bash work/p10-product-polish/evidence/m36-post-merge-78-2026-12-12/patches/verify-r40.sh . /tmp/m36-verify   # 六个文档退回 f095e31f 的状态重放 docs-r44a.py，要和提交里的逐字节相同；m36 重出一样")
+A("bash work/p10-product-polish/evidence/m36-post-merge-78-2026-12-12/patches/verify-r41.sh . /tmp/m36-verify   # 六个文档退回 f095e31f 的状态，依次重放 docs-r44a.py、docs-r44b.py，要和提交里的逐字节相同；m36 重出一样；最后跑一遍 ext-test.py")
+A("python3 work/p10-product-polish/evidence/m36-post-merge-78-2026-12-12/patches/ext-test.py .   # /tmp/r44-run 不在、里面的脚本被改过、回测的原件不在，各会怎样（把 mk36.py 拷到临时目录里改了路径跑，几秒钟；不动检出里的文件）")
 A("bash work/p10-product-polish/evidence/m36-post-merge-78-2026-12-12/patches/post-merge-78.sh f095e31f   # 第 2 节整个再跑一遍（约 5 分钟；会开游离检出 /tmp/bot-wt/r42pm78、写 /tmp/r43-run/postmerge78/——会把这一遍的原件盖掉，要留就先拷走）")
 A(FENCE)
 A("")

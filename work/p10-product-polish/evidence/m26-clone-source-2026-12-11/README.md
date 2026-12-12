@@ -761,7 +761,7 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 | patches/（第二次复核之后） | rerun-6.sh、rerun-6b.sh、mutate-r38e.py、add-tests-r38f.py、fix-r38f.py、fix-pin-r38g.py、acc-447.py、docs-r38h.py、docs-r38i.py、mk26d.py、mk26facts-d.py、mkprbody3.py、recheck3-prompt.md、msg-q.txt、msg-q2.txt 等 |
 | reviews/ | 第一位只读审查者的进度笔记（没有结论段）、它的两批变异的脚本和输出、作者 27 项的复跑、它的探针、README.md（作者的说明）；复核的记录：recheck-1.md（结论）、recheck-1-mut-mine.py 和它的三份输出（recheck-1-mut-mine.txt 是它在 `19465ef4` 上跑自己的 33 项，recheck-1-mut-mine-on-c246752e.txt 是作者在 `c246752e` 上原样重跑的，recheck-1-mut-mine-redo-on-c246752e.txt 是跳过的两项照原意重做的，recheck-1-mut-r38b-mine.txt 是它重跑作者 87 项的）、recheck-1-probes/（它的探针输出 8 个） |
 
-共 882 个文件，另有本页和 SHA256SUMS（883 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
+共 890 个文件，另有本页和 SHA256SUMS（891 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
 
 ## 复现
 

@@ -72,7 +72,9 @@
 
 **第八次复核（新派的 review-r38c，在 1fc01747 上；上一位审查者第八次审到一半会话结束了、没有写结论；结论在 reviews/recheck-8.md）：不通过；必改 1 条，不阻塞 3 条。** 必改的那条：1fc01747 的提交说明里写了改六处文档，实际只写出了这一页的 README——docs-r38n.py 被 patch-docs-n3.py 改 if/else 那几行时缩进掉了 4 格，非重算的那一支在 m27 之后被截断，脚本只写了 1 个文件、打印的也是「已写 1 个文件」。它预检过：缩进改回来再跑是「已写 7 个文件」，六处的文字可以用（H-213 是 8 格、分类 29 + 27 + 75 + 75 + 7 = 213）。不阻塞的 3 条：m26 的文件表没提这一批入库的脚本；ACCEPTANCE 那一句「作者做的」说了两遍、H-213 里「整个 93 个」是旧数；这次的漏和 H-213 是同一类。三条都在后续提交里改（第八次复核那时 m26 那一句还没落地，见下面第九次复核）。它核过没问题的：PR 正文的文件数和检出实数一致；「## 截图」计数句、空行、三条说明各在一行（用改过的生成脚本重跑，产物和入库的逐字节相同）；第七次复核那一段抽 10 处都对；入库的 recheck-7.md 和审查者的文件逐字节相同；新增 289 行没有凭证；坏表没有；两个证据目录的 SHA256SUMS 列全（sha256sum -c rc=0）；文档守卫 34 passed。它没核的：那六处是不是还留在主工作区没提交（任务书不让它碰主工作区；作者核过：不在）。另记两处旧问题，不在那次改动范围：m26 的 README 第 29 行一个空行把「改了什么」的表截成两段；这一页文件表里 run/ 那一行逐项加起来原来少了 2 个（shots/ 下的两个文本输出，第九次复核指出，已在文件表里补上）。
 
-**第九次复核（review-r38c，在 d70740c8 上，21:48–21:58；结论在 reviews/recheck-9.md）：不通过；必改 3 条，不阻塞 5 条。** 必改：(1) 上一个提交说的六处只落了五处——m26 的 README「没做的」那一句还是旧的（文档脚本末尾又从磁盘重读，把改过的那一份盖掉了），H-213 第 7 格、work/LOG.md 和这一页却写着「六处都写了」；(2) 这一页里第八次复核那一段放错了小节（在「没做的」下面），括号里对文件数的解释也不对（run/ 从 af556adb 起一直是 65 个；文件表那一行少的 2 个是 shots/ 下的文本输出）；(3) PR 正文还是 212 条、没写后面三个提交。不阻塞的 5 条：ACCEPTANCE 那句「作者做的」还是两遍；work/LOG.md 那一段段尾多一个加粗记号；这一页的 reviews 行没列 recheck-8.md、m26 文件表里的补丁名不是实际文件名；文档脚本还有两条睡着的路，「+0 行」也证明不了内容没变；d70740c8 的提交说明把 f3769235 做的事写成了自己做的。它核过没问题的：H-213 是 8 格、分类 29 + 27 + 75 + 75 + 7 = 213、主表 213 行；文档脚本干跑两遍 +0 行、带 --write 跑两遍内容不变；这一页的生成脚本重跑加文档脚本，产物和入库的逐字节相同；af556adb..d70740c8 新增 930 行没有凭证；SHA256SUMS 列全；文档守卫 34 passed。它没核的：全量、清单、20 单元、截图；m26 那六处是不是还留在主工作区没提交（作者核过：不在）。
+**第九次复核（review-r38c，在 d70740c8 上，21:48–21:58；结论在 reviews/recheck-9.md）：不通过；必改 3 条，不阻塞 5 条。** 必改：(1) 上一个提交说的六处只落了五处——m26 的 README「没做的」那一句还是旧的（文档脚本末尾又从磁盘重读，把改过的那一份盖掉了），f3769235 的提交说明和 H-213 第 7 格里却写着「六处都写了」（第九次复核的原话是「H-213 第 7 格、work/LOG.md 和这一页」；第十次复核核过：字面这样写的只有提交说明和 H-213 第 7 格）；(2) 这一页里第八次复核那一段放错了小节（在「没做的」下面），括号里对文件数的解释也不对（run/ 从 af556adb 起一直是 65 个；文件表那一行少的 2 个是 shots/ 下的文本输出）；(3) PR 正文还是 212 条、没写后面三个提交。不阻塞 5 条：ACCEPTANCE 那句「作者做的」还是两遍；work/LOG.md 那一段段尾多一个加粗记号；这一页的 reviews 行没列 recheck-8.md、m26 文件表里的补丁名不是实际文件名；文档脚本还有两条睡着的路，「+0 行」也证明不了内容没变；d70740c8 的提交说明把 f3769235 做的事写成了自己做的。它核过没问题的：H-213 是 8 格、分类 29 + 27 + 75 + 75 + 7 = 213、主表 213 行；文档脚本干跑两遍 +0 行、带 --write 跑两遍内容不变；这一页的生成脚本重跑加文档脚本，产物和入库的逐字节相同；af556adb..d70740c8 新增 930 行没有凭证；SHA256SUMS 列全；文档守卫 34 passed。它没核的：全量、清单、20 单元、截图；m26 那六处是不是还留在主工作区没提交（作者核过：不在）。
+
+**第十次复核（新派的 review-r38d，在 69bdfc30 上，22:17–22:45；只看第九次那 8 条的处置；结论在 reviews/recheck-10.md）：不通过；必改 2 条，不阻塞 5 条。** 必改：(1) 第九次的不阻塞 2 没有落地——work/LOG.md 第八次复核那一段段尾还多一个加粗记号：文档脚本里那一对锚点的旧文本抄错了一个标点（把句号写进了括号），找不到旧锚点时的兜底判断（「新文本已经在」）恰好被真文本开头的一截满足，函数原样返回；ACCEPTANCE、KNOWN-ISSUES、work/LOG.md、PR 正文和 69bdfc30 的提交说明五处却写着已去掉；(2) H-213 第 7 格和 H-214 第 3、7 格三处说法不实：被脚本丢掉的改动是 m26 的 README「没做的」那一句，不是文件表那一行（文件表那一行 f3769235 就落了）；「末尾改成从这一遍的结果里取」没有做过（入库的 docs-r38n.py 从 d70740c8 起一个字节没动）。不阻塞 5 条：m26 文件表里的补丁名只对了一半（patch-o*.py 不在 m26 里，新加的 patch-p11 到 p13.py 没有名字）；work/LOG.md 第八次那一段的「三条都改了」没跟着这一页改；「三份文档里写着六处都写了」说多了（字面这样写的只有提交说明和 H-213 第 7 格）；三个入库的补丁脚本和落地的文字对不上；两个计数脚本数的是磁盘上的文件、不是 git 跟踪的。它核过没问题的：第九次的必改 1 到 3 都落地（m26 的 README「没做的」那一句是实情；第八次那一段在「合并后」小节；run/ 实数 65、文件表那一行把 shots/ 下的 2 个文本数了进去；PR 正文五个提交、共 214 条）；ACCEPTANCE 只说一遍；reviews 行列全；docs-r38o.py 幂等——在独立副本上干跑七个文件「内容没变」，从 d70740c8 状态带 --write 从头跑，产物和入库的 69bdfc30 逐字节相同；H-214 是 8 格、分类加起来 214、主表 214 行；两个证据目录的 SHA256SUMS 列全（sha256sum -c rc=0）；5b536066..69bdfc30 新增 3717 行没有凭证（ghp_、token= 各几处都是结论原文里列扫描模式名的句子）；文档守卫 34 passed；提到第七、八、九次复核的 17 行逐句对过。它没核的：全量、清单、20 单元、截图；主工作区；PR 的评论和评审记录。
 
 ## 没做的
 
@@ -86,11 +88,11 @@
 | 目录或文件 | 内容 |
 |---|---|
 | README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
-| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、patch-o3.py、patch-p9.py、recheck6-prompt.md、shots-m27.txt |
+| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、recheck6-prompt.md、shots-m27.txt |
 | pytest-main.txt、model-check-main.txt | 主工作区在 `5b536066` 上的全量和 model_check 的输出 |
 | run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出 10 个、3 张截图）、demo/（演示每一步的输出和截图：文件 20 个、其中截图 8 张）；另有 shots/ 下的文本输出 2 个 |
-| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录）；recheck-7.md（第七次复核）；recheck-8.md（第八次复核，另一位审查者）；recheck-9.md（第九次复核） |
-| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、patch-o3.py、patch-p9.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
+| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录）；recheck-7.md（第七次复核）；recheck-8.md（第八次复核，另一位审查者）；recheck-9.md（第九次复核）；recheck-10.md（第十次复核，又一位审查者） |
+| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
 
 共 99 个文件，另有本页和 SHA256SUMS（100 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
 
@@ -100,3 +102,5 @@
 # <合并提交> 先确认主工作区在它上面；输出目录里已有记录就拒绝
 bash patches/post-merge.sh 5b536066
 ```
+
+这一页本身分三步生成：mk27.py 把原始文件收进来 → mk27readme2.py 写出干净的这一页 → m26 的 patches/docs-r38o.py 在「只读审查」里叠上合并后的几段复核、补 reviews 行（每次从头叠）。后两步的脚本在 patches/ 和 m26 的 patches/ 里。

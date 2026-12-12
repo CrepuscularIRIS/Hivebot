@@ -1,18 +1,17 @@
-# m28 · PR #71（第 38 轮的日志）合并之后：主工作区的全量和 model_check（2026-12-12 00:03:45–00:07:24，main `1f3f874c`）
+# m28 · 第 39 轮：PR #71 合并之后的回测；演示 3 遍在合并后的主线上重跑；K-079 实测
 
-**一句话结论**：457 passed, 7 subtests passed in 218.91s (0:03:38)，model_check pass=15 fail=0。PR #71 只收证据和文档（合并提交的树和被审的 `9cc786c8` 相同；`scripts/`、`app/` 相对 PR #70 的合并提交 `5b536066` 一个字节没动），所以入库的验收清单、20 单元、演示 3 遍没有重跑。这些数是作者跑的；这一页、改文档用的脚本和它改的八个文件，记到这里的时候还没有请复核。
+**一句话结论**：(1) PR #71 合并之后，主工作区全量 457 passed, 7 subtests passed in 218.91s (0:03:38)、model_check pass=15 fail=0；(2) 演示脚本在合并提交 `1f3f874c` 的干净检出上连跑 3 遍，两种 clone 来源各一遍，都是 PASS × 3、退出码 0；(3) K-079 实测：clone 成功时 git 不回显地址里的令牌（本机 7 种、真 GitHub 2 种，输出里令牌 0 行），失败时 git 自己去掉用户名和令牌、查询串和片段原样打印——判据脚本现在的处理是对的，不用改。前两样是作者跑的；这一页、改文档用的脚本和它改的文档，记到这里的时候还没有请复核。
 
-## 怎么做的
+被测的都是 main 的合并提交 `1f3f874c`（树和被审的 `9cc786c8` 相同；`scripts/`、`app/` 相对 PR #70 的合并提交 `5b536066` 一个字节没动，所以入库的验收清单和 20 单元没有重跑）。
+
+## 一、回测：主工作区的全量和 model_check（2026-12-12 00:03:45–00:07:24）
 
 | 项 | 内容 |
 |---|---|
-| 被测 | main 的合并提交 `1f3f874c`（PR #71；5b536066 之后 8 个提交，含合并提交；提交时刻 2026-12-12T13:02:18+08:00，美东时间 2026-12-12 00:02:18） |
 | 在哪跑 | 主工作区 /home/lingxufeng/bot，带着另一个会话没提交的改动（CLAUDE.md、work/LOG.md、PLAN.md），不是干净检出 |
 | 驱动 | `patches/post-merge71.sh 1f3f874c`：先确认主工作区在这个提交上，去掉 DSH_HOME、DSH_PROFILE、DSH_PROFILE_DIR，跑全量 pytest，再跑 `scripts/tests/model_check_test.sh` |
 | 时间 | 00:03:45–00:07:24（美东时间，机器本地时钟）；全量起跑时负载 9.31 9.66 10.38 |
-| 为什么只跑这两样 | `git diff --stat 5b536066..1f3f874c -- scripts app` 是空的，合并提交的树和 `9cc786c8` 的相同（mk28.py 每次都重新核这两条） |
-
-## 结果
+| 为什么只跑这两样 | `git diff --stat 5b536066..1f3f874c -- scripts app` 是空的，合并提交的树和 `9cc786c8` 的相同（mk28.py 每次都重新核这两条；合并提交在 5b536066 之后 8 个提交，提交时刻 2026-12-12T13:02:18+08:00，美东时间 2026-12-12 00:02:18） |
 
 > # 主工作区 main 1f3f874c（带着另一个会话没提交的改动：CLAUDE.md、work/LOG.md、PLAN.md）；2026-12-12 00:03:45；负载 9.31 9.66 10.38
 > 457 passed, 7 subtests passed in 218.91s (0:03:38)
@@ -21,19 +20,94 @@
 > pass=15 fail=0
 > model_check rc=0
 
-## 这一页还收了什么
+## 二、演示 3 遍（AC-8）在合并后的主线上重跑（作者）
 
-第十二次复核（review-r38f，在 `9cc786c8` 上；通过，必改 0 条、不阻塞 2 条）的结论和任务书入在 m27 的 `reviews/`（recheck-12.md、recheck12-prompt.md）。它指出的两处小地方由 `patches/docs-r39a.py` 改：m26 的 README 文件表里一行的范围；另一处（PR 正文里的引文）改在 PR #71 的正文里，不占提交。`docs-r39a.py` 一共动八个文档：m27 的 README（叠上第十二次那段）、m26 的 README、work/LOG.md、AI 幻觉日志、更新说明、验收表、已知缺陷、PLAN。`patches/verify-r39.sh` 核对它：八个文档分别换成 d70740c8、69bdfc30、53a39d86、9cc786c8 的状态各跑一遍，产物逐字节相同；从 d70740c8 的状态带 --strict-first 起跑，第一遍不许出现「已有」。
+为什么重跑：演示脚本 `scripts/demo/demo-run.sh` 最后一次改是 `bbcce844`，之后只作为入库验收清单的第 12 步单遍跑过，没有再连跑 3 遍。被测的检出：/tmp/bot-wt/r39demo，`git rev-parse HEAD` 是 1f3f874cb691a007933bcde3d1a4af0c9587f9c3，跑之前 `git status --porcelain` 是 0 行（驱动里查到不干净就拒绝起跑）。跑了两个 3 遍：
+
+### 公开仓库 clone（00:32:47–00:41:39）
+
+- clone 来源：公开仓库（脚本默认的 clone 地址；克隆到的是当时公开仓库的主干）；clone 用了 73.29 秒。
+- 结论行：RESULT: PASS on DS-Bot 0.4.7 × 3，repo 1f3f874（运行目录那一段不引）；退出码 0；输出里带 FAIL、WARN、注意、失败的行 0 行。
+- 克隆到的是不是被测提交：克隆之后记下的短号是 `steps/00-clone.txt` 里的 `1f3f874`；三遍共用的克隆目录跑完之后 `git rev-parse HEAD` 是 `1f3f874cb691a007933bcde3d1a4af0c9587f9c3`、工作区 0 个改动（`demo-public/clone-head.txt`）；每一遍主路径的结论行里记的 repo 见下表。都是被测提交。
+- 各遍合计 162.7、147.1、132.9 秒；从开始到结束 528.8 秒（不含下载 AppImage）。
+- 起跑和收尾：被测提交 1f3f874c；clone：public；起跑时 Xvfb=0 负载 8.21 8.72 9.91 00:32:47；Xvfb=0 负载 9.88 10.89 10.74 00:41:40。
+
+| 遍 | 主路径结论行里记的 repo | 首启并退出 | 安装 | 选模型到开场 | 健康与模型检查 | 主路径 | 撤销 | 撤销后启动 | 这一遍合计（秒） |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1f3f874 | 17.46 | 32.87 | 10.76 | 3.173 | 68.34 | 1.616 | 11.38 | 162.7 |
+| 2 | 1f3f874 | 18.01 | 12.73 | 8.971 | 3.315 | 74.13 | 1.627 | 11.37 | 147.1 |
+| 3 | 1f3f874 | 16.92 | 12.56 | 10.68 | 3.533 | 59.99 | 1.607 | 11.35 | 132.9 |
+
+原始输出在 `demo-public/`：`driver.out`（驱动）、`demo.out`（演示脚本的屏幕输出）、`demo-log.txt`、每一步的输出在 `steps/`，每一遍的主路径输出在 `run-N/main-path.txt`，截图 24 张（每遍主路径 4 张、开场 / 建 bot / 群结果 / 撤销后各 1 张）。克隆下来的仓库（home0/）没有收。
+
+### 本地检出 clone（00:41:40–00:49:36）
+
+- clone 来源：本地检出（DEMO_CLONE_URL 指向被测的干净检出；路径照规矩不写）；clone 用了 2.165 秒。
+- 结论行：RESULT: PASS on DS-Bot 0.4.7 × 3，repo 1f3f874c（运行目录那一段不引）；退出码 0；输出里带 FAIL、WARN、注意、失败的行 0 行。
+- 克隆到的是不是被测提交：克隆之后记下的短号是 `steps/00-clone.txt` 里的 `1f3f874c`；三遍共用的克隆目录跑完之后 `git rev-parse HEAD` 是 `1f3f874cb691a007933bcde3d1a4af0c9587f9c3`、工作区 0 个改动（`demo-local/clone-head.txt`）；每一遍主路径的结论行里记的 repo 见下表。都是被测提交。
+- 各遍合计 169.1、159.6、129.0 秒；从开始到结束 472.9 秒（不含下载 AppImage）。
+- 起跑和收尾：被测提交 1f3f874c；clone：local；起跑时 Xvfb=0 负载 9.88 10.89 10.74 00:41:40；Xvfb=0 负载 14.48 11.60 11.05 00:49:36。
+
+| 遍 | 主路径结论行里记的 repo | 首启并退出 | 安装 | 选模型到开场 | 健康与模型检查 | 主路径 | 撤销 | 撤销后启动 | 这一遍合计（秒） |
+|---|---|---|---|---|---|---|---|---|---|
+| 1 | 1f3f874c | 17.66 | 36.67 | 10.73 | 3.265 | 71.33 | 1.740 | 11.34 | 169.1 |
+| 2 | 1f3f874c | 22.35 | 13.03 | 5.419 | 3.711 | 85.68 | 1.696 | 11.37 | 159.6 |
+| 3 | 1f3f874c | 17.10 | 13.98 | 6.630 | 3.305 | 58.05 | 1.944 | 12.13 | 129.0 |
+
+原始输出在 `demo-local/`：`driver.out`（驱动）、`demo.out`（演示脚本的屏幕输出）、`demo-log.txt`、每一步的输出在 `steps/`，每一遍的主路径输出在 `run-N/main-path.txt`，截图 24 张（每遍主路径 4 张、开场 / 建 bot / 群结果 / 撤销后各 1 张）。克隆下来的仓库（home0/）没有收。
+
+## 三、K-079 实测：带令牌的远程地址 clone 时，git 的输出里有没有地址或令牌（作者，本机）
+
+问题（第 38 轮记下）：判据脚本 clone 成功时 git 的输出原样收进 `00-clone.txt`，远程地址带着令牌时会不会被 git 回显出来，没有实测过。做法：本机起一个 smart HTTP 的 git 服务器（`patches/k079-server.py`，转给 `git http-backend`；一个不要认证的 http、一个要 Basic 认证或查询串令牌的 https，自签证书用 `GIT_SSL_CAINFO` 认、不进命令行），用 git 2.43.0（`git --version` 的输出）以 13 种地址 clone，数 stdout、stderr 里令牌出现的行数；令牌是假的（FAKE.token.for-K079）。再在真的 GitHub 上做三种对照：地址里带 gh 的登录令牌两种（令牌只当 clone 的参数，不打印、不留文件，数完就清掉工作目录）、查询串里放假令牌一种。
+
+- K079 RESULT: 成功 7 种，令牌出现 0 行（0 = clone 成功时 git 不回显地址里的令牌）（本机）。
+- K079 REAL RESULT: 成功 2 种，输出里令牌出现 0 行（0 = 成功时 git 不回显地址里的令牌）（真 GitHub）。
+- 成功时 git 只打一行「Cloning into '…'...」（不带 -q）或者什么都不打（带 -q，演示脚本的写法）。
+- 失败时：用户名和令牌（`用户:令牌@主机`）git 自己去掉，报错里只有去掉之后的地址（仓库不存在、口令不对、证书不受信任三种都这样）；查询串和片段原样打印（带片段的地址：报错里带着；带查询串的地址：重定向失败时「asked for」和「redirect」两行都带着；真 GitHub 上带查询串的地址直接被拒，报错原样带着）。
+- clone 成功之后，令牌留在克隆目录的 `.git/config` 里（remote.origin.url）：证据只收 `steps/` 的输出，不收克隆目录。
+- 地址里已经有问号时，git 请求的是「…/info/refs&service=git-upload-pack」（不是问号）：令牌会进服务器的访问日志（`k079/server-http.txt` 里看得到）。
+- 所以判据脚本不用改：clone 成功时 git 的输出原样收（里面没有地址）；地址属于不进输出的那几种而 clone 失败时，不收 git 的报错、改收一句（`scripts/lib/clone-source.sh` 的 clone_failed_note）。
+- 没测的：SSH 的地址（`git@主机:路径`、`ssh://`）；真 HTTPS 上认查询串令牌的网关（GitHub 不认这种地址）；git 2.43.0 以外的版本；submodule。
+
+成功的几种（`k079/summary.txt` 里的行，令牌是假的）：
+
+```text
+http-plain：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 0 行；stderr 里除了进度行之外的东西：Cloning into 'clone'...|
+http-query：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：Cloning into 'clone'...|
+https-plain-ca：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：Cloning into 'clone'...|
+https-query-ca：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：Cloning into 'clone'...|
+https-userinfo-q-ca：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：
+http-userinfo：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：Cloning into 'clone'...|
+http-userinfo-q：rc=0，输出里令牌 0 行；克隆下来的 .git/config 里令牌 1 行；stderr 里除了进度行之外的东西：
+github-userinfo      rc=0  令牌：出 0 行、误 0 行  仓库地址：出 0 行、误 0 行  stderr 1186 字节：Cloning into 'clone'...
+github-userinfo-q    rc=0  令牌：出 0 行、误 0 行  仓库地址：出 0 行、误 0 行  stderr 0 字节：
+```
+
+失败的几种（同上，令牌换成 <令牌>；最后一种在真 GitHub 上，报错原文在 `k079/github-query-fake/stderr.txt`。真 GitHub 那三行里的「出」「误」是驱动里两个计数的标签：出是 stdout 里的行数、误是 stderr 里的行数，不是「误报」——所以最后一种的「误 1 行」就是报错里原样带着的那个假令牌）：
+
+```text
+http-404：rc=128，Cloning into 'clone'...|fatal: repository 'http://127.0.0.1:18765/nope.git/' not found|
+http-fragment：rc=128，Cloning into 'clone'...|fatal: http://127.0.0.1:18765/repo.git#x<令牌>/info/refs not valid: is this a git repository?|
+http-redirect：rc=128，Cloning into 'clone'...|fatal: unable to update url base from redirection:|  asked for: http://127.0.0.1:18765/redir.git?token=<令牌>/info/refs&service=git-upload-pack|
+https-query-wrong：rc=128，Cloning into 'clone'...|fatal: could not read Username for 'https://127.0.0.1:18766': terminal prompts disabled|
+https-userinfo-noca：rc=128，Cloning into 'clone'...|fatal: unable to access 'https://127.0.0.1:18766/repo.git/': server certificate verification failed. CAfile: none CRLfile: none|
+https-userinfo-wrong：rc=128，Cloning into 'clone'...|fatal: Authentication failed for 'https://127.0.0.1:18766/repo.git/'|
+github-query-fake    rc=128  令牌：出 0 行、误 1 行  仓库地址：出 0 行、误 1 行  stderr 147 字节：Cloning into 'clone'...
+```
+
+## 四、这一页还收了什么
+
+第十二次复核（review-r38f，在 `9cc786c8` 上；通过，必改 0 条、不阻塞 2 条）的结论和任务书入在 m27 的 `reviews/`（recheck-12.md、recheck12-prompt.md）。它指出的两处小地方由 `patches/docs-r39a.py` 改：m26 的 README 文件表里一行的范围；另一处（PR 正文里的引文）改在 PR #71 的正文里，不占提交。演示 3 遍和 K-079 的结果由 `patches/docs-r39b.py` 写进各份文档。两个脚本都由 `patches/verify-r39.sh` 核对：八个文档分别换成旧状态各跑一遍，产物逐字节相同；从最早的状态带 --strict-first 起跑，第一遍不许出现「已有」。
 
 ## 只读审查
 
-第十二次复核的结论在 m27 的 `reviews/recheck-12.md`。这一页、`docs-r39a.py` 和它改的八个文件还没有请复核。
+第十二次复核的结论在 m27 的 `reviews/recheck-12.md`。这一页、这两个脚本、它们改的八个文件，以及这一页里的回测、演示 3 遍、K-079 实测，都还没有请复核。
 
 ## 没做的
 
-- 入库的验收清单、20 单元、演示 3 遍没有重跑：判据脚本和被测产品都没变。上一次的结果：清单是 m27 那一遍（14 步一致），20 单元是 `fa85326b` 上的 20/20。
-- 演示 3 遍：演示脚本最后一次改是 `bbcce844`，之后只作为入库验收清单的第 12 步单遍跑过，没有再连跑 3 遍——留到这一轮重跑。
-- 主工作区的全量带着另一个会话没提交的改动跑的（和 m27 那一次一样）；这一笔之后那三个文件还在，没有动它们。
+- 入库的验收清单、20 单元没有重跑：判据脚本和被测产品都没变。上一次的结果：清单是 m27 那一遍（14 步一致），20 单元是 `fa85326b` 上的 20/20。
+- 主工作区的全量带着另一个会话没提交的改动跑的（和 m27 那一次一样）；那一笔之后那三个文件还在，没有动它们。
+- K-083、K-084 记着没修。
 
 ## 文件
 
@@ -41,19 +115,26 @@
 |---|---|
 | README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
 | pytest-main.txt、model-check-main.txt | 主工作区在 `1f3f874c` 上的全量和 model_check 的输出（原样） |
-| patches/ | docs-r39a.py（第十二次复核之后改八个文档的脚本）、mk28.py（入库和写这一页）、msg-r39a.txt（这一笔的提交说明）、post-merge71.sh（回测的驱动）、verify-r39.sh（核对 docs-r39a.py 的四条路） |
+| demo-public/ | 演示 3 遍（clone 来源：公开仓库）：driver.out、demo.out、demo-log.txt、clone-head.txt；steps/（clone、AppImage、解包、安装、健康检查、模型检查、撤销的输出）；run-1 到 run-3/（launch.txt、main-path.txt、main-path/ 里的主路径输出和 4 张截图）；shots/（12 张） |
+| demo-local/ | 演示 3 遍（clone 来源：本地检出）：driver.out、demo.out、demo-log.txt、clone-head.txt；steps/（clone、AppImage、解包、安装、健康检查、模型检查、撤销的输出）；run-1 到 run-3/（launch.txt、main-path.txt、main-path/ 里的主路径输出和 4 张截图）；shots/（12 张） |
+| k079/ | K-079 实测：summary.txt（本机 13 种的汇总）、real-summary.txt（真 GitHub 三种，只有计数）、<例子>/{stdout.txt,stderr.txt,rc.txt}（16 种各一个目录）、server-http.txt、server-https.txt（本地服务器收到的请求行）、openssl.out |
+| patches/ | demo39.sh（演示 3 遍的驱动）、docs-r39a.py（第十二次复核之后改八个文档的脚本）、docs-r39b.py（演示 3 遍、K-079 之后改文档的脚本）、k079-ghq.sh（补一条：真 GitHub 上查询串里放假令牌的报错原文）、k079-real.sh（K-079 在真的 GitHub 上的对照，只留计数）、k079-server.py（实测用的本地 git 服务器）、k079.sh（K-079 实测的驱动，本机）、mk28.py（入库和写这一页）、msg-r39a.txt（第一笔的提交说明）、msg-r39b.txt（第二笔的提交说明）、post-merge71.sh（回测的驱动）、verify-r39.sh（核对两个文档脚本的四条路） |
 
-共 7 个文件，另有本页和 SHA256SUMS（8 行）（这一行定稿时现算，数的是本目录里的文件）。
+共 193 个文件，另有本页和 SHA256SUMS（194 行）（这一行定稿时现算，数的是本目录里的文件）。
 
 ## 复现
 
 ```sh
 # 主工作区先在合并提交上；输出写 /tmp/r38-run/postmerge71（已有记录会被盖掉）
 bash patches/post-merge71.sh 1f3f874c
+# 演示 3 遍：<检出> 是合并提交的干净检出，<运行目录> 是新的目录；public 用默认的 clone 地址，local 把 DEMO_CLONE_URL 指向 <检出>
+bash patches/demo39.sh <检出> <运行目录> <输出目录> public
+# K-079：本机起服务器做 13 种（输出写 /tmp/r39-k079）；真 GitHub 的那三种要用 gh 的登录令牌，只留计数
+bash patches/k079.sh
 # 入库并重写这一页（不带 --write 只核对：这一页能逐字节重出）
 python3 patches/mk28.py <仓库> --write
-# 核对改文档的脚本：四个旧状态起跑，八个文件逐字节相同（跑完工作区里是产物，要重新 git add）
+# 核对改文档的两个脚本（跑完工作区里是产物，要重新 git add）
 bash patches/verify-r39.sh <检出> <输出目录>
 ```
 
-这一页由 `patches/mk28.py` 写：数从两份输出和 git 里读，不手写。
+这一页由 `patches/mk28.py` 写：数从输出文件和 git 里读，不手写。

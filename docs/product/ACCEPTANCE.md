@@ -17,7 +17,7 @@
 | AC-5 稳 | **部分通过** | 回归、20 单元、故障注入、崩溃恢复四份判据，见 §2 | `m3-*` 四个目录、`m1-version-gate-2026-12-08/` | Hivebot 判据；被测行为多是 DS-Bot 的 | 主 agent |
 | AC-6 卸载逐字节还原 | **通过** | `m6-uninstall-restore-2026-12-09/scripts/uninstall-restore-check.sh <试验目录> <输出目录>`：首启记清单 A → 安装 → 重装 → 起停 → 卸载 → 清单 B，比 `profiles/ds-bot`（R3），其余位置不多出东西（R3b）；旧安装器、旧插件必红 | `m6-uninstall-restore-2026-12-09/`：新安装器 PASS（rc=0），main 4990d772 的旧安装器 FAIL（rc=1，差的正是 `package.json`）；第 17 轮带修复的插件 PASS（rc=0，12 = 12），main 3f8b263c 的旧插件 FAIL（rc=1，R3b 多出 9 项） | Hivebot（被撤销的是我们的接入） | 主 agent |
 | AC-7 Windows | **部分通过** | `verify-overlay-linux.sh`（Linux 上用 PowerShell 7 等价验证） | `m1-win-package-2026-12-08/`（pass=81）、`m1-version-gate-2026-12-08/`（pass=101） | Hivebot | 主 agent |
-| AC-8 演示 | **通过**（三处保留意见，见 §2） | `DSH_LITELLM_API_KEY=<key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot-0.4.7-linux-x86_64.AppImage> 3` | `m5-demo-2026-12-09/`：`runs/demo-run-final.txt`，RESULT: PASS × 3，退出码 0；三遍各 146.7、137.5、131.7 秒 | Hivebot（脚本）；被演示的界面、Chief、成员是 DS-Bot 的 | 主 agent |
+| AC-8 演示 | **通过**（三处保留意见，见 §2） | `DSH_LITELLM_API_KEY=<key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot-0.4.7-linux-x86_64.AppImage> 3` | `m5-demo-2026-12-09/`：`runs/demo-run-final.txt`，RESULT: PASS × 3，退出码 0；三遍各 146.7、137.5、131.7 秒。第 39 轮在合并后的主线 `1f3f874c` 上又跑了两个 3 遍（公开仓库 clone、本地检出 clone），都是 PASS × 3、退出码 0（`m28-post-merge-71-2026-12-12/`） | Hivebot（脚本）；被演示的界面、Chief、成员是 DS-Bot 的 | 主 agent |
 | AC-9 文档 | **部分** | 对照 PLAN §5 的六份文档；`scripts/tests/product_docs_tables_test.py` 核对 `docs/product/*.md`、`work/p10-product-polish/PLAN.md`、`docs-public/RELEASE-NOTES.md` 里表格的列数（第四次复核之后按 GitHub 的读法数：行内代码里没转义的竖线也算分隔符） | 六份都有了：SPEC.md、ACCEPTANCE.md、AI-HALLUCINATION-LOG.md（第 13 轮起），DEMO-SCRIPT.md（第 20 轮），KNOWN-ISSUES.md、RELEASE-NOTES.md。写到的版本号互不矛盾。来源标注现在三处都有：根 README 开头两段（第 33 轮重写；PR #29 那一版没有合并）用大白话说了哪些是 DS-Bot 本来的能力（Chief、建 Bot、建群、@Chief 派活、TEAM_TOOLS）、哪些是我们的（安装器、插件、健康检查），SPEC §2 是一张逐项的表，DEMO-SCRIPT 每一步后面带 [DS-Bot] / [Hivebot]。还差的：六份都标着草稿，没有一份做过逐节的独立审查（每轮只读审查核的只是当轮改动到的说法） | Hivebot | 主 agent（自查） |
 | AC-10 独立复核 | **部分通过** | 非执行者按脚本复跑并署名 | 入库的验收清单整遍从头复跑过两遍（第 29 轮，记录在 `m15-wait-window-2026-12-09/reviews/`）：`40d34f9b` 上一遍（`acceptance-2-verdict.md`、`acceptance-2-run/`），`707b6720` 上一遍（`acceptance-3-verdict.md`、`acceptance-3-run/`；14 步一致、0 步不一致，03:42–04:05；跑的那个子代理没留结论，接手的验收子代理核对记录后署名）。PR 的独立审查：PR #59、#61 合并前请了只读子代理（#60、#62 只改文档和证据，没有）。真新手走查：`m19-newcomer-walk-2026-12-10/`、`m20-newcomer-walk-2-2026-12-10/`（另外两个子代理做的，不是复跑判据）。第 35 轮（2026-12-10）：不在验收清单上的三个判据（连续 20 个主路径单元、卸载逐字节还原、演示 3 遍）由另一个验收子代理在 `f6c84a93` 上从头跑过一遍（`m21-independent-rerun-2026-12-10/`）：前两个通过，演示 3 遍里 1 遍不过，顺带查出判据脚本自己的四处毛病（都已修）；作者重跑时又撞见两处（K-067、K-068），第 36 轮修掉、重跑通过（仍是作者自己跑的）。**还差的**：第 32 轮以后的入库验收清单没有再由非执行者从头复跑；不在验收清单上的判据里，版本门槛、在设置里粘 key 那条路、插件可见性还只有作者自己的实走；第 35、36 轮修判据之后的重跑都是作者做的 | Hivebot 判据；被测行为多是 DS-Bot 的 | 验收子代理两遍（第 29 轮：`40d34f9b` 上一遍、`707b6720` 上一遍）；第 35 轮一遍（`f6c84a93` 上不在清单里的三个判据）；之后没有 |
 
@@ -83,6 +83,7 @@
 
 - 命令：`DSH_LITELLM_API_KEY=<key> bash scripts/demo/demo-run.sh <运行目录> <DS-Bot-0.4.7-linux-x86_64.AppImage> 3`。
 - 读数：`RESULT: PASS × 3 on DS-Bot 0.4.7（repo 62ac381；Ubuntu 24.04.5 LTS；运行目录 /tmp/demo-final）`，退出码 0。三遍各 146.7、137.5、131.7 秒；clone 58.01 秒，整次 486.3 秒（不含下载 AppImage）。
+- 之后在合并后的主线上又连跑过（第 39 轮，2026-12-12，被测 `1f3f874c`）：公开仓库 clone 一遍 `RESULT: PASS × 3`，三遍 162.7、147.1、132.9 秒，clone 73.29 秒，整次 528.8 秒；本地检出 clone 一遍 `RESULT: PASS × 3`，三遍 169.1、159.6、129.0 秒，整次 472.9 秒；两个都是退出码 0，没有人工步骤。证据 `work/p10-product-polish/evidence/m28-post-merge-71-2026-12-12/`（作者跑的；驱动是那一页的 `patches/demo39.sh`，跑的就是上面那条命令，本地检出那一遍设了 `DEMO_CLONE_URL` 指向被测检出）。
 - 每一遍是一个全新的 home，走 S1 到 S8：首启并退出 → 安装 → 选模型出开场 → 健康检查与模型检查 → 建成员、建群、@Chief 派活、拿到结果 → 撤销 → 撤销后再启动。界面上该人点的地方由调试接口代替，更新框和隐私框由脚本点掉，没有人工步骤。
 - 没通过时的样子也留了一份：判据写错的那次（`runs/demo-run1-before-fix.txt`）是 `RESULT: FAIL (1)`、退出码 1，没有被打成通过。
 - 被拒绝时的样子也留了：调试口被占、这台机器上已有 DS-Bot 在运行 → 退出码 2，什么都不启动；没给 key → 3；AppImage 的 sha256 对不上 → 4，并打「RESULT: ABORTED」（证据目录 `runs/neg-*.txt`）。
@@ -142,6 +143,16 @@
 | `m17-xvfb-reap-2026-12-10` | K-058、K-059、K-060 的修复：变异检查 79 项（第一版 13 项，只读审查返修之后 26 项，整改复查返修之后 34 项，第二次整改复查返修之后 6 项）；入库的验收清单五遍（分支上四遍：第一遍 13 步一致，第二遍 14 步一致，第三遍 13 步一致、第 12 步撞车后单独重跑通过，第四遍 14 步一致；合并后从 main 跑的一遍在 `post-merge-f8dafa22/`）；只读审查、两次整改复查的报告在 `reviews/` | 0.4.7（repo 25d390b6、442f136b、af80569b、`0086dac5`，合并后的 f8dafa22；读数表由脚本从原始记录里抽，见该目录 README；PR #61 的只读审查子代理把前两遍的读数逐格对过原始记录） |
 | `m18-k057-research-2026-12-10` | K-057 的只读调查：DS-Bot 的记忆更新通知是谁发的、什么时候发、能不能关 | 0.4.7 和 0.4.9 的标签源码加 0.4.7 的打包产物（四个文件逐字节相同；0.4.9 那边只读审查子代理又比了四个，也相同）；没有运行 DS-Bot；作者抽查了 6 处 |
 | `m10-auto-update-trap-2026-12-09` | AC-1（装了 FUSE 的机器不被自动更新换成没验证过的版本）；K-048 | 0.4.7（repo 4ed12485 加第 24 轮的改动；真机 13 项全过，RESULT: PASS on T6（13/13）） |
+| `m19-newcomer-walk-2026-12-10` | AC-1（第 33 轮：没见过这个项目的人只照文档装了一遍） | 0.4.7（提交号见那一页） |
+| `m20-newcomer-walk-2-2026-12-10` | AC-1（第 34 轮：第二个没见过这个项目的人照改过的文档又走了一遍） | 0.4.7（提交号见那一页） |
+| `m21-independent-rerun-2026-12-10` | AC-5 连续 20 单元、AC-6、AC-8（第 35 轮：换一个人从头复跑；20 单元、卸载还原通过，演示 3 遍不通过） | 0.4.7（repo f6c84a93） |
+| `m22-criteria-race-fix-2026-12-10` | AC-5（20 单元）；K-067、K-068（判据的竞态，第 36 轮查清修掉之后重跑） | 0.4.7（repo b73afb84） |
+| `m23-post-merge-regression-2026-12-11` | 第 36 轮合并后回测（PR #66；13 步一致，第 07 步不过是因为判据读早了） | 0.4.7（repo eadd656d） |
+| `m24-criteria-residue-2026-12-11` | K-069 到 K-074（判据的残留和收尾，第 37 轮）；入库的验收清单 14 步一致（分支上） | 0.4.7（repo 5127bdde） |
+| `m25-post-merge-regression-2026-12-11` | 第 37 轮合并后回测（PR #68；14 步一致） | 0.4.7（repo 6ba1f245） |
+| `m26-clone-source-2026-12-11` | K-075、K-078（判据，第 38 轮）；入库的验收清单九遍（最后一遍 14 步一致） | 0.4.7（repo d22d100f 起，各遍记在那一页） |
+| `m27-post-merge-regression-2026-12-11` | 第 38 轮合并后回测（PR #70；14 步一致，从公开仓库克隆）；日志提交 PR #71 的复核结论（第七到第十二次） | 0.4.7（repo 5b53606） |
+| `m28-post-merge-71-2026-12-12` | 第 39 轮：PR #71 合并后的回测；AC-8 演示 3 遍在合并后的主线上重跑（两个 3 遍都通过）；K-079 实测清楚、关掉 | 0.4.7（repo 1f3f874） |
 
 ## 5. 建这张表时发现并处理的问题
 

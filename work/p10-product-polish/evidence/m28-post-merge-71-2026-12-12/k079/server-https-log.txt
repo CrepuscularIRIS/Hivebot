@@ -1,0 +1,11 @@
+GET /repo.git/info/refs?service=git-upload-pack
+GET /repo.git/info/refs?service=git-upload-pack
+POST /repo.git/git-upload-pack
+GET /repo.git/info/refs?service=git-upload-pack
+GET /repo.git/info/refs?service=git-upload-pack
+POST /repo.git/git-upload-pack
+GET /repo.git?token=FAKE.token.for-K079/info/refs&service=git-upload-pack
+POST /repo.git?token=FAKE.token.for-K079/git-upload-pack
+GET /repo.git/info/refs?service=git-upload-pack
+GET /repo.git/info/refs?service=git-upload-pack
+GET /repo.git?token=WRONGFAKE.token.for-K079/info/refs&service=git-upload-pack

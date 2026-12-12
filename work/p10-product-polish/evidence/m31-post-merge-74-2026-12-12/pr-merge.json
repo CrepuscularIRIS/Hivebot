@@ -1,0 +1,1 @@
+{"baseRefName":"main","headRefOid":"23f98d44f18e1cde2b238dee60c03d32a8605a3b","mergeCommit":{"oid":"51523a64b8a91246462de6d6a892848328d9eec2"},"mergedAt":"2026-12-12T11:17:34Z","number":74,"state":"MERGED","title":"第 40 轮：修掉 K-085（clone 失败时 git 报错里的令牌）；钉住 K-084；收第 39 轮的尾"}

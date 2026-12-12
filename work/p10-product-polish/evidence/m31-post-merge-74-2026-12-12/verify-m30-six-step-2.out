@@ -1,0 +1,12 @@
+# 9eb7fa4d（游离检出 /tmp/bot-wt/r41m，跑之前 git status --porcelain 为空）；2026-12-12 06:39:33
+docs-r40a --strict-first：rc=0；已写 6 个文件；已改 9、新加 4、已有 0
+docs-r40c --strict-first：rc=0；已写 6 个文件；已改 12、新加 1、已有 0
+docs-r40b --strict-first：rc=0；已写 4 个文件；已改 5、新加 2、已有 0
+docs-r40d --strict-first：rc=0；已写 5 个文件；已改 12、新加 2、已有 0
+docs-r40e --strict-first：rc=0；已写 2 个文件；已改 5、新加 2、已有 0
+docs-r40f --strict-first：rc=0；已写 3 个文件；已改 8、新加 2、已有 0
+六个文档和提交里的逐字节相同
+docs-r40f 再干跑：rc=0；干跑 3 个文件；已改 0、新加 0、已有 11
+m30 重出：rc=0；这一页和重出来的一样（99 行，73 个文件）
+检出还原干净
+VERIFY RESULT: PASS

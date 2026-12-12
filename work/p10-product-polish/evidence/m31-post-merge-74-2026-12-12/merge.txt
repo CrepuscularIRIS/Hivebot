@@ -1,0 +1,18 @@
+PR #74（第 40 轮：K-085、K-084）的合并记录。mk31.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区（合并提交是 +08:00，作者的是 -05:00），换算过来才是机器当地时间。
+合并提交：51523a64b8a91246462de6d6a892848328d9eec2（提交时刻 06:17:33——下面 git log 那一行是 19:17:33 +0800；gh 记的 mergedAt 是 2026-12-12T11:17:34Z，即 06:17:34，差 1 秒）
+父提交：c9c39f0eab8ff4063536e78757f35f57979854f9（main，PR #73 的合并提交 c9c39f0e）、23f98d44f18e1cde2b238dee60c03d32a8605a3b（PR #74 的头 23f98d44）
+树：782f37c5bf93152cfbaab24e622f7b1388b15004（合并提交）、782f37c5bf93152cfbaab24e622f7b1388b15004（23f98d44）；相同
+```
+$ git log --format=%h %p %ad %s --date=format:%m-%d_%H:%M:%S -n 7 51523a64
+51523a64 c9c39f0e 23f98d44 12-12 19:17:33 Merge pull request #74 from CrepuscularIRIS/p10-r40-fixes
+23f98d44 8420f345 12-12 06:09:56 第 40 轮第五个提交：第四个提交的复查 1 条阻塞、1 条不阻塞的处置
+8420f345 1bcc33eb 12-12 05:50:37 第 40 轮第四个提交：第三个提交的复查 1 条阻塞、2 条不阻塞的处置
+1bcc33eb bf8fbe82 12-12 05:41:02 第 40 轮第三个提交：第二个提交的复查 2 条阻塞、4 条不阻塞的处置；bf8fbe82 的全量和文档核对入证据
+bf8fbe82 9cb10cef 12-12 05:23:43 第 40 轮第二个提交：只读审查 4 条阻塞、6 条不阻塞的处置；全量和清单的结果入证据（m30）
+9cb10cef c9c39f0e 12-12 04:48:11 第 40 轮第一笔：修掉 K-085（clone 失败时 git 报错里的令牌）；钉住 K-084；收第 39 轮的尾（证据 m30）
+c9c39f0e ed3b560e 3f4d5fab 12-12 17:28:01 Merge pull request #73 from CrepuscularIRIS/p10-r39-log
+```
+gh pr view 74 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName,title：
+```
+{"baseRefName":"main","headRefOid":"23f98d44f18e1cde2b238dee60c03d32a8605a3b","mergeCommit":{"oid":"51523a64b8a91246462de6d6a892848328d9eec2"},"mergedAt":"2026-12-12T11:17:34Z","number":74,"state":"MERGED","title":"第 40 轮：修掉 K-085（clone 失败时 git 报错里的令牌）；钉住 K-084；收第 39 轮的尾"}
+```

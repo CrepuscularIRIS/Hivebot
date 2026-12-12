@@ -40,7 +40,7 @@ DESC = {"patch-tests-40.py": "给 clone_source_test.py 加 K-085 的 9 条测试
         "patch-guard-40.py": "给 product_docs_tables_test.py 加 K-084 那条的补丁", "patch-tests-40b.py": "第二个提交：多 1 条测试、守卫改成直接调那一条",
         "patch-code-40b.py": "第二个提交：clone_stderr_safe 在 grep 出错时也算不安全；ac1-lib.sh 的报错话", "fix-guard-skip.py": "第二个提交：守卫接住 SkipTest（做变异的时候查出 skip 会被记成「跳过」）",
         "mut-20.sh": "K-084 的变异驱动（在拷贝里做，四个变异）", "docs-r40a.py": "第一笔改文档的脚本", "docs-r40c.py": "第二个提交里处置只读审查的文档脚本",
-        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本", "docs-r40e.py": "第四个提交里处置第三次复查的文档脚本（它引的 reviews/recheck-2.md 这个路径写错了，第五个提交的 docs-r40f.py 改正；脚本照第四个提交实际跑的样子留着）", "docs-r40f.py": "第五个提交里处置第四次复查的文档脚本", "msg-r40e.txt": "第五个提交的提交说明", "build-40e.sh": "第五个提交的入库脚本（往 reviews/ 放新文件之前先查目标路径）", "guard-30.sh": "试 mk30.py 新加的两道自查", "msg-r40d.txt": "第四个提交的提交说明",
+        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本", "docs-r40e.py": "第四个提交里处置第三次复查的文档脚本（它引的 reviews/recheck-2.md 这个路径写错了，第五个提交的 docs-r40f.py 改正；脚本照第四个提交实际跑的样子留着）", "docs-r40f.py": "第五个提交里处置第四次复查的文档脚本（用法行里写错的文件名是第 41 轮改正的，只改了说明）", "msg-r40e.txt": "第五个提交的提交说明", "build-40e.sh": "第五个提交的入库脚本（往 reviews/ 放新文件之前先查目标路径）", "guard-30.sh": "试 mk30.py 新加的两道自查", "msg-r40d.txt": "第四个提交的提交说明",
         "verify-r40.sh": "核对文档脚本：从 c9c39f0e 挨着重放，六个文档要和提交里的逐字节相同", "run-b.sh": "在第二个提交的干净检出上跑全量、model_check 和上面的核对", "msg-r40c.txt": "第三个提交的提交说明", "msg-r40a.txt": "第一笔的提交说明", "msg-r40b.txt": "第二个提交的提交说明",
         "mk30.py": "入库和写这一页", "accept-run.sh": "在干净的检出上跑入库的验收清单的驱动", "run-all.sh": "全量、model_check、清单一起跑的驱动"}
 REV = {"recheck-2.md": "日志提交第二个提交（3f4d5fab）的复查结论（review-r39c）", "recheck2-prompt.md": "它的任务书",

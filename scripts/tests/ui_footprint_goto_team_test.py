@@ -4,8 +4,12 @@
 设置窗左栏那一项的文字是「Team」加换行加角标，整段比不上，于是退到「包含」；那一遍 Chief 给成员 Bot 起的名字是 TeamTools，侧栏里它的会话行
 先被「包含」命中，点过去开的是聊天页。成员叫 TEAM_TOOLS、Worker、Ops 的那几遍，「包含」命中的才是左栏那一项，所以一直没露出来。
 做法：把函数从脚本里切下来，接在一个假的探针上用 bash 跑（sleep 换成不等）。假探针只认命令种类，不执行页面里的表达式——
-所以「成功的条件」「点的是哪里」这两样靠静态断言钉住（第三次复核第 6 条：只靠行为测试，把条件改成恒真、把坐标固定成 1 1 都照样过）。"""
+所以「成功的条件」「点的是哪里」这两样靠静态断言钉住（第三次复核第 6 条：只靠行为测试，把条件改成恒真、把坐标固定成 1 1 都照样过）。
+第 43 轮（K-083 的第 3 处）：在 0.4.7 的真界面上真的建了一个叫「Team」的成员 Bot，看到 goto_team 点到的是 Overview 页上它的卡片；而且
+「整页里可见的标题正好是 Team」在 Overview 上就成立（那一节的小标题就是 Team）。改成只在设置窗自己的左栏里找、只认左栏把 Team 标成当前页。
+找钮和认成功的两条页面表达式另外交给 node、配一个照 0.4.7 真界面结构搭的假页面求值（FAKE_DOM）。"""
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -29,6 +33,51 @@ node() {
     click) CLICKS=$((CLICKS + 1)); echo "Reply from TeamTools" ;;     # 旧的写法：按文字点，点到了侧栏里 TeamTools 的会话行
   esac
 }
+'''
+FAKE_DOM = r'''
+// 照 0.4.7 的真界面结构搭的假页面（第 43 轮在真界面上读到的祖先和坐标，证据 m34）：左栏 nav.bt-settings-nav < div.bt-settings-rail < div[role=dialog].bt-settings；
+// Overview 页上的卡片 div.bt-ov-team < … < div[role=dialog]；侧栏的会话行在 dialog 外面。只认 goto_team 用到的那几种选择器（标签、[attr=v]、[attr*=v]、后代关系）。
+// 用法：node fake-dom.mjs <场景> <表达式>；把表达式交给 new Function、配上 document 求值，打印结果。
+const [scenario, expr] = process.argv.slice(2)
+const el = (tag, attrs, text, rect, kids = []) => ({ tag: tag.toUpperCase(), attrs, innerText: text, rect, kids, parent: null,
+  getClientRects() { return this.rect ? [this.rect] : [] }, getBoundingClientRect() { return this.rect }, getAttribute(n) { return n in this.attrs ? this.attrs[n] : null } })
+const link = (p, kids) => { kids.forEach(k => { k.parent = p; p.kids.push(k) }); return p }
+const adopt = (n) => { n.kids.forEach((k) => { k.parent = n; adopt(k) }) }   // 构造时就带着孩子的节点，父亲在这里补上
+const R = (x, y, w, h) => ({ x, y, width: w, height: h, left: x, top: y })
+const body = el("body", {}, "", R(0, 0, 1320, 860))
+const row = el("button", {}, "Team\nOn it…", R(12, 256, 255, 44)); link(row, [el("span", { class: "bt-title" }, "Team", R(16, 258, 60, 18))])
+link(body, [el("div", { class: "bt-leftcol" }, "", R(0, 0, 290, 860), [el("div", { class: "bt-side" }, "", R(0, 230, 290, 300), [el("div", { role: "region", class: "bt-list" }, "", R(8, 236, 280, 250), [row])])]),
+             el("main", { class: "dsb-main" }, "", R(290, 0, 1030, 860), [el("div", { class: "dsb-head" }, "", R(290, 0, 1030, 60), [el("div", { class: "bt-head" }, "", R(360, 8, 900, 44), [el("button", {}, "Team\nMemory updated", R(582, 16, 115, 28))])])])])
+const navBtn = (text, y, current) => el("button", { type: "button", class: "bt-settings-item", ...(current ? { "aria-current": "page" } : {}) }, text, R(121, y, 187, 34))
+const nav = link(el("nav", { class: "bt-settings-nav" }, "", R(109.5, 140, 211, 520)), [
+  navBtn("Overview", 148, scenario !== "team-page"), navBtn("Account", 190, false), navBtn("Team\n3", 322, scenario === "team-page")])
+const page = scenario === "team-page"
+  ? link(el("div", { class: "bt-settings-page" }, "", R(322, 60, 890, 780)), [el("h2", {}, "Team", R(350, 90, 100, 30)),
+      el("div", { class: "bt-main-bots" }, "", R(350, 200, 500, 300), [el("button", {}, "Chief\nglm-5.3-flash", R(367, 240, 120, 60)), el("button", {}, "TeamTools\nglm-5.3-flash", R(475, 240, 120, 60)), el("button", {}, "Team\nglm-5.3-flash", R(613, 240, 120, 60))])])
+  : link(el("div", { class: "bt-settings-page" }, "", R(322, 60, 890, 780)), [el("h2", {}, "Overview", R(350, 90, 120, 30)), el("h3", {}, "Team", R(350, 140, 60, 24)),
+      el("div", { class: "bt-ov-team" }, "", R(350, 170, 500, 130), [el("button", {}, "TeamTools\nglm-5.3-flash", R(504, 174, 146, 116)), el("button", {}, "Team\nglm-5.3-flash", R(657, 174, 146, 116))])])
+if (scenario !== "no-dialog") link(body, [el("div", { class: "bt-settings-layer" }, "", R(110, 60, 1100, 740), [el("div", { role: "dialog", class: "bt-settings" }, "", R(110, 60, 1100, 740), [el("div", { class: "bt-settings-rail" }, "", R(110, 60, 211, 740), [nav]), el("div", { class: "bt-settings-main" }, "", R(321, 60, 889, 740), [page])])])])
+function compound(e, c) {
+  const m = /^([a-zA-Z][\w-]*)?((\[[^\]]+\])*)$/.exec(c); if (!m) throw new Error("看不懂的选择器：" + c)
+  if (m[1] && e.tag !== m[1].toUpperCase()) return false
+  for (const a of (m[2] ? m[2].match(/\[[^\]]+\]/g) : [])) {
+    const am = /^\[\s*([\w-]+)\s*(\*=|=)\s*"?([^"\]]*)"?\s*\]$/.exec(a); if (!am) throw new Error("看不懂的属性选择器：" + a)
+    const v = e.getAttribute(am[1]); if (v == null) return false
+    if (am[2] === "=" ? v !== am[3] : !v.includes(am[3])) return false
+  }
+  return true
+}
+function matches(e, sel) {
+  const parts = sel.trim().split(/\s+/); if (!compound(e, parts[parts.length - 1])) return false
+  let n = e.parent
+  for (let i = parts.length - 2; i >= 0; i--) { while (n && !compound(n, parts[i])) n = n.parent; if (!n) return false; n = n.parent }
+  return true
+}
+adopt(body)
+const nodes = []; (function walk(n) { nodes.push(n); n.kids.forEach(walk) })(body)
+globalThis.document = { querySelectorAll: (sel) => nodes.filter((e) => matches(e, sel)) }
+const v = new Function("document", "return " + expr)(globalThis.document)
+console.log(JSON.stringify(v))
 '''
 
 
@@ -61,11 +110,13 @@ class GotoTeam(unittest.TestCase):
         t = goto_team_text()
         self.assertIn(r'.filter(e => e.getClientRects().length > 0 && ((e.innerText || e.getAttribute("aria-label") || "").trim().split("\n")[0]).trim() === "Team")', t)
 
-    def test_the_team_title_must_be_a_visible_heading(self):
-        """等 Team 标题：在可见的 h1、h2、h3、[class*=title] 里找正好是「Team」的（K-083 的第二处）：选择器和可见过滤都钉住。"""
+    def test_success_means_the_settings_left_nav_marks_team_as_the_current_page(self):
+        """成功的条件：设置窗的左栏把 Team 标成当前页（aria-current="page"，0.4.7 实测）。不再按「整页里可见的标题正好是 Team」判——
+        Overview 页上那一节的小标题就是 Team，侧栏里叫 Team 的成员也带一个，停在 Overview 上也算成功（第 43 轮实走到）。"""
         t = goto_team_text()
-        self.assertIn('document.querySelectorAll("h1,h2,h3,[class*=title]")', t)
-        self.assertIn('].filter(e => e.getClientRects().length > 0).map(e => (e.innerText || "").trim()); return h.some(t => t === "Team") ? "team" : "no"', t)
+        self.assertIn('document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button[aria-current=page]")', t)
+        self.assertIn('=== "Team" ? "team" : "no"', t)
+        self.assertNotIn("h1,h2,h3,[class*=title]", t)
 
     def test_it_does_not_click_by_loose_text_match(self):
         """左栏那一项按「第一行正好是 Team」找坐标再点，不再用探针的按文字点（它会退到「包含」，命中侧栏里名字带着 Team 的会话行）。"""
@@ -74,16 +125,44 @@ class GotoTeam(unittest.TestCase):
         self.assertIn('.trim().split("\\n")[0]).trim() === "Team"', t)
         self.assertIn("$P xy $XY", t)
 
-    def test_it_takes_the_last_match_so_a_sidebar_row_called_team_is_not_clicked(self):
-        """同名的钮取页面顺序里的最后一个：设置窗画在侧栏之后；成员 Bot 要是正好叫「Team」，先被找到的会是侧栏里它的会话行。"""
+    def test_candidates_come_only_from_the_settings_dialog_left_nav(self):
+        """只到设置窗自己的左栏里找（第 43 轮，K-083）：整个页面上同名的钮还有侧栏里叫 Team 的成员的会话行、聊天页顶上它的名字、
+        Overview 页上它的卡片——原来取最后一个，取到的正是那张卡片。"""
         t = goto_team_text()
-        self.assertIn("const b = all[all.length - 1]", t)
-        self.assertNotIn(".find(e => e.getClientRects().length > 0 && ((e.innerText", t)
+        self.assertIn('document.querySelectorAll("[role=dialog] nav[class*=settings-nav] button")', t)
+        self.assertNotIn('document.querySelectorAll("button")', t)
+        self.assertNotIn("all[all.length - 1]", t)
 
-    def test_success_means_the_team_title_is_visible(self):
-        """成功的条件钉住：可见的标题里正好有一个是「Team」。假探针不执行页面里的表达式，这一条只能静态比。"""
-        t = goto_team_text()
-        self.assertIn('return h.some(t => t === "Team") ? "team" : "no"', t)
+    def exprs(self):   # goto_team 里交给探针求值的两条页面表达式：找钮的、认成功的
+        found = re.findall(r"\$P eval '(.+?)' 2>/dev/null\)", goto_team_text())
+        self.assertEqual(len(found), 2, found)
+        return found
+
+    def run_dom(self, scenario, expr):   # 交给 node、配假页面求值，回打印出来的那一行
+        with tempfile.TemporaryDirectory(prefix="ui-footprint-dom-") as d:
+            js = Path(d) / "fake-dom.mjs"
+            js.write_text(FAKE_DOM, encoding="utf-8")
+            r = subprocess.run(["node", str(js), scenario, expr], capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr[-800:])
+        return r.stdout.strip()
+
+    def test_a_bot_named_team_elsewhere_is_not_picked(self):
+        """成员 Bot 正好叫「Team」、设置窗停在 Overview 上：找到的是左栏那一项（中心点 215 339），不是 Overview 上它的卡片（730 232）。"""
+        xy, _ = self.exprs()
+        self.assertEqual(self.run_dom("overview-with-a-bot-named-team", xy), '"215 339"')
+        self.assertEqual(self.run_dom("team-page", xy), '"215 339"')
+
+    def test_without_the_settings_window_nothing_is_picked(self):
+        """设置窗没开：侧栏里叫 Team 的会话行、聊天页顶上它的名字都不算。"""
+        xy, ok = self.exprs()
+        self.assertEqual(self.run_dom("no-dialog", xy), '""')
+        self.assertEqual(self.run_dom("no-dialog", ok), '"no"')
+
+    def test_success_needs_the_left_nav_to_say_team(self):
+        """停在 Overview 上（那一节的小标题就是 Team、卡片也叫 Team）不算成功；左栏把 Team 标成当前页才算。"""
+        _, ok = self.exprs()
+        self.assertEqual(self.run_dom("overview-with-a-bot-named-team", ok), '"no"')
+        self.assertEqual(self.run_dom("team-page", ok), '"team"')
 
     def test_it_clicks_the_centre_of_that_button(self):
         """点的坐标钉住：那颗钮的中心。"""

@@ -256,9 +256,11 @@ class TheFootprintCheckWaits(unittest.TestCase):
             stub = Path(d) / "stub.mjs"
             stub.write_text(textwrap.dedent("""
                 const expr = process.argv[2], LABEL = process.argv[3]
-                const visible = (text) => ({ innerText: text, getClientRects: () => [1], getAttribute: () => null })
-                const hidden = (text) => ({ innerText: text, getClientRects: () => [], getAttribute: () => null })
-                const ariaOnly = (label) => ({ innerText: "", getClientRects: () => [1], getAttribute: () => label })
+                const mk = (text, rects, attr, nav) => ({ innerText: text, getClientRects: () => rects, getAttribute: () => attr, inSettingsNav: nav })
+                const visible = (text) => mk(text, [1], null, true)
+                const hidden = (text) => mk(text, [], null, true)
+                const ariaOnly = (label) => mk("", [1], label, true)
+                const elsewhere = (text) => mk(text, [1], null, false)      // 同名的钮在页面的别处（侧栏里叫 Team 的成员的会话行、Overview 上它的卡片），不在设置窗的左栏里
                 const cases = [
                   ["withIt", [visible("Overview"), ariaOnly(LABEL), visible("About DS Bot")]],
                   ["withItText", [visible(LABEL), visible("Overview")]],
@@ -266,9 +268,11 @@ class TheFootprintCheckWaits(unittest.TestCase):
                   ["hiddenOnly", [hidden(LABEL), visible("Overview")]],
                   ["similar", [visible(LABEL + " x"), visible("Open settings file"), visible("About DS Bot"), visible("Overview")]],
                   ["none", []],
+                  ["elsewhere", [elsewhere(LABEL), visible("Overview")]],
+                  ["withItElsewhere", [elsewhere(LABEL), visible(LABEL + "\\n3")]],
                 ]
                 let BUTTONS = []
-                globalThis.document = { querySelectorAll: (sel) => (sel === "button" ? BUTTONS : []) }
+                globalThis.document = { querySelectorAll: (sel) => (sel === "button" ? BUTTONS : sel === "[role=dialog] nav[class*=settings-nav] button" ? BUTTONS.filter((b) => b.inSettingsNav) : []) }
                 for (const [name, buttons] of cases) {
                   BUTTONS = buttons
                   try { console.log(name + "=" + JSON.stringify(eval(expr))) } catch (e) { console.log(name + "=ERR " + String(e.message).slice(0, 80)) }
@@ -295,6 +299,9 @@ class TheFootprintCheckWaits(unittest.TestCase):
                         self.assertEqual(got[case], '""', (label, "那个钮不在的时候要回空", case, got))
                     for case in ("withIt", "withItText", "withBadge"):
                         self.assertNotEqual(got[case], '""', (label, "那个钮在的时候要回非空", case, got))
+                    if label == "Team":   # 第 43 轮，K-083：等设置窗左栏的那一条只在左栏里找——同名的钮只在别处，不算设置窗开了（按等的是哪个钮认这一条，不按选择器里的字：那一行退回整个页面上找时这里要红）
+                        self.assertEqual(got["elsewhere"], '""', (label, "同名的钮只在别处时不能回非空", got))
+                        self.assertNotEqual(got["withItElsewhere"], '""', (label, "左栏里有那一项时要回非空", got))
 
 
 

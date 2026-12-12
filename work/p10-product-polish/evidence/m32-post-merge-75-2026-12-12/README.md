@@ -113,31 +113,53 @@
 
 全文和任务书：`reviews/recheck42-1b.md`、`reviews/recheck42-1b-prompt.md`；结论 110 行，入库时的 sha256 前 16 位是 f8f99fce3797de0f、15e549aef7fff144；原件的修改时间是 09:59:54、09:33:31。
 
+
+对第七个提交（`aaaacc1e`）的复查（recheck42-2，review-r42b，在 `aaaacc1e` 上）：
+
+**通过——阻塞 0 条、不阻塞 5 条。** 上次 6 条的处置都做了；任务外那一处也核了：verify-r42.sh 在 aaaacc1e 的干净克隆上 PASS（十步）。不阻塞的 5 条：
+
+1. 新加的那道核对拦不住它要防的那种错：它查的是来源清单而不是目录——pat、文件表那一行、断言都从来源清单（SRC）来，清单里丢了文件，文件表和断言跟着丢，断言永远成立。复查者照任务书的办法试了：在一次性 worktree 里把来源清单里 docs-r42b.py 那一行拿掉再 --write，rc=0、「这一页写了（162 行，59 个文件）」，文件表那一行从 701 字变成 611 字。就算改成按目录枚举、只查整页有没有这个名字，也查不出这三个：第 5 节和复查那段本来就点了它们。
+2. H-242 把提交号写错了：写「第四个提交改来源清单时把这三行替换掉了」，实际是第六个提交（2c286ca7）——那一行在 7576d57f、f299eb47 里都还在。README 第 5 节和 PR 正文写的第六个提交是对的。
+3. gate-test.sh 照原样再跑会盖掉入库的原件：它把结果拷到 /tmp/r42-run/gate-test.txt，那是 mk32.py 的来源。重跑后内容和入库那份差 4 行（时刻、工作区路径、两个随机目录名）；在沙盒里模拟后果：mk32.py 干跑断言「入库之后被换掉了：gate-test.txt」，之后 verify-r42.sh FAIL、入库脚本会停。它第 7 行还会清空 /tmp/r42-run/gate-test/。所以复查者跑的是只改了两处输出路径的副本（/tmp/r42-run 没动，gate-test.txt 的 sha16 前后相同）。
+4. PR 正文「核对」一节还差两处没写地点：d4dee199 那条的 verify-r41.sh、0f8bbc7d 那条的 verify-r42.sh。其余各条都写了，地点和实际相符。
+5. 小处四条：work/LOG.md 说闸「不管怎么退出都删 worktree」，SIGKILL 不行（沙盒里 rc=137，worktree 条数 1 → 2）；gate-test.sh 的 rm -rf 清的是 /tmp/bot-wt 下所有 verify-tmp.*，不只自己的；它第 2 行说「同 Ctrl-C」，但发的是 SIGTERM（Ctrl-C 是 SIGINT）；PR 正文 aaaacc1e 那一条前面多了一个空行，和上面分成了两个列表。
+
+全文和任务书：`reviews/recheck42-2.md`、`reviews/recheck42-2-prompt.md`；结论 71 行，入库时的 sha256 前 16 位是 2f8a282f801b9aed、a5b43548f430e014；原件的修改时间是 10:41:40、10:19:36。
+
+处置在第八个提交：(1) 那道核对换成拿 m32 的 `patches/` 目录对来源清单，变异实跑见 `src-check.txt`；(2) H-242 的提交号在源头改准（第六个提交）；(3) `patches/gate-test.sh` 只写自己的输出目录、只清自己这一次建出来的临时目录，实测加了 SIGINT、SIGKILL 两条路，入库的表按六条路重出（第 6 节）；(4) PR 正文那两条补上地点，写明当时没记下在哪个检出里跑的；(5)「同 Ctrl-C」的说法改准、正文的空行去掉。
 ## 5. 这一笔自己的三处错（第七个提交处置复查意见时记的；其余见 AI 幻觉日志 H-242 到 H-247）
 
 - 第六个提交（`2c286ca7`）的 README 文件表漏了 `patches/docs-r42b.py`、`msg-r42b0.txt`、`msg-r42b.txt` 三个文件（页里也没有）：改 mk32.py 的来源清单时把这三行替换掉了，没有对 HEAD 里已有的文件清单。第七个提交补回。
 - 「提交之前先核对」那道闸（第五个提交）有两条路会留下一次性的 worktree：核对脚本在建 verify.out 之前就失败、被 SIGTERM 打断。第七个提交加 trap EXIT，并改成跑暂存树里那份核对脚本。
 - PR 正文「核对」一节说每一项写明在哪里跑的，三个文档守卫和 sha256sum -c 各条后面没写（它们是入库脚本在施工工作区里、git add -A 之后跑的）；work/LOG.md 和 H-238 写成了已经做到（第四个提交）。第七个提交补上、写清。
 
-## 6. 「提交之前先核对」在四条路上的收尾（改前、改后）
+## 6. 「提交之前先核对」在六条路上的收尾（改前、改后）
 
-复查指出那道闸有两条路会留下一次性的 worktree（H-246）。把入库脚本里那一段原样拿出来（改前的取自 `2c286ca7`，改后的取自暂存的那一份），在临时小仓里配四种核对脚本各跑一遍（`patches/gate-test.sh`；原件 `gate-test.txt`）：
+复查指出那道闸有两条路会留下一次性的 worktree（H-246）。把入库脚本里那一段原样拿出来（改前的取自 `2c286ca7`，改后的取自工作区里那一份），在临时小仓里配六种核对脚本各跑一遍（`patches/gate-test.sh`；原件 `gate-test.txt`）：
 
 ```
-对照提交 2c286ca7（改前，没有 trap）；改后取自 /tmp/bot-wt/r42 工作区里暂存的那一份（9 行）。2026-12-12 10:14:08 跑的；每一条都是新开的临时小仓。
-rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；暂存的树看 git write-tree 前后。
+对照提交 2c286ca7（改前，没有 trap）；改后取自 /tmp/bot-wt/r42 工作区里那一份（9 行）。2026-12-12 10:50:55 跑的；每一条都是新开的临时小仓。
+rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；「留下的」只数这一次自己建出来的 verify-tmp.*；暂存的树看 git write-tree 前后。
 old pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
 old early-exit：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
 old missing：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
 old sigterm：不过（rc=143）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步
+old sigint：不过（rc=130）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步
+old sigkill：不过（rc=137）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步
 new pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
 new early-exit：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 检出不干净
-new missing：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 bash: /tmp/bot-wt/verify-tmp.enE7lK/work
+new missing：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 bash: /tmp/bot-wt/verify-tmp.kRjElh/work
 new sigterm：不过（rc=143）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 Terminated
-收尾：/tmp/bot-wt 下 verify-tmp.* 0 个、gate-tmp.* 0 个
+new sigint：不过（rc=130）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步
+new sigkill：不过（rc=137）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步
+收尾：这一次建出来的 verify-tmp.* 都清掉了；别人的没动（起跑前有 0 个）
 ```
 
-读法：改前在「核对脚本在建 verify.out 之前退出」「核对脚本不存在」「跑到一半被 SIGTERM（按进程组杀）」三条路上都留下一个 worktree 和一个目录；改后四条路都回到起跑前的条数，该不过的照样不过（rc=1、1、143），暂存的树八次前后都相同。
+读法：改前在「核对脚本在建 verify.out 之前退出」「核对脚本不存在」「跑到一半被 SIGTERM、SIGINT（Ctrl-C）、SIGKILL」五条路上都留下一个 worktree 和一个目录；改后只有 SIGKILL 那条路收不了（进程被直接杀掉，trap 没有机会跑——这是 trap 的边界，写进了入库脚本的注释和 work/LOG.md），其余五条路都回到起跑前的条数，该不过的照样不过（rc=1、1、143、130），暂存的树十二次前后都相同。
+
+三种信号都是按进程组杀的。后台起的 shell 自己会忽略 SIGINT、它的子进程也跟着忽略——这个脚本的第八个提交第一版就是这样，SIGINT 那一路跑了 60 秒后「通过」，等于没测（H-253）；现在先经 python3 把 SIGINT 恢复成默认再起那一段。
+
+再跑一遍脚本不会动入库的那一份：它只写自己的输出目录，清的也只是自己这一次建出来的 `verify-tmp.*`（第二次复查指出上一版会盖掉入库的原件、清掉别人的目录，H-250）。入库的那一份做好之后又照跑了一遍，old / new 十二行规范化后逐行相同（`gate-test-rerun.txt`）。
 
 ## 文件表
 
@@ -147,9 +169,11 @@ new sigterm：不过（rc=143）；worktree 回到 1；留下的 verify-tmp.* �
 | shots/ | 20 张 PNG，分六个目录；每个目录是清单的一步（第 2c 节的表）；`patches/mk32.py` 给每张记了入库时的 sha256 前 16 位 |
 | pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt、verify.stdout、verify-r41.out、pr-merge.json | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 `post-merge-full.sh`、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |
 | merge.txt | 合并记录（mk32.py 用 git 和 pr-merge.json 生成） |
-| gate-test.txt | 第 6 节那张表的原件：`patches/gate-test.sh` 的输出（入库脚本的闸在四条路上的收尾，改前、改后各一遍） |
-| reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书）；recheck42-1b.md（这一页第三到第六个提交（4e16220f 到 2c286ca7）的复查结论（review-r42b；第一次派给 review-r42a，它上下文用完没留结论，重派的））；recheck42-1b-prompt.md（它的任务书）；recheck42-1-prompt.md（第一次派给 review-r42a 的复查任务书（它上下文用完、没留结论）） |
-| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；docs-r42d.py（第六个提交的文档脚本（验收清单重跑的结果、截图入库））；docs-r42e.py（第七个提交的文档脚本（复查 6 条不阻塞的处置；H-242 到 H-247））；gate-test.sh（入库脚本的「提交之前先核对」那一段在四条路上的收尾，改前（2c286ca7）、改后各跑一遍（输出 gate-test.txt））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；msg-r42d.txt（第六个提交的提交说明）；msg-r42e.txt（第七个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
+| gate-test.txt | 第 6 节那张表的原件：`patches/gate-test.sh` 的输出（入库脚本的闸在六条路上的收尾，改前、改后各一遍） |
+| gate-test-rerun.txt | 入库之后又照跑了一遍 `patches/gate-test.sh` 的输出（没带 --freeze；最后一行是它自己和入库那一份的比较） |
+| src-check.txt | `patches/src-check.sh` 的输出：拿入库的 mk32.py 做变异，看来源清单的核对拦不拦得住 |
+| reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书）；recheck42-1b.md（这一页第三到第六个提交（4e16220f 到 2c286ca7）的复查结论（review-r42b；第一次派给 review-r42a，它上下文用完没留结论，重派的））；recheck42-1b-prompt.md（它的任务书）；recheck42-1-prompt.md（第一次派给 review-r42a 的复查任务书（它上下文用完、没留结论））；recheck42-2.md（第七个提交（aaaacc1e）的复查结论（review-r42b，recheck42-2））；recheck42-2-prompt.md（它的任务书） |
+| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；docs-r42d.py（第六个提交的文档脚本（验收清单重跑的结果、截图入库））；docs-r42e.py（第七个提交的文档脚本（复查 6 条不阻塞的处置；H-242 到 H-247））；docs-r42f.py（第八个提交的文档脚本（第二次复查 5 条不阻塞的处置；H-248 到 H-253））；gate-test.sh（入库脚本的「提交之前先核对」那一段在六条路上的收尾，改前（2c286ca7）、改后各跑一遍（输出 gate-test.txt；默认只写自己的输出目录，带 --freeze 才拷到入库的那一份））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；msg-r42d.txt（第六个提交的提交说明）；msg-r42e.txt（第七个提交的提交说明）；msg-r42f.txt（第八个提交的提交说明）；src-check.sh（来源清单核对的变异实跑：拿入库的 mk32.py 做一个拿掉来源清单一行的副本，干跑必须断言（输出 src-check.txt））；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
 
 ## 复现
 

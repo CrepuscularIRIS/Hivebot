@@ -1,21 +1,22 @@
 #!/usr/bin/env bash
-# 「提交之前先核对」那道闸在四条路上的收尾：通过、核对脚本在建 verify.out 之前退出、核对脚本不存在、跑到一半被 SIGTERM（按进程组杀，同 Ctrl-C）。
-# 把入库脚本里那一段原样拿出来（改前的取自 2c286ca7，改后的取自工作区里已经暂存的那一份），在一个临时小仓里各跑一遍；核对脚本换成四种桩。
-# 用法：gate-test.sh <施工工作区> <对照提交>（输出 /tmp/r42-run/gate-test/gate-test.txt；要 /tmp/bot-wt 下没有别的 verify-tmp.*）
+# 「提交之前先核对」那道闸在六条路上的收尾：通过、核对脚本在建 verify.out 之前退出、核对脚本不存在、跑到一半被 SIGTERM、SIGINT（Ctrl-C）、SIGKILL（三种信号都按进程组杀）。
+# 把入库脚本里那一段原样拿出来（改前的取自对照提交 2c286ca7，改后的取自工作区里那一份），在一个临时小仓里各跑一遍；核对脚本换成几种桩。
+# 只写自己的输出目录（默认 /tmp/r42-run/gate-test-run/，不碰入库的那一份）；只清自己这一次建出来的 verify-tmp.*。带 --freeze 才把结果拷到 /tmp/r42-run/gate-test/gate-test.txt。
+# 用法：gate-test.sh <工作区> <对照提交> [--freeze]
 set -u
-R="$1"; OLD="$2"; Q=/tmp/r42-run; OUT=$Q/gate-test; P=work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches
+R="$1"; OLD="$2"; FREEZE="${3:-}"; Q=/tmp/r42-run; OUT=$Q/gate-test-run; FROZEN=$Q/gate-test/gate-test.txt; P=work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches
 rm -rf $OUT; mkdir -p $OUT
-[ "$(ls -d /tmp/bot-wt/verify-tmp.* 2>/dev/null | wc -l)" = 0 ] || { echo "/tmp/bot-wt 下已经有 verify-tmp.*，先看是谁的"; exit 2; }
 git -C "$R" show "$OLD:$P/build-42.sh" | sed -n '/^TMPD=\$(mktemp/,/^git worktree remove --force "\$TMPD"$/p' > $OUT/gate-block-old.sh
 sed -n '/^TMPD=\$(mktemp/,/^cleanup_verify_wt; trap - EXIT$/p' "$R/$P/build-42.sh" > $OUT/gate-block-new.sh
 [ "$(wc -l < $OUT/gate-block-old.sh)" = 7 ] && [ "$(wc -l < $OUT/gate-block-new.sh)" = 9 ] || { echo "没截到那一段：old $(wc -l < $OUT/gate-block-old.sh) 行，new $(wc -l < $OUT/gate-block-new.sh) 行"; exit 2; }
 grep -q 'trap cleanup_verify_wt EXIT' $OUT/gate-block-new.sh && ! grep -q 'trap' $OUT/gate-block-old.sh || { echo "两段的 trap 不符合预期"; exit 2; }
+norm() { grep -E '^(old|new) ' "$1" | sed -E 's/verify-tmp\.[A-Za-z0-9]+/verify-tmp.*/g'; }
 {
-echo "对照提交 $OLD（改前，没有 trap）；改后取自 $R 工作区里暂存的那一份（$(grep -c . $OUT/gate-block-new.sh) 行）。$(date '+%Y-%m-%d %H:%M:%S') 跑的；每一条都是新开的临时小仓。"
-echo "rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；暂存的树看 git write-tree 前后。"
+echo "对照提交 $OLD（改前，没有 trap）；改后取自 $R 工作区里那一份（$(grep -c . $OUT/gate-block-new.sh) 行）。$(date '+%Y-%m-%d %H:%M:%S') 跑的；每一条都是新开的临时小仓。"
+echo "rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；「留下的」只数这一次自己建出来的 verify-tmp.*；暂存的树看 git write-tree 前后。"
 } > $OUT/gate-test.txt
 for ver in old new; do
- for v in pass early-exit missing sigterm; do
+ for v in pass early-exit missing sigterm sigint sigkill; do
   T=$(mktemp -d /tmp/bot-wt/gate-tmp.XXXXXX); rmdir "$T"
   git init -q --bare $T/git.git; git clone -q $T/git.git $T/wt 2>/dev/null
   cd $T/wt; git config user.email t@t; git config user.name t
@@ -26,28 +27,38 @@ for ver in old new; do
     pass) printf '#!/usr/bin/env bash\nO="$2"; mkdir -p "$O"; : > "$O/verify.out"; echo VERIFY RESULT: PASS\n' > $M32/patches/verify-r42.sh;;
     early-exit) printf '#!/usr/bin/env bash\necho 检出不干净 >&2; exit 2\n' > $M32/patches/verify-r42.sh;;
     missing) rm -f $M32/patches/verify-r42.sh;;
-    sigterm) printf '#!/usr/bin/env bash\nO="$2"; mkdir -p "$O"; : > "$O/verify.out"\necho go >&2\nsleep 60\n' > $M32/patches/verify-r42.sh;;
+    *) printf '#!/usr/bin/env bash\nO="$2"; mkdir -p "$O"; : > "$O/verify.out"\necho go >&2\nsleep 60\n' > $M32/patches/verify-r42.sh;;
   esac
   git add -A; git commit -qm v >/dev/null 2>&1 || true
   base=$(git worktree list | wc -l); before=$(git write-tree); W=$OUT/wt-$ver-$v; mkdir -p $W
-  setsid bash -c "set -euo pipefail; M32=$M32; Q=$W; source $OUT/gate-block-$ver.sh; echo BLOCK-DONE" > $W/run.log 2>&1 &
+  ls -d /tmp/bot-wt/verify-tmp.* 2>/dev/null | sort > $W/before.txt
+  # 后台起的 shell 自己会忽略 SIGINT（它的子进程也跟着忽略），所以先经 python3 把 SIGINT 的处置恢复成默认再 exec bash；setsid 让它自成进程组，kill -- -<pid> 就是按进程组杀
+  setsid python3 -c 'import signal,sys,os; signal.signal(signal.SIGINT, signal.SIG_DFL); os.execvp(sys.argv[1], sys.argv[1:])' bash -c "set -euo pipefail; M32=$M32; Q=$W; source $OUT/gate-block-$ver.sh; echo BLOCK-DONE" > $W/run.log 2>&1 &
   pid=$!
-  if [ $v = sigterm ]; then
+  if [ $v = sigterm ] || [ $v = sigint ] || [ $v = sigkill ]; then
     for i in $(seq 100); do grep -q '^go$' $W/run.log 2>/dev/null && break; sleep 0.1; done
-    kill -TERM -- -$pid 2>/dev/null; wait $pid; rc=$?
+    case $v in sigterm) sig=TERM;; sigint) sig=INT;; sigkill) sig=KILL;; esac
+    kill -$sig -- -$pid 2>/dev/null; wait $pid; rc=$?
   else wait $pid; rc=$?; fi
   after=$(git worktree list | wc -l); tree=$(git write-tree)
-  left=$(ls -d /tmp/bot-wt/verify-tmp.* 2>/dev/null | wc -l)
+  ls -d /tmp/bot-wt/verify-tmp.* 2>/dev/null | sort > $W/after.txt
+  mine=$(comm -13 $W/before.txt $W/after.txt)
+  left=$(echo "$mine" | grep -c .)
   [ "$rc" = 0 ] && verdict=通过 || verdict="不过（rc=$rc）"
   [ "$after" = "$base" ] && wt="回到 $after" || wt="留下（$base → $after）"
-  [ "$left" = 0 ] && d=0 || d="$left"
   [ "$before" = "$tree" ] && tr=相同 || tr=不同
-  echo "$ver $v：$verdict；worktree $wt；留下的 verify-tmp.* 目录 $d；暂存的树前后$tr；最后一步 $(tail -n 1 $W/run.log | cut -c1-40)" >> $OUT/gate-test.txt
+  echo "$ver $v：$verdict；worktree $wt；留下的 verify-tmp.* 目录 $left；暂存的树前后$tr；最后一步 $(tail -n 1 $W/run.log | cut -c1-40)" >> $OUT/gate-test.txt
   cp $W/run.log $OUT/run-$ver-$v.log
-  for x in /tmp/bot-wt/verify-tmp.*; do [ -d "$x" ] && git worktree remove --force "$x" 2>/dev/null; rm -rf "$x"; done; git worktree prune
+  for x in $mine; do [ -d "$x" ] && git worktree remove --force "$x" 2>/dev/null; rm -rf "$x"; done; git worktree prune
   cd /; rm -rf "$T"
  done
 done
-echo "收尾：/tmp/bot-wt 下 verify-tmp.* $(ls -d /tmp/bot-wt/verify-tmp.* 2>/dev/null | wc -l) 个、gate-tmp.* $(ls -d /tmp/bot-wt/gate-tmp.* 2>/dev/null | wc -l) 个" >> $OUT/gate-test.txt
-cp $OUT/gate-test.txt $Q/gate-test.txt      # 入库的那一份
+echo "收尾：这一次建出来的 verify-tmp.* 都清掉了；别人的没动（起跑前有 $(cat $OUT/wt-*-pass/before.txt 2>/dev/null | sort -u | grep -c .) 个）" >> $OUT/gate-test.txt
+if [ "$FREEZE" = "--freeze" ]; then      # 先冻结：入库的那一份里不带比较那一行
+  mkdir -p $Q/gate-test && cp $OUT/gate-test.txt "$FROZEN" && echo "已拷到入库的那一份：$FROZEN"
+fi
+if [ -f "$FROZEN" ]; then      # 入库的那一份在了：只比 old / new 那些行（时刻、路径、随机目录名抹掉）；比较结果只写进这一次的输出
+  if diff -q <(norm $OUT/gate-test.txt) <(norm "$FROZEN") > /dev/null; then echo "和入库的那一份（gate-test/gate-test.txt）规范化后相同" | tee -a $OUT/gate-test.txt
+  else echo "和入库的那一份（gate-test/gate-test.txt）规范化后不同" | tee -a $OUT/gate-test.txt; fi
+fi
 cat $OUT/gate-test.txt

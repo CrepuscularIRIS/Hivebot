@@ -3,7 +3,7 @@
 # 重跑时哪些会被覆盖：只有 reviews/ 的文件受 put() 保护（HEAD 里已有而且和源文件不一样、工作区里有一份不一样的，都拒绝）；
 #   patches/ 和各个输出文件是 mk32.py --write 按运行目录（/tmp/r39-run、/tmp/r41-run、/tmp/r42-run）里的现状重出的，会直接覆盖——所以暂存之前把
 #   patches/ 相对 HEAD 的改动打出来（应当只有这一次有意改的）（第 42 轮只读审查：以前的头注释说成「有一份不一样的就拒绝」）。
-# 顺序：复查结论入库 → m32 重出 → 文档脚本 docs-r42a 到 docs-r42e（五个文档先退回 d4dee199 再重放；第二个提交时只有 docs-r42a、四个文档）→ 暂存 → 守卫 → sha256sum -c → 扫暂存行 → 提交之前先核对（第 6 步）。
+# 顺序：复查结论入库 → m32 重出 → 文档脚本 docs-r42a 到 docs-r42f（五个文档先退回 d4dee199 再重放；第二个提交时只有 docs-r42a、四个文档）→ 暂存 → 守卫 → sha256sum -c → 扫暂存行 → 提交之前先核对（第 6 步）。
 set -euo pipefail
 R="$1"; cd "$R"
 E=work/p10-product-polish/evidence
@@ -32,7 +32,20 @@ put reviews/review42-1-prompt.md $run/keep/review42-1-prompt.md
 put reviews/recheck42-1-prompt.md $run/keep/recheck42-1-prompt.md
 put reviews/recheck42-1b.md $run/keep/recheck42-1b.md
 put reviews/recheck42-1b-prompt.md $run/keep/recheck42-1b-prompt.md
+put reviews/recheck42-2.md $run/keep/recheck42-2.md
+put reviews/recheck42-2-prompt.md $run/keep/recheck42-2-prompt.md
+# 2g) 闸的六条路（H-246、H-250）：照跑一遍，old / new 十二行要和入库的那一份规范化后相同（入库的那一份只在第一次用 --freeze 做，之后不动）
+bash $Q/gate-test.sh "$R" 2c286ca7 > $Q/gate-test-build.log 2>&1 || { echo "gate-test 没跑完"; tail -n 5 $Q/gate-test-build.log; exit 1; }
+tail -n 1 $Q/gate-test-run/gate-test.txt | grep -q '规范化后相同' || { echo "gate-test：重跑的结果和入库的那一份对不上"; tail -n 2 $Q/gate-test-run/gate-test.txt; exit 1; }
+echo "gate-test：重跑和入库的那一份规范化后相同"
 # 3) m32 重出
+python3 $Q/mk32.py "$R" --write | tail -n 1
+python3 /tmp/r32-run/mksums.py "$M32" | tail -n 1
+# 3b) 来源清单的核对（H-248）：拿入库的 mk32.py 做变异，必须拦住；入库的 src-check.txt 量的要就是入库的这一份
+bash $Q/src-check.sh "$R" > $Q/src-check-build.log 2>&1 || { echo "src-check：没拦住或没跑完"; cat $Q/src-check-run/out.txt; exit 1; }
+grep -q "^结论：拦住了" $Q/src-check-run/out.txt && echo "src-check：拦住了（$(sed -n 2p $Q/src-check-run/out.txt | cut -c1-70)）"
+grep -q "$(sha256sum "$M32/patches/mk32.py" | cut -c1-16)" $Q/src-check/out.txt && echo "入库的 src-check.txt 量的就是入库的这一份 mk32.py"
+# 3c) m32 再重出一遍（闸和变异的输出进来之后再定稿）
 python3 $Q/mk32.py "$R" --write | tail -n 1
 python3 /tmp/r32-run/mksums.py "$M32" | tail -n 1
 # 4) 文档：五个文档先退回 d4dee199 的状态，从头重放（第二个提交时是四个）
@@ -71,6 +84,13 @@ echo "docs-r42e --write $S：$(tail -n 1 $Q/docs-r42e.out)"
 if [ -n "$S" ]; then cp $Q/docs-r42e.out $Q/strict-e.txt; fi
 grep -v '已有' $Q/docs-r42e.out | tail -n 12
 python3 $Q/docs-r42e.py "$R" | tail -n 1
+# 4f) 第八个提交的文档（第二次复查 5 条不阻塞的处置）
+if grep -qF '**处置（第八个提交）。**' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r42f.py "$R" --write $S > $Q/docs-r42f.out 2>&1 || { echo "docs-r42f 失败"; tail -n 8 $Q/docs-r42f.out; exit 1; }
+echo "docs-r42f --write $S：$(tail -n 1 $Q/docs-r42f.out)"
+if [ -n "$S" ]; then cp $Q/docs-r42f.out $Q/strict-f.txt; fi
+grep -v '已有' $Q/docs-r42f.out | tail -n 14
+python3 $Q/docs-r42f.py "$R" | tail -n 1
 echo "入库脚本相对 HEAD 的改动（应当只有这一次有意改的）："; git diff --stat HEAD -- "$M32/patches/" | tail -n 12
 # 5) 暂存、守卫、清单、扫暂存行
 git add -A

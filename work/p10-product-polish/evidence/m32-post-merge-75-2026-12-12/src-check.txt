@@ -1,0 +1,4 @@
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/mk32.py（sha256 前 16 位 6fa39491d2c093ae）；在 /tmp/bot-wt/r42 上干跑；2026-12-12 10:58:17。改法：拿掉来源清单里 docs-r42b.py 那一行。
+没改过的干跑：rc=0；这一页和重出来的一样（186 行，66 个文件）
+改坏的干跑：rc=1；断言信息里点到 docs-r42b.py 1 处；AssertionError: ('m32 的 patches/ 目录里有、来源清单里没有的文件（来源清单是不是被改掉了？）', ['docs-r42b.py'
+结论：拦住了

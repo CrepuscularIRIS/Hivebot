@@ -55,7 +55,7 @@
 | pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt、verify.stdout、verify-r41.out、pr-merge.json | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 `post-merge-full.sh`、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |
 | merge.txt | 合并记录（mk32.py 用 git 和 pr-merge.json 生成） |
 | reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书） |
-| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
+| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
 
 ## 复现
 

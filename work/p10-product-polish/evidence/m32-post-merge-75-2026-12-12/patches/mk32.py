@@ -25,10 +25,12 @@ SRC = [("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.tx
        ("reviews/review-1.md", R + "keep/review42-1.md"), ("reviews/review42-1-prompt.md", R + "keep/review42-1-prompt.md"),
        ("patches/mk32.py", Q + "mk32.py"), ("patches/docs-r42a.py", Q + "docs-r42a.py"), ("patches/build-42.sh", Q + "build-42.sh"),
        ("patches/verify-r42.sh", Q + "verify-r42.sh"), ("patches/msg-r42a.txt", Q + "msg-r42a.txt"), ("patches/msg-r42a0.txt", Q + "msg-r42a0.txt"),
-       ("patches/docs-r42b.py", Q + "docs-r42b.py"), ("patches/msg-r42b0.txt", Q + "msg-r42b0.txt"), ("patches/msg-r42b.txt", Q + "msg-r42b.txt")]
-DESC = {"mk32.py": "入库和写这一页", "docs-r42a.py": "改文档的脚本", "build-42.sh": "入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖）",
+       ("patches/docs-r42b.py", Q + "docs-r42b.py"), ("patches/msg-r42b0.txt", Q + "msg-r42b0.txt"), ("patches/msg-r42b.txt", Q + "msg-r42b.txt"),
+       ("patches/docs-r42c.py", Q + "docs-r42c.py"), ("patches/msg-r42c.txt", Q + "msg-r42c.txt")]
+DESC = {"mk32.py": "入库和写这一页", "docs-r42a.py": "改文档的脚本", "build-42.sh": "入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起）",
         "verify-r42.sh": "核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同", "msg-r42a.txt": "第二个提交的提交说明", "msg-r42a0.txt": "第一个提交（m31 的 build-41.sh 注释改正）的提交说明",
-        "docs-r42b.py": "处置只读审查的文档脚本", "msg-r42b0.txt": "第三个提交（m31 的两处说法改正）的提交说明", "msg-r42b.txt": "第四个提交的提交说明"}
+        "docs-r42b.py": "处置只读审查的文档脚本", "msg-r42b0.txt": "第三个提交（m31 的两处说法改正）的提交说明", "msg-r42b.txt": "第四个提交的提交说明",
+        "docs-r42c.py": "第五个提交的文档脚本（更正入库的核对脚本）", "msg-r42c.txt": "第五个提交的提交说明"}
 REV = {"recheck41-2.md": "第 41 轮第二次复查的结论（review-r41a，在 df62f178 上）", "recheck41-2-prompt.md": "它的任务书",
        "review-1.md": "这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a）", "review42-1-prompt.md": "它的任务书"}
 REV_SHA = {"recheck41-2.md": "2baf011679e3f8e5", "recheck41-2-prompt.md": "d3a9b776eb577dd0", "review-1.md": "bca7df193a2d9de7", "review42-1-prompt.md": "5f13839aa347970b"}

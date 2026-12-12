@@ -47,6 +47,13 @@ echo "docs-r42b --write $S：$(tail -n 1 $Q/docs-r42b.out)"
 if [ -n "$S" ]; then cp $Q/docs-r42b.out $Q/strict-b.txt; fi
 grep -v '已有' $Q/docs-r42b.out | tail -n 16
 python3 $Q/docs-r42b.py "$R" | tail -n 1
+# 4c) 第五个提交的文档（更正入库的核对脚本）
+if grep -qF '更正（第五个提交）' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r42c.py "$R" --write $S > $Q/docs-r42c.out 2>&1 || { echo "docs-r42c 失败"; tail -n 8 $Q/docs-r42c.out; exit 1; }
+echo "docs-r42c --write $S：$(tail -n 1 $Q/docs-r42c.out)"
+if [ -n "$S" ]; then cp $Q/docs-r42c.out $Q/strict-c.txt; fi
+grep -v '已有' $Q/docs-r42c.out | tail -n 8
+python3 $Q/docs-r42c.py "$R" | tail -n 1
 echo "入库脚本相对 HEAD 的改动（应当只有这一次有意改的）："; git diff --stat HEAD -- "$M32/patches/" | tail -n 12
 # 5) 暂存、守卫、清单、扫暂存行
 git add -A
@@ -57,5 +64,14 @@ for d in m1-clean-install-2026-12-09 m26-clone-source-2026-12-11 m27-post-merge-
 done
 python3 "$E/m26-clone-source-2026-12-11/patches/scan-staged.py"
 python3 $Q/mk32.py "$R" | tail -n 1
+# 6) 提交之前先核对：把暂存的树做成一个临时提交，开一个一次性的干净检出，在里面跑入库的核对脚本；不过就不让提交
+#    （第 42 轮：坏的核对脚本两次被提交进去——b76d0504、7576d57f——都是提交之后才在干净检出上跑出来，H-241）
+TMPD=$(mktemp -d /tmp/bot-wt/verify-tmp.XXXXXX); rmdir "$TMPD"
+TMPC=$(git commit-tree "$(git write-tree)" -p HEAD -m "tmp: 核对用的一次性提交（不入库）")
+git worktree add -q --detach "$TMPD" "$TMPC" || { echo "开不出核对用的一次性检出"; exit 1; }
+rm -rf $Q/verify-precommit
+if bash "$M32/patches/verify-r42.sh" "$TMPD" "$Q/verify-precommit" > "$Q/verify-precommit.out" 2>&1; then echo "提交前核对：PASS"; tail -n 1 $Q/verify-precommit.out
+else echo "提交前核对：FAIL"; cat "$Q/verify-precommit/verify.out" 2>/dev/null; tail -n 5 $Q/verify-precommit.out; git worktree remove --force "$TMPD"; exit 1; fi
+git worktree remove --force "$TMPD"
 git diff --cached --stat | tail -n 1
 echo BUILD RESULT: PASS

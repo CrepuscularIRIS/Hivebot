@@ -1,0 +1,6 @@
+scripts/ app/ 相对 51523a64 的改动：[]
+全量：470 passed, 11 subtests passed in 218.90s (0:03:38) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.28s guards rc=0 
+检出是否干净：[] 负载 7.64 7.79 10.22 07:58:35
+rc=0

@@ -142,13 +142,14 @@ assert rd(R + "keep/recheck41-1.md").count(NL) == 45 and rd(R + "keep/recheck41-
 assert rd(R + "keep/review41-1.md").count(NL) == 53 and rd(R + "keep/review41-1.md").startswith("被审的提交 " + BT + "301be4ee")
 REVIEW = rd(Q + "m31-review.txt").strip() if os.path.exists(Q + "m31-review.txt") else "还没有请。"
 RECHECK = rd(Q + "m31-recheck.txt").strip() if os.path.exists(Q + "m31-recheck.txt") else "还没有请。"
+LOGCMD = 'git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 7'   # 和下面 git(...) 实际传的参数一致
 def merge_text():
     L = ["PR #74（第 40 轮：K-085、K-084）的合并记录。mk31.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区（合并提交是 +08:00，作者的是 -05:00），换算过来才是机器当地时间。"]
     L.append("合并提交：" + git("rev-parse", MC) + "（提交时刻 06:17:33——下面 git log 那一行是 19:17:33 +0800；gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，即 06:17:34，差 1 秒）")
     L.append("父提交：" + PAR[0] + "（main，PR #73 的合并提交 " + PM + "）、" + PAR[1] + "（PR #74 的头 " + SH + "）")
     L.append("树：" + TREE[0] + "（合并提交）、" + TREE[1] + "（" + SH + "）；相同")
     L.append(FENCE)
-    L.append("$ git log --format=%h %p %ad %s --date=format:%m-%d_%H:%M:%S -n 7 " + MC)
+    L.append("$ " + LOGCMD + " " + MC)      # 写出来的命令就是下面真跑的那一条（第 42 轮只读审查：以前另写一行，日期格式差一个字符）
     L.append(git("log", "--format=%h %p %ad %s", "--date=format:%m-%d %H:%M:%S", "-n", "7", MC))
     L.append(FENCE)
     L.append("gh pr view 74 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName,title：")

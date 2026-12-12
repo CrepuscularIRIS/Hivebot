@@ -1,0 +1,9 @@
+docs-r40a --strict-first：rc=0；已写 6 个文件；已改 9、新加 4、已有 0
+docs-r40c --strict-first：rc=0；已写 6 个文件；已改 12、新加 1、已有 0
+docs-r40b --strict-first：rc=0；已写 4 个文件；已改 5、新加 2、已有 0
+docs-r40d --strict-first：rc=0；已写 5 个文件；已改 12、新加 2、已有 0
+六个文档和提交里的逐字节相同
+docs-r40d 再干跑：rc=0；干跑 5 个文件；已改 0、新加 0、已有 15
+m30 重出：rc=0；这一页和重出来的一样（89 行，58 个文件）
+检出还原干净
+VERIFY RESULT: PASS

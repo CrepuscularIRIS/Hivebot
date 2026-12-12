@@ -28,7 +28,8 @@ LATER = [("pytest.txt", RUN + "postmerge40/pytest.txt"), ("model-check.txt", RUN
          ("pytest-2.txt", RUN + "postmerge40b/pytest.txt"), ("model-check-2.txt", RUN + "postmerge40b/model-check.txt"),
          ("verify-2.out", RUN + "postmerge40b/verify2.out"),
          ("patches/verify-r40.sh", RUN + "r40-run/verify-r40.sh"), ("patches/run-b.sh", RUN + "r40-run/run-b.sh"),
-         ("patches/docs-r40d.py", RUN + "docs-r40d.py"), ("patches/msg-r40c.txt", RUN + "msg-r40c.txt")]
+         ("patches/docs-r40d.py", RUN + "docs-r40d.py"), ("patches/msg-r40c.txt", RUN + "msg-r40c.txt"),
+         ("verify-3.out", RUN + "postmerge40c.out"), ("patches/docs-r40e.py", RUN + "docs-r40e.py"), ("patches/msg-r40d.txt", RUN + "msg-r40d.txt")]
 WHERE = dict(SRC + LATER)
 TDD = {"red-20.txt": "K-085 第一笔加的 9 条，对着没改的代码", "green-20.txt": "第一笔改完", "mut-20.txt": "K-084 第一笔的两个变异", "guard-21.txt": "三个文档守卫",
        "red-21.txt": "第二个提交多的那 1 条（目录也不安全），对着没改的代码", "green-21.txt": "第二个提交改完", "mut-21.txt": "K-084 的四个变异"}
@@ -36,12 +37,13 @@ DESC = {"patch-tests-40.py": "给 clone_source_test.py 加 K-085 的 9 条测试
         "patch-guard-40.py": "给 product_docs_tables_test.py 加 K-084 那条的补丁", "patch-tests-40b.py": "第二个提交：多 1 条测试、守卫改成直接调那一条",
         "patch-code-40b.py": "第二个提交：clone_stderr_safe 在 grep 出错时也算不安全；ac1-lib.sh 的报错话", "fix-guard-skip.py": "第二个提交：守卫接住 SkipTest（做变异的时候查出 skip 会被记成「跳过」）",
         "mut-20.sh": "K-084 的变异驱动（在拷贝里做，四个变异）", "docs-r40a.py": "第一笔改文档的脚本", "docs-r40c.py": "第二个提交里处置只读审查的文档脚本",
-        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本",
+        "docs-r40b.py": "第二个提交里记全量、清单、只读审查的文档脚本（第三个提交只改了它的说明）", "docs-r40d.py": "第三个提交里处置复查的文档脚本", "docs-r40e.py": "第四个提交里处置第三次复查的文档脚本", "msg-r40d.txt": "第四个提交的提交说明",
         "verify-r40.sh": "核对文档脚本：从 c9c39f0e 挨着重放，六个文档要和提交里的逐字节相同", "run-b.sh": "在第二个提交的干净检出上跑全量、model_check 和上面的核对", "msg-r40c.txt": "第三个提交的提交说明", "msg-r40a.txt": "第一笔的提交说明", "msg-r40b.txt": "第二个提交的提交说明",
         "mk30.py": "入库和写这一页", "accept-run.sh": "在干净的检出上跑入库的验收清单的驱动", "run-all.sh": "全量、model_check、清单一起跑的驱动"}
 REV = {"recheck-2.md": "日志提交第二个提交（3f4d5fab）的复查结论（review-r39c）", "recheck2-prompt.md": "它的任务书",
        "review-1.md": "第 40 轮第一笔（9cb10cef）的只读审查结论（review-r40a）", "review40-1-prompt.md": "它的任务书",
-       "recheck-1.md": "第二个提交（bf8fbe82）的复查结论（review-r40a）", "recheck40-1-prompt.md": "它的任务书"}
+       "recheck-1.md": "第二个提交（bf8fbe82）的复查结论（review-r40a）", "recheck40-1-prompt.md": "它的任务书",
+       "recheck-2.md": "第三个提交（1bcc33eb）的复查结论（review-r40a）", "recheck40-2-prompt.md": "它的任务书"}
 def tail(p, n=1):
     return "".join(io.open(p, encoding="utf-8").read().rstrip(chr(10)).splitlines(True)[-n:]).strip()
 red, green, green21, guard = tail(SRC[0][1]), tail(SRC[1][1]), tail(SRC[5][1]), tail(SRC[3][1])
@@ -134,7 +136,7 @@ A("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 A("| reviews/ | " + "；".join(k + "（" + v + "）" for k, v in REV.items()) + " |")
 OUT = sorted(k for k, _ in LATER if os.path.isfile(WHERE[k]) and not k.startswith("patches/") and not k.startswith("tdd/") and not k.startswith("DIR:"))
 if OUT:
-    A("| " + "、".join(OUT) + "；accept/out/（每一步的输出） | pytest.txt、model-check.txt、accept/ 是 9cb10cef 那一遍（04:49 起跑）；pytest-2.txt、model-check-2.txt、verify-2.out 是 bf8fbe82 那一遍 |")
+    A("| " + "、".join(OUT) + "；accept/out/（每一步的输出） | pytest.txt、model-check.txt、accept/ 是 9cb10cef 那一遍（04:49 起跑）；pytest-2.txt、model-check-2.txt、verify-2.out 是 bf8fbe82 那一遍（verify-2.out 是三步版核对脚本 a、c、b 出的）；verify-3.out 是四步版（a、c、b、d）在 1bcc33eb 上出的 |")
 A("")
 A("## 复现")
 A("")
@@ -145,12 +147,13 @@ A("# 测试（clone 失败那 10 条、文档守卫的 37 条，都收在全量�
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/clone_source_test.py scripts/tests/product_docs_tables_test.py scripts/tests/evidence_checksums_test.py scripts/tests/newcomer_docs_test.py")
 A("# K-084 的变异（在拷贝里做，不动检出）")
 A("bash " + E + "patches/mut-20.sh . /tmp/m30-mut")
-A("# 文档：从 c9c39f0e 的状态重放（四个脚本挨着跑，顺序不能换）")
+A("# 文档：从 c9c39f0e 的状态重放（五个脚本挨着跑，顺序不能换）")
 A("git checkout c9c39f0e -- work/LOG.md docs/product/AI-HALLUCINATION-LOG.md docs/product/ACCEPTANCE.md docs/product/KNOWN-ISSUES.md work/p10-product-polish/PLAN.md docs-public/RELEASE-NOTES.md")
 A("python3 " + E + "patches/docs-r40a.py . --write --strict-first")
 A("python3 " + E + "patches/docs-r40c.py . --write --strict-first")
 A("python3 " + E + "patches/docs-r40b.py . --write --strict-first     # 数从 /tmp/r39-run/postmerge40/ 和 r40-review.json 读")
 A("python3 " + E + "patches/docs-r40d.py . --write --strict-first     # 数从 /tmp/r39-run/postmerge40b/ 里读")
+A("python3 " + E + "patches/docs-r40e.py . --write --strict-first     # 最后这一个")
 A("# 或者直接跑核对：bash " + E + "patches/verify-r40.sh . /tmp/m30-verify")
 A(FENCE)
 A("")

@@ -1,0 +1,19 @@
+PR #77（第 43 轮）的合并记录。mk35.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。
+合并提交：4eedec91c4eb482ae6f566de3eae37937660342e（提交时刻 2026-12-13T03:21:09+08:00；gh 记的 mergedAt 是 2026-12-12T19:21:10Z，就是当地的 14:21:10）
+父提交：80aeb909f321ecd367be4f632e67b969d3ce6cf3（main，PR #76 的合并提交 80aeb909）、63eea6baa201810424de721dab9e811905487b30（PR #77 的头 63eea6ba）
+树：fddd7059313b74348c4db4fb6214dd896836dd29（合并提交）、fddd7059313b74348c4db4fb6214dd896836dd29（63eea6ba）；相同
+scripts/、app/ 相对 80aeb909 的改动：2 files changed, 153 insertions(+), 19 deletions(-)——scripts/tests/page_wait_test.py、scripts/tests/ui_footprint_goto_team_test.py
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 7 4eedec91
+4eedec91 80aeb909 63eea6ba 12-13 03:21:09 Merge pull request #77 from CrepuscularIRIS/p10-r43-log
+63eea6ba a8f2b8ca 12-12 14:19:58 第 43 轮第四笔（复查 review43-2 的处置）：mut-5 改对（第一版是语法错）、改法记录可以重跑、几句说明改准；m34 重出；H-263、H-264
+a8f2b8ca a695af73 12-12 13:47:41 第 43 轮第三笔（只读审查的处置）：K-083 的判据脚本一句注释改准、补三条测试（13 → 16 条）；证据页 m34 重出并收审查结论；H-260 到 H-262
+a695af73 ae0bedae 12-12 12:50:39 第 43 轮第二笔（K-083 的证据和文档）：证据页 m34；KNOWN-ISSUES 里 K-083 挪到第三节留档；H-257 到 H-259
+ae0bedae faa6dbdf 12-12 12:26:17 K-083 修完（第 3 处）：goto_team 只到设置窗自己的左栏里找、只认左栏把 Team 标成当前页；等设置窗左栏的那一条也同样
+faa6dbdf e010848e 12-12 09:39:05 K-083（第 1、2 处钉住；第 3 处另记）：goto_team 的「只看可见的钮」「在可见的标题里找 Team」两条测试钉住；计数文件不再写死在 /tmp
+e010848e 80aeb909 12-12 11:45:38 第 43 轮第一笔（1/?）：PR #76 的合并记录和合并后的回测（证据 m33）；第 42 轮第三次复查 3 条不阻塞的处置
+```
+gh pr view 77 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"63eea6baa201810424de721dab9e811905487b30","mergeCommit":{"oid":"4eedec91c4eb482ae6f566de3eae37937660342e"},"mergedAt":"2026-12-12T19:21:10Z","number":77,"state":"MERGED"}
+```

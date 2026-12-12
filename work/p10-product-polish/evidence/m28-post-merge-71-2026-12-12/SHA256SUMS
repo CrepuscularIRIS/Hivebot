@@ -1,0 +1,8 @@
+6edc4ded266e834edbefe6a2f988891ed62d6b233999f33d926f70fad8fd14a6  ./README.md
+fd2d49b54a15068df994176cf1e7dcc0630a11024c612a7eace98eed864ccdc5  ./model-check-main.txt
+fb940317ea6a757262f10a382bc0c61121a20aff012c72fd4760efdff2600a90  ./patches/docs-r39a.py
+cf24ec4f1371940d5c18b285b14db8163f998d4217d8f6d4b53edbc2749aa8ea  ./patches/mk28.py
+ae74704f94d652e1aa240b382362106644fed745dc7dca1c89c55fd9d4938068  ./patches/msg-r39a.txt
+2c9a3d55e513170fdb2d332bea35583bdea205b5299da5b97f04e553b22ed412  ./patches/post-merge71.sh
+55ccc1fc64f9c81ec6eec5c35c1baa1aa4144184a79d1bfb2d6e04fd4bbca81d  ./patches/verify-r39.sh
+4e879445efe154afc1402539f4fb2f89875ff22b16bb7cdad30ad218bbc58e8f  ./pytest-main.txt

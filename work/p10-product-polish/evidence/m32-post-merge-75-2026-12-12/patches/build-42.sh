@@ -54,6 +54,13 @@ echo "docs-r42c --write $S：$(tail -n 1 $Q/docs-r42c.out)"
 if [ -n "$S" ]; then cp $Q/docs-r42c.out $Q/strict-c.txt; fi
 grep -v '已有' $Q/docs-r42c.out | tail -n 8
 python3 $Q/docs-r42c.py "$R" | tail -n 1
+# 4d) 第六个提交的文档（验收清单重跑、截图入库）
+if grep -qF '**重跑入库的验收清单（作者' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r42d.py "$R" --write $S > $Q/docs-r42d.out 2>&1 || { echo "docs-r42d 失败"; tail -n 8 $Q/docs-r42d.out; exit 1; }
+echo "docs-r42d --write $S：$(tail -n 1 $Q/docs-r42d.out)"
+if [ -n "$S" ]; then cp $Q/docs-r42d.out $Q/strict-d.txt; fi
+grep -v '已有' $Q/docs-r42d.out | tail -n 12
+python3 $Q/docs-r42d.py "$R" | tail -n 1
 echo "入库脚本相对 HEAD 的改动（应当只有这一次有意改的）："; git diff --stat HEAD -- "$M32/patches/" | tail -n 12
 # 5) 暂存、守卫、清单、扫暂存行
 git add -A

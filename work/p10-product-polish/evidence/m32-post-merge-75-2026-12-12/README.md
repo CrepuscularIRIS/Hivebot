@@ -20,7 +20,57 @@
 
 驱动的输出在 `driver.out`（第一行是「`scripts/ app/ 相对 51523a64 的改动：[]`」，末行是它的退出码）。**起跑时**：合并提交 f00298eb（PR #75；游离检出 /tmp/bot-wt/r41pm，跑之前 git status --porcelain 为空）；2026-12-12 07:54:52；负载 6.76 8.53 11.11。
 
-**没有重跑的**：入库的验收清单、20 单元、演示。这一笔相对 `51523a64` 只动文档和证据，`scripts/`、`app/` 没动；那一遍合并后的回测（PR #74）在 m31。
+**合并后那一遍没有重跑的**：入库的验收清单、20 单元、演示。这一笔相对 `51523a64` 只动文档和证据，`scripts/`、`app/` 没动。入库的验收清单在同一个提交上另跑了一遍，见下一节。
+
+## 2b. 入库的验收清单在 `f00298eb` 上重跑一遍（第 42 轮；08:21:51 起跑，08:44:32 收）
+
+驱动：`/tmp/r38-run/accept-run.sh`，在 `f00298eb` 的干净检出上；第 11、12 步 clone 的是公开仓库当时的主干（`ACCEPT_CLONE_URL=https://github.com/CrepuscularIRIS/Hivebot`，就是 `f00298eb`）。结果：`和期望一致的步骤：14；不一致的步骤：0`；`结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 08:44:32`；accept rc=0。原件：`accept/summary.txt`、`accept/run.out`、`accept/driver.out`，驱动的输出 `accept/accept-driver.out`。上一次整遍跑是第 40 轮在 `9cb10cef` 上（m30）；PR #74、#75 两次合并之后都没有重跑。
+
+| 步骤 | 结果 | 用时 |
+|---|---|---|
+| 01-pytest | rc=0（期望 0）一致 | 218 秒 |
+| 02-fresh-boot | rc=0（期望 0）一致 | 121 秒 |
+| 02b-settle | rc=0（期望 0）一致 | 11 秒 |
+| 03-startup-timing | rc=0（期望 0）一致 | 11 秒 |
+| 04-exit-code-4 | rc=4（期望 4）一致 | 63 秒 |
+| 04b-settle | rc=0（期望 0）一致 | 30 秒 |
+| 05-crash-recovery | rc=0（期望 0）一致 | 163 秒 |
+| 06-idle-look | rc=0（期望 0）一致 | 94 秒 |
+| 07-ui-footprint | rc=0（期望 0）一致 | 43 秒 |
+| 08-fresh-boot-fi | rc=0（期望 0）一致 | 106 秒 |
+| 09-provision-fi | rc=0（期望 0）一致 | 1 秒 |
+| 10-fault-injection | rc=0（期望 0）一致 | 103 秒 |
+| 11-clean-install-walk | rc=0（期望 0）一致 | 164 秒 |
+| 12-demo | rc=0（期望 0）一致 | 228 秒 |
+
+第 1 步（全量）：`470 passed, 11 subtests passed in 217.12s (0:03:37)`。第 11 步（干净安装实走）：走查自计从 clone 到就绪 `T+159.4`；`08:40:41 T+159.4 RESULT: PASS on DS-Bot 0.4.7（repo f00298e；Ubuntu 24.04.5 LTS；运行目录 /tmp/r42-run/accept/ac1-run`。
+
+## 2c. 这一遍留下的 20 张界面截图
+
+都是这一遍各步截的（第 40 轮那 20 张在 m31；图里的时刻是各图自己带的，机器当地时间）。作者逐张亲眼看过，说明写在表里；尺寸：foot 三张 1319×859，其余 1320×860。
+
+| 文件 | 哪一步 | 画的是什么 |
+|---|---|---|
+| `shots/clean-install/01-first-screen.png` | 第 11 步 11-clean-install-walk（干净安装实走）；`ac1-walk.sh` | 装好第一次打开、还没有模型：左栏只有 Chief（Chief of Staff，角标是问号），没有「SuperAgent 记账」；顶栏 DS Bot、搜索、带 1 的云朵、+、书签；Chief 说「Hi, I'm Chief. I don't have a model yet. How do you want to set one up?」，下面两个按钮「Sign in to DeepSeek」「Open settings to set up a custom model」；输入框「Pick a model and Chief can start.」 |
+| `shots/clean-install/02-first-screen-with-key.png` | 第 11 步 11-clean-install-walk（干净安装实走）；`ac1-walk.sh` | 带着 key 启动后的第一屏：左栏多了「SuperAgent 记账」；Chief 说「Hi, I'm Chief. Pick a model for me first. You can change it later in my details.」，下面「LiteLLM (local)」、胶囊「glm-5.3-flash」、「Manage models」；输入框还是「Pick a model and Chief can start.」，Chief 的角标还是问号 |
+| `shots/clean-install/03-chief-opening.png` | 第 11 步 11-clean-install-walk（干净安装实走）；`ac1-walk.sh` | 选好模型之后 Chief 的开场（Today 8:40 AM）：「Hi! I'm Chief, your team's Chief of Staff — I'll run your Bot crew, delegate the work, and keep everything on track. Anything that needs a decision or a second pair of eyes, bring it to me. What would you like the team to help with first?」；Chief 的角标是星号；输入框「Message Chief」 |
+| `shots/demo/chief-opening-1.png` | 第 12 步 12-demo（演示 1 遍）；`scripts/demo/demo-run.sh` | 演示第一遍的开场，截图时还在流式输出：停在「Hi! I'm Chief, your Chief of Staff. I'll run your Bot team — creating specialists, routing work to them, and reporting back to you. Anything that needs a decision or coordination, bring it to me. What」（Chief 的角标是绿点带省略号，右下角是黑色的停止钮） |
+| `shots/demo/new-bot-1.png` | 第 12 步 12-demo（演示 1 遍）；`scripts/demo/demo-run.sh` | 演示里新建的 Recorder-A：左栏「Recorder-A On it…」，中间是它的聊天页（最上面一行是模糊的，看不清字），右边设置窗——Working folder 的 Folder 是「Team workspace」；Privacy 的 Private 关着（「Choose a working folder of its own first.」）；Instructions「What this Bot does」写的是「记录验收结果」；Capabilities「In catalog: the Bot loads this only when it needs it.」下面 verified-work、blast-radius 都是「In catalog」「Off」；Chief 的角标是星号；输入框「Message Recorder-A」，右下角是停止钮 |
+| `shots/demo/result-1.png` | 第 12 步 12-demo（演示 1 遍）；`scripts/demo/demo-run.sh` | 演示里拿到结果（群「You, Chief, Recorder-A」）：Chief（8:42 AM）「Hi! I've set up this group with Recorder-A on the team — it's ready to go. What would you like us to work on together here?」；用户（8:43 AM）「Chief 请派 Recorder-A 在团队工作区创建 classroom-A.txt，文件只写一行 HIVEBOT-A-OK。完成后请 Recorder-A 在本群回复文件名。」；Chief「收到！我把任务派给 Recorder-A：在团队工作区创建 classroom-A.txt，只写一行 HIVEBOT-A-OK，完成后由它汇报文件名。」和派活说明（「…创建后读回文件验证内容正确，然后回复文件名（classroom-A.txt）和验证结果。」）、「任务已派给 Recorder-A，等它完成后会直接汇报文件名。」；Recorder-A（8:43 AM）「收到任务，我这就创建 classroom-A.txt 并验证内容。」「文件已创建，现在读回验证内容。」「classroom-A.txt 已创建完成，验证通过：文件只有一行内容 HIVEBOT-A-OK，与要求一致。文件名：classroom-A.txt。」带一张「1 file changed +1 classroom-A.txt」的卡片；Chief（8:44 AM）「任务完成：Recorder-A 已在团队工作区创建 classroom-A.txt，读回验证通过，内容只有一行 HIVEBOT-A-OK。」；左栏「SuperAgent 记账」在，群里那一行写「Chief：任务已完成：Recorder-…」，Recorder-A 有蓝点 |
+| `shots/demo/after-uninstall-1.png` | 第 12 步 12-demo（演示 1 遍）；`scripts/demo/demo-run.sh` | 卸载增强包之后：左栏没有「SuperAgent 记账」了（左上只有 DS Bot、搜索、云朵、+、书签）；Chief（角标是星号）、群「You, Chief, Recorder-A」（Chief：任务已完成：Recorder-…）和 Recorder-A（明白了 — 我的职责是记录验…）都还在；Chief 的页上是 8:43 AM 的开场「Hi! I'm Chief, your Chief of Staff. I'll run your Bot team — creating specialists, routing work to them, and reporting back to you. Anything that needs a decision or coordination, bring it to me. What would you like the team to help with first?」 |
+| `shots/crash/01-working.png` | 第 5 步 05-crash-recovery（崩溃恢复）；`m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh` | 引擎被停之前（Chief 的页）：8:26 AM「TEAM_TOOLS 已建好，现在把任务委派给它。」「Delegated to TEAM_TOOLS」「已委派给 TEAM_TOOLS（工单 #W1），让它创建 boot-check.txt 并写内容 ok。结果回来我会立刻告诉你。」「Reply from TEAM_TOOLS」下面三张灰点的「Stopped」卡片、中间一行「Picked up its work after a restart」（这个 home 里前几遍留下的）；用户 8:27 AM 问「In one short line: who are you and what do you run for me?」、8:29 AM 说「Delegate this to your existing worker Bot named TEAM_TOOLS … first run the shell command sleep 45, then create a file crash-1797082195.txt containing the word done in the team workspace.」；Chief 8:30 AM「I'm Chief, your Chief-of-Staff Bot — I run your DS Bot team by creating worker Bots like TEAM_TOOLS and routing their tasks.」「Delegated to TEAM_TOOLS as #W2 — it will sleep 45 first, then create crash-1797082195.txt with done. I'll report back when it finishes.」；左栏「SuperAgent 记账」在，TEAM_TOOLS「On it…」 |
+| `shots/crash/02-engine-stopped.png` | 第 5 步 05-crash-recovery（崩溃恢复）；`m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh` | 引擎被停之后的整屏提示：中间一张卡「The local engine stopped」「The local engine stopped unexpectedly while running. Try again; if it still fails, copy the details and report it.」，按钮 Try again、Copy details；背后是 Chief 的页，左栏「SuperAgent 记账」在，Chief 的角标是问号 |
+| `shots/crash/03-paused-delegation.png` | 第 5 步 05-crash-recovery（崩溃恢复）；`m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh` | 点 Try again、引擎回来之后（Chief 的页）：上面是这一遍的「Stopped」「Picked up its work after a restart」和 8:29、8:30 的派活（#W2）；下面一张卡片「#W2 Paused delegation from Chief to TEAM_TOOLS」「Paused for your decision」「Do this in order: (1) run the shell command 'sleep 45' exactly as-is; (2) after」，按钮 Cancel、View chat、Continue（蓝）；左栏 TEAM_TOOLS 的角标是绿点，Chief 的角标是问号 |
+| `shots/crash/04-recovered.png` | 第 5 步 05-crash-recovery（崩溃恢复）；`m3-crash-recovery-2026-12-08/scripts/crash-recovery-check.sh` | 点 Continue 之后（8:31 AM，Chief 的页）：上面还是这一遍的派活（#W2）；「Reply from TEAM_TOOLS」「TEAM_TOOLS 完成了 #W2：sleep 45 跑完后，已在团队工作区创建 crash-1797082195.txt，内容为 done，并读回验证无误 ✅」；左栏 TEAM_TOOLS 的角标是绿点，Chief 的角标是星号 |
+| `shots/fi/01-gateway-down.png` | 第 10 步 10-fault-injection（故障注入）；`scripts/fault-injection.sh` | 网关停了（Chief 的页，这个 home 里用的是中文）：上面「我是 Chief，你的 Bot 团队主管——我负责组建、调度和管理团队里的各个 Bot（比如刚完成 boot-check.txt 任务的 TEAM_TOOLS），替你分派活儿、把关结果。」；用户 8:36 AM 两次「Reply with exactly the word PONG and nothing else. Do not use any tools.」，中间 Chief 答过一次「PONG」；第二次下面「Retried (5/5) after 8s」和红点「Could not reach the model service.」，按钮 Retry、Technical details；左栏「SuperAgent 记账」在 |
+| `shots/fi/02-gateway-back-retry.png` | 第 10 步 10-fault-injection（故障注入）；`scripts/fault-injection.sh` | 网关回来、点 Retry 之后：失败的那一轮下面写「Went on after the failed turn」，接着答了 PONG（8:37 AM）；上面 8:36 的 PONG、Retried (5/5) after 8s、红点 Could not reach the model service. 和 Technical details 都还在（不再有 Retry 钮） |
+| `shots/fi/03-wrong-key.png` | 第 10 步 10-fault-injection（故障注入）；`scripts/fault-injection.sh` | key 错：8:37 AM 再问一次，下面红点「LiteLLM (local) refused this request (400).」，灰框里是网关的原话「No connected db.」，按钮 Retry、Technical details——看不出是 key 的问题（KNOWN-ISSUES 的 K-030 记着，健康检查 scripts/model-check.sh 会点明）；左栏「SuperAgent 记账」在 |
+| `shots/foot/01-agent-presets.png` | 第 7 步 07-ui-footprint（界面核对）；`m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh` | 设置 → Agent presets（1319×859）：Built-in 四张卡——Standard mode（蓝框，「✓ New task default」）、PTC mode、Minimal mode、Creator mode，各带「Set as new task default」（默认那张没有）和「View configuration」；Custom 一栏是「+ Let the agent help me create a preset」；左栏 Engine 下只有 Agent presets；没有插件的预设 |
+| `shots/foot/02-plugins.png` | 第 7 步 07-ui-footprint（界面核对）；`m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh` | 设置 → Plugins（1319×859）：「5 installed」；Installed plugins 里 SuperAgent「Hivebot's record-keeping plugin for your Bot tea…」，开关开着（蓝）；上面 Browser control 一栏 Read-only Browser「In use」，Playwright 四项「Use」，Chrome DevTools MCP「External window」「Use」 |
+| `shots/foot/03-bot-preset-dropdown.png` | 第 7 步 07-ui-footprint（界面核对）；`m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh` | 设置 → Team → TEAM_TOOLS（Worker: file & shell）：Agent preset 下拉展开，五项 DS Bot default (Standard)（打勾）、Standard mode、PTC mode、Minimal mode（红字「DS Bot needs the Bot's own prompt, which this preset replaces.」）、Creator mode；选的是「DS Bot default (Standard)」；Working folder 的 Folder 是「Team workspace」 |
+| `shots/idle/02-worker-page.png` | 第 6 步 06-idle-look（空闲的时候）；`m2-idle-look-2026-12-08/scripts/idle-look-check.sh` | TEAM_TOOLS 干活时（8:26 AM 开场「Hi! I'm TEAM_TOOLS, your file & shell worker…」）：NEW 分隔线下「Message from Chief」「Message from a Bot」「Message from Chief」，下面一个头像「12s」；左栏「SuperAgent 记账」在，TEAM_TOOLS「On it…」；右下角是停止钮 |
+| `shots/idle/03-chief-page.png` | 第 6 步 06-idle-look（空闲的时候）；`m2-idle-look-2026-12-08/scripts/idle-look-check.sh` | Chief 的页：上一屏滚上去的「并读回验证无误 ✅」；用户问「Take your time and answer in five short bullet points…」，Chief 答五点；8:32 AM 用户说「Delegate this to your existing worker Bot named TEAM_TOOLS … do not create or rename any Bot: first run the shell command sleep 40, then create a file idle-look-1797082358.txt …」；Chief「I'll hand this to TEAM_TOOLS now.」「Delegated to TEAM_TOOLS as work #W3: it will run sleep 40 first, then create idle-look-1797082358.txt in the team workspace with the word done. I'll report back when it finishes.」；左栏 TEAM_TOOLS「On it…」，Chief 的角标是星号 |
+| `shots/idle/04-idle-after.png` | 第 6 步 06-idle-look（空闲的时候）；`m2-idle-look-2026-12-08/scripts/idle-look-check.sh` | 活干完之后：还是 TEAM_TOOLS 的页，没有「On it…」和计时了；左栏 TEAM_TOOLS 回到「Hi! I'm TEAM_TOOLS, your file…」，Chief 的角标是绿点；「SuperAgent 记账」还在 |
 
 ## 3. 第 41 轮第二次复查（review-r41a，在 `df62f178` 上）
 
@@ -52,10 +102,12 @@
 
 | 文件 | 是什么 |
 |---|---|
+| accept/ | 第 42 轮在 `f00298eb` 上重跑的那一遍入库的验收清单：summary.txt（14 步的结果）、run.out（清单自己的输出）、driver.out（起跑和收尾时的 Xvfb、负载）、accept-driver.out（驱动的输出，末行是退出码）；试验目录（ac1-run、demo-run、trial、trial-fi）和这一遍 shots/ 里除 PNG 之外的日志没有入库 |
+| shots/ | 20 张 PNG，分六个目录；每个目录是清单的一步（第 2c 节的表）；`patches/mk32.py` 给每张记了入库时的 sha256 前 16 位 |
 | pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt、verify.stdout、verify-r41.out、pr-merge.json | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 `post-merge-full.sh`、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |
 | merge.txt | 合并记录（mk32.py 用 git 和 pr-merge.json 生成） |
 | reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书） |
-| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
+| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；docs-r42d.py（第六个提交的文档脚本（验收清单重跑的结果、截图入库、复查结果））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；msg-r42d.txt（第六个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
 
 ## 复现
 

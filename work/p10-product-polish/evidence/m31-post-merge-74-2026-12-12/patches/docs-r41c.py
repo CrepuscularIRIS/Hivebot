@@ -5,7 +5,6 @@
 """
 import io, os, re, subprocess, sys
 assert ("用法：" + os.path.basename(__file__)) in __doc__, ("用法行里的脚本名和文件对不上", os.path.basename(__file__))
-assert ("用法：" + os.path.basename(__file__)) in __doc__, ("用法行里的脚本名和文件对不上", os.path.basename(__file__))
 R = sys.argv[1].rstrip("/")
 WRITE = "--write" in sys.argv
 STRICT = "--strict-first" in sys.argv

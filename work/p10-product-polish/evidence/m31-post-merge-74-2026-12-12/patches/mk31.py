@@ -78,19 +78,22 @@ SRC = [("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.tx
        ("patches/mk31.py", Q + "mk31.py"), ("patches/docs-r41a.py", Q + "docs-r41a.py"), ("patches/build-41.sh", Q + "build-41.sh"),
        ("patches/verify-r41.sh", Q + "verify-r41.sh"), ("patches/msg-r41a.txt", Q + "msg-r41a.txt"),
        ("patches/docs-r41b.py", Q + "docs-r41b.py"), ("patches/msg-r41b.txt", Q + "msg-r41b.txt"),
-        ("patches/docs-r41c.py", Q + "docs-r41c.py"), ("patches/msg-r41c.txt", Q + "msg-r41c.txt")] + SHOTS
+        ("patches/docs-r41c.py", Q + "docs-r41c.py"), ("patches/msg-r41c.txt", Q + "msg-r41c.txt"),
+        ("patches/docs-r41d.py", Q + "docs-r41d.py"), ("patches/msg-r41d.txt", Q + "msg-r41d.txt")] + SHOTS
 # 这两个要等这一页的 patches/ 有了才跑得出（cleanup-guard.sh 扫的就是这一页），所以先不要求在
 LATER = [("patches/cleanup-guard.sh", Q + "cleanup-guard.sh"), ("cleanup-guard.txt", Q + "cleanup-guard.txt")]
 WHERE = dict(SRC + LATER)
 ALL = SRC + [x for x in LATER if os.path.isfile(x[1])]
 DESC = {"mk31.py": "入库和写这一页", "docs-r41a.py": "改文档的脚本", "build-41.sh": "入库脚本（往 reviews/ 放新文件之前先查目标路径）",
-        "verify-r41.sh": "核对文档脚本：从 51523a64 按入库的顺序重放，五个文档要和提交里的逐字节相同（头一版干跑的顺序错，第四个提交改正）", "msg-r41a.txt": "提交说明",
+        "verify-r41.sh": "核对文档脚本：从 51523a64 按入库的顺序重放，五个文档要和提交里的逐字节相同（头一版干跑的顺序错，第四个提交改正；输出目录沿用上一遍时会误报，第五个提交改正）", "msg-r41a.txt": "提交说明",
         "docs-r41b.py": "第二个提交里处置只读审查的文档脚本（起跑时先查自己的用法行）", "msg-r41b.txt": "第二个提交的提交说明",
         "docs-r41c.py": "第四个提交的文档脚本（只往 work/LOG.md 加一段）", "msg-r41c.txt": "第四个提交的提交说明",
+        "docs-r41d.py": "第五个提交的文档脚本（复查 4 条不阻塞的处置；H-234、H-235）", "msg-r41d.txt": "第五个提交的提交说明",
         "cleanup-guard.sh": "清理 /tmp 之前对账用：列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（H-232 之后加的）"}
 REV = {"recheck40-4.md": "第 40 轮第五个提交（23f98d44）的复查结论（review-r40a）", "recheck40-4-prompt.md": "它的任务书",
+       "recheck-1.md": "这一页第三、四个提交（b76d0504、cd8975ed）的复查结论（review-r41a）", "recheck41-1-prompt.md": "它的任务书",
        "review-1.md": "这一页（PR #75 第一笔，301be4ee）的只读审查结论（review-r41a）", "review41-1-prompt.md": "它的任务书"}
-REV_SHA = {"recheck40-4.md": "84ffe434bbda7aee", "recheck40-4-prompt.md": "7ee9541d96bcf520", "review-1.md": "39fc9bdfd9946157", "review41-1-prompt.md": "c66f381aecdb914e"}
+REV_SHA = {"recheck40-4.md": "84ffe434bbda7aee", "recheck40-4-prompt.md": "7ee9541d96bcf520", "review-1.md": "39fc9bdfd9946157", "review41-1-prompt.md": "c66f381aecdb914e", "recheck-1.md": "de117f8d5af9cee8", "recheck41-1-prompt.md": "30a4a22878da2515"}
 def _dup_keys(src):
     import ast
     dups = []
@@ -135,8 +138,10 @@ for g, _, _, ns in GROUP:
         w, h = png_size(R + "keep/shots40/" + g + "/" + n)
         assert (w, h) == ((1319, 859) if g == "foot" else (1320, 860)), (g, n, w, h)
 assert rd(R + "keep/recheck40-4.md").count(NL) == 49
+assert rd(R + "keep/recheck41-1.md").count(NL) == 45 and rd(R + "keep/recheck41-1.md").startswith("复查 PR #75 新进的两个提交 b76d0504、cd8975ed")
 assert rd(R + "keep/review41-1.md").count(NL) == 53 and rd(R + "keep/review41-1.md").startswith("被审的提交 " + BT + "301be4ee")
 REVIEW = rd(Q + "m31-review.txt").strip() if os.path.exists(Q + "m31-review.txt") else "还没有请。"
+RECHECK = rd(Q + "m31-recheck.txt").strip() if os.path.exists(Q + "m31-recheck.txt") else "还没有请。"
 def merge_text():
     L = ["PR #74（第 40 轮：K-085、K-084）的合并记录。mk31.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区（合并提交是 +08:00，作者的是 -05:00），换算过来才是机器当地时间。"]
     L.append("合并提交：" + git("rev-parse", MC) + "（提交时刻 06:17:33——下面 git log 那一行是 19:17:33 +0800；gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，即 06:17:34，差 1 秒）")
@@ -205,11 +210,13 @@ for g, step, script, ns in GROUP:
 A("")
 A("## 4. 改掉的一处；又出的一次错")
 A("")
-A("**改掉的一处（第五个提交复查的不阻塞那条）。** m30 的 " + T("patches/docs-r40f.py") + " 第 4 行的用法写成「用法：docs-r40e.py」：拼这个脚本时头一段是从 docs-r40e.py 取的，只换了说明的两行。照「第三个提交只改了它的说明」的先例就地改正一个词；m30 的 README（文件表里写明）和 SHA256SUMS 重出；核对脚本 " + T("verify-r40.sh") + "（六步）在改正之后那一笔的干净检出上重跑 PASS（" + T("verify-m30-six-step-2.out") + "；" + M30LINE + "）。记成 H-231。这一页自己的 " + T("patches/docs-r41a.py") + " 第 4 行犯了同一种错（写成了 docs-r40f.py），第二个提交改正；拼脚本的做法也改了：用法那一行按输出文件名生成（" + T("patches/build-docs.py") + "），新脚本起跑时先查自己的用法行。记成 H-233。")
+A("**改掉的一处（第五个提交复查的不阻塞那条）。** m30 的 " + T("patches/docs-r40f.py") + " 第 4 行的用法写成「用法：docs-r40e.py」：拼这个脚本时头一段是从 docs-r40e.py 取的，只换了说明的两行。照「第三个提交只改了它的说明」的先例就地改正一个词；m30 的 README（文件表里写明）和 SHA256SUMS 重出；核对脚本 " + T("verify-r40.sh") + "（六步）在改正之后那一笔的干净检出上重跑 PASS（" + T("verify-m30-six-step-2.out") + "；" + M30LINE + "）。记成 H-231。这一页自己的 " + T("patches/docs-r41a.py") + " 第 4 行犯了同一种错（写成了 docs-r40f.py），第二个提交改正；拼脚本的做法也改了：用法那一行按输出文件名生成（拼脚本 build-docs.py 放在 /tmp/r41-run，不入库），新脚本起跑时先查自己的用法行（头上已经有这句自查就不再加）。记成 H-233。")
 A("")
 A("**又出的一次错（第 40 轮收尾清理的时候；第一个提交之后、第二个提交之前自己查出来）。** 收尾清理时删了 /tmp/r39-run/postmerge40b/verify2/——那是 m30 入库的 " + T("patches/docs-r40d.py") + " 重放时要读的原件（三步版核对脚本自己写的 verify.out）。改正 docs-r40f.py 的用法行、提交了第一个提交（9eb7fa4d）之后，在它的干净检出上重跑 m30 的核对脚本，d 这一步 FileNotFoundError，整遍报了一次假的 FAIL。处置：库里 m30 的 " + T("verify-2.out") + " 是那一遍驱动标准输出的原样拷贝（9 行，带结论），从它恢复 verify2/verify.out。被删的原件多半比它少最后一句结论——那一版脚本不把结论写进 verify.out（同一遍驱动第一遍留下的 verify.out 是 8 行、没有结论），那一版脚本没有留底，不能逐字节证明；重放不受影响（" + T("patches/docs-r40d.py") + " 只查其中两句话），恢复之后重跑，六个文档和提交里的逐字节相同。防再犯：清理之前先对一遍——" + T("patches/cleanup-guard.sh") + " 列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（作者这一次对 m30、m31 跑的输出在 " + T("cleanup-guard.txt") + "）；「不在了」的每一行都要确认没有脚本在重放时要读它。记成 H-232。")
 A("")
 A("**入库的核对脚本改正一次（第四个提交）。** 第三个提交入库的 verify-r41.sh 头一版把 docs-r41a 的干跑排在 docs-r41b 写入之后——docs-r41a 只认 51523a64 里和它自己写的行，这一跑必然 AssertionError、整遍 FAIL（在那个提交的干净检出上跑出来的）。改成 a 严跑、a 干跑、b 严跑、b 干跑、c 严跑、c 干跑，再比五个文档；每一步的期望写在脚本里（step 函数）。")
+A("")
+A("**入库的核对脚本又改正一次（第五个提交）。** 第四个提交入库的 verify-r41.sh 不清输出目录里上一遍的 verify.out，mk31 那一步只在整个文件里找「rc=0」那一行——同一个输出目录用第二次时，mk31 失败也会报 PASS（复查的人用只拦 mk31.py 的垫片造出来的；作者的两遍都用了新目录，记下的结果不受影响）。改成一开始清空 verify.out，每一步只看当遍的退出码和当遍那一行。记成 H-235。")
 A("")
 A("## 5. 只读审查")
 A("")
@@ -221,6 +228,10 @@ A("")
 A("这一页（PR #75 第一笔）自己的只读审查（在 " + T(SH2) + " 上）：")
 A("")
 A(REVIEW)
+A("")
+A("对第三、四个提交（" + T("b76d0504") + "、" + T("cd8975ed") + "）的复查（recheck41-1，在 " + T("cd8975ed") + " 上）：")
+A("")
+A(RECHECK)
 A("")
 A("## 文件表")
 A("")
@@ -241,7 +252,7 @@ A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
 A("# m30 的六个文档从 c9c39f0e 重放：只在 9eb7fa4d（第 40 轮结束时的文档）的干净检出里跑才 PASS——它拿六个文档和 HEAD 比，在这个提交里五份又被第 41 轮改过")
 A("bash work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/patches/verify-r40.sh <9eb7fa4d 的干净检出> /tmp/m30-verify")
-A("bash work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/patches/verify-r41.sh . /tmp/m31-verify   # 这一轮的五个文档从 51523a64 重放（要 /tmp/r39-run、/tmp/r41-run 在）")
+A("bash work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/patches/verify-r41.sh . /tmp/m31-verify   # 这一轮的五个文档从 51523a64 按入库的顺序重放（要 /tmp/r39-run、/tmp/r41-run 在；输出目录可以沿用，脚本一开始会清空 verify.out）")
 A(FENCE)
 A("")
 A("截图是 PNG，内容只能亲眼看：按第 3 节的表逐张打开对。")

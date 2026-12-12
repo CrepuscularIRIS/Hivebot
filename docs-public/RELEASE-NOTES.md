@@ -2,8 +2,8 @@
 
 - **对你的影响**：没有变化。这一笔只动文档和证据：产品代码、安装器、教程、判据脚本、测试都没动。
 - **做了什么**：记下 PR #74 的合并（合并提交 `51523a64`）和合并后的回测；第 40 轮验收清单留下的 20 张界面截图入库——我们加在界面上的只有左栏「SuperAgent 记账」和设置 → Plugins 里的 SuperAgent 开关，卸载之后第一处没有了；改正证据页里两个脚本用法行写错的文件名。
-- **重跑**：在 `51523a64` 的干净检出上全量 `470 passed, 11 subtests passed in 218.41s (0:03:38)`、model_check pass=15 fail=0、定向（clone 失败那 10 条加三个文档守卫）`76 passed, 7 subtests passed in 5.49s`、入库的核对脚本 PASS（`work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/`）。
-- **只读审查**（PR #75）：通过，阻塞 0 条、不阻塞 6 条（m31 的 `reviews/review-1.md`）——都是文档和脚本说明里的小出入，第二个提交处置；它的复查见 PR #75 正文。
+- **重跑**：在 `51523a64` 的干净检出上全量 `470 passed, 11 subtests passed in 218.41s (0:03:38)`、model_check pass=15 fail=0、定向（clone_source_test.py 整份 39 条加三个文档守卫 37 条）`76 passed, 7 subtests passed in 5.49s`、入库的核对脚本 PASS（`work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/`）。
+- **只读审查**（PR #75）：通过，阻塞 0 条、不阻塞 6 条（m31 的 `reviews/review-1.md`）——都是文档和脚本说明里的小出入，第二个提交处置；复查（在 cd8975ed 上）不阻塞通过，阻塞 0 条、不阻塞 4 条，第五个提交处置；见 PR #75 正文。
 - **没做的**：K-083 还没修；主工作区还没有快进；重放要读的原件只在 /tmp 下，从这一轮起每轮收尾打包一份到家目录（PLAN 里记着）；PR #29（Windows 11 真机实测的交付）要不要并主线，等用户答复。
 
 ## 2026-12-12 · clone 失败时 git 报错里的令牌不再进输出（K-085）；文档守卫钉住「PLAN 和更新说明真的被查」（K-084）

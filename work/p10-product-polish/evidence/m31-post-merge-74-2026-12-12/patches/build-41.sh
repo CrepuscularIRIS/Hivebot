@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 第 41 轮第一笔的入库（在 51523a64 之上跑；可以重跑：已经一样的不动，有一份不一样的就拒绝）。哪一步失败就停。
-# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a、docs-r41b、docs-r41c → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
+# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a、docs-r41b、docs-r41c、docs-r41d → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
 set -euo pipefail
 R="$1"; cd "$R"
 E=work/p10-product-polish/evidence
@@ -28,6 +28,8 @@ put reviews/recheck40-4.md $run/keep/recheck40-4.md
 put reviews/recheck40-4-prompt.md $run/keep/recheck40-4-prompt.md
 put reviews/review-1.md $run/keep/review41-1.md
 put reviews/review41-1-prompt.md $run/keep/review41-1-prompt.md
+put reviews/recheck-1.md $run/keep/recheck41-1.md
+put reviews/recheck41-1-prompt.md $run/keep/recheck41-1-prompt.md
 # 4) m31 重出；清理之前对账的输出（H-232）也收进来
 python3 $Q/mk31.py "$R" --write | tail -n 1
 if [ ! -s $Q/cleanup-guard.txt ]; then
@@ -55,6 +57,13 @@ echo "docs-r41c --write $S：$(tail -n 1 $Q/docs-r41c.out)"
 if [ -n "$S" ]; then cp $Q/docs-r41c.out $Q/strict-c.txt; fi
 grep -v '已有' $Q/docs-r41c.out | tail -n 6
 python3 $Q/docs-r41c.py "$R" | tail -n 1
+# 5d) 第五个提交的文档（复查 4 条不阻塞的处置）
+if grep -qF '**处置（第五个提交）。** 4 条都改掉' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第 40 轮也有「处置（第五个提交）」一段，连正文的开头一起认     # 第 40 轮也有「处置（第五个提交）」一段，认正文
+python3 $Q/docs-r41d.py "$R" --write $S > $Q/docs-r41d.out 2>&1 || { echo "docs-r41d 失败"; tail -n 6 $Q/docs-r41d.out; exit 1; }
+echo "docs-r41d --write $S：$(tail -n 1 $Q/docs-r41d.out)"
+if [ -n "$S" ]; then cp $Q/docs-r41d.out $Q/strict-d.txt; fi
+grep -v '已有' $Q/docs-r41d.out | tail -n 12
+python3 $Q/docs-r41d.py "$R" | tail -n 1
 # 6) 暂存、守卫、清单、扫暂存行
 git add -A
 guards | tee $Q/guard.txt

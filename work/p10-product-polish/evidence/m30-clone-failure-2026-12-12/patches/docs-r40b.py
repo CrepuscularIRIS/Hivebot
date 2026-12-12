@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """第 40 轮的文档（收尾那一笔，PR #74）：全量和清单的结果、只读审查的结论。
-先跑 docs-r40a.py（第一笔），再跑这一个。要改的行从 SA（第一笔 9cb10cef）里取；幂等；--strict-first 时第一遍不许出现「已有」。
+先跑 docs-r40a.py（第一笔），再跑 docs-r40c.py（第二个提交里处置只读审查的那一部分），最后跑这一个。要改的行从 SA（第一笔 9cb10cef）里取；幂等；--strict-first 时第一遍不许出现「已有」。
 数从 /tmp/r39-run/postmerge40/ 的输出里读；只读审查的话从 /tmp/r39-run/r40-review.json 读（log、rn、plan、key 四项）。
 用法：docs-r40b.py <检出> [--write] [--strict-first]
 """

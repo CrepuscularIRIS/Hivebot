@@ -1,0 +1,10 @@
+scripts/ app/ 相对 4eedec91 的改动：[]
+清单和判据脚本所在的目录相对 4eedec91 改了的文件数：0（0 就是清单不用重跑的依据）
+全量：478 passed, 11 subtests passed in 218.38s (0:03:38) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.24s guards rc=0 
+核对脚本：树外原件的核对：rc=0；EXT TEST: PASS VERIFY RESULT: PASS verify-r39 rc=0 
+清单：12 个目录 rc=0
+检出是否干净：[] 负载 6.57 6.58 6.65 16:47:34
+POST-MERGE RESULT: PASS
+driver rc=0

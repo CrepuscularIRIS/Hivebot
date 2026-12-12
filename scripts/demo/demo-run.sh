@@ -7,7 +7,8 @@
 #   仓库从哪里 clone：默认是公开仓库 https://github.com/CrepuscularIRIS/Hivebot。要测的是某一个提交时，设 DEMO_CLONE_URL=<本地检出的路径或别的地址>——
 #   结论行里的 repo 是 clone 到的那个提交；不设的话测到的是公开仓库当时的主干，不一定是你手上这一份（第 35 轮，验收子代理指出）。
 #   输出里怎么称呼这个地址见 scripts/lib/clone-source.sh（本地的路径、带着用户名或令牌的地址不写——以前这一行原样写地址）；
-#   clone 失败而地址不进输出时，不收 git 的报错（里面带着地址），改收一句。
+#   clone 失败而地址不进输出时，不收 git 的报错（里面带着地址），改收一句；地址可以写、可报错里出现了带着用户名、令牌、查询串或片段的地址
+#   （服务器把它重定向过去的，K-085），也不收。
 # 退出码：0 每一遍都通过；1 跑完了、有判据不过；2 用法或前提不成立（包括这台机器上已经有 DS-Bot 在运行、调试口被占用）；3 缺 key 或缺文件；4 中途没跑完（不能当通过）。取不到等窗口的库（scripts/lib/wait-window.sh）时，安装实走那一页起不来，
 #         经判定库的出口报 RESULT: ABORTED、退出码 4——什么都没起，不会当通过（不是 2：模拟机里那份脚本的退出码被出口统一接管了）。
 # 全过程写 <运行目录>/demo.log（屏幕上也看得到）；每遍的安装 / 健康检查 / 撤销的原始输出在 steps/，主路径的输出和截图在 run-N/main-path/。最后一行 RESULT: PASS|FAIL|ABORTED|REFUSED on DS-Bot <版本> × <遍数>（repo <短 sha>；<os>；…）——由 scripts/lib/verdict.sh 出（第 21 轮起）。
@@ -109,7 +110,7 @@ T=$(now)
 CLONE_HOME="$RUN/home0"; rm -rf "$CLONE_HOME"; mkdir -p "$CLONE_HOME/tmp" "$CLONE_HOME/run"
 cp "$APPIMAGE" "$CLONE_HOME/$APP"
 user 'cd "$1" && git clone -q "$2" Hivebot && cd Hivebot && git log --format=%h -1' "$CLONE_HOME" "$DEMO_CLONE_URL" > "$STEPS/00-clone.txt" 2>&1; rc=$?   # 报错也收进文件：下面那行要引它
-[ "$rc" = 0 ] || [ "$CLONE_KIND" = "$DEMO_CLONE_URL" ] || clone_failed_note "$rc" "$CLONE_KIND" > "$STEPS/00-clone.txt"   # 失败了，而地址不进输出：git 的报错里带着地址，不收，改收一句
+[ "$rc" = 0 ] || { [ "$CLONE_KIND" = "$DEMO_CLONE_URL" ] && clone_stderr_safe "$STEPS/00-clone.txt"; } || clone_failed_note "$rc" "$CLONE_KIND" > "$STEPS/00-clone.txt"   # 失败了，而地址不进输出：git 的报错里带着地址，不收，改收一句
 CLONE_S=$(since "$T")
 REPO_SHA="$(tail -n 1 "$STEPS/00-clone.txt" 2>/dev/null)"
 if [ "$rc" = 0 ] && [ -n "$REPO_SHA" ]; then ok "clone 好了（$CLONE_S 秒；提交 $REPO_SHA）"; else bad "clone 失败 rc=$rc：$(tail -n 2 "$STEPS/00-clone.txt" | tr '\n' ' ' | cut -c1-160)"; v_abort "准备阶段失败，后面的步骤没法走"; fi

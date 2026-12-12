@@ -51,4 +51,4 @@ python3 patches/mk29.py <仓库> --write
 
 ## 只读审查
 
-日志提交的第一个提交（2fcea2a2）请了一次只读审查（review-r39c；只审那一个提交）：不通过，阻塞合并 1 条、记录不阻塞 1 条；结论和任务书在 `reviews/review-4.md`、`reviews/review4-prompt.md`。阻塞的：work/LOG.md 第 39 轮「复查」那一段把复查结论的文件名写成 review-1.md（那是第一次复核的结论），应为 recheck-1.md。不阻塞的：docs-r39f.py、verify-r39.sh 在 m28、m29 的 patches/ 下各存一份。它重算过的数和事实都对得上，上一轮复查的两条不阻塞都落地（结论文件里列了）。处置（第二个提交）：改那一个词，docs-r39f.py 加一道自查（新段落里写的复核文件对着目录核）；m29 不再存那两份脚本。处置之后的这个提交还没有请复核。对第五笔 `c68f9fb5` 的复查结论在 m28 的 `reviews/recheck-1.md`。
+日志提交的第一个提交（2fcea2a2）请了一次只读审查（review-r39c；只审那一个提交）：不通过，阻塞合并 1 条、记录不阻塞 1 条；结论和任务书在 `reviews/review-4.md`、`reviews/review4-prompt.md`。阻塞的：work/LOG.md 第 39 轮「复查」那一段把复查结论的文件名写成 review-1.md（那是第一次复核的结论），应为 recheck-1.md。不阻塞的：docs-r39f.py、verify-r39.sh 在 m28、m29 的 patches/ 下各存一份。它重算过的数和事实都对得上，上一轮复查的两条不阻塞都落地（结论文件里列了）。处置（第二个提交）：改那一个词，docs-r39f.py 加一道自查（新段落里写的复核文件对着目录核）；m29 不再存那两份脚本。处置之后的这个提交（3f4d5fab）请了复查，通过（review-r39c；阻塞 0 条、不阻塞 1 条，不阻塞的那一条是自查只核文件名、不核目录；结论和任务书入 m30 的 reviews 目录）。对第五笔 `c68f9fb5` 的复查结论在 m28 的 `reviews/recheck-1.md`。

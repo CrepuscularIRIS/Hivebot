@@ -1,0 +1,8 @@
+# mut-5：认成功那一条拿掉可见过滤：.find(e => e.getClientRects().length > 0) 换成 .find(() => true)（review-r43a 的变异 mA；补测试之前活着）
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 a770fbb49cfc85ad；改好的那一份 3ca822c691636ca0）；在 /tmp/bot-wt/r42 上跑；2026-12-12 14:12:30
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+语法检查：输出里没有 SyntaxError
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_a_hidden_button_marked_as_the_current_page_does_not_count
+1 failed, 35 passed in 16.59s
+结论：该红的都红了

@@ -1,0 +1,10 @@
+# mut-3：成功的条件不认 aria-current：左栏里有一项叫 Team 就算
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 d8fd2b9ed5fd4d0b；改好的那一份 3ca822c691636ca0）；在 /tmp/bot-wt/r42 上跑；2026-12-12 14:11:55
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+语法检查：输出里没有 SyntaxError
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_a_hidden_button_marked_as_the_current_page_does_not_count
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_success_means_the_settings_left_nav_marks_team_as_the_current_page
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_success_needs_the_left_nav_to_say_team
+3 failed, 33 passed in 16.53s
+结论：该红的都红了

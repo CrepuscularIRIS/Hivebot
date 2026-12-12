@@ -1,0 +1,24 @@
+[12:15:52] base: DS-Bot 0.4.7（repo faa6dbdf；试验目录 /tmp/r43-run/k083/trial；home /tmp/r43-run/k083/trial/home-fresh；端口 9348；显示号 :96）
+[12:15:52] goto_team 那一段的 sha256 前 16 位：48c881cd20af0da4
+[12:15:52] home 里的成员：Chief Team TeamTools
+home 里已经有叫 Team 的成员，这一遍不再建
+[12:15:56] 界面起来了：{"ok":true,"waitMs":3072,"title":"Chief — DS Bot","pick":false,"update":false,"privacy":false,"textlen":63}
+open1 {"page":"Overview","teamHead":true,"heads":["Overview","Team"],"memberRows":["Delegated to","Chief","TeamTools","Team","Models","Connect","Last 7 days","Scheduled tasks"],"botDetail":true,"dialogOpen":true}
+cands.c1 {"n":3,"c":[{"i":0,"zone":"sidebar","x":12,"y":256,"w":255,"lines":["Team","Got it — my job now is 记录验收结果 (recording acceptance results). Have an acceptance to record? Just share the details (what was accepted, pass/fail, any notes) and I'll log them."],"anc":"div[role=region].bt-list < div.bt-side < div.bt-leftcol"},{"i":1,"zone":"dialog-left","x":121,"y":322,"w":187,"lines":["Team","3"],"anc":"nav.bt-settings-nav < div.bt-settings-rail < div[role=dialog].bt-settings < div.bt-settings-layer"},{"i":2,"zone":"dialog-content","x":657,"y":174,"w":146,"lines":["Team","glm-5.3-flash"],"anc":"div.bt-ov-team < section.bt-ov-section < div.bt-settings-scroll.bt-settings-page < div.bt-settings-main < div[role=dialog].bt-settings"}]}
+lastpoint.c1 {"pick":"last","x":729,"y":232,"here":"Team / glm-5.3-flash"}
+before.c1 {"page":"Overview","teamHead":true,"heads":["Overview","Team"],"memberRows":["Delegated to","Chief","TeamTools","Team","Models","Connect","Last 7 days","Scheduled tasks"],"botDetail":true,"dialogOpen":true}
+goto.c1 rc=0
+after.c1 {"page":"Team","teamHead":true,"heads":["Team","Main Bots","All Bots · 3","Group chats · 0"],"memberRows":["Delegated to","Chief","TeamTools","Team"],"botDetail":true,"dialogOpen":true}
+cands.c2 {"n":4,"c":[{"i":0,"zone":"sidebar","x":12,"y":256,"w":255,"lines":["Team","Got it — my job now is 记录验收结果 (recording acceptance results). Have an acceptance to record? Just share the details (what was accepted, pass/fail, any notes) and I'll log them."],"anc":"div[role=region].bt-list < div.bt-side < div.bt-leftcol"},{"i":1,"zone":"dialog-left","x":122,"y":322,"w":187,"lines":["Team","3"],"anc":"nav.bt-settings-nav < div.bt-settings-rail < div[role=dialog].bt-settings < div.bt-settings-layer"},{"i":2,"zone":"dialog-content","x":613,"y":214,"w":100,"lines":["Team"],"anc":"div[role=group].bt-main-bots < div.bt-set-card < section.bt-set-section < section.bt-set-part < div.bt-settings-scroll.bt-settings-page"},{"i":3,"zone":"dialog-content","x":351,"y":427,"w":758,"lines":["Team","glm-5.3-flash"],"anc":"div.bt-set-card < section.bt-set-section < section.bt-set-part < div.bt-settings-scroll.bt-settings-page < div.bt-settings-main"}]}
+lastpoint.c2 {"pick":"last","x":730,"y":454,"here":"Team"}
+before.c2 {"page":"Team","teamHead":true,"heads":["Team","Main Bots","All Bots · 3","Group chats · 0","Scheduled tasks · 0"],"memberRows":["Delegated to","Chief","TeamTools","Team"],"botDetail":true,"dialogOpen":true}
+goto.c2 rc=0
+after.c2 {"page":"Team","teamHead":true,"heads":["Team","Main Bots","All Bots · 3","Group chats · 0","Scheduled tasks · 0"],"memberRows":["Delegated to","Chief","TeamTools","Team"],"botDetail":true,"dialogOpen":true}
+closed {"page":"","teamHead":false,"heads":[],"memberRows":["Delegated to"],"botDetail":false,"dialogOpen":false}
+open2 {"page":"Overview","teamHead":true,"heads":["Overview","Team"],"memberRows":["Delegated to","Chief","TeamTools","Team","Models","Connect","Last 7 days","Scheduled tasks"],"botDetail":true,"dialogOpen":true}
+cands.c3 {"n":3,"c":[{"i":0,"zone":"sidebar","x":12,"y":256,"w":255,"lines":["Team","Got it — my job now is 记录验收结果 (recording acceptance results). Have an acceptance to record? Just share the details (what was accepted, pass/fail, any notes) and I'll log them."],"anc":"div[role=region].bt-list < div.bt-side < div.bt-leftcol"},{"i":1,"zone":"dialog-left","x":121,"y":322,"w":187,"lines":["Team","3"],"anc":"nav.bt-settings-nav < div.bt-settings-rail < div[role=dialog].bt-settings < div.bt-settings-layer"},{"i":2,"zone":"dialog-content","x":657,"y":174,"w":146,"lines":["Team","glm-5.3-flash"],"anc":"div.bt-ov-team < section.bt-ov-section < div.bt-settings-scroll.bt-settings-page < div.bt-settings-main < div[role=dialog].bt-settings"}]}
+lastpoint.c3 {"pick":"last","x":729,"y":232,"here":"Team / glm-5.3-flash"}
+before.c3 {"page":"Overview","teamHead":true,"heads":["Overview","Team"],"memberRows":["Delegated to","Chief","TeamTools","Team","Models","Connect","Last 7 days","Scheduled tasks"],"botDetail":true,"dialogOpen":true}
+goto.c3 rc=0
+after.c3 {"page":"Team","teamHead":true,"heads":["Team","Main Bots","All Bots · 3","Group chats · 0","Scheduled tasks · 0"],"memberRows":["Delegated to","Chief","TeamTools","Team"],"botDetail":true,"dialogOpen":true}
+[12:16:18] done：读数在上面；截图在 /tmp/r43-run/k083/out/case3-after

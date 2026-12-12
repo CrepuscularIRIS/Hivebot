@@ -1,0 +1,16 @@
+PR #76（第 42 轮第一笔）的合并记录。mk33.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那一行带着提交自己的时区（合并提交是 +08:00），换算过来才是当地时间。
+合并提交：80aeb909f321ecd367be4f632e67b969d3ce6cf3（提交时刻 2026-12-13T00:15:40+08:00，就是当地的 11:15:40；gh 记的 mergedAt 是 2026-12-12T16:15:41Z，就是 11:15:41）
+父提交：f00298eb0064161ffffae6766dcb68ad17d04192（main，PR #75 的合并提交 f00298eb）、a9c0ee395ebd34061c397afbd6f8b44bb74d6e56（PR #76 的头 a9c0ee39）
+树：83ff1c7c926f98ad2fd0285648c3836a9c700834（合并提交）、83ff1c7c926f98ad2fd0285648c3836a9c700834（a9c0ee39）；相同
+scripts/、app/ 相对 f00298eb 的改动：没有（git diff --stat 为空）
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 4 80aeb909
+80aeb909 f00298eb a9c0ee39 12-13 00:15:40 Merge pull request #76 from CrepuscularIRIS/p10-r42-log
+a9c0ee39 aaaacc1e 12-12 11:00:41 第 42 轮第一笔（8/8）：第二次复查 5 条不阻塞的处置；来源清单的核对换成真能拦住的，闸的实测加到六条路
+aaaacc1e 2c286ca7 12-12 10:16:28 第 42 轮第一笔（7/7）：复查 6 条不阻塞的处置；文件表补回三个文件，入库脚本的闸加 trap
+2c286ca7 f299eb47 12-12 08:58:25 第 42 轮第一笔（6/6）：入库的验收清单在 f00298eb 上重跑（14 步一致）；这一遍的 20 张界面截图入 m32
+```
+gh pr view 76 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"a9c0ee395ebd34061c397afbd6f8b44bb74d6e56","mergeCommit":{"oid":"80aeb909f321ecd367be4f632e67b969d3ce6cf3"},"mergedAt":"2026-12-12T16:15:41Z","number":76,"state":"MERGED"}
+```

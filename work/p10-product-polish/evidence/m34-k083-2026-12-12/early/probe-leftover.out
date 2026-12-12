@@ -1,0 +1,10 @@
+跑之前 /tmp 下 ui-footprint-goto-team-*：0
+11 passed in 0.14s
+跑之后 /tmp 下 ui-footprint-goto-team-*：0
+TMPDIR 指到一个临时目录再跑一遍：
+11 passed in 0.16s
+那个 TMPDIR 里剩下的条目：0；/tmp 下 ui-footprint-goto-team-*：0
+模拟被打断（子进程 0.2 秒后被杀）：
+TimeoutExpired（按预期被杀）
+被杀之后 GTT_CNT 还在： True
+Python 临时目录的做法：with 块退出时 shutil.rmtree 整个目录；上面这个探针目录由我手动删： 已删 True

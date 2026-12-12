@@ -1,0 +1,16 @@
+docs-r42a --strict-first：rc=0；已写 4 个文件；已改 6、新加 8、已有 0
+docs-r42a 再干跑：rc=0；干跑 4 个文件；已改 0、新加 0、已有 13
+docs-r42b --strict-first：rc=0；已写 3 个文件；已改 5、新加 6、已有 0
+docs-r42b 再干跑：rc=0；干跑 3 个文件；已改 0、新加 0、已有 11
+docs-r42c --strict-first：rc=0；已写 2 个文件；已改 2、新加 2、已有 0
+docs-r42c 再干跑：rc=0；干跑 2 个文件；已改 0、新加 0、已有 4
+docs-r42d --strict-first：rc=0；已写 4 个文件；已改 3、新加 3、已有 0
+docs-r42d 再干跑：rc=0；干跑 4 个文件；已改 0、新加 0、已有 6
+docs-r42e --strict-first：rc=0；已写 3 个文件；已改 4、新加 2、已有 0
+docs-r42e 再干跑：rc=0；干跑 3 个文件；已改 0、新加 0、已有 7
+docs-r42f --strict-first：rc=0；已写 3 个文件；已改 5、新加 2、已有 0
+docs-r42f 再干跑：rc=0；干跑 3 个文件；已改 0、新加 0、已有 8
+五个文档和提交里的逐字节相同
+mk32 重出：rc=0；这一页和重出来的一样（186 行，66 个文件）
+检出还原干净
+VERIFY RESULT: PASS

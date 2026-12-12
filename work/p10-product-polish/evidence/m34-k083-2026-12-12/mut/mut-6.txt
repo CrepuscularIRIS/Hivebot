@@ -1,0 +1,8 @@
+# mut-6：找钮那一条 all[0] 改成 all.at(-1)（另一种取最后一个的写法；review-r43a 的变异 mB，补测试之前活着）
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 7032a87c99f5da58；改好的那一份 3ca822c691636ca0）；在 /tmp/bot-wt/r42 上跑；2026-12-12 14:12:47
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+语法检查：输出里没有 SyntaxError
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_only_the_first_team_button_in_the_left_nav_is_picked
+1 failed, 35 passed in 17.04s
+结论：该红的都红了

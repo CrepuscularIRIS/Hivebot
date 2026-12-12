@@ -1,0 +1,12 @@
+# mut-1：找钮的那一条退回整个页面上找（document.querySelectorAll("button")）
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 394792a9b027b0cf；改好的那一份 3ca822c691636ca0）；在 /tmp/bot-wt/r42 上跑；2026-12-12 14:11:21
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+语法检查：输出里没有 SyntaxError
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_a_bot_named_team_elsewhere_is_not_picked
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_candidates_come_only_from_the_settings_dialog_left_nav
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_on_a_bot_detail_page_the_left_nav_still_says_team
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_only_the_first_team_button_in_the_left_nav_is_picked
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_without_the_settings_window_nothing_is_picked
+5 failed, 31 passed in 16.52s
+结论：该红的都红了

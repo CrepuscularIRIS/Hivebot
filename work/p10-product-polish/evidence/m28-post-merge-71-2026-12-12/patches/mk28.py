@@ -8,6 +8,7 @@
   /tmp/r39-k079/out（K-079 实测的输出）-> k079/；跳过每个例子的 clone/ 目录（里面是克隆下来的仓库，.git/config 带着假令牌）。
   /tmp/r39-review1/review-1.md、/tmp/r39-run/review1-prompt.md、/tmp/r39-run/tdd/*.txt（第一次复核的结论、任务书、先红后绿的输出）-> reviews/、tdd/。
   /tmp/r39-review2/review-2.md、/tmp/r39-run/review2-prompt.md（第二次复核的结论、任务书）和 tdd-19 的三个输出 -> reviews/、tdd/。
+  /tmp/r39-review3/review-3.md、/tmp/r39-run/review3-prompt.md（第三次复核的结论、任务书）和 guard-20 -> reviews/、tdd/。
 README 里的数都从这些文件和 git 里读，不手写；文件数数本目录里除 README.md 和 SHA256SUMS 之外的文件（定稿时现算）。
 不带 --write：只报会不会动；这一页已经有了的话，再和重出来的一份逐字节比。"""
 import io, os, re, subprocess, sys
@@ -71,12 +72,17 @@ SRC = [("pytest-main.txt", "/tmp/r38-run/postmerge71/pytest-main.txt"),
        ("tdd/guard-18.txt", "/tmp/r39-run/tdd/guard-18.txt"),
        ("patches/docs-r39d.py", "/tmp/r39-run/docs-r39d.py"),
        ("patches/msg-r39d.txt", "/tmp/r39-run/msg-r39d.txt"),
+       ("patches/msg-r39e.txt", "/tmp/r39-run/msg-r39e.txt"),
        ("patches/tdd-19.sh", "/tmp/r39-run/tdd-19.sh"),
        ("reviews/review-2.md", "/tmp/r39-review2/review-2.md"),
        ("reviews/review2-prompt.md", "/tmp/r39-run/review2-prompt.md"),
        ("tdd/tdd-19.txt", "/tmp/r39-run/tdd/tdd-19.txt"),
        ("tdd/green-19.txt", "/tmp/r39-run/tdd/green-19.txt"),
-       ("tdd/guard-19.txt", "/tmp/r39-run/tdd/guard-19.txt")]
+       ("tdd/guard-19.txt", "/tmp/r39-run/tdd/guard-19.txt"),
+       ("patches/docs-r39e.py", "/tmp/r39-run/docs-r39e.py"),
+       ("reviews/review-3.md", "/tmp/r39-review3/review-3.md"),
+       ("reviews/review3-prompt.md", "/tmp/r39-run/review3-prompt.md"),
+       ("tdd/guard-20.txt", "/tmp/r39-run/tdd/guard-20.txt")]
 for rel, src in SRC:
     bring(src, rel)
 DEMO = [("demo-public", "/tmp/bot-r39-demo-pub", "/tmp/r39-run/demo-pub", "公开仓库（脚本默认的 clone 地址；克隆到的是当时公开仓库的主干）"),
@@ -167,7 +173,7 @@ DESC = {"post-merge71.sh": "回测的驱动", "demo39.sh": "演示 3 遍的驱�
         "mk28.py": "入库和写这一页", "docs-r39a.py": "第十二次复核之后改八个文档的脚本", "verify-r39.sh": "核对四个文档脚本的四条路",
         "docs-r39b.py": "演示 3 遍、K-079 之后改文档的脚本", "msg-r39a.txt": "第一笔的提交说明", "msg-r39b.txt": "第二笔的提交说明",
         "docs-r39c.py": "第一次复核之后改文档的脚本", "msg-r39c.txt": "第三笔的提交说明", "tdd-18.sh": "第一次复核之后两条新守卫的红、变异",
-        "docs-r39d.py": "第二次复核之后改文档的脚本", "msg-r39d.txt": "第四笔的提交说明", "tdd-19.sh": "第二次复核之后两条守卫收紧：旧守卫穿过、新守卫拦住"}
+        "docs-r39d.py": "第二次复核之后改文档的脚本", "docs-r39e.py": "第三次复核之后改文档的脚本", "msg-r39d.txt": "第四笔的提交说明", "msg-r39e.txt": "第五笔的提交说明", "tdd-19.sh": "第二次复核之后两条守卫收紧：旧守卫穿过、新守卫拦住"}
 have = sorted(x for x in os.listdir(D + "patches") if x in DESC)
 extra = sorted(x for x in os.listdir(D + "patches") if x not in DESC)
 assert not extra, ("patches/ 里有这一页没说的文件", extra)
@@ -175,7 +181,7 @@ L = []
 A = L.append
 A("# m28 · 第 39 轮：PR #71 合并之后的回测；演示 3 遍在合并后的主线上重跑；K-079 实测")
 A("")
-A("**一句话结论**：(1) PR #71 合并之后，主工作区全量 " + PYSUM + "、model_check " + MCSUM + "；(2) 演示脚本在合并提交 " + BT + MERGE + BT + " 的干净检出上连跑 3 遍，两种 clone 来源各一遍，都是 PASS × 3、退出码 0；(3) K-079 实测：clone 成功时 git 不回显地址里的令牌（本机 7 种、真 GitHub 2 种，输出里令牌 0 行），失败时 git 自己去掉用户名和令牌、查询串和片段原样打印——判据脚本现在的处理（地址本身带着用户名、令牌、查询串或片段而 clone 失败时不收 git 的报错）是对的，不用改；地址本身不带令牌、令牌从别处来的情形里，现在没有防护的只有服务器重定向那一种，记成 K-085（第二次复核对着代码核过：另几种到不了 git）。三样都是作者跑的；只读复核了两次——第一次（review-r39a，在 8996cd52 上）不通过，必改 2 条、不阻塞 7 条；第二次（review-r39b，在 4dd590b5 上，只审处置那一个提交）不通过，必改 3 条、不阻塞 5 条——处置见「只读审查」；处置之后的那一笔还没有请复核。")
+A("**一句话结论**：(1) PR #71 合并之后，主工作区全量 " + PYSUM + "、model_check " + MCSUM + "；(2) 演示脚本在合并提交 " + BT + MERGE + BT + " 的干净检出上连跑 3 遍，两种 clone 来源各一遍，都是 PASS × 3、退出码 0；(3) K-079 实测：clone 成功时 git 不回显地址里的令牌（本机 7 种、真 GitHub 2 种，输出里令牌 0 行），失败时 git 自己去掉用户名和令牌、查询串和片段原样打印——判据脚本现在的处理（地址本身带着用户名、令牌、查询串或片段而 clone 失败时不收 git 的报错）是对的，不用改；地址本身不带令牌、令牌从别处来的情形里，现在没有防护的只有服务器重定向那一种，记成 K-085（第二次复核对着代码核过：另几种到不了 git）。三样都是作者跑的；只读复核了三次——第一次（review-r39a，在 8996cd52 上）不通过，必改 2 条、不阻塞 7 条；第二次（review-r39b，在 4dd590b5 上，只审处置那一个提交）不通过，必改 3 条、不阻塞 5 条；第三次（review-r39c，在 b85a11c3 上，只审第二次复核的处置那一个提交）不通过，阻塞合并 2 条、记录不阻塞 6 条——处置见「只读审查」；处置之后的那一笔还没有请复核。")
 A("")
 A("被测的都是 main 的合并提交 " + BT + MERGE + BT + "（树和被审的 " + BT + REVIEWED + BT + " 相同；" + BT + "scripts/" + BT + "、" + BT + "app/" + BT + " 相对 PR #70 的合并提交 " + BT + BASE + BT + " 一个字节没动，所以入库的验收清单和 20 单元没有重跑）。")
 A("")
@@ -226,7 +232,7 @@ A("- 失败时：用户名和令牌（" + BT + "用户:令牌@主机" + BT + "�
 A("- clone 成功之后，令牌留在克隆目录的 " + BT + ".git/config" + BT + " 里（remote.origin.url）：证据只收 " + BT + "steps/" + BT + " 的输出，不收克隆目录。")
 A("- 地址里已经有问号时，git 请求的是「…/info/refs&service=git-upload-pack」（不是问号）：令牌会进服务器的访问日志（" + BT + "k079/server-http-log.txt" + BT + " 里看得到）。")
 A("- 所以判据脚本不用改：clone 成功时 git 的输出原样收（里面没有地址）；地址属于不进输出的那几种而 clone 失败时，不收 git 的报错、改收一句（" + BT + "scripts/lib/clone-source.sh" + BT + " 的 clone_failed_note）。")
-A("- 没测的：SSH 的地址（" + BT + "git@主机:路径" + BT + "、" + BT + "ssh://" + BT + "）；真 HTTPS 上认查询串令牌的网关（GitHub 不认这种地址）；git 2.43.0 以外的版本；submodule；另有想到但没测、记成 K-085 的四种（服务器把不带令牌的地址重定向到带令牌的地址之后失败、令牌只在用户名位、用户级 gitconfig 的 insteadOf 改写、GIT_TRACE 一类环境变量开着）。")
+A("- 没测的：SSH 的地址（" + BT + "git@主机:路径" + BT + "、" + BT + "ssh://" + BT + "）；真 HTTPS 上认查询串令牌的网关（GitHub 不认这种地址）；git 2.43.0 以外的版本；submodule；另有想到但没测、记成 K-085 的四种（服务器把不带令牌的地址重定向到带令牌的地址之后失败、令牌只在用户名位、用户级 gitconfig 的 insteadOf 改写、GIT_TRACE 一类环境变量开着）。这一份清单和 work/p10-product-polish/PLAN.md 的 K-079 条、work/LOG.md 第 39 轮 K-079 那一段、KNOWN-ISSUES 的 K-079 行写成一样的。")
 A("")
 A("成功的几种（" + BT + "k079/summary.txt" + BT + " 里的行，令牌是假的）：")
 A("")
@@ -246,7 +252,7 @@ A(FENCE)
 A("")
 A("## 四、这一页还收了什么")
 A("")
-A("第十二次复核（review-r38f，在 " + BT + REVIEWED + BT + " 上；通过，必改 0 条、不阻塞 2 条）的结论和任务书入在 m27 的 " + BT + "reviews/" + BT + "（recheck-12.md、recheck12-prompt.md）。它指出的两处小地方由 " + BT + "patches/docs-r39a.py" + BT + " 改：m26 的 README 文件表里一行的范围；另一处（PR 正文里的引文）改在 PR #71 的正文里，不占提交。演示 3 遍和 K-079 的结果由 " + BT + "patches/docs-r39b.py" + BT + " 写进各份文档；第一次、第二次复核之后的处置由 " + BT + "patches/docs-r39c.py" + BT + "、" + BT + "patches/docs-r39d.py" + BT + " 写（一个接一个跑）。四个脚本都由 " + BT + "patches/verify-r39.sh" + BT + " 核对：八个文档分别换成旧状态各跑一遍，产物逐字节相同；从最早的状态带 --strict-first 起跑，第一遍不许出现「已有」。")
+A("第十二次复核（review-r38f，在 " + BT + REVIEWED + BT + " 上；通过，必改 0 条、不阻塞 2 条）的结论和任务书入在 m27 的 " + BT + "reviews/" + BT + "（recheck-12.md、recheck12-prompt.md）。它指出的两处小地方由 " + BT + "patches/docs-r39a.py" + BT + " 改：m26 的 README 文件表里一行的范围；另一处（PR 正文里的引文）改在 PR #71 的正文里，不占提交。演示 3 遍和 K-079 的结果由 " + BT + "patches/docs-r39b.py" + BT + " 写进各份文档；三次复核之后的处置由 " + BT + "patches/docs-r39c.py" + BT + "、" + BT + "patches/docs-r39d.py" + BT + "、" + BT + "patches/docs-r39e.py" + BT + " 写（一个接一个跑）。五个脚本都由 " + BT + "patches/verify-r39.sh" + BT + " 核对：八个文档分别换成旧状态各跑一遍，产物逐字节相同；从最早的状态带 --strict-first 起跑，第一遍不许出现「已有」。")
 A("")
 A("## 只读审查")
 A("")
@@ -256,7 +262,9 @@ A("第一次复核（review-r39a，在 " + BT + "8996cd52" + BT + " 上；不通
 A("")
 A("必改的两条（这一页正文和文件表里三个写错的文件名；幻觉日志版本行的日期）和七条不阻塞的处置在 work/LOG.md 第 39 轮「第一次复核」「处置（第三次提交）」两段，改文档的是 " + BT + "patches/docs-r39c.py" + BT + "。它没核的：全量、演示 3 遍、真 GitHub 那 3 种没有重跑；48 张截图只看了 3 张；另有三条见 " + BT + "reviews/review-1.md" + BT + " 第五节。")
 A("")
-A("第二次复核（review-r39b，在 " + BT + "4dd590b5" + BT + " 上；不通过，必改 3 条、不阻塞 5 条）只审 " + BT + "8996cd52..4dd590b5" + BT + " 这一个提交，外加「第一次复核核过没问题的有没有被弄坏」；结论和任务书在 " + BT + "reviews/review-2.md" + BT + "、" + BT + "reviews/review2-prompt.md" + BT + "。它核过没问题的：第一次复核的两条必改都改干净了，第一次复核核过没问题的没有被弄坏（范围还是只有文档、证据和一个测试文件；三条文档脚本的四条路逐字节相同；三个清单都过；没有真令牌）。必改的三条都是第三次提交自己新写的话和事实对不上：「没测的」写着统一了，可 KNOWN-ISSUES 的 K-079 行没改；K-055 新加的那句把两条数法说成一条；K-085 把两种到不了 git 的情形写成「没有防护」。不阻塞的五条：两条新守卫和 mk28.py 的自查比概括的松；三处小话。处置在 work/LOG.md 第 39 轮「第二次复核」「处置（第四次提交）」两段，改文档的是 " + BT + "patches/docs-r39d.py" + BT + "。处置之后的那一笔还没有请复核。")
+A("第二次复核（review-r39b，在 " + BT + "4dd590b5" + BT + " 上；不通过，必改 3 条、不阻塞 5 条）只审 " + BT + "8996cd52..4dd590b5" + BT + " 这一个提交，外加「第一次复核核过没问题的有没有被弄坏」；结论和任务书在 " + BT + "reviews/review-2.md" + BT + "、" + BT + "reviews/review2-prompt.md" + BT + "。它核过没问题的：第一次复核的两条必改都改干净了，第一次复核核过没问题的没有被弄坏（范围还是只有文档、证据和一个测试文件；三条文档脚本的四条路逐字节相同；三个清单都过；没有真令牌）。必改的三条都是第三次提交自己新写的话和事实对不上：「没测的」写着统一了，可 KNOWN-ISSUES 的 K-079 行没改；K-055 新加的那句把两条数法说成一条；K-085 把两种到不了 git 的情形写成「没有防护」。不阻塞的五条：两条新守卫和 mk28.py 的自查比概括的松；三处小话。处置在 work/LOG.md 第 39 轮「第二次复核」「处置（第四次提交）」两段，改文档的是 " + BT + "patches/docs-r39d.py" + BT + "。")
+A("")
+A("第三次复核（review-r39c，在 " + BT + "b85a11c3" + BT + " 上；不通过，阻塞合并 2 条、记录不阻塞 6 条）只审 " + BT + "4dd590b5..b85a11c3" + BT + " 这一个提交，外加上一条 3 条必改、5 条不阻塞落没落地；结论和任务书在 " + BT + "reviews/review-3.md" + BT + "、" + BT + "reviews/review3-prompt.md" + BT + "。它核过：第二次复核的 3 条必改都落地，5 条不阻塞里 3 条落地、2 条落了一部分；三个文档守卫 36 passed、收集数 459；K-055 的四个数、幻觉日志的条数重算相同；这一页的 SHA256SUMS 核对通过；没有真令牌；两条守卫的查法用 12 个探针核过，和提交说明、work/LOG.md 写的一致。阻塞的两条都是第四次提交自己新写的：更新说明和 work/LOG.md 写着「§4 另两行的短号也改成 8 位」，那两行没改、也不该改（那一页里只有 7 位）；mk28.py 把逐例清单本身写进了文件表，写的不是行数。记录不阻塞六条：「四处都写明是哪四处」说过头（这一页没点名）；K-085 第二格对「令牌只在用户名位」说得不准；ACCEPTANCE 和测试文件的头注释把索引守卫说成「每一行里的」，实际只查第三格；全是数字的短号不查，概括里没提；work/LOG.md 里「（K-084）」指路不准；两处小话（docs-r39d.py 开头的说明写「前两段里说过头的四句话」，实际改了三段五句——它是当时跑的那份，不改）。处置在 work/LOG.md 第 39 轮「第三次复核」「处置（第五次提交）」两段，改文档的是 " + BT + "patches/docs-r39e.py" + BT + "。处置之后的那一笔还没有请复核。")
 A("")
 A("## 没做的")
 A("")
@@ -272,10 +280,10 @@ A("| README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成）
 A("| pytest-main.txt、model-check-main.txt | 主工作区在 " + BT + MERGE + BT + " 上的全量和 model_check 的输出（原样） |")
 for name, src, out, source in DEMO:
     A("| " + name + "/ | 演示 3 遍（clone 来源：" + source.split("（")[0] + "）：driver.out、demo.out、demo-log.txt、clone-head.txt；steps/（clone、AppImage、解包、安装、健康检查、模型检查、撤销的输出）；run-1 到 run-3/（launch.txt、main-path.txt、main-path/ 里的主路径输出和 4 张截图）；shots/（12 张） |")
-A("| k079/ | K-079 实测：summary.txt（本机 13 种的汇总；里面的逐例清单是 " + str(NLIST) + " 行、只有 " + str(NDIST) + " 行不同，最后一种重复了一次——驱动把同一行写了两次，结论行不受影响）、real-summary.txt（真 GitHub 三种，只有计数）、<例子>/{stdout.txt,stderr.txt,rc.txt}（16 种各一个目录）、server-http-log.txt、server-https-log.txt（本地服务器收到的请求行）、openssl.out |")
+A("| k079/ | K-079 实测：summary.txt（本机 13 种的汇总；里面的逐例清单是 " + str(len(NLIST)) + " 行、只有 " + str(NDIST) + " 行不同，最后一种重复了一次——驱动把同一行写了两次，结论行不受影响）、real-summary.txt（真 GitHub 三种，只有计数）、<例子>/{stdout.txt,stderr.txt,rc.txt}（16 种各一个目录）、server-http-log.txt、server-https-log.txt（本地服务器收到的请求行）、openssl.out |")
 A("| patches/ | " + "、".join(x + "（" + DESC[x] + "）" for x in have) + " |")
-A("| reviews/ | 两次只读复核的结论和任务书（原样）：第一次（review-r39a，在 8996cd52 上）review-1.md、review1-prompt.md；第二次（review-r39b，在 4dd590b5 上，只审第三次提交）review-2.md、review2-prompt.md |")
-A("| tdd/ | 两条新守卫的先红后绿：第一次复核之后 tdd-18.txt（日期那条在旧文档上红；索引那条在两个变异上红）、green-18.txt（改完两条都过）、guard-18.txt（三个文档守卫 36 passed）；第二次复核之后两条收紧，tdd-19.txt（第二次复核的七个探针：旧守卫穿过、新守卫都拦）、green-19.txt、guard-19.txt（36 passed） |")
+A("| reviews/ | 三次只读复核的结论和任务书（原样）：第一次（review-r39a，在 8996cd52 上）review-1.md、review1-prompt.md；第二次（review-r39b，在 4dd590b5 上，只审第三次提交）review-2.md、review2-prompt.md；第三次（review-r39c，在 b85a11c3 上，只审第四次提交）review-3.md、review3-prompt.md |")
+A("| tdd/ | 两条新守卫的先红后绿：第一次复核之后 tdd-18.txt（日期那条在旧文档上红；索引那条在两个变异上红）、green-18.txt（改完两条都过）、guard-18.txt（三个文档守卫 36 passed）；第二次复核之后两条收紧，tdd-19.txt（第二次复核的七个探针：旧守卫穿过、新守卫都拦）、green-19.txt、guard-19.txt（36 passed）；第三次复核之后只改了测试文件的头注释，guard-20.txt（36 passed） |")
 ALLF = []
 for root, _, fs in os.walk(D):
     for f in fs:
@@ -314,6 +322,10 @@ for sub in ("k079", "reviews", "tdd"):      # 第二次复核不阻塞 2：文�
     for fn in re.findall("[A-Za-z0-9_-]+[.](?:txt|out|md)", r[0]):
         ok = os.path.isfile(D + sub + "/" + fn) or any(os.path.isfile(os.path.join(root, fn)) for root, _, _ in os.walk(D + sub))
         assert ok, ("文件表 " + sub + "/ 那一行里的文件名不在：", fn)
+krow = [l for l in L if l.startswith("| k079/ |")]
+assert len(krow) == 1 and ("逐例清单是 %d 行" % len(NLIST)) in krow[0], "第三次复核阻塞 2：文件表里写的是行数，不是清单本身"      # str(NLIST) 写错过
+mrow = [l for l in L if l.startswith("- 没测的：")]
+assert len(mrow) == 1 and all(t in mrow[0] for t in ("PLAN.md", "work/LOG.md", "KNOWN-ISSUES")), "「没测的」这一行要点名四处"      # 第三次复核不阻塞 1
 text = NL.join(L)
 cur = io.open(D + "README.md", encoding="utf-8").read() if os.path.exists(D + "README.md") else None
 if cur == text:

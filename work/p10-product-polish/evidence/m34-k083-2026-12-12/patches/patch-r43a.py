@@ -10,7 +10,9 @@ TP = R + "/scripts/tests/ui_footprint_goto_team_test.py"
 PK = sys.argv[2]
 def rep(path, old, new, name):
     s = io.open(path, encoding="utf-8").read()
-    if new in s and old not in s:
+    # 「已有」：新文本在。旧文本如果是新文本的一部分（新文本以它开头），旧文本只许作为新文本的一部分出现一次——
+    # 第一版只看「旧文本不在」，这两处每重跑一遍就多一个分支和三条重复定义的测试（复查 review43-2 的不阻塞 2）
+    if (old in new and s.count(new) == 1 and s.count(old) == 1) or (old not in new and new in s and old not in s):
         print("已有  " + name); return s
     assert s.count(old) == 1, (name, s.count(old))
     s = s.replace(old, new)

@@ -13,7 +13,7 @@ Q = "/tmp/r43-run/"; K = Q + "k083/"; O = K + "out/"; R39 = "/tmp/r39-run/keep/"
 M2 = "work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/"
 FP = M2 + "scripts/gui-footprint-check.sh"
 FS = M2 + "SHA256SUMS"
-BASE, MC1, TESTC, FIX, FOUR = "80aeb909", "e010848e", "faa6dbdf", "ae0bedae", "a695af73"      # 改之前的主线、第一个提交（实走时被测的脚本）、第二个提交、第三个提交（改法）、第四个提交（这一页的第一版）
+BASE, MC1, TESTC, FIX, FOUR, SIX = "80aeb909", "e010848e", "faa6dbdf", "ae0bedae", "a695af73", "a8f2b8ca"      # 改之前的主线、第一个提交（实走时被测的脚本）、第二个提交、第三个提交（改法）、第四个提交（这一页的第一版）
 def git(*a): return subprocess.check_output(["git", "-C", ROOT] + list(a)).decode("utf-8").strip()
 def blob(rev, p): return subprocess.check_output(["git", "-C", ROOT, "show", rev + ":" + p])
 def sha(b): return hashlib.sha256(b).hexdigest()
@@ -29,24 +29,32 @@ SRC = [("home-fresh-boot.txt", O + "fresh-boot.txt"),
        ("case3/after-run.out", O + "case3-after/run.out"), ("case3/after-c1.png", O + "case3-after/c1.png"), ("case3/after-c2.png", O + "case3-after/c2.png"), ("case3/after-c3.png", O + "case3-after/c3.png"),
        ("footprint/before-run.out", O + "footprint-before/run.out"), ("footprint/after-run.out", O + "footprint-after/run.out"), ("footprint/after-03-bot-preset-dropdown.png", O + "footprint-after/shots/03-bot-preset-dropdown.png"),
        ("mut/mut-0.txt", O + "mut/mut-0.txt"), ("mut/mut-1.txt", O + "mut/mut-1.txt"), ("mut/mut-2.txt", O + "mut/mut-2.txt"), ("mut/mut-3.txt", O + "mut/mut-3.txt"), ("mut/mut-4.txt", O + "mut/mut-4.txt"), ("mut/mut-5.txt", O + "mut/mut-5.txt"), ("mut/mut-6.txt", O + "mut/mut-6.txt"),
-       ("mut/mut-4-first.txt", O + "mut/mut-4-first.txt"), ("mut/red.txt", O + "mut/red.txt"), ("mut/mut-run.txt", O + "mut/mut-run.txt"),
+       ("mut/mut-4-first.txt", O + "mut/mut-4-first.txt"), ("mut/red.txt", O + "mut/red.txt"), ("mut/mut-run.txt", O + "mut/mut-run.txt"), ("mut/mut-5-first.txt", O + "mut/mut-5-first.txt"),
        ("early/mut-0.txt", O + "early/mut-0.txt"), ("early/mut-1.txt", O + "early/mut-1.txt"), ("early/mut-2.txt", O + "early/mut-2.txt"), ("early/mut-3.txt", O + "early/mut-3.txt"), ("early/probe-leftover.out", O + "early/probe-leftover.out"),
        ("early/mut.sh", O + "early/mut.sh"), ("early/mut1.sh", O + "early/mut1.sh"), ("early/mut1.py", O + "early/mut1.py"), ("early/probe-leftover.sh", O + "early/probe-leftover.sh"),
        ("pytest-full.txt", O + "pytest-full.txt"),
        ("reviews/review43-1.md", R39 + "review43-1.md"), ("reviews/review43-1-prompt.md", Q + "review43-1-prompt.md"),
-       ("scripts/k083-case3.sh", K + "k083-case3.sh"), ("scripts/mut-k083c.py", K + "mut-k083c.py"), ("scripts/mut4-first.py", K + "mut4-first.py"), ("scripts/red-again.py", K + "red-again.py"),
+       ("reviews/review43-2.md", R39 + "review43-2.md"), ("reviews/review43-2-prompt.md", Q + "review43-2-prompt.md"),
+       ("scripts/k083-case3.sh", K + "k083-case3.sh"), ("scripts/mut-k083c.py", K + "mut-k083c.py"), ("scripts/mut4-first.py", K + "mut4-first.py"), ("scripts/red-again.py", K + "red-again.py"), ("scripts/mut5-first.py", K + "mut5-first.py"),
        ("patches/mk34.py", Q + "mk34.py"), ("patches/build-44.sh", Q + "build-44.sh"), ("patches/verify-r34.sh", Q + "verify-r34.sh"),
        ("patches/docs-r43b.py", Q + "docs-r43b.py"), ("patches/msg-r43b.txt", Q + "msg-r43b.txt"), ("patches/patch-k083.py", K + "patch-k083.py"),
        ("patches/build-45.sh", Q + "build-45.sh"), ("patches/verify-r35.sh", Q + "verify-r35.sh"), ("patches/docs-r43c.py", Q + "docs-r43c.py"), ("patches/msg-r43c.txt", Q + "msg-r43c.txt"),
-       ("patches/patch-r43a.py", K + "patch-r43a.py")]
-REV = {"review43-1.md": "只读审查的结论（review-r43a，在 a695af73 上）", "review43-1-prompt.md": "它的任务书"}
-REV_SHA = {"review43-1.md": "2d8be5839fa431f8", "review43-1-prompt.md": "1b615f974d6c5772"}
-REV_SRC = {"review43-1.md": R39 + "review43-1.md", "review43-1-prompt.md": Q + "review43-1-prompt.md"}
-REV_MTIME = {"review43-1.md": "13:19:58", "review43-1-prompt.md": "12:52:20"}
+       ("patches/patch-r43a.py", K + "patch-r43a.py"),
+       ("patches/build-46.sh", Q + "build-46.sh"), ("patches/verify-r36.sh", Q + "verify-r36.sh"), ("patches/docs-r43d.py", Q + "docs-r43d.py"), ("patches/msg-r43d.txt", Q + "msg-r43d.txt")]
+REV = {"review43-1.md": "只读审查的结论（review-r43a，在 a695af73 上）", "review43-1-prompt.md": "它的任务书",
+       "review43-2.md": "复查的结论（同一位审查者，在 a8f2b8ca 上，只核第五个提交）", "review43-2-prompt.md": "复查的任务书"}
+REV_SHA = {"review43-1.md": "2d8be5839fa431f8", "review43-1-prompt.md": "1b615f974d6c5772", "review43-2.md": "8b98537bf36bbecf", "review43-2-prompt.md": "989c81a8569f5c67"}
+REV_SRC = {"review43-1.md": R39 + "review43-1.md", "review43-1-prompt.md": Q + "review43-1-prompt.md", "review43-2.md": R39 + "review43-2.md", "review43-2-prompt.md": Q + "review43-2-prompt.md"}
+REV_MTIME = {"review43-1.md": "13:19:58", "review43-1-prompt.md": "12:52:20", "review43-2.md": "14:08:13", "review43-2-prompt.md": "13:51:17"}
+RL2 = rd(R39 + "review43-2.md").count(NL)
+assert RL2 == 79 and rd(R39 + "review43-2.md").startswith("通过；阻塞 0 条、不阻塞 6 条。"), RL2      # 复查结论原件的行数和第一行
 DESC = {"mk34.py": "入库和写这一页", "build-44.sh": "第四个提交的入库脚本（m34 重出、改法可重放的核对、六个文档从 ae0bedae 重放、暂存、守卫、清单；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名）",
         "verify-r34.sh": "核对第四个提交的文档脚本：从 ae0bedae 按入库的顺序重放，六个文档要和提交里的逐字节相同（只适用于 a695af73 那个提交；之后的提交用 verify-r35.sh）", "docs-r43b.py": "第四个提交的文档脚本", "msg-r43b.txt": "第四个提交的提交说明",
-        "build-45.sh": "第五个提交的入库脚本（和 build-44.sh 同一个顺序，在 a695af73 上跑；提交之前先核对那一段同样取自 m33 入库的 build-43.sh）", "verify-r35.sh": "核对第五个提交的文档脚本：六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py，要和提交里的逐字节相同", "docs-r43c.py": "第五个提交的文档脚本", "msg-r43c.txt": "第五个提交的提交说明",
-        "patch-r43a.py": "第五个提交里判据脚本的注释和测试的改法记录（每处旧文本要求正好出现一次，再跑一次都是「已有」）",
+        "build-45.sh": "第五个提交的入库脚本（和 build-44.sh 同一个顺序，在 a695af73 上跑；提交之前先核对那一段同样取自 m33 入库的 build-43.sh）", "verify-r35.sh": "核对第五个提交的文档脚本：六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py，要和提交里的逐字节相同（只适用于 a8f2b8ca 那个提交）", "docs-r43c.py": "第五个提交的文档脚本", "msg-r43c.txt": "第五个提交的提交说明",
+        "patch-r43a.py": "第五个提交里判据脚本的注释和测试的改法记录（每处旧文本要求正好出现一次；第六个提交把「已有」改成认新文本——第一版每重跑一遍就多一个分支和三条重复定义的测试，复查指出。入库脚本里在 a695af73 的四个文件上跑两遍核对：第一遍 8 处已改、第二遍 8 处已有，四个文件和提交里的逐字节相同）",
+        "build-46.sh": "第六个提交的入库脚本（在 a8f2b8ca 上跑；docs-r43b.py 对着 a695af73 的 m34、docs-r43c.py 对着 a8f2b8ca 的 m34，再重出 m34、跑 docs-r43d.py；提交之前先核对那一段同样取自 m33 入库的 build-43.sh）",
+        "verify-r36.sh": "核对第六个提交的文档脚本：六个文档退回 ae0bedae，按入库的顺序重放三个文档脚本（m34 分别对着 a695af73、a8f2b8ca 和提交里的那一份），要和提交里的逐字节相同",
+        "docs-r43d.py": "第六个提交的文档脚本", "msg-r43d.txt": "第六个提交的提交说明",
         "patch-k083.py": "判据脚本三处改法的记录（每处旧文本要求正好出现一次，再跑一次都是「已有」；在 80aeb909 的那一份上跑一遍，得到的就是现在这一份）"}
 # ---------------- git 里的事实
 assert sorted(git("diff", "--name-only", BASE, FIX, "--", "scripts", "app").split(NL)) == ["scripts/tests/page_wait_test.py", "scripts/tests/ui_footprint_goto_team_test.py"], "scripts/ 里动的不是只有这两个测试文件，或者 app/ 动了"
@@ -63,13 +71,28 @@ assert WSUM.split("  ")[0] == sha(CUR) and WSUM != SUMROW, "m2 的 SHA256SUMS（
 def seg(b): return re.search(rb"goto_team\(\) \{.*?\n\}\n", b, re.S).group(0)
 assert seg(OLD) != seg(NEW)
 GOLD, GNEW = sha(seg(OLD))[:16], sha(seg(NEW))[:16]
-# 改法可重放：在 80aeb909 的那一份上跑 patch-k083.py，得到的就是 ae0bedae 的那一份
+# 改法可重放：在 80aeb909 的那一份上跑 patch-k083.py，得到的就是现在这一份（第六个提交之前这句注释写的是「ae0bedae 的那一份」，复查 review43-2 指出没跟上）
 with tempfile.TemporaryDirectory(prefix="m34-replay-") as d:
     t = d + "/gui-footprint-check.sh"
     io.open(t, "wb").write(OLD)
     rp = subprocess.run(["python3", K + "patch-k083.py", t], capture_output=True, text=True)
     REPLAY = rp.returncode == 0 and open(t, "rb").read() == CUR
 assert REPLAY, (rp.returncode, rp.stdout, rp.stderr)
+# 第五个提交的改法记录可重放、可重跑（复查 review43-2 的不阻塞 2 之后）：在 a695af73 的四个文件上跑 patch-r43a.py 两遍——
+#   第一遍 7 处「已改」，四个文件和现在这一份逐字节相同；第二遍 7 处「已有」，文件不再变
+TPATH = "scripts/tests/ui_footprint_goto_team_test.py"
+FOURA = (FP, FS, TPATH)
+with tempfile.TemporaryDirectory(prefix="m34-replay-a-") as d:
+    for rel in FOURA + (E + "patches/patch-k083.py",):
+        os.makedirs(os.path.dirname(d + "/" + rel), exist_ok=True)
+        io.open(d + "/" + rel, "wb").write(blob(FOUR, rel))
+    same_now = lambda: all(open(d + "/" + rel, "rb").read() == open(ROOT + "/" + rel, "rb").read() for rel in FOURA) and open(d + "/" + E + "patches/patch-k083.py", "rb").read() == open(K + "patch-k083.py", "rb").read()
+    r1 = subprocess.run(["python3", K + "patch-r43a.py", d, d + "/" + E + "patches/patch-k083.py"], capture_output=True, text=True)
+    same1 = same_now()
+    r2 = subprocess.run(["python3", K + "patch-r43a.py", d, d + "/" + E + "patches/patch-k083.py"], capture_output=True, text=True)
+    REPLAY_A = (r1.returncode == 0 and r2.returncode == 0 and r1.stdout.count("已改  ") == 8 and r1.stdout.count("已有  ") == 0
+                and r2.stdout.count("已有  ") == 8 and r2.stdout.count("已改  ") == 0 and same1 and same_now())
+assert REPLAY_A, (r1.stdout, r2.stdout, same1)
 # ---------------- 实走：同一个 home、改前改后各一遍
 FBRES = only(lines(O + "fresh-boot.txt"), "RESULT: ")
 assert FBRES.startswith("RESULT: PASS on DS-Bot 0.4.7") and ("repo " + MC1) in FBRES, FBRES
@@ -125,10 +148,13 @@ def mut(name):
 RED = mut("red"); assert RED["rc"] == "1" and len(RED["red"]) == 9 and RED["concl"].startswith("红了") and RED["summ"] == "9 failed, 27 passed in 16.42s"
 MUT = {k: mut("mut-" + str(k)) for k in range(7)}
 assert MUT[0]["rc"] == "0" and MUT[0]["concl"] == "全绿（对照）"
-assert [len(MUT[k]["red"]) for k in range(1, 7)] == [5, 5, 3, 1, 4, 1] and all(MUT[k]["rc"] == "1" and MUT[k]["concl"] == "该红的都红了" for k in range(1, 7))
+assert [len(MUT[k]["red"]) for k in range(1, 7)] == [5, 5, 3, 1, 1, 1] and all(MUT[k]["rc"] == "1" and MUT[k]["concl"] == "该红的都红了" for k in range(1, 7))
+assert all(only(lines(O + "mut/mut-" + str(k) + ".txt"), "语法检查：").endswith("输出里没有 SyntaxError") for k in range(7))      # 第六个提交起每个变异看一眼是不是语法错
 assert "test_candidates_come_only_from_the_settings_dialog_left_nav" in MUT[1]["red"] and "test_success_needs_the_left_nav_to_say_team" in MUT[2]["red"] and "test_success_means_the_settings_left_nav_marks_team_as_the_current_page" in MUT[3]["red"]
 assert MUT[4]["red"] == ["test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there"]
-assert "test_a_hidden_button_marked_as_the_current_page_does_not_count" in MUT[5]["red"] and MUT[6]["red"] == ["test_only_the_first_team_button_in_the_left_nav_is_picked"] and MUT[0]["summ"].startswith("36 passed")
+assert MUT[5]["red"] == ["test_a_hidden_button_marked_as_the_current_page_does_not_count"] and MUT[6]["red"] == ["test_only_the_first_team_button_in_the_left_nav_is_picked"] and MUT[0]["summ"].startswith("36 passed")
+M5F = mut("mut-5-first"); assert M5F["rc"] == "1" and len(M5F["red"]) == 4 and M5F["concl"].startswith("不对：变异把表达式改成了语法错"), M5F      # a8f2b8ca 里入库的那一份 mut-5 原样再做的一遍
+assert "SyntaxError: Unexpected token" + " " + chr(39) + "return" + chr(39) in only(lines(O + "mut/mut-5-first.txt"), "语法检查：") and [l for l in lines(O + "mut/mut-5-first.txt") if " passed" in l][-1].startswith("4 failed")
 M4F = mut("mut-4-first"); assert M4F["rc"] == "0" and M4F["concl"].startswith("没有红")
 assert lines(O + "mut/mut-run.txt")[-1].endswith("七个变异的结论都和预期相符") and M4F["summ"].startswith("36 passed")
 EARLY = {k: [l for l in lines(O + "early/mut-" + str(k) + ".txt") if " passed" in l or " failed" in l][-1] for k in range(4)}
@@ -151,7 +177,7 @@ def W(s): L.append(s)
 W("# m34 · K-083：验收清单第 7 步的 goto_team 在成员 Bot 正好叫「Team」时点错页")
 W("")
 W("这一页是第 43 轮（PR #77）K-083 的证据。被测的是入库的验收清单第 7 步（m2 的 " + T("scripts/gui-footprint-check.sh") + "）里的 goto_team。读数都是脚本（" + T("patches/mk34.py") + "）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。"
-  + "提交的顺序：" + T(TESTC) + "（第二个提交：前两处钉住测试，计数文件改放临时目录）、" + T(FIX) + "（第三个提交：第三处的改法和测试）、" + T(FOUR) + "（第四个提交：这一页和文档）；第五个提交是只读审查 7 条不阻塞的处置（判据脚本里一句注释改准、补三条测试、这一页重出，见第 7 节）。")
+  + "提交的顺序：" + T(TESTC) + "（第二个提交：前两处钉住测试，计数文件改放临时目录）、" + T(FIX) + "（第三个提交：第三处的改法和测试）、" + T(FOUR) + "（第四个提交：这一页和文档）；第五个提交是只读审查 7 条不阻塞的处置（判据脚本里一句注释改准、补三条测试、这一页重出）；第六个提交是复查 6 条不阻塞的处置（mut-5 改对、改法记录可以重跑、几句说明改准）。都见第 7 节。")
 W("")
 W("## 1. 缺陷是什么（在 0.4.7 的真界面上实走到）")
 W("")
@@ -202,16 +228,16 @@ W(FENCE)
 W("")
 W("原件 " + T("mut/red.txt") + "（" + T("scripts/red-again.py") + "）。第三个提交之后做的同一件事红的是 6 条，那一份在 " + T(FOUR) + " 的 m34/mut/red.txt 里（这一个文件名重跑就换，旧的一份只在 git 里）；更早先改测试时看到的是 5 条，那一遍没有单独留输出文件——多红的一条是 page_wait_test.py 里的，它第一版按「这一行里有没有 settings-nav 这几个字」认行，对没改的脚本整段跳过。第五个提交补了三条测试之后是这 9 条。")
 W("")
-W("改好之后的七个变异（" + T("scripts/mut-k083c.py") + "，把脚本改坏、各跑一遍两个测试文件、跑完还原并核对 sha256）。mut-0 到 mut-4 是第三个提交之后做的五个，第五个提交补了三条测试之后重跑，红的条数跟着变多（原来依次是 0、3、3、2、1）；mut-5、mut-6 是只读审查自己做的九个变异里活着的那两个（mA、mB），补测试之后也红了：")
+W("改好之后的七个变异（" + T("scripts/mut-k083c.py") + "，把脚本改坏、各跑一遍两个测试文件、跑完还原并核对 sha256）。mut-0 到 mut-4 是第三个提交之后做的五个，第五个提交补了三条测试之后重跑，红的条数跟着变多（原来依次是 0、3、3、2、1）；mut-5、mut-6 是只读审查自己做的九个变异里活着的那两个（mA、mB），补测试之后也红了。mut-5 第一版入库的那一份（" + T(SIX) + " 里）改得不对：锚点多换了数组的右括号和空值判断，改出来的页面表达式是语法错（node 报 SyntaxError: Unexpected token 'return'），4 条红里 3 条和可见过滤无关——复查 review43-2 指出，第六个提交把锚点改成只换那一个谓词、重跑，是表里现在的 1 条红；第一版照原样再做的一遍在 " + T("mut/mut-5-first.txt") + "（" + T("scripts/mut5-first.py") + "）。变异驱动从此每个变异看一眼 pytest 的输出里有没有 SyntaxError，有就不算数：")
 W("")
 W("| 变异 | 结果 | 红的 |")
 W("|---|---|---|")
-WHAT = {"mut-0": "对照：不改", "mut-1": "找钮的那一条退回整个页面上找", "mut-2": "成功的条件退回「整页里可见的标题正好有一个是 Team」", "mut-3": "成功的条件不认 aria-current：左栏里有一项叫 Team 就算", "mut-4": "open_settings 里等左栏的那一条退回整个页面上找", "mut-5": "认成功那一条拿掉可见过滤", "mut-6": "找钮那一条 all[0] 改成 all.at(-1)"}
+WHAT = {"mut-0": "对照：不改", "mut-1": "找钮的那一条退回整个页面上找", "mut-2": "成功的条件退回「整页里可见的标题正好有一个是 Team」", "mut-3": "成功的条件不认 aria-current：左栏里有一项叫 Team 就算", "mut-4": "open_settings 里等左栏的那一条退回整个页面上找", "mut-5": "认成功那一条拿掉可见过滤（find 的谓词 e => e.getClientRects().length > 0 换成 () => true）；a8f2b8ca 里的那一份是语法错，见上", "mut-6": "找钮那一条 all[0] 改成 all.at(-1)"}
 for k in range(7):
     n = "mut-" + str(k)
     W("| " + T("mut/" + n + ".txt") + "：" + WHAT[n] + " | " + T(MUT[k]["summ"]) + " | " + ("无" if not MUT[k]["red"] else str(len(MUT[k]["red"])) + " 条：" + "、".join(T(x) for x in MUT[k]["red"])) + " |")
 W("")
-W("mut-4 第一遍没有红（" + T("mut/mut-4-first.txt") + "：" + T(M4F["summ"]) + "）：page_wait_test.py 的那两种情形按选择器里的字认行，选择器一被改掉就整段跳过；改成按「等的是哪个钮」认行之后才红（留下这一遍的驱动是 " + T("scripts/mut4-first.py") + "）。七遍的汇总是 " + T("mut/mut-run.txt") + "。审查者另做的七个变异（mC、mD、mF、mI、mL、mR、mS）都红；其中 mF（找钮那一条不限左栏、仍取第一个）只有静态断言拦——0.4.7 的页面里左栏排在内容区之前，行为测试分不出（" + T("reviews/review43-1.md") + "）。")
+W("mut-4 第一遍没有红（" + T("mut/mut-4-first.txt") + "：" + T(M4F["summ"]) + "——入库的这一份是第五个提交之后重跑的；第一遍的原件是 33 passed，只在 " + T(FOUR) + " 的 m34 里）：page_wait_test.py 的那两种情形按选择器里的字认行，选择器一被改掉就整段跳过；改成按「等的是哪个钮」认行之后才红（留下这一遍的驱动是 " + T("scripts/mut4-first.py") + "）。七遍的汇总是 " + T("mut/mut-run.txt") + "。审查者另做的七个变异（mC、mD、mF、mI、mL、mR、mS）都红；其中 mF（找钮那一条不限左栏、仍取第一个）只有静态断言拦——0.4.7 的页面里左栏排在内容区之前，行为测试分不出（" + T("reviews/review43-1.md") + "）。")
 W("")
 W("## 5. 全量 pytest（" + T(FIX) + " 的干净检出上）")
 W("")
@@ -231,7 +257,13 @@ W("## 7. 只读审查（review-r43a，在 " + T(FOUR) + " 上）")
 W("")
 W("结论原件 " + T("reviews/review43-1.md") + "（" + str(RL) + " 行，入库时 sha256 前 16 位 " + REV_SHA["review43-1.md"] + "，原件的修改时间 " + REV_MTIME["review43-1.md"] + "）；任务书 " + T("reviews/review43-1-prompt.md") + "（" + REV_SHA["review43-1-prompt.md"] + "，" + REV_MTIME["review43-1-prompt.md"] + "）。通过，阻塞 0 条、不阻塞 7 条。它核过的：改法对着 0.4.7 的包和这一页的读数、七张截图；两遍「对着没改的脚本 6 条红」；m34 的五个变异重跑；自己另做九个变异（七红两活）；十五组数回到原件和 git；两个核对脚本在它的检出里 PASS；改法重放。它没核的：没起界面，没跑全量，没入库的第二遍和建 home 的时刻回查不了。")
 W("")
-W("7 条的处置（都在第五个提交）：(1) 判据脚本的注释和 " + T("patches/patch-k083.py") + " 里还留着 H-258 那句「设置窗三次都停在 Overview 上」——改准（第 3 节第 4 条）。(2) 两处写法没有测试钉住（认成功那一条的可见过滤、「取第一个」）——假页面补两种情形、补两条测试，" + T("mut/mut-5.txt") + "、" + T("mut/mut-6.txt") + " 入表（第 4 节）。(3)「认成功」在 Bot 详情页上也成立——第 3 节补上，并写成测试（假页面的 detail-page）。(4) 这一页文件表把提交序号和文档数写错（「第三个提交」「五个文档」）——" + T("patches/mk34.py") + " 改准重出。(5) " + T("patches/build-44.sh") + " 头注释的「十个目录」改成十一个。(6) 幻觉日志里 H-257、H-258 的几处出入——改准，另记 H-260（" + T("page_wait_test.py") + " 第一版判得松）；起跑全量前没看负载那一件记在 work/LOG.md，不进幻觉日志。(7) PR 正文的两句和 PLAN 快进那一行——PR 正文改了，PLAN 在第五个提交改。")
+W("7 条的处置（都在第五个提交；第 (6) 条第一次没改干净，见下面 7.1）：(1) 判据脚本的注释和 " + T("patches/patch-k083.py") + " 里还留着 H-258 那句「设置窗三次都停在 Overview 上」——改准（第 3 节第 4 条）。(2) 两处写法没有测试钉住（认成功那一条的可见过滤、「取第一个」）——假页面补两种情形、补两条测试，" + T("mut/mut-5.txt") + "、" + T("mut/mut-6.txt") + " 入表（第 4 节）。(3)「认成功」在 Bot 详情页上也成立——第 3 节补上，并写成测试（假页面的 detail-page）。(4) 这一页文件表把提交序号和文档数写错（「第三个提交」「五个文档」）——" + T("patches/mk34.py") + " 改准重出。(5) " + T("patches/build-44.sh") + " 头注释的「十个目录」改成十一个。(6) 幻觉日志里 H-257、H-258 的几处出入——改准，另记 H-260（" + T("page_wait_test.py") + " 第一版判得松）；起跑全量前没看负载那一件记在 work/LOG.md，不进幻觉日志。(7) PR 正文的两句和 PLAN 快进那一行——PR 正文改了，PLAN 在第五个提交改。")
+W("")
+W("### 7.1 复查（review43-2，在 " + T(SIX) + " 上；只核第五个提交）")
+W("")
+W("结论原件 " + T("reviews/review43-2.md") + "（" + str(RL2) + " 行，入库时 sha256 前 16 位 " + REV_SHA["review43-2.md"] + "，原件的修改时间 " + REV_MTIME["review43-2.md"] + "）；任务书 " + T("reviews/review43-2-prompt.md") + "（" + REV_SHA["review43-2-prompt.md"] + "，" + REV_MTIME["review43-2-prompt.md"] + "）。通过，阻塞 0 条、不阻塞 6 条。它核过的：上一次 7 条逐条（含它自己把脚本改坏跑 mA、mB、mB2、mF），第五个提交带进的数（收集 478 条、9 条红同名同序、七个变异、脚本和两份审查文件的 sha256），verify-r35.sh 在它的克隆里 PASS，三个文档守卫 37 passed，十一个目录的清单，两份改法记录的重放。它没核的：没起界面，没跑全量，入库脚本没有重跑，这一页里手写的起点时刻回查不了。")
+W("")
+W("6 条的处置（都在第六个提交）：(1) 入库的 mut-5 不是审查者的 mA——锚点多换了数组的右括号和空值判断，是语法错，4 条红里 3 条和可见过滤无关：改成只换那一个谓词、重跑，1 条红（第 4 节）；变异驱动加语法检查。(2) " + T("patches/patch-r43a.py") + " 重跑不是「都是已有」（每重跑一遍多一个分支和三条重复定义的测试，照样 16 passed）：「已有」改成认新文本，入库脚本里在 " + T(FOUR) + " 的四个文件上跑两遍核对（第一遍 8 处已改、第二遍 8 处已有、四个文件和提交里的逐字节相同）。(3) 幻觉日志 H-257 的「怎么发现的」一栏还写着「第一遍的读数」：改准。(4) H-262 的纠正栏说过头（提交短号是读出来的，序数和文档数在说明里还是手写的）、PLAN 那一句是第 43 轮第一笔换提交号时留下的：改准。(5) 这一页把重跑的 " + T("mut/mut-4-first.txt") + " 当成「第一遍」：第 4 节补半句。(6) " + T("patches/mk34.py") + " 一行注释没跟上：改准。")
 W("")
 W("## 截图（入库七张，作者逐张打开看过；都是 1319×859）")
 W("")
@@ -247,7 +279,7 @@ W("|---|---|")
 W("| home-fresh-boot.txt | 建隔离 home 的 fresh-boot 输出（11:51–11:53，--keep） |")
 W("| case3/ | 实走的输出和截图：before- 是改前那一遍，after- 是改后那一遍；run.out 是脚本自己的输出（每一步的候选、中心点、调用前后的页面状态） |")
 W("| footprint/ | 界面上真跑第 7 步的输出（before- 改前，after- 改后）和改后的第三张截图 |")
-W("| mut/ | 第 4 节：red.txt、mut-0 到 mut-6、mut-4-first、mut-run |")
+W("| mut/ | 第 4 节：red.txt、mut-0 到 mut-6、mut-4-first、mut-5-first、mut-run |")
 W("| reviews/ | " + "；".join(k + "（" + v + "）" for k, v in REV.items()) + " |")
 W("| early/ | 第 6 节：" + T(TESTC) + " 时的变异输出、计数文件的探针输出和做它们的脚本 |")
 W("| pytest-full.txt | 第 5 节的全量输出 |")
@@ -267,7 +299,7 @@ W("")
 W(FENCE)
 W("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
 W("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py   # 36 passed")
-W("bash work/p10-product-polish/evidence/m34-k083-2026-12-12/patches/verify-r35.sh . /tmp/m34-verify   # 六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py；verify-r34.sh 只适用于 a695af73 那个提交")
+W("bash work/p10-product-polish/evidence/m34-k083-2026-12-12/patches/verify-r36.sh . /tmp/m34-verify   # 六个文档退回 ae0bedae，按入库的顺序重放三个文档脚本；verify-r34.sh、verify-r35.sh 分别只适用于 a695af73、a8f2b8ca 那两个提交")
 W("bash work/p10-product-polish/evidence/m34-k083-2026-12-12/scripts/k083-case3.sh <试验目录> <隔离 home> <输出目录>   # 第 1 节的实走再跑一遍（要 key；成员叫 Team 的那一遍照实记）")
 W(FENCE)
 W("")

@@ -1,6 +1,6 @@
 # m34 · K-083：验收清单第 7 步的 goto_team 在成员 Bot 正好叫「Team」时点错页
 
-这一页是第 43 轮（PR #77）K-083 的证据。被测的是入库的验收清单第 7 步（m2 的 `scripts/gui-footprint-check.sh`）里的 goto_team。读数都是脚本（`patches/mk34.py`）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。提交的顺序：`faa6dbdf`（第二个提交：前两处钉住测试，计数文件改放临时目录）、`ae0bedae`（第三个提交：第三处的改法和测试）、`a695af73`（第四个提交：这一页和文档）；第五个提交是只读审查 7 条不阻塞的处置（判据脚本里一句注释改准、补三条测试、这一页重出，见第 7 节）。
+这一页是第 43 轮（PR #77）K-083 的证据。被测的是入库的验收清单第 7 步（m2 的 `scripts/gui-footprint-check.sh`）里的 goto_team。读数都是脚本（`patches/mk34.py`）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。提交的顺序：`faa6dbdf`（第二个提交：前两处钉住测试，计数文件改放临时目录）、`ae0bedae`（第三个提交：第三处的改法和测试）、`a695af73`（第四个提交：这一页和文档）；第五个提交是只读审查 7 条不阻塞的处置（判据脚本里一句注释改准、补三条测试、这一页重出）；第六个提交是复查 6 条不阻塞的处置（mut-5 改对、改法记录可以重跑、几句说明改准）。都见第 7 节。
 
 ## 1. 缺陷是什么（在 0.4.7 的真界面上实走到）
 
@@ -56,19 +56,19 @@ test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_ther
 
 原件 `mut/red.txt`（`scripts/red-again.py`）。第三个提交之后做的同一件事红的是 6 条，那一份在 `a695af73` 的 m34/mut/red.txt 里（这一个文件名重跑就换，旧的一份只在 git 里）；更早先改测试时看到的是 5 条，那一遍没有单独留输出文件——多红的一条是 page_wait_test.py 里的，它第一版按「这一行里有没有 settings-nav 这几个字」认行，对没改的脚本整段跳过。第五个提交补了三条测试之后是这 9 条。
 
-改好之后的七个变异（`scripts/mut-k083c.py`，把脚本改坏、各跑一遍两个测试文件、跑完还原并核对 sha256）。mut-0 到 mut-4 是第三个提交之后做的五个，第五个提交补了三条测试之后重跑，红的条数跟着变多（原来依次是 0、3、3、2、1）；mut-5、mut-6 是只读审查自己做的九个变异里活着的那两个（mA、mB），补测试之后也红了：
+改好之后的七个变异（`scripts/mut-k083c.py`，把脚本改坏、各跑一遍两个测试文件、跑完还原并核对 sha256）。mut-0 到 mut-4 是第三个提交之后做的五个，第五个提交补了三条测试之后重跑，红的条数跟着变多（原来依次是 0、3、3、2、1）；mut-5、mut-6 是只读审查自己做的九个变异里活着的那两个（mA、mB），补测试之后也红了。mut-5 第一版入库的那一份（`a8f2b8ca` 里）改得不对：锚点多换了数组的右括号和空值判断，改出来的页面表达式是语法错（node 报 SyntaxError: Unexpected token 'return'），4 条红里 3 条和可见过滤无关——复查 review43-2 指出，第六个提交把锚点改成只换那一个谓词、重跑，是表里现在的 1 条红；第一版照原样再做的一遍在 `mut/mut-5-first.txt`（`scripts/mut5-first.py`）。变异驱动从此每个变异看一眼 pytest 的输出里有没有 SyntaxError，有就不算数：
 
 | 变异 | 结果 | 红的 |
 |---|---|---|
-| `mut/mut-0.txt`：对照：不改 | `36 passed in 16.53s` | 无 |
-| `mut/mut-1.txt`：找钮的那一条退回整个页面上找 | `5 failed, 31 passed in 16.97s` | 5 条：`test_a_bot_named_team_elsewhere_is_not_picked`、`test_candidates_come_only_from_the_settings_dialog_left_nav`、`test_on_a_bot_detail_page_the_left_nav_still_says_team`、`test_only_the_first_team_button_in_the_left_nav_is_picked`、`test_without_the_settings_window_nothing_is_picked` |
-| `mut/mut-2.txt`：成功的条件退回「整页里可见的标题正好有一个是 Team」 | `5 failed, 31 passed in 16.53s` | 5 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count`、`test_on_a_bot_detail_page_the_left_nav_still_says_team`、`test_success_means_the_settings_left_nav_marks_team_as_the_current_page`、`test_success_needs_the_left_nav_to_say_team`、`test_without_the_settings_window_nothing_is_picked` |
-| `mut/mut-3.txt`：成功的条件不认 aria-current：左栏里有一项叫 Team 就算 | `3 failed, 33 passed in 16.48s` | 3 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count`、`test_success_means_the_settings_left_nav_marks_team_as_the_current_page`、`test_success_needs_the_left_nav_to_say_team` |
-| `mut/mut-4.txt`：open_settings 里等左栏的那一条退回整个页面上找 | `1 failed, 35 passed in 16.56s` | 1 条：`test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there` |
-| `mut/mut-5.txt`：认成功那一条拿掉可见过滤 | `4 failed, 32 passed in 16.53s` | 4 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count`、`test_on_a_bot_detail_page_the_left_nav_still_says_team`、`test_success_needs_the_left_nav_to_say_team`、`test_without_the_settings_window_nothing_is_picked` |
-| `mut/mut-6.txt`：找钮那一条 all[0] 改成 all.at(-1) | `1 failed, 35 passed in 16.55s` | 1 条：`test_only_the_first_team_button_in_the_left_nav_is_picked` |
+| `mut/mut-0.txt`：对照：不改 | `36 passed in 16.56s` | 无 |
+| `mut/mut-1.txt`：找钮的那一条退回整个页面上找 | `5 failed, 31 passed in 16.52s` | 5 条：`test_a_bot_named_team_elsewhere_is_not_picked`、`test_candidates_come_only_from_the_settings_dialog_left_nav`、`test_on_a_bot_detail_page_the_left_nav_still_says_team`、`test_only_the_first_team_button_in_the_left_nav_is_picked`、`test_without_the_settings_window_nothing_is_picked` |
+| `mut/mut-2.txt`：成功的条件退回「整页里可见的标题正好有一个是 Team」 | `5 failed, 31 passed in 16.52s` | 5 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count`、`test_on_a_bot_detail_page_the_left_nav_still_says_team`、`test_success_means_the_settings_left_nav_marks_team_as_the_current_page`、`test_success_needs_the_left_nav_to_say_team`、`test_without_the_settings_window_nothing_is_picked` |
+| `mut/mut-3.txt`：成功的条件不认 aria-current：左栏里有一项叫 Team 就算 | `3 failed, 33 passed in 16.53s` | 3 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count`、`test_success_means_the_settings_left_nav_marks_team_as_the_current_page`、`test_success_needs_the_left_nav_to_say_team` |
+| `mut/mut-4.txt`：open_settings 里等左栏的那一条退回整个页面上找 | `1 failed, 35 passed in 17.54s` | 1 条：`test_the_three_settings_window_waits_are_non_empty_only_when_that_button_is_there` |
+| `mut/mut-5.txt`：认成功那一条拿掉可见过滤（find 的谓词 e => e.getClientRects().length > 0 换成 () => true）；a8f2b8ca 里的那一份是语法错，见上 | `1 failed, 35 passed in 16.59s` | 1 条：`test_a_hidden_button_marked_as_the_current_page_does_not_count` |
+| `mut/mut-6.txt`：找钮那一条 all[0] 改成 all.at(-1) | `1 failed, 35 passed in 17.04s` | 1 条：`test_only_the_first_team_button_in_the_left_nav_is_picked` |
 
-mut-4 第一遍没有红（`mut/mut-4-first.txt`：`36 passed in 16.53s`）：page_wait_test.py 的那两种情形按选择器里的字认行，选择器一被改掉就整段跳过；改成按「等的是哪个钮」认行之后才红（留下这一遍的驱动是 `scripts/mut4-first.py`）。七遍的汇总是 `mut/mut-run.txt`。审查者另做的七个变异（mC、mD、mF、mI、mL、mR、mS）都红；其中 mF（找钮那一条不限左栏、仍取第一个）只有静态断言拦——0.4.7 的页面里左栏排在内容区之前，行为测试分不出（`reviews/review43-1.md`）。
+mut-4 第一遍没有红（`mut/mut-4-first.txt`：`36 passed in 16.53s`——入库的这一份是第五个提交之后重跑的；第一遍的原件是 33 passed，只在 `a695af73` 的 m34 里）：page_wait_test.py 的那两种情形按选择器里的字认行，选择器一被改掉就整段跳过；改成按「等的是哪个钮」认行之后才红（留下这一遍的驱动是 `scripts/mut4-first.py`）。七遍的汇总是 `mut/mut-run.txt`。审查者另做的七个变异（mC、mD、mF、mI、mL、mR、mS）都红；其中 mF（找钮那一条不限左栏、仍取第一个）只有静态断言拦——0.4.7 的页面里左栏排在内容区之前，行为测试分不出（`reviews/review43-1.md`）。
 
 ## 5. 全量 pytest（`ae0bedae` 的干净检出上）
 
@@ -95,7 +95,13 @@ Python 临时目录的做法：with 块退出时 shutil.rmtree 整个目录；�
 
 结论原件 `reviews/review43-1.md`（107 行，入库时 sha256 前 16 位 2d8be5839fa431f8，原件的修改时间 13:19:58）；任务书 `reviews/review43-1-prompt.md`（1b615f974d6c5772，12:52:20）。通过，阻塞 0 条、不阻塞 7 条。它核过的：改法对着 0.4.7 的包和这一页的读数、七张截图；两遍「对着没改的脚本 6 条红」；m34 的五个变异重跑；自己另做九个变异（七红两活）；十五组数回到原件和 git；两个核对脚本在它的检出里 PASS；改法重放。它没核的：没起界面，没跑全量，没入库的第二遍和建 home 的时刻回查不了。
 
-7 条的处置（都在第五个提交）：(1) 判据脚本的注释和 `patches/patch-k083.py` 里还留着 H-258 那句「设置窗三次都停在 Overview 上」——改准（第 3 节第 4 条）。(2) 两处写法没有测试钉住（认成功那一条的可见过滤、「取第一个」）——假页面补两种情形、补两条测试，`mut/mut-5.txt`、`mut/mut-6.txt` 入表（第 4 节）。(3)「认成功」在 Bot 详情页上也成立——第 3 节补上，并写成测试（假页面的 detail-page）。(4) 这一页文件表把提交序号和文档数写错（「第三个提交」「五个文档」）——`patches/mk34.py` 改准重出。(5) `patches/build-44.sh` 头注释的「十个目录」改成十一个。(6) 幻觉日志里 H-257、H-258 的几处出入——改准，另记 H-260（`page_wait_test.py` 第一版判得松）；起跑全量前没看负载那一件记在 work/LOG.md，不进幻觉日志。(7) PR 正文的两句和 PLAN 快进那一行——PR 正文改了，PLAN 在第五个提交改。
+7 条的处置（都在第五个提交；第 (6) 条第一次没改干净，见下面 7.1）：(1) 判据脚本的注释和 `patches/patch-k083.py` 里还留着 H-258 那句「设置窗三次都停在 Overview 上」——改准（第 3 节第 4 条）。(2) 两处写法没有测试钉住（认成功那一条的可见过滤、「取第一个」）——假页面补两种情形、补两条测试，`mut/mut-5.txt`、`mut/mut-6.txt` 入表（第 4 节）。(3)「认成功」在 Bot 详情页上也成立——第 3 节补上，并写成测试（假页面的 detail-page）。(4) 这一页文件表把提交序号和文档数写错（「第三个提交」「五个文档」）——`patches/mk34.py` 改准重出。(5) `patches/build-44.sh` 头注释的「十个目录」改成十一个。(6) 幻觉日志里 H-257、H-258 的几处出入——改准，另记 H-260（`page_wait_test.py` 第一版判得松）；起跑全量前没看负载那一件记在 work/LOG.md，不进幻觉日志。(7) PR 正文的两句和 PLAN 快进那一行——PR 正文改了，PLAN 在第五个提交改。
+
+### 7.1 复查（review43-2，在 `a8f2b8ca` 上；只核第五个提交）
+
+结论原件 `reviews/review43-2.md`（79 行，入库时 sha256 前 16 位 8b98537bf36bbecf，原件的修改时间 14:08:13）；任务书 `reviews/review43-2-prompt.md`（989c81a8569f5c67，13:51:17）。通过，阻塞 0 条、不阻塞 6 条。它核过的：上一次 7 条逐条（含它自己把脚本改坏跑 mA、mB、mB2、mF），第五个提交带进的数（收集 478 条、9 条红同名同序、七个变异、脚本和两份审查文件的 sha256），verify-r35.sh 在它的克隆里 PASS，三个文档守卫 37 passed，十一个目录的清单，两份改法记录的重放。它没核的：没起界面，没跑全量，入库脚本没有重跑，这一页里手写的起点时刻回查不了。
+
+6 条的处置（都在第六个提交）：(1) 入库的 mut-5 不是审查者的 mA——锚点多换了数组的右括号和空值判断，是语法错，4 条红里 3 条和可见过滤无关：改成只换那一个谓词、重跑，1 条红（第 4 节）；变异驱动加语法检查。(2) `patches/patch-r43a.py` 重跑不是「都是已有」（每重跑一遍多一个分支和三条重复定义的测试，照样 16 passed）：「已有」改成认新文本，入库脚本里在 `a695af73` 的四个文件上跑两遍核对（第一遍 8 处已改、第二遍 8 处已有、四个文件和提交里的逐字节相同）。(3) 幻觉日志 H-257 的「怎么发现的」一栏还写着「第一遍的读数」：改准。(4) H-262 的纠正栏说过头（提交短号是读出来的，序数和文档数在说明里还是手写的）、PLAN 那一句是第 43 轮第一笔换提交号时留下的：改准。(5) 这一页把重跑的 `mut/mut-4-first.txt` 当成「第一遍」：第 4 节补半句。(6) `patches/mk34.py` 一行注释没跟上：改准。
 
 ## 截图（入库七张，作者逐张打开看过；都是 1319×859）
 
@@ -111,12 +117,12 @@ Python 临时目录的做法：with 块退出时 shutil.rmtree 整个目录；�
 | home-fresh-boot.txt | 建隔离 home 的 fresh-boot 输出（11:51–11:53，--keep） |
 | case3/ | 实走的输出和截图：before- 是改前那一遍，after- 是改后那一遍；run.out 是脚本自己的输出（每一步的候选、中心点、调用前后的页面状态） |
 | footprint/ | 界面上真跑第 7 步的输出（before- 改前，after- 改后）和改后的第三张截图 |
-| mut/ | 第 4 节：red.txt、mut-0 到 mut-6、mut-4-first、mut-run |
-| reviews/ | review43-1.md（只读审查的结论（review-r43a，在 a695af73 上））；review43-1-prompt.md（它的任务书） |
+| mut/ | 第 4 节：red.txt、mut-0 到 mut-6、mut-4-first、mut-5-first、mut-run |
+| reviews/ | review43-1.md（只读审查的结论（review-r43a，在 a695af73 上））；review43-1-prompt.md（它的任务书）；review43-2.md（复查的结论（同一位审查者，在 a8f2b8ca 上，只核第五个提交））；review43-2-prompt.md（复查的任务书） |
 | early/ | 第 6 节：`faa6dbdf` 时的变异输出、计数文件的探针输出和做它们的脚本 |
 | pytest-full.txt | 第 5 节的全量输出 |
 | scripts/ | k083-case3.sh（实走：起界面、建叫 Team 的成员、三种状态下调用原样的 goto_team）；mut-k083c.py、mut4-first.py、red-again.py（变异和先红的驱动；都只写自己的输出、跑完还原脚本并核对 sha256） |
-| patches/ | build-44.sh（第四个提交的入库脚本（m34 重出、改法可重放的核对、六个文档从 ae0bedae 重放、暂存、守卫、清单；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名））；build-45.sh（第五个提交的入库脚本（和 build-44.sh 同一个顺序，在 a695af73 上跑；提交之前先核对那一段同样取自 m33 入库的 build-43.sh））；docs-r43b.py（第四个提交的文档脚本）；docs-r43c.py（第五个提交的文档脚本）；mk34.py（入库和写这一页）；msg-r43b.txt（第四个提交的提交说明）；msg-r43c.txt（第五个提交的提交说明）；patch-k083.py（判据脚本三处改法的记录（每处旧文本要求正好出现一次，再跑一次都是「已有」；在 80aeb909 的那一份上跑一遍，得到的就是现在这一份））；patch-r43a.py（第五个提交里判据脚本的注释和测试的改法记录（每处旧文本要求正好出现一次，再跑一次都是「已有」））；verify-r34.sh（核对第四个提交的文档脚本：从 ae0bedae 按入库的顺序重放，六个文档要和提交里的逐字节相同（只适用于 a695af73 那个提交；之后的提交用 verify-r35.sh））；verify-r35.sh（核对第五个提交的文档脚本：六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py，要和提交里的逐字节相同） |
+| patches/ | build-44.sh（第四个提交的入库脚本（m34 重出、改法可重放的核对、六个文档从 ae0bedae 重放、暂存、守卫、清单；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名））；build-45.sh（第五个提交的入库脚本（和 build-44.sh 同一个顺序，在 a695af73 上跑；提交之前先核对那一段同样取自 m33 入库的 build-43.sh））；build-46.sh（第六个提交的入库脚本（在 a8f2b8ca 上跑；docs-r43b.py 对着 a695af73 的 m34、docs-r43c.py 对着 a8f2b8ca 的 m34，再重出 m34、跑 docs-r43d.py；提交之前先核对那一段同样取自 m33 入库的 build-43.sh））；docs-r43b.py（第四个提交的文档脚本）；docs-r43c.py（第五个提交的文档脚本）；docs-r43d.py（第六个提交的文档脚本）；mk34.py（入库和写这一页）；msg-r43b.txt（第四个提交的提交说明）；msg-r43c.txt（第五个提交的提交说明）；msg-r43d.txt（第六个提交的提交说明）；patch-k083.py（判据脚本三处改法的记录（每处旧文本要求正好出现一次，再跑一次都是「已有」；在 80aeb909 的那一份上跑一遍，得到的就是现在这一份））；patch-r43a.py（第五个提交里判据脚本的注释和测试的改法记录（每处旧文本要求正好出现一次；第六个提交把「已有」改成认新文本——第一版每重跑一遍就多一个分支和三条重复定义的测试，复查指出。入库脚本里在 a695af73 的四个文件上跑两遍核对：第一遍 8 处已改、第二遍 8 处已有，四个文件和提交里的逐字节相同））；verify-r34.sh（核对第四个提交的文档脚本：从 ae0bedae 按入库的顺序重放，六个文档要和提交里的逐字节相同（只适用于 a695af73 那个提交；之后的提交用 verify-r35.sh））；verify-r35.sh（核对第五个提交的文档脚本：六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py，要和提交里的逐字节相同（只适用于 a8f2b8ca 那个提交））；verify-r36.sh（核对第六个提交的文档脚本：六个文档退回 ae0bedae，按入库的顺序重放三个文档脚本（m34 分别对着 a695af73、a8f2b8ca 和提交里的那一份），要和提交里的逐字节相同） |
 
 ## 复现
 
@@ -125,7 +131,7 @@ Python 临时目录的做法：with 块退出时 shutil.rmtree 整个目录；�
 ```
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py   # 36 passed
-bash work/p10-product-polish/evidence/m34-k083-2026-12-12/patches/verify-r35.sh . /tmp/m34-verify   # 六个文档先从 ae0bedae 重放 docs-r43b.py、再重放 docs-r43c.py；verify-r34.sh 只适用于 a695af73 那个提交
+bash work/p10-product-polish/evidence/m34-k083-2026-12-12/patches/verify-r36.sh . /tmp/m34-verify   # 六个文档退回 ae0bedae，按入库的顺序重放三个文档脚本；verify-r34.sh、verify-r35.sh 分别只适用于 a695af73、a8f2b8ca 那两个提交
 bash work/p10-product-polish/evidence/m34-k083-2026-12-12/scripts/k083-case3.sh <试验目录> <隔离 home> <输出目录>   # 第 1 节的实走再跑一遍（要 key；成员叫 Team 的那一遍照实记）
 ```
 

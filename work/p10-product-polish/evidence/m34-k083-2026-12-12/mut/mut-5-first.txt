@@ -1,0 +1,11 @@
+# mut-5 第一版（a8f2b8ca 里入库的那一份）：认成功那一条拿掉可见过滤——锚点多换了数组的右括号、分号和空值判断，改出来的是语法错
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 4965da779d991f75；改好的那一份 3ca822c691636ca0）；在 /tmp/bot-wt/r42 上跑；2026-12-12 14:10:47
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+语法检查：pytest 的输出里有 node 报的 E   SyntaxError: Unexpected token 'return'——红的不算数
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_a_hidden_button_marked_as_the_current_page_does_not_count
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_on_a_bot_detail_page_the_left_nav_still_says_team
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_success_needs_the_left_nav_to_say_team
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_without_the_settings_window_nothing_is_picked
+4 failed, 32 passed in 17.04s
+结论：不对：变异把表达式改成了语法错；4 条红里只有 test_a_hidden_button_marked_as_the_current_page_does_not_count 一条和可见过滤有关

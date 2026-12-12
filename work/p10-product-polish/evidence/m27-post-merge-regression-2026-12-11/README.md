@@ -50,12 +50,6 @@
 - 全量：457 passed, 7 subtests passed in 216.62s (0:03:36)（`pytest rc=0`）。
 - pass=15 fail=0（`model_check rc=0`）。
 
-## 只读审查（合并前的最后一次）
-
-**第六次复核（同一位审查者，在 `dc7f6906` 上，只看第五次之后那一个提交和 PR 正文，20:21–20:26；结论在 reviews/recheck-6.md）：通过；必改 0 条，不阻塞 1 条，可以合并。** 第五次的 4 条都改到位：ACCEPTANCE 的 pytest 行写明 457 是收集到的条数（它实跑文档守卫 13 passed）；幻觉日志第 277 行是一个反斜杠；范围测试对着「缩回 docs/product」的改法变红，和作者的 red-17a 一致；PR 正文的提交表顺序、「数」的标题、第八遍和第九遍的起止都对。它顺手核过的：证据页和 LOG 里第五次那几段、H-209 和 H-210（幻觉日志 210 行，分类 29 + 27 + 74 + 73 + 7）、RELEASE-NOTES、KNOWN-ISSUES 第四节；`62818493..dc7f6906` 新增 655 行没有凭证、占位、坏表。它没核的：全量、清单、20 单元没有跑（全量就是这一页「主工作区」那一段，清单就是这一页的主体，都是作者跑的）。
-
-不阻塞的 1 条：新加的范围测试只钉住「两个路径在名单里」，没钉住「它们真的被查」——让真正查表的那条测试跳过 docs/product 以外的文档（它的 B1），或让 problems() 对这两个文件不读表（B3），13 条照样全过。记成 K-084（`docs/product/KNOWN-ISSUES.md`），没有再改：两种活法都要有人专门去改查表的那一段才会发生，合并前不再动。以后要钉得更死：在那条范围测试里给这两个路径塞一张坏表，断言 problems() 报出来，再把逐文档的断言改成一个个文档比。
-
 ## 截图
 
 24 张，都在 run/ 下：清单的 shots/ 13 张，干净安装走查的 3 张，演示的 8 张。
@@ -64,11 +58,21 @@
 - `demo/run-1/main-path/shots/04-result.png`：群「You, Chief, Recorder-A」：人请 Chief 派 Recorder-A 建 classroom-A.txt（只写一行 HIVEBOT-A-OK），Chief 8:53 PM「收到，我把任务派给 Recorder-A。」并派出，Recorder-A「我来创建 classroom-A.txt 并写入 HIVEBOT-A-OK，然后在群里回复文件名。」「文件已创建。先确认内容无误，然后在群里回复文件名。」（1 file changed +1 classroom-A.txt），Chief「任务完成 ✅ classroom-A.txt 已在团队工作区创建，内容仅一行 HIVEBOT-A-OK（13 字节，含行尾换行）。我已亲自读回校验无误，Recorder-A 也在群里回复了文件名。」
 - `shots/foot/02-plugins.png`：Plugins 页 5 installed，Installed plugins 里 SuperAgent（Hivebot's record-keeping plugin for your Bot tea…）开关开着。
 
-## 只读审查（合并后，审这个日志提交）
+## 只读审查
+
+### 合并前的最后一次（第六次复核）
+
+**第六次复核（同一位审查者，在 `dc7f6906` 上，只看第五次之后那一个提交和 PR 正文，20:21–20:26；结论在 reviews/recheck-6.md）：通过；必改 0 条，不阻塞 1 条，可以合并。** 第五次的 4 条都改到位：ACCEPTANCE 的 pytest 行写明 457 是收集到的条数（它实跑文档守卫 13 passed）；幻觉日志第 277 行是一个反斜杠；范围测试对着「缩回 docs/product」的改法变红，和作者的 red-17a 一致；PR 正文的提交表顺序、「数」的标题、第八遍和第九遍的起止都对。它顺手核过的：证据页和 LOG 里第五次那几段、H-209 和 H-210（幻觉日志 210 行，分类 29 + 27 + 74 + 73 + 7）、RELEASE-NOTES、KNOWN-ISSUES 第四节；`62818493..dc7f6906` 新增 655 行没有凭证、占位、坏表。它没核的：全量、清单、20 单元没有跑（全量就是这一页「主工作区」那一段，清单就是这一页的主体，都是作者跑的）。
+
+不阻塞的 1 条：新加的范围测试只钉住「两个路径在名单里」，没钉住「它们真的被查」——让真正查表的那条测试跳过 docs/product 以外的文档（它的 B1），或让 problems() 对这两个文件不读表（B3），13 条照样全过。记成 K-084（`docs/product/KNOWN-ISSUES.md`），没有再改：两种活法都要有人专门去改查表的那一段才会发生，合并前不再动。以后要钉得更死：在那条范围测试里给这两个路径塞一张坏表，断言 problems() 报出来，再把逐文档的断言改成一个个文档比。
+
+### 合并后（审这个日志提交）
 
 **第七次复核（同一位审查者，在 af556adb 上，审这个日志提交，21:01–21:09；结论在 reviews/recheck-7.md）：通过；必改 0 条，不阻塞 2 条，可以合并。** 它逐个到入库的输出里核过这一页的数（14 步一致、repo、两步的 clone 用时和 RESULT 行里的短号、主工作区的全量和 model_check、驱动的起止和 Xvfb 0→0）；「产品没有变」（那个 git diff --stat 为空）和 24 个提交；三张截图它自己也打开看了，和说明逐句对得上，另看的 `02-first-screen-with-key.png` 画面上没有 key；m26 里第六次复核那两段和它写的一致，入库的 recheck-6.md 与它的文件逐字节相同；LOG 四段、PLAN 三处、KNOWN-ISSUES 83 行、幻觉日志 212 行和分类计数；H-212 说的三处错对着 5b536066 的版本逐处看过，都真的在、都改了；两个证据目录的 SHA256SUMS 列全、哈希全对；5b536066..af556adb 新增 2523 行没有凭证和带密码的地址。不阻塞的 2 条：(1) PR #71 正文写「证据页 m27（70 个原始文件，作者看过 3 张截图）」，70 是 mk27.py 入库时计划里的数（那时还没有 reviews/ 和多出来的 patches/），和最后的目录对不上——PR 正文改正；(2) 这一页「## 截图」那一段，计数句和第一条说明挤在同一行（生成脚本拼接时少了一个换行）——改了。它没核的：全量、清单、20 单元（只看了入库的输出）；24 张截图只看了 4 张；patches/ 里的生成脚本没有逐个读；K-079 仍然没有实测（这一遍用的是不带令牌的公开地址）。
 
 ## 没做的
+
+**第八次复核（新派的 review-r38c，在 1fc01747 上；上一位审查者第八次审到一半会话结束了、没有写结论；结论在 reviews/recheck-8.md）：不通过；必改 1 条，不阻塞 3 条。** 必改的那条：1fc01747 的提交说明里写了改六处文档，实际只写出了这一页的 README——docs-r38n.py 被 patch-docs-n3.py 改 if/else 那几行时缩进掉了 4 格，非重算的那一支在 m27 之后被截断，脚本只写了 1 个文件、打印的也是「已写 1 个文件」。它预检过：缩进改回来再跑是「已写 7 个文件」，六处的文字可以用（H-213 是 8 格、分类 29 + 27 + 75 + 75 + 7 = 213）。不阻塞的 3 条：m26 的文件表没提这一批入库的脚本；ACCEPTANCE 那一句「作者做的」说了两遍、H-213 里「整个 93 个」是旧数；这次的漏和 H-213 是同一类。三条都处置了。它核过没问题的：PR 正文的文件数和检出实数一致；「## 截图」计数句、空行、三条说明各在一行（用改过的生成脚本重跑，产物和入库的逐字节相同）；第七次复核那一段抽 10 处都对；入库的 recheck-7.md 和审查者的文件逐字节相同；新增 289 行没有凭证；坏表没有；两个证据目录的 SHA256SUMS 列全（sha256sum -c rc=0）；文档守卫 34 passed。它没核的：那六处是不是还留在主工作区没提交（任务书不让它碰主工作区；作者核过：不在）。另记两处旧问题，不在那次改动范围：m26 的 README 第 29 行一个空行把「改了什么」的表截成两段；这一页文件表里 run/ 那一行逐项加起来比实数少（上面那一行是定稿时现算的：顶层 4 个 .out、out/ 14 个、shots/ 13 张、走查 10 个输出加 3 张、演示 20 个加 8 张，合计 72；审查者数到的 65 是 af556adb 时的数，那时 demo/ 还没收全）。
 
 - 20 单元、演示 3 遍这两个不在清单里的判据，合并后没有重跑。合并前：20 单元最后一次是 `fa85326b` 上的 20/20（之后改的是开场和崩溃恢复两处判据，没动 20 单元的脚本；见 m26 的「返修之后的 20 单元」）；演示只跑了清单第 12 步那 1 遍。
 - 主工作区的全量是带着另一个会话没提交的改动跑的（CLAUDE.md、work/LOG.md、PLAN.md 里各有一小段，不是这个 PR 的）；清单是在合并提交的干净检出上跑的。
@@ -80,13 +84,13 @@
 | 目录或文件 | 内容 |
 |---|---|
 | README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成） |
-| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、recheck6-prompt.md、shots-m27.txt |
+| patches/（多出来的那一些） | docs-r38m.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、recheck6-prompt.md、shots-m27.txt |
 | pytest-main.txt、model-check-main.txt | 主工作区在 `5b536066` 上的全量和 model_check 的输出 |
 | run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，14 个）、shots/（13 张）、clean-install-walk/（走查每一步的输出 10 个、3 张截图）、demo/（演示每一步的输出和截图：文件 20 个、其中截图 8 张） |
 | reviews/ | recheck-6.md、recheck6-prompt.md、recheck-6-out/scope-mut.txt（第六次复核：结论、任务书、它试的三种绕法的记录）；recheck-7.md（第七次复核，审这个日志提交的结论） |
-| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
+| patches/ | accept-run.sh、docs-r38m.py、mk27.py、mk27readme.py、mk27readme2.py、patch-docs-m.py、patch-docs-m2.py、patch-docs-m3.py、patch-docs-m4.py、patch-mk27readme.py、patch-mk27readme10.py、patch-mk27readme2.py、patch-mk27readme3.py、patch-mk27readme4.py、patch-mk27readme5.py、patch-mk27readme6.py、patch-mk27readme7.py、patch-mk27readme8.py、patch-mk27readme9.py、patch-n14.py、patch-n15.py、post-merge.sh、recheck6-prompt.md、shots-m27.txt |
 
-共 93 个文件，另有本页和 SHA256SUMS（94 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
+共 96 个文件，另有本页和 SHA256SUMS（97 行）（这一行定稿时现算）。.log 文件被 .gitignore 挡着没收，内容都在各自的输出里。
 
 ## 复现
 

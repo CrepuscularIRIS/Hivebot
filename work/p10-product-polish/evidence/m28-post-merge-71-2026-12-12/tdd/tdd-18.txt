@@ -1,0 +1,29 @@
+# 在 8996cd52 的文档上跑新加的两条（日期那条应当红）
+# 新加的两条
+rc=1
+>       self.assertLessEqual(rounds[-1], until.group(1),
+                             "work/LOG.md 最后一个轮次小节比幻觉日志版本行说的「覆盖到」还晚：版本行的日期没跟着改")
+E       AssertionError: '2026-12-12' not less than or equal to '2026-12-11' : work/LOG.md 最后一个轮次小节比幻觉日志版本行说的「覆盖到」还晚：版本行的日期没跟着改
+
+scripts/tests/product_docs_tables_test.py:212: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_hallucination_log_is_not_claimed_to_stop_before_the_last_logged_round
+1 failed, 1 passed, 13 deselected in 0.06s
+
+# 变异 G3：§4 里 m25 那一行的目录名改错（应当红）
+rc=1
+27:E       AssertionError: Lists differ: ['`m25-post-merge-regression-2026-12-1x`：目录不在'] != []
+36:scripts/tests/product_docs_tables_test.py:199: AssertionError
+39:1 failed, 14 deselected in 0.03s
+
+# 还原之后（应当过）
+rc=0
+2:1 passed, 14 deselected in 0.02s
+
+# 变异 G4：§4 里 m25 那一行的短号 6ba1f245 改成 6ba1f246（应当红）
+rc=1
+27:E       AssertionError: Lists differ: ['`m25-post-merge-regression-2026-12-11`：短号 6ba1f246 在那一页里找不到'] != []
+36:scripts/tests/product_docs_tables_test.py:199: AssertionError
+39:1 failed, 14 deselected in 0.04s
+
+ACCEPTANCE.md 还原之后和 HEAD 的差别（应为 0 行）：0

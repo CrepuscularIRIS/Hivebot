@@ -3,6 +3,9 @@
 # 为什么要测：往表格里加行之后没有回读，行落错小节、少一格、多一格的情况出过好几次
 # （AI-HALLUCINATION-LOG 的 H-24；第 20 轮核对时又查出 5 行）。少一格时最后一列（常常是「出处」）悄悄丢掉；
 # 多一格时后面的列整体错位。读的人看不出来，只会读错。
+# 第 39 轮第一次复核之后又钉两处：ACCEPTANCE §4 证据目录索引的每一行要在那一页里找得到依据；
+# 幻觉日志版本行的「覆盖到」不许早于 work/LOG.md 最后一个轮次小节（改了表却没改日期，出过两次）。
+import os
 import re
 import subprocess
 import sys
@@ -61,6 +64,24 @@ def problems(path):
             if got != width:
                 out.append(path.name + ":" + str(number) + " 有 " + str(got) + " 格，表头是 " + str(width) + " 格")
     return out
+
+
+def page_has(folder, needle):
+    # 一个证据目录里找得到找不到某个串：README.md 优先，再按目录走其余的文本文件（.md、.txt；超过 3 MiB 的不读），
+    # 找到就停。有的输出文件不是干净的 UTF-8（m16 的 run/summary.txt），所以读的时候用替换而不是报错。
+    first = folder / "README.md"
+    if first.is_file() and needle in first.read_text(encoding="utf-8", errors="replace"):
+        return True
+    for root, _, names in os.walk(folder):
+        for name in sorted(names):
+            if not name.endswith((".md", ".txt")):
+                continue
+            path = Path(root) / name
+            if path == first or path.stat().st_size > 3 * 1024 * 1024:
+                continue
+            if needle in path.read_text(encoding="utf-8", errors="replace"):
+                return True
+    return False
 
 
 class SplitCells(unittest.TestCase):
@@ -147,6 +168,49 @@ class Tables(unittest.TestCase):
         self.assertEqual(wrong, {}, "ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）")
         self.assertEqual(sum(actual.values()), int(total.group(1)), "ACCEPTANCE.md 的 pytest 行：总数和实际收集到的对不上")
 
+
+    def _evidence_index_rows(self):
+        path = ROOT / "docs" / "product" / "ACCEPTANCE.md"
+        rows = []
+        for _, table in tables(path.read_text(encoding="utf-8").splitlines()):
+            if split_cells(table[0][1]) == ["目录", "对应的验收项 / 缺陷", "留证那次跑在哪个版本上"]:
+                rows = [split_cells(line) for _, line in table[2:]]
+        return rows
+
+    def test_acceptance_evidence_index_rows_point_at_real_evidence(self):
+        # 第 39 轮第一次复核指出：§4 证据目录索引里写错目录名、写错提交短号，守卫不拦（它的探针 G3、G4）。
+        # 每一行：目录要在；第三格里写了「repo 短号」的，短号要在那一页里找得到（README.md 优先，其余是 .md、.txt）；
+        # 第三格以版本号开头（如「0.4.7（repo …）」）的，版本号也要在那一页里找得到。
+        rows = self._evidence_index_rows()
+        self.assertTrue(rows, "找不到 §4 的证据目录索引（表头：目录 | 对应的验收项 / 缺陷 | 留证那次跑在哪个版本上）")
+        bad = []
+        for name, _, version in rows:
+            m = re.fullmatch(TICK + "([^" + TICK + "]+)" + TICK, name)
+            folder = ROOT / "work" / "p10-product-polish" / "evidence" / (m.group(1) if m else name)
+            if not folder.is_dir():
+                bad.append(name + "：目录不在")
+                continue
+            for needle in re.findall(r"repo ([0-9a-f]{7,40})", version):
+                if not page_has(folder, needle):
+                    bad.append(name + "：短号 " + needle + " 在那一页里找不到")
+            ver = re.match(r"([0-9]+\.[0-9]+\.[0-9]+)", version)
+            if ver and not page_has(folder, ver.group(1)):
+                bad.append(name + "：版本 " + ver.group(1) + " 在那一页里找不到")
+        self.assertEqual(bad, [], "ACCEPTANCE §4 的这些行在各自那一页里找不到依据")
+
+    def test_hallucination_log_is_not_claimed_to_stop_before_the_last_logged_round(self):
+        # 第 39 轮第一次复核必改 2：幻觉日志版本行写「本表覆盖到 2026-12-11 上午」，可表里最后两行记的是 12-11 深夜和 12-12 的事——
+        # 同一行加过两段枚举，开头的日期没跟着改。work/LOG.md 里最后一个轮次小节的日期不许晚于版本行说的「覆盖到」那一天。
+        line = [l for l in (ROOT / "docs" / "product" / "AI-HALLUCINATION-LOG.md").read_text(encoding="utf-8").splitlines()
+                if l.startswith("> **版本行**")]
+        rounds = re.findall(r"^## (20[0-9]{2}-[0-9]{2}-[0-9]{2}) 第 [0-9]+ 轮",
+                            (ROOT / "work" / "LOG.md").read_text(encoding="utf-8"), re.M)
+        self.assertEqual(len(line), 1, "AI-HALLUCINATION-LOG.md 里应该恰好有一行版本行（以「> **版本行**」开头）")
+        self.assertTrue(rounds, "work/LOG.md 里找不到「## 2026-12-12 第 N 轮」这样的轮次小节")
+        until = re.search(r"本表覆盖到 (20[0-9]{2}-[0-9]{2}-[0-9]{2})", line[0])
+        self.assertTrue(until, "版本行里没找到「本表覆盖到 2026-12-12」这样的日期")
+        self.assertLessEqual(rounds[-1], until.group(1),
+                             "work/LOG.md 最后一个轮次小节比幻觉日志版本行说的「覆盖到」还晚：版本行的日期没跟着改")
 
 class _fake_doc:
     # 测试自用：一个只有 name 和 read_text 的假文件。

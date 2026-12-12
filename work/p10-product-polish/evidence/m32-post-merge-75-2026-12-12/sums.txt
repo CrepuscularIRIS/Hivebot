@@ -1,0 +1,7 @@
+m1-clean-install-2026-12-09 sha256sum -c rc=0
+m26-clone-source-2026-12-11 sha256sum -c rc=0
+m27-post-merge-regression-2026-12-11 sha256sum -c rc=0
+m28-post-merge-71-2026-12-12 sha256sum -c rc=0
+m29-post-merge-72-2026-12-12 sha256sum -c rc=0
+m30-clone-failure-2026-12-12 sha256sum -c rc=0
+m31-post-merge-74-2026-12-12 sha256sum -c rc=0

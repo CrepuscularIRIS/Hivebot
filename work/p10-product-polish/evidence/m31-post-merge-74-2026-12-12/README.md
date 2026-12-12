@@ -17,7 +17,7 @@ PR #74（第 40 轮：K-085、K-084）的合并记录。mk31.py 生成。前几�
 父提交：c9c39f0eab8ff4063536e78757f35f57979854f9（main，PR #73 的合并提交 c9c39f0e）、23f98d44f18e1cde2b238dee60c03d32a8605a3b（PR #74 的头 23f98d44）
 树：782f37c5bf93152cfbaab24e622f7b1388b15004（合并提交）、782f37c5bf93152cfbaab24e622f7b1388b15004（23f98d44）；相同
 ```
-$ git log --format=%h %p %ad %s --date=format:%m-%d_%H:%M:%S -n 7 51523a64
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 7 51523a64
 51523a64 c9c39f0e 23f98d44 12-12 19:17:33 Merge pull request #74 from CrepuscularIRIS/p10-r40-fixes
 23f98d44 8420f345 12-12 06:09:56 第 40 轮第五个提交：第四个提交的复查 1 条阻塞、1 条不阻塞的处置
 8420f345 1bcc33eb 12-12 05:50:37 第 40 轮第四个提交：第三个提交的复查 1 条阻塞、2 条不阻塞的处置

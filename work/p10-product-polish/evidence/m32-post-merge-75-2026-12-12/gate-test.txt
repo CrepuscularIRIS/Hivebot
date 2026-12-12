@@ -1,0 +1,15 @@
+对照提交 2c286ca7（改前，没有 trap）；改后取自 /tmp/bot-wt/r42 工作区里那一份（9 行）。2026-12-12 10:50:55 跑的；每一条都是新开的临时小仓。
+rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；「留下的」只数这一次自己建出来的 verify-tmp.*；暂存的树看 git write-tree 前后。
+old pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
+old early-exit：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
+old missing：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
+old sigterm：不过（rc=143）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 
+old sigint：不过（rc=130）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 
+old sigkill：不过（rc=137）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 
+new pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
+new early-exit：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 检出不干净
+new missing：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 bash: /tmp/bot-wt/verify-tmp.kRjElh/work
+new sigterm：不过（rc=143）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 Terminated
+new sigint：不过（rc=130）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 
+new sigkill：不过（rc=137）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 
+收尾：这一次建出来的 verify-tmp.* 都清掉了；别人的没动（起跑前有 0 个）

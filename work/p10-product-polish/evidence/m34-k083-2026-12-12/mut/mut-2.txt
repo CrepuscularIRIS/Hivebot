@@ -1,0 +1,9 @@
+# mut-2：成功的条件退回「整页里可见的标题正好有一个是 Team」
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 587fd33eb4bc0c34；改好的那一份 aa23289fb6f1cdd2）；在 /tmp/bot-wt/r42 上跑；2026-12-12 12:24:33
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：1
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_success_means_the_settings_left_nav_marks_team_as_the_current_page
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_success_needs_the_left_nav_to_say_team
+FAILED scripts/tests/ui_footprint_goto_team_test.py::GotoTeam::test_without_the_settings_window_nothing_is_picked
+3 failed, 30 passed in 16.07s
+结论：该红的都红了

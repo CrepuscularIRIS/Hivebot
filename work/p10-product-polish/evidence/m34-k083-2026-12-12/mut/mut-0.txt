@@ -1,0 +1,6 @@
+# mut-0：对照：不改
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 aa23289fb6f1cdd2；改好的那一份 aa23289fb6f1cdd2）；在 /tmp/bot-wt/r42 上跑；2026-12-12 12:23:59
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：0
+33 passed in 16.73s
+结论：全绿（对照）

@@ -1,0 +1,8 @@
+repo: ae0bedae ; 起跑 12:26:32 负载 13.68, 12.33, 9.33
+E       + {} : ACCEPTANCE.md 的 pytest 行里，这些文件的条数和实际收集到的对不上（写着的, 实际）
+
+scripts/tests/product_docs_tables_test.py:223: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/product_docs_tables_test.py::Tables::test_the_pytest_line_in_acceptance_matches_what_is_collected
+1 failed, 474 passed, 11 subtests passed in 233.88s (0:03:53)
+pytest rc=1 收 12:30:27 负载 19.50, 16.50, 11.71

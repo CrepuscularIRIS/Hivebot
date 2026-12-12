@@ -1,0 +1,7 @@
+# mut-4 第一遍（测试的第一版）：没有红——多的那两种情形按「这一行里有没有 settings-nav 这几个字」才核对，选择器被改掉之后整段跳过
+# 变异对象 /tmp/bot-wt/r42/work/p10-product-polish/evidence/m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh（改后 sha256 前 16 位 2921ef8a51daa1de）；测试 /tmp/bot-wt/r42/scripts/tests/page_wait_test.py 的第一版（把 if label == "Team" 那一行换回 if "settings-nav" in line；sha256 前 16 位 0a26d324d973fadb）；在 /tmp/bot-wt/r42 上跑；2026-12-12 12:23:41
+# 跑的是 python3 -m pytest -q scripts/tests/ui_footprint_goto_team_test.py scripts/tests/page_wait_test.py
+pytest 退出码：0
+33 passed in 16.19s
+结论：没有红（测试判得太松：改法见 mut-4.txt）
+# 两个文件都已还原：脚本 aa23289fb6f1cdd2，测试 3e4d6195d530a9a4

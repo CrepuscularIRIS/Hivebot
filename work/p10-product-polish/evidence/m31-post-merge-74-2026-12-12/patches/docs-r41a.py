@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """第 41 轮的文档（PR #75 第一笔）：PR #74 的合并记录和合并后的回测；第 40 轮第五个提交的复查结果；m30 的 docs-r40f.py 用法行改正；截图入库。
 要改的行从 SA（PR #74 的合并提交 51523a64）里取；数从 m31 的文件和 git 里读；幂等。
-用法：docs-r40f.py <检出> [--write] [--strict-first]
+用法：docs-r41a.py <检出> [--write] [--strict-first]
 """
 import io, os, re, subprocess, sys
 R = sys.argv[1].rstrip("/")

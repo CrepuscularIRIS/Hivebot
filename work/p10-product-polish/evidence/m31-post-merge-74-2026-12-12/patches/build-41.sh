@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 第 41 轮第一笔的入库（在 51523a64 之上跑；可以重跑：已经一样的不动，有一份不一样的就拒绝）。哪一步失败就停。
-# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
+# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a、docs-r41b → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
 set -euo pipefail
 R="$1"; cd "$R"
 E=work/p10-product-polish/evidence
@@ -10,8 +10,10 @@ Q=/tmp/r41-run; run=/tmp/r39-run
 GUARDS="scripts/tests/product_docs_tables_test.py scripts/tests/evidence_checksums_test.py scripts/tests/newcomer_docs_test.py"
 guards() { env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR python3 -B -m pytest -q -p no:cacheprovider $GUARDS 2>&1 | tail -n 1; }
 same() { [ -e "$1" ] && cmp -s "$1" "$2"; }
-put() { # put <m31 里的路径> <源文件>：目标在 HEAD 里已经有了，或者工作区里有一份不一样的，都不放（H-229）
-  if git cat-file -e "HEAD:$M31/$1" 2>/dev/null; then echo "拒绝：$1 在 HEAD 里已经有了"; return 1; fi
+put() { # put <m31 里的路径> <源文件>：目标在 HEAD 里已经有了而且和源文件不一样，或者工作区里有一份不一样的，都不放（H-229）
+  if git cat-file -e "HEAD:$M31/$1" 2>/dev/null; then   # 重跑：HEAD 里已有且和源文件相同就不动；不一样才拒绝
+    if git show "HEAD:$M31/$1" | cmp -s - "$2"; then echo "已在（HEAD 里，相同）  $1"; return 0; fi
+    echo "拒绝：$1 在 HEAD 里已经有了，而且和源文件不一样"; return 1; fi
   if same "$M31/$1" "$2"; then echo "已在（相同）  $1"; return 0; fi
   if [ -e "$M31/$1" ]; then echo "拒绝：$1 工作区里已有一份不一样的"; return 1; fi
   mkdir -p "$(dirname "$M31/$1")"; cp "$2" "$M31/$1"; chmod 600 "$M31/$1"; echo "放入  $1"
@@ -24,6 +26,8 @@ python3 $run/mk30.py "$R" | tail -n 1
 # 3) 第五个提交的复查结论和任务书入库（先查目标路径）
 put reviews/recheck40-4.md $run/keep/recheck40-4.md
 put reviews/recheck40-4-prompt.md $run/keep/recheck40-4-prompt.md
+put reviews/review-1.md $run/keep/review41-1.md
+put reviews/review41-1-prompt.md $run/keep/review41-1-prompt.md
 # 4) m31 重出；清理之前对账的输出（H-232）也收进来
 python3 $Q/mk31.py "$R" --write | tail -n 1
 if [ ! -s $Q/cleanup-guard.txt ]; then
@@ -31,12 +35,19 @@ if [ ! -s $Q/cleanup-guard.txt ]; then
 grep -c '不在了' $Q/cleanup-guard.txt
 fi
 python3 /tmp/r32-run/mksums.py "$M31" | tail -n 1
-# 5) 文档（第一遍带 --strict-first）
-if grep -q '^## 2026-12-12 第 41 轮' work/LOG.md; then S=""; else S="--strict-first"; fi
+# 5) 文档：五个文档先退回 51523a64 的状态，从头重放（docs-r41a.py 只认 51523a64 里和它自己写的行；第二个提交改过的行它找不到）
+git checkout 51523a64 -- work/LOG.md docs/product/AI-HALLUCINATION-LOG.md work/p10-product-polish/PLAN.md docs/product/ACCEPTANCE.md docs-public/RELEASE-NOTES.md
+if grep -q '^## 2026-12-12 第 41 轮' work/LOG.md; then S="--strict-first"; else S=""; fi
 python3 $Q/docs-r41a.py "$R" --write $S > $Q/docs-r41a.out 2>&1; echo "docs-r41a --write $S：$(tail -n 1 $Q/docs-r41a.out)"
-[ -n "$S" ] && cp $Q/docs-r41a.out $Q/strict-a.txt
+if [ -n "$S" ] && [ ! -f $Q/strict-a.txt ]; then cp $Q/docs-r41a.out $Q/strict-a.txt; fi     # 第一次入库时留下的那份不覆盖
 grep -v '已有' $Q/docs-r41a.out | tail -n 16
 python3 $Q/docs-r41a.py "$R" | tail -n 1
+# 5b) 第二个提交的文档（处置只读审查；更新说明最上面开一节）
+if grep -qF '6 条都改掉' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第 40 轮也有「处置（第二个提交）」一段，认正文
+python3 $Q/docs-r41b.py "$R" --write $S > $Q/docs-r41b.out 2>&1; echo "docs-r41b --write $S：$(tail -n 1 $Q/docs-r41b.out)"
+if [ -n "$S" ]; then cp $Q/docs-r41b.out $Q/strict-b.txt; fi
+grep -v '已有' $Q/docs-r41b.out | tail -n 16
+python3 $Q/docs-r41b.py "$R" | tail -n 1
 # 6) 暂存、守卫、清单、扫暂存行
 git add -A
 guards | tee $Q/guard.txt

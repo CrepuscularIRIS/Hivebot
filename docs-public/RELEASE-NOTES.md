@@ -1,3 +1,11 @@
+## 2026-12-12 · PR #74（K-085、K-084）合并后的回测；第 40 轮留下的 20 张界面截图入库
+
+- **对你的影响**：没有变化。这一笔只动文档和证据：产品代码、安装器、教程、判据脚本、测试都没动。
+- **做了什么**：记下 PR #74 的合并（合并提交 `51523a64`）和合并后的回测；第 40 轮验收清单留下的 20 张界面截图入库——我们加在界面上的只有左栏「SuperAgent 记账」和设置 → Plugins 里的 SuperAgent 开关，卸载之后第一处没有了；改正证据页里两个脚本用法行写错的文件名。
+- **重跑**：在 `51523a64` 的干净检出上全量 `470 passed, 11 subtests passed in 218.41s (0:03:38)`、model_check pass=15 fail=0、定向（clone 失败那 10 条加三个文档守卫）`76 passed, 7 subtests passed in 5.49s`、入库的核对脚本 PASS（`work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/`）。
+- **只读审查**（PR #75）：通过，阻塞 0 条、不阻塞 6 条（m31 的 `reviews/review-1.md`）——都是文档和脚本说明里的小出入，第二个提交处置；它的复查见 PR #75 正文。
+- **没做的**：K-083 还没修；主工作区还没有快进；重放要读的原件只在 /tmp 下，从这一轮起每轮收尾打包一份到家目录（PLAN 里记着）；PR #29（Windows 11 真机实测的交付）要不要并主线，等用户答复。
+
 ## 2026-12-12 · clone 失败时 git 报错里的令牌不再进输出（K-085）；文档守卫钉住「PLAN 和更新说明真的被查」（K-084）
 
 - **对你的影响**：装了 SuperAgent 增强包的用户看不到变化：产品代码、安装器、教程都没动，动的是我们自己的判据脚本和测试。规则只看报错里地址的样子：服务器在报错正文里回显令牌（不是地址的一部分）的收不住；报错里只要有一处像带令牌的地址，整段报错都换成那一句。只有一种情况的结果变了——判据脚本 clone 仓库失败时，如果 git 的报错里出现了带着用户名、令牌、查询串或片段的地址（服务器把地址重定向过去的），这一句报错不再原样写进 `00-clone.txt`，改收一句「它的报错不收」。普通的失败（仓库不存在、口令不对）照旧收 git 的报错，排错不受影响。
@@ -5,7 +13,7 @@
 - **重跑**：在 `9cb10cef` 的干净检出上全量 `469 passed, 11 subtests passed in 217.95s (0:03:37)`、model_check pass=15 fail=0、入库的验收清单 14 步一致、0 步不一致（`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/pytest.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/model-check.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/accept/`）。只读审查处置的那一笔（`bf8fbe82`）多 1 条测试：在它的干净检出上全量 `470 passed, 11 subtests passed in 218.64s (0:03:38)`、model_check pass=15 fail=0，文档脚本从 c9c39f0e 挨着重放、六个文档和提交里的逐字节相同（`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/pytest-2.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/model-check-2.txt`、`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/verify-2.out`）。先红后绿和变异在 `work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/tdd/`。
 - **证据**：`work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/`（先红后绿、变异、全量和清单的输出、只读审查的结论）。
 - **合并**：PR #74 的合并提交是 `51523a64`（2026-12-12 06:17）；合并之后在它的干净检出上回测：全量 470 passed, 11 subtests passed in 218.41s (0:03:38)、model_check pass=15 fail=0、m30 入库的核对脚本（六步）PASS、定向 76 passed, 7 subtests passed in 5.49s（`work/p10-product-polish/evidence/m31-post-merge-74-2026-12-12/`）。
-- **作者的更正**：写变异驱动时出的一处错记成 H-224，第 40 轮后来又记了 H-225 到 H-231，加上第 41 轮第一笔的 H-232，现在共 232 条。
+- **作者的更正**：写变异驱动时出的一处错记成 H-224，第 40 轮后来又记了 H-225 到 H-230，第 41 轮第一笔记了 H-231 到 H-233，现在共 233 条。
 - **只读审查**：第一笔（`9cb10cef`，review-r40a）不通过：阻塞 4 条、不阻塞 6 条（m30 的 `reviews/review-1.md`）——阻塞的 4 条都是和事实对不上的话（3 条在文档里，1 条是脚本里的报错话），第二个提交处置；改法本身它用真 git 核过是对的。第二个提交（`bf8fbe82`）的复查不通过：阻塞 2 条、不阻塞 4 条（m30 的 `reviews/recheck-1.md`），第三个提交处置；第三个提交（`1bcc33eb`）、第四个提交（`8420f345`）的复查也都不通过（各 1 条阻塞；m30 的 `reviews/recheck40-2.md`、`reviews/recheck40-3.md`），第四、第五个提交处置；第五个提交（`23f98d44`）的复查通过：阻塞 0 条、不阻塞 1 条（m31 的 `reviews/recheck40-4.md`）。
 - **没做的**：K-083 还没修；路径段里带令牌的地址看不出来（KNOWN-ISSUES 的 K-085 留档里写明）；主工作区还没有快进；PR #29（Windows 11 真机实测的交付）要不要并主线，等用户答复。
 

@@ -1,0 +1,18 @@
+PR #78（第 43 轮收尾）的合并记录。mk36.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。
+合并提交：f095e31f769de91f806f46027885ba2fb665e216（提交时刻 2026-12-13T05:43:28+08:00，换算过来是 21:43:28Z；gh 记的 mergedAt 是 2026-12-12T21:43:28Z，就是当地的 16:43:28）
+父提交：4eedec91c4eb482ae6f566de3eae37937660342e（main，PR #77 的合并提交 4eedec91）、f04799d89c99f102f64695ed18e715e4f8535741（PR #78 的头 f04799d8）
+树：c050154879758c6dd4fce44a601b99fa39282706（合并提交）、c050154879758c6dd4fce44a601b99fa39282706（f04799d8）；相同
+PR #78 的三个提交（从新到旧）：f04799d8、b21575cf、e7bf9ef2；相对 4eedec91 改了 60 个文件：m35 里 54 个，六个文档各 1、1、1、1、1、1
+scripts/、app/ 相对 4eedec91 的改动：[]；清单和判据脚本所在的目录改了的文件数：0
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 5 f095e31f
+f095e31f 4eedec91 f04799d8 12-13 05:43:28 Merge pull request #78 from CrepuscularIRIS/p10-r43b-log
+f04799d8 b21575cf 12-12 16:40:49 第 43 轮收尾（PR #78 第三个提交）：复查 review44-2 三条不阻塞的处置；H-269 改写，新记 H-271、H-272
+b21575cf e7bf9ef2 12-12 16:08:26 第 43 轮收尾（PR #78 第二个提交）：只读审查 review44-1 五条不阻塞的处置；H-268 到 H-270
+e7bf9ef2 4eedec91 12-12 15:24:22 第 43 轮收尾（PR #78 第一笔）：PR #77 合并后的回测和入库的验收清单在合并提交上整遍重跑（证据 m35）；PLAN 第 43 轮打勾；H-265 到 H-267
+4eedec91 80aeb909 63eea6ba 12-13 03:21:09 Merge pull request #77 from CrepuscularIRIS/p10-r43-log
+```
+gh pr view 78 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"f04799d89c99f102f64695ed18e715e4f8535741","mergeCommit":{"oid":"f095e31f769de91f806f46027885ba2fb665e216"},"mergedAt":"2026-12-12T21:43:28Z","number":78,"state":"MERGED"}
+```

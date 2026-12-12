@@ -1,0 +1,7 @@
+# 51523a64（游离检出 /tmp/bot-wt/r40p，跑之前 git status --porcelain 为空）；2026-12-12 06:18:20；负载 7.20 13.69 15.73
+全量：470 passed, 11 subtests passed in 218.41s (0:03:38) pytest rc=0   06:21:58
+model_check：pass=15 fail=0 model_check rc=0   06:21:59
+docs-r40f 再干跑：rc=0；干跑 3 个文件；已改 0、新加 0、已有 11
+m30 重出：rc=0；这一页和重出来的一样（99 行，73 个文件）
+检出还原干净
+VERIFY RESULT: PASS

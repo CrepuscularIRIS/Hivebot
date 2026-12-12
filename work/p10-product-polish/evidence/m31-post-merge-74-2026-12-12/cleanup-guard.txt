@@ -1,0 +1,10 @@
+# cleanup-guard.sh 对 m30、m31 跑的输出（2026-12-12 06:39:58；恢复 /tmp/r39-run/postmerge40b/verify2/verify.out 之后；「不在了」的只有示例路径、构建时的工作树和入库脚本的来源文件）
+不在了：/tmp/bot-wt/r40
+不在了：/tmp/bot-wt/r40/scripts/tests/clone_source_test.py
+不在了：/tmp/bot-wt/r40/scripts/tests/product_docs_tables_test.py
+不在了：/tmp/m30-mut
+不在了：/tmp/m30-verify
+不在了：/tmp/r40-review1/recheck-2.md
+不在了：/tmp/r40-review1/recheck-3.md
+不在了：/tmp/m30-verify
+不在了：/tmp/m31-verify

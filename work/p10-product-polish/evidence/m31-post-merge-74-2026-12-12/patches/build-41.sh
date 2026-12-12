@@ -58,7 +58,7 @@ if [ -n "$S" ]; then cp $Q/docs-r41c.out $Q/strict-c.txt; fi
 grep -v '已有' $Q/docs-r41c.out | tail -n 6
 python3 $Q/docs-r41c.py "$R" | tail -n 1
 # 5d) 第五个提交的文档（复查 4 条不阻塞的处置）
-if grep -qF '**处置（第五个提交）。** 4 条都改掉' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第 40 轮也有「处置（第五个提交）」一段，连正文的开头一起认     # 第 40 轮也有「处置（第五个提交）」一段，认正文
+if grep -qF '**处置（第五个提交）。** 4 条都改掉' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第 40 轮也有「处置（第五个提交）」一段，连正文的开头一起认
 python3 $Q/docs-r41d.py "$R" --write $S > $Q/docs-r41d.out 2>&1 || { echo "docs-r41d 失败"; tail -n 6 $Q/docs-r41d.out; exit 1; }
 echo "docs-r41d --write $S：$(tail -n 1 $Q/docs-r41d.out)"
 if [ -n "$S" ]; then cp $Q/docs-r41d.out $Q/strict-d.txt; fi

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """m29 入库，并写这一页的 README（第 39 轮的日志提交：PR #72 合并之后的回测；复查的结论入 m28）。用法：mk29.py <仓库> [--write]
 收进来（原样拷贝；已经有了且内容相同就不动，不同就报错，除非带 --write）：
-  /tmp/r39-run/postmerge72/ 的三份输出 -> 本目录；/tmp/r39-run/ 下的驱动、文档脚本、核对脚本、提交说明、PR 正文 -> patches/。
+  /tmp/r39-run/postmerge72/ 的三份输出 -> 本目录；/tmp/r39-run/ 下的驱动、提交说明、PR 正文 -> patches/；日志提交的只读审查结论和任务书 -> reviews/。
 README 里的数都从这些文件和 git 里读，不手写；主工作区当时的状态（头、暂存区里的文件数）是定稿时的事实，写死在 MAIN_HEAD、MAIN_STAGED 里。
 文件数数本目录里除 README.md 和 SHA256SUMS 之外的文件（定稿时现算）。不带 --write：只报会不会动；这一页已经有了的话，再和重出来的一份逐字节比。"""
 import io, os, re, subprocess, sys
@@ -20,12 +20,14 @@ SRC = [("pytest.txt", "/tmp/r39-run/postmerge72/pytest.txt"),
        ("patches/post-merge72b.sh", "/tmp/r39-run/post-merge72b.sh"),
        ("patches/pr-body-72.md", "/tmp/r39-run/pr-body-72.md"),
        ("patches/mk29.py", "/tmp/r39-run/mk29.py"),
-       ("patches/docs-r39f.py", "/tmp/r39-run/docs-r39f.py"),
-       ("patches/verify-r39.sh", "/tmp/r39-run/verify-r39.sh"),
-       ("patches/msg-r39log.txt", "/tmp/r39-run/msg-r39log.txt")]
+       ("patches/msg-r39log.txt", "/tmp/r39-run/msg-r39log.txt"),
+       ("patches/msg-r39log2.txt", "/tmp/r39-run/msg-r39log2.txt"),
+       ("reviews/review-4.md", "/tmp/r39-review3/review-4.md"),
+       ("reviews/review4-prompt.md", "/tmp/r39-run/review4-prompt.md")]
 DESC = {"post-merge72b.sh": "回测的驱动（在合并提交的干净检出上跑）", "pr-body-72.md": "PR #72 合并时的正文（含合并前核对的几行）",
-        "mk29.py": "入库和写这一页", "docs-r39f.py": "日志提交改文档的脚本（接在 m28 的 patches/docs-r39a.py 到 docs-r39e.py 后面）",
-        "verify-r39.sh": "核对六个文档脚本的四条路", "msg-r39log.txt": "日志提交的提交说明"}
+        "mk29.py": "入库和写这一页", "msg-r39log.txt": "日志提交第一个提交的提交说明", "msg-r39log2.txt": "日志提交第二个提交的提交说明"}
+REV = {"review-4.md": "日志提交的只读审查结论（review-r39c，在 2fcea2a2 上）", "review4-prompt.md": "它的任务书"}
+# docs-r39f.py、verify-r39.sh 只存在 m28 的 patches/ 下（日志提交的只读审查指出重复入库）：这一页用到它们时写 m28 的路径。
 changed = []
 for dst, src in SRC:
     assert os.path.isfile(src), ("要收的文件不在", src)
@@ -71,7 +73,7 @@ A("# m29 · 第 39 轮的日志提交：PR #72 合并之后的回测；对第五
 A("")
 A("**一句话结论**：(1) PR #72（" + str(NCOMMIT) + " 个提交，头 " + BT + REVIEWED + BT + "）合并之后，在合并提交 " + BT + MERGE + BT + " 的干净检出上全量 " + PYSUM + "、" + BT + "model_check" + BT + " pass=15 fail=0、三个文档守卫 " + GSUM + "；"
   "(2) 这一遍没有在主工作区跑：主工作区的暂存区里有另一个会话的 " + str(MAIN_STAGED) + " 个文件，快进脚本按规矩停下，作者没有动它们，所以三项都挪到干净检出上跑（合并提交的树和审过的 " + BT + REVIEWED + BT + " 相同，主工作区快进之后就是这棵树）；"
-  "(3) " + BT + REVIEWED + BT + " 的复查（review-r39c）通过：阻塞 0 条、不阻塞 2 条，结论入 m28 的 " + BT + "reviews/" + BT + "；两条不阻塞在这个日志提交里处置。三样都是作者跑的；基座 DS-Bot 0.4.7，产品代码、判据脚本没动。")
+  "(3) " + BT + REVIEWED + BT + " 的复查（review-r39c）通过：阻塞 0 条、不阻塞 2 条，结论入 m28 的 " + BT + "reviews/" + BT + "；两条不阻塞在这个日志提交里处置。(4) 这个日志提交的第一个提交请过一次只读审查（review-r39c，在 2fcea2a2 上）：不通过，阻塞 1 条（work/LOG.md 里一个文件名写错）、记录不阻塞 1 条（两份脚本重复入库），在第二个提交里处置；处置之后还没有请复核。几样读数都是作者跑的；基座 DS-Bot 0.4.7，产品代码、判据脚本没动。")
 A("")
 A("## 主工作区全量、model_check、文档守卫（改在合并提交的干净检出上跑）")
 A("")
@@ -105,6 +107,9 @@ A("| pytest.txt | 全量的输出；第一行写被测的提交、检出的路�
 A("| model-check.txt | model_check 的输出（15 项逐项的 ok 和 rc） |")
 A("| doc-guards.txt | 三个文档守卫的输出 |")
 A("| patches/ | " + "；".join(k + "（" + DESC[k] + "）" for k in sorted(DESC)) + " |")
+RFL = sorted(x for x in ALLF if x.startswith("reviews/"))
+assert sorted("reviews/" + x for x in REV) == RFL, RFL
+A("| reviews/ | " + "；".join(k + "（" + REV[k] + "）" for k in sorted(REV)) + " |")
 A("")
 A("## 复现")
 A("")
@@ -121,12 +126,15 @@ A("这一页由 " + BT + "patches/mk29.py" + BT + " 写：数从输出文件和 
 A("")
 A("## 只读审查")
 A("")
-A("这一页还没有请复核（日志提交）。对第五笔 " + BT + REVIEWED + BT + " 的复查结论在 m28 的 " + BT + "reviews/recheck-1.md" + BT + "。")
+A("日志提交的第一个提交（2fcea2a2）请了一次只读审查（review-r39c；只审那一个提交）：不通过，阻塞合并 1 条、记录不阻塞 1 条；结论和任务书在 " + BT + "reviews/review-4.md" + BT + "、" + BT + "reviews/review4-prompt.md" + BT + "。阻塞的：work/LOG.md 第 39 轮「复查」那一段把复查结论的文件名写成 review-1.md（那是第一次复核的结论），应为 recheck-1.md。不阻塞的：docs-r39f.py、verify-r39.sh 在 m28、m29 的 patches/ 下各存一份。它重算过的数和事实都对得上，上一轮复查的两条不阻塞都落地（结论文件里列了）。处置（第二个提交）：改那一个词，docs-r39f.py 加一道自查（新段落里写的复核文件对着目录核）；m29 不再存那两份脚本。处置之后的这个提交还没有请复核。对第五笔 " + BT + REVIEWED + BT + " 的复查结论在 m28 的 " + BT + "reviews/recheck-1.md" + BT + "。")
 text = NL.join(L) + NL
 for t in (MERGE, REVIEWED, BASE, "0.4.7", PYSUM):
     assert t in text, t
 for name in re.findall(BT + "patches/([A-Za-z0-9_.-]+)" + BT, text):
     assert os.path.isfile(D + "patches/" + name), ("这一页里写在反引号里的 patches/ 路径不在", name)
+for name in re.findall(BT + "reviews/([A-Za-z0-9_.-]+)" + BT, text):
+    where = D if name in REV else R + "/work/p10-product-polish/evidence/m28-post-merge-71-2026-12-12/"     # 不在 m29 的，就是写着「m28 的」那几个
+    assert os.path.isfile(where + "reviews/" + name), ("这一页里写在反引号里的 reviews/ 路径不在", name)
 cur = io.open(D + "README.md", encoding="utf-8").read() if os.path.exists(D + "README.md") else None
 if cur == text:
     print("这一页和重出来的一样（%d 行，%d 个文件）" % (len(L), len(ALLF)))

@@ -1,0 +1,22 @@
+start 20:41:24
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/bot-r38-postmerge/trial）
+L0 gui up (cdp 9447); dialogs: nothing-to-dismiss
+chief=session-ca547719-5f38-4357-8c3e-20e4effa7218 worker=session-89807192-7d94-4854-b3d3-13c80b9048bd（TEAM_TOOLS，last turn 4）
+  派活前侧栏：False TEAM_TOOLS 你好！boot-check.txt 已创建，内容为 ok，已验证 ✅ 接下来想从哪里开始？ | False Chief Chief of Staff
+  L1 OK: 20:41:56 侧栏里 worker 被标成在干活；这一行写着：TEAM_TOOLS On it…
+  L2 OK: 20:42:06 读页面，这时结果文件还没出现
+  等待中途读一次 state：用时 34 毫秒；activity worker/Chief = working/idle
+  worker 页（20:42:07，侧栏 TEAM_TOOLS On it…）: {"nav": true, "stop": ["Stop generating Stop generatin"], "label": "On it…", "tail": "TEAM_TOOLS | Memory updated | Today 8:36 PM |  | 你好！boot-check.txt 已创建，内容为 ok，已验证 ✅ |  | 接下来想从哪里开始？ |  | 8:36 PM | Message from | Chief | NEW | Message from | Chief | Picked up its work after a restart | Message from | Chief | On it… | · 11s"}
+  L3 OK: worker 在等后台任务：侧栏标着在干活，这一行写着：TEAM_TOOLS On it…；会话页有 stop 按钮或带计时的工作状态行
+  chief  页（20:42:10）: {"nav":"clicked","busy":false,"label":null,"stop":false}
+  L4 观察: Chief 侧栏 Chief Chief of Staff；会话页是空闲的样子（没有 stop 按钮、没有 Working 类字样）
+  20:42:10 截完两张图；结果文件还没出现
+  侧栏在干活标记的时间序列（相对第 2 段起点秒 = worker ‖ Chief）: 0s busy ‖ idle | 42s idle ‖ busy
+  worker 不再被标成在干活于 20:42:52；最后一次读 state：用时 7 毫秒，activity worker/Chief = idle/thinking；页面求值延迟最大 1 毫秒；干完后侧栏：TEAM_TOOLS 你好！boot-check.txt 已创建，内容为 ok，已验证 ✅ 接下来想从哪里开始？
+  L5 OK: 结果文件落盘（20:42:44）：done
+  L5 OK: 活干完后侧栏里 worker 不再标着在干活：TEAM_TOOLS 你好！boot-check.txt 已创建，内容为 ok，已验证 ✅ 接下来想从哪里开始？
+  L5 OK: 活干完后 worker 会话页回到空闲
+chief: {"sessionId":"session-fe0083ce-8e81-4c05-9bfe-6528a7090714","latestTurn":2,"preview":"TEAM_TOOLS finished: it ran `sleep 40` to completion, then created idle-look-1797039710.txt in the team worksp"}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial）
+rc=0 20:42:59

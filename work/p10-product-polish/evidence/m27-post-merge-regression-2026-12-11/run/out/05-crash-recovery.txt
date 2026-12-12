@@ -1,0 +1,21 @@
+start 20:39:05
+base: DS-Bot 0.4.7（基线 0.4.7；试验目录 /tmp/bot-r38-postmerge/trial）
+C0 gui up (cdp 9445); dialogs: nothing-to-dismiss
+chief=session-ca547719-5f38-4357-8c3e-20e4effa7218 worker=session-89807192-7d94-4854-b3d3-13c80b9048bd（TEAM_TOOLS，last turn 2）
+  OK   C1  worker 开始干活（turn 2 → 3）
+kill: SIGKILL 4121539 at 20:39:55
+  OK   C2  引擎停掉 2 秒后启动窗口出现失败页
+  OK   C3  Try again 后引擎回来（引擎进程 1 个），worker 自己开了新一轮，没有要人决定的委派: {"form":"auto","turn":4,"secs":3}
+  C4 不适用：这次没有要人决定的委派（worker 自己续跑）
+  OK   C5  Try again 后 54 秒结果文件落盘：done
+chief: {"sessionId":"session-ca547719-5f38-4357-8c3e-20e4effa7218","latestTurn":7,"preview":"完成了 ✅ TEAM_TOOLS 重跑并按顺序执行了两步： 1. `sleep 45` — 完整跑完（exit 0） 2. 创建并回读验证 `crash-1797039571.txt` — 内容为 `done` 文件路径"}
+  OK   C6  插件绑在 Chief 当前会话段上
+  OK   C6  编排面 ready
+  OK   C6  Chief 权限 = profile 默认、没被装饰
+  OK   C6  内部预设没泄露
+  OK   C7  health-check: RESULT: SuperAgent 就绪（绑定一致性未核对）
+  OK   C8-busy  Chief 忙时 new-part 被拒：busy=thinking {"ok":false,"error":{"code":"bot/refused","message":"Wait for the current turn to finish before starting a new part","details":{}}}
+  OK   C8  Chief 空下来后 new-part 可用：{"ok":true,"value":{"sessionId":"session-fe0083ce-8e81-4c05-9bfe-6528a7090714"}}
+after-close: app=0 engines=0 lock=0
+RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial）
+rc=0 20:41:24

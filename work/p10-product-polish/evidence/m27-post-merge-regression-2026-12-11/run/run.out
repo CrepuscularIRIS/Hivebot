@@ -1,0 +1,23 @@
+accept start 20:30:48
+repo: 5b536066 
+dirty: 0 个文件
+DS-Bot: 0.4.7
+第 11、12 步 clone 自：https://github.com/CrepuscularIRIS/Hivebot（没设 ACCEPT_CLONE_URL 时，结尾会核对这两步克隆到的提交）
+01-pytest              rc=0（期望 0）一致  用时 218 秒  457 passed, 7 subtests passed in 217.66s (0:03:37)
+02-fresh-boot          rc=0（期望 0）一致  用时 158 秒  RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial）
+02b-settle             rc=0（期望 0）一致  用时 12 秒  
+03-startup-timing      rc=0（期望 0）一致  用时 12 秒  
+04-exit-code-4         rc=4（期望 4）一致  用时 64 秒  
+04 之后：app=0 engines=0
+04b-settle             rc=0（期望 0）一致  用时 30 秒  
+05-crash-recovery      rc=0（期望 0）一致  用时 139 秒  RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial）
+06-idle-look           rc=0（期望 0）一致  用时 95 秒  RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial）
+07-ui-footprint        rc=0（期望 0）一致  用时 44 秒  RESULT: PASS
+08-fresh-boot-fi       rc=0（期望 0）一致  用时 95 秒  RESULT: PASS on DS-Bot 0.4.7（repo 5b536066；试验目录 /tmp/bot-r38-postmerge/trial-fi）
+09-provision-fi        rc=0（期望 0）一致  用时 0 秒  
+10-fault-injection     rc=0（期望 0）一致  用时 104 秒  RESULT: PASS（11 项通过）
+11-clean-install-walk  rc=0（期望 0）一致  用时 175 秒  20:49:55	T+170.1	RESULT: PASS on DS-Bot 0.4.7（repo 5b53606；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-postmerge/ac1-
+12-demo                rc=0（期望 0）一致  用时 255 秒  [20:54:13 T+254.7s] RESULT: PASS on DS-Bot 0.4.7 × 1（repo 5b53606；Ubuntu 24.04.5 LTS；运行目录 /tmp/bot-r38-postmer
+结束时：app=0 engines=0 Xvfb :96=0（起跑时 0） 代理口 4105 监听数=0 调试口监听数=0 20:54:13
+和期望一致的步骤：14；不一致的步骤：0
+accept rc=0 20:54:13

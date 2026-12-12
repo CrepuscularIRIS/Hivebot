@@ -1,0 +1,12 @@
+scripts/ app/ 相对 80aeb909 的改动：[ 2 files changed, 153 insertions(+), 19 deletions(-)]
+全量：478 passed, 11 subtests passed in 217.79s (0:03:37) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.27s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: PASS verify-r36 rc=0 
+清单：11 个目录 rc=0
+检出是否干净：[] 负载 7.85 7.33 7.00 14:54:41
+验收清单起跑 14:54:41 负载 7.85 7.33 7.00
+验收清单：rc=0 RESULT: PASS on DS-Bot 0.4.7 × 1（repo 4eedec9 和期望一致的步骤：14；不一致的步骤：0  accept rc=0 15:18:25
+检出是否干净：[] 负载 6.99 7.01 6.92 15:18:25
+POST-MERGE RESULT: PASS
+driver rc=0

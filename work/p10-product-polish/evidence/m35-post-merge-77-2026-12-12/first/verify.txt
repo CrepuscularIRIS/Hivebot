@@ -1,0 +1,10 @@
+# 入库的核对脚本，在合并提交 4eedec91 的干净检出上；2026-12-12 14:25:16
+docs-r43b --strict-first：rc=0；已写 6 个文件；已改 10、新加 6、已有 0
+docs-r43c --strict-first：rc=1；AssertionError: (9, '9 failed, 27 passed in 16.42s', {0: 0, 1: 5, 2: 5, 3: 3, 4: 1, 5: 1, 6: 1})
+docs-r43c 再干跑：rc=1；AssertionError: (9, '9 failed, 27 passed in 16.42s', {0: 0, 1: 5, 2: 5, 3: 3, 4: 1, 5: 1, 6: 1})
+六个文档和提交里的不一样
+mk34 重出（第一次，只比对）：这一页和重出来的一样（139 行，59 个文件）
+mk34 重出：rc=0；这一页和重出来的一样（139 行，59 个文件）
+检出还原干净
+VERIFY RESULT: FAIL
+verify-r35 rc=1

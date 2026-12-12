@@ -1,0 +1,14 @@
+scripts/ app/ 相对 80aeb909 的改动：[ 2 files changed, 153 insertions(+), 19 deletions(-)]
+全量：478 passed, 11 subtests passed in 216.50s (0:03:36) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：37 passed in 2.25s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: FAIL verify-r35 rc=1 
+清单：11 个目录 rc=0
+检出是否干净：[] 负载 6.19 5.77 5.75 14:25:17
+验收清单起跑 14:25:17 负载 6.19 5.77 5.75
+/tmp/r43-run/post-merge-77.sh: line 44: verify-r35 rc=1: command not found
+验收清单起跑 14:47:58 负载 7.64 7.50 6.88
+验收清单：rc=2 RESULT: PASS on DS-Bot 0.4.7 × 1（repo 4eedec9 和期望一致的步骤：14；不一致的步骤：0  accept rc=0 14:47:58
+检出是否干净：[] 负载 7.64 7.50 6.88 14:47:58
+POST-MERGE RESULT: FAIL
+driver rc=1

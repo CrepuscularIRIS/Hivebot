@@ -1,0 +1,266 @@
+#!/usr/bin/env python3
+"""m35（第 43 轮收尾，PR #78）的入库和这一页的 README：PR #77 合并后的回测（全量、model_check、三个文档守卫、入库的核对脚本、清单）和入库的验收清单在合并提交上的整遍重跑。
+回测跑了两遍：第一遍的裁决是 FAIL，有两个原因——驱动调错了核对脚本（verify-r35.sh）；清单跑着的时候驱动被原地重写，收尾读乱了几行。驱动只改核对脚本那一处，整个再跑一遍。各节记第二遍的数；第一遍的汇总、那一步的输出、被盖掉的 accept-driver.out 和「跑着的时候改脚本」的实测都入库（first/ 和根目录）。
+读数都是脚本从输出文件和 git 里读出来的。用法：mk35.py <检出> [--write]"""
+import hashlib, io, json, os, re, shutil, subprocess, sys, time
+assert ("用法：" + os.path.basename(__file__)) in __doc__, ("用法行里的脚本名和文件对不上", os.path.basename(__file__))
+ROOT = sys.argv[1].rstrip("/")
+WRITE = "--write" in sys.argv
+BT = chr(96); FENCE = BT * 3; NL = chr(10)
+def T(x): return BT + x + BT
+E = "work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/"
+D = ROOT + "/" + E
+Q = "/tmp/r43-run/"; P = Q + "postmerge77/"; F = Q + "postmerge77-first/"; PRE = Q + "pre-merge/"
+PM, MC, SH, FIFTH, FOUR = "80aeb909", "4eedec91", "63eea6ba", "a8f2b8ca", "a695af73"      # 之前的主线、合并提交、PR #77 的头、第五个提交、第四个提交
+def git(*a): return subprocess.check_output(["git", "-C", ROOT] + list(a)).decode("utf-8").strip()
+def rd(p): return io.open(p, encoding="utf-8").read()
+def lines(p): return rd(p).rstrip(NL).split(NL)
+def only(ls, pre):
+    x = [l for l in ls if l.startswith(pre)]
+    assert len(x) == 1, (pre, len(x))
+    return x[0]
+def dl(ls, key): return only(ls, key)[len(key):].strip()          # 驱动输出里的「键：值」
+def head(p):      # 输出文件的头一行里：日期时刻、负载
+    m = re.search(r"；(2026-\d\d-\d\d \d\d:\d\d:\d\d)；负载 ([\d.]+ [\d.]+ [\d.]+)", lines(p)[0])
+    assert m, lines(p)[0]
+    return m.group(1), m.group(2)
+STEP_RE = r"^(\d\d[a-z]?-[a-z0-9-]+)\s+rc=(\d+)（期望 (\d+)）(\S+)\s+用时 (\d+) 秒\s*(.*)$"      # 02b、04b 也认
+STEPS14 = ["01-pytest", "02-fresh-boot", "02b-settle", "03-startup-timing", "04-exit-code-4", "04b-settle", "05-crash-recovery", "06-idle-look",
+           "07-ui-footprint", "08-fresh-boot-fi", "09-provision-fi", "10-fault-injection", "11-clean-install-walk", "12-demo"]      # m15 的 accept.sh 自己的 14 步（02b、04b 是等一等；04 的期望是 rc=4）
+def acc(base):    # 验收清单那一遍：run.out、driver.out
+    AC = lines(base + "accept/run.out")
+    r = dict(ok=AC[-1].startswith("accept rc=0 "), t0=AC[0].split()[-1], t1=AC[-1].split()[-1])
+    assert AC[0].startswith("accept start "), AC[0]
+    r["repo"] = only(AC, "repo: ").split()[1]; r["clone"] = only(AC, "第 11、12 步 clone 自：")
+    r["steps"] = []
+    for l in AC:
+        m = re.match(STEP_RE, l)
+        if m: r["steps"].append(dict(name=m.group(1), rc=m.group(2), want=m.group(3), same=m.group(4), sec=m.group(5), rest=m.group(6)))
+    if r["ok"]:
+        assert [s["name"] for s in r["steps"]] == STEPS14, [s["name"] for s in r["steps"]]
+        assert all(s["rc"] == s["want"] and s["same"] == "一致" for s in r["steps"]), r["steps"]
+        r["end"] = only(AC, "结束时："); r["cnt"] = only(AC, "和期望一致的步骤：")
+        assert r["cnt"] == "和期望一致的步骤：14；不一致的步骤：0" and "app=0 engines=0 Xvfb :96=0（起跑时 0）" in r["end"], (r["cnt"], r["end"])
+        r["tot"] = sum(int(s["sec"]) for s in r["steps"])
+        AD = lines(base + "accept/driver.out"); assert len(AD) == 2 and AD[0].startswith("起跑时 Xvfb=0 负载 ") and AD[1].startswith("跑完后 Xvfb=0 负载 "), AD
+        r["l0"] = AD[0].split("负载 ")[1].rsplit(" ", 1)[0]; r["l1"] = AD[1].split("负载 ")[1].rsplit(" ", 1)[0]
+        AST = [l for l in lines(base + "accept/summary.txt") if re.match(STEP_RE, l)]
+        assert AST == [l for l in AC if re.match(STEP_RE, l)], "summary.txt 和 run.out 里的步骤行不一样"
+    return r
+L = []
+def A(s): L.append(s)
+# ---------------- 事实：合并
+PRJ = json.loads(rd(Q + "pr-merge.json"))
+assert PRJ["state"] == "MERGED" and PRJ["number"] == 77 and PRJ["mergedAt"] == "2026-12-12T19:21:10Z" and PRJ["baseRefName"] == "main", PRJ
+assert PRJ["mergeCommit"]["oid"].startswith(MC) and PRJ["headRefOid"].startswith(SH), PRJ
+FULL = git("rev-parse", MC, MC + "^", MC + "^2").split(NL)
+TREE = git("rev-parse", MC + "^{tree}", SH + "^{tree}").split(NL)
+assert FULL[1] == git("rev-parse", PM) and FULL[2] == git("rev-parse", SH) and TREE[0] == TREE[1], (FULL, TREE)
+CT = git("log", "-1", "--format=%cI", MC)
+CHANGED = sorted(git("diff", "--name-only", PM, MC, "--", "scripts", "app").split(NL))
+assert CHANGED == sorted(["scripts/tests/page_wait_test.py", "scripts/tests/ui_footprint_goto_team_test.py"]) and not [c for c in CHANGED if c.startswith("app/")], CHANGED      # app/ 下没有；清单用的判据脚本在 work/ 的 m2 里（K-083），不在这两个目录里
+STAT = git("diff", "--stat", PM, MC, "--", "scripts", "app").split(NL)[-1].strip()
+S7 = MC[:7]; assert git("rev-parse", "--short=7", MC).startswith(S7)      # 清单第 11、12 步的结果行里 repo 只写 7 位
+LOGCMD = 'git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 7'
+MERGE = NL.join([
+    "PR #77（第 43 轮）的合并记录。mk35.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。",
+    "合并提交：" + FULL[0] + "（提交时刻 " + CT + "；gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，就是当地的 14:21:10）",
+    "父提交：" + FULL[1] + "（main，PR #76 的合并提交 " + PM + "）、" + FULL[2] + "（PR #77 的头 " + SH + "）",
+    "树：" + TREE[0] + "（合并提交）、" + TREE[1] + "（" + SH + "）；相同",
+    "scripts/、app/ 相对 " + PM + " 的改动：" + STAT.strip() + "——" + "、".join(CHANGED),
+    FENCE,
+    "$ " + LOGCMD + " " + MC,          # 写出来的命令就是下面真跑的那一条
+    git("log", "--format=%h %p %ad %s", "--date=format:%m-%d %H:%M:%S", "-n", "7", MC),
+    FENCE,
+    "gh pr view 77 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：",
+    FENCE,
+    rd(Q + "pr-merge.json").strip(),
+    FENCE,
+]) + NL
+# ---------------- 事实：第二遍（改过的驱动）
+DR = lines(Q + "postmerge77.out"); assert DR[-1] == "driver rc=0" and DR[-2] == "POST-MERGE RESULT: PASS", DR[-2:]
+DCHG = dl(DR, "scripts/ app/ 相对 " + PM + " 的改动："); assert DCHG.strip("[] ") == STAT, (DCHG, STAT)      # 驱动那一行里括号后面带着一个空格
+PY = lines(P + "pytest.txt"); PYS = [l for l in PY if re.match(r"^\d+ (passed|failed)", l)][-1]; PYT0, PYL0 = head(P + "pytest.txt")
+assert PYS.startswith("478 passed, 11 subtests passed in ") and PY[-1] == "pytest rc=0" and "游离检出 /tmp/bot-wt/r42pm77" in PY[0], (PYS, PY[-1])
+assert dl(DR, "全量：") == PYS + " pytest rc=0", dl(DR, "全量：")
+MCk = lines(P + "model-check.txt"); MCS = [l for l in MCk if "pass=" in l][-1]; MCT = re.search(r"(\d\d:\d\d:\d\d)", MCk[0]).group(1)      # 头一行是「…；2026-12-12 14:25:13」，取时刻
+assert MCS.replace(" ", "") == "pass=15fail=0" and MCk[-1] == "model_check rc=0" and dl(DR, "model_check：") == MCS + " model_check rc=0", (MCS, MCk[-1])
+G = lines(P + "doc-guards.txt"); GSUM = [l for l in G if " passed" in l][-1]; GT = re.search(r"(\d\d:\d\d:\d\d)", G[0]).group(1)      # 头一行是「…；2026-12-12 14:25:13」，取时刻
+assert GSUM.startswith("37 passed") and G[-1] == "guards rc=0" and dl(DR, "文档守卫：") == GSUM + " guards rc=0", (GSUM, G[-1])
+V = lines(P + "verify.txt"); VT = re.search(r"(\d\d:\d\d:\d\d)", V[0]).group(1)      # 头一行是「…；2026-12-12 14:25:13」，取时刻
+VB = only(V, "docs-r43b --strict-first："); VC = only(V, "docs-r43c --strict-first："); VD = only(V, "docs-r43d --strict-first："); VDD = only(V, "docs-r43d 再干跑："); VM = only(V, "mk34 重出：")
+assert VB.endswith("rc=0；已写 6 个文件；已改 10、新加 6、已有 0") and VC.endswith("rc=0；已写 6 个文件；已改 17、新加 2、已有 0"), (VB, VC)
+assert VD.endswith("rc=0；已写 6 个文件；已改 11、新加 2、已有 0") and VDD.endswith("rc=0；干跑 6 个文件；已改 0、新加 0、已有 13"), (VD, VDD)
+assert "六个文档和提交里的逐字节相同" in V and VM.endswith("rc=0；这一页和重出来的一样（139 行，59 个文件）") and "检出还原干净" in V and V[-2:] == ["VERIFY RESULT: PASS", "verify-r36 rc=0"], V[-3:]
+assert dl(DR, "核对脚本：").endswith("检出还原干净 VERIFY RESULT: PASS verify-r36 rc=0"), dl(DR, "核对脚本：")
+SUMS = lines(P + "sums.txt"); assert len(SUMS) == 11 and all(l.endswith(" sha256sum -c rc=0") for l in SUMS) and dl(DR, "清单：") == "11 个目录 rc=0", SUMS
+AC2 = acc(P); assert AC2["repo"].startswith(S7) and AC2["clone"].startswith("第 11、12 步 clone 自：https://github.com/CrepuscularIRIS/Hivebot（"), (AC2["repo"], AC2["clone"])
+S7L = [s for s in AC2["steps"] if s["name"].startswith("07-")][0]; S11 = [s for s in AC2["steps"] if s["name"].startswith("11-")][0]; S12 = [s for s in AC2["steps"] if s["name"].startswith("12-")][0]; S1 = [s for s in AC2["steps"] if s["name"].startswith("01-")][0]
+assert "RESULT: PASS" in S7L["rest"] and "repo " + S7 in S11["rest"] and "repo " + S7 in S12["rest"], (S7L, S11["rest"][:80], S12["rest"][:80])
+S1P = re.search(r"\d+ passed, 11 subtests passed in [\d.]+s \(0:03:\d\d\)", S1["rest"]); assert S1P, S1["rest"]
+assert dl(DR, "验收清单：").startswith("rc=0 ") and dl(DR, "验收清单起跑") .split()[0] == AC2["t0"] and DR[-1] == "driver rc=0"
+PR = lines(PRE + "pytest.txt"); PRS = [l for l in PR if re.match(r"^\d+ (passed|failed)", l)][-1]; PRT0, PRL0 = head(PRE + "pytest.txt")
+assert PRS == "478 passed, 11 subtests passed in 216.40s (0:03:36)" and PR[-1] == "pytest rc=0" and "a8f2b8ca" in PR[0], (PRS, PR[-1])
+# ---------------- 事实：第一遍（裁决 FAIL 有两个原因：核对脚本调错；跑着的时候驱动被原地重写，收尾读乱）
+DRf = lines(Q + "postmerge77-first.out"); assert DRf[-1] == "driver rc=1" and DRf[-2] == "POST-MERGE RESULT: FAIL" and len(DRf) == 14, DRf[-2:]
+PYSf = re.match(r"(\d+ passed, 11 subtests passed in [\d.]+s \(0:03:\d\d\)) pytest rc=0$", dl(DRf, "全量：")); assert PYSf, dl(DRf, "全量：")
+PYf = lines(F + "pytest.txt"); PYTf, PYLf = head(F + "pytest.txt"); assert [l for l in PYf if re.match(r"^\d+ (passed|failed)", l)][-1] == PYSf.group(1), PYf[-2:]
+assert dl(DRf, "model_check：") == MCS + " model_check rc=0" and dl(DRf, "文档守卫：").startswith("37 passed") and dl(DRf, "清单：") == "11 个目录 rc=0", DRf
+VF = dl(DRf, "核对脚本："); assert VF.endswith("VERIFY RESULT: FAIL verify-r35 rc=1"), VF
+Vf = lines(F + "verify.txt"); assert "VERIFY RESULT: FAIL" in Vf and Vf[-1] == "verify-r35 rc=1", Vf[-2:]
+VfD = [l for l in Vf if l.startswith("docs-r43") or "不一样" in l or l.startswith("mk34 重出")]
+ACf = acc(F)
+# 收尾那几行是读乱的结果（驱动在清单跑着的时候被原地重写）：清单跑完之后，驱动先执行到半截的一句，又把「验收清单起跑」和调用 accept-run.sh 的两行各执行了一遍
+assert DRf[7].startswith("验收清单起跑 " + ACf["t0"]) and "command not found" in DRf[8] and DRf[9].startswith("验收清单起跑 " + ACf["t1"]), (DRf[7], DRf[8], DRf[9])
+assert DRf[10].startswith("验收清单：rc=2 ") and "和期望一致的步骤：14；不一致的步骤：0" in DRf[10] and DRf[10].endswith("accept rc=0 " + ACf["t1"]), DRf[10]
+ADF = lines(F + "accept-driver.out"); assert ADF == [Q[:-1] + "/postmerge77/accept 里已经有跑过的记录，换一个目录"], ADF      # 第二次调用被拒的那一句；它盖掉了第一遍的那一份
+MT = time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(Q + "post-merge-77.sh"))); assert ACf["t0"] < MT < ACf["t1"], MT      # 驱动文件的修改时刻落在清单跑着的那一段时间里
+MTF = time.strftime("%H:%M:%S", time.localtime(os.path.getmtime(Q + "post-merge-77-first.sh"))); assert MTF < PYTf[-8:], MTF      # 第一版的那一份是在第一遍起跑之前写的
+EXP = rd(Q + "exp-rewrite.out"); E1, E2 = EXP.split("## 情形二"); E2 = E2.split(NL + "# 读法")[0]      # 末尾那行「读法」是说明，不算输出
+assert "## 情形一：原地进行重写" in E1 and E1.count("command not found") == 1 and E2.count("verify-A rc=0") == 1 and "command not found" not in E2, EXP[-500:]
+S7f = [s for s in ACf["steps"] if s["name"].startswith("07-")][0]; assert "RESULT: PASS" in S7f["rest"]
+# ---------------- README
+A("# m35 · PR #77 合并后的回测；入库的验收清单在合并提交上重跑")
+A("")
+A("这一页是第 43 轮收尾（PR #78）的证据。合并记录（" + T("merge.txt") + "）和读数都是脚本（" + T("patches/mk35.py") + "）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。PR #77 一共六个提交：" + T("e010848e") + "（m33 和文档）、" + T("faa6dbdf") + "、" + T("ae0bedae") + "（K-083 的改法和测试）、" + T(FOUR) + "（m34 第一版和文档）、" + T(FIFTH) + "（只读审查的处置）、" + T(SH) + "（复查的处置）。")
+A("")
+A("回测跑了两遍。第一遍（" + T(PYTf[-8:]) + " 起跑）的裁决是 FAIL，有两个原因（第 4 节）：驱动是第六个提交之前写的（13:50，那时最新的核对脚本就是它调的那个），核对脚本那一步调的还是 " + T("verify-r35.sh") + "（只适用于 " + T(FIFTH) + "），在合并提交上 FAIL；清单跑着的时候驱动被原地重写，收尾读乱了几行。回测的各项本身都过了。驱动只改了核对脚本那一处，整个再跑一遍（第二遍起跑之后没有再碰驱动文件）；下面第 2、3 节是第二遍的数（" + T(PYT0[-8:]) + " 起跑）。")
+A("")
+A("## 1. 合并")
+A("")
+A("合并提交 " + T(MC) + "（gh 记的 mergedAt 是 " + PRJ["mergedAt"] + "，就是当地的 14:21:10）；父提交是 " + T(PM) + "（主线，PR #76 的合并提交）和 " + T(SH) + "（PR #77 的头）；合并提交的树和 " + T(SH) + " 的相同。合并之前那一刻（14:20:52）gh 报的是头 " + T(SH) + "、MERGEABLE、CLEAN、base main，主线是 " + T(PM) + "——作者在屏幕上看到的，没有留下输出文件；这一页用的是合并之后读的那一份（" + T("pr-merge.json") + "）。")
+A("")
+A("scripts/、app/ 相对 " + T(PM) + " 的改动：" + T(STAT) + "——" + "、".join(T(c) for c in CHANGED) + "。产品代码（app/）没动；清单第 7 步用的判据脚本（" + T("m2-ui-footprint-2026-12-08/scripts/gui-footprint-check.sh") + "，在 work/ 的证据目录里）改了，是 K-083。合并记录全文（提交、父提交、树、git log、gh 的那一份 json）在 " + T("merge.txt") + "。")
+A("")
+A("## 2. 合并后回测（第二遍；都在合并提交的干净检出上）")
+A("")
+A("游离检出 /tmp/bot-wt/r42pm77，在 " + T(MC) + " 上，跑之前 " + T("git status --porcelain") + " 为空；驱动是 " + T("patches/post-merge-77.sh") + "（第二版；作者的输出在 " + T("driver.out") + "）。主工作区的暂存区里还有另一个会话的文件，所以不在主工作区里跑、也没有快进。")
+A("")
+A("| 项 | 结果 | 起跑时刻、负载（1、5、15 分钟） | 原件 |")
+A("|---|---|---|---|")
+A("| 全量 pytest（" + T("scripts/tests") + "） | " + T(PYS) + "，rc=0 | " + T(PYT0[-8:]) + "，" + T(PYL0) + " | " + T("pytest.txt") + " |")
+A("| model_check | " + T(MCS) + "，rc=0 | " + T(MCT) + " | " + T("model-check.txt") + " |")
+A("| 三个文档守卫 | " + T(GSUM) + "，rc=0 | " + T(GT) + " | " + T("doc-guards.txt") + " |")
+A("| 入库的核对脚本 " + T("m34/patches/verify-r36.sh") + " | PASS：docs-r43b.py「" + VB.split("；", 2)[2] + "」；docs-r43c.py「" + VC.split("；", 2)[2] + "」；docs-r43d.py「" + VD.split("；", 2)[2] + "」，再干跑「" + VDD.split("；", 1)[1] + "」；六个文档和提交里的逐字节相同；m34 重出一样（" + VM.split("（", 1)[1].rstrip("）") + "） | " + T(VT) + " | " + T("verify.txt") + "、" + T("verify/verify.out") + " |")
+A("| m1 到 m34 的清单 | 11 个目录 " + T("sha256sum -c") + " 都是 rc=0 | — | " + T("sums.txt") + " |")
+A("")
+A("合并提交的树和 " + T(SH) + " 的相同，所以这些数也应该和合并前在 " + T(FIFTH) + " 上预跑的那一遍一样（那时 " + T(SH) + " 还没有提交；第 6 个提交只动 m34 和文档）：预跑是 " + T(PRS) + "，rc=0（" + T("pre-merge-pytest.txt") + "；" + T(PRT0[-8:]) + " 起跑，负载 " + T(PRL0) + "）。")
+A("")
+A("## 3. 入库的验收清单在合并提交上整遍重跑（第二遍）")
+A("")
+A("K-083 改的就是这份清单（m15 的 " + T("scripts/accept.sh") + "）第 7 步用的判据脚本，所以合并之后整遍重跑。驱动是 " + T("patches/accept-run.sh") + "：在同一个干净检出（" + T(MC) + "）上，带 key、起图形界面；第 11、12 步按新人走的路，clone 的是公开仓库当时的主干——" + T(AC2["clone"].split("：", 1)[1].split("（")[0]) + "，克隆到的提交是 " + T(AC2["repo"]) + "，就是合并提交。起跑 " + T(AC2["t0"]) + "、收 " + T(AC2["t1"]) + "（14 步自己的用时之和是 " + T(str(AC2["tot"] // 60) + " 分 " + str(AC2["tot"] % 60) + " 秒") + "）" + "；起跑时 Xvfb=0、负载 " + T(AC2["l0"]) + "，跑完后 Xvfb=0、负载 " + T(AC2["l1"]) + "（" + T("accept/driver.out") + "）。")
+A("")
+A("| 步骤 | rc（期望） | 和期望 | 用时（秒） | 结果那一行的后半 |")
+A("|---|---|---|---|---|")
+for s in AC2["steps"]:
+    A("| " + T(s["name"]) + " | " + s["rc"] + "（" + s["want"] + "） | " + s["same"] + " | " + s["sec"] + " | " + re.sub(r"运行目录 .*$", "运行目录 …", s["rest"].replace("|", "/").replace(chr(9), " "))[:400] + " |")
+A("")
+A(T(AC2["end"]) + "；" + T(AC2["cnt"]) + "。原件：" + T("accept/summary.txt") + "（14 步的结果）、" + T("accept/run.out") + "（清单自己的输出）、" + T("accept/driver.out") + "（起跑和收尾时的 Xvfb、负载）、" + T("accept/accept-driver.out") + "（驱动的收尾那几行）。")
+A("")
+A("第 7 步跟着整遍清单在界面上跑，RESULT: PASS，" + S7L["sec"] + " 秒；改后的判据脚本头一回这样跑是第一遍（" + S7f["sec"] + " 秒）。")
+A("")
+A("## 4. 第一遍：裁决是 FAIL，有两个原因")
+A("")
+A("第一遍用的驱动是 " + T("patches/post-merge-77-first.sh") + "（" + T(MTF) + " 写的：第五个提交之后、第六个提交之前，那时最新的核对脚本就是 " + T("verify-r35.sh") + "）。它的前四项和清单都过了（下表）。")
+A("")
+A("**原因一：核对脚本调错了（幻觉日志 H-266）。** 核对脚本那一步调的是 " + T("verify-r35.sh") + "——第五个提交的核对脚本，比的是那一个提交的 m34（133 行 51 个文件），在合并提交上对不上，所以 " + T(VF) + "。这一步的输出在 " + T("first/verify.txt") + "、" + T("first/verify/verify.out") + "。第二版驱动的头注释里写的是「第五、六个提交把核对脚本换成 verify-r36.sh」，不准——只有第六个提交换了；那个文件第二遍跑完之后没有再动（它的修改时刻是一个证据），就不改了。")
+A("")
+A("**原因二：跑着的时候驱动被原地重写了，收尾读乱（幻觉日志 H-267）。** 清单那一遍 " + T(ACf["t0"]) + " 起跑；" + T(MT) + " 作者把驱动改成第二版（第一版另存为 " + T("post-merge-77-first.sh") + "）——是在原来的文件上重写，没有换文件；当时以为换了文件、正在跑的那一遍不受影响，没有核。bash 是边读边执行的：清单跑完（" + T(ACf["t1"]) + "）之后，正在跑的驱动从错的位置读了三行，就是 " + T("first/driver.out") + " 的第 9 到 11 行——先执行到半截的一句（" + T(DRf[8].split(": ", 2)[-1]) + "），又把「验收清单起跑」和调用 " + T("accept-run.sh") + " 的两行各执行了一遍。第二次调用被 " + T("accept-run.sh") + " 拒了（目录里已经有跑过的记录，退出码 2），它那一句提示被驱动的重定向写进 " + T("first/accept-driver.out") + "，把第一遍的那一份盖掉了；那一份只是 " + T("run.out") + " 末四行的副本，内容还在。")
+A("")
+A("所以第一遍的 " + T("driver.out") + " 里：第 8 行（" + T(ACf["t0"]) + " 起跑）和清单自己的输出是那一遍的；第 11 行「验收清单：rc=2」记的是第二次被拒的那一次的退出码，不是清单的结果；第 9、10 行是读乱多出来的。清单自己的文件（" + T("first/accept/run.out") + "、" + T("first/accept/summary.txt") + "、" + T("first/accept/driver.out") + "）没有被碰，是完整的（下表最后一行）。")
+A("")
+A("机制是事后实测的（" + T("patches/exp-rewrite.sh") + "，输出 " + T("exp-rewrite.out") + "）：一个 6 行的脚本在第 4 行 " + T("sleep 2") + " 的时候改它——原地进行重写，sleep 之后 bash 先执行到半截的一句（command not found），又把新文件里从「起跑」那一行起的几行执行了一遍；写成新文件再 " + T("mv") + " 盖上来，不受影响。第二遍起跑之后没有再碰驱动文件（它的修改时刻就是上面那个）。")
+A("")
+A("| 项 | 第一遍 |")
+A("|---|---|")
+A("| 全量 pytest | " + T(PYSf.group(1)) + "（" + T(PYTf[-8:]) + " 起跑，负载 " + T(PYLf) + "；" + T("first/pytest.txt") + "） |")
+A("| model_check | " + T(MCS) + " |")
+A("| 三个文档守卫 | " + T(dl(DRf, "文档守卫：").split(" guards")[0]) + " |")
+A("| m1 到 m34 的清单 | 11 个目录都是 rc=0 |")
+A("| 入库的核对脚本 | " + T("verify-r35.sh") + " FAIL（rc=1；逐行见下表） |")
+A("| 入库的验收清单整遍重跑（" + T(ACf["t0"]) + "–" + T(ACf["t1"]) + "；清单自己的输出，没被碰） | " + T(ACf["cnt"]) + "，" + T(ACf["end"].split(" 代理口")[0]) + "；克隆到的提交 " + T(ACf["repo"]) + "（" + T("first/accept/") + "） |")
+A("| 驱动里「验收清单」那一项 | " + T("rc=2") + "——第二次（被拒的）调用的退出码，读乱的结果；不是清单的结果 |")
+A("")
+A("| " + T("first/verify.txt") + " 里的各行（第一遍调错的那个核对脚本） | 结果 |")
+A("|---|---|")
+for x in VfD:
+    lab, val = x.split("：", 1) if "：" in x else ("六个文档", x)      # 没有冒号的那一行是「六个文档和提交里的不一样」
+    A("| " + T(lab) + " | " + val.replace("|", "/") + " |")
+A("")
+A("合并之后这份清单在界面上跟着整遍跑了两遍（第一遍、第二遍），第 7 步两遍都是 RESULT: PASS（" + S7f["sec"] + " 秒、" + S7L["sec"] + " 秒）。")
+A("")
+A("## 5. 没做的")
+A("")
+A("- 演示只跑 ×1（两遍都是）。演示 3 遍、20 单元这一轮没有重跑：PR #77 没动演示脚本和 soak 的判据（只动了上面那两个文件），第 42 轮在 " + T(PM) + " 上跑过的那两样还在 m33 里。")
+A("- 这一遍没有单独收界面截图：清单第 7 步自己看的三处（预设页、插件行、Bot 的预设下拉）只留了输出里的三行。")
+A("- 主工作区还没有快进到 " + T(MC) + "（另一个会话的暂存区里还有文件）。")
+A("")
+A("## 文件表")
+A("")
+A("| 文件 | 是什么 |")
+A("|---|---|")
+SRC = [("merge.txt", None), ("pr-merge.json", Q + "pr-merge.json"), ("driver.out", Q + "postmerge77.out"),
+       ("pytest.txt", P + "pytest.txt"), ("pre-merge-pytest.txt", PRE + "pytest.txt"), ("model-check.txt", P + "model-check.txt"), ("doc-guards.txt", P + "doc-guards.txt"),
+       ("verify.txt", P + "verify.txt"), ("verify/verify.out", P + "verify/verify.out"), ("sums.txt", P + "sums.txt"),
+       ("accept/summary.txt", P + "accept/summary.txt"), ("accept/run.out", P + "accept/run.out"), ("accept/driver.out", P + "accept/driver.out"), ("accept/accept-driver.out", P + "accept-driver.out"),
+       ("first/driver.out", Q + "postmerge77-first.out"), ("first/pytest.txt", F + "pytest.txt"), ("first/verify.txt", F + "verify.txt"), ("first/verify/verify.out", F + "verify/verify.out"),
+       ("first/accept/summary.txt", F + "accept/summary.txt"), ("first/accept/run.out", F + "accept/run.out"), ("first/accept/driver.out", F + "accept/driver.out"), ("first/accept-driver.out", F + "accept-driver.out"),
+       ("patches/mk35.py", Q + "mk35.py"), ("patches/build-47.sh", Q + "build-47.sh"), ("patches/verify-r37.sh", Q + "verify-r37.sh"),
+       ("patches/docs-r43e.py", Q + "docs-r43e.py"), ("patches/msg-r43e.txt", Q + "msg-r43e.txt"),
+       ("patches/post-merge-77.sh", Q + "post-merge-77.sh"), ("patches/post-merge-77-first.sh", Q + "post-merge-77-first.sh"), ("patches/accept-run.sh", "/tmp/r38-run/accept-run.sh"),
+        ("patches/exp-rewrite.sh", Q + "exp-rewrite.sh"), ("exp-rewrite.out", Q + "exp-rewrite.out")]
+DESC = {"merge.txt": "合并记录（mk35.py 用 git 和 pr-merge.json 生成）", "pr-merge.json": "合并之后读到的 gh pr view 77 的那一份",
+        "driver.out": "post-merge-77.sh（第二遍）的输出：回测的汇总行和验收清单那一遍的收尾",
+        "pytest.txt": "第 2 节的全量输出", "pre-merge-pytest.txt": "合并前的预跑（a8f2b8ca 的干净检出上）", "model-check.txt": "第 2 节的 model_check 输出", "doc-guards.txt": "第 2 节的三个文档守卫",
+        "verify.txt": "入库的核对脚本 verify-r36.sh 在合并提交上的输出和退出码（第二遍）", "verify/verify.out": "它自己写的那一份汇总", "sums.txt": "m1 到 m34 的 sha256sum -c",
+        "accept/summary.txt": "第 3 节：清单 14 步的结果", "accept/run.out": "第 3 节：清单自己的输出", "accept/driver.out": "第 3 节：起跑和收尾时的 Xvfb、负载", "accept/accept-driver.out": "第 3 节：驱动的收尾",
+        "first/driver.out": "第一遍驱动的输出（裁决是 FAIL：核对脚本调错；第 9 到 11 行是跑着的时候驱动被原地重写、收尾读乱的结果）", "first/pytest.txt": "第一遍的全量输出", "first/verify.txt": "第一遍调错的 verify-r35.sh 的输出", "first/verify/verify.out": "它自己写的那一份汇总",
+        "first/accept-driver.out": "第一遍里被盖掉的那一份：只剩第二次（被拒的）调用的一句提示（H-267）", "first/accept/summary.txt": "第一遍清单 14 步的结果", "first/accept/run.out": "第一遍清单自己的输出", "first/accept/driver.out": "第一遍起跑和收尾时的 Xvfb、负载",
+        "mk35.py": "入库和写这一页", "build-47.sh": "入库脚本（在 4eedec91 上跑；提交之前先核对那一段原样取自 m33 入库的 build-43.sh，只换了页名和核对脚本名）",
+        "verify-r37.sh": "核对文档脚本：六个文档退回 4eedec91 的状态重放 docs-r43e.py，要和提交里的逐字节相同；m35 重出一样",
+        "docs-r43e.py": "这一笔的文档脚本", "msg-r43e.txt": "这一笔的提交说明", "post-merge-77.sh": "合并后回测的驱动（第二遍；第 2、3 节）", "post-merge-77-first.sh": "合并后回测的驱动的第一版（第 4 节）", "accept-run.sh": "在干净检出上跑入库的验收清单的驱动（和第 42 轮用的同一份，没有改）",
+         "exp-rewrite.sh": "实测：正在跑的 bash 脚本被原地重写、被换文件，各会怎样（第 4 节）", "exp-rewrite.out": "实测的输出（两种情形）"}
+for rel, src in SRC:
+    A("| " + T(rel) + " | " + DESC[rel if rel in DESC else rel.split("/")[-1]] + " |")      # patches/ 下的在 DESC 里按文件名记
+A("")
+A("## 复现")
+A("")
+A("在这个提交的干净检出里（要 /tmp/r43-run 在）：")
+A("")
+A(FENCE)
+A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
+A("bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/verify-r37.sh . /tmp/m35-verify   # 六个文档退回 4eedec91 重放 docs-r43e.py；m35 重出一样")
+A("bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/post-merge-77.sh 4eedec91   # 第 2、3 节整个再跑一遍（要 key；约 30 分钟；会开游离检出 /tmp/bot-wt/r42pm77、写 /tmp/r43-run/postmerge77/）")
+A("bash work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/exp-rewrite.sh /tmp/exp-rewrite.out   # 第 4 节的实测，几秒钟（在临时目录里做，不动别的文件）")
+A(FENCE)
+A("")
+A("m35 里的文件重出：" + T("python3 work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/mk35.py .") + "（不带 --write 只比对）。")
+A("")
+text = NL.join(L) + NL
+for rel, src in SRC:
+    if src is not None: assert os.path.isfile(src), ("要入库的文件不在", rel, src)
+    assert T(rel) in text, ("README 里没有点到入库的文件", rel)
+assert sorted(k for k, _ in SRC) == sorted(set(k for k, _ in SRC))
+if os.path.exists(D + "merge.txt"):
+    assert rd(D + "merge.txt") == MERGE, "merge.txt 入库之后被换掉了"
+if WRITE:
+    for rel, src in SRC:
+        os.makedirs(os.path.dirname(D + rel), exist_ok=True)
+        if src is not None: shutil.copyfile(src, D + rel)
+    io.open(D + "merge.txt", "w", encoding="utf-8").write(MERGE)
+for rel, src in SRC:
+    if src is not None and os.path.exists(D + rel):
+        assert open(D + rel, "rb").read() == open(src, "rb").read(), ("入库之后被换掉了", rel)
+NF = sum(len(f) for _, _, f in os.walk(D))      # 目录里现在的文件数（重出之后含 merge.txt、README.md；清单是之后另出的）
+if os.path.exists(D + "README.md"):
+    cur = rd(D + "README.md")
+    if cur != text:
+        if WRITE: io.open(D + "README.md", "w", encoding="utf-8").write(text); print("这一页重写了（%d 行，%d 个文件）" % (text.count(NL), NF))
+        else: print("这一页和入库的那一份不一样（%d 行对 %d 行）" % (text.count(NL), cur.count(NL))); sys.exit(1)
+    else:
+        if WRITE: io.open(D + "README.md", "w", encoding="utf-8").write(text)
+        print("这一页和重出来的一样（%d 行，%d 个文件）" % (text.count(NL), NF))
+elif WRITE:
+    os.makedirs(D, exist_ok=True); io.open(D + "README.md", "w", encoding="utf-8").write(text); print("这一页写了（%d 行，%d 个文件）" % (text.count(NL), NF))
+else:
+    print("m35 的 README 还没有"); sys.exit(1)

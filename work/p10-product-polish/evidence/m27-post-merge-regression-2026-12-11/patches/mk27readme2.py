@@ -164,7 +164,7 @@ A("| README.md、SHA256SUMS | 本页；清单（/tmp/r32-run/mksums.py 生成）
 A("| patches/（多出来的那一些） | %s |" % "、".join(sorted(p.name for p in (M / "patches").iterdir() if p.name not in ("mk27.py", "accept-run.sh", "post-merge.sh"))))
 A("| pytest-main.txt、model-check-main.txt | 主工作区在 %s 上的全量和 model_check 的输出 |" % q(M8))
 cntf = lambda sub: sum(1 for p in (M / "run" / sub).rglob("*") if p.is_file())
-A("| run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，%d 个）、shots/（%d 张）、clean-install-walk/（走查每一步的输出 %d 个、%d 张截图）、demo/（演示每一步的输出和截图：文件 %d 个、其中截图 %d 张） |" % (cntf("out"), cnt("shots"), cntf("clean-install-walk/steps"), cnt("clean-install-walk"), cntf("demo"), cnt("demo")))
+A("| run/ | summary.txt、run.out、driver.out；out/（清单每一步的输出，%d 个）、shots/（%d 张）、clean-install-walk/（走查每一步的输出 %d 个、%d 张截图）、demo/（演示每一步的输出和截图：文件 %d 个、其中截图 %d 张）；另有 shots/ 下的文本输出 %d 个 |" % (cntf("out"), cnt("shots"), cntf("clean-install-walk/steps"), cnt("clean-install-walk"), cntf("demo"), cnt("demo"), cntf("shots") - cnt("shots")))
 A("| reviews/ | recheck-6.md（第六次复核的结论）、recheck6-prompt.md（实际发出的任务书）、recheck-4-out 不在这里——这是 m27 自己收的那一份；recheck-6-out/scope-mut.txt（它试的三种绕法的记录） |".replace("recheck-4-out 不在这里——这是 m27 自己收的那一份；", ""))
 A("| patches/ | %s |" % "、".join(sorted(p.name for p in (M / "patches").iterdir())))
 A("")

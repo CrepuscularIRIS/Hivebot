@@ -703,7 +703,7 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 - 第四次复核之后只改了文档和文档守卫那一个测试文件，全量没有在这个提交上单独跑：合并之后在主线上跑（见 m27）。
 - 第五次复核之后又改了一个提交（文档，加文档守卫里一条钉住范围的测试）：收集到 457 条，整遍同样没有单独跑，合并之后在主线上跑（见 m27）。这个提交请同一位审查者看过一眼，结论记在 m27 那一页和 work/LOG.md 里。
 - 第六次复核那一条不阻塞的（范围测试只钉住名单、没钉住「真的被查」）记成 K-084，没有再改；它试的两种活法都要有人专门去改查表的那一段才会发生。
-- 合并后的回测（m27）和 457 条的整遍是作者做的；日志提交请只读审查看了四次（第七次：通过，必改 0 条、不阻塞 2 条；换了一位审查者之后第八次、第九次、第十次都不通过，必改 1、3、2 条，指的都是日志提交自己漏写、放错和没改到的地方；到第十次复核之后的那个提交才都处置了，见 m27 的「只读审查」）。
+- 合并后的回测（m27）和 457 条的整遍是作者做的；日志提交请只读审查看了五次（第七次：通过，必改 0 条、不阻塞 2 条；换了一位之后第八次、第九次：不通过，必改 1、3 条；又换了一位第十次：不通过，必改 2 条；再换了一位第十一次：不通过，必改 1 条——指的都是日志提交自己漏写、放错、没改到的内容和一句说过头的话；第十次指的到 53a39d86 都处置了，第十一次指的那一条在这个提交里处置，还没有经过复核，见 m27 的「只读审查」）。
 - 开场判据（K-080）改了之后，为证的只有第二遍那一遍会话文件的重判（旧 FAIL、新 PASS）和第三遍的整遍清单；没有收集到「人先说话、开场迟到」的真会话文件，那一条只有合成事件的测试守着。
 - 第一位只读审查者的结论没有拿回来（那一段会话在它审到一半时结束）；这个 PR 合并前的结论由复核的那一位给（见「只读审查」一节）。
 - 第 11、12 步这两遍克隆的都是本地检出；合并后从公开仓库克隆的那一遍另存一页（m27）。
@@ -754,14 +754,14 @@ C8 这一项看的是「Chief 空下来以后 new-part 可用」。第四遍里 
 | patches/（第三次复核之后） | rerun-8.sh、rerun-9.sh、fix-k082b.py、mutate-r38f.py、mut3-on-T.py、mut3b-on-T.py、acc-455.py 等 |
 | reviews/（第四次复核） | recheck-4.md（结论）、recheck4-prompt.md（实际发出的任务书）、recheck-4-mut4.py（它新做的 10 项）、recheck-4-out/（它在 b33d3703 上的基线和那 10 项的输出；它在这一遍重跑 mut3b 的那一份） |
 | tdd/（第四次复核之后） | red-16a-gfm-pipe-test-first.txt（新测试对着旧的数格规矩）、red-16b-gfm-width-against-docs.txt（新规矩对着当时的文档：正好是复核者指出的两行）、green-16-gfm-table-guard.txt、guard-after-s2.txt |
-| patches/（第四次复核之后） | docs-r38j.py（这一节的文档补正）、gfm-probe.py（数格的探针）、mk26f.py、recheck4-prompt.md、mkprbody5.py；第五次复核之后：docs-r38k.py、mk26g.py、scope-mut.py、mkprbody6.py；合并之后（日志 PR）：docs-r38m.py、mk26h.py、recheck6-prompt.md；第七次到第十次复核之后（日志提交）：docs-r38n.py、docs-r38o.py、改 docs-r38n.py 的补丁（patch-docs-n*.py、patch-n*.py）、改 docs-r38o.py 的补丁（patch-p11 到 p13.py）、patch-mk26h2.py、msg-log.txt 到 msg-log6.txt 等 |
+| patches/（第四次复核之后） | docs-r38j.py（这一节的文档补正）、gfm-probe.py（数格的探针）、mk26f.py、recheck4-prompt.md、mkprbody5.py；第五次复核之后：docs-r38k.py、mk26g.py、scope-mut.py、mkprbody6.py；合并之后（日志 PR）：docs-r38m.py、mk26h.py、recheck6-prompt.md；第七次到第十次复核之后（日志提交）：docs-r38n.py、docs-r38o.py、改 docs-r38n.py 的补丁（patch-docs-n*.py、patch-n*.py）、改 docs-r38o.py 的补丁（patch-p11 到 p13.py）、patch-mk26h2.py、msg-log.txt 到 msg-log7.txt 等 |
 | reviews/（第五次复核） | recheck-5.md（结论）、recheck5-prompt.md（实际发出的任务书）、recheck-5-mut5.py、recheck-5-mut5b.py、recheck-5-mut5c.py（它试的改法）、recheck-5-out/（它的输出，另收它拿 GitHub 的渲染接口试转义写法的那两个文件） |
 | tdd/（第五次复核之后） | red-17a-scope-not-pinned.txt（把范围缩回 docs/product 时新加的那条变红）、green-17-scope-pinned.txt、guard-after-s3.txt |
 | reviews/（第六次复核） | recheck-6.md（结论）、recheck6-prompt.md（实际发出的任务书）、recheck-6-out/scope-mut.txt（它试的三种绕法的记录） |
 | patches/（第二次复核之后） | rerun-6.sh、rerun-6b.sh、mutate-r38e.py、add-tests-r38f.py、fix-r38f.py、fix-pin-r38g.py、acc-447.py、docs-r38h.py、docs-r38i.py、mk26d.py、mk26facts-d.py、mkprbody3.py、recheck3-prompt.md、msg-q.txt、msg-q2.txt 等 |
 | reviews/ | 第一位只读审查者的进度笔记（没有结论段）、它的两批变异的脚本和输出、作者 27 项的复跑、它的探针、README.md（作者的说明）；复核的记录：recheck-1.md（结论）、recheck-1-mut-mine.py 和它的三份输出（recheck-1-mut-mine.txt 是它在 `19465ef4` 上跑自己的 33 项，recheck-1-mut-mine-on-c246752e.txt 是作者在 `c246752e` 上原样重跑的，recheck-1-mut-mine-redo-on-c246752e.txt 是跳过的两项照原意重做的，recheck-1-mut-r38b-mine.txt 是它重跑作者 87 项的）、recheck-1-probes/（它的探针输出 8 个） |
 
-共 896 个文件，另有本页和 SHA256SUMS（897 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
+共 897 个文件，另有本页和 SHA256SUMS（898 行）（这一页定稿时现算的；复核第 5 条：以前是在最后几个脚本入库之前写的）。.log 文件被 .gitignore 挡着没收（demo.log、walk.log 等），内容都在各自的输出里。
 
 ## 复现
 

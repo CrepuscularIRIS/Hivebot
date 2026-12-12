@@ -98,6 +98,47 @@
 
 全文和任务书：`reviews/review-1.md`、`reviews/review42-1-prompt.md`；结论 155 行，入库时的 sha256 前 16 位是 bca7df193a2d9de7、5f13839aa347970b；原件的修改时间是 08:36:24、08:10:55（2026-12-12，机器当地时间；原件在 /tmp/r42-review/ 下，收尾不删）。
 
+对第三到第六个提交（`4e16220f` 到 `2c286ca7`）的复查（recheck42-1b，在 `2c286ca7` 上；第一次派给 review-r42a，它上下文用完、没留结论，重派给 review-r42b）：
+
+**不阻塞通过，阻塞 0 条、不阻塞 6 条。**
+
+1. m32 的 README 文件表漏了 patches/ 里的三个文件：docs-r42b.py、msg-r42b0.txt、msg-r42b.txt（第六个提交带进来的退步：mk32.py 的来源清单被替换时丢了这三行，页里也没有这三个文件）。
+2. H-238 的处置只做了一半：PR 正文「核对」一节说每一项写明在哪里跑的，三个文档守卫和证据目录的 sha256sum -c 这两项各条后面没写——它们是入库脚本在施工工作区里、git add -A 之后跑的，不在干净检出上；work/LOG.md 的「处置」一段和 H-238 写成了已经做到。
+3. 幻觉日志六行里有三栏措辞不准（事实本身都对）：H-240 说「在 PR #76 正文和 work/LOG.md 里更正」，正文里没有；H-241 和 LOG 说「四步的 grep 都对不上」，实际严跑的两步对不上、干跑的两步碰巧对得上（干跑那一行的开头正好是期望的前缀）；H-236 说「文件表改成四个」，现在是五个。
+4. PLAN 第 42 轮一行把「第三个、第四个提交处置」改成了「第三个到第五个提交处置」（第五个是 H-241 的更正，不是审查意见）。
+5. 入库脚本的「提交之前先核对」：核对脚本在建 verify.out 之前失败、或入库脚本被 SIGTERM 打断时，留下一次性的 worktree（set -e 下 cat 失败就退出，走不到删除；没有 trap）；临时提交每次都留在对象库里（不在任何分支上，git gc 才收）；暂存区不会被动。它跑的是主工作区里那份 verify-r42.sh，不是暂存树里那份（这一次两者相同）。
+6. 「四个文档」的注释没跟上：入库脚本第 6、35 行、README 的复现一行还写四个，实际五个；入库脚本第 6 行的「顺序」没写第 6 步；核对脚本第 3 行注释「输出目录一开始清空」，代码只清 verify.out。
+
+第一次派给 review-r42a 的那份任务书也入库了（`reviews/recheck42-1-prompt.md`，20 行；它上下文用完、没留结论）。
+
+全文和任务书：`reviews/recheck42-1b.md`、`reviews/recheck42-1b-prompt.md`；结论 110 行，入库时的 sha256 前 16 位是 f8f99fce3797de0f、15e549aef7fff144；原件的修改时间是 09:59:54、09:33:31。
+
+## 5. 这一笔自己的三处错（第七个提交处置复查意见时记的；其余见 AI 幻觉日志 H-242 到 H-247）
+
+- 第六个提交（`2c286ca7`）的 README 文件表漏了 `patches/docs-r42b.py`、`msg-r42b0.txt`、`msg-r42b.txt` 三个文件（页里也没有）：改 mk32.py 的来源清单时把这三行替换掉了，没有对 HEAD 里已有的文件清单。第七个提交补回。
+- 「提交之前先核对」那道闸（第五个提交）有两条路会留下一次性的 worktree：核对脚本在建 verify.out 之前就失败、被 SIGTERM 打断。第七个提交加 trap EXIT，并改成跑暂存树里那份核对脚本。
+- PR 正文「核对」一节说每一项写明在哪里跑的，三个文档守卫和 sha256sum -c 各条后面没写（它们是入库脚本在施工工作区里、git add -A 之后跑的）；work/LOG.md 和 H-238 写成了已经做到（第四个提交）。第七个提交补上、写清。
+
+## 6. 「提交之前先核对」在四条路上的收尾（改前、改后）
+
+复查指出那道闸有两条路会留下一次性的 worktree（H-246）。把入库脚本里那一段原样拿出来（改前的取自 `2c286ca7`，改后的取自暂存的那一份），在临时小仓里配四种核对脚本各跑一遍（`patches/gate-test.sh`；原件 `gate-test.txt`）：
+
+```
+对照提交 2c286ca7（改前，没有 trap）；改后取自 /tmp/bot-wt/r42 工作区里暂存的那一份（9 行）。2026-12-12 10:14:08 跑的；每一条都是新开的临时小仓。
+rc 是那一段的退出码；worktree 条数是临时小仓里 git worktree list 的行数（起跑前 → 收尾后）；暂存的树看 git write-tree 前后。
+old pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
+old early-exit：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
+old missing：不过（rc=1）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步 提交前核对：FAIL
+old sigterm：不过（rc=143）；worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1；暂存的树前后相同；最后一步
+new pass：通过；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 BLOCK-DONE
+new early-exit：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 检出不干净
+new missing：不过（rc=1）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 bash: /tmp/bot-wt/verify-tmp.enE7lK/work
+new sigterm：不过（rc=143）；worktree 回到 1；留下的 verify-tmp.* 目录 0；暂存的树前后相同；最后一步 Terminated
+收尾：/tmp/bot-wt 下 verify-tmp.* 0 个、gate-tmp.* 0 个
+```
+
+读法：改前在「核对脚本在建 verify.out 之前退出」「核对脚本不存在」「跑到一半被 SIGTERM（按进程组杀）」三条路上都留下一个 worktree 和一个目录；改后四条路都回到起跑前的条数，该不过的照样不过（rc=1、1、143），暂存的树八次前后都相同。
+
 ## 文件表
 
 | 文件 | 是什么 |
@@ -106,8 +147,9 @@
 | shots/ | 20 张 PNG，分六个目录；每个目录是清单的一步（第 2c 节的表）；`patches/mk32.py` 给每张记了入库时的 sha256 前 16 位 |
 | pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt、verify.stdout、verify-r41.out、pr-merge.json | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 `post-merge-full.sh`、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |
 | merge.txt | 合并记录（mk32.py 用 git 和 pr-merge.json 生成） |
-| reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书） |
-| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；docs-r42d.py（第六个提交的文档脚本（验收清单重跑的结果、截图入库、复查结果））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；msg-r42d.txt（第六个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
+| gate-test.txt | 第 6 节那张表的原件：`patches/gate-test.sh` 的输出（入库脚本的闸在四条路上的收尾，改前、改后各一遍） |
+| reviews/ | recheck41-2.md（第 41 轮第二次复查的结论（review-r41a，在 df62f178 上））；recheck41-2-prompt.md（它的任务书）；review-1.md（这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a））；review42-1-prompt.md（它的任务书）；recheck42-1b.md（这一页第三到第六个提交（4e16220f 到 2c286ca7）的复查结论（review-r42b；第一次派给 review-r42a，它上下文用完没留结论，重派的））；recheck42-1b-prompt.md（它的任务书）；recheck42-1-prompt.md（第一次派给 review-r42a 的复查任务书（它上下文用完、没留结论）） |
+| patches/ | build-42.sh（入库脚本（只读审查结论放进去之前先查目标路径；五个文档先退回基线再重放——第二个提交时是四个，第四个提交的文档脚本开始也改幻觉日志；patches/ 和输出文件按运行目录里的现状重出、会覆盖；提交之前先在一个一次性的干净检出里跑一遍核对脚本，第五个提交起））；docs-r42a.py（改文档的脚本）；docs-r42b.py（处置只读审查的文档脚本）；docs-r42c.py（第五个提交的文档脚本（更正入库的核对脚本））；docs-r42d.py（第六个提交的文档脚本（验收清单重跑的结果、截图入库））；docs-r42e.py（第七个提交的文档脚本（复查 6 条不阻塞的处置；H-242 到 H-247））；gate-test.sh（入库脚本的「提交之前先核对」那一段在四条路上的收尾，改前（2c286ca7）、改后各跑一遍（输出 gate-test.txt））；mk32.py（入库和写这一页）；msg-r42a.txt（第二个提交的提交说明）；msg-r42a0.txt（第一个提交（m31 的 build-41.sh 注释改正）的提交说明）；msg-r42b.txt（第四个提交的提交说明）；msg-r42b0.txt（第三个提交（m31 的两处说法改正）的提交说明）；msg-r42c.txt（第五个提交的提交说明）；msg-r42d.txt（第六个提交的提交说明）；msg-r42e.txt（第七个提交的提交说明）；verify-r42.sh（核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同） |
 
 ## 复现
 
@@ -115,6 +157,6 @@
 
 ```
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的
-bash work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/verify-r42.sh . /tmp/m32-verify   # 这一轮的四个文档从 d4dee199 重放（要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；输出目录可以沿用）
+bash work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/verify-r42.sh . /tmp/m32-verify   # 这一轮的五个文档从 d4dee199 重放（要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；输出目录可以沿用）
 ```
 

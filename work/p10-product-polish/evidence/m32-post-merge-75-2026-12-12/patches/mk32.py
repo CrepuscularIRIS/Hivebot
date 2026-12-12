@@ -22,13 +22,16 @@ A42 = "/tmp/r42-run/accept/"      # 第 42 轮在 f00298eb 上重跑的那一遍
 SRC = [("accept/summary.txt", A42 + "summary.txt"), ("accept/run.out", A42 + "run.out"), ("accept/driver.out", A42 + "driver.out"), ("accept/accept-driver.out", Q + "accept-driver.out"),
        ("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.txt"), ("doc-guards.txt", P + "doc-guards.txt"),
        ("driver.out", P + "driver.out"), ("sums.txt", P + "sums.txt"), ("verify.stdout", P + "verify.stdout"),
-       ("verify-r41.out", P + "verify/verify.out"), ("pr-merge.json", P + "pr-merge.json"),
+       ("verify-r41.out", P + "verify/verify.out"), ("pr-merge.json", P + "pr-merge.json"), ("gate-test.txt", Q + "gate-test.txt"),
        ("reviews/recheck41-2.md", R + "keep/recheck41-2.md"), ("reviews/recheck41-2-prompt.md", R + "keep/recheck41-2-prompt.md"),
        ("reviews/review-1.md", R + "keep/review42-1.md"), ("reviews/review42-1-prompt.md", R + "keep/review42-1-prompt.md"),
+       ("reviews/recheck42-1b.md", R + "keep/recheck42-1b.md"), ("reviews/recheck42-1b-prompt.md", R + "keep/recheck42-1b-prompt.md"), ("reviews/recheck42-1-prompt.md", R + "keep/recheck42-1-prompt.md"),
        ("patches/mk32.py", Q + "mk32.py"), ("patches/docs-r42a.py", Q + "docs-r42a.py"), ("patches/build-42.sh", Q + "build-42.sh"),
        ("patches/verify-r42.sh", Q + "verify-r42.sh"), ("patches/msg-r42a.txt", Q + "msg-r42a.txt"), ("patches/msg-r42a0.txt", Q + "msg-r42a0.txt"),
+       ("patches/docs-r42b.py", Q + "docs-r42b.py"), ("patches/msg-r42b0.txt", Q + "msg-r42b0.txt"), ("patches/msg-r42b.txt", Q + "msg-r42b.txt"),
        ("patches/docs-r42c.py", Q + "docs-r42c.py"), ("patches/msg-r42c.txt", Q + "msg-r42c.txt"),
-       ("patches/docs-r42d.py", Q + "docs-r42d.py"), ("patches/msg-r42d.txt", Q + "msg-r42d.txt")]
+       ("patches/docs-r42d.py", Q + "docs-r42d.py"), ("patches/msg-r42d.txt", Q + "msg-r42d.txt"),
+       ("patches/docs-r42e.py", Q + "docs-r42e.py"), ("patches/msg-r42e.txt", Q + "msg-r42e.txt"), ("patches/gate-test.sh", Q + "gate-test.sh")]
 # 截图的表和描述在后面（DESCR、SHOT_SHA）；SHOTS 在那里拼
 LATER = [("shots/" + k, "/tmp/r39-run/keep/shots42/" + k) for k in [
     "clean-install/01-first-screen.png", "clean-install/02-first-screen-with-key.png", "clean-install/03-chief-opening.png", "demo/after-uninstall-1.png", "demo/chief-opening-1.png",
@@ -39,10 +42,14 @@ DESC = {"mk32.py": "入库和写这一页", "docs-r42a.py": "改文档的脚本"
         "verify-r42.sh": "核对文档脚本：从 d4dee199 按入库的顺序重放，五个文档要和提交里的逐字节相同", "msg-r42a.txt": "第二个提交的提交说明", "msg-r42a0.txt": "第一个提交（m31 的 build-41.sh 注释改正）的提交说明",
         "docs-r42b.py": "处置只读审查的文档脚本", "msg-r42b0.txt": "第三个提交（m31 的两处说法改正）的提交说明", "msg-r42b.txt": "第四个提交的提交说明",
         "docs-r42c.py": "第五个提交的文档脚本（更正入库的核对脚本）", "msg-r42c.txt": "第五个提交的提交说明",
-        "docs-r42d.py": "第六个提交的文档脚本（验收清单重跑的结果、截图入库、复查结果）", "msg-r42d.txt": "第六个提交的提交说明"}
+        "docs-r42d.py": "第六个提交的文档脚本（验收清单重跑的结果、截图入库）", "msg-r42d.txt": "第六个提交的提交说明",
+        "docs-r42e.py": "第七个提交的文档脚本（复查 6 条不阻塞的处置；H-242 到 H-247）", "msg-r42e.txt": "第七个提交的提交说明",
+        "gate-test.sh": "入库脚本的「提交之前先核对」那一段在四条路上的收尾，改前（2c286ca7）、改后各跑一遍（输出 gate-test.txt）"}
 REV = {"recheck41-2.md": "第 41 轮第二次复查的结论（review-r41a，在 df62f178 上）", "recheck41-2-prompt.md": "它的任务书",
-       "review-1.md": "这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a）", "review42-1-prompt.md": "它的任务书"}
-REV_SHA = {"recheck41-2.md": "2baf011679e3f8e5", "recheck41-2-prompt.md": "d3a9b776eb577dd0", "review-1.md": "bca7df193a2d9de7", "review42-1-prompt.md": "5f13839aa347970b"}
+       "review-1.md": "这一页（PR #76 第二个提交，0f8bbc7d）的只读审查结论（review-r42a）", "review42-1-prompt.md": "它的任务书",
+       "recheck42-1b.md": "这一页第三到第六个提交（4e16220f 到 2c286ca7）的复查结论（review-r42b；第一次派给 review-r42a，它上下文用完没留结论，重派的）", "recheck42-1b-prompt.md": "它的任务书",
+       "recheck42-1-prompt.md": "第一次派给 review-r42a 的复查任务书（它上下文用完、没留结论）"}
+REV_SHA = {"recheck41-2.md": "2baf011679e3f8e5", "recheck41-2-prompt.md": "d3a9b776eb577dd0", "review-1.md": "bca7df193a2d9de7", "review42-1-prompt.md": "5f13839aa347970b", "recheck42-1-prompt.md": "8232e4530642b586", "recheck42-1b.md": "f8f99fce3797de0f", "recheck42-1b-prompt.md": "15e549aef7fff144"}
 GROUP = [  # 目录：(清单的哪一步、出图的脚本、文件)
     ("clean-install", "第 11 步 11-clean-install-walk（干净安装实走）", "ac1-walk.sh（m1 的 scripts/）",
      ["01-first-screen.png", "02-first-screen-with-key.png", "03-chief-opening.png"]),
@@ -85,8 +92,8 @@ SHOT_SHA = {"clean-install/01-first-screen.png": "66ca84d8c4d0a122", "clean-inst
  "fi/01-gateway-down.png": "8dc6bf34def33b8c", "fi/02-gateway-back-retry.png": "12b69b7e9b8a1768", "fi/03-wrong-key.png": "24ebfbf6d50517be",
  "foot/01-agent-presets.png": "6b3b32194bd7e0e8", "foot/02-plugins.png": "a39d587697a33713", "foot/03-bot-preset-dropdown.png": "adb6b14cb08dd401",
  "idle/02-worker-page.png": "bb140f87fa0b6634", "idle/03-chief-page.png": "b96b698dc958e16d", "idle/04-idle-after.png": "b6320f968b44fa03"}
-REV_SRC = {"recheck41-2.md": R + "keep/recheck41-2.md", "recheck41-2-prompt.md": R + "keep/recheck41-2-prompt.md", "review-1.md": R + "keep/review42-1.md", "review42-1-prompt.md": R + "keep/review42-1-prompt.md"}
-REV_MTIME = {"review-1.md": "08:36:24", "review42-1-prompt.md": "08:10:55"}      # 原件（/tmp/r42-review/ 下）的修改时间，作者拷贝之前 stat 读到的；拷贝的修改时间不是这个
+REV_SRC = {"recheck41-2.md": R + "keep/recheck41-2.md", "recheck41-2-prompt.md": R + "keep/recheck41-2-prompt.md", "review-1.md": R + "keep/review42-1.md", "review42-1-prompt.md": R + "keep/review42-1-prompt.md", "recheck42-1b.md": R + "keep/recheck42-1b.md", "recheck42-1b-prompt.md": R + "keep/recheck42-1b-prompt.md", "recheck42-1-prompt.md": R + "keep/recheck42-1-prompt.md"}
+REV_MTIME = {"review-1.md": "08:36:24", "review42-1-prompt.md": "08:10:55", "recheck42-1-prompt.md": "09:00:24", "recheck42-1b.md": "09:59:54", "recheck42-1b-prompt.md": "09:33:31"}      # 原件（/tmp/r42-review/ 下）的修改时间，作者拷贝之前 stat 读到的；拷贝的修改时间不是这个
 def _dup_keys(src):
     import ast
     dups = []
@@ -179,6 +186,9 @@ _wm = _re.search(r"T\+([\d.]+)", S11)
 T11 = _wm.group(1) if _wm else "?"
 REVIEW = rd(Q + "m32-review.txt").strip() if os.path.exists(Q + "m32-review.txt") else "还没有请。"
 OWN = rd(Q + "m32-own-review.txt").strip() if os.path.exists(Q + "m32-own-review.txt") else "还没有请。"
+RECHK = rd(Q + "m32-recheck.txt").strip() if os.path.exists(Q + "m32-recheck.txt") else "还没有请。"
+R1B_SRC = R + "keep/recheck42-1b.md"; R1BP_SRC = R + "keep/recheck42-1b-prompt.md"
+assert sorted(REV) == sorted(REV_SHA) == sorted(REV_SRC) and all(k in REV for k in REV_MTIME), (sorted(REV), sorted(REV_SHA), sorted(REV_SRC), sorted(REV_MTIME))      # REV_MTIME 只记这一页两次审查的（第 41 轮那两份的时刻另有出处）
 LOGCMD = 'git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 6'   # 和下面 git(...) 实际传的参数一致
 MERGE = NL.join([
     "PR #75（第 41 轮第一笔）的合并记录。mk32.py 生成。前几行的时刻是机器当地时间（EST，UTC-5）；git log 那一行带着提交自己的时区（合并提交是 +08:00，这一个提交的作者是 -05:00），换算过来才是机器当地时间。",
@@ -264,14 +274,50 @@ A(OWN)
 A("")
 A("全文和任务书：" + T("reviews/review-1.md") + "、" + T("reviews/review42-1-prompt.md") + "；结论 155 行，入库时的 sha256 前 16 位是 " + REV_SHA["review-1.md"] + "、" + REV_SHA["review42-1-prompt.md"] + "；原件的修改时间是 " + REV_MTIME["review-1.md"] + "、" + REV_MTIME["review42-1-prompt.md"] + "（2026-12-12，机器当地时间；原件在 /tmp/r42-review/ 下，收尾不删）。")
 A("")
+A("对第三到第六个提交（" + T("4e16220f") + " 到 " + T("2c286ca7") + "）的复查（recheck42-1b，在 " + T("2c286ca7") + " 上；第一次派给 review-r42a，它上下文用完、没留结论，重派给 review-r42b）：")
+A("")
+A(RECHK)
+A("")
+A("第一次派给 review-r42a 的那份任务书也入库了（" + T("reviews/recheck42-1-prompt.md") + "，" + str(rd(R + "keep/recheck42-1-prompt.md").count(NL)) + " 行；它上下文用完、没留结论）。")
+A("")
+A("全文和任务书：" + T("reviews/recheck42-1b.md") + "、" + T("reviews/recheck42-1b-prompt.md") + "；结论 " + str(rd(R1B_SRC).count(NL)) + " 行，入库时的 sha256 前 16 位是 " + REV_SHA["recheck42-1b.md"] + "、" + REV_SHA["recheck42-1b-prompt.md"] + "；原件的修改时间是 " + REV_MTIME["recheck42-1b.md"] + "、" + REV_MTIME["recheck42-1b-prompt.md"] + "。")
+A("")
+A("## 5. 这一笔自己的三处错（第七个提交处置复查意见时记的；其余见 AI 幻觉日志 H-242 到 H-247）")
+A("")
+A("- 第六个提交（" + T("2c286ca7") + "）的 README 文件表漏了 " + T("patches/docs-r42b.py") + "、" + T("msg-r42b0.txt") + "、" + T("msg-r42b.txt") + " 三个文件（页里也没有）：改 mk32.py 的来源清单时把这三行替换掉了，没有对 HEAD 里已有的文件清单。第七个提交补回。")
+A("- 「提交之前先核对」那道闸（第五个提交）有两条路会留下一次性的 worktree：核对脚本在建 verify.out 之前就失败、被 SIGTERM 打断。第七个提交加 trap EXIT，并改成跑暂存树里那份核对脚本。")
+A("- PR 正文「核对」一节说每一项写明在哪里跑的，三个文档守卫和 sha256sum -c 各条后面没写（它们是入库脚本在施工工作区里、git add -A 之后跑的）；work/LOG.md 和 H-238 写成了已经做到（第四个提交）。第七个提交补上、写清。")
+A("")
+GT = [l.strip() for l in rd(Q + "gate-test.txt").rstrip(NL).split(NL)]
+GL = [l for l in GT if l.startswith(("old ", "new "))]
+assert len(GL) == 8, len(GL)
+for l in GL:      # 改前三条路留下、改后四条路都收干净；八次暂存的树都不动
+    if l.startswith(("old early-exit", "old missing", "old sigterm")):
+        assert "worktree 留下（1 → 2）；留下的 verify-tmp.* 目录 1" in l, l
+    else:
+        assert "worktree 回到 1；留下的 verify-tmp.* 目录 0" in l, l
+    assert "暂存的树前后相同" in l, l
+assert GL[0].startswith("old pass：通过") and GL[4].startswith("new pass：通过") and "不过（rc=143）" in GL[7] and "不过（rc=1）" in GL[5]
+A("## 6. 「提交之前先核对」在四条路上的收尾（改前、改后）")
+A("")
+A("复查指出那道闸有两条路会留下一次性的 worktree（H-246）。把入库脚本里那一段原样拿出来（改前的取自 " + T("2c286ca7") + "，改后的取自暂存的那一份），在临时小仓里配四种核对脚本各跑一遍（" + T("patches/gate-test.sh") + "；原件 " + T("gate-test.txt") + "）：")
+A("")
+A(FENCE)
+for l in GT:
+    A(l)
+A(FENCE)
+A("")
+A("读法：改前在「核对脚本在建 verify.out 之前退出」「核对脚本不存在」「跑到一半被 SIGTERM（按进程组杀）」三条路上都留下一个 worktree 和一个目录；改后四条路都回到起跑前的条数，该不过的照样不过（rc=1、1、143），暂存的树八次前后都相同。")
+A("")
 A("## 文件表")
 A("")
 A("| 文件 | 是什么 |")
 A("|---|---|")
 A("| accept/ | 第 42 轮在 " + T(MC) + " 上重跑的那一遍入库的验收清单：summary.txt（14 步的结果）、run.out（清单自己的输出）、driver.out（起跑和收尾时的 Xvfb、负载）、accept-driver.out（驱动的输出，末行是退出码）；试验目录（ac1-run、demo-run、trial、trial-fi）和这一遍 shots/ 里除 PNG 之外的日志没有入库 |")
 A("| shots/ | 20 张 PNG，分六个目录；每个目录是清单的一步（第 2c 节的表）；" + T("patches/mk32.py") + " 给每张记了入库时的 sha256 前 16 位 |")
-A("| " + "、".join(k for k, _ in SRC if not k.startswith(("patches/", "reviews/", "accept/", "shots/"))) + " | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 " + T("post-merge-full.sh") + "、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |")
+A("| " + "、".join(k for k, _ in SRC if not k.startswith(("patches/", "reviews/", "accept/", "shots/", "gate-test.txt"))) + " | 合并后回测的输出和 gh 的输出：pytest.txt、model-check.txt、doc-guards.txt、driver.out、sums.txt 是 " + T("post-merge-full.sh") + "、验收脚本之外的两次核对留下的；verify-r41.out、verify.stdout 是 m31 的核对脚本在这个合并提交上的输出；pr-merge.json 是 gh pr view 75 的输出 |")
 A("| merge.txt | 合并记录（mk32.py 用 git 和 pr-merge.json 生成） |")
+A("| gate-test.txt | 第 6 节那张表的原件：" + T("patches/gate-test.sh") + " 的输出（入库脚本的闸在四条路上的收尾，改前、改后各一遍） |")
 A("| reviews/ | " + "；".join(k + "（" + v + "）" for k, v in REV.items()) + " |")
 pat = sorted(k for k, _ in SRC if k.startswith("patches/"))
 assert all(os.path.isfile(src) for _, src in LATER)
@@ -283,10 +329,12 @@ A("在这个提交的干净检出里：")
 A("")
 A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
-A("bash work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/verify-r42.sh . /tmp/m32-verify   # 这一轮的四个文档从 d4dee199 重放（要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；输出目录可以沿用）")
+A("bash work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/verify-r42.sh . /tmp/m32-verify   # 这一轮的五个文档从 d4dee199 重放（要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；输出目录可以沿用）")
 A(FENCE)
 A("")
 text = NL.join(L) + NL
+for k in pat:      # 复查指出文件表漏了三个文件（H-242）：patches/ 里每个文件都要在这一页里点到
+    assert k.split("/")[1] in text, ("patches/ 里的文件没有在 README 里点到", k)
 for rel, src in SRC:
     assert os.path.isfile(src), ("要入库的文件不在", rel, src)
 for k in REV:

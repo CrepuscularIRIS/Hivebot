@@ -3,7 +3,7 @@
 # 重跑时哪些会被覆盖：只有 reviews/ 的文件受 put() 保护（HEAD 里已有而且和源文件不一样、工作区里有一份不一样的，都拒绝）；
 #   patches/ 和各个输出文件是 mk32.py --write 按运行目录（/tmp/r39-run、/tmp/r41-run、/tmp/r42-run）里的现状重出的，会直接覆盖——所以暂存之前把
 #   patches/ 相对 HEAD 的改动打出来（应当只有这一次有意改的）（第 42 轮只读审查：以前的头注释说成「有一份不一样的就拒绝」）。
-# 顺序：复查结论入库 → m32 重出 → 文档脚本 docs-r42a（四个文档先退回 d4dee199 再重放）→ 暂存 → 守卫 → sha256sum -c → 扫暂存行。
+# 顺序：复查结论入库 → m32 重出 → 文档脚本 docs-r42a 到 docs-r42e（五个文档先退回 d4dee199 再重放；第二个提交时只有 docs-r42a、四个文档）→ 暂存 → 守卫 → sha256sum -c → 扫暂存行 → 提交之前先核对（第 6 步）。
 set -euo pipefail
 R="$1"; cd "$R"
 E=work/p10-product-polish/evidence
@@ -20,7 +20,7 @@ put() { # put <m32 里的路径> <源文件>：目标在 HEAD 里有了而且和
   if [ -e "$M32/$1" ]; then echo "拒绝：$1 工作区里已有一份不一样的"; return 1; fi
   mkdir -p "$(dirname "$M32/$1")"; cp "$2" "$M32/$1"; chmod 600 "$M32/$1"; echo "放入  $1"
 }
-# 1) 前提：工作树里只有 m32 和五个文档可以不干净
+# 1) 前提：工作树里只有 m32 和五个文档可以不干净（第二个提交时是四个；第四个提交的文档脚本开始也改幻觉日志）
 [ -z "$(git status --porcelain | grep -v "$M32/" | grep -v -e "work/LOG.md" -e "work/p10-product-polish/PLAN.md" -e "docs/product/ACCEPTANCE.md" -e "docs-public/RELEASE-NOTES.md" -e "docs/product/AI-HALLUCINATION-LOG.md")" ] \
   || { echo "m32 和五个文档之外还有改动"; git status --porcelain | grep -v "$M32/"; exit 1; }
 python3 /tmp/r41-run/mk31.py "$R" | tail -n 1
@@ -29,10 +29,13 @@ put reviews/recheck41-2.md $run/keep/recheck41-2.md
 put reviews/recheck41-2-prompt.md $run/keep/recheck41-2-prompt.md
 put reviews/review-1.md $run/keep/review42-1.md
 put reviews/review42-1-prompt.md $run/keep/review42-1-prompt.md
+put reviews/recheck42-1-prompt.md $run/keep/recheck42-1-prompt.md
+put reviews/recheck42-1b.md $run/keep/recheck42-1b.md
+put reviews/recheck42-1b-prompt.md $run/keep/recheck42-1b-prompt.md
 # 3) m32 重出
 python3 $Q/mk32.py "$R" --write | tail -n 1
 python3 /tmp/r32-run/mksums.py "$M32" | tail -n 1
-# 4) 文档：四个文档先退回 d4dee199 的状态，从头重放
+# 4) 文档：五个文档先退回 d4dee199 的状态，从头重放（第二个提交时是四个）
 git checkout d4dee199 -- work/LOG.md work/p10-product-polish/PLAN.md docs/product/ACCEPTANCE.md docs-public/RELEASE-NOTES.md docs/product/AI-HALLUCINATION-LOG.md
 if grep -q '^## 2026-12-12 第 42 轮' work/LOG.md; then S=""; else S="--strict-first"; fi     # 第一次入库（这一节还没有）带 --strict-first
 python3 $Q/docs-r42a.py "$R" --write $S > $Q/docs-r42a.out 2>&1 || { echo "docs-r42a 失败"; tail -n 8 $Q/docs-r42a.out; exit 1; }
@@ -61,6 +64,13 @@ echo "docs-r42d --write $S：$(tail -n 1 $Q/docs-r42d.out)"
 if [ -n "$S" ]; then cp $Q/docs-r42d.out $Q/strict-d.txt; fi
 grep -v '已有' $Q/docs-r42d.out | tail -n 12
 python3 $Q/docs-r42d.py "$R" | tail -n 1
+# 4e) 第七个提交的文档（复查 6 条不阻塞的处置）
+if grep -qF '**处置（第七个提交）。**' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r42e.py "$R" --write $S > $Q/docs-r42e.out 2>&1 || { echo "docs-r42e 失败"; tail -n 8 $Q/docs-r42e.out; exit 1; }
+echo "docs-r42e --write $S：$(tail -n 1 $Q/docs-r42e.out)"
+if [ -n "$S" ]; then cp $Q/docs-r42e.out $Q/strict-e.txt; fi
+grep -v '已有' $Q/docs-r42e.out | tail -n 12
+python3 $Q/docs-r42e.py "$R" | tail -n 1
 echo "入库脚本相对 HEAD 的改动（应当只有这一次有意改的）："; git diff --stat HEAD -- "$M32/patches/" | tail -n 12
 # 5) 暂存、守卫、清单、扫暂存行
 git add -A
@@ -73,12 +83,16 @@ python3 "$E/m26-clone-source-2026-12-11/patches/scan-staged.py"
 python3 $Q/mk32.py "$R" | tail -n 1
 # 6) 提交之前先核对：把暂存的树做成一个临时提交，开一个一次性的干净检出，在里面跑入库的核对脚本；不过就不让提交
 #    （第 42 轮：坏的核对脚本两次被提交进去——b76d0504、7576d57f——都是提交之后才在干净检出上跑出来，H-241）
+#    临时提交（tmp: 核对用的一次性提交）不在任何分支上，留在对象库里等 git gc 回收；一次性的 worktree 不管怎么退出都要删（trap EXIT；
+#    复查指出：核对脚本在建 verify.out 之前就失败、或被 SIGTERM 打断时，以前走不到删除那一步；跑的也该是暂存树里那一份，H-246）。
 TMPD=$(mktemp -d /tmp/bot-wt/verify-tmp.XXXXXX); rmdir "$TMPD"
 TMPC=$(git commit-tree "$(git write-tree)" -p HEAD -m "tmp: 核对用的一次性提交（不入库）")
+cleanup_verify_wt() { git worktree remove --force "$TMPD" 2>/dev/null || git worktree prune; }
+trap cleanup_verify_wt EXIT
 git worktree add -q --detach "$TMPD" "$TMPC" || { echo "开不出核对用的一次性检出"; exit 1; }
 rm -rf $Q/verify-precommit
-if bash "$M32/patches/verify-r42.sh" "$TMPD" "$Q/verify-precommit" > "$Q/verify-precommit.out" 2>&1; then echo "提交前核对：PASS"; tail -n 1 $Q/verify-precommit.out
-else echo "提交前核对：FAIL"; cat "$Q/verify-precommit/verify.out" 2>/dev/null; tail -n 5 $Q/verify-precommit.out; git worktree remove --force "$TMPD"; exit 1; fi
-git worktree remove --force "$TMPD"
+if bash "$TMPD/$M32/patches/verify-r42.sh" "$TMPD" "$Q/verify-precommit" > "$Q/verify-precommit.out" 2>&1; then echo "提交前核对：PASS"; tail -n 1 $Q/verify-precommit.out
+else echo "提交前核对：FAIL"; cat "$Q/verify-precommit/verify.out" 2>/dev/null || true; tail -n 5 $Q/verify-precommit.out || true; exit 1; fi
+cleanup_verify_wt; trap - EXIT
 git diff --cached --stat | tail -n 1
 echo BUILD RESULT: PASS

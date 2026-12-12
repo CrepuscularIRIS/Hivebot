@@ -86,6 +86,8 @@ VERIFY RESULT: PASS
 
 **又出的一次错（第 40 轮收尾清理的时候；第一个提交之后、第二个提交之前自己查出来）。** 收尾清理时删了 /tmp/r39-run/postmerge40b/verify2/——那是 m30 入库的 `patches/docs-r40d.py` 重放时要读的原件（三步版核对脚本自己写的 verify.out）。改正 docs-r40f.py 的用法行、提交了第一个提交（9eb7fa4d）之后，在它的干净检出上重跑 m30 的核对脚本，d 这一步 FileNotFoundError，整遍报了一次假的 FAIL。处置：库里 m30 的 `verify-2.out` 是那一遍驱动标准输出的原样拷贝（9 行，带结论），从它恢复 verify2/verify.out。被删的原件多半比它少最后一句结论——那一版脚本不把结论写进 verify.out（同一遍驱动第一遍留下的 verify.out 是 8 行、没有结论），那一版脚本没有留底，不能逐字节证明；重放不受影响（`patches/docs-r40d.py` 只查其中两句话），恢复之后重跑，六个文档和提交里的逐字节相同。防再犯：清理之前先对一遍——`patches/cleanup-guard.sh` 列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（作者这一次对 m30、m31 跑的输出在 `cleanup-guard.txt`）；「不在了」的每一行都要确认没有脚本在重放时要读它。记成 H-232。
 
+**入库的核对脚本改正一次（第四个提交）。** 第三个提交入库的 verify-r41.sh 头一版把 docs-r41a 的干跑排在 docs-r41b 写入之后——docs-r41a 只认 51523a64 里和它自己写的行，这一跑必然 AssertionError、整遍 FAIL（在那个提交的干净检出上跑出来的）。改成 a 严跑、a 干跑、b 严跑、b 干跑、c 严跑、c 干跑，再比五个文档；每一步的期望写在脚本里（step 函数）。
+
 ## 5. 只读审查
 
 收进这一页的那份是第 40 轮第五个提交（`23f98d44`）的复查（review-r40a；结论文件的修改时间是 06:16；只核上一份 1 条阻塞、1 条不阻塞的落地和那一笔自己新写的行）：通过，阻塞 0 条、记录不阻塞 1 条（`reviews/recheck40-4.md`、`reviews/recheck40-4-prompt.md`）。上一份两条都落地：m30 的 `reviews/recheck-2.md` 和 1bcc33eb 里的逐字节相同，这一轮的第三次复查在 `reviews/recheck40-2.md`；两处「哪个脚本做的」改准。它核过：入库的 `verify-r40.sh`（六步）在拷贝里重放 PASS；m30 的两道自查有效；入库的 `build-40e.sh` 里「目标路径在 HEAD 里有了就不放」试了五种情况，该拒的三种都拒；幻觉日志 230 条、分类合计 230。不阻塞的 1 条：m30 的 `patches/docs-r40f.py` 第 4 行的用法写成了「用法：docs-r40e.py」（第 4 节）。它没核的：那一笔自己的全量和清单、PR 正文、review-r39c 自己留下的原件、m30 的 verify-4.out 和 guards-4.txt 是在哪个检出上出的。
@@ -103,7 +105,7 @@ VERIFY RESULT: PASS
 | 文件 | 是什么 |
 |---|---|
 | pytest.txt、model-check.txt、driver.out、verify-m30-six-step.out、targeted.txt、pr-merge.json、accept-summary-9cb10cef.txt、verify-m30-six-step-2.out、cleanup-guard.txt | pytest.txt、model-check.txt、driver.out、verify-m30-six-step.out 是在 51523a64 的干净检出上出的（06:18–06:22）；targeted.txt 是同一时刻的定向回测；pr-merge.json 是 gh pr view 74 的输出；accept-summary-9cb10cef.txt 是第 40 轮验收清单在 9cb10cef 上那一遍的汇总（m30 的 accept/summary.txt 的原件）；cleanup-guard.txt 是 cleanup-guard.sh 对 m30、m31 跑的输出（恢复之后跑的；「不在了」的只有 README「复现」里的示例路径、构建时的工作树和入库脚本的来源文件，重放时要读的都在）；verify-m30-six-step-2.out 是改正 docs-r40f.py 的用法行的那一笔（第 41 轮第一笔的前一半）的干净检出上重跑核对脚本的输出；merge.txt 是 mk31.py 用 git 和 pr-merge.json 生成的 |
-| patches/ | build-41.sh（入库脚本（往 reviews/ 放新文件之前先查目标路径））；cleanup-guard.sh（清理 /tmp 之前对账用：列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（H-232 之后加的））；docs-r41a.py（改文档的脚本）；docs-r41b.py（第二个提交里处置只读审查的文档脚本（起跑时先查自己的用法行））；mk31.py（入库和写这一页）；msg-r41a.txt（提交说明）；msg-r41b.txt（第二个提交的提交说明）；verify-r41.sh（核对文档脚本：从 51523a64 重放，五个文档要和提交里的逐字节相同） |
+| patches/ | build-41.sh（入库脚本（往 reviews/ 放新文件之前先查目标路径））；cleanup-guard.sh（清理 /tmp 之前对账用：列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（H-232 之后加的））；docs-r41a.py（改文档的脚本）；docs-r41b.py（第二个提交里处置只读审查的文档脚本（起跑时先查自己的用法行））；docs-r41c.py（第四个提交的文档脚本（只往 work/LOG.md 加一段））；mk31.py（入库和写这一页）；msg-r41a.txt（提交说明）；msg-r41b.txt（第二个提交的提交说明）；msg-r41c.txt（第四个提交的提交说明）；verify-r41.sh（核对文档脚本：从 51523a64 按入库的顺序重放，五个文档要和提交里的逐字节相同（头一版干跑的顺序错，第四个提交改正）） |
 | reviews/ | recheck40-4.md（第 40 轮第五个提交（23f98d44）的复查结论（review-r40a））；recheck40-4-prompt.md（它的任务书）；review-1.md（这一页（PR #75 第一笔，301be4ee）的只读审查结论（review-r41a））；review41-1-prompt.md（它的任务书） |
 | shots/ | 20 张 PNG，分六个目录；每个目录是清单的一步（第 3 节的表） |
 | `build-docs.py` | 拼文档脚本用的：头的来源、说明、SA，用法行按输出文件名生成（H-233 之后加的；放在 /tmp/r41-run，本身不入库，`patches/docs-r41b.py` 的头里带着它加的那句自查） |

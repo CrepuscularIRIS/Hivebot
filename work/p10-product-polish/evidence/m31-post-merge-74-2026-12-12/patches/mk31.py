@@ -77,14 +77,16 @@ SRC = [("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.tx
        ("verify-m30-six-step-2.out", Q + "verify-m30-2.out"),
        ("patches/mk31.py", Q + "mk31.py"), ("patches/docs-r41a.py", Q + "docs-r41a.py"), ("patches/build-41.sh", Q + "build-41.sh"),
        ("patches/verify-r41.sh", Q + "verify-r41.sh"), ("patches/msg-r41a.txt", Q + "msg-r41a.txt"),
-       ("patches/docs-r41b.py", Q + "docs-r41b.py"), ("patches/msg-r41b.txt", Q + "msg-r41b.txt")] + SHOTS
+       ("patches/docs-r41b.py", Q + "docs-r41b.py"), ("patches/msg-r41b.txt", Q + "msg-r41b.txt"),
+        ("patches/docs-r41c.py", Q + "docs-r41c.py"), ("patches/msg-r41c.txt", Q + "msg-r41c.txt")] + SHOTS
 # 这两个要等这一页的 patches/ 有了才跑得出（cleanup-guard.sh 扫的就是这一页），所以先不要求在
 LATER = [("patches/cleanup-guard.sh", Q + "cleanup-guard.sh"), ("cleanup-guard.txt", Q + "cleanup-guard.txt")]
 WHERE = dict(SRC + LATER)
 ALL = SRC + [x for x in LATER if os.path.isfile(x[1])]
 DESC = {"mk31.py": "入库和写这一页", "docs-r41a.py": "改文档的脚本", "build-41.sh": "入库脚本（往 reviews/ 放新文件之前先查目标路径）",
-        "verify-r41.sh": "核对文档脚本：从 51523a64 重放，五个文档要和提交里的逐字节相同", "msg-r41a.txt": "提交说明",
+        "verify-r41.sh": "核对文档脚本：从 51523a64 按入库的顺序重放，五个文档要和提交里的逐字节相同（头一版干跑的顺序错，第四个提交改正）", "msg-r41a.txt": "提交说明",
         "docs-r41b.py": "第二个提交里处置只读审查的文档脚本（起跑时先查自己的用法行）", "msg-r41b.txt": "第二个提交的提交说明",
+        "docs-r41c.py": "第四个提交的文档脚本（只往 work/LOG.md 加一段）", "msg-r41c.txt": "第四个提交的提交说明",
         "cleanup-guard.sh": "清理 /tmp 之前对账用：列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（H-232 之后加的）"}
 REV = {"recheck40-4.md": "第 40 轮第五个提交（23f98d44）的复查结论（review-r40a）", "recheck40-4-prompt.md": "它的任务书",
        "review-1.md": "这一页（PR #75 第一笔，301be4ee）的只读审查结论（review-r41a）", "review41-1-prompt.md": "它的任务书"}
@@ -206,6 +208,8 @@ A("")
 A("**改掉的一处（第五个提交复查的不阻塞那条）。** m30 的 " + T("patches/docs-r40f.py") + " 第 4 行的用法写成「用法：docs-r40e.py」：拼这个脚本时头一段是从 docs-r40e.py 取的，只换了说明的两行。照「第三个提交只改了它的说明」的先例就地改正一个词；m30 的 README（文件表里写明）和 SHA256SUMS 重出；核对脚本 " + T("verify-r40.sh") + "（六步）在改正之后那一笔的干净检出上重跑 PASS（" + T("verify-m30-six-step-2.out") + "；" + M30LINE + "）。记成 H-231。这一页自己的 " + T("patches/docs-r41a.py") + " 第 4 行犯了同一种错（写成了 docs-r40f.py），第二个提交改正；拼脚本的做法也改了：用法那一行按输出文件名生成（" + T("patches/build-docs.py") + "），新脚本起跑时先查自己的用法行。记成 H-233。")
 A("")
 A("**又出的一次错（第 40 轮收尾清理的时候；第一个提交之后、第二个提交之前自己查出来）。** 收尾清理时删了 /tmp/r39-run/postmerge40b/verify2/——那是 m30 入库的 " + T("patches/docs-r40d.py") + " 重放时要读的原件（三步版核对脚本自己写的 verify.out）。改正 docs-r40f.py 的用法行、提交了第一个提交（9eb7fa4d）之后，在它的干净检出上重跑 m30 的核对脚本，d 这一步 FileNotFoundError，整遍报了一次假的 FAIL。处置：库里 m30 的 " + T("verify-2.out") + " 是那一遍驱动标准输出的原样拷贝（9 行，带结论），从它恢复 verify2/verify.out。被删的原件多半比它少最后一句结论——那一版脚本不把结论写进 verify.out（同一遍驱动第一遍留下的 verify.out 是 8 行、没有结论），那一版脚本没有留底，不能逐字节证明；重放不受影响（" + T("patches/docs-r40d.py") + " 只查其中两句话），恢复之后重跑，六个文档和提交里的逐字节相同。防再犯：清理之前先对一遍——" + T("patches/cleanup-guard.sh") + " 列出证据页的脚本引用了哪些 /tmp 路径、哪些已经不在（作者这一次对 m30、m31 跑的输出在 " + T("cleanup-guard.txt") + "）；「不在了」的每一行都要确认没有脚本在重放时要读它。记成 H-232。")
+A("")
+A("**入库的核对脚本改正一次（第四个提交）。** 第三个提交入库的 verify-r41.sh 头一版把 docs-r41a 的干跑排在 docs-r41b 写入之后——docs-r41a 只认 51523a64 里和它自己写的行，这一跑必然 AssertionError、整遍 FAIL（在那个提交的干净检出上跑出来的）。改成 a 严跑、a 干跑、b 严跑、b 干跑、c 严跑、c 干跑，再比五个文档；每一步的期望写在脚本里（step 函数）。")
 A("")
 A("## 5. 只读审查")
 A("")

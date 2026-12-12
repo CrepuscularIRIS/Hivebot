@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # 第 41 轮第一笔的入库（在 51523a64 之上跑；可以重跑：已经一样的不动，有一份不一样的就拒绝）。哪一步失败就停。
-# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a、docs-r41b → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
+# 顺序：（前提：m30 的用法行改正已在上一笔提交，核对输出在 /tmp/r41-run/verify-m30-2.out）复查结论入库 → m31 重出 → 文档脚本 docs-r41a、docs-r41b、docs-r41c → 暂存 → 守卫 → sha256sum -c → 扫暂存行。
 set -euo pipefail
 R="$1"; cd "$R"
 E=work/p10-product-polish/evidence
@@ -48,6 +48,13 @@ python3 $Q/docs-r41b.py "$R" --write $S > $Q/docs-r41b.out 2>&1; echo "docs-r41b
 if [ -n "$S" ]; then cp $Q/docs-r41b.out $Q/strict-b.txt; fi
 grep -v '已有' $Q/docs-r41b.out | tail -n 16
 python3 $Q/docs-r41b.py "$R" | tail -n 1
+# 5c) 第四个提交的文档（更正入库的核对脚本）
+if grep -qF '更正（第四个提交）' work/LOG.md; then S=""; else S="--strict-first"; fi
+python3 $Q/docs-r41c.py "$R" --write $S > $Q/docs-r41c.out 2>&1 || { echo "docs-r41c 失败"; tail -n 6 $Q/docs-r41c.out; exit 1; }
+echo "docs-r41c --write $S：$(tail -n 1 $Q/docs-r41c.out)"
+if [ -n "$S" ]; then cp $Q/docs-r41c.out $Q/strict-c.txt; fi
+grep -v '已有' $Q/docs-r41c.out | tail -n 6
+python3 $Q/docs-r41c.py "$R" | tail -n 1
 # 6) 暂存、守卫、清单、扫暂存行
 git add -A
 guards | tee $Q/guard.txt

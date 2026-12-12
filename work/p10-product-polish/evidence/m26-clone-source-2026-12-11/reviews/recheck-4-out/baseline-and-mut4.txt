@@ -1,0 +1,14 @@
+............................                                             [100%]
+165 passed, 7 subtests passed in 13.98s
+pytest rc=0
+pass=15 fail=0
+model_check rc=0
+KILLED H01 同名的钮又改回取第一个（侧栏里叫 Team 的会话行会被先点到）
+SURVIVED H02 找钮的时候不看可见（去掉 getClientRects 那一条）
+SURVIVED H03 找标题的范围缩小成只看 h1
+KILLED H05 钮找不到的时候乱点（1 1）
+KILLED H07 每轮最多等 20 次
+KILLED H08 坐标取左上角而不是中心
+KILLED H09 第一行的比较改成包含 Team
+KILLED H10 标题判断改成包含
+restored: ''

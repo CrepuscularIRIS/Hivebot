@@ -1,0 +1,5 @@
+# recheck-3 补做：goto_team 的成功条件、坐标（G09–G12）
+KILLED G09  <- 1 failed, 7 passed in 0.16s
+KILLED G10  <- 3 failed, 5 passed in 0.17s
+SKIPPED G11（锚点对上 0 处）
+SKIPPED G12（锚点对上 0 处）

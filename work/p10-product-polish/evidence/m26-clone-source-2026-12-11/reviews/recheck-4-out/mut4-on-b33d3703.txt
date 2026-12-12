@@ -1,0 +1,29 @@
+# recheck-4 的变异检查（review-r38b）：goto_team（a592d613 之后）；检出 r38-review5；共 10 项
+BASELINE rc=0 8 passed in 0.15s
+KILLED H01 同名的钮又改回取第一个（侧栏里叫 Team 的会话行会被先点到）
+         1 failed, 7 passed in 0.16s
+           red: test_it_takes_the_last_match_so_a_sidebar_row_called_team_is_not_clicked
+SURVIVED H02 找钮的时候不看可见（去掉 getClientRects 那一条）
+         8 passed in 0.15s
+SURVIVED H03 找标题的范围缩小成只看 h1
+         8 passed in 0.14s
+SKIPPED H04 判断标题时不看可见（锚点对上 0 处，应 1 处）
+KILLED H05 钮找不到的时候乱点（1 1）
+         1 failed, 7 passed in 0.15s
+           red: test_it_does_not_click_by_loose_text_match
+SKIPPED H06 每次等 5 秒（锚点对上 2 处，应 1 处）
+KILLED H07 每轮最多等 20 次
+         3 failed, 5 passed in 0.25s
+           red: test_it_gives_up_after_three_tries
+           red: test_it_tries_again_when_the_page_did_not_switch
+           red: test_the_waits_are_pinned
+KILLED H08 坐标取左上角而不是中心
+         1 failed, 7 passed in 0.16s
+           red: test_it_clicks_the_centre_of_that_button
+KILLED H09 第一行的比较改成包含 Team
+         1 failed, 7 passed in 0.15s
+           red: test_it_does_not_click_by_loose_text_match
+KILLED H10 标题判断改成包含
+         1 failed, 7 passed in 0.15s
+           red: test_success_means_the_team_title_is_visible
+# 合计 10 项：KILLED 6，SURVIVED 2

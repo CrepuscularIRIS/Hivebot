@@ -1,0 +1,18 @@
+PR #81（第 45 轮收尾这一笔）的合并记录。mk39.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。
+合并提交：52ac7fd56d543ef344bdcd0ef0d84914a4ab142c（提交时刻 2026-12-13T10:49:54+08:00，换算过来是 02:49:54Z；gh 记的 mergedAt 是 2026-12-13T02:49:54Z，就是当地的 21:49:54）
+父提交：7ef6e23e9508cd7a20e9977bc1bcd9abd308950a（main，PR #80 的合并提交 7ef6e23e）、eca93cbcfa893310f60ac53c1250e41912ea910b（PR #81 的头 eca93cbc）
+树：3ff0884a74ecfd327d092bfb70850c3ce039aeb4（合并提交）、3ff0884a74ecfd327d092bfb70850c3ce039aeb4（eca93cbc）；相同
+PR #81 的两个提交（从新到旧）：eca93cbc、e1f4c624；相对 7ef6e23e 改了 46 个文件：证据目录里 39 个，六个文档里的五个 5 个（KNOWN-ISSUES 没动），work/ 下两份 2 个（交接、阶段报告）
+scripts/、app/ 相对 7ef6e23e 的改动：[]；清单和演示脚本调到的脚本所在的目录改了的文件数：0
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 5 52ac7fd5
+52ac7fd5 7ef6e23e eca93cbc 12-13 10:49:54 Merge pull request #81 from CrepuscularIRIS/p10-r45-close
+eca93cbc e1f4c624 12-12 21:42:50 第 45 轮收尾（PR #81）第二个提交：第四次核对 review46-4 十条不阻塞的处置（证据 m38 的 4b 节）
+e1f4c624 7ef6e23e 12-12 21:14:18 第 45 轮收尾（PR #81）：PR #80 的合并记录和合并后的回测；第三次复查的处置（证据 m38）
+7ef6e23e f86ad56a 8ddf36e5 12-13 09:47:25 Merge pull request #80 from CrepuscularIRIS/p10-r45-stage
+8ddf36e5 0a080610 12-12 20:37:39 第 45 轮第三笔（PR #80 的第三个提交）：复查 review46-2 十条不阻塞的处置（证据 m37 的 3c 节）
+```
+gh pr view 81 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"eca93cbcfa893310f60ac53c1250e41912ea910b","mergeCommit":{"oid":"52ac7fd56d543ef344bdcd0ef0d84914a4ab142c"},"mergedAt":"2026-12-13T02:49:54Z","number":81,"state":"MERGED"}
+```

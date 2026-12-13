@@ -14,7 +14,7 @@ DOCS="work/LOG.md work/p10-product-polish/PLAN.md docs/product/ACCEPTANCE.md doc
 Q=/tmp/r46-run; Q0=/tmp/r45-run
 GUARDS="scripts/tests/product_docs_tables_test.py scripts/tests/evidence_checksums_test.py scripts/tests/newcomer_docs_test.py scripts/tests/evidence_readme_sources_test.py"
 guards() { env -u DSH_HOME -u DSH_PROFILE -u DSH_PROFILE_DIR python3 -B -m pytest -q -p no:cacheprovider $GUARDS 2>&1 | tail -n 1; }
-# 1) 前提：HEAD 是 PR #80 的合并提交；工作树里的改动只许在证据目录、六个文档、work/ 下的四份、docs、docs-public 里
+# 1) 前提：HEAD 是这一笔的第一个提交 e1f4c624（下一行要求它）；工作树里的改动只许在证据目录、六个文档、work/ 下的四份、docs、docs-public 里
 HEAD8=$(git rev-parse --short HEAD)
 [ "$HEAD8" = "e1f4c624" ] || { echo "这个入库脚本要在 e1f4c624 上跑（PR #81 的第一个提交）；现在是 $HEAD8"; exit 1; }
 ALLOWED=$(mktemp /tmp/r46-allowed.XXXXXX)

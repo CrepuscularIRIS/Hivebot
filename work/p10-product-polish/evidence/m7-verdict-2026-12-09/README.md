@@ -174,6 +174,8 @@ NEGMATRIX_LIB=1 bash work/p10-product-polish/evidence/m7-verdict-2026-12-09/scri
 python3 -m pytest -q scripts/tests/verdict_library_test.py
 ```
 
+negmatrix.sh 自己建 /tmp/negmatrix-nope 当「不存在的试验目录」，每次先 rm -rf 它：别把东西放在这个名字下面。
+
 ## 10. 这轮自己犯的错（都记进了 AI-HALLUCINATION-LOG）
 
 1. **手工跑迁移到一半的脚本，判定库没加载上，脚本照样往下走去起界面。** 没带 `HIVEBOT_REPO`，脚本默认用了主工作区（那里还没有 `verdict.sh`），`source` 失败后 `v_*` 全部 command not found，守卫不生效，它真的起了 Xvfb :95、去探调试口，两分钟后才停。留下一个 Xvfb，用 `scripts/bot-reap` 清掉。改法：找不到判定库就立刻退出；`crash-recovery-check.sh` 的默认仓库不再写死开发机的主工作区；加了单测。

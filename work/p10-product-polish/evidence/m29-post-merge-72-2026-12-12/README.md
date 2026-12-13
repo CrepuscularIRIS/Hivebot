@@ -41,6 +41,7 @@ review-r39c 在 `c68f9fb5` 上只核第三次复核 2 条阻塞、6 条不阻塞
 ```bash
 # 回测（在合并提交的干净检出上；输出写 /tmp/r39-run/postmerge72）
 bash patches/post-merge72b.sh ed3b560e
+# 重出这一页要 /tmp/r39-run（回测的原件、驱动、提交说明）和 /tmp/r39-review3（复查的结论）在；回测当时用的检出是 /tmp/bot-wt/r39m
 # 入库并重写这一页（不带 --write 只核对：这一页能逐字节重出）
 python3 patches/mk29.py <仓库> --write
 # m28 那一页（复查的结论入它的 reviews/、两条不阻塞的处置）由 m28 的 patches/mk28.py 写；

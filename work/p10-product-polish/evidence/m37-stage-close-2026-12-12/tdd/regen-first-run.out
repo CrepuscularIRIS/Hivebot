@@ -1,0 +1,33 @@
+mk29.py 只比对：这一页和重出来的一样（55 行，10 个文件）
+mk30.py 只比对：这一页和重出来的一样（99 行，73 个文件）
+mk32.py 只比对：这一页和重出来的一样（186 行，66 个文件）
+mk33.py 只比对：这一页和重出来的一样（108 行，27 个文件）
+mk34.py 只比对：这一页和重出来的一样（139 行，59 个文件）
+/tmp/r45-run/k086-regen.sh: line 17: cd: ./work/p10-product-polish/evidence/m20-newcomer-walk-2-2026-12-12: No such file or directory
+m20-newcomer-walk-2-2026-12-12 清单校验：rc=1
+m29-post-merge-72-2026-12-12 清单校验：rc=0
+m30-clone-failure-2026-12-12 清单校验：rc=0
+m32-post-merge-75-2026-12-12 清单校验：rc=0
+m33-post-merge-76-2026-12-12 清单校验：rc=0
+m34-k083-2026-12-12 清单校验：rc=0
+m31 的清单用同一个方法重出来：一样
+检出被改动了
+ M work/p10-product-polish/evidence/m20-newcomer-walk-2-2026-12-10/README.md
+ M work/p10-product-polish/evidence/m20-newcomer-walk-2-2026-12-10/SHA256SUMS
+ M work/p10-product-polish/evidence/m29-post-merge-72-2026-12-12/README.md
+ M work/p10-product-polish/evidence/m29-post-merge-72-2026-12-12/SHA256SUMS
+ M work/p10-product-polish/evidence/m29-post-merge-72-2026-12-12/patches/mk29.py
+ M work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/README.md
+ M work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/SHA256SUMS
+ M work/p10-product-polish/evidence/m30-clone-failure-2026-12-12/patches/mk30.py
+ M work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/README.md
+ M work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/SHA256SUMS
+ M work/p10-product-polish/evidence/m32-post-merge-75-2026-12-12/patches/mk32.py
+ M work/p10-product-polish/evidence/m33-post-merge-76-2026-12-12/README.md
+ M work/p10-product-polish/evidence/m33-post-merge-76-2026-12-12/SHA256SUMS
+ M work/p10-product-polish/evidence/m33-post-merge-76-2026-12-12/patches/mk33.py
+ M work/p10-product-polish/evidence/m34-k083-2026-12-12/README.md
+ M work/p10-product-polish/evidence/m34-k083-2026-12-12/SHA256SUMS
+ M work/p10-product-polish/evidence/m34-k083-2026-12-12/patches/mk34.py
+?? scripts/tests/evidence_readme_sources_test.py
+REGEN RESULT: FAIL

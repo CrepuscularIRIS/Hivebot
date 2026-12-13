@@ -1,0 +1,4 @@
+变异一（删掉表里 m28 那一行）：rc=1，红，报的是 m28
+变异二（m34 的 README 换回改之前的）：rc=1，红，报的是 m34
+还原之后：绿
+MUTATION RESULT: PASS

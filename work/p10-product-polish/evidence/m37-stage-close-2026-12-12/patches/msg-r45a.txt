@@ -1,0 +1,8 @@
+第 45 轮第一笔（PR #80 的第一个提交）：PR #79 的合并记录和合并后的回测入库（证据 m37）；K-086 落成文档守卫，六个旧页的「复现」补齐
+
+- PR #79（第 44 轮第一笔，证据 m36）：gh pr merge 79 --merge，合并提交 f86ad56a（父 f095e31f、c9d647ec，树同 c9d647ec）。合并后的回测 PASS：全量 478 passed, 11 subtests passed in 218.16s (0:03:38)、model_check pass=15 fail=0、三个文档守卫 37 passed in 2.30s、m36 的核对脚本 verify-r42.sh PASS、m1 到 m36 十三个目录的清单 rc=0、scripts/ 和 app/ 相对 f095e31f 没有改动。PR #79 合并之后不再另开「只记上一次合并」的 PR，并进阶段收尾这一笔。
+- K-086：文档守卫多一条 scripts/tests/evidence_readme_sources_test.py——每个证据页 patches/ 里 mk*.py、ext-test*.py、verify-*.sh、bwrap-verify*.sh 写到的每一个 /tmp 顶层目录，README 的「复现」一节都要写到（mktemp 的模板不算）。先红后绿：最终的测试在 f86ad56a 的树上 1 failed（报出 6 页；连同补不了的 6 页一共 12 页、58 处），补齐之后 5 passed；两个变异都红（删掉表里 m28 那一行、把 m34 的 README 换回改之前的），还原之后绿。
+- 补齐：m29、m30、m32、m33、m34 五页改生成脚本的原件（先断言原件和树里入库的那一份逐字节相同）再带 --write 重出，每页只动 README、mk 脚本、SHA256SUMS；m20 的 README 不是脚本生成的，手补一句。m23 到 m28 六页（47 处）的 README 是 mk 脚本生成的，重出要读的原件已经清掉（10 个生成脚本只比对跑都是 rc=1），记在测试的 KNOWN_GAPS 表里——表和树里实际缺的逐项一样才过，新页不在这张表里。
+- 文档：work/LOG.md 第 45 轮一节；PLAN 的 K-086 和第 44 轮勾掉、加第 45 轮一行；ACCEPTANCE 的 pytest 行（收集到 483 条；整遍跑过的加 f86ad56a 那一次）和 §4 的 m37 一行；KNOWN-ISSUES 的 K-086 挪到第三节留档；更新说明顶部加一节；幻觉日志新记 H-286 到 H-288（共 288：工具误用 95、判据写错 92、事实记错 66）。
+- 这一笔里自己查出的白跑：守卫第一版把代码块里的井号注释当成标题（误报四页，H-286）；JS 模板里又写了 PIPESTATUS（H-287）；k086-regen.sh 第一遍 FAIL（H-288）；五页第一次带 --write 重出时跑的还是旧脚本。
+- 核对（入库脚本在施工工作区 /tmp/bot-wt/r46 里、git add -A 之后跑的）：四个文档守卫 42 passed；m1 到 m36 十三个目录和 m20 的清单 sha256sum -c 都是 rc=0；m37 重出一样；k086-regen.sh PASS；暂存之后在一次性的干净检出里跑入库的核对脚本 verify-r43.sh PASS。全量 483 条的整遍读数在合并前后的两遍里（m37 之后的那几笔）。

@@ -97,7 +97,7 @@ new sigkill：不过（rc=137）；worktree 留下（1 → 2）；自己登记�
 
 ## 复现
 
-在这个提交的干净检出里：
+在这个提交的干净检出里（第 43 轮回测用的是 /tmp/bot-wt/r42pm，核对脚本用的是 /tmp/bot-wt/r42p）：
 
 ```
 python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的

@@ -1,0 +1,23 @@
+..F..                                                                    [100%]
+=================================== FAILURES ===================================
+_ test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section _
+
+    def test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section():
+        unexpected = {name: g for name, g in gaps().items() if name not in KNOWN_GAPS}
+>       assert unexpected == {}, "这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：" + repr(unexpected)
+E       AssertionError: 这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：{'m20-newcomer-walk-2-2026-12-10': {'bot-wt': ['mk-mutate.py'], 'r33-newcomer': ['mk-mutate.py'], 'r34-run': ['mk-mutate.py']}, 'm29-post-merge-72-2026-12-12': {'bot-wt': ['mk29.py'], 'r39-review3': ['mk29.py']}, 'm30-clone-failure-2026-12-12': {'r38-run': ['mk30.py']}, 'm32-post-merge-75-2026-12-12': {'r38-run': ['mk32.py'], 'r42-review': ['mk32.py']}, 'm33-post-merge-76-2026-12-12': {'bot-wt': ['mk33.py']}, 'm34-k083-2026-12-12': {'bot-wt': ['mk34.py'], 'r39-run': ['mk34.py']}}
+E       assert {'m20-newcome...32.py']}, ...} == {}
+E         
+E         Left contains 6 more items:
+E         {'m20-newcomer-walk-2-2026-12-10': {'bot-wt': ['mk-mutate.py'],
+E                                             'r33-newcomer': ['mk-mutate.py'],
+E                                             'r34-run': ['mk-mutate.py']},
+E          'm29-post-merge-72-2026-12-12': {'bot-wt': ['mk29.py'],
+E                                           'r39-review3': ['mk29.py']},...
+E         
+E         ...Full output truncated (6 lines hidden), use '-vv' to show
+
+scripts/tests/evidence_readme_sources_test.py:151: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/evidence_readme_sources_test.py::test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section
+1 failed, 4 passed in 0.08s

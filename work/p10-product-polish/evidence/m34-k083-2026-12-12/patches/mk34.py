@@ -294,7 +294,7 @@ W("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 W("")
 W("## 复现")
 W("")
-W("在这个提交的干净检出里（要 /tmp/r43-run 在）：")
+W("在这个提交的干净检出里（要 /tmp/r43-run 和 /tmp/r39-run/keep 在：实走的输出、任务书在前者，审查结论的原件在后者；当时的检出是 /tmp/bot-wt/r42p）：")
 W("")
 W(FENCE)
 W("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
@@ -328,7 +328,8 @@ n = sum(len(f) for _, _, f in os.walk(D))
 if cur == text:
     print("这一页和重出来的一样（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
 else:
-    print("这一页写了（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
-    if WRITE:
-        os.makedirs(D, exist_ok=True)
-        io.open(D + "README.md", "w", encoding="utf-8").write(text)
+    print("这一页%s（%d 行，%d 个文件）" % ("写了" if WRITE else "和重出来的不一样", len(text.splitlines()), n))
+    if not WRITE:
+        sys.exit(1)      # 只比对而不一致：退出码不能是 0（第 45 轮只读审查的 B9）
+    os.makedirs(D, exist_ok=True)
+    io.open(D + "README.md", "w", encoding="utf-8").write(text)

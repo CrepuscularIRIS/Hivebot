@@ -354,7 +354,7 @@ A("| patches/ | " + "；".join(k.split("/")[1] + "（" + DESC[k.split("/")[1]] +
 A("")
 A("## 复现")
 A("")
-A("在这个提交的干净检出里：")
+A("在这个提交的干净检出里（重出这一页要 /tmp/r39-run、/tmp/r41-run、/tmp/r42-run 在；文字里提到的 /tmp/r38-run 是当时验收驱动的目录、/tmp/r42-review 是审查原件的目录，这一页不读它们）：")
 A("")
 A(FENCE)
 A("python3 -B -m pytest -q -p no:cacheprovider scripts/tests/evidence_checksums_test.py      # 每个证据目录的 SHA256SUMS 都是准的")
@@ -393,6 +393,7 @@ n = sum(len(f) for _, _, f in os.walk(D))
 if cur == text:
     print("这一页和重出来的一样（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
 else:
-    print("这一页写了（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
-    if WRITE:
-        io.open(D + "README.md", "w", encoding="utf-8").write(text)
+    print("这一页%s（%d 行，%d 个文件）" % ("写了" if WRITE else "和重出来的不一样", len(text.splitlines()), n))
+    if not WRITE:
+        sys.exit(1)      # 只比对而不一致：退出码不能是 0（第 45 轮只读审查的 B9）
+    io.open(D + "README.md", "w", encoding="utf-8").write(text)

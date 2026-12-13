@@ -1,0 +1,11 @@
+scripts/ app/ 相对 7ef6e23e 的改动：[]
+scripts/、app/ 里相对 7ef6e23e 改了的文件：[]
+相对 7ef6e23e 改了的文件里，不在证据目录、六个文档和这一笔顺手改的阶段报告、交接里的个数：0（0 就是清单不用重跑的依据；相对 PR #80 的合并提交，scripts/、app/ 一个文件都没动）
+全量：483 passed, 11 subtests passed in 220.77s (0:03:40) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：42 passed in 2.83s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: PASS verify-r46 rc=0 
+清单：49 个目录 rc=0
+检出是否干净：[] 负载 11.29 9.81 9.08 21:47:14
+PRE-MERGE RESULT: PASS
+driver rc=0

@@ -17,7 +17,7 @@ B=7ef6e23e      # 这一笔之前的主线（PR #80 的合并提交）
 echo "scripts/ app/ 相对 $B 的改动：[$(git diff --stat $B "$M" -- scripts app | tail -n 1)]"
 echo "scripts/、app/ 里相对 $B 改了的文件：[$(git diff --name-only $B "$M" -- scripts app | tr '\n' ' ')]"
 NCRIT=$(git diff --name-only $B "$M" | grep -v -E '^(work/p10-product-polish/evidence/|work/LOG\.md$|work/p10-product-polish/PLAN\.md$|docs/product/ACCEPTANCE\.md$|docs-public/RELEASE-NOTES\.md$|docs/product/AI-HALLUCINATION-LOG\.md$|docs/product/KNOWN-ISSUES\.md$|scripts/tests/evidence_readme_sources_test\.py$|work/LEARNINGS\.md$|work/HANDOFF\.md$|work/p10-product-polish/STAGE-REPORT-2026-12-12\.md$|work/tickets/receipts/T28b\.md$)' | wc -l)
-echo "相对 $B 改了的文件里，不在证据目录、六个文档和这一笔顺手改的阶段报告、交接里的个数：$NCRIT（0 就是清单不用重跑的依据；相对 PR #80 的合并提交，scripts/、app/ 一个文件都没动）"
+echo "相对 $B 改了的文件里，不在证据目录、六个文档、阶段报告和交接里的个数：$NCRIT（0 就是清单不用重跑的依据；grep 的名单还放行了那一条测试、LEARNINGS.md 和 T28b.md 的回执——这一笔没动它们；相对 PR #80 的合并提交，scripts/、app/ 一个文件都没动）"
 unset DSH_HOME DSH_PROFILE DSH_PROFILE_DIR
 cd "$W" || exit 2
 L() { cut -d' ' -f1-3 /proc/loadavg; }

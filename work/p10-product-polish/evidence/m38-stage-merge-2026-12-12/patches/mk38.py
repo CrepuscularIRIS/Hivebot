@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """m38（第 45 轮收尾，PR #81）：PR #80 的合并记录、合并后的回测（全量、model_check、四个文档守卫、入库的核对脚本、全部带清单的证据目录），都在合并提交的干净检出上跑；
 另有 PR #80 最后一个提交合并之前的整遍、第三次复查（review46-3）和它四条残留的处置。都在合并提交的干净检出上跑的读数。
-这一笔只动证据和文档：入库的验收清单没有重跑——相对 f86ad56a 的改动只有证据、文档、work/ 下的四份文件和一条测试，验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些——第 1 步的全量 pytest 读六个文档和证据目录的清单，那一步在合并提交上跑过了（第 2 节）；清单在 f095e31f 上跑过两遍（m35）。
+这一笔只动证据和文档：入库的验收清单没有重跑——相对 f86ad56a 的改动只有证据、文档、work/ 下的四份文件和一条测试，验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些——第 1 步的全量 pytest 读六个文档和证据目录的清单，那一步在合并提交上跑过了（第 2 节）；清单在 4eedec91 上跑过两遍（m35）。
 读数都是脚本从输出文件和 git 里读出来的。用法：mk38.py <检出> [--write]"""
 import glob, hashlib, io, json, os, re, shutil, subprocess, sys, time
 assert ("用法：" + os.path.basename(__file__)) in __doc__, ("用法行里的脚本名和文件对不上", os.path.basename(__file__))
@@ -119,7 +119,7 @@ assert only(V, "m37 重出：").endswith("rc=0；这一页和重出来的一样�
 assert "和提交里的逐字节相同" in NL.join(V) and "检出还原干净" in V and V[-2:] == ["VERIFY RESULT: PASS", "verify-r45 rc=0"], V[-3:]
 assert dl(DR, "核对脚本：") == "检出还原干净 VERIFY RESULT: PASS verify-r45 rc=0", dl(DR, "核对脚本：")
 SUMS = lines(P + "sums.txt"); NSUM = len(SUMS); assert NSUM == 48 and all(l.endswith(" sha256sum -c rc=0") for l in SUMS) and dl(DR, "清单：") == "48 个目录 rc=0", SUMS[-1]
-NMAN = len(glob.glob(ROOT + "/" + EVD + "*/SHA256SUMS")); assert NMAN - (1 if os.path.isfile(D + "SHA256SUMS") else 0) == 48, NMAN      # 这一带清单的证据目录：PR #80 合并之后是 48 个，这一页入库之后 49 个
+NMAN = len([p for p in glob.glob(ROOT + "/" + EVD + "*/SHA256SUMS") if not (re.match(r"m(\d+)-", p.split("/")[-2]) and int(re.match(r"m(\d+)-", p.split("/")[-2]).group(1)) > 38)]); assert NMAN - (1 if os.path.isfile(D + "SHA256SUMS") else 0) == 48, NMAN      # 这一带清单的证据目录：PR #80 合并之后是 48 个，这一页入库之后 49 个；只数到这一页，后面再加的 m39 起的页不算（product-audit-047 这样不带 m 编号的目录照算；第 46 轮补的）
 TESTN = "test_every_manifest_verifies_inside_its_own_directory"; assert TESTN in rd(ROOT + "/scripts/tests/evidence_checksums_test.py")
 END = re.match(r"检出是否干净：\[\] 负载 ([\d.]+ [\d.]+ [\d.]+) (\d\d:\d\d:\d\d)$", DR[8]); assert END, DR[8]
 assert PYT0[-8:] < END.group(2) and MCT < END.group(2) and GT < END.group(2) and VT < END.group(2), (PYT0, MCT, GT, VT, END.group(2))

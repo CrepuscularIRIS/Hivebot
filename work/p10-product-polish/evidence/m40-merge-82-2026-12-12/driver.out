@@ -1,0 +1,11 @@
+scripts/ app/ 相对 52ac7fd5 的改动：[]
+scripts/、app/ 里相对 52ac7fd5 改了的文件：[]
+相对 52ac7fd5 改了的文件里，不在证据目录、六个文档、顺手改的阶段报告和交接里的个数：0（0 就是清单不用重跑的依据）
+全量：483 passed, 11 subtests passed in 222.12s (0:03:42) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：42 passed in 3.11s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: PASS verify-r47 rc=0 
+清单：50 个目录 rc=0
+检出是否干净：[] 负载 12.01 10.67 10.36 23:28:05
+POST-MERGE RESULT: PASS
+post-merge-82 driver rc=0

@@ -137,10 +137,10 @@ PR #81 相对 `7ef6e23e` 的全部改动只有三类：证据目录 39 个文件
 
 这一页的读数来自 PR #81 合并之后的那一遍和它两个提交合并之前的那两遍。脚本真正读的目录（`patches/mk39.py`、`patches/verify-r47.sh` 里的）：
 
-- `/tmp/r46-run`：合并记录（pr-merge.json、pr-merge.txt）、合并后那一遍的原件（postmerge81/ 和 postmerge81.out）、两遍合并前整遍的驱动输出（premerge81.out、premerge81b.out）、两个驱动、PR #81 的正文（pr-body-81.md）；m38 重出也要它。
+- `/tmp/r46-run`：合并记录（pr-merge.json、pr-merge.txt）、合并后那一遍的原件（postmerge81/ 和 postmerge81.out）、两遍合并前整遍的驱动输出（premerge81.out、premerge81b.out）、两个驱动、PR #81 的正文（pr-body-81.md）。
 - `/tmp/r44-run`：m37 重出要它（mk37.py 读的 PR #79 回测的原件和驱动，没有回退）——核对脚本第一步就是 m37 重出。
 - `/tmp/r45-run`：第二个提交合并之前那一遍的逐项原件（premerge81/；第一个提交那一遍的逐项输出被它盖掉了）；m37、m38、m39 重出都要它。
-- `/tmp/r47-run`：这一笔自己的脚本、说明和两份审查结论的原件（可省：不在就只用树里的）。
+- `/tmp/r47-run`：这一笔自己的脚本、说明和三份审查结论（review46-5、review47-1、review47-2）的原件（可省：不在就只用树里的；第三个提交的确认 review47-3 入库在 m40 的 reviews/ 里）。
 - `/tmp/bot-wt`：驱动里游离检出的位置（r47pm81、r48pm82）。
 - 核对脚本还会调 m37 的 k086-regen.sh，它要 `/tmp/r38-run`、`/tmp/r39-run`、`/tmp/r39-review3`、`/tmp/r41-run`、`/tmp/r42-run`、`/tmp/r43-run` 在（见 m37 的「复现」一节）。
 

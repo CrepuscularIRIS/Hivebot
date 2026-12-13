@@ -1,0 +1,18 @@
+PR #82（第 46 轮，补记 PR #81 的那一笔）的合并记录。mk40.py 生成。gh 记的 mergedAt 是 UTC，括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。
+合并提交：1add7b5c1d85d0a19540b251165abcf9f8d9e05f（提交时刻 2026-12-13T12:23:07+08:00，换算过来是 04:23:07Z；gh 记的 mergedAt 是 2026-12-13T04:23:08Z，就是当地的 23:23:08）
+父提交：52ac7fd56d543ef344bdcd0ef0d84914a4ab142c（main，PR #81 的合并提交 52ac7fd5）、7bdfd46861625e2a3fb02cd5df3de429c93f034a（PR #82 的头 7bdfd468）
+树：4ccbd28ff442c766d8ef4b1ad12f40e7198b220e（合并提交）、4ccbd28ff442c766d8ef4b1ad12f40e7198b220e（7bdfd468）；相同
+PR #82 的三个提交（从新到旧）：7bdfd468、dd32784e、c97ee0f5；相对 52ac7fd5 改了 52 个文件：证据目录里 45 个，六个文档里的五个 5 个（KNOWN-ISSUES 没动），work/ 下两份 2 个（交接、阶段报告）
+scripts/、app/ 相对 52ac7fd5 的改动：[]；清单和演示脚本调到的脚本所在的目录改了的文件数：0
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 5 1add7b5c
+1add7b5c 52ac7fd5 7bdfd468 12-13 12:23:07 Merge pull request #82 from CrepuscularIRIS/p10-r46-log
+7bdfd468 dd32784e 12-12 23:15:05 第 46 轮第三个提交：确认 review47-2 四条的处置
+dd32784e c97ee0f5 12-12 22:54:01 第 46 轮第二个提交：只读审查 review47-1 八条的处置；自查的一处说法改准
+c97ee0f5 52ac7fd5 12-12 22:10:18 第 46 轮：补记 PR #81 的合并和合并后的回测（证据 m39）；第二次确认的五条小处
+52ac7fd5 7ef6e23e eca93cbc 12-13 10:49:54 Merge pull request #81 from CrepuscularIRIS/p10-r45-close
+```
+gh pr view 82 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"7bdfd46861625e2a3fb02cd5df3de429c93f034a","mergeCommit":{"oid":"1add7b5c1d85d0a19540b251165abcf9f8d9e05f"},"mergedAt":"2026-12-13T04:23:08Z","number":82,"state":"MERGED"}
+```

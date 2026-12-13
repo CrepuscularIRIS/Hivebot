@@ -7,7 +7,7 @@
 - 命令：`gh pr merge 79 --merge`；gh 自己的输出没有留，只有外面记的退出码那一行（`pr-merge.txt`）。
 - gh 记的（`pr-merge.json`）：`mergedAt 2026-12-12T23:00:31Z`，当地 18:00:31；头 `c9d647ec`；合进 `main`；状态 `MERGED`。
 - 合并提交 `f86ad56a`：父提交 `f095e31f`（PR #78 的合并提交）和 `c9d647ec`；树和 `c9d647ec` 的相同；提交时刻 `2026-12-13T07:00:30+08:00`（`merge.txt` 是脚本用 git 和 gh 的记录生成的）。
-- PR #79 一共三个提交，从新到旧 `c9d647ec`、`038728a7`、`6db1ddb7`；相对 `f095e31f` 改了 40 个文件 = m36 32 + m35 0 + 六个文档 6；`scripts/`、`app/` 一个文件都没动。
+- PR #79 一共三个提交，从新到旧 `c9d647ec`、`038728a7`、`6db1ddb7`；相对 `f095e31f` 改了 40 个文件 = m36 32 + m35 2 + 六个文档 6；`scripts/`、`app/` 一个文件都没动。
 
 ## 2. 合并后的回测（都在 `f86ad56a` 的干净检出上）
 
@@ -66,9 +66,9 @@
 
 ## 3b. 只读审查之后的加固（review46-1 的 B1、B2、B3、B9；第二个提交）
 
-整段只读审查的结论在 `reviews/review46-1.md`（134 行，sha256 前 16 位 `878d619f20531ce5`；任务书 `reviews/review46-1-prompt.md`）：通过，阻塞 0 条、不阻塞 9 条。和这一页有关的三条，处置如下；其余几条改在六个文档里（work/LOG.md 第 45 轮「处置」一段）。
+整段只读审查的结论在 `reviews/review46-1.md`（134 行，sha256 前 16 位 `878d619f20531ce5`；任务书 `reviews/review46-1-prompt.md`）：通过，阻塞 0 条、不阻塞 9 条。和这一页有关的四条，处置如下；其余几条改在六个文档里（work/LOG.md 第 45 轮「处置」一段）。
 
-**B1 范围放宽。** 第一版只认四类名字，`accept-run.sh`、`rerun-*.sh` 这些 README 的「复现」其实叫人重跑的脚本没人管，更新说明里「不会再卡在没写的目录上」说满了。第二个提交把范围放宽成：「复现」一节的命令行点到的脚本（放在这一页的 `patches/` 或 `scripts/` 下）也查；写没写到按名字的前后界算；注释行里提到的、通配的、mktemp 模板不算读（`patches/patch-test2.py`、`patches/patch-test2b.py`、`patches/patch-test2c.py`）。只认四类名字的时候要查 16 页（m20、m23 到 m37），现在 33 页。把第二版的测试原样放到第一个提交的树上跑（`tdd/scope2-red-on-ba8a23b7.out`）：2 failed、3 passed（红在「最新的两页」和「表外的页」那两条；表和树一致那一条是绿的，因为表里已经加上了新缺的目录），10 页、58 处——表里的六页各多出新缺的目录（`m23` 3 处、`m24` 9 处、`m25` 5 处、`m26` 24 处、`m27` 3 处、`m28` 9 处），另有四页是表里没有的：`m22` 1 处、`m35` 1 处、`m7-` 1 处、`m8-` 2 处。
+**B1 范围放宽。** 第一版只认四类名字，`accept-run.sh`、`rerun-*.sh` 这些 README 的「复现」其实叫人重跑的脚本没人管，更新说明里「不会再卡在没写的目录上」说满了。第二个提交把范围放宽成：「复现」一节的命令行点到的脚本（放在这一页的 `patches/` 或 `scripts/` 下）也查；写没写到按名字的前后界算；注释行里提到的、通配的、mktemp 模板不算读（`patches/patch-test2.py`、`patches/patch-test2b.py`、`patches/patch-test2c.py`）。只认四类名字的时候要查 16 页（m20、m23 到 m37），现在 34 页（第二个提交放宽之后是 33 页，复查补上只写文件名点到的脚本之后 34 页）。把第二版的测试原样放到第一个提交的树上跑（`tdd/scope2-red-on-ba8a23b7.out`）：2 failed、3 passed（红在「最新的两页」和「表外的页」那两条；表和树一致那一条是绿的，因为表里已经加上了新缺的目录），10 页、58 处——表里的六页各多出新缺的目录（`m23` 3 处、`m24` 9 处、`m25` 5 处、`m26` 24 处、`m27` 3 处、`m28` 9 处），另有四页是表里没有的：`m22` 1 处、`m35` 1 处、`m7-` 1 处、`m8-` 2 处。
 
 四页当场补齐：`m7-verdict`、`m8`、`m22` 的 README 是手写的，各补一句（`patches/patch-readmes2.py`；`m8` 的 `scripts/eval-049.sh` 读 /tmp 下的 bot-demo-049、dsbot-trial-049 两个目录，还借 bot-demo-047 的运行时；`m22` 的 `patches/rerun2.sh` 写死 bot-demo-047；`m7-verdict` 的 `scripts/negmatrix.sh` 自己建 negmatrix-nope 这个目录（/tmp 下）、每次先 rm -rf 它）；`m35` 的 README 是 `mk35.py` 生成的，脚本补一句、重出（`tdd/m35-regen.out`：`这一页和重出来的一样（199 行，54 个文件）`）。表里六页每一行加上新缺的目录（现在 6 页、53 处）。补完 `5 passed in 0.16s`（`tdd/scope2-green.out`）。
 
@@ -76,7 +76,17 @@
 
 **B3 更正。** 第 3 节「红」那一段原来写「其中 4 页是误报」，不对：整页误报的只有 m31，另五页是多报了几处，m33 没有多报（审查者用 `reviews/first_version_probe.py` 把第一版的查法复原、逐页数出来的：13 页 73 处 = 58 + 15）。已改，记 H-289。
 
-**B9 第 3 条 四份生成脚本的退出码。** `m30/patches/mkm30.py`、`m32/patches/mkm32.py`、`m33/patches/mkm33.py`、`m34/patches/mkm34.py` 只比对而不一致的时候原来打印「这一页写了」、退出码 0——单独照 README 跑、只看退出码的人会被骗（入库的核对脚本认的是「这一页和重出来的一样」那一句，拦得住）。改成和 `mk29.py` 一样：不带 --write 而不一致就打印「和重出来的不一样」、`sys.exit(1)`（`patches/patch-mk-exit.py`、`patches/patch-mk-exit-b.py`；/tmp 下重出用的原件一起改）。实证：给每页的 README 临时加一行再只比对——改之前四份都是 rc=0（`tdd/exit-before.out`），改之后四份都是 rc=1，还原之后都是 rc=0（`tdd/exit-after.out`）。四页的 README 没变，只换了脚本和清单；`patches/k086-regen.sh` 还是 PASS。
+**B9 第 3 条 四份生成脚本的退出码。** `m30/patches/mk30.py`、`m32/patches/mk32.py`、`m33/patches/mk33.py`、`m34/patches/mk34.py` 只比对而不一致的时候原来打印「这一页写了」、退出码 0——单独照 README 跑、只看退出码的人会被骗（入库的核对脚本认的是「这一页和重出来的一样」那一句，拦得住）。改成和 `mk29.py` 一样：不带 --write 而不一致就打印「和重出来的不一样」、`sys.exit(1)`（`patches/patch-mk-exit.py`、`patches/patch-mk-exit-b.py`；/tmp 下重出用的原件一起改）。实证：给每页的 README 临时加一行再只比对——改之前四份都是 rc=0（`tdd/exit-before.out`），改之后四份都是 rc=1，还原之后都是 rc=0（`tdd/exit-after.out`）。四页的 README 没变，只换了脚本和清单；`patches/k086-regen.sh` 还是 PASS。
+
+## 3c. 复查（review46-2）的处置（第三个提交）
+
+第二个提交请同一位审查者复查，结论在 `reviews/review46-2.md`（86 行，sha256 前 16 位 `929c7e07449a7199`；任务书 `reviews/review46-2-prompt.md`）：通过；阻塞 0 条、不阻塞 10 条。九条的处置属实八条，B1、B8、B9 第 2 条部分属实。十条都在第三个提交处置；和这一页有关的是：
+
+- **C2 这一页第 1 节的算式。** 原来是「40 = m36 32 + m35 0 + 6」，加起来不对：`patches/mk37.py` 里留了一行死代码把算好的 m35 改动数盖成 0（H-296）。删掉，重出；文档脚本里加了一条断言。
+- **C7 守卫只认带目录前缀的写法。** 只写文件名点到的脚本不在范围。第三个提交补上（`BARE` 正则，文件要在这一页的 `patches/` 或 `scripts/` 下）：要查的页 34 页，表没变。第三版的测试放到第二个提交的树上跑是 `1 failed, 4 passed in 0.29s`——红在这一页自己的 `docs-r45b.py`，它生成的幻觉日志那一行写着那个目录的全名；改掉那一行文字之后 `5 passed in 0.19s`（`tdd/scope3-red-on-0a080610.out`、`tdd/scope3-green.out`）。`docs-r45b.py` 因此改了一处文字，六个文档重放了一遍。
+- **C3、C8、C9 测试的说明和这一页里的三处。** 测试的说明里留着占位没填；3b 节「四份生成脚本的退出码」那一句把文件名拼错；3b 节开头写「三条」，实为四条。都改了（H-297）。
+- **C1、C4、C5、C6、C10 改在六个文档、阶段报告和交接里**（`work/LOG.md` 第 45 轮「复查」一段）。
+- **顺带看到的**：`work/tickets/receipts/T28b.md` 里一段没合并干净的冲突块（第 27 到 43 行：HEAD 一侧 14 行、feat/T28b 一侧是空的；2026-11 的回执）——保留 HEAD 一侧，删三行标记（复查只看到末尾的两行，其实上面还有一行）。
 
 ## 4. 没做的
 
@@ -85,7 +95,7 @@
 - 这一条守卫只查「写没写到」，不查脚本是不是真的有回退——回退是 m35、m36 两页各自的 `ext-test.py` 核的。
 - 第二个提交合并之前的整遍读数不进这一页（它在这个提交之后才跑；并进合并之后的那一次文档更新）；这一页里只有第一个提交的那一份（第 2b 节）。
 
-## 5. 文件表（59 个文件，另有本页和 SHA256SUMS）
+## 5. 文件表（69 个文件，另有本页和 SHA256SUMS）
 
 | 文件 | 是什么 |
 |---|---|
@@ -113,13 +123,16 @@
 | `pytest-first.out` | 带着这条守卫的第一遍全量（1 failed：ACCEPTANCE 的 pytest 行还没跟上） |
 | `patches/build-53.sh` | 这一笔的入库脚本 |
 | `patches/build-54.sh` | 第二个提交的入库脚本 |
+| `patches/build-55.sh` | 第三个提交的入库脚本 |
 | `patches/docs-r45a.py` | 这一笔的文档脚本 |
-| `patches/docs-r45b.py` | 第二个提交的文档脚本 |
+| `patches/docs-r45b.py` | 第二个提交的文档脚本（第三个提交改了一处文字） |
+| `patches/docs-r45c.py` | 第三个提交的文档脚本 |
 | `patches/k086-mutate.py` | 守卫的两个变异 |
 | `patches/k086-regen.sh` | 五个重出的页只比对、六个清单校验、m31 的清单方法核对 |
 | `patches/mk37.py` | 入库和写这一页 |
 | `patches/msg-r45a.txt` | 这一笔的提交说明 |
 | `patches/msg-r45b.txt` | 第二个提交的提交说明 |
+| `patches/msg-r45c.txt` | 第三个提交的提交说明 |
 | `patches/old-gen-probe.sh` | 规矩之前写的页的生成脚本逐个只比对跑 |
 | `patches/patch-manager.py` | 经理的两份文件改准之后放进树 |
 | `patches/patch-mk-exit-b.py` | mk33、mk34 的收尾（同上） |
@@ -127,13 +140,16 @@
 | `patches/patch-mk-old.py` | 给 m29、m30、m32、m33、m34 五页的生成脚本的原件打补丁 |
 | `patches/patch-mk37d.py` | 给 mk37.py 加 3b 节和第二个提交的事实 |
 | `patches/patch-mk37e.py` | 给 mk37.py 加第二个提交的脚本和「复现」 |
+| `patches/patch-mk37f.py` | 给 mk37.py 删死代码、加 3c 节 |
 | `patches/patch-readmes2.py` | m7-verdict、m8、m22 的 README 和 m35 的 mk35.py 各补一句 |
 | `patches/patch-test2.py` | 守卫放宽范围（第一份补丁） |
 | `patches/patch-test2b.py` | 造假页那几步改对 |
 | `patches/patch-test2c.py` | 注释行、通配不算读；表里六页补上新缺的目录 |
+| `patches/patch-test3.py` | 守卫第三次改（占位填上、裸名字点到的脚本也算） |
 | `patches/pre-merge-80.sh` | 合并之前整遍的驱动 |
 | `patches/verify-r43.sh` | 这一笔的核对脚本 |
 | `patches/verify-r44.sh` | 第二个提交的核对脚本（六个文档退回 ba8a23b7 重放） |
+| `patches/verify-r45.sh` | 第三个提交的核对脚本（依次重放 r45b、r45c） |
 | `premerge/doc-guards.txt` | 四个文档守卫的输出 |
 | `premerge/driver.out` | 合并之前整遍的驱动输出（11 行） |
 | `premerge/model-check.txt` | model_check 的输出 |
@@ -143,11 +159,15 @@
 | `reviews/first_version_probe.py` | 审查者复原第一版查法的脚本（B3 的证据） |
 | `reviews/review46-1-prompt.md` | 审查任务书 |
 | `reviews/review46-1.md` | 整段只读审查的结论（审查者写的；原件在 /tmp/r45-review，这里留一份） |
+| `reviews/review46-2-prompt.md` | 复查任务书 |
+| `reviews/review46-2.md` | 复查的结论（审查者写的；原件在 /tmp/r45-review，这里留一份） |
 | `tdd/exit-after.out` | 四份生成脚本改之后：退出码 1，还原之后 0 |
 | `tdd/exit-before.out` | 四份生成脚本改之前：README 多一行，退出码还是 0 |
 | `tdd/m35-regen.out` | m35 重出之后只比对 |
 | `tdd/scope2-green.out` | 第二版补完之后的绿 |
 | `tdd/scope2-red-on-ba8a23b7.out` | 第二版的守卫在第一个提交的树上跑（红） |
+| `tdd/scope3-green.out` | 第三版补完之后的绿 |
+| `tdd/scope3-red-on-0a080610.out` | 第三版的守卫在第二个提交的树上跑（红在 m37） |
 
 ## 复现
 
@@ -161,6 +181,7 @@ bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/old-gen
 bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/post-merge-79.sh f86ad56a   # 第 2 节整个再跑一遍（约 5 分钟；会开游离检出 /tmp/bot-wt/r45pm79、写 /tmp/r44-run/postmerge79/——会把这一遍的原件盖掉，要留就先拷走）
 bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/pre-merge-80.sh ba8a23b7   # 第 2b 节整个再跑一遍（约 5 分钟；会开游离检出 /tmp/bot-wt/r46pm80、写 /tmp/r45-run/premerge80/——会把这一遍的原件盖掉，要留就先拷走）
 bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/verify-r44.sh . /tmp/m37-verify   # 第二个提交的核对：六个文档退回 ba8a23b7，重放 docs-r45b.py（先严跑再干跑），要和提交里的逐字节相同；m37 重出一样；守卫 5 passed、k086-regen.sh、全部清单、阶段报告和交接在
+bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/verify-r45.sh . /tmp/m37-verify   # 第三个提交的核对：六个文档退回 ba8a23b7，依次重放 docs-r45b.py、docs-r45c.py，要和提交里的逐字节相同；m37 重出一样；守卫、k086-regen.sh、全部清单、阶段报告、交接、T28b 的回执
 ```
 
 m37 里的文件重出：`python3 work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/mk37.py .`（不带 --write 只比对）。

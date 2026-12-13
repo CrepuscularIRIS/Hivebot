@@ -11,7 +11,7 @@ p10 产品打磨做到第 45 轮，Linux 阶段在收尾，三条完成标准（
 
 | 项 | 现值 | 出处 |
 |---|---|---|
-| 主线提交 | `f86ad56a`（PR #79）。PR #74 到 #79 六次合并后的回测都通过 | `evidence/m37-stage-close-2026-12-12/README.md:7-9`；`PLAN.md:126-133` |
+| 主线提交 | `f86ad56a`（PR #79）。PR #74 到 #79 六次合并后的回测都通过 | `evidence/m37-stage-close-2026-12-12/README.md` 第 1 节；`PLAN.md:126-133` |
 | PR #80 | 第一个提交 `ba8a23b7` 已推到分支 `p10-r45-stage`；只读审查整段分支（review46-1：通过，九条不阻塞都已处置）、阶段报告、这一份交接都在第二个提交里；合并和合并后的回测还没做 | 提交说明；`PLAN.md:133` |
 | goal | `goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4`，上限 457 轮；换会话时重建过一次，上一个用了 43 轮。2026-12-12 19:10 查是 active，已用 13 轮；接手后在主会话用 get_goal 再看一眼 | `PLAN.md:3` |
 | 基线 | DS-Bot 0.4.7 · 内嵌 DSH 0.2.2-rc.5 · 插件 dsh-superagent 0.1.0；上游 0.4.8、0.4.9 没跟 | `PLAN.md:9-10`；`ACCEPTANCE.md:5` |
@@ -68,7 +68,7 @@ bash work/p10-product-polish/evidence/m15-wait-window-2026-12-09/scripts/accept.
 
 它占用显示号 :96、调试口 9443 到 9447、代理口 4105，跑的期间不要在这台机器上同时起别的 DS-Bot 判据。期望：除第 04 步（期望 rc=4）以外每步 rc=0，结尾 app=0、engines=0、Xvfb 没有多出来（`accept.sh:15-19`）。
 
-上一轮「合并后回测」的驱动是 `evidence/m37-stage-close-2026-12-12/patches/post-merge-79.sh`：在合并提交的干净检出上依次跑全量、model_check 的用例、三个文档守卫、上一页入库的核对脚本、13 个目录的清单，约 5 分钟。它写死了开发机路径和游离检出的位置，照着改，别原样跑（`patches/post-merge-79.sh:2-13`；`evidence/m37-stage-close-2026-12-12/README.md:105`）。
+上一轮「合并后回测」的驱动是 `evidence/m37-stage-close-2026-12-12/patches/post-merge-79.sh`：在合并提交的干净检出上依次跑全量、model_check 的用例、三个文档守卫、上一页入库的核对脚本、13 个目录的清单，约 5 分钟。它写死了开发机路径和游离检出的位置，照着改，别原样跑（`patches/post-merge-79.sh:2-13`；`evidence/m37-stage-close-2026-12-12/README.md` 的「复现」一节）。
 
 ### 2.3 每一轮怎么转（`PLAN.md:49-55`）
 
@@ -130,7 +130,7 @@ PLAN 里还开着、归我们自己的小项：`fresh-boot.sh` 收尾前等 work
 5. **同一个 home 连续开关会触发「反复重启打断」。** fresh-boot 无界面跑完直接停引擎，之后很快起停两次，DS-Bot 就不再自动续跑，停下等人点 Continue。跑要求 worker 空闲的判据之前，先跑 `evidence/m15-wait-window-2026-12-09/scripts/settle-home.sh`；入库的验收清单已经这样做。（`KNOWN-ISSUES.md:24`、`:49`）
 6. **图形界面隔离用 `DS_BOT_HOME`，只改 `HOME` 不够。** DS-Bot 在 `~/.config/DS Bot/locations.json` 里记的是绝对路径，复制出来的 home 会照着它写回原来那个 home。Xvfb `:96` 的清理由 `scripts/lib/xvfb.sh` 管；检出放在白名单前缀之外时 `scripts/bot-reap` 清不掉。（`教程:315`；`KNOWN-ISSUES.md:81`）
 7. **数引擎别用 `pgrep -x node`。** DS-Bot 自带的 node 把主线程叫 MainThread；用 `scripts/lib/engine-pids.sh`，或者 `pgrep -f 'resources/app/src/host[.]mjs'`（带方括号，否则会匹配到命令自己）。（`KNOWN-ISSUES.md:84`；`ACCEPTANCE.md:112`）
-8. **证据页的原件放在 `/tmp` 下，机器重启就没。** 入库脚本（`patches/mk*.py`）重出 README 要读这些原件，m23 到 m28 六页因此补不了「复现」。每轮收尾打包一份到 `~/bot-run-archive/`；README 的「复现」一节必须写到用到的目录，有守卫（K-086）。（`PLAN.md:128`；`evidence/m37-stage-close-2026-12-12/README.md:35-48`）
+8. **证据页的原件放在 `/tmp` 下，机器重启就没。** 入库脚本（`patches/mk*.py`）重出 README 要读这些原件，m23 到 m28 六页因此补不了「复现」。每轮收尾打包一份到 `~/bot-run-archive/`；README 的「复现」一节必须写到用到的目录，有守卫（K-086）。（`PLAN.md:128`；`evidence/m37-stage-close-2026-12-12/README.md` 第 3 节「补不了的六页」的表）
 9. **别整目录 `git add`。** 这个仓库是公开的。2026-12-08 一次 `git add scripts work docs docs-public` 把别的任务的文件（带配对链接的二维码）推了上去，在树里存在了约 3 分钟。只 add 明确的路径，提交前看 `git status --short`。（`work/LEARNINGS.md:233`）
 10. **跑长命令之前的四件小事，每一件都白跑过。** 在 run_code 里写 bash 时，别把带引号的命令放进 JS 的双引号字符串，也别在模板字符串里写 `PIPESTATUS` 这类 bash 展开（同一个错犯过两次）；重定向之前先把输出目录建好；驱动跑着的时候不要原地改它（bash 会从错的位置接着读）；全量开跑之前先看负载。另外别用同一个输出目录重跑第二遍，第一遍的现场会被删掉。（`LOG.md:3150`、`:3152`、`:3164`、`:3180`、`:3184`、`:3200`）
 

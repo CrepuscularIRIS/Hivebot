@@ -3,7 +3,7 @@
 > **依据**：只读检出 `/tmp/bot-wt/r46-mgr`，提交 `ba8a23b7`（分支 `p10-r45-stage`，PR #80 的第一个提交）；主线是 `f86ad56a`（PR #79 的合并提交）。报告写于 2026-12-12。
 > **范围**：经理（任务 D）只读文件写成：没有复跑任何判据，没有起界面，没有联网查 PR 和 goal 的状态。每条事实带出处；路径相对于仓库根，`文件:行号` 是提交 `ba8a23b7` 里的行号。文件里找不到依据的写「未核实」；标「我的判断」的是经理的意见，不是文件里的事实。
 > **简称**：`ACCEPTANCE.md`、`KNOWN-ISSUES.md`、`DEMO-SCRIPT.md`、`SPEC.md` 指 `docs/product/` 下的同名文件；`PLAN.md` 指 `work/p10-product-polish/PLAN.md`；`LOG.md`、`LEARNINGS.md` 指 `work/` 下的同名文件；`evidence/…` 指 `work/p10-product-polish/evidence/…`；`教程` 指 `scripts/dsbot-provision/README.md`。
-> **作者的更正（2026-12-12，PR #80 的第二个提交）**：经理交回之后，作者核对了它的行号引用和数（35 处行号引用，已知缺陷和证据目录的条数，测试文件数，goal 编号，PLAN 各行号），内容都对得上。改了下面几处，都写明了是作者改的：§3.2 的三行读数（经理写这份报告的时候，483 条整遍全过的那一遍还没有跑，读数现在在 m37 的 premerge/ 下）；§3.2「其余 35 个由文档守卫管」是经理写错的（实为 51 个目录里 48 个带清单、3 个是清点报告）；§3.2 幻觉日志的条数（第二个提交之后 294 条）；§6 的轮数（当前 goal 用了 13 轮）；§5 末尾那四处不一致加了处置。经理标「未核实」而作者手里有实证的几件（PR #80 开着、goal 的状态、483 passed、42 passed），两份文件里都改成了实测。
+> **作者的更正（2026-12-12，PR #80 的第二个提交）**：经理交回之后，作者核对了它的行号引用和数（35 处行号引用，已知缺陷和证据目录的条数，测试文件数，goal 编号，PLAN 各行号），内容都对得上。改了下面几处，都写明了是作者改的：§3.2 的三行读数（经理写这份报告的时候，483 条整遍全过的那一遍还没有跑，读数现在在 m37 的 premerge/ 下）；§3.2「其余 35 个由文档守卫管」是经理写错的（实为 51 个目录里 48 个带清单、3 个没有清单）；复查 review46-2 之后又改了：没有清单的三个目录点名列全（第一次更正把 product-audit-047 点成没有清单，它有）、两处行号引用按改过之后的文件重新取；§3.2 幻觉日志的条数（第二个提交之后 294 条）；§6 的轮数（当前 goal 用了 13 轮）；§5 末尾那四处不一致加了处置。经理标「未核实」而作者手里有实证的几件（PR #80 开着、goal 的状态、483 passed、42 passed），两份文件里都改成了实测。
 
 ## 1. 结论
 
@@ -82,9 +82,9 @@ PLAN 第 0 节基座行的末尾还写着「M1 正在切换」（`PLAN.md:9`）�
 |---|---|---|
 | 全量 pytest（`python3 -m pytest -q scripts/tests`） | 收集到 483 条。有原样输出的整遍读数三份：`ba8a23b7`（PR #80 的第一个提交）的干净检出上 `483 passed, 11 subtests passed in 217.19s (0:03:37)`（18:49:45 起跑、18:53:29 收；提交之后才跑的，作者补；`evidence/m37-stage-close-2026-12-12/premerge/pytest.txt`）；`f86ad56a` 的干净检出上 `478 passed, 11 subtests passed in 218.16s (0:03:38)`，是加 K-086 那条守卫之前的；带上新守卫的第一遍 `1 failed, 482 passed`，挂的是核对 ACCEPTANCE 里 pytest 那一行的守卫（文档当时没跟上） | `ACCEPTANCE.md:105`；`LOG.md:3198`；`evidence/m37-stage-close-2026-12-12/premerge/pytest.txt`、`pytest.txt`、`pytest-first.out` |
 | 「483 条全过」 | ACCEPTANCE 那一行和提交说明都这么写；提交说明写「全量 483 条的整遍读数在合并前后的两遍里」。原样输出在提交之后才有（18:53:29 收）：`483 passed, 11 subtests passed in 217.19s`（作者补） | `evidence/m37-stage-close-2026-12-12/premerge/pytest.txt` |
-| 文档守卫 | 三个（`product_docs_tables_test.py` 16 条、`evidence_checksums_test.py` 5 条、`newcomer_docs_test.py` 16 条）`37 passed in 2.30s`。K-086 新加的 `evidence_readme_sources_test.py` 先红后绿，`5 passed`。四个一起 `42 passed in 2.42s`（作者补：`evidence/m37-stage-close-2026-12-12/premerge/doc-guards.txt`） | `evidence/m37-stage-close-2026-12-12/doc-guards.txt`、`tdd/green.out`、`README.md:50-52` |
+| 文档守卫 | 三个（`product_docs_tables_test.py` 16 条、`evidence_checksums_test.py` 5 条、`newcomer_docs_test.py` 16 条）`37 passed in 2.30s`。K-086 新加的 `evidence_readme_sources_test.py` 先红后绿，`5 passed`。四个一起 `42 passed in 2.42s`（作者补：`evidence/m37-stage-close-2026-12-12/premerge/doc-guards.txt`） | `evidence/m37-stage-close-2026-12-12/doc-guards.txt`、`tdd/green.out`、`README.md` 第 3 节「绿」那一段 |
 | model_check | `pass=15 fail=0` | `evidence/m37-stage-close-2026-12-12/model-check.txt` |
-| 证据清单 | m1 到 m36 十三个目录 `sha256sum -c` 都是 rc=0。带清单的目录：第 44 轮数的是 47 个，m37 入库后是 48 个；证据目录一共 51 个，另 3 个（`base-eval`、`product-audit`、`product-audit-047`）是清点报告、没有清单（经理原稿写「其余 35 个由文档守卫管」，作者更正） | `evidence/m37-stage-close-2026-12-12/sums.txt`；`LOG.md:3178` |
+| 证据清单 | m1 到 m36 十三个目录 `sha256sum -c` 都是 rc=0。带清单的目录：第 44 轮数的是 47 个，m37 入库后是 48 个；证据目录一共 51 个，另 3 个没有清单：`base-eval-2026-12-08`、`product-audit-2026-12-08` 两个清点报告和 `m1-permissions-2026-12-08`（经理原稿写「其余 35 个由文档守卫管」；作者更正——第一次把 product-audit-047 点成没有清单，它有，复查 review46-2 的 C1 再更正） | `evidence/m37-stage-close-2026-12-12/sums.txt`；`LOG.md:3178` |
 | 证据页 | `evidence/` 下 51 个目录，其中 48 个有 README.md（m37 是最新的一页）；另 3 个（`base-eval`、`product-audit`、`product-audit-047`）是清点报告。ACCEPTANCE 第 4 节的索引是 48 行 | 目录清点；`ACCEPTANCE.md:114-165` |
 | 入库的验收清单（14 步） | 最近整遍在 `4eedec91`（PR #77 的合并提交）上跑了两遍，都是 14 步一致、0 步不一致；之后两次合并没有重跑 | `LOG.md:3164`、`:3178`、`:3196` |
 | 连续 20 单元 | 最近一次通过记在 m33（`80aeb909`，第 42 轮）；用时读数：首次 632 秒，第 38 轮 621.4 秒 | `LOG.md:3164`；`ACCEPTANCE.md:57` |
@@ -169,7 +169,7 @@ PLAN 第 0 节基座行的末尾还写着「M1 正在切换」（`PLAN.md:9`）�
 - **基座会被悄悄换掉**。装了 FUSE 的机器直接运行 AppImage，第一次退出就把 0.4.7 换成 0.4.9；之后安装器拒绝，回归不出结论（K-048，`KNOWN-ISSUES.md:21`）。
 - **回归和演示有偶发性**。A4-worker 偶发判失败（K-019，本轮 9 遍里 1 次）；Chief 偶尔不执行派活（K-057）、偶尔不出声（K-064）。合并门禁和演示现场都要有「重跑一次」的预案。
 - **机器在跑 GPU 训练**。负载高时全量会慢：第 43 轮起跑时负载 13.68、收时 19.50，全量 234 秒（平时 216 到 219 秒），LOG 自己记了「和约定不符」（`LOG.md:3150`；`CLAUDE.md:77`）。
-- **证据的原件不好留**。入库脚本要读的原件在 /tmp 下，机器重启就没；现在每轮收尾打包一次（`PLAN.md:128`）。m23 到 m28 六页的「复现」已经补不了（`evidence/m37-stage-close-2026-12-12/README.md:35-48`）。
+- **证据的原件不好留**。入库脚本要读的原件在 /tmp 下，机器重启就没；现在每轮收尾打包一次（`PLAN.md:128`）。m23 到 m28 六页的「复现」已经补不了（`evidence/m37-stage-close-2026-12-12/README.md` 第 3 节「补不了的六页」的表）。
 - **仓库是公开的**。2026-12-08 出过一次整目录 add 把别的任务的文件推上去（`LEARNINGS.md:233`）。
 - **验收的独立性不够**。多数验收行是作者自测；课堂验收要求不得自己验自己组、结论由验收方署名（`ACCEPTANCE.md:7`；`work/p10-product-polish/BRIEF.md:14-16`）。
 - **离上游越来越远**。0.4.8、0.4.9 没跟，拖得越久换基座要重做的证据越多（`PLAN.md:96`）。
@@ -190,7 +190,7 @@ PLAN 第 0 节基座行的末尾还写着「M1 正在切换」（`PLAN.md:9`）�
 | 6 | **Chief 偶尔不执行派活，要不要在我们这边绕**（K-057）。派活的消息紧跟在一条记忆更新通知后面时偶尔发生；留下记录的 6 次里 2 次，样本小。出处：`PLAN.md:168`；`KNOWN-ISSUES.md:50` | A 只在演示和验收时说明：不改代码；现场遇到要重发。B 判据先发一条探针、认出这个样子再重发：只修判据，真实用户仍会遇到。C 给 Chief 的 Bot instructions 加一句说明：动的是 Chief 的资料，效果没验证过。D 插件用同一个钩子调顺序：和「插件不往 Chief 对话里插话」的现行设计冲突，没实跑过。E 配置 `memory: false`：连记忆功能一起关掉。F 向 DS-Bot 报 issue：等上游 | B 加 F。先用 B 保住判据和演示（「等一等再发」没有用，通知是攒着等下一轮的）；机制已经查清，适合报给上游。C 可以小样本试，其余不动 |
 | 7 | **安装器要不要默认替用户关掉自动更新**（K-048 余下）。出处：`PLAN.md:174`；`KNOWN-ISSUES.md:21` | A 默认关：改的是 DS-Bot 的偏好文件，等于替用户做了决定，上游的更新也收不到；要兼容 0.4.9 的文件布局。B 不默认关，只提醒并给一条命令（现状）：照教程走的人可能不知不觉换了基座，之后安装器拒绝、回归不出结论 | A，并且在安装器结尾明说「已关、怎么打开」。换了基座版本，版本门槛会拦下、全部证据作废；根 README 的一键开始第 ⓪ 步本来就在要求关（`README.md:25`） |
 | 8 | **崩溃恢复按哪个说法验收**。完成标准写「引擎崩溃后能自动恢复」，实测是两个动作都要人点一下。出处：`ACCEPTANCE.md:61`、`:63`、`:180` | A 按实测改口径：完成标准的文字要改，README 和演示口径一起改；「自动恢复」只对正常退出成立。B 坚持「自动恢复」：得改 DS-Bot 的行为，不在我们手里 | A。实测的是 DS-Bot 的设计（K-029 写明「设计如此，不是缺陷」，`KNOWN-ISSUES.md:42`）；照两步说法验收，文档和演示才对得上 |
-| 9 | **PR #29（Windows 11 真机实测的交付）要不要并主线**。它一直没合并。出处：`docs-public/RELEASE-NOTES.md:6`、`:13`；`ACCEPTANCE.md:21` | A 直接并：主线的新人文档在第 33 轮重写过，会冲突。B 关掉不并：主线还有 4 处引用它带的 `classroom/START-HERE.md`。C 挑着并：先看它相对主线的差异。PR #29 的具体内容我没有读到（未核实） | C。先请人只读审它的差异，再决定挑哪些；同时把主线那 4 处悬空引用处理掉 |
+| 9 | **PR #29（Windows 11 真机实测的交付）要不要并主线**。它一直没合并。出处：`docs-public/RELEASE-NOTES.md:13`、`:20`；`ACCEPTANCE.md:21` | A 直接并：主线的新人文档在第 33 轮重写过，会冲突。B 关掉不并：主线还有 4 处引用它带的 `classroom/START-HERE.md`。C 挑着并：先看它相对主线的差异。PR #29 的具体内容我没有读到（未核实） | C。先请人只读审它的差异，再决定挑哪些；同时把主线那 4 处悬空引用处理掉 |
 | 10 | **`scripts/bot-reap` 的白名单要不要认别的目录**。检出放在白名单前缀之外时，判据清不掉自己起的 Xvfb。出处：`KNOWN-ISSUES.md:81`（K-058 留档行） | A 扩白名单：能清的范围变大，要守住「只动自己产生的进程」。B 不扩：检出放错了位置要自己挪，清单会报「多出了 Xvfb」并退出 1 | B。约定检出只放 `/tmp/bot-wt` 或 `~/bot` 下，和 `CLAUDE.md` 第 2 节的工单约定一致 |
 | 11 | **要不要在 `CLAUDE.md` 开头加一句给装机新人的话**。用 AI 助手照文档装的新人，会被仓库根的 `CLAUDE.md` 带到 `work/HANDOFF.md`。出处：`ACCEPTANCE.md:34`；`evidence/m20-newcomer-walk-2-2026-12-10/README.md:67` | A 加：一两行就够，但改的是项目主控文件。B 不加：新人多绕一段路 | A。一句话指路：「只是想装用，读根 README 和安装教程」 |
 

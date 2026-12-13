@@ -8,7 +8,8 @@ m36 的 mk36.py 读自己那一笔的脚本所在的 /tmp/r44-run（PR #79 只�
 
 查什么：work/p10-product-polish/evidence 下每一页，要查的脚本是两类。一是 patches/ 里名字是 mk*.py、ext-test*.py、
 verify-*.sh、bwrap-verify*.sh 的（重出这一页的脚本和核对脚本）；二是 README 的「复现」一节命令行里点到的别的脚本
-（比如 accept-run.sh、rerun-*.sh；放在这一页 scripts/ 下的也算，比如 m8 的 eval-049.sh）。这些脚本里出现的每一个
+（比如 accept-run.sh、rerun-*.sh；带 patches/、scripts/ 前缀的写法和只写文件名的都算，文件要在这一页的这两个目录下，
+比如 m8 的 scripts/eval-049.sh）。这些脚本里出现的每一个
 /tmp/<名字>，都要在 README.md 的「复现」一节里找得到（没有「复现」一节的页，就查整个 README）。mktemp 的模板
 （名字里带 XXXXXX）不算：那是脚本自己建的临时目录，不是要读的原件。脚本对原件有回退的页（原件不在就只用树里
 入库的那一份），「复现」一节也要写到这些目录——读的人要知道哪些东西在树的外面。写没写到按名字的前后界算：
@@ -21,10 +22,12 @@ verify-*.sh、bwrap-verify*.sh 的（重出这一页的脚本和核对脚本）�
 m20 的 README 不是脚本生成的，手补一句）；
 m23 到 m28 六页补不了：README 是各自的 mk 脚本生成的，而重出要读的原件已经清掉（old-gen-probe.sh 的输出在 m37 里），
 所以只记在 KNOWN_GAPS 里。表必须和树里实际缺的逐项一样：多一项、少一项都红——修好一页就从表里删掉那一行。
-新写的页不在这张表里，漏写就是红。
+新写的页不在这张表里，漏写就是红（「复现」里带目录前缀点到的、只写文件名点到的脚本都算）。
 同一次只读审查（review46-1 的 B1、B2）指出第一版范围比这里原先写的窄：只认四类名字，「复现」一节点到的
 accept-run.sh、rerun-*.sh 没人管；落成这一条守卫的 m37 自己的 k086-regen.sh 要读的三个目录就漏在「复现」外面，
-守卫照样绿。第二个提交把范围放宽成上面这样：__SCOPE2__
+守卫照样绿。第二个提交把范围放宽成上面这样：要查的页从 16 页变成 33 页；第二版的测试放到第一个提交的树上跑是
+2 failed、3 passed（10 页 58 处），补四页、表里六页加上新缺的目录之后 6 页 53 处。复查（review46-2 的 C7）又补了
+一条：只写文件名点到的脚本也算（第一版放宽只认带 patches/、scripts/ 前缀的写法）。
 
 写这条守卫时自己出的错：第一版把代码块里以井号开头的注释行当成标题，「复现」一节在第一条注释处就断了，
 第一遍报出 13 页 73 处——整页误报的只有 m31，m26、m27、m28、m29、m30 另多报了 11 处，m33 没有多报（H-286、H-289）；
@@ -38,8 +41,9 @@ EVIDENCE = ROOT / "work" / "p10-product-polish" / "evidence"
 # 重出这一页的脚本和核对脚本。
 SCRIPT = re.compile(r"^(mk[a-z0-9-]*\.py|ext-test[a-z0-9-]*\.py|verify-[a-z0-9-]+\.sh|bwrap-verify[a-z0-9-]*\.sh)$")
 TMP = re.compile(r"/tmp/([A-Za-z0-9_.+-]+)")
-# 「复现」一节的命令行里点到的别的脚本：patches/xxx.sh、scripts/xxx.py。
+# 「复现」一节的命令行里点到的别的脚本：带 patches/、scripts/ 前缀的写法，和只写文件名的（文件要在这一页的这两个目录下）。
 NAMED = re.compile(r"(?:patches|scripts)/([A-Za-z0-9_.-]+\.(?:sh|py|mjs))")
+BARE = re.compile(r"(?<![A-Za-z0-9_./-])([A-Za-z0-9_.-]+\.(?:sh|py|mjs))(?![A-Za-z0-9_./-])")
 HEADING = re.compile(r"^(#+) (.*)$")
 
 # 规矩之前写的页：目录名 -> {"dirs": 「复现」一节没写到的 /tmp 目录, "why": 为什么现在补不了}。
@@ -85,7 +89,7 @@ def page_scripts(page):
     if readme.is_file():
         text = readme.read_text(encoding="utf-8", errors="replace")
         section = reproduce_section(text)
-        for name in set(NAMED.findall(section if section is not None else text)):
+        for name in set(NAMED.findall(section if section is not None else text)) | set(BARE.findall(section if section is not None else text)):
             for sub in ("patches", "scripts"):
                 if (page / sub / name).is_file():
                     out.add(page / sub / name)
@@ -235,6 +239,9 @@ def test_checker_on_a_made_up_page(tmp_path):
     readme.write_text("# m99\n\n## 复现\n\n要 /tmp/r32-run 在。\npython3 patches/mk99.py .\n", encoding="utf-8")
     assert undisclosed(page) == {"r3": ["mk99.py"]}
     (page / "patches" / "mk99.py").write_text('R = "/tmp/r99-run/"\nD = "/tmp/made-up.XXXXXX"\n', encoding="utf-8")
+    # 只写文件名点到的脚本也算（复查 review46-2 的 C7）：eval-99.sh 在这一页的 scripts/ 下；rerun-9.sh 没被点到，不算
+    readme.write_text("# m99\n\n## 复现\n\npython3 mk99.py .   # 要 /tmp/r99-run 在\nbash eval-99.sh\n", encoding="utf-8")
+    assert undisclosed(page) == {"bot-demo-099": ["eval-99.sh"]}
     # 没有「复现」两个字的页：查整个 README
     readme.write_text("# m99\n\n没有「复现」两个字的页：查整个 README。原件在 /tmp/r99-run。\n", encoding="utf-8")
     assert undisclosed(page) == {}

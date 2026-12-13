@@ -26,7 +26,7 @@ def only(ls, pre):
 def dl(ls, key): return only(ls, key)[len(key):].strip()          # 驱动输出里的「键：值」
 # 这一笔自己的脚本、说明和输出：原件在 /tmp/r45-run。在就以它为准（--write 的时候入库；只比对的时候要逐字节相同），不在就只用树里入库的那一份（K-086 说的回退）。
 OWN = {"patches/" + n: W + n for n in ("mk37.py", "docs-r45a.py", "build-53.sh", "verify-r43.sh", "msg-r45a.txt", "patch-mk-old.py", "old-gen-probe.sh",
-                                        "k086-mutate.py", "k086-regen.sh", "pre-merge-80.sh", "patch-test2.py", "patch-test2b.py", "patch-test2c.py", "patch-readmes2.py", "patch-mk-exit.py", "patch-mk-exit-b.py", "patch-mk37d.py", "patch-mk37e.py", "patch-manager.py", "docs-r45b.py", "build-54.sh", "verify-r44.sh", "msg-r45b.txt")}
+                                        "k086-mutate.py", "k086-regen.sh", "pre-merge-80.sh", "patch-test2.py", "patch-test2b.py", "patch-test2c.py", "patch-readmes2.py", "patch-mk-exit.py", "patch-mk-exit-b.py", "patch-mk37d.py", "patch-mk37e.py", "patch-manager.py", "docs-r45b.py", "build-54.sh", "verify-r44.sh", "msg-r45b.txt", "patch-test3.py", "patch-mk37f.py", "docs-r45c.py", "build-55.sh", "verify-r45.sh", "msg-r45c.txt")}
 # 先红后绿的输出、四个文档守卫和第一遍全量的输出也是这一笔自己的东西：原件在 /tmp/r45-run，同样有回退。
 OWN.update({"tdd/red-first-version.out": W + "tdd-k086-red.out", "tdd/red-on-f86ad56a.out": W + "tdd/k086-red-on-f86ad56a.out", "tdd/green.out": W + "tdd/k086-green.out",
              "tdd/mutate.out": W + "tdd/k086-mutate.out", "tdd/mut-1-no-m28-row.out": W + "tdd/mut-1-no-m28-row.out", "tdd/mut-2-m34-readme-reverted.out": W + "tdd/mut-2-m34-readme-reverted.out",
@@ -34,6 +34,8 @@ OWN.update({"tdd/red-first-version.out": W + "tdd-k086-red.out", "tdd/red-on-f86
              "tdd/regen.out": W + "tdd/regen.out", "pytest-first.out": W + "pytest-a.txt",
              "tdd/scope2-red-on-ba8a23b7.out": W + "tdd/scope2-red-on-ba8a23b7.out", "tdd/scope2-green.out": W + "tdd/scope2-green.out", "tdd/m35-regen.out": W + "tdd/m35-regen.out",
              "tdd/exit-before.out": W + "tdd/exit-before.out", "tdd/exit-after.out": W + "tdd/exit-after.out",
+             "tdd/scope3-red-on-0a080610.out": W + "tdd/scope3-red-on-0a080610.out", "tdd/scope3-green.out": W + "tdd/scope3-green.out",
+             "reviews/review46-2.md": W + "review46-2.md", "reviews/review46-2-prompt.md": W + "review46-2-prompt.md",
              "reviews/review46-1.md": W + "review46-1.md", "reviews/review46-1-prompt.md": W + "review46-1-prompt.md", "reviews/first_version_probe.py": W + "first_version_probe.py",
              "premerge/driver.out": W + "premerge80.out", "premerge/pytest.txt": W + "premerge80/pytest.txt", "premerge/model-check.txt": W + "premerge80/model-check.txt",
              "premerge/doc-guards.txt": W + "premerge80/doc-guards.txt", "premerge/verify.txt": W + "premerge80/verify.txt", "premerge/sums.txt": W + "premerge80/sums.txt"})
@@ -187,7 +189,7 @@ WNEW = sorted(k for k in W1 if k not in KG); assert [k[:3] for k in WNEW] == ["m
 NADD = {k[:3]: len(W1[k]) for k in KG}; assert NADD == {"m23": 3, "m24": 9, "m25": 5, "m26": 24, "m27": 3, "m28": 9}, NADD
 NDW1 = sum(len(v) for v in W1.values())
 NOW = mod.gaps(); assert sorted(NOW) == sorted(KG) and sum(len(v) for v in NOW.values()) == 53, NOW
-NPAGES = len(mod.pages_with_scripts(mod.EVIDENCE)); assert NPAGES == 33, NPAGES
+NPAGES = len(mod.pages_with_scripts(mod.EVIDENCE)); assert NPAGES == 34, NPAGES      # 34：第三个提交补上只写文件名点到的脚本
 NPAGES1 = sorted(p.name[:3] for p in mod.EVIDENCE.iterdir() if p.is_dir() and (p / "patches").is_dir() and any(mod.SCRIPT.match(q.name) for q in (p / "patches").iterdir() if q.is_file()))
 assert NPAGES1 == ["m20", "m23", "m24", "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32", "m33", "m34", "m35", "m36", "m37"], NPAGES1      # 只认四类名字的时候要查的页
 S2R = own_rd("tdd/scope2-red-on-ba8a23b7.out").rstrip(NL).split(NL); S2RT = NL.join(S2R)
@@ -204,11 +206,15 @@ for k in EX:      # 改过的四份脚本：树里的和提交 ba8a23b7 里的�
     assert len(pg) == 1, (k, pg)
     assert 'sys.exit(1)      # 只比对而不一致' not in git("show", C1 + ":" + EVD + pg[0] + "/patches/mk" + k[1:] + ".py"), k
     assert 'sys.exit(1)      # 只比对而不一致：退出码不能是 0' in rd(ROOT + "/" + EVD + pg[0] + "/patches/mk" + k[1:] + ".py"), k
+RV2 = own_rd("reviews/review46-2.md").rstrip(NL).split(NL); assert RV2[0] == "通过；阻塞 0 条、不阻塞 10 条。" and len(RV2) == 86 and "## 二、不阻塞（10 条）" in NL.join(RV2) and all(("C%d" % i) in NL.join(RV2) for i in range(1, 11)), (RV2[0], len(RV2))
+RS2 = __import__("hashlib").sha256(open(W + "review46-2.md", "rb").read()).hexdigest()[:16]; assert RS2 == "929c7e07449a7199", RS2
+S3RT = own_rd("tdd/scope3-red-on-0a080610.out"); S3R = S3RT.rstrip(NL).split(NL)[-1]; assert S3R == "1 failed, 4 passed in 0.29s" and "'m37-stage-close-2026-12-12': {'bot-demo-047'" in S3RT, S3R
+S3G = own_rd("tdd/scope3-green.out").rstrip(NL).split(NL)[-1]; assert S3G.startswith("5 passed in "), S3G
+assert (len(ALLF), NM36, NM35, NDOC) == (40, 32, 2, 6), (len(ALLF), NM36, NM35, NDOC)      # 第 1 节的算式（复查 C2）
 RV = own_rd("reviews/review46-1.md").rstrip(NL).split(NL); assert RV[0] == "通过；阻塞 0 条、不阻塞 9 条。" and len(RV) == 134 and sum(1 for l in RV if l.startswith("## B")) == 9, (RV[0], len(RV))
 def sha16f(p): return hashlib.sha256(open(p, "rb").read()).hexdigest()[:16]
 RS = sha16f(W + "review46-1.md"); assert RS == "878d619f20531ce5", RS
 assert sha16f(W + "first_version_probe.py") == "614a9a2132183d2c" and sha16f(W + "review46-1-prompt.md") == "525a84cb6e7f95af"
-NM35 = len([f for f in git("diff", "--name-only", C1, "HEAD").split(NL) if f]) if False else 0      # 这一笔还没有提交，改动数在文档里写（docs-r45b.py）
 SRC = [("merge.txt", None), ("pr-merge.json", Q + "pr-merge-79.json"), ("pr-merge.txt", Q + "pr-merge-79.txt"), ("driver.out", Q + "postmerge79.out"),
        ("pytest.txt", P + "pytest.txt"), ("model-check.txt", P + "model-check.txt"), ("doc-guards.txt", P + "doc-guards.txt"), ("verify.txt", P + "verify.txt"),
        ("verify/verify.out", P + "verify/verify.out"), ("sums.txt", P + "sums.txt"), ("patches/post-merge-79.sh", Q + "post-merge-79.sh"),
@@ -282,9 +288,9 @@ A("**全量。** 带着这条守卫的第一遍全量（施工的检出里，六
 A("")
 A("## 3b. 只读审查之后的加固（review46-1 的 B1、B2、B3、B9；第二个提交）")
 A("")
-A("整段只读审查的结论在 " + T("reviews/review46-1.md") + "（134 行，sha256 前 16 位 " + T(RS) + "；任务书 " + T("reviews/review46-1-prompt.md") + "）：通过，阻塞 0 条、不阻塞 9 条。和这一页有关的三条，处置如下；其余几条改在六个文档里（work/LOG.md 第 45 轮「处置」一段）。")
+A("整段只读审查的结论在 " + T("reviews/review46-1.md") + "（134 行，sha256 前 16 位 " + T(RS) + "；任务书 " + T("reviews/review46-1-prompt.md") + "）：通过，阻塞 0 条、不阻塞 9 条。和这一页有关的四条，处置如下；其余几条改在六个文档里（work/LOG.md 第 45 轮「处置」一段）。")
 A("")
-A("**B1 范围放宽。** 第一版只认四类名字，" + T("accept-run.sh") + "、" + T("rerun-*.sh") + " 这些 README 的「复现」其实叫人重跑的脚本没人管，更新说明里「不会再卡在没写的目录上」说满了。第二个提交把范围放宽成：「复现」一节的命令行点到的脚本（放在这一页的 " + T("patches/") + " 或 " + T("scripts/") + " 下）也查；写没写到按名字的前后界算；注释行里提到的、通配的、mktemp 模板不算读（" + T("patches/patch-test2.py") + "、" + T("patches/patch-test2b.py") + "、" + T("patches/patch-test2c.py") + "）。只认四类名字的时候要查 " + str(len(NPAGES1)) + " 页（m20、m23 到 m37），现在 " + str(NPAGES) + " 页。把第二版的测试原样放到第一个提交的树上跑（" + T("tdd/scope2-red-on-ba8a23b7.out") + "）：2 failed、3 passed（红在「最新的两页」和「表外的页」那两条；表和树一致那一条是绿的，因为表里已经加上了新缺的目录），" + str(len(W1)) + " 页、" + str(NDW1) + " 处——表里的六页各多出新缺的目录（" + "、".join(T(k) + " " + str(NADD[k]) + " 处" for k in ["m23", "m24", "m25", "m26", "m27", "m28"]) + "），另有四页是表里没有的：" + "、".join(T(x[:3]) + " " + str(len(W1[x])) + " 处" for x in WNEW) + "。")
+A("**B1 范围放宽。** 第一版只认四类名字，" + T("accept-run.sh") + "、" + T("rerun-*.sh") + " 这些 README 的「复现」其实叫人重跑的脚本没人管，更新说明里「不会再卡在没写的目录上」说满了。第二个提交把范围放宽成：「复现」一节的命令行点到的脚本（放在这一页的 " + T("patches/") + " 或 " + T("scripts/") + " 下）也查；写没写到按名字的前后界算；注释行里提到的、通配的、mktemp 模板不算读（" + T("patches/patch-test2.py") + "、" + T("patches/patch-test2b.py") + "、" + T("patches/patch-test2c.py") + "）。只认四类名字的时候要查 " + str(len(NPAGES1)) + " 页（m20、m23 到 m37），现在 " + str(NPAGES) + " 页（第二个提交放宽之后是 33 页，复查补上只写文件名点到的脚本之后 34 页）。把第二版的测试原样放到第一个提交的树上跑（" + T("tdd/scope2-red-on-ba8a23b7.out") + "）：2 failed、3 passed（红在「最新的两页」和「表外的页」那两条；表和树一致那一条是绿的，因为表里已经加上了新缺的目录），" + str(len(W1)) + " 页、" + str(NDW1) + " 处——表里的六页各多出新缺的目录（" + "、".join(T(k) + " " + str(NADD[k]) + " 处" for k in ["m23", "m24", "m25", "m26", "m27", "m28"]) + "），另有四页是表里没有的：" + "、".join(T(x[:3]) + " " + str(len(W1[x])) + " 处" for x in WNEW) + "。")
 A("")
 A("四页当场补齐：" + T("m7-verdict") + "、" + T("m8") + "、" + T("m22") + " 的 README 是手写的，各补一句（" + T("patches/patch-readmes2.py") + "；" + T("m8") + " 的 " + T("scripts/eval-049.sh") + " 读 /tmp 下的 bot-demo-049、dsbot-trial-049 两个目录，还借 bot-demo-047 的运行时；" + T("m22") + " 的 " + T("patches/rerun2.sh") + " 写死 bot-demo-047；" + T("m7-verdict") + " 的 " + T("scripts/negmatrix.sh") + " 自己建 negmatrix-nope 这个目录（/tmp 下）、每次先 rm -rf 它）；" + T("m35") + " 的 README 是 " + T("mk35.py") + " 生成的，脚本补一句、重出（" + T("tdd/m35-regen.out") + "：" + T(M35[0]) + "）。表里六页每一行加上新缺的目录（现在 " + str(NKG) + " 页、" + str(NKD) + " 处）。补完 " + T(GS2N) + "（" + T("tdd/scope2-green.out") + "）。")
 A("")
@@ -292,7 +298,17 @@ A("**B2 这一页自己漏写的三个目录。** " + T("patches/k086-regen.sh")
 A("")
 A("**B3 更正。** 第 3 节「红」那一段原来写「其中 4 页是误报」，不对：整页误报的只有 m31，另五页是多报了几处，m33 没有多报（审查者用 " + T("reviews/first_version_probe.py") + " 把第一版的查法复原、逐页数出来的：13 页 73 处 = 58 + 15）。已改，记 H-289。")
 A("")
-A("**B9 第 3 条 四份生成脚本的退出码。** " + "、".join(T(x + "/patches/mk" + x + ".py") for x in EX) + " 只比对而不一致的时候原来打印「这一页写了」、退出码 0——单独照 README 跑、只看退出码的人会被骗（入库的核对脚本认的是「这一页和重出来的一样」那一句，拦得住）。改成和 " + T("mk29.py") + " 一样：不带 --write 而不一致就打印「和重出来的不一样」、" + T("sys.exit(1)") + "（" + T("patches/patch-mk-exit.py") + "、" + T("patches/patch-mk-exit-b.py") + "；/tmp 下重出用的原件一起改）。实证：给每页的 README 临时加一行再只比对——改之前四份都是 rc=0（" + T("tdd/exit-before.out") + "），改之后四份都是 rc=1，还原之后都是 rc=0（" + T("tdd/exit-after.out") + "）。四页的 README 没变，只换了脚本和清单；" + T("patches/k086-regen.sh") + " 还是 PASS。")
+A("**B9 第 3 条 四份生成脚本的退出码。** " + "、".join(T(x + "/patches/mk" + x[1:] + ".py") for x in EX) + " 只比对而不一致的时候原来打印「这一页写了」、退出码 0——单独照 README 跑、只看退出码的人会被骗（入库的核对脚本认的是「这一页和重出来的一样」那一句，拦得住）。改成和 " + T("mk29.py") + " 一样：不带 --write 而不一致就打印「和重出来的不一样」、" + T("sys.exit(1)") + "（" + T("patches/patch-mk-exit.py") + "、" + T("patches/patch-mk-exit-b.py") + "；/tmp 下重出用的原件一起改）。实证：给每页的 README 临时加一行再只比对——改之前四份都是 rc=0（" + T("tdd/exit-before.out") + "），改之后四份都是 rc=1，还原之后都是 rc=0（" + T("tdd/exit-after.out") + "）。四页的 README 没变，只换了脚本和清单；" + T("patches/k086-regen.sh") + " 还是 PASS。")
+A("")
+A("## 3c. 复查（review46-2）的处置（第三个提交）")
+A("")
+A("第二个提交请同一位审查者复查，结论在 " + T("reviews/review46-2.md") + "（86 行，sha256 前 16 位 " + T(RS2) + "；任务书 " + T("reviews/review46-2-prompt.md") + "）：通过；阻塞 0 条、不阻塞 10 条。九条的处置属实八条，B1、B8、B9 第 2 条部分属实。十条都在第三个提交处置；和这一页有关的是：")
+A("")
+A("- **C2 这一页第 1 节的算式。** 原来是「40 = m36 32 + m35 0 + 6」，加起来不对：" + T("patches/mk37.py") + " 里留了一行死代码把算好的 m35 改动数盖成 0（H-296）。删掉，重出；文档脚本里加了一条断言。")
+A("- **C7 守卫只认带目录前缀的写法。** 只写文件名点到的脚本不在范围。第三个提交补上（" + T("BARE") + " 正则，文件要在这一页的 " + T("patches/") + " 或 " + T("scripts/") + " 下）：要查的页 " + str(NPAGES) + " 页，表没变。第三版的测试放到第二个提交的树上跑是 " + T(S3R) + "——红在这一页自己的 " + T("docs-r45b.py") + "，它生成的幻觉日志那一行写着那个目录的全名；改掉那一行文字之后 " + T(S3G) + "（" + T("tdd/scope3-red-on-0a080610.out") + "、" + T("tdd/scope3-green.out") + "）。" + T("docs-r45b.py") + " 因此改了一处文字，六个文档重放了一遍。")
+A("- **C3、C8、C9 测试的说明和这一页里的三处。** 测试的说明里留着占位没填；3b 节「四份生成脚本的退出码」那一句把文件名拼错；3b 节开头写「三条」，实为四条。都改了（H-297）。")
+A("- **C1、C4、C5、C6、C10 改在六个文档、阶段报告和交接里**（" + T("work/LOG.md") + " 第 45 轮「复查」一段）。")
+A("- **顺带看到的**：" + T("work/tickets/receipts/T28b.md") + " 里一段没合并干净的冲突块（第 27 到 43 行：HEAD 一侧 14 行、feat/T28b 一侧是空的；2026-11 的回执）——保留 HEAD 一侧，删三行标记（复查只看到末尾的两行，其实上面还有一行）。")
 A("")
 A("## 4. 没做的")
 A("")
@@ -321,7 +337,11 @@ DESC = {"merge.txt": "合并记录（脚本用 git 和 gh 的记录生成）", "
          "tdd/exit-before.out": "四份生成脚本改之前：README 多一行，退出码还是 0", "tdd/exit-after.out": "四份生成脚本改之后：退出码 1，还原之后 0",
          "reviews/review46-1.md": "整段只读审查的结论（审查者写的；原件在 /tmp/r45-review，这里留一份）", "reviews/review46-1-prompt.md": "审查任务书", "reviews/first_version_probe.py": "审查者复原第一版查法的脚本（B3 的证据）",
          "patch-mk37d.py": "给 mk37.py 加 3b 节和第二个提交的事实", "patch-mk37e.py": "给 mk37.py 加第二个提交的脚本和「复现」", "patch-manager.py": "经理的两份文件改准之后放进树",
-         "docs-r45b.py": "第二个提交的文档脚本", "build-54.sh": "第二个提交的入库脚本", "verify-r44.sh": "第二个提交的核对脚本（六个文档退回 ba8a23b7 重放）", "msg-r45b.txt": "第二个提交的提交说明"}
+         "docs-r45b.py": "第二个提交的文档脚本（第三个提交改了一处文字）", "build-54.sh": "第二个提交的入库脚本", "verify-r44.sh": "第二个提交的核对脚本（六个文档退回 ba8a23b7 重放）", "msg-r45b.txt": "第二个提交的提交说明",
+         "patch-test3.py": "守卫第三次改（占位填上、裸名字点到的脚本也算）", "patch-mk37f.py": "给 mk37.py 删死代码、加 3c 节", "docs-r45c.py": "第三个提交的文档脚本",
+         "build-55.sh": "第三个提交的入库脚本", "verify-r45.sh": "第三个提交的核对脚本（依次重放 r45b、r45c）", "msg-r45c.txt": "第三个提交的提交说明",
+         "tdd/scope3-red-on-0a080610.out": "第三版的守卫在第二个提交的树上跑（红在 m37）", "tdd/scope3-green.out": "第三版补完之后的绿",
+         "reviews/review46-2.md": "复查的结论（审查者写的；原件在 /tmp/r45-review，这里留一份）", "reviews/review46-2-prompt.md": "复查任务书"}
 A("| 文件 | 是什么 |")
 A("|---|---|")
 for rel, src in SRC:
@@ -339,6 +359,7 @@ A("bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/old-
 A("bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/post-merge-79.sh f86ad56a   # 第 2 节整个再跑一遍（约 5 分钟；会开游离检出 /tmp/bot-wt/r45pm79、写 /tmp/r44-run/postmerge79/——会把这一遍的原件盖掉，要留就先拷走）")
 A("bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/pre-merge-80.sh ba8a23b7   # 第 2b 节整个再跑一遍（约 5 分钟；会开游离检出 /tmp/bot-wt/r46pm80、写 /tmp/r45-run/premerge80/——会把这一遍的原件盖掉，要留就先拷走）")
 A("bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/verify-r44.sh . /tmp/m37-verify   # 第二个提交的核对：六个文档退回 ba8a23b7，重放 docs-r45b.py（先严跑再干跑），要和提交里的逐字节相同；m37 重出一样；守卫 5 passed、k086-regen.sh、全部清单、阶段报告和交接在")
+A("bash work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/verify-r45.sh . /tmp/m37-verify   # 第三个提交的核对：六个文档退回 ba8a23b7，依次重放 docs-r45b.py、docs-r45c.py，要和提交里的逐字节相同；m37 重出一样；守卫、k086-regen.sh、全部清单、阶段报告、交接、T28b 的回执")
 A(FENCE)
 A("")
 A("m37 里的文件重出：" + T("python3 work/p10-product-polish/evidence/m37-stage-close-2026-12-12/patches/mk37.py .") + "（不带 --write 只比对）。")

@@ -33,8 +33,8 @@ step $M38 严跑 docs-r46a "已写 7 个文件；已改 22、新加 4、已有 0
 step $M38 干跑 docs-r46a "干跑 7 个文件；已改 0、新加 0、已有 26"
 step $M39 严跑 docs-r47a "已写 7 个文件；已改 17、新加 4、已有 0"
 step $M39 干跑 docs-r47a "干跑 7 个文件；已改 0、新加 0、已有 21"
-step $M40 严跑 docs-r48a "已写 6 个文件；已改 12、新加 4、已有 0"
-step $M40 干跑 docs-r48a "干跑 6 个文件；已改 0、新加 0、已有 16"
+step $M40 严跑 docs-r48a "已写 6 个文件；已改 18、新加 4、已有 0"
+step $M40 干跑 docs-r48a "干跑 6 个文件；已改 0、新加 0、已有 22"
 if git diff --quiet HEAD -- $DOCS $MGR; then echo "六个文档、阶段报告、交接、T28b 的回执和提交里的逐字节相同" | tee -a "$O/verify.out"; else echo "六个文档、阶段报告、交接、T28b 的回执和提交里的不一样" | tee -a "$O/verify.out"; ok=0; fi
 echo "m37 重出（第一次，只比对）：rc=$r37；$(tail -n 1 "$O/mk37-first.out")" | tee -a "$O/verify.out"
 grep -qF "m37 重出（第一次，只比对）：rc=0；这一页和重出来的一样" "$O/verify.out" || ok=0

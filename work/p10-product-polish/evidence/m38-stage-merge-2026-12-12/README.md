@@ -4,7 +4,7 @@
 
 1. **PR #80 合并。** 合并提交 `7ef6e23e`（gh 记的 mergedAt 是 2026-12-13T01:47:26Z，就是当地的 20:47:26；父提交 `f86ad56a`（主线，PR #79 的合并提交）和 `8ddf36e5`（PR #80 的头）；树和 `8ddf36e5` 的相同；`merge.txt`）。合并那一下只留下退出码那一行（`pr-merge.txt`；gh 自己的输出没有留）。PR 一共三个提交（`8ddf36e5`、`0a080610`、`ba8a23b7`），相对 `f86ad56a` 改了 108 个文件：证据目录里 97 个，六个文档 6 个，`work/` 下四份 4 个（交接、阶段报告、`LEARNINGS.md`、`T28b.md` 的回执），测试 1 个（`scripts/tests/evidence_readme_sources_test.py`）。
 2. **合并后回测（在 `7ef6e23e` 的干净检出上，`20:47:56` 起跑、`20:51:49` 收）。** 全量 `483 passed, 11 subtests passed in 218.65s (0:03:38)`，rc=0（`pytest.txt`）；model_check `pass=15 fail=0`（`model-check.txt`）；四个文档守卫 `42 passed in 2.43s`（`doc-guards.txt`）；m37 入库的核对脚本 `verify-r45.sh` PASS（`verify.txt`）；48 个带清单的证据目录 `sha256sum -c` 都是 rc=0（`sums.txt`）；`POST-MERGE RESULT: PASS`（`driver.out`）。合并提交的树和 `8ddf36e5` 的相同，所以这些数也就是 `8ddf36e5` 的数。
-3. **入库的验收清单没有重跑。** 相对 `f86ad56a` 的改动只有上面那四类（第 3 节），验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些；清单在 `f095e31f` 上跑过两遍，都是 14 步一致（m35）。
+3. **入库的验收清单没有重跑。** 相对 `f86ad56a` 的改动只有上面那四类（第 3 节），验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些；清单在 `4eedec91` 上跑过两遍，都是 14 步一致（m35）。
 
 产品代码、安装器、教程、判据脚本都没动，`scripts/`、`app/` 里只多了一条文档守卫的测试。这一页是第 45 轮收尾那一笔（PR #81）的证据：PR #80 自己的内容（证据页 m37、整段只读审查 review46-1、复查 review46-2 和它们的处置）见 `work/p10-product-polish/evidence/m37-stage-close-2026-12-12/README.md`；第三次复查（review46-3）和它四条残留的处置在第 4 节。读数都是脚本（`patches/mk38.py`）从输出文件和 git 里读出来的；每一节写明在哪里、由谁跑的。
 
@@ -28,11 +28,11 @@
 
 ### 2b. 最后一个提交合并之前的整遍（`8ddf36e5` 的干净检出上）
 
-PR #80 的第三个提交 `8ddf36e5` 推上去之后、请第三次复查的同时跑的（驱动 `patches/pre-merge-80c.sh`；这一份只读，不在这一页重跑）：全量 `483 passed, 11 subtests passed in 219.42s (0:03:39)`（`20:39:04` 起跑，`8.14 8.01 7.92`）；model_check `pass=15 fail=0`；四个文档守卫 `42 passed in 2.85s`；`verify-r45.sh` PASS；48 个目录的清单 rc=0；相对 `0a080610` 的改动里 `scripts/`、`app/` 只有那一条测试，不在证据目录、六个文档、那一条测试、三份工作文件和 T28b 的回执里的改动数 0；`20:39:04` 起跑、`20:42:59` 收（负载 `9.31 8.59 8.15`）。原件在 `premerge/`（`premerge/driver.out`、`premerge/pytest.txt`、`premerge/model-check.txt`、`premerge/doc-guards.txt`、`premerge/verify.txt`、`premerge/sums.txt`）。合并提交的树和 `8ddf36e5` 相同，这一遍的读数和第 2 节是同一个树上的两遍。
+PR #80 的第三个提交 `8ddf36e5` 推上去之后、请第三次复查的同时跑的（驱动 `patches/pre-merge-80c.sh`；这一份只读，不在这一页重跑）：全量 `483 passed, 11 subtests passed in 219.42s (0:03:39)`（`20:39:04` 起跑，`8.14 8.01 7.92`）；model_check `pass=15 fail=0`；四个文档守卫 `42 passed in 2.85s`；`verify-r45.sh` PASS；48 个目录的清单 rc=0；相对 `0a080610` 的改动里 `scripts/`、`app/` 只有那一条测试，不在证据目录、六个文档、那一条测试、三份工作文件和 T28b 的回执里的改动数 0；`20:39:04` 起跑、`20:42:59` 收（负载 `9.31 8.59 8.15`）。原件在 `premerge/`（`premerge/driver.out`、`premerge/pytest.txt`、`premerge/model-check.txt`、`premerge/doc-guards.txt`、`premerge/verify.txt`、`premerge/sums.txt`）。合并提交的树和 `8ddf36e5` 相同，这一遍的读数和第 2 节是同一个树上的两遍。原件的抬头（`premerge/pytest.txt` 第 1 行和驱动里对应的那一行）把 `8ddf36e5` 写成「PR #80 的第二个提交」——那一份驱动是照第二个提交那一遍改的，抬头没有跟着改；实际是第三个提交（第四次核对 review46-4 指出）。原件不改。
 
 ## 3. 验收清单没有重跑的依据
 
-相对 `f86ad56a` 的全部改动只有四类：证据目录 97 个文件、六个文档 6 个、`work/` 下四份（`work/LEARNINGS.md`、`work/HANDOFF.md`、`work/p10-product-polish/STAGE-REPORT-2026-12-12.md`、`work/tickets/receipts/T28b.md`）、一条测试（`scripts/tests/evidence_readme_sources_test.py`）——共 108 个，`patches/mk38.py` 里有断言。验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些（清单第 1 步是全量 pytest，里面的文档守卫读六个文档和证据页、evidence_checksums_test 读证据目录的清单——那一步在合并提交上跑过了，就是第 2 节的全量）。验收清单（m15 的 `scripts/accept.sh`）和演示脚本（`scripts/demo/demo-run.sh`）调到的脚本在这几个目录里：`m1-clean-install-2026-12-09`、`m1-main-path-2026-12-09`、`m15-wait-window-2026-12-09`、`m2-idle-look-2026-12-08`、`m2-ui-footprint-2026-12-08`、`m3-crash-recovery-2026-12-08`、`m3-fault-injection-2026-12-08`；这些目录和 `scripts/demo` 相对 `f86ad56a` 一个文件都没改（`patches/mk38.py` 里也有断言）。清单上一次整遍跑是 PR #77 合并之后在 `f095e31f` 上的两遍，都是 14 步一致（m35 的第 3 节和第 4 节）。要重跑的话，用 m35 入库的 `accept-run.sh`（要 key、要起界面，约 25 分钟；用法见 m35 的 README「复现」）。
+相对 `f86ad56a` 的全部改动只有四类：证据目录 97 个文件、六个文档 6 个、`work/` 下四份（`work/LEARNINGS.md`、`work/HANDOFF.md`、`work/p10-product-polish/STAGE-REPORT-2026-12-12.md`、`work/tickets/receipts/T28b.md`）、一条测试（`scripts/tests/evidence_readme_sources_test.py`）——共 108 个，`patches/mk38.py` 里有断言。验收清单的第 2 到 12 步、它调的脚本和演示脚本都不读这些（清单第 1 步是全量 pytest，里面的文档守卫读六个文档和证据页、evidence_checksums_test 读证据目录的清单——那一步在合并提交上跑过了，就是第 2 节的全量）。验收清单（m15 的 `scripts/accept.sh`）和演示脚本（`scripts/demo/demo-run.sh`）调到的脚本在这几个目录里：`m1-clean-install-2026-12-09`、`m1-main-path-2026-12-09`、`m15-wait-window-2026-12-09`、`m2-idle-look-2026-12-08`、`m2-ui-footprint-2026-12-08`、`m3-crash-recovery-2026-12-08`、`m3-fault-injection-2026-12-08`；这些目录和 `scripts/demo` 相对 `f86ad56a` 一个文件都没改（`patches/mk38.py` 里也有断言）。清单上一次整遍跑是 PR #77 合并之后在 `4eedec91` 上的两遍，都是 14 步一致（m35 的第 3 节和第 4 节）。要重跑的话，用 m35 入库的 `accept-run.sh`（要 key、要起界面，约 25 分钟；用法见 m35 的 README「复现」）。
 
 ## 4. 第三次复查（review46-3，在 `8ddf36e5` 上）和它的处置
 
@@ -47,9 +47,13 @@ PR #80 的第三个提交 `8ddf36e5` 推上去之后、请第三次复查的同�
 | N3 | 更新说明里「m37 的 README 里两处错」，实为三处（C2、C8、C9） | 改成三处；记 H-302 |
 | N4 | m37 的 3c 节「docs-r45b.py 改了一处文字」，实际四处（为守卫改的一处，跟着 34 页和更新说明的说法改的三处） | m37 的 3c 节和 work/LOG.md 那一句改成四处（m37 的生成脚本 `patches/patch-mk37g.py` 改，重出）；记 H-302 |
 
+### 4b. 第四次核对（review46-4，在这一笔的第一个提交 `e1f4c624` 上；新请的一位）
+
+这一笔的第一个提交推上去之后请的核对（上一位审查者这次上下文用满了、没有看完，换了一位新请的；任务书 `reviews/review46-4-prompt.md`，23 行，sha16 `c653c5c86c846fb1`；结论 `reviews/review46-4.md`，74 行，sha16 `79d5418b4c52c4fe`）：通过；阻塞 0 条、不阻塞 10 条（新错 7、残留 3）。它核过：N1 到 N4 的处置；`merge.txt` 和 git 一致，这一页 26 个文件和原件 sha256 相同；m37 三个脚本的改法没有改变以前的文档——在干净克隆里用改过的 `docs-r45b.py`、`docs-r45c.py` 重放，九个文件和 `8ddf36e5` 逐字节相同；`verify-r46.sh` PASS；幻觉日志 302 条的分类对；`scripts/`、`app/` 一个文件没动，新增行的凭证扫描 0 命中。十条的处置（第二个提交）：`work/LOG.md` 里 PR #80 改动分类的两个数抄反（六个文档、work/ 下四份）；PLAN 的「主工作区快进」那一行没做的事打了勾；这一页把验收清单上一遍所在的提交写成 PR #78 的合并提交（实为 PR #77 的 `4eedec91`）；`work/LOG.md` 两处指错（「同 m37 第 3 节」、「读数记在 PLAN 那一行里」）；ACCEPTANCE 表头多一个右括号；这一页没有点出原件抬头的错（2b 节末尾）；交接的待办第 1 条和阶段报告里两处没跟上 PR #80 合并；`patches/pre-merge-81.sh` 里照抄来的旧话。记 H-303 到 H-305。
+
 ## 5. 没做的
 
-- 入库的验收清单、演示 3 遍、20 单元没有重跑（PR #80 没动代码、判据脚本和清单）。
+- 入库的验收清单、演示 3 遍、20 单元没有重跑（PR #80 和这一笔都没动代码、判据脚本和清单）。
 - 主工作区还没有快进到 `7ef6e23e`（另一个会话的暂存区里还有文件）。
 - 要用户拍板的 11 条和 M1 出口的补审还没有问清（三条已经在等答复）。
 - K-055 的三个数是审查者数的，作者没有再数。
@@ -85,6 +89,11 @@ PR #80 的第三个提交 `8ddf36e5` 推上去之后、请第三次复查的同�
 | `patches/msg-r46a.txt` | 这一笔的提交说明 |
 | `patches/patch-mk37g.py` | 给 m37 的生成脚本改 3c 节那一句（复查的 N4） |
 | `patches/pre-merge-81.sh` | 这一笔合并之前那一遍的驱动（读数写在 PR #81 的正文里，不进这一页） |
+| `patches/build-57.sh` | 这一笔第二个提交的入库脚本（在 e1f4c624 上跑；其余同 build-56.sh） |
+| `patches/msg-r46b.txt` | 这一笔第二个提交的提交说明 |
+| `patches/patch-2.py` | 第二次提交要改的那几处（改 mk38.py、pre-merge-81.sh、docs-r46a 的正文） |
+| `reviews/review46-4.md` | 第四次核对的结论（在这一笔的第一个提交上，新请的一位；4b 节；原件在 /tmp/r46-run，不在时只用树里的这一份） |
+| `reviews/review46-4-prompt.md` | 第四次核对的任务书 |
 
 ## 复现
 

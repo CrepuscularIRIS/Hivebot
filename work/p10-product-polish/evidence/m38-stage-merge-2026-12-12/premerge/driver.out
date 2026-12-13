@@ -1,0 +1,11 @@
+scripts/ app/ 相对 0a080610 的改动：[ 1 file changed, 12 insertions(+), 5 deletions(-)]
+scripts/、app/ 里相对 0a080610 改了的文件：[scripts/tests/evidence_readme_sources_test.py ]
+相对 0a080610 改了的文件里，不在证据目录、六个文档、那一条测试、这一笔的三份工作文件（LEARNINGS、交接、阶段报告）和 T28b 的回执里的个数：0（0 就是清单不用重跑的依据）
+全量：483 passed, 11 subtests passed in 219.42s (0:03:39) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：42 passed in 2.85s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: PASS verify-r45 rc=0 
+清单：48 个目录 rc=0
+检出是否干净：[] 负载 9.31 8.59 8.15 20:42:59
+PRE-MERGE RESULT: PASS
+driver rc=0

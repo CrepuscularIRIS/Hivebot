@@ -189,8 +189,8 @@ WNEW = sorted(k for k in W1 if k not in KG); assert [k[:3] for k in WNEW] == ["m
 NADD = {k[:3]: len(W1[k]) for k in KG}; assert NADD == {"m23": 3, "m24": 9, "m25": 5, "m26": 24, "m27": 3, "m28": 9}, NADD
 NDW1 = sum(len(v) for v in W1.values())
 NOW = mod.gaps(); assert sorted(NOW) == sorted(KG) and sum(len(v) for v in NOW.values()) == 53, NOW
-NPAGES = len(mod.pages_with_scripts(mod.EVIDENCE)); assert NPAGES == 34, NPAGES      # 34：第三个提交补上只写文件名点到的脚本
-NPAGES1 = sorted(p.name[:3] for p in mod.EVIDENCE.iterdir() if p.is_dir() and (p / "patches").is_dir() and any(mod.SCRIPT.match(q.name) for q in (p / "patches").iterdir() if q.is_file()))
+NPAGES = len([p for p in mod.pages_with_scripts(mod.EVIDENCE) if int(p.name[1:p.name.index("-")]) <= 37]); assert NPAGES == 34, NPAGES      # 34：第三个提交补上只写文件名点到的脚本；只数到这一页，后面再加页不改变这里的数（收尾那一笔改的）
+NPAGES1 = sorted(p.name[:3] for p in mod.EVIDENCE.iterdir() if p.is_dir() and (p / "patches").is_dir() and int(p.name[1:p.name.index("-")]) <= 37 and any(mod.SCRIPT.match(q.name) for q in (p / "patches").iterdir() if q.is_file()))
 assert NPAGES1 == ["m20", "m23", "m24", "m25", "m26", "m27", "m28", "m29", "m30", "m31", "m32", "m33", "m34", "m35", "m36", "m37"], NPAGES1      # 只认四类名字的时候要查的页
 S2R = own_rd("tdd/scope2-red-on-ba8a23b7.out").rstrip(NL).split(NL); S2RT = NL.join(S2R)
 assert "2 failed, 3 passed" in S2R[-1] and all("'" + k in S2RT for k in WNEW), S2R[-1]
@@ -305,7 +305,7 @@ A("")
 A("第二个提交请同一位审查者复查，结论在 " + T("reviews/review46-2.md") + "（86 行，sha256 前 16 位 " + T(RS2) + "；任务书 " + T("reviews/review46-2-prompt.md") + "）：通过；阻塞 0 条、不阻塞 10 条。九条的处置属实八条，B1、B8、B9 第 2 条部分属实。十条都在第三个提交处置；和这一页有关的是：")
 A("")
 A("- **C2 这一页第 1 节的算式。** 原来是「40 = m36 32 + m35 0 + 6」，加起来不对：" + T("patches/mk37.py") + " 里留了一行死代码把算好的 m35 改动数盖成 0（H-296）。删掉，重出；文档脚本里加了一条断言。")
-A("- **C7 守卫只认带目录前缀的写法。** 只写文件名点到的脚本不在范围。第三个提交补上（" + T("BARE") + " 正则，文件要在这一页的 " + T("patches/") + " 或 " + T("scripts/") + " 下）：要查的页 " + str(NPAGES) + " 页，表没变。第三版的测试放到第二个提交的树上跑是 " + T(S3R) + "——红在这一页自己的 " + T("docs-r45b.py") + "，它生成的幻觉日志那一行写着那个目录的全名；改掉那一行文字之后 " + T(S3G) + "（" + T("tdd/scope3-red-on-0a080610.out") + "、" + T("tdd/scope3-green.out") + "）。" + T("docs-r45b.py") + " 因此改了一处文字，六个文档重放了一遍。")
+A("- **C7 守卫只认带目录前缀的写法。** 只写文件名点到的脚本不在范围。第三个提交补上（" + T("BARE") + " 正则，文件要在这一页的 " + T("patches/") + " 或 " + T("scripts/") + " 下）：要查的页 " + str(NPAGES) + " 页，表没变。第三版的测试放到第二个提交的树上跑是 " + T(S3R) + "——红在这一页自己的 " + T("docs-r45b.py") + "，它生成的幻觉日志那一行写着那个目录的全名；改掉那一行文字之后 " + T(S3G) + "（" + T("tdd/scope3-red-on-0a080610.out") + "、" + T("tdd/scope3-green.out") + "）。" + T("docs-r45b.py") + " 因此改了四处文字——为守卫改的这一处，跟着 34 页和更新说明的说法改的三处（第三次复查 review46-3 的 N4）——六个文档重放了一遍。")
 A("- **C3、C8、C9 测试的说明和这一页里的三处。** 测试的说明里留着占位没填；3b 节「四份生成脚本的退出码」那一句把文件名拼错；3b 节开头写「三条」，实为四条。都改了（H-297）。")
 A("- **C1、C4、C5、C6、C10 改在六个文档、阶段报告和交接里**（" + T("work/LOG.md") + " 第 45 轮「复查」一段）。")
 A("- **顺带看到的**：" + T("work/tickets/receipts/T28b.md") + " 里一段没合并干净的冲突块（第 27 到 43 行：HEAD 一侧 14 行、feat/T28b 一侧是空的；2026-11 的回执）——保留 HEAD 一侧，删三行标记（复查只看到末尾的两行，其实上面还有一行）。")

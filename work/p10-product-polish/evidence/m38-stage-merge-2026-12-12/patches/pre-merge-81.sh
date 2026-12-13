@@ -4,7 +4,7 @@
 #   这一笔只动证据和文档（外加顺手改的阶段报告、交接）：入库的验收清单没有重跑（先核相对 7ef6e23e 的改动只落在这些里——
 #   验收清单、它调的脚本和演示脚本都不读这些；清单上一次整遍跑是 PR #77 合并之后，见 m35）。
 #   起跑之后不要动这个文件。
-# 用法：pre-merge-81.sh <提交>；输出在 /tmp/r46-run/premerge81/。哪一步失败不停，最后汇总裁决。
+# 用法：pre-merge-81.sh <提交>；输出在 /tmp/r45-run/premerge81/。哪一步失败不停，最后汇总裁决。
 set -u
 M="$1"; RUN=/tmp/r45-run/premerge81; mkdir -p "$RUN"
 cd /home/lingxufeng/bot || exit 2

@@ -2,8 +2,8 @@
 # 第 46 轮（PR #82）的核对：在干净检出里把六个文档退回 ba8a23b7（PR #80 的第一个提交）、阶段报告、交接、T28b 的回执退回 0a080610（第二个提交），
 # 依次重放 docs-r45b.py、docs-r45c.py、docs-r46a.py、docs-r47a.py（各先严跑再干跑），这九个文件要和提交里的逐字节相同；m37、m38、m39 重出一样；K-086 的守卫 5 passed、k086-regen.sh；
 # 带清单的证据目录都是 rc=0；这些文件里没有行首的合并冲突标记；最后还原。
-# 用法：verify-r47.sh <检出> <输出目录>（m37 重出要 /tmp/r45-run 在，m38 重出还要 /tmp/r46-run 在，m39 重出还要 /tmp/r47-run 在；k086-regen.sh 要的目录见 m37 的「复现」一节。
-#   这一笔自己的脚本的原件在 /tmp/r47-run：在就比，不在就只用树里的）
+# 用法：verify-r47.sh <检出> <输出目录>（m37 重出要 /tmp/r45-run 在；m38、m39 重出要 /tmp/r46-run 和 /tmp/r45-run 在——合并记录、回测的原件、两遍合并前整遍的驱动输出在 /tmp/r46-run，
+#   第二个提交那一遍的逐项原件在 /tmp/r45-run/premerge81/；k086-regen.sh 要的目录见 m37 的「复现」一节。这一笔自己的脚本的原件在 /tmp/r47-run，可省：在就比，不在就只用树里的）
 set -u
 R="$1"; O="$2"; mkdir -p "$O"; cd "$R" || exit 2
 ok=1
@@ -29,8 +29,8 @@ step $M37 严跑 docs-r45c "已写 9 个文件；已改 22、新加 2、已有 0
 step $M37 干跑 docs-r45c "干跑 9 个文件；已改 0、新加 0、已有 24"
 step $M38 严跑 docs-r46a "已写 7 个文件；已改 22、新加 4、已有 0"
 step $M38 干跑 docs-r46a "干跑 7 个文件；已改 0、新加 0、已有 26"
-step $M39 严跑 docs-r47a "已写 7 个文件；已改 15、新加 4、已有 0"
-step $M39 干跑 docs-r47a "干跑 7 个文件；已改 0、新加 0、已有 19"
+step $M39 严跑 docs-r47a "已写 7 个文件；已改 17、新加 4、已有 0"
+step $M39 干跑 docs-r47a "干跑 7 个文件；已改 0、新加 0、已有 21"
 if git diff --quiet HEAD -- $DOCS $MGR; then echo "六个文档、阶段报告、交接、T28b 的回执和提交里的逐字节相同" | tee -a "$O/verify.out"; else echo "六个文档、阶段报告、交接、T28b 的回执和提交里的不一样" | tee -a "$O/verify.out"; ok=0; fi
 echo "m37 重出（第一次，只比对）：rc=$r37；$(tail -n 1 "$O/mk37-first.out")" | tee -a "$O/verify.out"
 grep -qF "m37 重出（第一次，只比对）：rc=0；这一页和重出来的一样" "$O/verify.out" || ok=0

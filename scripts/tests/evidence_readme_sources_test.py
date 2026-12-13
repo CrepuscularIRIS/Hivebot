@@ -6,20 +6,29 @@ m36 的 mk36.py 读自己那一笔的脚本所在的 /tmp/r44-run（PR #79 只�
 一节没把这些目录写全，运行目录清掉之后，照「复现」做的人在干净检出里一跑核对脚本就失败——H-272 的防再犯只写在纸上，
 一个小时内又犯，所以落成工具。
 
-查什么：work/p10-product-polish/evidence 下每一页，patches/ 里名字是 mk*.py、ext-test*.py、verify-*.sh、bwrap-verify*.sh
-的脚本里出现的每一个 /tmp/<名字>，都要在 README.md 的「复现」一节里找得到（没有「复现」一节的页，就查整个 README）。
-mktemp 的模板（名字里带 XXXXXX）不算：那是脚本自己建的临时目录，不是要读的原件。脚本对原件有回退的页
-（原件不在就只用树里入库的那一份），「复现」一节也要写到这些目录——读的人要知道哪些东西在树的外面。
-别的脚本（build-*.sh 是当时的施工记录，accept-run.sh 是清单的驱动）不在内：README 不叫人重跑它们。
+查什么：work/p10-product-polish/evidence 下每一页，要查的脚本是两类。一是 patches/ 里名字是 mk*.py、ext-test*.py、
+verify-*.sh、bwrap-verify*.sh 的（重出这一页的脚本和核对脚本）；二是 README 的「复现」一节命令行里点到的别的脚本
+（比如 accept-run.sh、rerun-*.sh；放在这一页 scripts/ 下的也算，比如 m8 的 eval-049.sh）。这些脚本里出现的每一个
+/tmp/<名字>，都要在 README.md 的「复现」一节里找得到（没有「复现」一节的页，就查整个 README）。mktemp 的模板
+（名字里带 XXXXXX）不算：那是脚本自己建的临时目录，不是要读的原件。脚本对原件有回退的页（原件不在就只用树里
+入库的那一份），「复现」一节也要写到这些目录——读的人要知道哪些东西在树的外面。写没写到按名字的前后界算：
+脚本读 /tmp/r3、README 只写了 /tmp/r32-run，不算写到。
+查不到的两种，读的人自己留意：拼出来的路径（f"/tmp/{x}/…"、Path("/tmp") / x）看不见；脚本调到的别的脚本读什么
+不追（传递依赖）——post-merge-*.sh 调的 accept-run.sh 写死了 /tmp/bot-demo-047，这一句要靠各页 README 自己写。
+「复现」一节没有点到的脚本（build-*.sh 是当时的施工记录）不查。
 
 第 45 轮落成这条的时候，树里 12 页红、共 58 处。能补的六页当场补齐（m29、m30、m32、m33、m34 经各自的 mk 脚本重出；
 m20 的 README 不是脚本生成的，手补一句）；
 m23 到 m28 六页补不了：README 是各自的 mk 脚本生成的，而重出要读的原件已经清掉（old-gen-probe.sh 的输出在 m37 里），
 所以只记在 KNOWN_GAPS 里。表必须和树里实际缺的逐项一样：多一项、少一项都红——修好一页就从表里删掉那一行。
 新写的页不在这张表里，漏写就是红。
+同一次只读审查（review46-1 的 B1、B2）指出第一版范围比这里原先写的窄：只认四类名字，「复现」一节点到的
+accept-run.sh、rerun-*.sh 没人管；落成这一条守卫的 m37 自己的 k086-regen.sh 要读的三个目录就漏在「复现」外面，
+守卫照样绿。第二个提交把范围放宽成上面这样：__SCOPE2__
 
 写这条守卫时自己出的错：第一版把代码块里以井号开头的注释行当成标题，「复现」一节在第一条注释处就断了，
-四页好好的被报成缺目录（H-286）；所以 headings() 先跳过围栏代码块，下面有一条测试专门钉这件事。
+第一遍报出 13 页 73 处——整页误报的只有 m31，m26、m27、m28、m29、m30 另多报了 11 处，m33 没有多报（H-286、H-289）；
+所以 headings() 先跳过围栏代码块，下面有一条测试专门钉这件事。
 """
 import re
 from pathlib import Path
@@ -29,48 +38,63 @@ EVIDENCE = ROOT / "work" / "p10-product-polish" / "evidence"
 # 重出这一页的脚本和核对脚本。
 SCRIPT = re.compile(r"^(mk[a-z0-9-]*\.py|ext-test[a-z0-9-]*\.py|verify-[a-z0-9-]+\.sh|bwrap-verify[a-z0-9-]*\.sh)$")
 TMP = re.compile(r"/tmp/([A-Za-z0-9_.+-]+)")
+# 「复现」一节的命令行里点到的别的脚本：patches/xxx.sh、scripts/xxx.py。
+NAMED = re.compile(r"(?:patches|scripts)/([A-Za-z0-9_.-]+\.(?:sh|py|mjs))")
 HEADING = re.compile(r"^(#+) (.*)$")
 
 # 规矩之前写的页：目录名 -> {"dirs": 「复现」一节没写到的 /tmp 目录, "why": 为什么现在补不了}。
 # 为什么补不了（第 45 轮逐个只比对跑过，原件的运行目录已经清掉）：README 是 mk 脚本生成的，脚本重不出来。
 KNOWN_GAPS = {
     "m23-post-merge-regression-2026-12-11": {
-        "dirs": ["r36-postmerge", "r36-run"],
-        "why": "mk23.py 要读 /tmp/r36-postmerge/out，已经清掉",
+        "dirs": ["bot-demo-047", "r36-postmerge", "r36-run"],
+        "why": "mk23.py 要读 /tmp/r36-postmerge/out，已经清掉；accept-run.sh 写死了 /tmp/bot-demo-047 下的 0.4.7 AppImage",
     },
     "m24-criteria-residue-2026-12-11": {
-        "dirs": ["bot-r37-demo", "bot-r37-demo-d", "bot-r37-postmerge", "bot-r37-soak", "bot-r37-soak-f", "r32-run", "r37-review", "r37-run"],
-        "why": "mk24.py 要读 /tmp/bot-r37-soak/soak-out、mk25.py 要读 /tmp/bot-r37-postmerge，都清掉了",
+        "dirs": ["bot-demo-047", "bot-r37-demo", "bot-r37-demo-d", "bot-r37-postmerge", "bot-r37-soak", "bot-r37-soak-f", "r32-run", "r37-review", "r37-run"],
+        "why": "mk24.py 要读 /tmp/bot-r37-soak/soak-out、mk25.py 要读 /tmp/bot-r37-postmerge，都清掉了；accept-run.sh、demo-d.sh 写死了 /tmp/bot-demo-047",
     },
     "m25-post-merge-regression-2026-12-11": {
-        "dirs": ["bot-r37-postmerge", "bot-wt", "r32-run", "r37-run"],
-        "why": "mk25.py 要读 /tmp/bot-r37-postmerge（清掉了）；mk25readme.py 直接跑报 IndexError",
+        "dirs": ["bot-demo-047", "bot-r37-postmerge", "bot-wt", "r32-run", "r37-run"],
+        "why": "mk25.py 要读 /tmp/bot-r37-postmerge（清掉了）；mk25readme.py 直接跑报 IndexError；accept-run.sh 写死了 /tmp/bot-demo-047",
     },
     "m26-clone-source-2026-12-11": {
         "dirs": [
             "bot-r38-accept", "bot-r38-postmerge", "bot-r38-soak", "bot-r38i-accept", "bot-r38i-soak", "bot-r38k-accept",
-            "bot-r38k-soak", "bot-r38l-accept", "bot-r38n-accept", "bot-r38q-accept", "bot-r38q4-accept", "bot-r38t-accept",
-            "bot-r38t2-accept", "bot-wt", "r32-run", "r38-review2", "r38-review3", "r38-review4", "r38-review4-out",
+            "bot-demo-047", "bot-r38k-soak", "bot-r38l-accept", "bot-r38n-accept", "bot-r38q-accept", "bot-r38q4-accept", "bot-r38t-accept",
+            "bot-r38t2-accept", "bot-wt", "r32-run", "r37-run", "r38-review2", "r38-review3", "r38-review4", "r38-review4-out",
             "r38-review5-out", "r38-review6-out", "r38-run",
         ],
-        "why": "mk26.py 要读 /tmp/bot-r38-accept/summary.txt（清掉了）；mk26readme.py 本身有语法错、跑不起来；这一页二十几个脚本写到的运行目录大多不在了",
+        "why": "mk26.py 要读 /tmp/bot-r38-accept/summary.txt（清掉了）；mk26readme.py 本身有语法错、跑不起来；这一页二十几个脚本写到的运行目录大多不在了；accept-run.sh、soak-b.sh 写死了 /tmp/bot-demo-047；rerun-3.sh 到 rerun-9.sh 读 /tmp/r37-run",
     },
     "m27-post-merge-regression-2026-12-11": {
         "dirs": ["bot-r38-postmerge", "bot-wt", "r32-run"],
         "why": "mk27.py 要读 /tmp/bot-r38-postmerge（清掉了）；mk27readme.py 直接跑报 IndexError",
     },
     "m28-post-merge-71-2026-12-12": {
-        "dirs": ["bot-r39-demo-local", "bot-r39-demo-pub", "bot-wt", "r32-run", "r39-review1", "r39-review2", "r39-review3", "r39-run"],
-        "why": "mk28.py 要读 /tmp/r39-review1/review-1.md，已经清掉",
+        "dirs": ["bot-demo-047", "bot-r39-demo-local", "bot-r39-demo-pub", "bot-wt", "r32-run", "r39-review1", "r39-review2", "r39-review3", "r39-run"],
+        "why": "mk28.py 要读 /tmp/r39-review1/review-1.md，已经清掉；demo39.sh 写死了 /tmp/bot-demo-047",
     },
 }
 
 
 def page_scripts(page):
+    """这一页要查的脚本：patches/ 里名字对得上的，加上 README 的「复现」一节命令行里点到的别的脚本。"""
     patches = page / "patches"
-    if not patches.is_dir():
-        return []
-    return sorted(p for p in patches.iterdir() if p.is_file() and SCRIPT.match(p.name))
+    out = set(p for p in patches.iterdir() if p.is_file() and SCRIPT.match(p.name)) if patches.is_dir() else set()
+    readme = page / "README.md"
+    if readme.is_file():
+        text = readme.read_text(encoding="utf-8", errors="replace")
+        section = reproduce_section(text)
+        for name in set(NAMED.findall(section if section is not None else text)):
+            for sub in ("patches", "scripts"):
+                if (page / sub / name).is_file():
+                    out.add(page / sub / name)
+    return sorted(out)
+
+
+def written(top, where):
+    """README 里写到 /tmp/<名字> 了没有：名字后面不能再接名字里能出现的字符（/tmp/r3 不算写到 /tmp/r32-run）。"""
+    return re.search(r"/tmp/" + re.escape(top) + r"(?![A-Za-z0-9_.+-])", where) is not None
 
 
 def pages_with_scripts(evidence):
@@ -78,20 +102,25 @@ def pages_with_scripts(evidence):
 
 
 def tmp_dirs(scripts):
-    """脚本里写到的 /tmp 顶层目录 -> 出现在哪些脚本里。"""
+    """脚本里写到的 /tmp 顶层目录 -> 出现在哪些脚本里。
+    三种不算：注释行里提到的（说明文字，不是读）；通配的（/tmp/tmp.* 是数一数系统临时目录，不是某一个）；
+    mktemp 的模板（名字里带 XXXXXX，脚本自己建的临时目录）。"""
     out = {}
     for script in scripts:
-        for m in TMP.finditer(script.read_text(encoding="utf-8", errors="replace")):
-            if "XXXXXX" in m.group(1):
+        for line in script.read_text(encoding="utf-8", errors="replace").splitlines():
+            if line.lstrip().startswith("#"):
                 continue
-            out.setdefault(m.group(1), set()).add(script.name)
+            for m in TMP.finditer(line):
+                if "XXXXXX" in m.group(1) or line[m.end():m.end() + 1] in ("*", "?"):
+                    continue
+                out.setdefault(m.group(1), set()).add(script.name)
     return out
 
 
 def headings(lines):
     """围栏代码块外面的标题：产出 (行号, 级别, 标题文字)。代码块里以井号开头的注释行不是标题——
     「复现」一节的命令块里到处是「# 回测（…输出写 /tmp/r39-run/postmerge72）」这样的注释，
-    第一版把它们当成标题，一节在第一条注释处就断了，四页好好的被报成缺目录（第 45 轮写这条守卫时自己查出，H-286）。"""
+    第一版把它们当成标题，一节在第一条注释处就断了，m31 整页被误报、另有五页多报（H-286、H-289）。"""
     fenced = False
     for i, line in enumerate(lines):
         if line.lstrip().startswith(chr(96) * 3):
@@ -126,7 +155,7 @@ def undisclosed(page):
     if section is not None:
         where = section
     dirs = tmp_dirs(scripts)
-    return {top: sorted(names) for top, names in sorted(dirs.items()) if "/tmp/" + top not in where}
+    return {top: sorted(names) for top, names in sorted(dirs.items()) if not written(top, where)}
 
 
 def gaps(evidence=EVIDENCE):
@@ -189,6 +218,23 @@ def test_checker_on_a_made_up_page(tmp_path):
     # 目录只写在「复现」之后的章节里 -> 不算
     readme.write_text("# m99\n\n## 复现\n\n" + chr(96) * 3 + "bash\npython3 patches/mk99.py .\n" + chr(96) * 3 + "\n\n## 只读审查\n\n要 /tmp/r99-run 在。\n", encoding="utf-8")
     assert undisclosed(page) == {"r99-run": ["mk99.py"]}
+    # 「复现」一节点到的别的脚本也查：rerun-9.sh 不在四类名字里，命令行点到它，它读的目录就要写到
+    (page / "patches" / "rerun-9.sh").write_text("bash /tmp/r77-src/run.sh\n", encoding="utf-8")
+    readme.write_text("# m99\n\n## 复现\n\npython3 patches/mk99.py .   # 要 /tmp/r99-run 在\nbash patches/rerun-9.sh <检出>\n", encoding="utf-8")
+    assert undisclosed(page) == {"r77-src": ["rerun-9.sh"]}
+    text = readme.read_text(encoding="utf-8").replace("bash patches/rerun-9.sh <检出>", "bash patches/rerun-9.sh <检出>   # 要 /tmp/r77-src 在")
+    readme.write_text(text, encoding="utf-8")
+    assert undisclosed(page) == {}
+    # 放在 scripts/ 下的也算（m8 的 eval-049.sh 就是）；build-*.sh 没被点到，不算
+    (page / "scripts").mkdir()
+    (page / "scripts" / "eval-99.sh").write_text("SRC=/tmp/bot-demo-099\n", encoding="utf-8")
+    readme.write_text("# m99\n\n## 复现\n\npython3 patches/mk99.py .   # 要 /tmp/r99-run 在\nbash scripts/eval-99.sh\n", encoding="utf-8")
+    assert undisclosed(page) == {"bot-demo-099": ["eval-99.sh"]}
+    # 前后界：脚本读 /tmp/r3，README 只写了 /tmp/r32-run -> 没写到
+    (page / "patches" / "mk99.py").write_text('R = "/tmp/r3/"\nD = "/tmp/made-up.XXXXXX"\n', encoding="utf-8")
+    readme.write_text("# m99\n\n## 复现\n\n要 /tmp/r32-run 在。\npython3 patches/mk99.py .\n", encoding="utf-8")
+    assert undisclosed(page) == {"r3": ["mk99.py"]}
+    (page / "patches" / "mk99.py").write_text('R = "/tmp/r99-run/"\nD = "/tmp/made-up.XXXXXX"\n', encoding="utf-8")
     # 没有「复现」两个字的页：查整个 README
     readme.write_text("# m99\n\n没有「复现」两个字的页：查整个 README。原件在 /tmp/r99-run。\n", encoding="utf-8")
     assert undisclosed(page) == {}

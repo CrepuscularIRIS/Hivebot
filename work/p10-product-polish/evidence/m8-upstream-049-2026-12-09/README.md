@@ -51,4 +51,4 @@ sha256sum DS-Bot-0.4.9-linux-x86_64.AppImage   # 应为 13f010e7f8bab6d3c88f749f
 bash scripts/eval-049.sh   # 先看它开头的参数：试验目录、AppImage 路径
 ```
 
-评估脚本里的路径写的是当时开发机的位置（/tmp/bot-demo-049 等），换机器要改。
+评估脚本里的路径写的是当时开发机的位置，换机器要改：/tmp/bot-demo-049（0.4.9 的 AppImage 和解包目录）、/tmp/dsbot-trial-049（试验目录）；还借用 /tmp/bot-demo-047 下 0.4.7 自带的 node。

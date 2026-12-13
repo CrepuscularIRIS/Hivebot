@@ -337,6 +337,8 @@ A(FENCE)
 A("")
 A("m35 里的文件重出：" + T("python3 work/p10-product-polish/evidence/m35-post-merge-77-2026-12-12/patches/mk35.py .") + "（不带 --write 只比对）。")
 A("")
+A("清单的驱动 " + T("patches/accept-run.sh") + " 写死了 /tmp/bot-demo-047 下的 0.4.7 AppImage 和它的解包目录（squashfs-root）；上面跑清单那一条命令要它们在。")
+A("")
 text = NL.join(L) + NL
 for rel, src in SRC:
     if src is not None: assert os.path.isfile(src), ("要入库的文件不在", rel, src)

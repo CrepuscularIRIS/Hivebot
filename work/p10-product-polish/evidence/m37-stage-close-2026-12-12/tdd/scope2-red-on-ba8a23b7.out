@@ -1,0 +1,38 @@
+.FF..                                                                    [100%]
+=================================== FAILURES ===================================
+________ test_scripts_read_tmp_dirs_and_the_newest_pages_disclose_them _________
+
+    def test_scripts_read_tmp_dirs_and_the_newest_pages_disclose_them():
+        # 规矩是从 m35 起守住的：这两页自己出过错，它们的「复现」一节把脚本读的目录都写到了。
+        for name in ("m35-post-merge-77-2026-12-12", "m36-post-merge-78-2026-12-12"):
+            assert tmp_dirs(page_scripts(EVIDENCE / name)), name
+>           assert undisclosed(EVIDENCE / name) == {}, (name, undisclosed(EVIDENCE / name))
+E           AssertionError: ('m35-post-merge-77-2026-12-12', {'bot-demo-047': ['accept-run.sh']})
+E           assert {'bot-demo-04...cept-run.sh']} == {}
+E             
+E             Left contains 1 more item:
+E             {'bot-demo-047': ['accept-run.sh']}
+E             Use -v to get more diff
+
+scripts/tests/evidence_readme_sources_test.py:175: AssertionError
+_ test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section _
+
+    def test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section():
+        unexpected = {name: g for name, g in gaps().items() if name not in KNOWN_GAPS}
+>       assert unexpected == {}, "这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：" + repr(unexpected)
+E       AssertionError: 这些页的脚本写到了 /tmp 目录，README 的「复现」一节没写到：{'m22-criteria-race-fix-2026-12-10': {'bot-demo-047': ['rerun2.sh']}, 'm35-post-merge-77-2026-12-12': {'bot-demo-047': ['accept-run.sh']}, 'm7-verdict-2026-12-09': {'negmatrix-nope': ['negmatrix.sh']}, 'm8-upstream-049-2026-12-09': {'bot-demo-047': ['eval-049.sh'], 'dsbot-trial-049': ['eval-049.sh']}}
+E       assert {'m22-criteri...val-049.sh']}} == {}
+E         
+E         Left contains 4 more items:
+E         {'m22-criteria-race-fix-2026-12-10': {'bot-demo-047': ['rerun2.sh']},
+E          'm35-post-merge-77-2026-12-12': {'bot-demo-047': ['accept-run.sh']},
+E          'm7-verdict-2026-12-09': {'negmatrix-nope': ['negmatrix.sh']},
+E          'm8-upstream-049-2026-12-09': {'bot-demo-047': ['eval-049.sh'],
+E                                         'dsbot-trial-049': ['eval-049.sh']}}
+E         Use -v to get more diff
+
+scripts/tests/evidence_readme_sources_test.py:180: AssertionError
+=========================== short test summary info ============================
+FAILED scripts/tests/evidence_readme_sources_test.py::test_scripts_read_tmp_dirs_and_the_newest_pages_disclose_them
+FAILED scripts/tests/evidence_readme_sources_test.py::test_every_tmp_dir_the_page_scripts_name_is_written_in_the_reproduce_section
+2 failed, 3 passed in 0.18s

@@ -206,6 +206,7 @@ n = sum(len(f) for _, _, f in os.walk(D))
 if cur == text:
     print("这一页和重出来的一样（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
 else:
-    print("这一页写了（" + str(len(text.splitlines())) + " 行，" + str(n) + " 个文件）")
-    if WRITE:
-        io.open(D + "README.md", "w", encoding="utf-8").write(text)
+    print("这一页%s（%d 行，%d 个文件）" % ("写了" if WRITE else "和重出来的不一样", len(text.splitlines()), n))
+    if not WRITE:
+        sys.exit(1)      # 只比对而不一致：退出码不能是 0（第 45 轮只读审查的 B9）
+    io.open(D + "README.md", "w", encoding="utf-8").write(text)

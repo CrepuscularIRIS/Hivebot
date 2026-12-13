@@ -1,0 +1,21 @@
+第 45 轮第二笔（PR #80 的第二个提交）：整段只读审查的处置、阶段报告和交接（证据 m37 的 3b 节）
+
+只读审查 review-r46a（reviews/review46-1.md，134 行）：通过，阻塞 0 条、不阻塞 9 条。逐条处置：
+- B1 K-086 的守卫范围放宽：README「复现」的命令行点到的脚本也查，写没写到按名字的前后界算，注释行、通配、mktemp 模板不算读。
+  第二版的测试放到第一个提交的树上跑是 2 failed、3 passed（10 页 58 处）；补四页（m7-verdict、m8、m22 手写的 README，m35 的 mk35.py 补一句重出），
+  表里六页加上新缺的目录（6 页 53 处），补完 5 passed。要查的页 16 页变成 33 页。
+- B2 m37 自己的「复现」漏了三个目录（/tmp/r39-review3、/tmp/r38-run、/tmp/r41-run）：补在「复现」一节和两份脚本的头注释里。
+- B3「第一遍误报 4 页」不对，五处改成「13 页 73 处；整页误报的只有 m31，另五页多报 11 处；m33 没有多报」。第一个提交的说明不回改。
+- B4 LOG 里没有出处的「Xvfb 0」删掉。B5 ACCEPTANCE 的 pytest 行改成 ba8a23b7 那一次的读数（483 passed, 11 subtests passed in 217.19s），
+  整遍跑过的加第十五次。B6 清单那一处补半句。B7 K-054 的状态补上「第 38 轮起停引擎前等 W1 做完」。B8 ACCEPTANCE 表头的提交号加一句说明。
+- B9 m37 的表里两份 mk25.py 带上页目录；PLAN 的「主工作区快进」目标和 K-055 的数改准；mk30.py、mk32.py、mk33.py、mk34.py 只比对而不一致的时候
+  退出码从 0 改成 1（实证：README 多一行之后 rc=1，还原之后 rc=0）。
+
+阶段报告和交接（manager 任务 D）：work/p10-product-polish/STAGE-REPORT-2026-12-12.md、新的 work/HANDOFF.md（替换 2026-11-18 那一版）。
+三条完成标准都只是部分达标；要用户拍板的 11 条在报告第 7 节。作者核对后改准四处，两份文件的开头各有一段「作者的更正」。
+它读出来的不一致顺手改了：work/LEARNINGS.md 里 2026-11 带进来的合并冲突标记、PLAN 的基座行和文档表、ACCEPTANCE 里引的 classroom/START-HERE.md 加一句说明。
+
+幻觉日志新记 H-289 到 H-294（事实记错 66→69，判据写错 92→93，工具误用 95→97）。
+
+读数：这个提交的整遍在提交之后跑（PRE-MERGE），读数写在 PR #80 的正文里，并进合并之后的那一次文档更新。
+m37 的 3b 节有这一笔自己的先红后绿和退出码的实证（tdd/scope2-red-on-ba8a23b7.out、scope2-green.out、exit-before.out、exit-after.out）。

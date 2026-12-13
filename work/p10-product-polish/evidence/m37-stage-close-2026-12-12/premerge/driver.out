@@ -1,0 +1,11 @@
+scripts/ app/ 相对 f86ad56a 的改动：[ 1 file changed, 196 insertions(+)]
+scripts/、app/ 里相对 f86ad56a 改了的文件：[scripts/tests/evidence_readme_sources_test.py ]
+相对 f86ad56a 改了的文件里，不在证据目录、六个文档和新加的那一条测试里的个数：0（0 就是清单不用重跑的依据）
+全量：483 passed, 11 subtests passed in 217.19s (0:03:37) pytest rc=0 
+model_check：pass=15 fail=0 model_check rc=0 
+文档守卫：42 passed in 2.42s guards rc=0 
+核对脚本：检出还原干净 VERIFY RESULT: PASS verify-r43 rc=0 
+清单：15 个目录 rc=0
+检出是否干净：[] 负载 6.32 6.79 6.76 18:53:29
+PRE-MERGE RESULT: PASS
+driver rc=0

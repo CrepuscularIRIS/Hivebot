@@ -117,3 +117,5 @@ python3 work/p10-product-polish/evidence/m22-criteria-race-fix-2026-12-10/patche
 # 重跑（先 20 单元，再演示 3 遍；约 22 分钟；试验目录里要有 squashfs-root）
 bash work/p10-product-polish/evidence/m22-criteria-race-fix-2026-12-10/patches/rerun2.sh <检出> <soak 试验目录> <演示运行目录> <输出目录>
 ```
+
+rerun2.sh 里写死了 /tmp/bot-demo-047：0.4.7 的 AppImage 和它的解包目录（squashfs-root）都要在这一目录下面（给 soak 试验目录做软链、给演示当安装包）。

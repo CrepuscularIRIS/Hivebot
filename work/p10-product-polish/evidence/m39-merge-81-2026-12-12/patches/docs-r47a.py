@@ -169,7 +169,10 @@ assert RV5[0] == "通过；阻塞 0 条、不阻塞 5 条。" and len(RV5) == 48
 RPL5 = len(m39f("reviews/review46-5-prompt.md").rstrip(NL).split(NL)); assert SH in m39f("reviews/review46-5-prompt.md")
 REV47 = m39f("reviews/review47-1.md").rstrip(NL).split(NL); RS47 = hashlib.sha256(open(R + "/" + M39 + "reviews/review47-1.md", "rb").read()).hexdigest()[:16]
 assert REV47[0] == "通过；阻塞 0 条、不阻塞 8 条" and len(REV47) == 229 and RS47 == "e3c81c8081b2bc02", (len(REV47), RS47)
-RPL47 = len(m39f("reviews/review47-1-prompt.md").rstrip(NL).split(NL)); assert C1 in m39f("reviews/review47-1-prompt.md")
+RPL47 = len(m39f("reviews/review47-1-prompt.md").rstrip(NL).split(NL)); assert "c97ee0f5" in m39f("reviews/review47-1-prompt.md")
+REV48 = m39f("reviews/review47-2.md").rstrip(NL).split(NL); RS48 = hashlib.sha256(open(R + "/" + M39 + "reviews/review47-2.md", "rb").read()).hexdigest()[:16]
+assert REV48[0] == "通过；阻塞 0 条、不阻塞 4 条" and len(REV48) == 154 and RS48 == "011f5b0849142b42", (len(REV48), RS48)
+RPL48 = len(m39f("reviews/review47-2-prompt.md").rstrip(NL).split(NL))
 PRB = m39f("pr-body-81.md").split(NL); PRBL = [i for i, l in enumerate(PRB, 1) if ("第一个提交（" + T(C1) + "）合并之前的整遍") in l]; assert PRBL == [17], PRBL
 assert _re.search(r"（干净检出；(21:14:51) 起跑、" + END1 + " 收", PRB[16]), PRB[16][:80]      # 第一个提交那一遍的起跑时刻只记在 PR #81 的正文里
 M38R = rd("work/p10-product-polish/evidence/m38-stage-merge-2026-12-12/README.md"); assert "清单在 " + T("4eedec91") + " 上跑过两遍" in M38R, "m38 的 README 里清单所在的提交不对"
@@ -179,7 +182,7 @@ log = out[LP]
 Q1 = B(r'''**PR #81 合并。** 2026-12-12 21:49:54 合并（gh 记的 mergedAt 是 2026-12-13T02:49:54Z），合并提交 ''' + T(MC) + r'''（父提交 ''' + T(PM) + r'''、''' + T(SH) + r'''；树同 ''' + T(SH) + r'''）。PR 一共两个提交（从新到旧 ''' + T(SH) + r'''、''' + T(C1) + r'''），相对 ''' + T(PM) + r''' 改了 ''' + str(NALL) + r''' 个文件：证据目录里 ''' + str(NEV) + r''' 个，六个文档里的五个 ''' + str(ND) + r''' 个（KNOWN-ISSUES 没动），''' + T("work/") + r''' 下两份 ''' + str(NW) + r''' 个（交接、阶段报告）。合并那一下只留下退出码那一行。按约定没有为它单开一轮文档，读数先写进了 PR 正文和给用户的状态；这一笔（第 46 轮，PR #82）补记，证据 ''' + T("work/p10-product-polish/evidence/m39-merge-81-2026-12-12/") + r'''（merge.txt、pr-merge.json、pr-merge.txt、driver.out、pytest.txt、model-check.txt、doc-guards.txt、verify.txt、verify/verify.out、sums.txt、patches/post-merge-81.sh、patches/pre-merge-81.sh、premerge/ 下七份、reviews/review46-5.md、reviews/review46-5-prompt.md 及这一笔的脚本）。''')
 Q2 = B(r'''**PR #81 合并前的两遍和合并后的回测都 PASS。** 合并前：''' + T(C1) + r''' 的干净检出上 21:14:51 起跑（这个起跑时刻是当时记在 PR #81 正文里的，没有单独的输出文件）、''' + END1 + r''' 收，全量 ''' + T(PYS1) + r'''（只留了汇总行，逐项输出被第二遍盖掉了）；''' + T(SH) + r''' 的干净检出上 ''' + PY2T0[-8:] + r''' 起跑、''' + END2 + r''' 收，全量 ''' + T(PYS2) + r'''、四个文档守卫 ''' + T(GS2) + r'''。合并后（''' + T(MC) + r''' 的干净检出上）''' + PYT0[-8:] + r''' 起跑、''' + END + r''' 收：全量 ''' + T(PYS) + r'''；model_check pass=15 fail=0；四个文档守卫 ''' + T(GS) + r'''；m38 的核对脚本 ''' + T("verify-r46.sh") + r''' PASS；49 个带清单的证据目录 rc=0；''' + T("scripts/") + r'''、''' + T("app/") + r''' 一个文件都没动；''' + T("POST-MERGE RESULT: PASS") + r'''。入库的验收清单没有重跑，依据见 m39 第 3 节（清单第 2 到 12 步、它调的脚本和演示脚本都不读这些）。这一笔（PR #82）自己的合并前整遍写在它的正文里。''')
 Q3 = B(r'''**第二个提交的确认（review46-5，在 ''' + T(SH) + r''' 上，同一位）。** 结论 ''' + T("work/p10-product-polish/evidence/m39-merge-81-2026-12-12/reviews/review46-5.md") + r'''（48 行，sha256 前 16 位 ''' + RS5 + r'''；任务书 ''' + str(RPL5) + r''' 行）：通过；阻塞 0 条、不阻塞 5 条。它逐条对过 review46-4 十条的处置和新加的三处，自己重放（docs-r45b.py、docs-r45c.py 之后九个文件和 8ddf36e5 相同，docs-r46a.py 之后和 ''' + T(SH) + r''' 相同），''' + T("verify-r46.sh") + r''' 在干净克隆里 PASS，49 个目录 0 个不过，凭证扫描 0 命中。五条小处（这一笔改）：m38 的生成脚本说明里还写着 f095e31f（README 里已经改成 4eedec91，说明漏了）；H-303 的「在哪」一格把开头第 3 点说成第 1 节；阶段报告 §2.1、§3.2 的次数改了、没引 PR #80 那一段；''' + T("pre-merge-81.sh") + r''' 的提示句；''' + T("build-57.sh") + r''' 的一行注释、''' + T("docs-r46a.py") + r''' 的一行备注里的旧话。阶段报告从这一笔起当作 2026-12-12 的快照，不再跟着每次合并改。另外（不是确认指出的，是这一笔入库时自己碰到的）：m38 的生成脚本数带清单的证据目录时数的是全树，加了这一页就多一个、重出失败——m37 的生成脚本第 45 轮为同一个错改成只数到那一页，m38 的没有一起改；现在改成只数到 m38（不带 m 编号的目录照算）。等只读审查的时候又查出一句说得不准的：更新说明顶部三节里写「m23 到 m28 六页的 README 仍缺」，其实六页都有 README，缺的是「复现」一节里生成脚本要读的原件（已清掉）——一并改准。记 H-306、H-307、H-308。''')
-Q4 = B(r'''**第一个提交的只读审查（review47-1，在 ''' + T(C1) + r''' 上，新请的一位）。** 结论 ''' + T("work/p10-product-polish/evidence/m39-merge-81-2026-12-12/reviews/review47-1.md") + r'''（''' + str(len(REV47)) + r''' 行，sha256 前 16 位 ''' + RS47 + r'''；任务书 ''' + str(RPL47) + r''' 行）：通过；阻塞 0 条、不阻塞 8 条。它核过：18 份入库的输出和原件逐字节相同，merge.txt 和 git 一致，README 的数逐个对上原件，七个文档的新增逐行核过（括号成对，行号引用指的还是那一行），换回提交当时的九份原件之后 ''' + T("verify-r47.sh") + r''' PASS，m38 的四个脚本改前、改后重放的九个文件逐字节相同，范围和敏感内容扫描 0 命中，守卫 42 passed。八条不阻塞，都并进第二个提交：审查期间作者在同一个目录备第二个提交、改了三份原件（以后审查期间不动原件目录）；m39 的生成脚本自己也数了全树（改成只数到 m39）；第一个提交那一遍的起跑时刻没有原件（PR #81 的正文入库，README 和这里注明）；「复现」一节三处和脚本真正读的不一致、核对脚本的头注释把可省的目录写成少不了；两份驱动里照抄来的旧话（用法行的输出目录、头注释的基准和旧名）；更新说明「六页的 README 仍缺」（作者等审查的时候自己先查出的）；H-307 的「在哪」自己引自己；版本行还写「下午」。记 H-309 到 H-313。''')
+Q4 = B(r'''**第一个提交的只读审查（review47-1，在 c97ee0f5 上，新请的一位）。** 结论 ''' + T("work/p10-product-polish/evidence/m39-merge-81-2026-12-12/reviews/review47-1.md") + r'''（''' + str(len(REV47)) + r''' 行，sha256 前 16 位 ''' + RS47 + r'''；任务书 ''' + str(RPL47) + r''' 行）：通过；阻塞 0 条、不阻塞 8 条。它核过：18 份入库的输出和原件逐字节相同，merge.txt 和 git 一致，README 的数逐个对上原件，七个文档的新增逐行核过（括号成对，行号引用指的还是那一行），换回提交当时的九份原件之后 ''' + T("verify-r47.sh") + r''' PASS，m38 的文档脚本 docs-r46a.py 改前、改后各重放一遍，九个文件逐字节相同，范围和敏感内容扫描 0 命中，守卫 42 passed。八条不阻塞，都并进第二个提交：审查期间作者在同一个目录备第二个提交、改了三份原件（以后审查期间不动原件目录）；m39 的生成脚本自己也数了全树（改成只数到 m39）；第一个提交那一遍的起跑时刻没有原件（PR #81 的正文入库，README 和这里注明）；「复现」一节三处和脚本真正读的不一致、核对脚本的头注释把可省的目录写成少不了；两份驱动里照抄来的旧话（用法行的输出目录、头注释的基准和旧名）；更新说明「六页的 README 仍缺」（作者等审查的时候自己先查出的）；H-307 的「在哪」自己引自己；版本行还写「下午」。记 H-309 到 H-313。第二个提交推上去之后请同一位确认（review47-2）：''' + T("work/p10-product-polish/evidence/m39-merge-81-2026-12-12/reviews/review47-2.md") + r'''（''' + str(len(REV48)) + r''' 行，sha256 前 16 位 ''' + RS48 + r'''；任务书 ''' + str(RPL48) + r''' 行）：通过；阻塞 0 条、不阻塞 4 条——两处新错（这里和 m39 的 README 起先把它这一位写成「在 e1f4c624 上」，其实审的是 c97ee0f5；更新说明一处多了一个重复的括号）、一个漏掉的目录（m39 的「复现」一节没列 /tmp/r44-run，m37 重出要它）、两处说法说宽（「m38 的四个脚本改前、改后重放」实为只重放了 docs-r46a.py；build-59.sh 还多一步 patch-drv81.py）。都在第三个提交里改掉。记 H-314、H-315。''')
 even_bold(Q1 + Q2 + Q3 + Q4, "work/LOG.md 第 45、46 轮补记")
 add = [q for q in (Q3, Q1, Q2, Q4) if q not in log]; assert len(add) in (0, 4), len(add)      # 按先后：第二次确认 → 合并 → 合并前后的回测 → 第一个提交的只读审查
 if add: log = add_paras(log, add, "work/LOG.md 加 PR #81 的合并、回测、确认三段")
@@ -210,15 +213,19 @@ ROW312 = row("312", "第 46 轮只读审查 review47-1 指出（第 5 条）", "
 assert ROW312.count(" | ") == 7 and ROW312.endswith(" |")
 ROW313 = row("313", "第 46 轮只读审查 review47-1 指出（第 7、8 条）", "工具误用", "H-307 的「在哪」一格把自己这一行也列进去（自己引自己；H-308 的同一格也是）；版本行还写「覆盖到 2026-12-12 下午」，新加的几条都是晚上的", "写「在哪」时顺手把日志自己带上；版本行的时段没有跟着改", "只读审查（全表里自己引自己的只有这一行）", "两格去掉半句；版本行改成「晚上」", "幻觉日志 H-307、H-308 的「在哪」一格和版本行")
 assert ROW313.count(" | ") == 7 and ROW313.endswith(" |")
-if "| H-306 |" not in hl: hl = insert_after(hl, "| H-305 |", [ROW306, ROW307, ROW308, ROW309, ROW310, ROW311, ROW312, ROW313], "幻觉日志加 H-306 到 H-313")
-else: note("已有", "幻觉日志加 H-306 到 H-313")
-hl = bump(hl, "工具误用", (100,), 106)
-hl = bump(hl, "事实记错", (77,), 79)
+ROW314 = row("314", "第 46 轮确认 review47-2 指出（第 1 条）", "事实记错", "work/LOG.md 和 m39 的 README 把只读审查 review47-1 写成「在 e1f4c624 上」——那是 PR #81 的第一个提交（审它的是 review46-4）；review47-1 审的是这一笔的第一个提交 c97ee0f5", "两份脚本里拿 C1（PR #81 的第一个提交）当这一笔的第一个提交用；断言「e1f4c624 出现在任务书和结论里」恰好能过（任务书为了说 PR #81 也提到了它）", "确认的审查者", "两份脚本里换成 c97ee0f5（常量 C82），断言改成它出现在任务书和结论里", "m39 的 patches/docs-r47a.py、patches/mk39.py；work/LOG.md 第 45 轮；m39 的 README 4b 节")
+assert ROW314.count(" | ") == 7 and ROW314.endswith(" |")
+ROW315 = row("315", "第 46 轮确认 review47-2 指出（第 2、3、4 条）", "工具误用", "更新说明 PR #80 那一节整句替换之后多了一个重复的括号（旧句末尾已经带「（原件清掉了）」）；m39 的「复现」一节标着「脚本真正读的目录」却漏了 /tmp/r44-run（m37 重出要它），核对脚本的头注释同样漏了，/tmp/r45-run 那一条只写了 m37；两处说法说宽（「m38 的四个脚本改前、改后重放」实为只重放了 docs-r46a.py；build-59.sh 还多一步 patch-drv81.py 没写）", "整句替换之前没有看旧句的全貌；上一轮第 4 条只照着被点到的三处改，没有自己把各个脚本真正读的目录从头数一遍；转述别人的核法时凭印象", "确认的审查者（它把各个目录逐个换成空目录跑了一遍）", "先替换带括号的那一句；清单加 /tmp/r44-run、/tmp/r45-run 那一条写全、头注释改准；两处说法改准", "docs-public/RELEASE-NOTES.md 顶部第三节；m39 的 README「复现」一节、4b 节和文件表；m39 的 patches/verify-r47.sh 头注释；work/LOG.md 第 45 轮")
+assert ROW315.count(" | ") == 7 and ROW315.endswith(" |")
+if "| H-306 |" not in hl: hl = insert_after(hl, "| H-305 |", [ROW306, ROW307, ROW308, ROW309, ROW310, ROW311, ROW312, ROW313, ROW314, ROW315], "幻觉日志加 H-306 到 H-315")
+else: note("已有", "幻觉日志加 H-306 到 H-315")
+hl = bump(hl, "工具误用", (100,), 107)
+hl = bump(hl, "事实记错", (77,), 80)
 VK = "> **版本行**"
 vl = line_at(SA, HP, VK)
-hl = swap(hl, HP, VK, fix(vl, [("第四次核对 review46-4 之后三条；", "第四次核对 review46-4 之后三条，第二次确认 review46-5 之后一条，第 46 轮入库时自己又查出一条，等审查的时候又查出一条，只读审查 review47-1 之后五条；"), ("本表覆盖到 2026-12-12 下午（", "本表覆盖到 2026-12-12 晚上（")], "版本行里的枚举和时段"), "幻觉日志版本行（枚举再加五条，时段改成晚上）")
+hl = swap(hl, HP, VK, fix(vl, [("第四次核对 review46-4 之后三条；", "第四次核对 review46-4 之后三条，第二次确认 review46-5 之后一条，第 46 轮入库时自己又查出一条，等审查的时候又查出一条，只读审查 review47-1 之后五条，确认 review47-2 之后两条；"), ("本表覆盖到 2026-12-12 下午（", "本表覆盖到 2026-12-12 晚上（")], "版本行里的枚举和时段"), "幻觉日志版本行（枚举再加七条，时段改成晚上）")
 nums = [int(_re.search(r"[|] H-(\d+) [|]", l).group(1)) for l in hl.split(NL) if _re.match(r"[|] H-[0-9]{2,3} [|]", l)]
-assert nums == list(range(1, 314)), (len(nums), nums[-3:])
+assert nums == list(range(1, 316)), (len(nums), nums[-3:])
 out[HP] = hl
 
 # ---------------- PLAN
@@ -252,10 +259,12 @@ first = rn.split(NL)[0]; assert first.startswith("## 2026-12-12 · PR #80（第 
 if SEC.split(NL)[0] in rn: note("已有", "更新说明顶部加 PR #81 合并那一节")
 else:
     rn = rn.replace(first, SEC + NL + first, 1); note("新加", "更新说明顶部加 PR #81 合并那一节")
-OLDGAP = "m23 到 m28 六页的 README 仍缺"; NEWGAP = "m23 到 m28 六页的「复现」补不了（原件清掉了）"
-k_old, k_new = rn.count(OLDGAP), rn.count(NEWGAP); assert (k_old, k_new) in ((2, 1), (0, 3)), (k_old, k_new)      # 52ac7fd5 上有两处（PR #81、PR #80 两节）；这一笔新一节里已经是改准的说法（所以是 2、1；改完是 0、3）
-if k_old: rn = rn.replace(OLDGAP, NEWGAP); note("已改", "更新说明：PR #81、PR #80 两节里「六页的 README 仍缺」改成「复现」补不了（原件清掉了）")
+OLDGAP = "m23 到 m28 六页的 README 仍缺"; NEWGAP = "m23 到 m28 六页的「复现」补不了（原件清掉了）"; OLD1 = OLDGAP + "（原件清掉了）"      # PR #80 那一节旧句的末尾已经带着同一个括号：要先换它，否则括号重一遍（确认 review47-2 的第 2 条）
+k1, k2, k3 = rn.count(OLD1), rn.count(OLDGAP), rn.count(NEWGAP); assert (k1, k2, k3) in ((1, 2, 1), (0, 0, 3)), (k1, k2, k3)      # 52ac7fd5 上有两处（PR #81、PR #80 两节）；这一笔新一节里已经是改准的说法（所以是 1、2、1；改完是 0、0、3）
+if k1:
+    rn = rn.replace(OLD1, NEWGAP); rn = rn.replace(OLDGAP, NEWGAP); note("已改", "更新说明：PR #81、PR #80 两节里「六页的 README 仍缺」改成「复现」补不了（原件清掉了）")
 else: note("已有", "更新说明：PR #81、PR #80 两节里「六页的 README 仍缺」改成「复现」补不了（原件清掉了）")
+assert rn.count("（原件清掉了）（原件清掉了）") == 0 and rn.count("README 仍缺") == 0, "更新说明里还有旧说法或者重了的括号"
 out[RP] = rn
 
 # ---------------- 阶段报告、交接

@@ -1,0 +1,18 @@
+PR #80（第 45 轮阶段收尾）的合并记录。mk38.py 生成。前几行的时刻：gh 记的 mergedAt 是 UTC，后面的括号里换成机器当地时间（EST，UTC-5）；git log 那几行带着提交自己的时区。
+合并提交：7ef6e23e9508cd7a20e9977bc1bcd9abd308950a（提交时刻 2026-12-13T09:47:25+08:00，换算过来是 01:47:25Z；gh 记的 mergedAt 是 2026-12-13T01:47:26Z，就是当地的 20:47:26）
+父提交：f86ad56a25b691b2ba09fe5357d536c2b82851f1（main，PR #79 的合并提交 f86ad56a）、8ddf36e56fff6dc0a08a4439cca47ee77e1979c8（PR #80 的头 8ddf36e5）
+树：94c2ffa9fb67ab2d0cf72bad6e2f0e958d43056d（合并提交）、94c2ffa9fb67ab2d0cf72bad6e2f0e958d43056d（8ddf36e5）；相同
+PR #80 的三个提交（从新到旧）：8ddf36e5、0a080610、ba8a23b7；相对 f86ad56a 改了 108 个文件：证据目录里 97 个，六个文档 6 个，work/ 下四份 4 个，测试 1 个（scripts/tests/evidence_readme_sources_test.py）
+scripts/、app/ 相对 f86ad56a 的改动：['scripts/tests/evidence_readme_sources_test.py']；清单和演示脚本调到的脚本所在的目录改了的文件数：0
+```
+$ git log --format="%h %p %ad %s" --date="format:%m-%d %H:%M:%S" -n 5 7ef6e23e
+7ef6e23e f86ad56a 8ddf36e5 12-13 09:47:25 Merge pull request #80 from CrepuscularIRIS/p10-r45-stage
+8ddf36e5 0a080610 12-12 20:37:39 第 45 轮第三笔（PR #80 的第三个提交）：复查 review46-2 十条不阻塞的处置（证据 m37 的 3c 节）
+0a080610 ba8a23b7 12-12 19:56:24 第 45 轮第二笔（PR #80 的第二个提交）：整段只读审查的处置、阶段报告和交接（证据 m37 的 3b 节）
+ba8a23b7 f86ad56a 12-12 18:48:12 第 45 轮第一笔（PR #80 的第一个提交）：PR #79 的合并记录和合并后的回测入库（证据 m37）；K-086 落成文档守卫，六个旧页的「复现」补齐
+f86ad56a f095e31f c9d647ec 12-13 07:00:30 Merge pull request #79 from CrepuscularIRIS/p10-r44a-log
+```
+gh pr view 80 --json number,state,mergedAt,mergeCommit,headRefOid,baseRefName：
+```
+{"baseRefName":"main","headRefOid":"8ddf36e56fff6dc0a08a4439cca47ee77e1979c8","mergeCommit":{"oid":"7ef6e23e9508cd7a20e9977bc1bcd9abd308950a"},"mergedAt":"2026-12-13T01:47:26Z","number":80,"state":"MERGED"}
+```

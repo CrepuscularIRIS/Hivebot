@@ -156,7 +156,7 @@ RV = m37f("reviews/review46-1.md").rstrip(NL).split(NL); assert len(RV) == 134 a
 import hashlib, importlib.util
 RS = hashlib.sha256(open(R + "/" + M37 + "reviews/review46-1.md", "rb").read()).hexdigest()[:16]; assert RS == "878d619f20531ce5", RS
 spec = importlib.util.spec_from_file_location("k086t", R + "/" + TESTF); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-NKD = sum(len(v["dirs"]) for v in mod.KNOWN_GAPS.values()); NPAGES = len(mod.pages_with_scripts(mod.EVIDENCE))
+NKD = sum(len(v["dirs"]) for v in mod.KNOWN_GAPS.values()); NPAGES = len([p for p in mod.pages_with_scripts(mod.EVIDENCE) if int(p.name[1:p.name.index("-")]) <= 37])
 assert (len(mod.KNOWN_GAPS), NKD, NPAGES) == (6, 53, 34) and "NAMED = re.compile" in rd(TESTF) and "BARE = re.compile" in rd(TESTF), (len(mod.KNOWN_GAPS), NKD, NPAGES)      # 34：第三个提交补上只写文件名点到的脚本
 XA = m37f("tdd/exit-after.out").rstrip(NL).split(NL); assert sum(1 for l in XA if "README 多了一行之后：rc=1；这一页和重出来的不一样" in l) == 4, XA
 assert "PR #80 的第一个提交" in rd("work/p10-product-polish/STAGE-REPORT-2026-12-12.md") and "Linux 阶段收尾" in rd("work/HANDOFF.md")

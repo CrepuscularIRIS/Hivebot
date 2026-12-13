@@ -145,7 +145,7 @@ RS2 = hashlib.sha256(open(R + "/" + M37 + "reviews/review46-2.md", "rb").read())
 S3R = m37f("tdd/scope3-red-on-0a080610.out").rstrip(NL).split(NL)[-1]; assert S3R == "1 failed, 4 passed in 0.29s" and "'m37-stage-close-2026-12-12'" in m37f("tdd/scope3-red-on-0a080610.out"), S3R
 S3G = m37f("tdd/scope3-green.out").rstrip(NL).split(NL)[-1]; assert S3G.startswith("5 passed in "), S3G
 spec = importlib.util.spec_from_file_location("k086t", R + "/" + TESTF); mod = importlib.util.module_from_spec(spec); spec.loader.exec_module(mod)
-NKD = sum(len(v["dirs"]) for v in mod.KNOWN_GAPS.values()); NPAGES = len(mod.pages_with_scripts(mod.EVIDENCE))
+NKD = sum(len(v["dirs"]) for v in mod.KNOWN_GAPS.values()); NPAGES = len([p for p in mod.pages_with_scripts(mod.EVIDENCE) if int(p.name[1:p.name.index("-")]) <= 37])
 assert (len(mod.KNOWN_GAPS), NKD, NPAGES) == (6, 53, 34) and "BARE = re.compile" in rd(TESTF) and "__SCOPE2__" not in rd(TESTF), (len(mod.KNOWN_GAPS), NKD, NPAGES)
 NOM = sorted(d for d in os.listdir(R + "/work/p10-product-polish/evidence") if os.path.isdir(R + "/work/p10-product-polish/evidence/" + d) and not os.path.isfile(R + "/work/p10-product-polish/evidence/" + d + "/SHA256SUMS"))
 assert NOM == ["base-eval-2026-12-08", "m1-permissions-2026-12-08", "product-audit-2026-12-08"], NOM      # 没有清单的三个（复查的 C1）

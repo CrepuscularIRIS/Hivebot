@@ -46,3 +46,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/inbox"
 bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 (cd "$p/unread-from" && sha256sum -c SHA256SUMS)
 ```
+
+[逐条未读草稿 PR #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/101/checks) · [实现 fa0dee46](https://github.com/CrepuscularIRIS/Hivebot/commit/fa0dee46d61387af0a7aa032302e3aae65a47876)

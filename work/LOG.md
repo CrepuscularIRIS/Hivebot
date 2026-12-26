@@ -3330,3 +3330,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 从指定消息标为未读
 
 基于[选段与朗读 #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) 992341c6，分支 codex/rakazo-unread-from。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。Rakazo 的分隔线源码对照私聊与群聊各 768 种组合。首次构建因生成代码多余括号与重复导入停止。修正后补齐测试窗口管理器，完成桌面回放。实测发现手动已读还需推进后台回复的已读位置，接入 DS-Bot 原有轮次记录。最终构建应用 252 通过、Windows 专项跳过 1，DS 465 通过。Linux 浅色、深色、动态列表、审批四条空 HOME 回放通过。相同提问定位到第二条后的回复，重启恢复群聊 line:2 和私聊 event:43，已拒绝的电脑请求未重放。见[试用、回放与回退](p10-product-polish/unread-from/README.md)。仍需验证多端、长历史和 Windows 实机。原表 17 项部分验证，71 项待核。
+
+[逐条未读草稿 PR #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/101/checks) · [实现 fa0dee46](https://github.com/CrepuscularIRIS/Hivebot/commit/fa0dee46d61387af0a7aa032302e3aae65a47876)

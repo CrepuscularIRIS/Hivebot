@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/event-only/README.md)。想让 Bot 只在构建失败时提醒你，在「电脑 → 定时任务 → 新建任务」选择私聊 Bot，把运行条件设为「MCP 事件」。只要桌面开着，就会按授权检查事件，无需填写执行时间。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/file-watch/README.md)。在「电脑 → 定时任务 → 新建任务」选私聊 Bot，选择「文件」，勾选工作目录里的文件或文件夹。首轮只记录现状，之后有变化才交给 Bot。桌面需保持打开，模型由你配置，调用可能计费。
+
+**[按事件运行](work/p10-product-polish/event-only/README.md)**　想让 Bot 只在构建失败时提醒你，在「电脑 → 定时任务 → 新建任务」选择私聊 Bot，把运行条件设为「MCP 事件」。只要桌面开着，就会按授权检查事件，无需填写执行时间。
 
 上一版已配置的[定时任务附加触发器](work/p10-product-polish/routine-events/README.md)仍可管理。新任务按 Rakazo 规则在定时和监听之间二选一。
 

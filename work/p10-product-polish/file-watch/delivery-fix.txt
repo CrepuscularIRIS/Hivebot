@@ -1,0 +1,14 @@
+First local build, dark theme, file-watch manual replay (failure excerpt)
+AssertionError: Locator expected to contain text 'Delivered to chat'
+  - alert: Reopen the task and try again.
+  - text: Files 3 · Every 5 min · Deliveries 0 Last check 12/26/2026, 11:22:08 AM Last change 12/26/2026, 11:22:08 AM
+  - code: "New: reports/today.txt Edited: reports/plan.txt Removed: reports/old.txt"
+Build v2, same manual replay
+PASS one real DSH turn for added, changed and removed relative filenames, no content marker, receipt opened chat
+PASS restart did not duplicate, revised selection and cadence, kept receipt, paused and removed
+Host change
+--- first
++++ v2
+@@ -133 +133 @@
+-      return await change({status:'delivered',delivered:now(),count:(saved.count??0)+1,delay})
++      return await change({status:'delivered',delivered:now(),count:(saved.count??0)+1,delay:progress.delay})

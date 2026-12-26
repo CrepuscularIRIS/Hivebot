@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M4 · [文件变化](../file-watch/README.md)**　在私聊任务选择已有工作目录的文件或文件夹，复用 Rakazo 的变化判定，按用户设置的间隔检查，经 DSH 投递变更摘要。[上游六种监听来源](../file-watch/sources.tsv)中，文件与 MCP 有部分 Linux 证据，命令输出、只读工具、HTTPS 与商品补货待迁移。跨端任务与平台服务另验。
+
 **M4 · [只按事件运行](../event-only/README.md)**　从 DS-Bot 新建任务表单选择 MCP 事件，确认后保存独立私聊任务。用 DSH 会话接收匹配结果，支持暂停、恢复、改动后重新确认和按回执查找回复。[11 条任务接口](../routines/routes.tsv)仍为本机部分覆盖。未接入其他事件源、共享权限和跨设备调度。整体仍为 22 部分、66 待核。
 
 **M4 · 历史版本 #114 · [MCP 事件触发](../routine-events/README.md)**　[任务接口](../routines/routes.tsv) 11/11 条已有部分本机证据。本轮覆盖 `routines.mcpEventServers`、`routines.mcpEventTypes`。从已授权的 DS-Bot 插件选服务和事件，给现有私聊定时任务加筛选，命中后交给 DSH。独立事件任务见上方新一轮，企业权限、外部服务和跨端行为仍待核。总表仍为 22 项部分、66 项待核。

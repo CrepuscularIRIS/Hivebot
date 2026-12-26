@@ -1,5 +1,6 @@
 // Extra controls live inside the stock DS-Bot TaskRow and use its TaskForm.
 import {createElement as h,useEffect,useRef,useState} from 'react'
+import {FileButton} from './file-watch-ui.js'
 import {EventButton} from './routine-event-ui.js'
 import {language} from './i18n.js'
 import {ClockIcon,PencilIcon,RefreshIcon} from './icons.js'
@@ -130,7 +131,7 @@ export function RoutineTools({task,roster,actions,onView,Form}){
       h('div',{className:'hv-routine-buttons'},
         task.status!=='ended'?button(label('Edit task','编辑任务'),()=>{close();open(task)},PencilIcon):null,
         task.status==='active'?button(label('Run now','立即运行'),()=>{close();ask({task,nonce:crypto.randomUUID()})},RefreshIcon):null,
-        !task.roomId?h(EventButton,{task,actions,bot:target,onView}):null,
+        !task.roomId?h(task.trigger==='files'?FileButton:EventButton,{task,actions,bot:target,onView}):null,
         button(deliveries,()=>{close();command(()=>history())},ClockIcon),
         button(label('Open chat','打开会话'),jump)),
     error?h('span',{className:'bt-danger',role:'alert'},error):null,

@@ -3441,3 +3441,12 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 最终构建浅色后台与深色手动触发通过。两轮均从原生表单新建，核对取消、暂停、同编号事件仅一次回复、回执定位、重启、改名重新确认、删除、普通定时任务保持独立。双任务提及重启回归通过。DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 92、文档 42 通过。
 
 [独立事件任务草稿 PR #115](https://github.com/CrepuscularIRIS/Hivebot/pull/115) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/115/checks) · [实现 2ceef668](https://github.com/CrepuscularIRIS/Hivebot/commit/2ceef66815b602ccad9dc9d9d8b3d4f679d17cf2)
+
+### 2026-12-26 · M4 监听文件变化
+
+- [安装、演示、实测与回退](p10-product-polish/file-watch/README.md)。保留 DS-Bot 0.4.15 原生任务表单、私聊和审批，DSH 按 npm latest 复核仍为 0.3.0-rc.5，Pstack v1 未变。与 Rakazo ed5775f 的 FILES_SCRIPT 对照，首轮、无变化、三种增删改和缺失判定相符。新增六种监听来源清单，文件和 MCP 有部分证据，其余四种待迁移。
+- 首版实测发现变化摘要已生成但写回投递次数时误用间隔变量，界面显示 0 和误导提示。[修复前后对照](p10-product-polish/file-watch/delivery-fix.txt)。空 HOME 隔离桌面复验深色手动、浅色真实五分钟自动检查，均只投递一次。重启保留回执、改选、暂停、删除通过。旧 MCP 事件与每日任务重跑通过。使用本机回放模型，未触碰登录桌面的快捷键、音频或输入法。
+- 暂停后在 #115 宿主打开同一测试库再切回，回执保留，无额外调用。自动检查覆盖过期确认、替换工作目录、路径越界、远程拒绝、两千个文件阈值与未知回执停发。宿主 474、桌面 252 通过，Linux 跳过 1 项 Windows 原生检查。另有 96 个 Node、5+2 个 Python、42 个文档测试通过。
+- 550 条 RPC、88 项和 20 处路由差异与固定提交一致。88 项中 22 部分、66 待核。Windows 桌面、真实模型、上游完整错误暂停策略及无变化系统消息仍待验。
+
+[文件变化监听草稿 PR #116](https://github.com/CrepuscularIRIS/Hivebot/pull/116) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/116/checks) · [实现 b177a7ef](https://github.com/CrepuscularIRIS/Hivebot/commit/b177a7ef8d4152799fed0928431e5829709964c1)

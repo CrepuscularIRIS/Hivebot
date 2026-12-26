@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {createHash,randomUUID} from 'node:crypto'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'
+import {workspace,watchConfig} from './file-watch.mjs'
 import {eventSource} from './event-source.mjs'
 const require=createRequire(import.meta.url)
 const reject=eventCode=>{throw Object.assign(Error('Check the event trigger.'),{eventCode})}
@@ -19,7 +20,8 @@ function failure(error){
 function summary(w){
   if(!w)return null
   const {version,source,event,filter,status,time,delivered,count,gap}=w
-  return {version,source,event,filter,status,time,delivered,count,gap}
+  return {version,source,event,filter,status,time,delivered,count,gap,
+    ...(w.task?.trigger==='files'?{files:w.files,detail:w.detail,lastChange:w.lastChange,due:w.due}:{})}
 }
 export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Date.now}={}){
   const api=()=>kit??require('./upstream/page-kit/compiler.cjs')
@@ -61,6 +63,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
   }
   async function poll(saved,check){
     const {id,sid,version,event,binding,revision}=saved
+    const files=saved.task?.trigger==='files'
     if(running.has(id)||saved.status==='unknown')return saved
     running.add(id)
     const change=patch=>storage(check,db=>{
@@ -84,20 +87,38 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
         return owner
       }
       const owner=await current()
-      await rt.prepareHiveEvents?.(owner.botId,event.serverId)
-      await current()
-      const {client,authorized}=connect(owner,event.serverId,check,revision)
-      const result=await client.poll(event,saved.previous?.mcp,revision)
-      const out=api().mcpWatchOutcome(result,saved.previous,new Date(now()),saved.filter)
-      const delay=Math.max(30000,out.delayMs)
-      const progress={previous:out.state,gap:out.batch.gap,delay}
+      let authorized,progress,text,changed
+      if(files){
+        const folder=await workspace(rt,owner,()=>{check();stop.signal.throwIfAborted()},revision)
+        authorized=folder.authorized
+        const reading=await folder.reading(api(),event.paths)
+        const out=api().compareReading(saved.previous,reading,new Date(now()))
+        changed=out.changed
+        progress={previous:out.state,files:reading.count,delay:event.everyMinutes*60000}
+        if(changed){
+          const detail=owner.clean(out.state.detail??'The watched files changed.')
+          progress.previous.detail=detail
+          progress.detail=detail
+          progress.lastChange=now()
+          text=JSON.stringify({event:'files',detail})
+        }
+      }else{
+        await rt.prepareHiveEvents?.(owner.botId,event.serverId)
+        await current()
+        const conn=connect(owner,event.serverId,check,revision)
+        authorized=conn.authorized
+        const result=await conn.client.poll(event,saved.previous?.mcp,revision)
+        const out=api().mcpWatchOutcome(result,saved.previous,new Date(now()),saved.filter)
+        changed=out.changed
+        progress={previous:out.state,gap:out.batch.gap,delay:Math.max(30000,out.delayMs)}
+        if(changed)text=JSON.stringify({event:event.name,gap:out.batch.gap,
+          events:out.batch.events.map(({timestamp,data})=>({timestamp,data:JSON.parse(data)}))})
+      }
       await current()
       authorized()
-      if(!out.changed)return await change({...progress,status:'waiting'})
+      if(!changed)return await change({...progress,status:'waiting'})
       // DSH can commit inbox data before writing its receipt. Reserve the
       // cursor before submit and stop automatic retry if the outcome is unknown.
-      const text=JSON.stringify({event:event.name,gap:out.batch.gap,
-        events:out.batch.events.map(({timestamp,data})=>({timestamp,data:JSON.parse(data)}))})
       await change({...progress,status:'unknown'})
       try{
         await current()
@@ -109,9 +130,9 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
         if(error?.eventCode)return await change({previous:saved.previous,status:error.eventCode})
         return await change({status:'unknown'})
       }
-      return await change({status:'delivered',delivered:now(),count:(saved.count??0)+1,delay})
+      return await change({status:'delivered',delivered:now(),count:(saved.count??0)+1,delay:progress.delay})
     }catch(e){
-      return await change({status:failure(e)})
+      return await change({status:failure(e),...(files?{delay:event.everyMinutes*60000}:{})})
     }
     finally{running.delete(id)}
   }
@@ -134,7 +155,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
     const {id,action,serverId}=req
     const draft=req.draft?draftTask(rt,id,req.draft,redact):null
     const sid=draft?.target.sessionId??req.sessionId
-    if(draft&&!['event-state','event-servers','event-types','event-enable'].includes(action))reject('unavailable')
+    if(draft&&!['event-state','event-servers','event-types','event-enable','event-browse','event-files'].includes(action))reject('unavailable')
     if(typeof id!=='string'||typeof sid!=='string'||!id||!sid)reject('unavailable')
     const service=getService()
     const owner=await target(id,sid,check,service,draft)
@@ -155,6 +176,19 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
     }
     if(!owner.active)reject('paused')
     if(action==='event-check'&&saved)return {watch:summary(await poll(saved,check))}
+    const files=action==='event-files'||action==='event-browse'
+    if(!draft&&files!==(saved.task?.trigger==='files'))reject('unavailable')
+    if(action==='event-browse'){
+      const folder=await workspace(rt,owner,check)
+      const result=await folder.browse(req.path,req.offset)
+      if(req.token&&catalogs.get(req.token)?.revision!==folder.revision)reject('folder-changed')
+      for(const [key,v] of catalogs)if(v.until<=now())catalogs.delete(key)
+      if(catalogs.size>=256)reject('busy')
+      const token=randomUUID()
+      catalogs.set(token,{id,sid,files:true,revision:folder.revision,binding:owner.binding,until:now()+300000})
+      if(req.token)catalogs.delete(req.token)
+      return {...result,token}
+    }
     if(action==='event-servers'){
       await rt.prepareHiveEvents?.(owner.botId)
       check()
@@ -169,27 +203,40 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
       catalogs.set(token,{id,sid,serverId,revision:source.revision,binding:owner.binding,until:now()+300000})
       return {types,token}
     }
-    if(action!=='event-enable'||req.confirm!==true)reject('unavailable')
+    if((action!=='event-enable'&&!files)||req.confirm!==true)reject('unavailable')
     const offer=catalogs.get(req.token)
-    if(!offer||offer.until<=now()||offer.id!==id||offer.sid!==sid||offer.binding!==owner.binding||
+    if(!offer||!!offer.files!==files||offer.until<=now()||offer.id!==id||offer.sid!==sid||offer.binding!==owner.binding||
       offer.serverId!==serverId||owner.updatedAt!==req.updatedAt)reject('changed')
-    const {client,source,authorized}=connect(owner,serverId,check,offer.revision)
-    const {revision}=source
     const helpers=api()
-    if(typeof req.args!=='string'||req.args.length>16384||!Array.isArray(req.edits)||req.edits.length>20||
-      req.edits.some(e=>typeof e?.name!=='string'||typeof e.value!=='string'||typeof e.kind!=='string'))reject('arguments')
-    const args=helpers.applyMcpEventFilterEdits(req.args,req.edits)
-    const parsed=helpers.McpRoutineEventSchema.safeParse({serverId,name:req.name,arguments:args.arguments})
-    const filter=req.filter?helpers.RoutineEventFilterSchema.safeParse(req.filter):null
-    if(args.error||!parsed.success||(filter&&!filter.success))reject('arguments')
-    const event=parsed.data,configText=JSON.stringify([event.arguments,filter?.data])
-    if(redact(configText)!==configText||/"[^"]*(?:password|secret|token|authorization|api[_-]?key)[^"]*"\s*:/i.test(configText))reject('arguments')
-    const result=await client.poll(event,null,revision)
-    const previous=helpers.mcpWatchOutcome(result,null,new Date(now()),filter?.data).state
+    let w,authorized
+    if(files){
+      const event=watchConfig(helpers,req.paths,req.everyMinutes,owner.clean)
+      const folder=await workspace(rt,owner,check,offer.revision)
+      authorized=folder.authorized
+      const reading=await folder.reading(helpers,event.paths)
+      const previous=helpers.compareReading(null,reading,new Date(now())).state
+      w={id,sid,version:randomUUID(),binding:owner.binding,revision:folder.revision,event,previous,
+        status:'waiting',time:now(),due:now()+event.everyMinutes*60000,count:0,files:reading.count}
+    }else{
+      const conn=connect(owner,serverId,check,offer.revision)
+      const {client,source}=conn
+      authorized=conn.authorized
+      const {revision}=source
+      if(typeof req.args!=='string'||req.args.length>16384||!Array.isArray(req.edits)||req.edits.length>20||
+        req.edits.some(e=>typeof e?.name!=='string'||typeof e.value!=='string'||typeof e.kind!=='string'))reject('arguments')
+      const args=helpers.applyMcpEventFilterEdits(req.args,req.edits)
+      const parsed=helpers.McpRoutineEventSchema.safeParse({serverId,name:req.name,arguments:args.arguments})
+      const filter=req.filter?helpers.RoutineEventFilterSchema.safeParse(req.filter):null
+      if(args.error||!parsed.success||(filter&&!filter.success))reject('arguments')
+      const event=parsed.data,configText=JSON.stringify([event.arguments,filter?.data])
+      if(redact(configText)!==configText||/"[^"]*(?:password|secret|token|authorization|api[_-]?key)[^"]*"\s*:/i.test(configText))reject('arguments')
+      const result=await client.poll(event,null,revision)
+      const previous=helpers.mcpWatchOutcome(result,null,new Date(now()),filter?.data).state
+      w={id,sid,version:randomUUID(),binding:owner.binding,revision,source:owner.clean(source.name),
+        event,filter:filter?.data,previous,status:'waiting',time:now(),due:now()+Math.max(30000,result.nextPollMs),count:0}
+    }
     const actual=await target(id,sid,check,service,draft?draftTask(rt,id,req.draft,redact):null)
     if(!actual.active||actual.binding!==offer.binding)reject('changed')
-    const w={id,sid,version:randomUUID(),binding:owner.binding,revision,source:owner.clean(source.name),
-      event,filter:filter?.data,previous,status:'waiting',time:now(),due:now()+Math.max(30000,result.nextPollMs),count:0}
     await storage(check,db=>{
       authorized()
       const prev=read(db,id)
@@ -197,7 +244,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
         prev?.task?.updatedAt!==saved?.task?.updatedAt||offer.until<=now())reject('changed')
       if(draft){
         const stamp=new Date(now()).toISOString()
-        w.task={...draft,createdAt:stamp,updatedAt:stamp}
+        w.task={...draft,createdAt:stamp,updatedAt:stamp,...(files?{trigger:'files'}:{})}
       }else if(prev?.task){
         w.task={...prev.task,updatedAt:new Date(Math.max(now(),Date.parse(prev.task.updatedAt)+1)).toISOString()}
         w.records=prev.records

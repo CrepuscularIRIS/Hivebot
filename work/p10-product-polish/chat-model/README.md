@@ -78,3 +78,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/chat" chat-model rollback "$old"
 bash "$p/inbox/replay.sh" "$app" "$out/helper" helper-panel live
 (cd "$p/chat-model" && sha256sum -c SHA256SUMS)
 ```
+
+[聊天模型草稿 PR #128](https://github.com/CrepuscularIRIS/Hivebot/pull/128) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/128/checks) · [实现 e2864f53](https://github.com/CrepuscularIRIS/Hivebot/commit/e2864f536d8126c80b2f45653cc51a0a15d46fae)

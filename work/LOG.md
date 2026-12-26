@@ -3546,3 +3546,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [Linux 试用和回退](p10-product-polish/chat-model/README.md)沿用 #127 的 DS-Bot 0.4.15、内嵌 DSH latest 0.3.0-rc.5、Rakazo ed5775f 与 Pstack v1。输入框选择默认关闭，复用原生菜单和服务商设置。上游按 Bot 保存，修正原来按单会话隔离的验收假设。
 - [隔离桌面实测](p10-product-polish/chat-model/run.txt)验证服务商无密钥时隐藏，界面保存、测试、选择、移除，7 次聊天请求的模型、思考值和模拟凭据，群聊不显示，另一 Bot 保持原选择，同一目录回退 #127 再启动。调试中关闭开关有一次未生效，两遍后续实走通过，继续观察。[助手回归](p10-product-polish/chat-model/helper.txt)覆盖中断和重启。
 - [构建](p10-product-polish/chat-model/build.txt)通过 728 项，跳过 Windows 专用探测。[检查](p10-product-polish/chat-model/checks.txt)通过 Node 122、Python 7、文档 42 及隔离检查。88 项中 31 项部分、57 项待核。未连接真实服务商，未验证 Windows 桌面、远端权限或跨端同步。
+
+[聊天模型草稿 PR #128](https://github.com/CrepuscularIRIS/Hivebot/pull/128) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/128/checks) · [实现 e2864f53](https://github.com/CrepuscularIRIS/Hivebot/commit/e2864f536d8126c80b2f45653cc51a0a15d46fae)

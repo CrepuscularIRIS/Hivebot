@@ -54,8 +54,33 @@ const definitions=readFileSync('packages/db/src/artifacts/collections.ts','utf8'
 const fields=definitions.match(/export const DEFAULT_CALENDAR_FIELDS: CollectionField\[\] = (\[[\s\S]*?\n\]);/)
 assert.ok(fields,'Review the system calendar fields')
 await import('./event-bundle.mjs')
+// Keep the pinned Markdown renderer and its schema. The desktop supplies
+// visible local rows in place of Prisma and API-specific authorization.
+const originalChat=readFileSync('apps/api/src/threads/chat-export.ts','utf8')
+const dismissed=readFileSync('apps/api/src/account/onboarding.ts','utf8').match(/export const FOCUS_DISMISSED_ANSWER_ID = .*?;/)
+const chatLimit=originalChat.match(/const EXPORT_MAX_MESSAGES = [\d_]+;/)
+assert.ok(dismissed&&chatLimit)
+function extract(text,start,end){
+  const a=text.indexOf(start),b=text.indexOf(end,a)
+  assert.ok(a>=0&&b>a,'Review upstream export changes')
+  return text.slice(a,b)
+}
+writeFileSync('chat-markdown.ts',[
+  'import {MessageBlock,AGENT_IMPORT_ASK_ACTION_ID} from "./packages/contracts/src/threads/message-blocks.ts"',
+  'import {visibleTranscriptBlock} from "./packages/contracts/src/meetings/meeting-transcript.prompt.ts"',
+  'import {askOptionLetter,isSecretAskBlock,isQuestionAskBlock} from "./packages/core/src/asks/ask-kind.ts"',
+  'import {resolveAskChoice} from "./packages/core/src/asks/answerable-ask.ts"',
+  'import {isDeliveryMessage,isPeerReceiptBlocks} from "./packages/core/src/messages/message-visibility.ts"',
+  'import {productTextLines} from "./packages/core/src/messages/product-text.ts"',
+  'import {formatCompactDuration} from "./packages/core/src/routines/routine-runs.ts"',
+  'export {MAX_RPC_RESPONSE_BYTES} from "./packages/core/src/primitives/response-bytes.ts"',
+  'export '+chatLimit[0],dismissed[0],
+  extract(readFileSync('packages/db/src/history/history-text.ts','utf8'),'function objectBlocks','export function historyReadText'),
+  extract(originalChat,'export function chatExportFileName','export async function exportChat')
+].join('\n'))
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export * from './event-entry.ts'",
+  "export * from './chat-markdown.ts'",
   'export const DEFAULT_CALENDAR_FIELDS = '+fields[1],
   "export {buildComposerMentionOptions, resolveComposerSendPlan} from './packages/core/src/composer/composer-mentions.ts'",
   "export {routineRunAt,routineRunLateness,formatCompactDuration,routineHistoryPage} from './packages/core/src/routines/routine-runs.ts'",

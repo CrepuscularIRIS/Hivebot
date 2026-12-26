@@ -23,3 +23,5 @@ threads.pins	DS-Bot roster.hivePins + Hivebot 置顶菜单	../message-pins/list.
 threads.setPin	Hivebot 桌面 message-pin	../message-pins/run.txt	远端锁与访问控制、合并多消息、附件及历史清除
 pages.chatPins	本地会话页面与消息混合菜单	../chat-pages/group.txt	跨端变更与权限
 threads.react	DS-Bot toggleReaction	../message-pins/actions.png	跨端同步、重载留存、发送者与撤销权限
+threads.exportMarkdown	本机侧栏导出私聊与群聊，复用上游格式和 DS-Bot 保存框	../chat-export/README.md	卡片、远端身份、云端权限、跨端与旧格式
+threads.clear	待核	-	取消不变、删除历史与附件、终止运行、记忆清理、权限与并发

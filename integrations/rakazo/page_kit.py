@@ -38,6 +38,8 @@ def stage(host, checkout):
                         'packages/adapters/src/network/proxy-connect-hosts.ts',
                         'packages/adapters/src/network/undici-fetch.ts',
                         'packages/db/src/artifacts/collections.ts',
+                        'packages/db/src/history/history-text.ts',
+                        'apps/api/src/account/onboarding.ts', 'apps/api/src/threads/chat-export.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
         with tarfile.open(archive) as source:
@@ -65,6 +67,7 @@ def stage(host, checkout):
             f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
+            'Chat Markdown and filenames from apps/api/src/threads/chat-export.ts with local history instead of Prisma.\n'
             'Event protocol, discovery, filter, file comparison and watch logic adapted from packages/adapters and core.\n'
             'HTTPS and restock checks use Rakazo web/network adapters, routine comparators and parsers.\n'
             'Hivebot replaces server logging, rejects TLS overrides and omits credentialed requests.\n'

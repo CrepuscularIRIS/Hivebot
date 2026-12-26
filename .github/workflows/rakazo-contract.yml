@@ -61,6 +61,10 @@ jobs:
       - run: node --check work/p10-product-polish/collections/compare.mjs
       - run: node --check work/p10-product-polish/collections/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
+      - run: node --check integrations/rakazo/chat-export-ui.js
+      - run: node --check integrations/rakazo/chat-export.mjs
+      - run: node --check work/p10-product-polish/chat-export/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_export.py work/p10-product-polish/chat-export/replay.py work/p10-product-polish/chat-export/reference.py
       - run: node --check integrations/rakazo/source-watch-ui.js
       - run: node --check integrations/rakazo/source-watch.mjs
       - run: node --test integrations/rakazo/source-watch.test.mjs
@@ -107,6 +111,7 @@ jobs:
           node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/web-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-export/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/source-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/routine-mentions/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/page-routines/verify.mjs "$out/upstream/page-kit"

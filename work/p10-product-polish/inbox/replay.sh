@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == source-watch ]]; then
+  if [[ ${4:-} == chat-export ]]; then
+    python -uB "$here/../chat-export/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == source-watch ]]; then
     python -uB "$here/../source-watch/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == web-watch ]]; then
     python -uB "$here/../web-watch/replay.py" "$app" "$out" "${@:5}"

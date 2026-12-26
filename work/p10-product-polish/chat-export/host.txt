@@ -1,0 +1,8 @@
+PASS three pages, two parts, oldest first, same-message blocks, NFKC, UTC, names only, no private turns, secret or tool activity
+PASS group authors, vault masking, Chinese self label, no live or queued rows
+PASS stale ownership, inaccessible room, team lease, foreign row, loop, abort and missing segment fail closed
+PASS actual 20,001 messages refused and escaped response bounded, original 16 MiB limit checked
+PASS three pages, two parts, oldest first, same-message blocks, NFKC, UTC, names only, no private turns, secret or tool activity
+PASS group authors, vault masking, Chinese self label, no live or queued rows
+PASS stale ownership, inaccessible room, team lease, foreign row, loop, abort and missing segment fail closed
+PASS actual 20,001 messages refused and escaped response bounded, original 16 MiB limit checked

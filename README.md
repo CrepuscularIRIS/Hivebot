@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[启动、普通会话排序和拖动入群](work/p10-product-polish/roster/README.md)。拖到群聊后先确认成员和共享目录。右键可恢复按最近活动排序。
+**Linux 当前试用版**　[消息置顶与原文定位](work/p10-product-polish/message-pins/README.md)。把鼠标移到自己的消息旁点图钉，或从回复的「更多」菜单置顶。点会话标题旁的图钉回到原文。
+
+**会话管理**　[普通会话排序和拖动入群](work/p10-product-polish/roster/README.md)。拖到群聊后先确认成员和共享目录。右键可恢复按最近活动排序。
 
 **侧栏**　[跨分组置顶](work/p10-product-polish/sidebar/README.md)后可拖动排序，取消置顶会回到原分组。[稍后提醒与本机归档](work/p10-product-polish/inbox/README.md)继续可用。右键普通 Bot 或群可设置稍后提醒，提前查看不会改动提醒时间。收件箱仍可处理审批。本机归档只整理当前侧栏。
 

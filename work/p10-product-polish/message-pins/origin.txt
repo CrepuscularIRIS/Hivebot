@@ -1,0 +1,1 @@
+PASS 27 visible-text operations vs Rakazo setMessagePin/listMessagePins (transaction double), order incl ties, duplicate, overflow, unpin, repeat, repin

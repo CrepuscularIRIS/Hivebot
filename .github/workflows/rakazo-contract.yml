@@ -29,6 +29,11 @@ jobs:
       - run: node --test integrations/rakazo/inbox.test.mjs
       - run: node --test integrations/rakazo/sidebar-groups.test.mjs
       - run: node --test integrations/rakazo/roster.test.mjs
+      - run: node --test integrations/rakazo/message-pins.test.mjs
+      - run: node --check integrations/rakazo/message-pin-ui.js
+      - run: node --check integrations/rakazo/message-pins-host.mjs
+      - run: node --check work/p10-product-polish/message-pins/compare.mjs
+      - run: python -m py_compile integrations/rakazo/message_pins.py work/p10-product-polish/message-pins/replay.py
       - run: node --check integrations/rakazo/roster-client.js
       - run: node --check integrations/rakazo/roster-host.mjs
       - run: node --check work/p10-product-polish/roster/compare.mjs

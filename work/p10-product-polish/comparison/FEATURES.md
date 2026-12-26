@@ -49,8 +49,8 @@
 | skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 待核 | — |
 | inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 待核 | — |
 | rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 待核 | — |
-| message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 待核 | — |
-| message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 待核 | — |
+| message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-pins/README.md |
+| message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |
 | chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |
 | clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 待核 | — |
 

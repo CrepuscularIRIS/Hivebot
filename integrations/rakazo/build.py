@@ -60,7 +60,17 @@ async function fail(error) {'''),
 
 
 
+def patch_delivery(catalog):
+    # Native Cua Driver uses delivery_mode on X11. Keep the legacy flag and
+    # route explicit or unknown delivery modes through DS-Bot's foreground gate.
+    change(catalog, ("args?.foreground === true || !DRIVER_BACKGROUND.has(method)",
+                     """args?.foreground === true ||
+        (args?.delivery_mode !== undefined && args.delivery_mode !== 'background') ||
+        !DRIVER_BACKGROUND.has(method)"""))
+
+
 def patch_host(host):
+    patch_delivery(host / 'computer/catalog.js')
     change(host / 'channel.js',
            ('name: body.name, avatar: body.avatar, section: body.section, sectionId: body.sectionId, ...(typeof body.admin',
             'name: body.name, avatar: body.avatar, workDir: body.workDir, section: body.section, sectionId: body.sectionId, ...(typeof body.admin'))
@@ -81,6 +91,29 @@ def patch_host(host):
 def patch_palette(client):
     shutil.copy(HERE / 'commands.mjs', client)
     change(client / 'local.js', ('function Screen({', 'export function Screen({'))
+    # A chat card opens the current desktop without replaying an old action
+    # or answering a pending request. Keep the original timeline and screenshots.
+    change(client / 'approval-card.js',
+           ("label: t('This time'), variant: 'secondary'",
+            "label: t('This time'), variant: globalThis.dsBotApp?.localDesk ? 'primary' : 'secondary'"),
+           ("label: t('Always'), variant: 'primary'",
+            "label: t('Always'), variant: globalThis.dsBotApp?.localDesk ? 'secondary' : 'primary'"))
+    change(client / 'computer.js',
+           ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("  const canOpenComputer =", """  const canViewDesk = globalThis.dsBotApp?.localDesk && actions?.setHiveDesk && !roster?.readOnly
+  const canOpenComputer ="""),
+           ("    canOpenComputer ? h('div', { className: 'bt-crun-foot' },", """    canOpenComputer || canViewDesk ? h('div', { className: 'bt-crun-foot' },
+      canViewDesk ? h('button', { type: 'button', className: 'bt-crun-open hv-view-desk',
+        onClick: () => actions.setHiveDesk(true) },
+        language().startsWith('zh') ? '查看实时桌面' : 'View live desktop') : null,
+      canOpenComputer &&"""),
+           ("      roster.bots.map(bot => h(Row, {", """      globalThis.dsBotApp?.localDesk && computer.enabled
+        ? h('div', { className: 'bt-set-row' }, h('span', { className: 'bt-set-hint' },
+          language().startsWith('zh')
+            ? 'Hive Desk 的键盘输入可能需要前台权限。仅为需要输入的 Bot 选择前台，仍须批准应用访问。'
+            : 'Typing in Hive Desk may require Foreground. Choose it only for the Bot that needs to type. App approval still applies.'))
+        : null,
+      roster.bots.map(bot => h(Row, {"""))
     # Chief and Search share the same transient view. Neither path requests
     # control or marks model onboarding complete.
     change(client / 'team-core/actions.js',

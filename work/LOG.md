@@ -3286,3 +3286,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · E01 · 未配置模型时的本机体验
 
 从[键盘修复 #91](https://github.com/CrepuscularIRIS/Hivebot/pull/91) e6cba8b5 分出 codex/rakazo-first-run。Chief 开场卡新增本机只读入口。真实 CU 验证首屏、返回模型设置、命令面板与键盘操作。Playwright 验证宽窄窗口、重启与连接器不显示本机入口。首次窄窗检查误用了折叠侧栏，现核对添加提供商按钮。见[证据与回退](p10-product-polish/first-run/README.md)。无新人计时或真实模型结论。
+
+### 2026-12-26 · M1 / M2 · 聊天中的应用审批、桌面操作与接管
+
+从[首屏 #92](https://github.com/CrepuscularIRIS/Hivebot/pull/92) aab8a4db 分出 codex/rakazo-agent-cu。沿用 rc.5 和 Pstack，在 DS-Bot 原生操作时间线上加入实时入口。主机识别驱动的前台输入模式，审批卡显示 Hive Desk，并在本机优先显示本次许可。回环应答器只生成模型请求。Lead 越级被拒、拒批无图，Scout 批准后实际建一项任务并导出一份，用户接管后迟到快捷键被拒。归还后重新读窗，重启宿主后重新审批。首屏和键盘双屏 CU 均通过。[脚本、截图、构建、健康读数及回退](p10-product-polish/agent-cu/README.md)。桌面仅 Linux 实测。接收方模型自主执行、群任务归属和远程设备仍待核。

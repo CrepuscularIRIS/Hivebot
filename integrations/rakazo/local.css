@@ -57,3 +57,4 @@
   body:not([data-bt-motion=quiet],[data-bt-effects=off]) :is(.hv-launch,.hv-links button,.hv-head button,.hv-shelf summary:before,.hv-launch>svg,.hv-send button){transition:background-color .16s,scale .14s,transform .16s}
   body:not([data-bt-motion=quiet],[data-bt-effects=off]) :is(.hv-launch,.hv-links button,.hv-head button,.hv-send button):active{scale:.965}
 }
+.bt-crun-foot:has(.hv-view-desk){flex-wrap:wrap;gap:4px;justify-content:space-between}

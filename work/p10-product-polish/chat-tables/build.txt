@@ -1,0 +1,20 @@
+Pstack v1: preserved verified flow, goals and task bindings only
+PASS Rakazo Page Kit compile and runtime, bundled license files: 39
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.093085ms) # SKIP
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+✔ Hivebot routine management is desktop only, remote calls cannot read dates, edit, dispatch or retrieve delivery receipts (27.339684ms)
+✔ a plain Session offers Copy and Quote, and read-only mode offers Copy only (0.235633ms)
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart

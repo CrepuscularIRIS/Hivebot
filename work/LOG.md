@@ -3596,3 +3596,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/send-recovery/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/send-recovery/checks.txt)含 145 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 39 项部分覆盖、49 项待核。真实断网、系统输入法、多窗口并发、跨端、真实模型与 Windows 桌面待验。
 
 [发送恢复草稿 PR #134](https://github.com/CrepuscularIRIS/Hivebot/pull/134) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/134/checks) · [实现 76ad406d](https://github.com/CrepuscularIRIS/Hivebot/commit/76ad406d58e7ccd48f42993621ea7ff051547bcb)
+
+### 2026-12-26 · M1 · 聊天表格和 Markdown
+
+- [Linux 试用、复现与回退](p10-product-polish/chat-tables/README.md)沿用 #134 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。采用 Rakazo ed5775f 原版表格辅助函数，DS-Bot 提供富文本、文件与链接处理、弹窗和下载窗口。
+- [旧版](p10-product-polish/chat-tables/before.txt)可查看表格。[本版](p10-product-polish/chat-tables/run.txt)验证排序、表头链接、行内代码、真实剪贴板、取消与保存 CSV、重启和同一临时团队回退。[原版样例](p10-product-polish/chat-tables/fixture.txt)核对 12 行、宽表第 12 列与剪贴板拒绝。修正[首次构建和焦点问题](p10-product-polish/chat-tables/initial.txt)，复验[流式新增行](p10-product-polish/chat-tables/stream.txt)、[深色窄窗](p10-product-polish/chat-tables/dark.txt)和[切换中文](p10-product-polish/chat-tables/zh.txt)。
+- [构建](p10-product-polish/chat-tables/build.txt)728 项通过，跳过 Windows 专用探测 1 项。[检查](p10-product-polish/chat-tables/checks.txt)含 145 Node、7 Python、42 文档检查和 11 组隔离反例。88 项中 40 项部分覆盖、48 项待核。Markdown 仍缺链接确认、嵌套场景与图示等验证，跨端、真实模型及 Windows 桌面待验。

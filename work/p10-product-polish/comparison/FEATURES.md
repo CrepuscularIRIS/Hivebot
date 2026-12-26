@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | transcript | M1 | 流式消息、跨日分隔、断线重连只显示一份 | 部分 | ../transcript/README.md |
 | older-messages | M1 | 上翻分页无跳动，返回最新无重叠遗漏 | 部分 | ../transcript/README.md |
-| markdown | M1 | 表格、代码、链接和长行在窄窗、深色可读 | 待核 | — |
+| markdown | M1 | 表格、代码、链接和长行在窄窗、深色可读 | 部分 | ../chat-tables/README.md |
 | send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 部分 | ../send-recovery/README.md |
 | stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 部分 | ../stop/README.md |
 | asks | M1 | 审批允许、拒绝、过期，等待时可继续对话 | 待核 | — |

@@ -1,0 +1,14 @@
+ui/src/chat-tables.js:7:7: ERROR: Cannot import "ui/src/chat-tables.css" into a JavaScript file without an output path configured
+✖ test/quote-annotation.test.mjs (233.199038ms)
+✖ test/quote-annotation.test.mjs (233.199038ms)
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 620}
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 620}
+AssertionError: Locator expected to be focused
+Actual value: inactive
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+PASS incoming row in open sorted dialog, first of five
+AssertionError: Locator expected to be focused
+Actual value: inactive

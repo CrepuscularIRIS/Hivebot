@@ -32,12 +32,11 @@ writeFileSync('event-entry.ts',[
   'import {mcpHeaderParams} from "./packages/adapters/src/mcp/mcp-param-headers.ts"',
   'export * from "./packages/adapters/src/mcp/mcp-param-headers.ts"',
   'import {McpEventArgumentFieldSchema} from "./packages/contracts/src/routines/routine-watch.ts"',
-  // Files use the original compareReading, with no value secrets. DS-Bot
-  // masks the resulting relative names before they leave the host.
+  // The host masks secrets before comparison. Never silently accept
+  // secret bindings that the desktop cannot resolve.
   'const RoutineWatchError=Error',
   'const redactSecrets=(value,secrets)=>{if(secrets.length)throw Error("Unsupported watch secrets");return value}',
-  part('packages/adapters/src/routines/routine-watch-reading.ts','export const MAX_TRACKED_ENTRIES','export function readItems'),
-  part('packages/adapters/src/routines/routine-watch-reading.ts','export function sha256','export function toolResultText'),
+  part('packages/adapters/src/routines/routine-watch-reading.ts','export const MAX_TRACKED_ENTRIES'),
   'export {RoutineWatchSchema,ROUTINE_WATCH_DEFAULT_MINUTES,ROUTINE_WATCH_MIN_MINUTES} from "./packages/contracts/src/routines/routine-watch.ts"',
   'export {McpRoutineEventTypeSchema,McpRoutineEventSchema} from "./packages/contracts/src/routines/routine-watch.ts"',
   'export {RoutineEventFilterSchema} from "./packages/contracts/src/routines/routine-subscriptions.ts"',

@@ -61,5 +61,22 @@ export function eventSource(config,redact,signal,check,kit,request=fetch){
       nextPollMs:result.hasMore?0:Math.min(result.nextPollMs??0,86400000),
       events:result.events.map(({eventId,timestamp,data})=>({eventId,timestamp,data:JSON.stringify(payload(data))}))}
   }
-  return {catalog,poll}
+  // Only metadata travels on this protocol. Calls must go through the
+  // agent's scoped DS-Bot check-script bindings and DSH execution pipeline.
+  async function tools(){
+    const rows=[],seen=new Set()
+    let cursor
+    do{
+      check()
+      const result=await client.send('tools/list',cursor?{cursor}:{})
+      check()
+      if(!Array.isArray(result?.tools)||rows.length+result.tools.length>512)problem('invalid')
+      rows.push(...result.tools)
+      cursor=result.nextCursor
+      if(cursor&&(typeof cursor!=='string'||cursor.length>4096||seen.has(cursor)||seen.size>=15))problem('invalid')
+      seen.add(cursor)
+    }while(cursor)
+    return rows
+  }
+  return {catalog,poll,tools,clean,payload}
 }

@@ -55,6 +55,7 @@ const fields=definitions.match(/export const DEFAULT_CALENDAR_FIELDS: Collection
 assert.ok(fields,'Review the system calendar fields')
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   'export const DEFAULT_CALENDAR_FIELDS = '+fields[1],
+  "export {routineRunAt,routineRunLateness,formatCompactDuration,routineHistoryPage} from './packages/core/src/routines/routine-runs.ts'",
   "export {calendarOccurrences} from './packages/core/src/calendar/occurrences.ts'",
   "export {CalendarEntrySchema,CalendarRangeInput,CreateCalendarEntryInput,UpdateCalendarEntryInput,DeleteCalendarEntryInput} from './packages/contracts/src/artifacts/calendar.ts'",
   "export {pageCollectionBindings} from './packages/page-kit/src/compile.ts'",

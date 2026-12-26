@@ -30,7 +30,9 @@ def apply(client, change):
     }"""),
            ("      const selector = selectorOf(body.when)", """      if (body.when?.kind==='cron' && (meta?.remote||process.env.DS_BOT_APP!=='1')) throw refused('Desktop only')
       const selector = selectorOf(body.when)"""),
-           ("  const endpoints = {", """  rt.hiveRoutine=routines({getService:()=>service,view:schedulesView,teamTask,
+           ("  const endpoints = {", """  rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
+    ? isScheduleChangeNotice(message) : isContextOnlySource(message.source)
+  rt.hiveRoutine=routines({runtime:rt,getService:()=>service,view:schedulesView,teamTask,
     locate:(sid,mid)=>ownerOf(sid)?.roomId?null:replyAnchor(rt,sid,mid),
     timing:when=>timingOf(selectorOf(when)),ownerOf:id=>known(ownerOf(id)),mask:id=>rt.groupVaultMask(id)})
   const endpoints = {"""))

@@ -127,3 +127,8 @@
 .hv-routine-buttons svg{width:15px;height:15px}
 .hv-receipts{justify-items:start;border-top:1px solid var(--bt-line);padding-top:12px}
 .hv-receipts>div{display:flex;gap:8px;width:100%;justify-content:space-between}
+.hv-receipts .hv-run,.hv-run>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px}
+.hv-receipts .hv-run{padding-block:5px}
+.hv-run+.hv-run{border-top:1px solid var(--bt-line);padding-top:10px}
+.hv-run[data-run-state=running]>div:first-child span{color:var(--bt-accent,var(--bt-ink))}
+.hv-run[data-run-state=failed]>div:last-child{flex-basis:100%;justify-content:space-between}

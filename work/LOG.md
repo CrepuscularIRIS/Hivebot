@@ -3400,3 +3400,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 固定上游 ed5775f 的 550 条 RPC、88 个功能、20 项差异已再对照。6/11 条任务接口有部分证据，功能表共 22 项部分、66 项待核。运行停止、事件、页面触发、远端及 Windows 桌面等未验收。未使用个人密钥，未操作登录桌面。
 
 [定时任务草稿 PR #110](https://github.com/CrepuscularIRIS/Hivebot/pull/110) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/110/checks) · [实现 0234e30a](https://github.com/CrepuscularIRIS/Hivebot/commit/0234e30a308ca0890466bcb11c8db7904dd65660)
+
+### 2026-12-26 · M4 执行历史、单轮停止与离线补跑
+
+- [安装、演示、回退和证据](p10-product-polish/routine-runs/README.md) · [接口对照](p10-product-polish/routines/routes.tsv)。基线 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 未变。DSH 持久化事件关联投递编号。停止前同步核对当前私聊独立回合，保留下一轮输入。首轮 401 错误被误判为合并处理，已按 DS-Bot 变更通知分类修复。
+- Linux 空 HOME、私有 Xvfb、仅本机模型模拟。浅深色均验证中断 HTTP 请求、继续原会话、重启后拒绝旧请求和从 401 进入模型设置。首轮关闭后错过每日任务，重开补跑一次，回退暂停、再次升级无重复。另验 Cron、私聊回复定位、日历、恢复与删除。独立构建的 34 项指纹一致。构建测试 473 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 75 通过、文档 42 通过。
+- 任务 7/11 条接口有部分证据，功能表仍为 22 项部分、66 项待核。群聊与共享回合、子任务级联、页面触发、事件源、提及、跨端和 Windows 桌面仍待验收。

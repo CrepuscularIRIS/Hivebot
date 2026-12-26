@@ -82,7 +82,8 @@ export async function replyAnchor(rt,sessionId,messageId){
   const rows=rt.displayItems(sessionId,events)
   let found=null
   for(const e of events.slice(start+1)){
-    if(e.type==='turn/start'||(e.type==='user/message'&&['user','schedule'].includes(e.data?.source?.kind)))break
+    if(e.type==='user/message'&&rt.hiveRoutineContext?.(e.data))continue
+    if(e.type==='turn/start'||e.type==='turn/end'||(e.type==='user/message'&&['user','schedule'].includes(e.data?.source?.kind)))break
     if(e.type!=='assistant/message')continue
     const row=rows.find(r=>r.kind==='bot'&&r.seq===e.seq&&r.text?.trim())
     if(row&&!(rt.state.exchangeTurns?.[sessionId]??[]).includes(row.turn))found='event:'+e.seq
@@ -90,8 +91,121 @@ export async function replyAnchor(rt,sessionId,messageId){
   return found
 }
 
+// Receipt ids can be shared by several scheduled tasks. A live turn may also
+// contain other inputs. Only a single, independently identified run can stop.
+function oneReminder(data,id){
+  const text=data.content?.find?.(part=>part.type==='text')?.text
+  if(typeof text!=='string')return false
+  if(text.startsWith('[SCHEDULE REMINDER]\n'))return text.split('\n')[2]==='schedule_id_json: '+JSON.stringify(id)
+  if(!text.startsWith('[SCHEDULE REMINDER BATCH]\n'))return false
+  try{
+    const batch=JSON.parse(/^reminders_json: (.*)$/m.exec(text)[1])
+    return Array.isArray(batch)&&batch.length===1&&batch[0].schedule_id===id
+  }catch{return false}
+}
+
+function runIndex(events,wanted,contextOnly){
+  const runs=new Map()
+  let current
+  for(const event of events){
+    const {type,data,time}=event
+    if(type==='turn/start'){
+      if(current)current.superseded=true
+      current={number:data.turn,started:time,inputs:0}
+    }else if(current&&type==='turn/end'){
+      if(data.turn===current.number)current.end=event
+      current=null
+    }else if(current&&type==='user/message'&&!(contextOnly?.(data)??(data.source?.kind==='runtime-context'))){
+      current.inputs++
+      if(data.source?.kind==='schedule'&&wanted.has(data.id)){
+        runs.set(data.id,runs.has(data.id)?null:current)
+        current.reminder=data
+      }
+    }
+  }
+  return runs
+}
+
+function cancellable(rt,sid,id,mid,turn){
+  if(!turn||turn.end||turn.superseded||turn.inputs!==1||!Number.isSafeInteger(turn.number))return
+  const bot=rt.chatOwners.get(sid)
+  if(!bot||rt.chatOf(bot)!==sid||rt.live.get(sid)?.turn!==turn.number||rt.taskOwners?.has(sid))return
+  const agent=rt.liveAgent(sid)
+  if(agent?.status!=='running'||typeof agent.cancel!=='function')return
+  const events=agent.session?.snapshotEvents?.()
+  if(!Array.isArray(events))return
+  const latest=runIndex(events.slice(events.findLastIndex(e=>e.type==='turn/start')),new Set([mid]),rt.hiveRoutineContext).get(mid)
+  if(!latest||latest.end||latest.number!==turn.number||latest.inputs!==1||!oneReminder(latest.reminder,id))return
+  return agent
+}
+
+const failure=error=>{
+  const status=error?.status
+  if(status===401||status===403||error?.code==='AUTH')return 'auth'
+  if(status===429)return 'limit'
+  if(status>=500&&status<600)return 'provider'
+  if(['NETWORK','NETWORK_ERROR','TIMEOUT','CONNECTION_ERROR'].includes(error?.code))return 'connection'
+  return 'unknown'
+}
+
+export async function runDetails(rt,kit,sid,id,records){
+  const result=new Map()
+  const wanted=new Set(records.filter(r=>r.targetSessionId===sid).map(r=>r.messageId))
+  if(!wanted.size||rt.taskOwners?.has(sid))return result
+  const read=await rt.readSessionEvidence(sid)
+  if(read?.status!=='ok')return result
+  const runs=runIndex(read.events,wanted,rt.hiveRoutineContext)
+  const hidden=new Set(rt.state.exchangeTurns?.[sid]??[])
+  let visible
+  for(const {messageId:mid,scheduledAt,deliveredAt} of records){
+    const run=runs.get(mid)
+    if(!run||!Number.isSafeInteger(run.number)||hidden.has(run.number))continue
+    const {end,number,started}=run
+    const reason=end?.data.reason
+    const meta={turn:number}
+    if(Number.isFinite(started)&&started>0){
+      meta.startedAt=new Date(started).toISOString()
+      // DSH encodes timed recurring session runs as batches even for one
+      // task. Manual, source and one-shot messages do not qualify for late
+      // flags. The receipt already identifies the latest missed occurrence.
+      const recurring=run.reminder.content?.some?.(p=>p.type==='text'&&p.text?.startsWith('[SCHEDULE REMINDER BATCH]\n'))
+      if(recurring&&started-Date.parse(scheduledAt)>=15*60000){
+        meta.late=kit.routineRunLateness({startedAt:meta.startedAt,lateSince:scheduledAt})
+      }
+      if(end)meta.duration=kit.formatCompactDuration(end.time-started)
+    }
+    meta.at=kit.routineRunAt({startedAt:meta.startedAt,createdAt:deliveredAt})
+    if(run.inputs!==1||!oneReminder(run.reminder,id))meta.state='shared'
+    else if(!end){
+      const active=cancellable(rt,sid,id,mid,run)
+      meta.state=active?'running':'delivered'
+      meta.canStop=!!active
+    }else if(reason?.kind==='completed'){
+      visible??=new Set(rt.displayItems(sid,read.events).filter(r=>r.kind==='bot'&&r.text?.trim()).map(r=>r.turn))
+      meta.state=visible.has(number)?'completed':'silent'
+    }else if(reason?.kind==='error'){
+      meta.state='failed'
+      meta.failure=failure(reason.error)
+    }else if(reason?.kind==='aborted'){
+      meta.state=reason.reason?.kind==='user'?'stopped':'interrupted'
+    }else meta.state=({'max-tokens':'truncated',blocked:'blocked',yielded:'yielded'})[reason?.kind]??'interrupted'
+    result.set(mid,meta)
+  }
+  return result
+}
+
+// Re-read from the live agent after all asynchronous work. No await between
+// ownership, lease, identity checks and cancel. Preserve the next inbox items.
+export function stopRun(rt,sid,id,mid,turn,check){
+  check()
+  const agent=cancellable(rt,sid,id,mid,{number:turn,inputs:1})
+  if(!agent)unavailable()
+  agent.cancel({kind:'user'},{keepInbox:true})
+  return {requested:true}
+}
+
 // Only metadata leaves the schedule service. Never return saved prompts or scripts.
-export function routines({getService,view,teamTask,timing,ownerOf,mask,locate}){
+export function routines({getService,view,teamTask,timing,ownerOf,mask,locate,runtime,kit}){
   const receipts=new Map(),pending=new Set()
   let cache
   return async (req,check)=>{
@@ -108,9 +222,16 @@ export function routines({getService,view,teamTask,timing,ownerOf,mask,locate}){
     if(!service||!sessionId||!id||typeof id!=='string'||typeof sessionId!=='string')unavailable()
     const task=await teamTask(id,sessionId)
     if(!task||task.target?.kind!=='session'||task.target.sessionId!==sessionId||!ownerOf(sessionId))unavailable()
-    if(action==='history'||action==='locate'){
-      const page=await service.history({id,limit:20,...(req.before?{before:req.before}:{})})
+    if(['history','locate','stop'].includes(action)){
+      const helpers=kit??(runtime&&require('./upstream/page-kit/compiler.cjs'))
+      const limit=helpers?helpers.routineHistoryPage(id,req.before??null).limit:20
+      const page=await service.history({id,limit,...(req.before?{before:req.before}:{})})
       if(!Array.isArray(page?.records))unavailable()
+      if(action==='stop'){
+        if(!runtime||service!==getService()||!req.messageId||req.confirm!==true||
+          !page.records.some(r=>r.targetSessionId===sessionId&&r.messageId===req.messageId))unavailable()
+        return stopRun(runtime,sessionId,id,req.messageId,req.turn,check)
+      }
       if(action==='locate'){
         if(!req.messageId||!page.records.some(r=>r.targetSessionId===sessionId&&r.messageId===req.messageId))unavailable()
         const anchor=await locate(sessionId,req.messageId)
@@ -118,8 +239,11 @@ export function routines({getService,view,teamTask,timing,ownerOf,mask,locate}){
         if(!anchor||!ownerOf(sessionId))throw Error('No visible reply yet. Open the chat or try again later.')
         return {messageId:anchor,sessionId,role:'response',anchorPart:sessionId}
       }
+      const details=runtime?await runDetails(runtime,helpers,sessionId,id,page.records):new Map()
+      check()
+      if(!ownerOf(sessionId)||service!==getService())unavailable()
       return {records:page.records.map(({messageId,deliveredAt,scheduledAt,targetSessionId})=>
-        ({messageId,deliveredAt,scheduledAt,current:targetSessionId===sessionId})),
+        ({messageId,deliveredAt,scheduledAt,current:targetSessionId===sessionId,...(targetSessionId===sessionId?details.get(messageId):{})})),
         earlier:page.earlierRecordsPruned||page.earlierRecordsUnavailable,nextBefore:page.nextBefore}
     }
     const nonce=JSON.stringify([id,sessionId,req.clientNonce])

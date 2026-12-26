@@ -1,0 +1,13 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS old desktop created real daily timer, due 2026-12-26T14:44:19+00:00
+PASS old app exited before timer, seconds left 19.8
+CU left 72 386 ✅ Clicked at (72.0, 386.0) × 1 (delivery_mode=foreground).
+CU left 626 672 ✅ Clicked at (626.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 600 740 ✅ Clicked at (600.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1052 722 ✅ Clicked at (1052.0, 722.0) × 1 (delivery_mode=foreground).
+PASS new desktop delivered once at 2026-12-26T14:44:27.865Z next occurrence tomorrow, reply highlighted
+PASS rollback can read the same receipt and pause the daily task
+PASS re-upgrade kept completion and pause, no repeat model request

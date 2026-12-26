@@ -3266,3 +3266,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M0 · DS-Bot 0.4.15 内嵌 DSH 0.3.0-rc.4
 
 以 49b9d8fe 为起点单开 codex/rakazo-dsh03。保留原版，用固定的上游 #3955 变更迁移 Linux 宿主、官方授权与工具注册。初装 Pstack 36/37，定位到重建依赖覆盖任务绑定。按固定摘要保留输入已有的三个流转文件后 37/37。宿主测试 167 通过、1 个 Windows 专用项跳过，工具及审批 226 通过。实际安装空 HOME CU 与重启通过，原桌面复跑通过。团队和 Rakazo 仅跑回环，未计真模型或 Windows 实机。未发布二进制、密钥及个人项目授权。[安装与记录](p10-product-polish/engine03/README.md) · [录像](p10-product-polish/engine03/desktop.mp4) · [重试](p10-product-polish/engine03/guard.txt)
+
+### 2026-12-26 · M0 · 运行中的 DSH 宿主退出
+
+从 fba36a75 单独构建 codex/rakazo-recovery。两次空 HOME 对照，SIGKILL 后从手动重试改为首次自动恢复，2.7 秒出现新团队侧栏。60 秒内再次退出保留原生 Try again。回环请求未增加，草稿与对话保留，插件待审批未变。工具执行中断与真模型仍待测。见[结果与回退](p10-product-polish/recovery/README.md)。

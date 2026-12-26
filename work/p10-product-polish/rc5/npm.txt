@@ -1,0 +1,14 @@
+Sat Dec 26 09:09:37 UTC 2026
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+{
+  "version": "0.3.0-rc.5",
+  "dist.integrity": "sha512-EhmlJGikusfAdsk1JNXL6xZB56KL534ABYAzPFAX+/iRoiJuWrFE1ODtIp3goasOMCK6bVOShf0CNhHvO3K85g==",
+  "dist.tarball": "https://registry.npmjs.org/@deepseek-ai/dsh/-/dsh-0.3.0-rc.5.tgz",
+  "engines": {
+    "node": "^24.22.3 || >=26.13.1"
+  }
+}

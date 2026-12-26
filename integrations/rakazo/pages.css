@@ -116,3 +116,14 @@
 .hv-agenda time{font-size:13px;font-variant-numeric:tabular-nums}
 .hv-agenda small{margin-inline-start:auto}
 @media(prefers-reduced-motion:no-preference){.hv-event{transition:background-color .14s ease}}
+.hv-event[data-source=routine]{background:color-mix(in srgb,#9873de 15%,transparent);border-color:#9873de;gap:4px}
+.hv-event[data-source=routine]:hover{background:color-mix(in srgb,#9873de 24%,transparent)}
+.hv-routine-tools,.hv-receipts{display:grid;gap:10px;overflow-wrap:anywhere;min-width:0}
+.hv-routine-tools{padding:10px 16px 14px;color:var(--bt-ink);font-size:13px}
+.hv-routine-tools p{margin:6px 0;white-space:pre-wrap}
+.hv-routine-tools small,.hv-receipts time{color:var(--bt-ink-2);font-size:13px}
+.hv-routine-buttons{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.hv-routine-buttons button{display:inline-flex;gap:6px;align-items:center}
+.hv-routine-buttons svg{width:15px;height:15px}
+.hv-receipts{justify-items:start;border-top:1px solid var(--bt-line);padding-top:12px}
+.hv-receipts>div{display:flex;gap:8px;width:100%;justify-content:space-between}

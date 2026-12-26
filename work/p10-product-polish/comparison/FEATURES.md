@@ -59,8 +59,8 @@
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
 | new-bot | M1 | 从 Chief 和原生表单建 Bot，重复名称可恢复 | 待核 | — |
-| bot-profile | M1 | 编辑名称、头像、描述，保存和取消后跨页核对 | 待核 | — |
-| bot-instructions | M1 | 指令生效、恢复、旧会话与新会话边界 | 待核 | — |
+| bot-profile | M1 | 编辑名称、头像、简介，保存和取消后跨页核对，核验邮箱地址 | 部分 | ../bot-instructions/README.md |
+| bot-instructions | M1 | 指令生效、冲突、20 版历史、恢复、旧会话与新会话边界 | 部分 | ../bot-instructions/README.md |
 | bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 部分 | ../chat-model/README.md |
 | bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 部分 | ../message-speech/README.md |
 | bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |

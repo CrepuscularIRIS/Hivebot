@@ -1,0 +1,11 @@
+✔ one concurrent change wins, no-op, restore, stale undo, ABA and empty instructions (2.603722ms)
+✔ I/O failure, deletion and a tool edit before rename cannot publish a stale draft (0.419281ms)
+✔ twenty versions per Bot, no caller-selected unknown version or oversized write (1.873019ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.442218

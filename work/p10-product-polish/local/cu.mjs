@@ -1,6 +1,6 @@
 import {pathToFileURL} from 'node:url'
 import {setTimeout as wait} from 'node:timers/promises'
-import { readFileSync } from 'node:fs'
+import { existsSync, realpathSync } from 'node:fs'
 const {HOME,DISPLAY,XAUTHORITY,DESK}=process.env
 if(!/^\/tmp\/hive-cu\.\w+$/.test(HOME)||!/^:\d+$/.test(DISPLAY)||!XAUTHORITY.startsWith('/tmp/xvfb-run.'))
   throw Error('Use the isolated replay launcher')
@@ -12,7 +12,10 @@ if(process.argv.length===3)console.log(wins.map(w=>[w.window_id,w.pid,w.title,w.
 else{
  const w=wins.find(w=>w.width>650 && (DESK ? w.title==='Hive Desk' : /DS Bot|Hivebot|DSBot/i.test(w.title)))
  if(!w){console.error(wins.map(w=>w.title));process.exit(1)}
- if(!w.pid || (!DESK && !readFileSync('/proc/'+w.pid+'/environ','utf8').split('\0').includes('HOME='+HOME+'/.local/share/hivebot-local')))throw Error('Unexpected CU target')
+ const app=realpathSync(process.argv[2])
+ const expectedHome=HOME+'/.local/share/hivebot-local'+(existsSync(app+'/resources/app/hive-engine.json')?'-03':'')
+ if(!w.pid || (!DESK && (realpathSync('/proc/'+w.pid+'/cwd')!==expectedHome ||
+   realpathSync('/proc/'+w.pid+'/exe')!==app+'/dsbot')))throw Error('Unexpected CU target')
  console.log('Target',w.title,w.bounds)
  const base={window_id:w.window_id,pid:w.pid,delivery_mode:'foreground'}
  for(const op of process.argv.slice(3)){

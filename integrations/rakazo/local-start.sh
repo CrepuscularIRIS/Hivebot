@@ -2,9 +2,12 @@
 # Dedicated Linux edition. The ordinary desktop and the standard Rakazo launcher stay intact.
 set -euo pipefail
 umask 077
-app="$(cd "${1:-$HOME/.local/opt/hivebot-local}" && pwd)"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+app="${1:-$HOME/.local/opt/hivebot-local}"
+if [[ $# -eq 0 && -f "$root/../resources/app/hive-engine.json" ]]; then app="$root/.."; fi
+app="$(cd "$app" && pwd)"
 home="$HOME/.local/share/hivebot-local"
+if [[ -f "$app/resources/app/hive-engine.json" ]]; then home="$home-03"; fi
 for cmd in bwrap xvfb-run Xvfb xauth xdotool xprop; do
   command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }
 done

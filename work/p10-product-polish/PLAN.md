@@ -2,7 +2,9 @@
 
 ### 2026-12-26 · 当前唯一目标
 
-[Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。目标 DSH 0.3.0-rc.4 已独立试启动，当前可演示副本仍为 0.2.2-rc.5。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
+[Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
+
+**M0 试验基线**　[独立构建与回退](engine03/README.md)。DS-Bot 0.4.15 e818174f，按上游 #3955 的 7b471ddb 和 beb216a1 适配，内嵌 DSH 0.3.0-rc.4、Node 24.24.0、Cordis 4.2.1、CU 0.28.0。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。空 HOME 本机 CU 不配置网关，团队与服务回放使用本机 litellm/ui-replay 和 Rakazo 测试服务。原 0.2.2-rc.5 演示副本保留。
 
 > 长程 goal：goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4（上限 457 轮；2026-12-11 换会话时重建——上一个 goal-9405d918-bdf7-454a-9201-799ef69a2f36 用掉了 43 轮，两个合起来还是 500 轮）。每轮开工先读 §6「现在做什么」和 work/LOG.md 最后 3 条；收尾更新这两处。需求原话见 BRIEF.md，完成标准原文见附录 A。
 
@@ -103,7 +105,8 @@
 ## 6. 现在做什么
 
 - [x] 核对上游功能表、路由偏差与 550 条 RPC，登记[分轮计划](comparison/PLAN.md)。
-- [ ] M0 单独适配新版引擎认证、工具、依赖和回退。完成后依序执行全量计划 M1–M8。以下为之前的分轮状态。
+- [x] M0 Linux 独立副本完成内嵌启动、授权、注册表、审批与工具测试、Pstack 保留、CU 和切回旧版复测。
+- [ ] M0 继续用接收方模型验证真实工具、审批拒绝与恢复、引擎崩溃恢复，再推进 M1–M8。以下为之前的分轮状态。
 
 - [x] Local · 本机独立桌面、接管和产物 [CU 回放](local/README.md)。
 - [ ] Local · [剩余场景](local/SCOPE.md) 优先查真实模型操控和归还后的屏幕状态，再做每 Bot 独立桌面与 Windows。

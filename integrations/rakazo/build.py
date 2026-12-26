@@ -106,6 +106,8 @@ def main():
     parser.add_argument('source', type=Path, help='DS-Bot Git checkout containing v0.4.15')
     parser.add_argument('desktop', type=Path, help='DS Bot desktop folder containing resources/app')
     parser.add_argument('output', type=Path, help='new sibling directory')
+    parser.add_argument('--engine03', action='store_true',
+                        help='Linux x64 only: test and stage pinned DSH 0.3 in a new copy')
     args = parser.parse_args()
     source, desktop, out = (p.resolve() for p in (args.source, args.desktop, args.output))
     if out.exists() or desktop in out.parents or source in out.parents:
@@ -125,19 +127,26 @@ def main():
         checkout = root/'source'
         subprocess.run(['git','clone','-q','--no-checkout','--no-hardlinks',str(source),str(checkout)],check=True)
         subprocess.run(['git','checkout','-q','--detach',REV],cwd=checkout,check=True)
-        build(checkout,desktop,root/'stage')
+        build(checkout,desktop,root/'stage',engine03=args.engine03)
         if out.exists():
             raise SystemExit('Output was created during build')
         (root/'stage').rename(out)
     print('Built',out)
 
 
-def build(source,desktop,out):
+def build(source,desktop,out,*,engine03=False):
+    if engine03:
+        import engine03 as migration
+        migration.configure(source, desktop)
     patch_client(source / 'ds-bot/src/client')
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
+    if engine03:
+        migration.test(source)
     shutil.copytree(desktop, out, symlinks=True)
     target = out / 'resources/app'
+    if engine03:
+        migration.stage(source, out)
     for name in ('ui/dist', 'src', 'node_modules/ds-bot/src/host'):
         if not (target/name).resolve().is_relative_to(out):
             raise SystemExit('Refusing to follow a link outside the copy')
@@ -177,9 +186,13 @@ def build(source,desktop,out):
     (launcher/'integrations/rakazo').mkdir(parents=True)
     (launcher/'downloads').mkdir()
     shutil.copy(HERE/'local-start.sh',launcher/'integrations/rakazo')
+    if engine03:
+        shutil.copy(HERE/'start.sh', launcher/'integrations/rakazo')
     shutil.copy(HERE.parents[1]/'downloads/hivebot-sand.zip', launcher/'downloads')
     shutil.rmtree(target / 'ui/dist')
     shutil.copytree(source / 'app/ui/dist',target / 'ui/dist')
+    if engine03:
+        migration.smoke(out)
 
 
 if __name__ == '__main__':

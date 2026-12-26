@@ -14,6 +14,7 @@ if [[ "${3:-}" != 'inside' ]];then
 fi
 [[ "$HOME" = /tmp/hive-cu.* && "$XAUTHORITY" = /tmp/xvfb-run.*/* ]]
 base="$HOME/.local/share/hivebot-local"
+if [[ -f "$app/resources/app/hive-engine.json" ]]; then base="$base-03"; fi
 export PATH="$app/resources/primary-runtime/dependencies/node/bin:$PATH"
 wmcmd=$(command -v fluxbox || echo "$app/hive-deps/bin/fluxbox")
 LD_LIBRARY_PATH="$app/hive-deps/lib/x86_64-linux-gnu" "$wmcmd" >"$HOME/wm.log" 2>&1 &
@@ -25,6 +26,7 @@ snap(){
   /usr/bin/python3 -c 'from PIL import ImageGrab;import sys;ImageGrab.grab().save(sys.argv[1])' "$out/$1.png"
 }
 start(){
+  : >"$HOME/live.log"
   "$app/hivebot/integrations/rakazo/local-start.sh" "$app" >"$HOME/live.log" 2>&1 &
   wrapper=$!
   for i in {1..90};do
@@ -35,10 +37,11 @@ start(){
   sleep 1.5
   pid=$(xdotool search --name 'Chief — DS Bot' getwindowpid |head -1)
   [[ -n "$pid" && "$(readlink /proc/$pid/exe)" = "$app/dsbot" ]]
-  grep -zqx "HOME=$base" "/proc/$pid/environ"
+  [[ "$(readlink /proc/$pid/cwd)" = "$base" ]]
+  grep -E '^DS Bot: start window: (engine took|team took|team window shown)' "$HOME/live.log"
 }
 stop(){
-  if [[ -n "${pid:-}" ]] && grep -zqx "HOME=$base" "/proc/$pid/environ";then
+  if [[ -n "${pid:-}" && "$(readlink /proc/$pid/exe)" = "$app/dsbot" && "$(readlink /proc/$pid/cwd)" = "$base" ]];then
     kill -TERM "$pid"
     wait "$wrapper" || true
   fi

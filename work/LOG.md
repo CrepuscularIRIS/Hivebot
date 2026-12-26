@@ -3262,3 +3262,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · Rakazo 全量迁移任务与 DSH M0 预检 · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
 
 目标统一为 Rakazo 全量功能、DS-Bot 原生界面、npm latest DSH。按上游 ed5775f 重新生成 13 类 88 项功能 ID、20 处路由差异、74 个前缀的 550 条 RPC，并加入 CI 核对。原本机 20 个场景仍有 10 个未闭环。两套空 HOME 的 CU 实测新增首屏、检索、Esc、Tab 四个观察。Grok Bot 1.15.1 仅到登录等待。DSH 0.3.0-rc.4 独立启动和重启验证 401 → 303 → 200。未更换 DS-Bot 内嵌引擎，未做真模型、Windows 桌面和交叉签字。[计划](p10-product-polish/comparison/PLAN.md) · [上游功能表](p10-product-polish/comparison/FEATURES.md) · [实测](p10-product-polish/comparison/RUN.md) · [回归](p10-product-polish/comparison/evidence/tests.txt)
+
+### 2026-12-26 · M0 · DS-Bot 0.4.15 内嵌 DSH 0.3.0-rc.4
+
+以 49b9d8fe 为起点单开 codex/rakazo-dsh03。保留原版，用固定的上游 #3955 变更迁移 Linux 宿主、官方授权与工具注册。初装 Pstack 36/37，定位到重建依赖覆盖任务绑定。按固定摘要保留输入已有的三个流转文件后 37/37。宿主测试 167 通过、1 个 Windows 专用项跳过，工具及审批 226 通过。实际安装空 HOME CU 与重启通过，原桌面复跑通过。团队和 Rakazo 仅跑回环，未计真模型或 Windows 实机。未发布二进制、密钥及个人项目授权。[安装与记录](p10-product-polish/engine03/README.md) · [录像](p10-product-polish/engine03/desktop.mp4) · [重试](p10-product-polish/engine03/guard.txt)

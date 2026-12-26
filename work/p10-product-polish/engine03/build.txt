@@ -1,0 +1,24 @@
+Pstack v1: preserved verified flow, goals and task bindings only
+added 1210 packages in 17s
+✓ built in 3.56s
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.061275ms) # SKIP
+ℹ tests 168
+ℹ suites 25
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 21326.167864
+ℹ tests 226
+ℹ suites 0
+ℹ pass 226
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5695.196017
+added 754 packages in 12s
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart

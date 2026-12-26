@@ -3,8 +3,10 @@
 set -euo pipefail
 umask 077
 app=${1:-"$HOME/.local/opt/hivebot-rakazo"}
-home="$HOME/.local/share/hivebot-rakazo"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
+if [[ $# -eq 0 && -f "$root/../resources/app/hive-engine.json" ]]; then app="$root/.."; fi
+home="$HOME/.local/share/hivebot-rakazo"
+if [[ -f "$app/resources/app/hive-engine.json" ]]; then home="$home-03"; fi
 [[ -x "$app/dsbot" && -f "$app/resources/app/src/rakazo-host.mjs" ]] || {
   printf 'Provide a Hivebot Rakazo build directory as the first argument.\n' >&2
   exit 1

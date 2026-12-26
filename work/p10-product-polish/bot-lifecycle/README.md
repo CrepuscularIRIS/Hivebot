@@ -68,3 +68,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/inbox"
 - 仍计部分覆盖。Rakazo 会[解散人数不足的群](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/adapters/src/bots/child-bots.ts#L680-L708)。此版保留群和工作区文件，未迁移共享或清除记忆选项。后台子任务、活跃群轮次、脚本与事件、过期的一次性计划、日历和机器资源释放、空间权限、跨端、中文界面和 Windows 桌面仍待复核。恢复清单通过任务与会话标识、标题、提示等匹配，不保证识别所有排期改动。
 
 [单测与中断模拟](tests.txt) · [安装文件摘要](runtime.txt) · [回归](checks.txt) · [校验清单](SHA256SUMS)
+
+[归档与恢复草稿 PR #130](https://github.com/CrepuscularIRIS/Hivebot/pull/130) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/130/checks) · [实现 700d97cf](https://github.com/CrepuscularIRIS/Hivebot/commit/700d97cfb18fc3f0ad46b6b6599357b950f25d69)

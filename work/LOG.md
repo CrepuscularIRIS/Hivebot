@@ -3562,3 +3562,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 延续 #129 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和固定硬件。npm latest 复核一致。区分本机收起和停用 Bot。移除按原版保留群，未引入共享记忆或销毁选项。[安装与回退](p10-product-polish/bot-lifecycle/README.md)
 - [空 HOME 双隔离桌面](p10-product-polish/bot-lifecycle/run.txt)验证取消、暂停个人计划、输入拦截、重启后选择性恢复、保留历史、[预览过期拒绝](p10-product-polish/bot-lifecycle/changed.png)、删除临时管理员、保群和同 HOME 回退。[原有收件箱复测](p10-product-polish/bot-lifecycle/inbox.txt)通过。未操作登录桌面。
 - [构建](p10-product-polish/bot-lifecycle/build.txt)修正了首轮原生输入框容器检查失败，728 通过、Windows 专用探测跳过 1 项。[回归](p10-product-polish/bot-lifecycle/checks.txt)含 129 Node、7 Python、42 文档与 11 个隔离反例。固定 550 RPC、88 项行为、20 项补查，34 项部分覆盖，54 项待核。服务端、平台资源、后台任务、群运行和 Windows 桌面待验，未做交叉签收。
+
+[归档与恢复草稿 PR #130](https://github.com/CrepuscularIRIS/Hivebot/pull/130) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/130/checks) · [实现 700d97cf](https://github.com/CrepuscularIRIS/Hivebot/commit/700d97cfb18fc3f0ad46b6b6599357b950f25d69)

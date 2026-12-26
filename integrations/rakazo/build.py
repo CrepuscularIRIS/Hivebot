@@ -78,6 +78,46 @@ def patch_host(host):
            ('members: live,\n        admin: lead,', 'members: live,\n        ...(workDir ? { workDir } : {}),\n        admin: lead,'))
 
 
+def patch_palette(client):
+    shutil.copy(HERE / 'commands.mjs', client)
+    change(client / 'local.js', ('function Screen({', 'export function Screen({'))
+    # The standalone Electron shell lazy-loads its own overlay host.
+    change(client.parents[2] / 'app/ui/src/overlays-lazy.js',
+           ('const LazyCommandPalette = lazyOverlay(', '''const DeskScreen = lazyOverlay(
+  () => import('../../../ds-bot/src/client/local.js'),
+  'Screen',
+)
+const LazyCommandPalette = lazyOverlay('''),
+           ('  const paletteToken = ui.palette?.token', '''  const [deskOpen, setDeskOpen] = useState(false)
+  const paletteToken = ui.palette?.token'''),
+           ('    ui.palette ? h(OverlayBoundary, {', '''    deskOpen && !ui.palette && globalThis.dsBotApp?.localDesk ? h(OverlayBoundary, {
+      name: 'hive-desk', onDismiss: () => setDeskOpen(false), actions,
+    }, wrap(h(DeskScreen, { actions, roster, sid: current, close: () => setDeskOpen(false) }))) : null,
+    ui.palette ? h(OverlayBoundary, {'''),
+           ('h(LazyCommandPalette, { key:', 'h(LazyCommandPalette, { openDesk: () => setDeskOpen(true), key:'))
+    change(client / 'palette.js',
+           ("import { t } from './i18n.js'", """import { t, language } from './i18n.js'
+import { MonitorIcon, TerminalIcon, ComputerUseIcon, ClockIcon, LayersIcon, PlugIcon } from './icons.js'
+import { localCommands, botKey } from './commands.mjs'
+const commandIcons = { monitor: MonitorIcon, folder: FolderIcon, terminal: TerminalIcon,
+  control: ComputerUseIcon, clock: ClockIcon, layers: LayersIcon, plug: PlugIcon }"""),
+           ('CommandPalette({ start,', 'CommandPalette({ openDesk, start,'),
+           ('  const commands = [', '''  const desktop = typeof globalThis.dsBotApp?.localDesk === 'function'
+  const botRows = people.filter(row => roster.byId[row.key])
+  const shortcuts = desktop ? botRows.slice(0, 9) : []
+  const commands = ['''),
+           ('  ].filter(command => command && matchesName(command.title))', '''    ...localCommands({ localDesk: globalThis.dsBotApp?.localDesk, openDesk, actions,
+      readOnly: roster.readOnly, zh: language().startsWith('zh') })
+      .map(row => ({ ...row, icon: h(commandIcons[row.icon]) })),
+  ].filter(command => command && matchesName(command.title, ...(command.keywords ?? [])))'''),
+           ("            if (event.key === 'ArrowDown')", """            const target = botKey(event, shortcuts)
+            if (target) { event.preventDefault(); event.stopPropagation(); choose(target); return }
+            if (event.key === 'ArrowDown')"""),
+           ('                row.shortcut ? h(KeyCaps,', """                shortcuts.includes(row) ? h(KeyCaps, { caps: [mac ? '⌘' : 'Ctrl', String(shortcuts.indexOf(row) + 1)], className: 'bt-palette-kbd' }) : null,
+                row.shortcut ? h(KeyCaps,"""))
+
+
+
 def patch_client(client):
     # Native system dialogs may not open on Linux. Keep the in-window browser available too.
     change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
@@ -178,6 +218,8 @@ def build(source,desktop,out,*,engine03=False):
         import engine03 as migration
         migration.configure(source, desktop)
     patch_client(source / 'ds-bot/src/client')
+    if engine03:
+        patch_palette(source / 'ds-bot/src/client')
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:

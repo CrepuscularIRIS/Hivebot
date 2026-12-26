@@ -29,7 +29,7 @@
 | switch-space | M5 | 切换空间时会话、目录与权限同步切换 | 待核 | — |
 | spaces-manage | M5 | 创建、重命名、成员增删、退出与删除二次确认 | 待核 | — |
 | search | M1 | 跨会话搜索中文、命中原消息、返回保留位置 | 待核 | — |
-| command-menu | M1 | 命令面板可搜本机电脑、常用动作和快捷键 | 待核 | — |
+| command-menu | M1 | 命令面板可搜本机电脑、常用动作和快捷键 | 部分 | ../palette/README.md |
 
 ## Chat
 

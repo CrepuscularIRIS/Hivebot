@@ -1,0 +1,40 @@
+DS Bot: start window: engine took 3236 ms
+DS Bot: start window: team took 1033 ms
+DS Bot: start window: team window shown (behind) at ready + 786 ms
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+text:Hive Desk Typed 9 character(s) (via X11, delivery_mode=foreground).
+PASS match (view only)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS opened (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+PASS locked (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+text:computer Typed 8 character(s) (via X11, delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Down Pressed key 'Down' (delivery_mode=foreground).
+PASS choose (Computer control)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS control (Let Bots use the computer)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+text:shell Typed 5 character(s) (via X11, delivery_mode=foreground).
+PASS alias (New terminal)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS terminal (workspace #1)
+PASS visible landmarks. Inspect screenshots for selection and read-only state.

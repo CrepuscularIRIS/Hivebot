@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、商品卡片、购物车和回退](work/p10-product-polish/chat-products/README.md)。请机器人用 `show_products` 整理商品并在回复中原样贴出返回的 Markdown。图片由你选择是否加载。点「购买」「预订」「到货提醒」或购物车里的「结算」会填写草稿，请先核对再发送。这些按钮不会下单、扣款或启动监听。
+**Linux 当前试用版**　[安装、助手卡片与回退](work/p10-product-polish/chat-helpers/README.md)。在机器人私聊中，DSH 创建本机子会话后，展开任务可看工具次数和报告。点「打开子会话」查看详情。进行中的可继续会话可单独停止，显示「待确认」时先检查连接。当前用测试会话验证，真实模型中止仍待实测。
+
+[商品卡片与购物车](work/p10-product-polish/chat-products/README.md)。请机器人用 `show_products` 整理商品并在回复中原样贴出返回的 Markdown。图片由你选择是否加载。点「购买」「预订」「到货提醒」或购物车里的「结算」会填写草稿，请先核对再发送。这些按钮不会下单、扣款或启动监听。
 
 [交互图表](work/p10-product-polish/chat-charts/README.md)。让机器人用 `render_plot` 生成图表并在回复中贴出返回的 Markdown。鼠标移到柱子上看数值，点「放大」看全图。代码按钮可核对原始数据。
 

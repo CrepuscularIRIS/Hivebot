@@ -76,6 +76,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'helper.mjs', client / 'upstream/helper.mjs')
             shutil.copy(dest / 'attachments.mjs', client / 'upstream/attachments.mjs')
             shutil.copy(dest / 'playback.mjs', client / 'upstream/playback.mjs')
             shutil.copy(dest / 'image-marks.mjs', client / 'upstream/image-marks.mjs')
@@ -91,6 +92,7 @@ def stage(host, checkout):
             'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
             'Shopping: Exact product-cards, product-card and product-text, cart and restock prompts, public photo reader.\n'
             'Chat charts: chart-runtime, plot-spec, plot-catalog, chartViewerDocument with render status.\n'
+            'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT.\n'
             'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'
             'Chat video: ArtifactFileCard useArtifactPlayback (abortable DS reads), threads/attachments.\n'
             'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'

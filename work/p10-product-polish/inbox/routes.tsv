@@ -31,3 +31,4 @@ artifacts.markUp	本地 DS-Bot 私聊与群聊生成编号副本，与原图及�
 threads.cart	本地聊天购物车和结算草稿，重读可见消息并检查指定群成员	../chat-products/README.md	跨端、原服务端身份及并发、远程客户端、多人群聊权限
 threads.addCartItem	本地消息位置、去重、限额、失效校验	../chat-products/README.md	服务器事务与多设备并发、跨会话分段
 threads.clearCart	按条目标识移除、清空、写入草稿后移除本次选择	../chat-products/README.md	远端失败重试、跨端同步与身份
+threads.stopHelper	DS-Bot 私聊子会话 stop-subagent，父子地址与拒绝路径	../chat-helpers/README.md	原 messageId 路由、活跃模型中断、群成员权限与远端

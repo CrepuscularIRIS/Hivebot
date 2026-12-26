@@ -80,3 +80,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/tables" chat-tables fixture
 ## 回退
 
 退出当前试用版，运行 `"$HOME/.local/opt/hivebot-chat-tables-v3/hivebot/integrations/rakazo/local-start.sh"`。保留团队目录，不必改配置。测试在同一临时 HOME 下先[冷启动本版](reopened.png)，再[用上一版打开](rollback.png)，原始消息与 Mermaid 文本仍在。详见[重启与回退记录](run.txt)。
+
+[聊天图示草稿 PR #136](https://github.com/CrepuscularIRIS/Hivebot/pull/136) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/136/checks) · [实现 7adac683](https://github.com/CrepuscularIRIS/Hivebot/commit/7adac683bcf03b8faaae1d233d3e1c80acd64961)

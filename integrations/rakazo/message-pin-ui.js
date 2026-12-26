@@ -1,5 +1,6 @@
 import {createElement as h, useLayoutEffect, useRef, useState, useSyncExternalStore} from 'react'
-import {PinIcon, PinMarkIcon, CloseIcon} from './icons.js'
+import {openPages,useChatPages,pageLabels} from './pages-ui.js'
+import {PinIcon, PinMarkIcon, CloseIcon,FileIcon} from './icons.js'
 import {Dialog} from './ui/dialog.js'
 import {language, t} from './i18n.js'
 import {useViewport, viewBottom} from './motion.js'
@@ -38,7 +39,7 @@ export function usePin({actions, sessionId, role, messageId, text}) {
     if (!snippets.has(store)) snippets.set(store,new Map())
     const previews = snippets.get(store)
     const key = pinKey({sessionId,role,messageId})
-    previews.set(key,Array.from(maskSecrets(text).replace(/\s+/g,' ').trim()).slice(0,160).join(''))
+    previews.set(key,Array.from(pageLabels(maskSecrets(text)).replace(/\s+/g,' ').trim()).slice(0,160).join(''))
     return ()=>previews.delete(key)
   },[pinned,store,sessionId,role,messageId,text])
   if (!item || !valid(pin,!!store.getSnapshot().roomsById[sessionId])) return null
@@ -65,9 +66,12 @@ export function MessagePins({sessionId,roster,actions}) {
   const room = roster.roomsById[sessionId]
   const owner = room ?? roster.byId[sessionId]
   const pins = owner?.hivePins ?? []
+  const {items,pinned:pages,target}=useChatPages(room,owner,!roster.readOnly)
+  const total=pins.length+pages.length
+  const caption=pages.length?label('Pinned','已置顶'):title()
   useViewport(open)
-  useLayoutEffect(()=>{if (!pins.length) setOpen(false)},[pins.length])
-  if (!desktopPins() || !pins.length) return null
+  useLayoutEffect(()=>{if (!total) setOpen(false)},[total])
+  if (!desktopPins() || !total && !items.length) return null
   const rect = open && trigger.current?.getBoundingClientRect()
   const width = Math.min(352,window.innerWidth-24)
   const close = ()=>{setOpen(false); trigger.current?.focus({preventScroll:true})}
@@ -77,15 +81,21 @@ export function MessagePins({sessionId,roster,actions}) {
     actions.openSession(owner.sessionId ?? owner.id,{...pin,group:!!room,anchorPart:pin.sessionId})
   }
   return h('span',{className:'hv-pin-trigger'},
-    h('button',{type:'button',ref:trigger,className:'bt-icon-btn bt-head-search',title:title(),
-      'aria-label':title(),'aria-haspopup':'dialog','aria-expanded':open,onClick:()=>setOpen(!open)},
-      h(PinIcon),pins.length),
+    items.length?h('button',{type:'button',className:'bt-icon-btn bt-head-search hv-chat-pages',
+      title:label('Chat pages','会话页面'),'aria-label':label('Chat pages','会话页面'),
+      onClick:()=>openPages({target:{...target,name:owner.name}})},h(FileIcon),items.length):null,
+    total?h('button',{type:'button',ref:trigger,className:'bt-icon-btn bt-head-search',title:caption,
+      'aria-label':caption,'aria-haspopup':'dialog','aria-expanded':open,onClick:()=>setOpen(!open)},
+      h(PinIcon),total):null,
     rect ? h(Dialog,{variant:'anchored',portal:true,focusTrap:true,autoFocus:true,
-      label:title(),className:'bt-menu hv-pin-menu',width,maxHeight:Math.max(96,viewBottom()-rect.bottom-18),
+      label:caption,className:'bt-menu hv-pin-menu',width,maxHeight:Math.max(96,viewBottom()-rect.bottom-18),
       anchor:{within:[trigger],rect:{top:rect.bottom+5,left:Math.max(12,Math.min(window.innerWidth-width-12,rect.left-width/2))}},
       onClose:close},
-    h('div',{className:'hv-later-head'},h(PinMarkIcon),h('strong',null,title()),
-      h('span',{className:'bt-row-preview'},pins.length+' / '+LIMIT)),
+    h('div',{className:'hv-later-head'},h(PinMarkIcon),h('strong',null,caption),
+      h('span',{className:'bt-row-preview'},pages.length?pages.length+' '+label(pages.length===1?'page':'pages','页')+' · '+label('Messages ','消息 '):null,pins.length+' / '+LIMIT)),
+    pages.map(page=>h('div',{className:'hv-pin-line hv-pinned-page',key:page.id},
+      h('button',{type:'button',onClick:()=>{close();openPages({pageId:page.id})}},
+        h(FileIcon),h('span',{className:'bt-row-title'},page.title)))),
     pins.map(pin=>{
       const key = pinKey(pin)
       const preview = snippets.get(actions.pinStore)?.get(key)

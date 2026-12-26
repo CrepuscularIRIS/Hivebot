@@ -33,3 +33,15 @@
 .hv-page-paper meter{appearance:none;background:transparent}
 .hv-page-paper meter::-webkit-meter-bar{background:var(--bt-active);height:8px;border:0;border-radius:6px}
 .hv-page-paper meter::-webkit-meter-optimum-value{background:var(--bt-accent);border-radius:6px}
+.hv-page-target{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;font-size:13px;color:var(--bt-ink-2)}
+.hv-page-target button{display:inline-flex;align-items:center;gap:5px}
+.hv-page-target button[aria-pressed=true]{color:var(--bt-accent);background:color-mix(in srgb,var(--bt-accent) 12%,transparent)}
+.hv-pinned-page svg,.hv-page-card svg{width:16px;height:16px;flex:none}
+.hv-page-card{font:inherit;display:flex;align-items:center;gap:9px;background:var(--bt-card);color:var(--bt-ink);border:1px solid var(--bt-line);border-radius:12px;padding:10px 14px;font-size:14px;cursor:pointer;max-width:100%;margin-block:8px 4px}
+.hv-page-card:hover{background:var(--bt-hover)}
+.hv-page-card small{color:var(--bt-ink-2);flex:none}
+.hv-page-card span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-page-actions{display:flex;align-items:center;gap:5px;min-width:0}
+.hv-page-actions .hv-page-card{min-width:0}
+.hv-page-actions .bt-tool{flex:none}
+.hv-page-actions .bt-tool svg{width:16px;height:16px}

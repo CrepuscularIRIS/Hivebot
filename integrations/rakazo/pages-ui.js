@@ -1,8 +1,9 @@
-import {createElement as h,useEffect,useState,useRef} from 'react'
+import {createElement as h,useEffect,useState,useRef,useSyncExternalStore} from 'react'
 import {language,t} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
 import {Dialog} from './ui/dialog.js'
-import {FileIcon,PinIcon,PinMarkIcon,ShareIcon,TrashIcon,PencilIcon,ChevronLeftIcon,CopyIcon,LockIcon,PlusIcon} from './icons.js'
+import {pageLink,pageLinksAsTitles} from './upstream/page-reference.mjs'
+import {FileIcon,ReplyIcon,PinIcon,PinMarkIcon,ShareIcon,TrashIcon,PencilIcon,ChevronLeftIcon,CopyIcon,LockIcon,PlusIcon} from './icons.js'
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 export const createPageTitle=()=>l('Create private page','创建私有页面')
 const listeners=new Set()
@@ -37,31 +38,77 @@ export function usePageSearch(actions,wanted,enabled){
   return matches
 }
 
+// Only index local summaries, never page bodies or share URLs. Subscribe once
+// per renderer and coalesce references from a restored history into one read.
+const updates=new Set(),reload=new Set()
+const subscribe=fn=>{updates.add(fn);return ()=>updates.delete(fn)}
+let summaries=[],timer
+const current=()=>summaries
+function publish(rows){
+  summaries=rows
+  for(const fn of updates)fn()
+}
+function invalidate(){
+  clearTimeout(timer)
+  timer=setTimeout(()=>{for(const fn of reload)fn()},90)
+}
+const matches=(row,target)=>target.groupId ? row.groupId===target.groupId :
+  !!target.botId&&!row.groupId&&row.botId===target.botId
+export function useChatPages(room,bot,enabled){
+  const rows=useSyncExternalStore(subscribe,current,current)
+  const target=room?{groupId:room.id}:{botId:bot?.id}
+  const items=enabled?rows.filter(p=>matches(p,target)):[]
+  return {items,pinned:items.filter(p=>p.chatPinned).sort((a,b)=>b.chatPinnedAt-a.chatPinnedAt||a.id.localeCompare(b.id)),target}
+}
+
+export function pageLabels(text){
+  return typeof text==='string' && text.includes('(page:') ? pageLinksAsTitles(text) : text
+}
+export function PageCards({text,roster,sessionId,actions}){
+  const {items}=useChatPages(roster.roomsById?.[sessionId],roster.byId?.[sessionId],!roster.readOnly)
+  useEffect(()=>{invalidate()},[text,sessionId])
+  const ids=new Set()
+  pageLinksAsTitles(text,page=>{ids.add(page.id);return page.title})
+  const reply=l('Reply about page','引用页面')
+  const byId=new Map(items.map(row=>[row.id,row]))
+  return Array.from(ids,id=>byId.get(id)).filter(Boolean).map(row=>
+    h('div',{key:row.id,className:'hv-page-actions'},
+      h('button',{type:'button',className:'hv-page-card',onClick:()=>openPages({pageId:row.id})},
+        h(FileIcon),h('span',null,row.title),h('small',null,l('Page','页面')+' · v'+row.version)),
+      actions?.quote?h('button',{type:'button',className:'bt-tool',title:reply,'aria-label':reply,
+        onClick:()=>actions.quote(sessionId,pageLink(row))},h(ReplyIcon)):null))
+}
+
 export function PageDesk({actions,showPins}){
   const [pages,list]=useState([]),[view,set]=useState(null),[page,select]=useState(null)
   const [error,report]=useState(''),[busy,wait]=useState(false),[query,filter]=useState('')
   const [title,name]=useState(''),[text,edit]=useState(''),[copied,feedback]=useState(false)
   const locked=useRef(false),source=useRef(null),epoch=useRef(0)
+  const [scope,restrict]=useState(null)
   const pagesTitle=l('Pages','页面')
   const change=mode=>{report('');feedback(false);set(mode)}
   const refresh=async()=>{
     const n=++epoch.current
     const rows=await actions.pages({op:'list'})
-    if(n===epoch.current)list(rows)
+    if(n===epoch.current){list(rows);publish(rows)}
   }
   useEffect(()=>{
     if(!actions.pages)return
     const launch=origin=>{
       if(locked.current)return
+      restrict(origin?.target??null)
       if(origin?.pageId)return open(origin.pageId)
-      select(null);filter('');source.current=origin;change(origin?'create':'list')
-      if(!origin)refresh().catch(e=>report(e.message))
+      select(null);filter('');source.current=origin
+      if(origin?.messageId)return change('create')
+      change('list')
+      refresh().catch(e=>report(e.message))
     }
     listeners.add(launch)
     const sync=()=>refresh().catch(()=>{})
+    reload.add(sync)
     sync()
     window.addEventListener('focus',sync)
-    return ()=>{listeners.delete(launch);window.removeEventListener('focus',sync)}
+    return ()=>{epoch.current++;reload.delete(sync);listeners.delete(launch);if(!listeners.size)publish([]);window.removeEventListener('focus',sync)}
   },[actions])
   const busyRun=async job=>{
     if(locked.current)return
@@ -91,14 +138,15 @@ export function PageDesk({actions,showPins}){
   const local=l('Local link','本机链接')
   let heading=pagesTitle,body,footer
   if(view==='list'){
-    const hits=pages.filter(p=>p.title.toLowerCase().includes(query.trim().toLowerCase()))
+    if(scope)heading=scope.name+' · '+pagesTitle
+    const hits=pages.filter(p=>(!scope||matches(p,scope))&&p.title.toLowerCase().includes(query.trim().toLowerCase()))
     body=h('div',null,
       h('input',{type:'search',placeholder:l('Find a page','搜索页面'),value:query,onChange:e=>filter(e.target.value)}),
       hits.length?hits.map(p=>h('button',{key:p.id,type:'button',className:'hv-page-entry',onClick:()=>open(p.id)},
         h(p.pinned?PinMarkIcon:FileIcon),h('span',null,p.title),
-        h('small',null,p.shared?local:privateText,' · v',p.version,' · ',time(p.updated)))):
+        h('small',null,p.shared?local:p.botId?l('Chat page','会话页面'):privateText,' · v',p.version,' · ',time(p.updated)))):
         h('p',{className:'hv-empty'},query?l('No matching pages','没有匹配的页面'):l('Create a page or save a reply from its More menu.','新建页面，或从回复的更多菜单保存。')))
-    footer=button(l('New page','新建页面'),()=>draft(null),PlusIcon,true)
+    footer=scope?button(l('All pages','全部页面'),()=>{restrict(null);filter('')},ChevronLeftIcon):button(l('New page','新建页面'),()=>draft(null),PlusIcon,true)
   }else if(view==='create'){
     heading=l('Create a private page?','创建私有页面？')
     body=h('p',null,l('Copy this reply’s text and supported charts. The original question, files and chat stay private.','复制这条回复的文字和支持的图表。原问题、文件和聊天记录不会随页面分享。'))
@@ -108,6 +156,7 @@ export function PageDesk({actions,showPins}){
     body=h('div',null,h('input',{placeholder:l('Page title','页面标题'),value:title,onChange:e=>name(e.target.value)}),
       tooLong?h('p',{role:'alert'},l('Use up to 200 characters.','标题最多 200 个字符。')):null,
       h('textarea',{placeholder:l('Page content','页面内容'),value:text,onChange:e=>edit(e.target.value)}),
+      page?.botId?h('p',null,l('Bots in this chat can read saved changes.','此会话的 Bot 可读取保存的更改。')):null,
       page?.shared?h('p',null,l('Saving revokes the current link.','保存会撤销当前链接。')):null)
     footer=[button(t('Cancel'),()=>dirty?change('discard'):cancel()),
       button(l('Save page','保存页面'),()=>run(!page?'new':text===page.text?'rename':'edit',{text,title}),null,true,
@@ -121,12 +170,21 @@ export function PageDesk({actions,showPins}){
   }else if(page && (view==='detail'||view==='share')){
     heading=view==='share'?l('Share page','分享页面'):pagesTitle
     const sharing=view==='share'
-    const status=page.shared?local:privateText
+    const status=page.shared?local:page.botId?l('Chat page','会话页面'):privateText
     body=h('div',null,
       h('div',{className:'hv-page-meta'},h(page.shared?ShareIcon:LockIcon),status,' · ',time(page.updated),
         !sharing?h(SelectMenu,{variant:'compact',className:'hv-version','aria-label':l('Version','版本'),value:page.selected,
           options:Array.from({length:page.version},(_,i)=>({value:page.version-i,label:'v'+(page.version-i)})),
           onChange:version=>run('get',{version})}):h('span',null,'v'+page.version)),
+      !sharing&&!old&&page.botId?h('div',{className:'hv-page-target'},
+        h('span',null,l('Pin page','置顶页面')),
+        ...['chat','sidebar'].map(target=>{
+          const pressed=target==='chat'?page.chatPinned:!!page.pinned
+          const caption=target==='chat'?l('In chat','会话内'):l('In sidebar','侧栏')
+          return h('button',{key:target,type:'button',className:'bt-soft bt-soft-sm',disabled:busy,
+            'aria-pressed':pressed,onClick:()=>run('pin',{destination:target,pinned:!pressed})},
+            h(pressed?PinMarkIcon:PinIcon),caption)
+        })):null,
       contents(page),
       sharing?h('div',{className:'hv-page-share'},
         h('p',null,l('Anyone with the link on this computer can read this version while the host runs. Editing or restarting revokes it.','本机持有链接的人可以在服务运行期间阅读此版本。编辑或重启后链接失效。')),
@@ -139,13 +197,13 @@ export function PageDesk({actions,showPins}){
       }),CopyIcon,true):button(l('Enable local link','启用本机链接'),()=>run('share'),ShareIcon,true)]:
       old?[button(l('Latest version','最新版本'),()=>run('get')),
         button(l('Restore as new version','恢复为新版本'),()=>run('restore',{version:page.selected}),null,true)]:
-      [pagesButton,button(page.pinned?l('Unpin','取消置顶'):l('Pin','置顶'),()=>run('pin',{pinned:!page.pinned}),page.pinned?PinMarkIcon:PinIcon),
+      [pagesButton,page.botId?null:button(page.pinned?l('Unpin','取消置顶'):l('Pin','置顶'),()=>run('pin',{pinned:!page.pinned}),page.pinned?PinMarkIcon:PinIcon),
         button(l('Edit','编辑'),()=>draft(page),PencilIcon),button(l('Delete','删除'),()=>change('remove'),TrashIcon),
         button(l('Share','分享'),()=>run('get',{link:true}),ShareIcon,true)]
   }else body=h('p',null,l('Opening…','正在打开…'))
   return h('div',{className:'hv-page-root'},
     pins?.length?h('div',{className:'hv-page-pins'},pins.map(p=>h('button',{key:p.id,type:'button',
-      onClick:()=>open(p.id),title:p.title},h(PinMarkIcon),h('span',null,p.title)))):null,
+      onClick:()=>{restrict(null);open(p.id)},title:p.title},h(PinMarkIcon),h('span',null,p.title)))):null,
     view?h(Dialog,{variant:'modal',portal:true,focusTrap:true,label:heading,title:heading,onClose:close,
       width:view==='create'||view==='remove'||view==='discard'?'min(420px,100%)':'min(620px,100%)',
       className:'hv-pages',busy,footer:Array.isArray(footer)?footer.map((item,i)=>item?h('span',{key:i},item):null):footer},

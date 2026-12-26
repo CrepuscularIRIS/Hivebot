@@ -454,6 +454,10 @@ def build(source,desktop,out,*,engine03=False):
     shutil.copy(HERE/'local-start.sh',launcher/'integrations/rakazo')
     if engine03:
         shutil.copy(HERE/'start.sh', launcher/'integrations/rakazo')
+        notices = launcher/'integrations/rakazo/upstream'
+        notices.mkdir()
+        for name in ('LICENSE', 'NOTICE'):
+            shutil.copy(HERE/'upstream'/name, notices)
     shutil.copy(HERE.parents[1]/'downloads/hivebot-sand.zip', launcher/'downloads')
     shutil.rmtree(target / 'ui/dist')
     shutil.copytree(source / 'app/ui/dist',target / 'ui/dist')

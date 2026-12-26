@@ -1,0 +1,33 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH save_page create OK
+DSH save_page list OK
+DSH save_page read OK
+DSH save_page edit OK
+PASS DSH tool roundtrip and linked v2 card Nova
+CU left 406 323 ✅ Clicked at (406.0, 323.0) × 1 (delivery_mode=foreground).
+CU left 464 374 ✅ Clicked at (464.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 559 374 ✅ Clicked at (559.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 940 290 ✅ Clicked at (940.0, 290.0) × 1 (delivery_mode=foreground).
+CU left 822 30 ✅ Clicked at (822.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 907 501 ✅ Clicked at (907.0, 501.0) × 1 (delivery_mode=foreground).
+CU left 940 312 ✅ Clicked at (940.0, 312.0) × 1 (delivery_mode=foreground).
+CU left 622 340 ✅ Clicked at (622.0, 340.0) × 1 (delivery_mode=foreground).
+CU left 711 410 ✅ Clicked at (711.0, 410.0) × 1 (delivery_mode=foreground).
+CU left 864 30 ✅ Clicked at (864.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 844 107 ✅ Clicked at (844.0, 107.0) × 1 (delivery_mode=foreground).
+CU left 940 290 ✅ Clicked at (940.0, 290.0) × 1 (delivery_mode=foreground).
+CU left 518 321 ✅ Clicked at (518.0, 321.0) × 1 (delivery_mode=foreground).
+DSH save_page quote OK
+PASS DS quote preview, stable page ID reached DSH, retrieved v2, one card
+PASS sent quote also shows the title without the internal ID
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS dual destinations, scoped list, page before message, unrelated DM has no page in chat
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 134 663 ✅ Clicked at (134.0, 663.0) × 1 (delivery_mode=foreground).
+CU left 559 374 ✅ Clicked at (559.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 464 374 ✅ Clicked at (464.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 829 548 ✅ Clicked at (829.0, 548.0) × 1 (delivery_mode=foreground).
+CU left 779 466 ✅ Clicked at (779.0, 466.0) × 1 (delivery_mode=foreground).
+CU left 940 338 ✅ Clicked at (940.0, 338.0) × 1 (delivery_mode=foreground).
+PASS restart, independent unpin, delete clears page card and keeps message pin and private page

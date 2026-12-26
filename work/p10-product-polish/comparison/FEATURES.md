@@ -48,7 +48,7 @@
 | pictures-files | M3 | [图片缩放标注](../image-markup/README.md)、文档预览、音频倍速、下载与失效恢复 | 部分 | ../chat-files/README.md |
 | skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 部分 | ../skip-image/README.md |
 | inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 部分 | ../inline-video/README.md |
-| rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 部分 | ../chat-charts/README.md |
+| rich-cards | M3 | [图表](../chat-charts/README.md)、商品与购物车、应用、助手、页面卡片逐类交互与降级 | 部分 | ../chat-products/README.md |
 | message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |
 | message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |
 | chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |

@@ -10,7 +10,7 @@ export async function compileWeb(build,common,file){
     'export {withAbort} from "./packages/core/src/primitives/async"',
     'export {isAbandonedRequest} from "./packages/core/src/primitives/user-error"',
     'export {parseRetryAfter} from "./packages/core/src/primitives/retry-policy"',
-    'export {ResponseTooLargeError,readBoundedResponseBytes} from "./packages/core/src/primitives/http-response"',
+    'export {ResponseTooLargeError,readBoundedResponseBytes} from "./packages/core/src/primitives/response-bytes"',
     'export {flatProductText} from "./packages/core/src/messages/product-text"',
     // Only readJsonItems with no credentials. Do not silently serve other callers.
     'export function redactSecrets(value,secrets){if(secrets.length)throw Error("Unsupported secrets");return value}',
@@ -24,6 +24,7 @@ export async function compileWeb(build,common,file){
     stdin:{resolveDir:process.cwd(),contents:[
       'export {watchToolRefusal,toolRequiresApproval} from "./packages/core/src/runs/action-approval"',
       'export {resolveWatchArgs} from "./packages/adapters/src/routines/routine-watch-args"',
+      'export {fetchSafeWebBytes} from "./packages/adapters/src/web/web-ssrf"',
       'export {readHttp} from "./packages/adapters/src/routines/routine-http-watch"',
       'export {checkRestockPage,compareRestockObservation} from "./packages/adapters/src/routines/routine-restock-watch"',
       'export {readRestockPage} from "./packages/adapters/src/routines/routine-restock-page"',

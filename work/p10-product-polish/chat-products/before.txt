@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Compare the two desk accessories. images [] skipped 0 amber headers 0 blue headers 0
+PASS #124 keeps product text without resending
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+PASS #124 keeps product text without resending

@@ -65,3 +65,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/calendar" collection-calendar
 ```
 
 回退前暂停不希望继续执行的任务，完全退出新版，再运行 `"$HOME/.local/opt/hivebot-collection-calendar/hivebot/integrations/rakazo/local-start.sh"`。回退应用不会撤销已发送的消息或取消原调度。四次启动使用同一个临时目录，通过桌面接口验证旧版创建、新版改周计划并等待一次性任务到点、旧版读取并暂停、再次升级仍保留原投递编号且没有重发。
+
+[定时任务草稿 PR #110](https://github.com/CrepuscularIRIS/Hivebot/pull/110) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/110/checks) · [实现 0234e30a](https://github.com/CrepuscularIRIS/Hivebot/commit/0234e30a308ca0890466bcb11c8db7904dd65660)

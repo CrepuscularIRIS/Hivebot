@@ -1,0 +1,17 @@
+
+added 35 packages in 18s
+
+ RUN  v5.1.2 <temporary>
+
+ ✓ chat.test.ts > chat export > writes each message's sender, time, text and files, leaving out activity and receipts 8ms
+ ✓ chat.test.ts > chat export > writes a question with the option the person chose, and one still open 4ms
+ ✓ chat.test.ts > chat export > writes a choice's outcome and a routine change, leaving out a dismissed choice 2ms
+ ✓ chat.test.ts > chat export > writes a card's lines and products with price and store 3ms
+ ✓ chat.test.ts > chat export > writes what a secret card asks for and never its value 0ms
+ ✓ chat.test.ts > chat export > names the file after the chat in any script 2ms
+ ✓ chat.test.ts > chat export > cuts a long chat name at a whole character with no trailing hyphen 0ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  12:22:58
+   Duration  920ms (transform 69%, import 28%, tests 3%, worker 1%)

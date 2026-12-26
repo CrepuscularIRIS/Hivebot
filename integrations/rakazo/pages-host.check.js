@@ -188,3 +188,27 @@ test('Hivebot page tasks are never available to remote callers or through save_p
   }
   assert.equal(calls,0)
 })
+
+test('Hivebot exports only local Markdown from the selected chat, never a supplied path or remote request',async t=>{
+  const {rt,send}=await rosterFixture(t)
+  const req={id:'writer',sessionId:'writer',group:false,text:'foreign',cursor:{part:2}}
+  let reads=0
+  rt.chatPage=async(id,cursor)=>{
+    reads++
+    assert.equal(cursor,undefined)
+    assert.equal(id,'writer')
+    return {sessionId:id,cursor:null,items:[
+      {kind:'bot',text:'visible text',seq:1,time:1717776000000},
+      {kind:'step',text:'private',seq:2,time:1717776000000}
+    ]}
+  }
+  const denied=await rt.channelCall('chat-markdown',req,undefined,{remote:true})
+  assert.equal(denied.error?.code,'bot/refused')
+  assert.equal((await send('chat-markdown',{...req,sessionId:'editor'})).error,'changed')
+  assert.equal(reads,0)
+  const file=await send('chat-markdown',req)
+  assert.equal(reads,1)
+  assert.match(file.markdown,/visible text/)
+  assert.doesNotMatch(file.markdown,/private|foreign/)
+  assert.match(file.fileName,/-chat\.md$/)
+})

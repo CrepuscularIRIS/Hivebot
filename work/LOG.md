@@ -3467,3 +3467,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 宿主 474 与桌面 252 通过，跳过 1 项 Windows 特有检查。另有 104 项 Node、5+2 项 Python 与 42 项文档检查通过。550 条 RPC、88 项功能和 20 项路由差异与固定上游一致。[六种监听来源](p10-product-polish/file-watch/sources.tsv)均有部分 Linux 证据，仍为 22 项功能部分覆盖、66 项待核。跨端授权、平台服务、真实模型、Windows 桌面和独立验收待完成。
 
 [命令与工具输出监听草稿 PR #118](https://github.com/CrepuscularIRIS/Hivebot/pull/118) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/118/checks) · [实现 b2ab21b8](https://github.com/CrepuscularIRIS/Hivebot/commit/b2ab21b82fdfec658e8e209c54dd2c60710c0297)
+
+### 2026-12-26 · M3 从 DS-Bot 侧栏导出聊天记录
+
+- [安装、两分钟演示、文件样例与回退](p10-product-polish/chat-export/README.md)。沿用 DS-Bot 0.4.15、Pstack v1 和 DSH 0.3.0-rc.5（本次 npm latest）。从 Rakazo ed5775f 构建文件名与 Markdown 渲染器，DS-Bot 提供侧栏菜单、可见消息分页、保存和取消。只接受本机桌面请求，导出不调用模型。上游格式测试 7 项通过，未运行 Prisma 服务测试。
+- 双 Xvfb 空 HOME、Electron、CuaDriver、Playwright、现场 DSH 和本机回放模型。起初自动化浏览器重定向了下载，保存框也可能从主目录打开。测试交回 Electron 默认下载并选定临时目录，三轮核对文件落盘、私聊与群聊分离、取消不覆盖和重启后一致。其中两轮带中文附件，文件仅列名称。第三轮实测切回 #118 后两段对话和原文件仍在，再升级后导出私聊逐字节一致。
+- 分页与越权反例通过。宿主 475 和客户端 252 项通过，Linux 跳过 1 项 Windows 专属检查。另有 Node 104、Python 5+2、文档 42 项通过。固定上游 550 RPC、88 个功能和 20 项路由差异复核一致。23 项部分覆盖、65 项待核。清空会话、完整特殊卡片、远端、真实服务和 Windows 桌面未验。

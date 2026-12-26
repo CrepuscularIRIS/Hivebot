@@ -52,7 +52,7 @@
 | message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |
 | message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |
 | chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |
-| clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 待核 | — |
+| clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 部分 | ../chat-export/README.md |
 
 ## Bots
 

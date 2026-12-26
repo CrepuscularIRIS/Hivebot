@@ -1,0 +1,27 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 306 ✅ Clicked at (134.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 254 589 ✅ Clicked at (254.0, 589.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS private nova-chat.md actual UTF-8 download, correct sender, UTC, no sibling chat or tool trace
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 254 589 ✅ Clicked at (254.0, 589.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 891 662 ✅ Clicked at (891.0, 662.0) × 1 (delivery_mode=foreground).
+PASS cancel kept the previous destination unchanged Nova
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 254 493 ✅ Clicked at (254.0, 493.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS team launch-chat.md actual UTF-8 download, correct sender, UTC, no sibling chat or tool trace
+CU right 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 254 645 ✅ Clicked at (254.0, 645.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS reopened nova-chat.md actual UTF-8 download, correct sender, UTC, no sibling chat or tool trace
+PASS restart, unopened DM history is byte-identical

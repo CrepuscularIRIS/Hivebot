@@ -1,5 +1,6 @@
 import {createElement as h,useLayoutEffect,useEffect,useState,useRef,useSyncExternalStore} from 'react'
 import {CollectionDesk} from './collections-ui.js'
+import {isTransportFailure} from './rpc-error.js'
 import {buttonPage} from './page-buttons.mjs'
 import {language,t} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
@@ -163,6 +164,7 @@ export function PageDesk({actions,showPins}){
     body=h('div',null,h('input',{placeholder:l('Page title','页面标题'),value:title,onChange:e=>name(e.target.value)}),
       tooLong?h('p',{role:'alert'},l('Use up to 200 characters.','标题最多 200 个字符。')):null,
       h('textarea',{placeholder:l('Page content','页面内容'),value:text,onChange:e=>edit(e.target.value)}),
+      page?.botId&&!page.groupId&&actions.schedules?h(RoutinePicker,{actions,page,text,edit}):null,
       page?.botId?h('p',null,l('Bots in this chat can read saved changes.','此会话的 Bot 可读取保存的更改。')):null,
       page?.shared?h('p',null,l('Saving revokes the current link.','保存会撤销当前链接。')):null)
     footer=[button(t('Cancel'),()=>dirty?change('discard'):cancel()),
@@ -316,6 +318,85 @@ function AskButton({page,part,actions,finish}){
       state.message??errors[state.reason]??errors.delivery),btn(l('Done','完成'),reset)))
 }
 
+// The approved task is resolved by the host, never from a frame-supplied
+// name or arguments. The frame remains hidden until the review is dismissed.
+function ReviewRoutine({call,routineId,finish,openChat}){
+  const [offer,set]=useState(null),[state,show]=useState('loading')
+  const [error,report]=useState('')
+  const live=useRef(false),busy=useRef(false),panel=useRef(null)
+  const token=useRef()
+  const dismiss=()=>{if(token.current)call('routine-dismiss',{routineId,clientNonce:token.current}).catch(()=>{})}
+  useEffect(()=>{
+    live.current=true
+    let closed=false
+    call('routine-preview',{routineId}).then(next=>{
+      if(closed){call('routine-dismiss',{routineId,clientNonce:next.clientNonce}).catch(()=>{});return}
+      token.current=next.clientNonce
+      set(next);show('review')
+    },()=>{if(!closed)show('missing')})
+    return ()=>{live.current=false;closed=true;dismiss()}
+  },[])
+  useLayoutEffect(()=>{panel.current?.focus({preventScroll:true})},[state])
+  const send=async()=>{
+    if(!offer||busy.current||!live.current)return
+    busy.current=true;show('sending');report('')
+    try{
+      await call('routine-run',{routineId,confirm:true,clientNonce:offer.clientNonce,revision:offer.revision})
+      if(live.current)show('sent')
+    }catch(e){
+      if(!live.current)return
+      const message=String(e?.message??'')
+      if(isTransportFailure(e)){
+        show('retry')
+        report(l('No response. Try again to check this same request.','未收到响应。重试会核对同一次请求。'))
+      }else{
+        show('failed')
+        report(/deliver|running/i.test(message)
+          ?l('Check deliveries in Scheduled tasks before sending again.','请先检查定时任务的投递记录，避免重复发送。')
+          :l('The task or page changed. Reopen the page and check the task.','任务或页面已变化，请重新打开页面并核对任务。'))
+      }
+    }finally{busy.current=false}
+  }
+  const button=(text,onClick,primary=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm'+(primary?' bt-sapp-primary':''),
+    disabled:state==='sending',onClick},text)
+  const reviewing=['review','retry','sending'].includes(state)
+  const message=state==='loading'?l('Checking task…','正在核对任务…'):
+    state==='missing'?l('Task unavailable in this chat. Check Scheduled tasks.','当前会话无法运行该任务，请检查定时任务。'):
+    state==='sent'?l('Delivered to ','已投递到 ')+offer.bot:
+    reviewing?l('Run this task with ','确认向 ')+offer.bot+l('?',' 发送这项任务？'):l('Task not confirmed','任务未确认')
+  return h('section',{className:'hv-ask hv-page-run',ref:panel,tabIndex:-1,'aria-label':l('Review task','核对任务')},
+    h('div',null,h('strong',{role:'status'},message),
+      reviewing?h('b',null,offer.name):null,
+      reviewing?h('p',null,offer.prompt):null,
+      reviewing?h('small',null,l('This sends the saved instructions now. Model charges may apply. The page will not receive the reply.',
+        '立即发送已保存的任务，可能产生模型费用。页面不会收到回复。')):null,
+      state==='sent'?h('small',null,l('Check the chat for the result. The schedule is unchanged.','结果请在原会话查看，后续计划不变。')):null,
+      error?h('p',{role:'alert'},error):null,
+      h('div',null,button(reviewing?t('Cancel'):l('Back to page','返回页面'),finish),
+        reviewing?button(state==='retry'?l('Try again','重试'):state==='sending'?l('Sending…','正在发送…'):l('Run task','运行任务'),send,true):null,
+        state==='sent'?button(l('Open chat','打开会话'),openChat,true):null)))
+}
+
+function RoutinePicker({actions,page,text,edit}){
+  const [rows,set]=useState([])
+  useEffect(()=>{
+    let current=true
+    actions.schedules().then(view=>{
+      if(current)set(view.tasks.filter(t=>t.botId===page.botId&&!t.roomId&&t.mode!=='script'&&t.status==='active'&&/^[-\w]{1,128}$/.test(t.id)))
+    },()=>{})
+    return ()=>{current=false}
+  },[page.botId])
+  if(!rows.length||text.split('</Page>').length!==2)return null
+  const add=id=>{
+    const task=rows.find(t=>t.id===id)
+    if(!task)return
+    const label=JSON.stringify(task.title).replaceAll('<','\\u003c').replaceAll('>','\\u003e')
+    edit(text.replace('</Page>',()=>'\n<RunRoutineButton label={'+label+'} routineId="'+id+'" />\n</Page>'))
+  }
+  return h(SelectMenu,{variant:'compact','aria-label':l('Add task button','添加任务按钮'),value:'',
+    options:[{value:'',label:l('Add task button','添加任务按钮')},...rows.map(t=>({value:t.id,label:t.title}))],onChange:add})
+}
+
 // Only the stock, opaque viewer shell can speak for this frame. Its nested
 // document never receives a DS endpoint, host token, or another page's state.
 function KitFrame({page,actions,close,onDetails}){
@@ -377,7 +458,7 @@ function KitFrame({page,actions,close,onDetails}){
       }
       const focused=document.activeElement===node
       if(data.type==='rakazo-page:escape'&&focused&&!asking.current){close();return}
-      if(!latest)return
+      if(!latest||asking.current&&data.type!=='rakazo-page:state')return
       if(data.type==='rakazo-page:state' && !page.managed){
         if(!data.values || typeof data.values!=='object'||Array.isArray(data.values))return
         const n=++revision
@@ -399,6 +480,13 @@ function KitFrame({page,actions,close,onDetails}){
           actions.quote(sessionId,pageLink(page))
           actions.draftInsert(id,text)
         }).catch(e=>{if(active)report(e.message)})
+        return
+      }
+      if(data.type==='rakazo-page:run-routine'){
+        if(!view.runRoutine||!fresh||typeof data.id!=='string'||!/^[-\w]{1,128}$/.test(data.id))return
+        used.current=data.gesture
+        asking.current=true
+        ask({routineId:data.id})
         return
       }
       if(typeof data.id!=='string'||!data.id||data.id.length>64)return
@@ -447,7 +535,7 @@ function KitFrame({page,actions,close,onDetails}){
     report(l('Disconnected. Reopen the page to reconnect.','已断开。重新打开页面可再次连接。'))
   }
   const finish=text=>{
-    answer(request.id,text)
+    if(!request.routineId)answer(request.id,text)
     asking.current=false
     ask(null)
     frame.current?.focus({preventScroll:true})
@@ -470,5 +558,7 @@ function KitFrame({page,actions,close,onDetails}){
       sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{height},hidden:!!request,
       allow:"camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'",
       onLoad:()=>{if(!loaded.current){loaded.current=true;send(view.document)}}}):null,
-    request?h(AskButton,{key:request.id,page,part:request,actions,finish}):null)
+    request?.routineId&&view?h(ReviewRoutine,{call,routineId:request.routineId,finish:()=>finish(null),
+      openChat:()=>{close();actions.openSession(page.botId)}}):
+    request?.id?h(AskButton,{key:request.id,page,part:request,actions,finish}):null)
 }

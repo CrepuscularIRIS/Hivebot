@@ -6,7 +6,7 @@ routines.listForMentions	待核	-	编辑器提及、权限和搜索
 routines.mcpEventServers	待核	-	已授权事件源列表及断连
 routines.mcpEventTypes	待核	-	事件类型、筛选与加载失败
 routines.remove	原生删除确认后从列表消失	dark.txt	远端删除、权限和运行中处理
-routines.runFromPage	待核	-	页面授权、传参与结果
+routines.runFromPage	同一私聊任务、确认、变更拦截、重试去重和重启	../page-routines/README.md	多人授权、跨设备幂等和运行中途的引擎故障
 routines.stopRun	当前私聊独立执行，核实回执、轮次和写权限后取消并保留队列	../routine-runs/run.txt	群聊、子任务级联及跨端停止
 routines.testRun	二次确认后真实投递、取消和下次时间不变	run.txt	上游独立试跑语义、失败结果和跨进程重试
 routines.update	身份与目标不变、修改内容、Cron 和时区、拒绝旧版本	dark.txt	事件规则、跨端冲突及完整编辑器

@@ -1,0 +1,3 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS ed5775f hook: cancel, scope abort, network failure, unreadable response, two retries with the identical nonce and revision
+Scope: actual React hook and classifiers in private Chromium, fixture controls and transport

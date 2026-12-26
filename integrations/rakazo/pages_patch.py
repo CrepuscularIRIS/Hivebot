@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-routines.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'collections-ui.js', client)
@@ -91,12 +91,14 @@ import { setMessagePin }"""),
   const kit=allowPins?pageKit():null
   const askPage=pageAsks(rt,pageMentions,maskPageAnswer,Date.now,kit)
   let library
-  rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease),kit)"""),
+  rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease),kit,
+    (db,page,req,check)=>rt.hivePageRoutine(db,page,req,check,maskPageAnswer))"""),
            ("            delivered = await rt.sendUser({", """            if (meta?.validatePageAsk) await meta.validatePageAsk()
             delivered = await rt.sendUser({"""),
            ("        case 'message-pin':", """        case 'reply-pages': {
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
+          if (typeof body.op==='string' && body.op.startsWith('routine-')) await rt.loadSecrets()
           if (body.op==='frame-reply') {
             const page=await rt.hivePageStore().request({op:'get',pageId:body.pageId},rt.teamWriteLease())
             const bot=page.botId && rt.botOf(page.botId)

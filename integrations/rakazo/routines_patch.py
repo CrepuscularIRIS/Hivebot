@@ -20,7 +20,7 @@ def apply(client, change):
         }
         case 'schedules':"""))
     change(host / 'schedules.js',
-           ("import { defineTool }", "import { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
+           ("import { defineTool }", "import { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
            ("const TIMING_KINDS = { at:", "const TIMING_KINDS = { cron:'cron', at:"),
            ("  switch (when?.kind) {", """  switch (when?.kind) {
     case 'cron': {
@@ -30,7 +30,8 @@ def apply(client, change):
     }"""),
            ("      const selector = selectorOf(body.when)", """      if (body.when?.kind==='cron' && (meta?.remote||process.env.DS_BOT_APP!=='1')) throw refused('Desktop only')
       const selector = selectorOf(body.when)"""),
-           ("  const endpoints = {", """  rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
+           ("  const endpoints = {", """  rt.hivePageRoutine=pageRoutines(rt,()=>service,teamTask)
+  rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
     ? isScheduleChangeNotice(message) : isContextOnlySource(message.source)
   rt.hiveRoutine=routines({runtime:rt,getService:()=>service,view:schedulesView,teamTask,
     locate:(sid,mid)=>ownerOf(sid)?.roomId?null:replyAnchor(rt,sid,mid),

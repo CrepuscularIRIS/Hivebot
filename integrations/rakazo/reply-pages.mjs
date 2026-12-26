@@ -4,6 +4,7 @@ import {randomUUID} from 'node:crypto'
 import {openSync,closeSync,lstatSync} from 'node:fs'
 import {join} from 'node:path'
 import {collectionSchema,collectionPage} from './collections.mjs'
+import {pageRunSchema} from './page-routines.mjs'
 import {isKit,readerSchema} from './page-kit.mjs'
 import {localLinks} from './page-links.mjs'
 import {snapshot,pageTitle,editable} from './page-content.mjs'
@@ -20,7 +21,7 @@ function open(home){
   try{
     db.exec('PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON; PRAGMA trusted_schema=OFF;'+
       'CREATE TABLE IF NOT EXISTS pages (id TEXT PRIMARY KEY,version INTEGER NOT NULL,pinned INTEGER NOT NULL,updated INTEGER NOT NULL);'+
-      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema+readerSchema+collectionSchema)
+      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema+readerSchema+collectionSchema+pageRunSchema)
     return db
   }catch(err){db.close();throw err}
 }
@@ -68,7 +69,7 @@ function save(db,req,doc,check,scope,agentPin,parse) {
   }catch(err){db.exec('ROLLBACK');throw err}
 }
 
-export function pageLibrary(home,source,guard,kit){
+export function pageLibrary(home,source,guard,kit,runRoutine){
   const parse=kit?.parse??snapshot
   const links=localLinks(guard)
   let closed=false, tail=Promise.resolve()
@@ -123,6 +124,11 @@ export function pageLibrary(home,source,guard,kit){
         if(req.cursor && !at)throw Error('Page list changed. Refresh it.')
         const items=found.slice(at,at+limit).map(summary)
         return {items,nextCursor:at+limit<found.length?items.at(-1).id:null}
+      }
+      if(kit&&!context&&typeof op==='string'&&op.startsWith('routine-')){
+        const page=detail(db,id,req.version,links)
+        if(!runRoutine||!isKit(page)||!kit.routineId(req.routineId))throw Error('Invalid page task.')
+        return await runRoutine(db,page,req,check)
       }
       if(kit && !context && (op==='frame'||op==='frame-state')){
         const page=detail(db,id,req.version,links)

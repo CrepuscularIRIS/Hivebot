@@ -1,0 +1,19 @@
+✔ mention discovery limits targets to current private sessions and never exposes prompts (3.135606ms)
+✔ manual text, forged controls, removed selections and stale second task cannot deliver the first (2.752271ms)
+✔ dismissed, expired, revoked and restarted previews do not dispatch (4.371679ms)
+✔ same pick runs once, saved request cannot extend or reorder after restart (0.772767ms)
+✔ interrupted multi-run reports exact accepted prefix and never resends (1.595876ms)
+✔ status only reads an exact receipt, including after restart and catalog changes (1.097592ms)
+✔ uncertain delivery lookup reports only confirmed prefix and cannot resume a batch (0.676416ms)
+✔ changed selection is a definitive preflight refusal, not an uncertain delivery (0.692517ms)
+✔ selection order survives reload and carries no text, titles or execution grant (1.97005ms)
+✔ late writes cannot erase another snapshot and pending receipts never become draft selections (0.385055ms)
+✔ corrupt, duplicate, oversized or inaccessible storage cannot restore tasks (0.368122ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 80.442401

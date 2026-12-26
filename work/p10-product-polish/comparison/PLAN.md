@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M1 / M4 · [发送恢复与任务回执](../send-recovery/README.md)**　Linux 试用版 hivebot-send-recovery-v2。沿用 #133 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。未确认的任务按版本恢复，投递待确认时只查原回执。普通消息沿用 DS-Bot 请求号、草稿和附件。send 部分覆盖。88 项中 39 项部分覆盖、49 项待核。跨设备与多窗口并发、系统输入法和真实断网待验。
+
 **M1 · [长回复、重连和翻页](../transcript/README.md)**　Linux 试用版 hivebot-transcript-v2。沿用 #132 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。长回复停在开头，翻页以可见消息定位，按本地日期与 15 分钟间隔分隔。transcript、older-messages 部分覆盖。88 项中 38 项部分覆盖、50 项待核。真实服务长历史、跨段和跨端仍待验。
 
 **M1 · [Bot 间会话、任务归属与历史重试](../peer-chat/README.md)**　Linux 试用版 hivebot-peers-v2。沿用 #131 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。复用 DS-Bot 送达记录，接入上游联系人排序和分页。bot-conversations 部分覆盖。88 项中 36 项部分覆盖、52 项待核。完整线程、通用附件、跨端授权和真实模型待核。

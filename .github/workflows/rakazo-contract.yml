@@ -139,7 +139,8 @@ jobs:
       - run: node --check integrations/rakazo/kit/event-bundle.mjs
       - run: node --check work/p10-product-polish/routine-events/verify.mjs
       - run: python -m py_compile work/p10-product-polish/routine-events/replay.py work/p10-product-polish/routine-events/demo.py
-      - run: node --test integrations/rakazo/routine-mentions.test.mjs
+      - run: node --test integrations/rakazo/routine-mentions.test.mjs integrations/rakazo/task-draft.test.mjs
+      - run: python -m py_compile work/p10-product-polish/send-recovery/compose.py work/p10-product-polish/send-recovery/files.py
       - run: node --check integrations/rakazo/routine-chips.js
       - run: node --check work/p10-product-polish/routine-mentions/verify.mjs
       - run: python -m py_compile work/p10-product-polish/routine-mentions/replay.py

@@ -74,11 +74,12 @@ def apply(client, change):
     shutil.copy(HERE / 'routines.mjs', host)
     shutil.copy(HERE / 'routine-mentions.mjs', host)
     shutil.copy(HERE / 'routine-chips.js', client)
+    shutil.copy(HERE / 'task-draft.mjs', client)
     shutil.copy(HERE / 'routine-ui.js', client)
     change(host / 'channel.js',
            ("  'schedules', 'schedule-enable',", "  'hive-routine', 'schedules', 'schedule-enable',"),
            ("        case 'schedules':", """        case 'hive-routine': {
-          if (remote || process.env.DS_BOT_APP !== '1') return fail('Desktop only','bot/refused')
+          if (remote || meta?.validatePageAsk || process.env.DS_BOT_APP !== '1') return fail('Desktop only','bot/refused')
           await rt.load()
           const lease=rt.teamWriteLease()
           await rt.loadSecrets()

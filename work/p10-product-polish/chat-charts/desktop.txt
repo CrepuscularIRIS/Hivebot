@@ -1,0 +1,21 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+DSH render_plot OK catalog
+DSH render_plot OK chart
+Plot the quarterly sales figures. images [] skipped 0 amber headers 0 blue headers 0
+Plot the quarterly sales figures. images [] skipped 0 amber headers 0 blue headers 0
+Plot the quarterly sales figures. images [] skipped 0 amber headers 0 blue headers 0
+PASS DSH render_plot catalog, markup and sandboxed bars Nova 4
+CU left 821 301 ✅ Clicked at (821.0, 301.0) × 1 (delivery_mode=foreground).
+CU left 1236 102 ✅ Clicked at (1236.0, 102.0) × 1 (delivery_mode=foreground).
+CU left 768 301 ✅ Clicked at (768.0, 301.0) × 1 (delivery_mode=foreground).
+CU left 839 301 ✅ Clicked at (839.0, 301.0) × 1 (delivery_mode=foreground).
+PASS tooltip, expanded viewport, close, DS source and return
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+PASS #123 original data as DS code, no new model request
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 651 462 ✅ Clicked at (651.0, 462.0) × 1 (delivery_mode=foreground).
+PASS restored after restart without model call rollback

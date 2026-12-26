@@ -3508,3 +3508,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/chat-files/build.txt)通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-files/checks.txt)含 Node 114、Python 7、文档 42、隔离拒绝 11。本轮属于既有 pictures-files 的扩展，仍为 27 项部分覆盖、61 项待核。未增加上游 RPC 完成数。
 
 [文档预览与音频草稿 PR #123](https://github.com/CrepuscularIRIS/Hivebot/pull/123) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/123/checks) · [实现 04eb454a](https://github.com/CrepuscularIRIS/Hivebot/commit/04eb454a9f6e9c9cd0e538a56f4e438947752ba6)
+
+## 2026-12-26 · Rakazo M3 · 聊天图表
+
+- [安装、演示、回退和验收记录](p10-product-polish/chat-charts/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。Linux hivebot-chat-charts-v2 基于 #123，DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。沿用本地会话权限，凭据由试用者提供。
+- 使用 DSH render_plot 工具和 Rakazo ed5775f 绘图模块。私聊、深色群聊实测提示、展开、原始数据、重启。失败时重试，回退到 #123 可读原文。隔离桌面使用模拟网关。[上游图表文档与适配文档](p10-product-polish/chat-charts/reference.txt)在同一浏览器的 20 个示例逐图相同。
+- [构建](p10-product-polish/chat-charts/build.txt)修正工具注册问题后通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-charts/checks.txt)含 Node 116、Python 7、文档 42、隔离拒绝 11。88 项中 28 项部分覆盖、60 项待核。未实现工具自动发图、PNG 落盘和替换，未验 Windows 安装版和真实模型。

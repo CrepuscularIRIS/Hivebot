@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {createServer} from 'node:http'
+import {plotDocument,preparePlot} from './chat-plot.mjs'
 import {collections} from './collections.mjs'
 import {buttonPage} from './page-buttons.mjs'
 import {snapshot,maxBytes} from './page-content.mjs'
@@ -84,6 +85,11 @@ export function pageKit(base=assets){
     lists,
     // Same isolated, opaque-origin viewer for an explicitly enabled HTML attachment.
     attachmentViewer:shell,
+    preparePlot:(args,mask)=>preparePlot(lib(),args,mask),
+    async chart(raw,theme){
+      const document=plotDocument(lib(),get(base,'chart.js'),raw,theme)
+      return {url:await shell(),document}
+    },
     parse(text){
       if(typeof text!=='string'||!/\bexport\s+default\b/.test(text) ||
          !/^\s*(?:\/\*|\/\/|import\b|export\b|const\b|function\b|let\b)/.test(text))return snapshot(text)

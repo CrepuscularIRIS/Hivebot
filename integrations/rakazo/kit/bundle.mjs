@@ -78,6 +78,8 @@ writeFileSync('chat-markdown.ts',[
   extract(readFileSync('packages/db/src/history/history-text.ts','utf8'),'function objectBlocks','export function historyReadText'),
   extract(originalChat,'export function chatExportFileName','export async function exportChat')
 ].join('\n'))
+const chart=await build({...common,entryPoints:['packages/core/src/plot/chart-runtime.ts'],
+  platform:'browser',format:'iife',target:'es2020',outfile:file('chart.js')})
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export * from './event-entry.ts'",
   "export * from './chat-markdown.ts'",
@@ -96,7 +98,9 @@ const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {CreateCollectionInput,UpdateCollectionInput,defaultCollectionFields} from './packages/contracts/src/artifacts/collections.ts'",
   "export {ReadPageCollectionInputSchema,WritePageCollectionInputSchema,PageCollectionReadSchema,PageCollectionWriteSchema} from './packages/contracts/src/artifacts/page-collections.ts'",
   "export {checkPageSource} from './packages/page-kit/src/validate.ts'",
-  "export {pageViewerDocument,pageStateRequest,pageAskRequest,pageRoutineActionRequest} from './packages/core/src/computers/artifact-sandbox.ts'",
+  "export {assertPlotDataWithinLimits,supportedPlotNames} from './packages/core/src/plot/plot-spec.ts'",
+  "export {searchChartCatalog} from './packages/core/src/plot/plot-catalog.ts'",
+  "export {chartViewerDocument,pageViewerDocument,pageStateRequest,pageAskRequest,pageRoutineActionRequest} from './packages/core/src/computers/artifact-sandbox.ts'",
   "export {PageStateSchema,pageStateBytes} from './packages/contracts/src/artifacts/page-reader-state.ts'",
 ].join('\n'),loader:'ts'},format:'cjs',platform:'node',target:'node24',outfile:file('compiler.cjs')})
 const compiler=createRequire(import.meta.url)(file('compiler.cjs'))
@@ -154,7 +158,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

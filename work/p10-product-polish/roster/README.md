@@ -56,3 +56,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/chats"
 ```
 
 本轮未验远端空间、真实外部模型、触摸、Windows 桌面安装或独立交叉签收。chat-organize、group-manage 仍为部分验证。
+
+[草稿 PR #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/98/checks) · [实现 545a458a](https://github.com/CrepuscularIRIS/Hivebot/commit/545a458ae5752c193076845d6b7020f6523b196c)

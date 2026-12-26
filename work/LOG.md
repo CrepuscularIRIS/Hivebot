@@ -3290,3 +3290,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 / M2 · 聊天中的应用审批、桌面操作与接管
 
 从[首屏 #92](https://github.com/CrepuscularIRIS/Hivebot/pull/92) aab8a4db 分出 codex/rakazo-agent-cu。沿用 rc.5 和 Pstack，在 DS-Bot 原生操作时间线上加入实时入口。主机识别驱动的前台输入模式，审批卡显示 Hive Desk，并在本机优先显示本次许可。回环应答器只生成模型请求。Lead 越级被拒、拒批无图，Scout 批准后实际建一项任务并导出一份，用户接管后迟到快捷键被拒。归还后重新读窗，重启宿主后重新审批。首屏和键盘双屏 CU 均通过。[脚本、截图、构建、健康读数及回退](p10-product-polish/agent-cu/README.md)。桌面仅 Linux 实测。接收方模型自主执行、群任务归属和远程设备仍待核。
+
+### 2026-12-26 · M1 · 群聊点名、电脑审批与文件交付
+
+从[聊天电脑操作 #93](https://github.com/CrepuscularIRIS/Hivebot/pull/93) 5981a38a 分出 codex/rakazo-group-cu。沿用 rc.5 和 Pstack。直接对照固定 Rakazo 的 13 组候选与 11 组光标位置。修复中文句中点名、同一群审批重复显示和历史提示时态。Linux 空 HOME 实测两人同时接单、分别提交同名文件，另一群单人获批操作独立桌面并交回实际导出文件。重启后 3 份文件可读，13 次工具调用未重放。[本轮证据与回退](p10-product-polish/group-cu/README.md)。模型由脚本应答，未验接收方模型、真实输入法、Windows 桌面和远程服务。

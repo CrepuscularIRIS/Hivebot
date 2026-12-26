@@ -1,0 +1,10 @@
+a3493a52dded64c5a2dff78d80bae7fb064b3885b1d48e557bfcc0d59eaed381  resources/app/src/notebook.py
+e0717f78905d086542186279e2fdd4abe0a2f719293638cc527d229c29d05341  resources/app/src/workspace.py
+d39d1814184c864159dbfc98ca8c46c8954b524d4e757a63f42239764813dfd8  resources/app/src/hive-local.mjs
+dc7380fbc29d517db9429641cfa0684bd3d7f1235e6d56d1436b8a7dcea2b219  resources/app/src/screen.py
+409c05c904bbb35e7ae8e60a72ba95aace8e8af1a2b2b8496968f4d370e0e69e  resources/app/node_modules/ds-bot/src/host/computer/catalog.js
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+26359240722f8866303581aa2f5b776db54dc31c580b14eb8eab920e94f9c091  resources/app/ui/dist/index.html
+416c7b02d9fb49ba7a694cbf9f9b1c649aba6fc87371c53f3f316fbc9034834d  resources/app/ui/dist/assets/index-CWN7nxBa.js
+5873e163a2e0f57467d9bfab9a8579dddcdb2c6123e746dc4ba48ef6209c233c  resources/app/ui/dist/assets/member-status-BCbAQFBr.js
+f1d3d2e23034ee2dbcdfbe26842c6587e69bc9c4b1346cd214401a76f6ba94b9  resources/app/ui/dist/assets/composer-menus-CQhUO1Yz.js

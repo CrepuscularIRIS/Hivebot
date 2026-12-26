@@ -88,6 +88,68 @@ def patch_host(host):
            ('members: live,\n        admin: lead,', 'members: live,\n        ...(workDir ? { workDir } : {}),\n        admin: lead,'))
 
 
+def patch_group(client):
+    shutil.copy(HERE / 'group-picker.mjs', client)
+    change(client / 'at-menu.js',
+           ("import { t } from './i18n.js'", """import { rankMembers } from './group-picker.mjs'
+import { t } from './i18n.js'"""),
+           ("const rows = bots.filter(bot => bot.name.toLowerCase().includes(needle)).map",
+            """const candidates = here.room ? rankMembers(bots, query) : bots.filter(bot => bot.name.toLowerCase().includes(needle))
+  const rows = candidates.map"""))
+    change(client.parents[2] / 'app/ui/src/composer-area.js',
+           ("import { ComposerPlus, ComposerVoice }", """import { roomTrigger } from '../../../ds-bot/src/client/group-picker.mjs'
+import { literalSpans } from '../../../ds-bot/src/shared/mentions.js'
+import { ComposerPlus, ComposerVoice }"""),
+           ('  const rawTrigger = disabled ? null : (referenceTrigger',
+            '''  const [selectedRange, setSelectedRange] = useState(false)
+  const nativeTrigger = disabled ? null : (referenceTrigger'''),
+           ('    : activeComposerTrigger(text, caret, { fileMentions: true }))',
+            '''    : activeComposerTrigger(text, caret, { fileMentions: true }))
+  const rawTrigger = !isRoomChat || disabled || referenceTrigger ? nativeTrigger
+    : selectedRange ? null : roomTrigger(nativeTrigger, text, caret,
+        roster.roomsById[sessionId].members.map(id => roster.byId[id]), literalSpans)'''),
+           ("    if (typeof pos === 'number') setCaret(pos)", """    if (typeof pos === 'number') {
+      setCaret(pos)
+      setSelectedRange(pos !== event.target.selectionEnd)
+    }"""),
+           ('        const pos = event.target?.selectionStart',
+            '''        setSelectedRange(false)
+        const pos = event.target?.selectionStart'''),
+           ("    if (!trigger || (trigger.kind !== 'mention'", "    if (!trigger || trigger.membersOnly || (trigger.kind !== 'mention'"),
+           ('trigger?.kind, trigger?.query, actions])', 'trigger?.kind, trigger?.query, trigger?.membersOnly, actions])'),
+           ('      classicCatalog,\n      onRunCommand:', '      classicCatalog: trigger.membersOnly ? null : classicCatalog,\n      onRunCommand:'))
+    # Use the built-in approval header. Viewing never submits an answer.
+    change(client / 'member-status.js',
+           ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("    as: 'div',\n    className: 'bt-approval-fill',",
+            "    as: 'div',\n    className: 'bt-approval-fill hv-room-access',"),
+           ('    headMeta: showBot ? whoMeta(bot, ask.at) : null,',
+            """    headMeta: showBot ? whoMeta(bot, ask.at) : null,
+    headerAction: ask.roomId && globalThis.dsBotApp?.localDesk && actions?.setHiveDesk && !readOnly
+      ? h('button', { type: 'button', className: 'bt-soft bt-soft-sm',
+          onClick: () => actions.setHiveDesk(true) },
+        language().startsWith('zh') ? '查看实时桌面' : 'View live desktop')
+      : null,"""))
+    # Expanded header and docked details normally render two copies of
+    # the same room's approval controls. Keep one visible, retaining state
+    # of in-flight actions. A narrow drawer can cover the header entirely.
+    change(client.parents[2] / 'app/ui/src/overlays-lazy.js',
+           ('h(LazyBotPanel, { pane, leaving:', """h(LazyBotPanel, { pane,
+      roomApproval: layout.panel !== 'overlay' && current && ui.approvalOpen &&
+        roster.roomsById[current]?.id === ui.approvalOpen &&
+        roster.roomsById[pane.id]?.id === ui.approvalOpen,
+      leaving:"""))
+    change(client / 'browser-pane.js',
+           ('function BotPanel({ pane, leaving,', 'function BotPanel({ pane, roomApproval, leaving,'),
+           ("className: 'bt-panel-view' },\n                    h(DetailsDrawer,",
+            """className: 'bt-panel-view', 'data-hv-room-approval': roomApproval || undefined },
+                    h(DetailsDrawer,"""))
+    # Historical entries record that a request happened. Only the active
+    # approval bar should tell the user that an answer is still needed.
+    change(client / 'locales/zh.js',
+           ("'{name} 等待你的批准',", "'{name} 发起了审批请求',"))
+
+
 def patch_palette(client):
     shutil.copy(HERE / 'commands.mjs', client)
     change(client / 'local.js', ('function Screen({', 'export function Screen({'))
@@ -277,6 +339,7 @@ def build(source,desktop,out,*,engine03=False):
     patch_client(source / 'ds-bot/src/client')
     if engine03:
         patch_palette(source / 'ds-bot/src/client')
+        patch_group(source / 'ds-bot/src/client')
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:

@@ -18,7 +18,9 @@ BASE = '57841196ebd23bda984a4716f7fec84157bb1db2'
 ADAPTER = '7b471ddb951a2f57bc108e4a3afc779967fd5e37'
 SEEDS = 'beb216a14711786f80885cd11604ab4cc7b51f5e'
 APP_TESTS = ('host', 'profile', 'dsbot-engine', 'goal-patch', 'import',
-             'search-patch', 'ui-plugin-seeds', 'third-party-plugin-ui', 'office-patch')
+             'search-patch', 'ui-plugin-seeds', 'third-party-plugin-ui', 'office-patch',
+             'composer-classic-parity', 'composer-menus-and-tails', 'composer-parity-b3',
+             'composer-slot-guard', 'composer-w6')
 TOOL_TESTS = ('code-mode', 'approval-review', 'readonly-tool-concurrency',
               'scoped-tools-creation', 'tool-schema')
 # Existing Pstack v1 is an optional input, not a bundled account or project.
@@ -98,7 +100,7 @@ def test(source):
     try:
         for root, opts, files in (
             (app, ['--import', './test/reset-env.mjs'], [f'test/{t}.test.mjs' for t in APP_TESTS]),
-            (source / 'ds-bot', [], [f'test/{t}.test.js' for t in TOOL_TESTS]),
+            (source / 'ds-bot', [], [f'test/{t}.test.js' for t in (*TOOL_TESTS, 'at-menu', 'mentions')]),
         ):
             with TemporaryDirectory(prefix='hive-engine-') as home:
                 subprocess.run(['node', *opts, '--test', '--test-force-exit',

@@ -72,8 +72,8 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| group-chat | M1 | 群内多 Bot 同时回复，身份、顺序和文件归属正确 | 待核 | — |
-| mentions | M1 | 中文输入法选择同名前缀成员，只通知目标 | 待核 | — |
+| group-chat | M1 | 群内多 Bot 同时回复，身份、顺序和文件归属正确 | 部分 | ../group-cu/README.md |
+| mentions | M1 | 中文输入法选择同名前缀成员，只通知目标 | 部分 | ../group-cu/README.md |
 | group-manage | M1 | 创建、修改成员、选目录、取消变更、重启核对 | 部分 | ../keyboard/README.md |
 
 ## Computer

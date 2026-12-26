@@ -174,3 +174,17 @@ test('Hivebot routine management is desktop only, remote calls cannot read dates
   }
   assert.equal(calls,0)
 })
+
+test('Hivebot page tasks are never available to remote callers or through save_page arguments',async t=>{
+  const {rt,tool}=await rosterFixture(t)
+  let calls=0
+  rt.hivePageRoutine=async()=>{calls++;return {}}
+  for(const op of ['routine-preview','routine-run','routine-dismiss']){
+    const body={op,routineId:'schedule-demo',confirm:true,clientNonce:'sample'}
+    const remote=await rt.channelCall('reply-pages',body,undefined,{remote:true})
+    assert.equal(remote.error?.code,'bot/refused')
+    const result=JSON.parse(await tool('save_page').execute(body,{agent:{id:'writer'}}))
+    assert.ok(result.error)
+  }
+  assert.equal(calls,0)
+})

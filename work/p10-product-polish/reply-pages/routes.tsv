@@ -25,7 +25,7 @@ pages.readCollection	按源读取、字段投影、游标与关联目标	../reco
 pages.readSource	待核	-	源查询与权限
 pages.remove	取消或确认删除全部本地版本	run.txt	远端撤权及关联清理
 pages.rename	编辑标题时新建版本	run.txt	独立改名的版本语义与同步
-pages.routineAction	待核	-	例程触发与授权
+pages.routineAction	原版按钮、私聊任务选择器、版本与配置复核、隔离确认区	../page-routines/README.md	成员私聊、技能展开与跨端审批
 pages.setVisibility	本机只读临时链接授权、撤销与换链	group.txt	远端链接、成员、空间读写与跨进程撤权
 pages.writeCollection	授权后增改、删除恢复、重试去重和关联字段校验	../record-links/storage.txt	跨空间权限、远端冲突与事件派发
 threads.createReplyPage	桌面私聊与群聊回复快照	run.txt	原生图表全集、跨用户所有权与空间权限

@@ -1,0 +1,32 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH save_page create OK
+DSH save_page list OK
+DSH save_page read OK
+DSH save_page edit OK
+PASS DSH tool roundtrip and linked v2 card Nova
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 423 323 ✅ Clicked at (423.0, 323.0) × 1 (delivery_mode=foreground).
+CU left 903 596 ✅ Clicked at (903.0, 596.0) × 1 (delivery_mode=foreground).
+CU left 430 583 ✅ Clicked at (430.0, 583.0) × 1 (delivery_mode=foreground).
+CU left 419 652 ✅ Clicked at (419.0, 652.0) × 1 (delivery_mode=foreground).
+CU left 913 662 ✅ Clicked at (913.0, 662.0) × 1 (delivery_mode=foreground).
+PASS native picker lists the same private bot only, inserts a real RunRoutineButton without prompt text
+PASS synthetic activation cannot open a review or run a task
+CU left 376 530 ✅ Clicked at (376.0, 530.0) × 1 (delivery_mode=foreground).
+CU left 899 537 ✅ Clicked at (899.0, 537.0) × 1 (delivery_mode=foreground).
+CU left 376 530 ✅ Clicked at (376.0, 530.0) × 1 (delivery_mode=foreground).
+CU left 971 537 ✅ Clicked at (971.0, 537.0) × 1 (delivery_mode=foreground).
+PASS cancellation and stale confirmation send nothing
+CU left 960 512 ✅ Clicked at (960.0, 512.0) × 1 (delivery_mode=foreground).
+CU left 376 530 ✅ Clicked at (376.0, 530.0) × 1 (delivery_mode=foreground).
+CU left 971 537 ✅ Clicked at (971.0, 537.0) × 1 (delivery_mode=foreground).
+CU left 970 556 ✅ Clicked at (970.0, 556.0) × 1 (delivery_mode=foreground).
+PASS simulated loss after DSH delivery, retry used identical nonce, revision and target
+CU left 967 506 ✅ Clicked at (967.0, 506.0) × 1 (delivery_mode=foreground).
+PASS preview uses current task name, one real DSH request, duplicate acknowledgement returns same delivery
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 423 323 ✅ Clicked at (423.0, 323.0) × 1 (delivery_mode=foreground).
+PASS restart keeps the page, receipt and next schedule, same request cannot redeliver

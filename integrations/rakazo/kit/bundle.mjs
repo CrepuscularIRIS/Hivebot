@@ -65,7 +65,7 @@ const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {CreateCollectionInput,UpdateCollectionInput,defaultCollectionFields} from './packages/contracts/src/artifacts/collections.ts'",
   "export {ReadPageCollectionInputSchema,WritePageCollectionInputSchema,PageCollectionReadSchema,PageCollectionWriteSchema} from './packages/contracts/src/artifacts/page-collections.ts'",
   "export {checkPageSource} from './packages/page-kit/src/validate.ts'",
-  "export {pageViewerDocument,pageStateRequest,pageAskRequest} from './packages/core/src/computers/artifact-sandbox.ts'",
+  "export {pageViewerDocument,pageStateRequest,pageAskRequest,pageRoutineActionRequest} from './packages/core/src/computers/artifact-sandbox.ts'",
   "export {PageStateSchema,pageStateBytes} from './packages/contracts/src/artifacts/page-reader-state.ts'",
 ].join('\n')},format:'cjs',platform:'node',target:'node24',outfile:file('compiler.cjs')})
 const compiler=createRequire(import.meta.url)(file('compiler.cjs'))

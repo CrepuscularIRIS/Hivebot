@@ -93,6 +93,7 @@ export function pageKit(base=assets){
       blocks[0].kit=true
       return {blocks}
     },
+    routineId:id=>lib().pageRoutineActionRequest({type:'rakazo-page:run-routine',id}),
     canAsk(page,req){
       if(!page.botId||!isKit(page)||page.selected!==page.version)return false
       const validated=lib().checkPageSource(page.text)
@@ -105,6 +106,7 @@ export function pageKit(base=assets){
       if(!checked.ok)throw Error('Cannot display this version of the page.')
       const latest=page.version===page.selected
       const ask=!!page.botId && latest && checked.abilities.includes('ask')
+      const runRoutine=!!page.botId&&!page.groupId&&!page.shared&&!page.managed&&latest
       const theme=req.theme==='dark'?'dark':'light'
       let state
       const access=lists.prepare(db,page)
@@ -116,11 +118,11 @@ export function pageKit(base=assets){
         }catch{}
       }
       const script=page.managed?(records??=get(base,'records.js')):(runtime??=get(base,'runtime.js'))
-      const html=lib().pageViewerDocument({runtime:script,code:checked.code,theme,state,ask,lists:!!access.ticket,reply:latest&&!!page.botId,
+      const html=lib().pageViewerDocument({runtime:script,code:checked.code,theme,state,ask,runRoutine,lists:!!access.ticket,reply:latest&&!!page.botId,
         lang:req.lang==='zh'?'zh':'en',errorTitle:req.lang==='zh'?'页面无法运行':'Page could not run'})
       const guard='<meta name="referrer" content="no-referrer">'+
         '<script>addEventListener("submit",e=>e.preventDefault(),true);addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(a&&!a.getAttribute("href").startsWith("#"))e.preventDefault()},true)</script>'
-      return {...access,url:await shell(),ask,document:guard+html.replace('<html','<html lang="'+(req.lang==='zh'?'zh':'en')+'"').replace('</head>',()=>themeCss(req.palette)+'</head>')}
+      return {...access,url:await shell(),ask,runRoutine,document:guard+html.replace('<html','<html lang="'+(req.lang==='zh'?'zh':'en')+'"').replace('</head>',()=>themeCss(req.palette)+'</head>')}
     },
     save(db,page,req,check){
       if(!isKit(page)||page.version!==req.expected||page.selected!==page.version)

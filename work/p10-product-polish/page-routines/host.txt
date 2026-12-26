@@ -1,0 +1,21 @@
+PASS current private bot page only, no task prompt in viewer, invalid IDs, groups, standalone pages and sharing denied
+PASS stale page confirmation rejected, historical frame button disabled
+PASS old host can reopen and edit after rollback, page action disabled
+PASS concurrent duplicate and restart use one dispatch, saved receipt contains no prompt, deletion removes the receipt
+PASS actual validation, blocked import, no activation in reply snapshots, no public share or direct shell access
+PASS new version retained reader state, old version read-only, bot cannot access values, concurrent merge and lease checks
+PASS restart, 100 key and 64 KiB limits with oldest untouched eviction, deletion cascade
+PASS synthetic 27 receipts, 5 + 20 + 2, newest first, no duplicate, expired cursor rejected, duration and late threshold, no prompt or reply leak
+✔ page tasks: only an active private task owned by the same bot can be offered (8.951619ms)
+✔ page tasks: cancellation, expiry and changed configuration make old approval unusable (4.619503ms)
+✔ page tasks: consent, lease and server revision fenced, no caller prompt or target (0.86706ms)
+✔ page tasks: concurrent requests cannot duplicate, successful replay survives edition and restart but rechecks access (0.957569ms)
+✔ page tasks: ambiguous transport failure stays reserved across a restart (0.792217ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 91.417103

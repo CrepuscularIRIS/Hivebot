@@ -3408,3 +3408,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 任务 7/11 条接口有部分证据，功能表仍为 22 项部分、66 项待核。群聊与共享回合、子任务级联、页面触发、事件源、提及、跨端和 Windows 桌面仍待验收。
 
 [任务执行历史草稿 PR #111](https://github.com/CrepuscularIRIS/Hivebot/pull/111) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/111/checks) · [实现 b3ca77ce](https://github.com/CrepuscularIRIS/Hivebot/commit/b3ca77ce7c03aeefd4767f05b3b2f8a095e1d74f)
+
+### 2026-12-26 · M3 / M4 从动态页面运行任务
+
+- [安装、演示、回退和证据](p10-product-polish/page-routines/README.md) · [页面](p10-product-polish/reply-pages/routes.tsv) · [调度](p10-product-polish/routines/routes.tsv)。基线 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。私聊页面可用原生菜单添加同一 Bot 的任务。桌面显示真实目标、任务名与脱敏指令，取消、过期或任务变化均阻止投递。先记请求编号再调用 DSH，状态不确定时须核对历史。
+- Linux 空 HOME、双 Xvfb、无登录总线和音频、仅本机回放模型。原版确认逻辑在 Chromium 独立执行。实测深色断线、浅色损坏 JSON 均在投递后重试一次，重启仍仅一次投递。首轮计数误含侧栏预览，已限定为回复气泡并独立核对 DSH 投递和模型调用。群聊问答、引用保留草稿、旧版编辑回退通过。构建 474 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 80 通过、文档 42 通过。
+- 任务 8/11 和页面 14/30 条接口有部分证据，88 项功能中 22 项部分、66 项待核。未覆盖群聊触发、跨设备授权、调度瞬间并发修改和 Windows 桌面。交付方凭据未接入。
+
+[页面运行任务草稿 PR #112](https://github.com/CrepuscularIRIS/Hivebot/pull/112) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/112/checks) · [实现 57bc2d20](https://github.com/CrepuscularIRIS/Hivebot/commit/57bc2d203ad5c80d6ae8c09eaeded891434df7f4)

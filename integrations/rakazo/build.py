@@ -81,6 +81,29 @@ def patch_host(host):
 def patch_palette(client):
     shutil.copy(HERE / 'commands.mjs', client)
     change(client / 'local.js', ('function Screen({', 'export function Screen({'))
+    # Chief and Search share the same transient view. Neither path requests
+    # control or marks model onboarding complete.
+    change(client / 'team-core/actions.js',
+           ("    openPalette: (query = '') =>", """    setHiveDesk: open => ui.set(state => ({ ...state, hiveDesk: open === true })),
+    openPalette: (query = '') =>"""))
+    change(client / 'model-menu.js',
+           ("import { CheckIcon, SlidersIcon, TerminalIcon }", """import { language } from './i18n.js'
+import { isMainOf } from './sources.js'
+import { CheckIcon, SlidersIcon, TerminalIcon, MonitorIcon }"""),
+           ("  const body = usable.length === 0", """  const showDesk = !lost && !bot.model && usable.length === 0 && isMainOf(roster, bot.id)
+    && typeof globalThis.dsBotApp?.localDesk === 'function' && typeof actions.setHiveDesk === 'function'
+  const zh = language().startsWith('zh')
+  const body = usable.length === 0"""),
+           ("        options: setupChoices(actions).map", """        trailingRow: showDesk ? h('button', {
+          type: 'button', className: 'bt-q-opt bt-model-manage-opt',
+          onClick: () => actions.setHiveDesk(true),
+        },
+          h('span', { className: 'bt-q-opt-ico', 'aria-hidden': true }, h(MonitorIcon)),
+          h('span', { className: 'bt-q-body' },
+            h('span', { className: 'bt-q-label' }, zh ? '先试用本机桌面 Hive Desk' : 'Explore Hive Desk'),
+            h('span', { className: 'bt-q-desc' }, zh ? '无需密钥，默认只读。配置模型后才能让 Bot 工作。'
+              : 'No API key needed. Opens in view-only mode. Bots still need a model.'))) : null,
+        options: setupChoices(actions).map"""))
     # The standalone Electron shell lazy-loads its own overlay host.
     change(client.parents[2] / 'app/ui/src/overlays-lazy.js',
            ('const LazyCommandPalette = lazyOverlay(', '''const DeskScreen = lazyOverlay(
@@ -88,7 +111,8 @@ def patch_palette(client):
   'Screen',
 )
 const LazyCommandPalette = lazyOverlay('''),
-           ('  const paletteToken = ui.palette?.token', '''  const [deskOpen, setDeskOpen] = useState(false)
+           ('  const paletteToken = ui.palette?.token', '''  const deskOpen = ui.hiveDesk
+  const setDeskOpen = actions.setHiveDesk
   const paletteToken = ui.palette?.token'''),
            ('    ui.palette ? h(OverlayBoundary, {', '''    deskOpen && !ui.palette && globalThis.dsBotApp?.localDesk ? h(OverlayBoundary, {
       name: 'hive-desk', onDismiss: () => setDeskOpen(false), actions,

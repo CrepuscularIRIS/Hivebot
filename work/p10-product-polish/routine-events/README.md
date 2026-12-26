@@ -77,3 +77,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/dark" routine-events dark
 nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/mentions" routine-mentions dark
 (cd "$d" && sha256sum -c SHA256SUMS)
 ```
+
+[MCP 事件触发草稿 PR #114](https://github.com/CrepuscularIRIS/Hivebot/pull/114) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/114/checks) · [实现 792e9f4e](https://github.com/CrepuscularIRIS/Hivebot/commit/792e9f4e2d8f6814d6b9740c746bbadd7bf188bf)

@@ -1,5 +1,7 @@
 """Use the preceding Sand replay harness with a separate loopback Rakazo contract fixture."""
 import json
+import os
+import subprocess
 import sys
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -56,7 +58,21 @@ def api(p, endpoint, **kw):
         raise ValueError(str(answer)[:200])
     return answer.get('value')
 
-def check(p):
+def record(p):
+    assert os.environ.get('XAUTHORITY', '').startswith('/tmp/xvfb-run.')
+    w,h,x,y=p.evaluate('[innerWidth,innerHeight,screenX,screenY]')
+    assert x>=0 and y>=0
+    return subprocess.Popen(['ffmpeg','-y','-loglevel','error','-f','x11grab',
+        '-framerate','30','-draw_mouse','0','-video_size',f'{w-w%2}x{h-h%2}',
+        '-i',f'{os.environ["DISPLAY"]}+{x},{y}','-an','-c:v','libx264','-crf','18',
+        '-threads','4','-pix_fmt','yuv420p','-movflags','+faststart',
+        str(harness.OUT/'native.mp4')],stdin=subprocess.PIPE)
+
+def check(p, videos):
+    filming=os.environ.get('HIVE_NATIVE_VIDEO')=='1'
+    def pause(ms=850):
+        if filming:
+            p.wait_for_timeout(ms)
     failures = []
     p.on('pageerror',lambda e:failures.append(str(e)))
     state = lambda: api(p, 'state', since=0)
@@ -73,12 +89,17 @@ def check(p):
     assert len(members)==2
     harness.choose(p)
     trigger=p.locator('.hv-folder button').first
+    if filming:
+        videos.append(record(p))
+        pause()
     trigger.click()
+    pause(620)
     menu=p.locator('.bt-folder-menu')
     menu.get_by_text('Browse folders…',exact=True).click()
     menu.get_by_text(target.name,exact=True).click()
     menu.get_by_text('Design',exact=True).wait_for()
     harness.shot(p,'picker')
+    pause()
     menu.get_by_text('Use this folder').click()
     expect(trigger).to_have_attribute('title',str(target))
     assert api(p,'folders')['team']==str(target)
@@ -103,6 +124,7 @@ def check(p):
     path.press('Enter')
     expect(form.locator('.bt-folder-trigger')).to_have_attribute('title',str(project))
     harness.shot(p,'create-room')
+    pause(700)
     form.get_by_text('Create group chat',exact=True).click()
     expect(form).to_have_count(0,timeout=10000)
     assert state()['rooms'][0]['workDir']==str(project)
@@ -117,11 +139,14 @@ def check(p):
     harness.shot(p,'team')
     btn=p.locator('.hv-computer')
     expect(btn).to_contain_text('Off')
+    pause()
     btn.click()
     toggle=p.get_by_label('Let Bots use the computer',exact=True).first
+    pause(850)
     toggle.click()
     expect(btn).to_contain_text('Ready',timeout=12000)
     harness.shot(p,'computer')
+    pause(850)
     toggle.click()
     expect(btn).to_contain_text('Off')
     harness.close(p)
@@ -139,7 +164,9 @@ def check(p):
     p.locator('.bt-typing').wait_for(state='hidden')
     expect(running).to_have_count(0)
     print('PASS active group in activity while working, disappears after result')
+    pause()
     tabs.get_by_text('Rakazo').click()
+    pause()
     panel = p.locator('.hv-cloud')
     panel.locator('[type=url]').fill(f'http://127.0.0.1:{server.server_port}')
     key=panel.locator('[type=password]')
@@ -156,17 +183,22 @@ def check(p):
     assert remote.evaluate("!window.dsBotApp && !window.require && !window.process")
     print('PASS service window without DS preload, key or cookies')
     remote.close()
+    pause()
     panel.get_by_text('Scout').click()
     panel.locator('textarea').fill('Prepare checklist')
+    pause()
     panel.get_by_text('Start task').click()
     expect(panel.locator('output')).to_contain_text('Which platform?')
     harness.shot(p,'question')
+    pause()
     panel.locator('textarea').fill('Linux')
+    pause(500)
     panel.get_by_text('Follow up').click()
     expect(panel.locator('output')).to_contain_text('Linux checklist ready.')
     harness.shot(p,'result')
     assert Local.sent == [('/api/v1/tasks',{'bot':'bot1','input':'Prepare checklist'}),
                           ('/api/v1/tasks/t1/messages',{'input':'Linux'})]
+    pause(1100)
     panel.get_by_text('Back to bots').click()
     panel.get_by_placeholder('Task ID').fill('t1')
     panel.get_by_text('Resume task').click()
@@ -180,14 +212,20 @@ def check(p):
     assert not p.evaluate("document.body.classList.contains('hv-changing')")
     print('PASS reduced motion skips tab animation')
     expect(group).to_be_visible()
+    pause()
     assert not failures,failures
 
 def exercise(p):
+    videos=[]
     try:
-        check(p)
+        check(p,videos)
     except Exception:
         harness.shot(p,'failure')
         raise
+    finally:
+        for video in videos:
+            video.communicate(b'q',timeout=14)
+            assert video.returncode==0
 
 def restart(p):
     team=Path(api(p,'folders')['team'])

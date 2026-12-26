@@ -2,6 +2,12 @@
 
 > 长程 goal：goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4（上限 457 轮；2026-12-11 换会话时重建——上一个 goal-9405d918-bdf7-454a-9201-799ef69a2f36 用掉了 43 轮，两个合起来还是 500 轮）。每轮开工先读 §6「现在做什么」和 work/LOG.md 最后 3 条；收尾更新这两处。需求原话见 BRIEF.md，完成标准原文见附录 A。
 
+### 2026-12-26 · Rakazo 第一轮原生适配
+
+沿用下表的机器、系统和模型网关，Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，Xvfb 1320 × 860，回环 litellm/ui-replay。锁定 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66 和 DSH 0.2.2-rc.5。桌面以现有 Pstack 副本为输入，模板 c230a27f3505abf58652b5007e407fdeb2914feb。Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e，远端契约用独立回环 HTTP / SSE 回放。Node 24.21.0，npm 11.16.0。[范围和实测](rakazo/README.md) · [升级隔离试验](rakazo/DSH.md) · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
+
+后续依序验收真实任务落盘和自有测试账号、电脑接管与归还、Pstack 长流程与重复恢复、Windows 干净安装。云电脑、跨端共享和外部连接按[接口清单](rakazo/rpc.tsv)分批实现，逐项提供权限与失败恢复证据。DSH 新版在独立升级轮解决桌面认证和工具执行接口兼容问题。
+
 ### 2026-12-26 · 独立桌面外观 1.0.0
 
 按用户当前桌面单独验证，课程版的安装、模型与验收记录仍使用下表原基线。[需求](grok-ui/BRIEF.md) · [安装与复验](grok-ui/README.md)

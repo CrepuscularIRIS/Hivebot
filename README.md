@@ -1,5 +1,11 @@
 # Hivebot
 
+## 原生团队与 Rakazo · Linux 预览
+
+[安装、试用和回退](work/p10-product-polish/rakazo/README.md) · [26 秒实录](work/p10-product-polish/rakazo/native.mp4) · [功能差距与动效清单](work/p10-product-polish/rakazo/INVENTORY.md)
+
+基于 DS-Bot 0.4.15 和内嵌 DSH 0.2.2-rc.5。HiveBot 新增动态列表、任务进度、团队目录入口、建群时选目录和电脑状态，复用 DS-Bot 的群聊、文件夹管理、电脑驱动及审批。已有 Pstack 保留。可选的 Rakazo 任务面板使用你自己的服务与密钥。Linux 已做隔离回放，云端服务使用本地测试响应，Windows 只验证了接口与语法。此版本需独立构建。
+
 ## 当前桌面外观 · DS-Bot 0.4.15
 
 已在使用原生团队的同学，直接[下载 Hivebot Sand](downloads/hivebot-sand.zip)，按[图文步骤](work/p10-product-polish/grok-ui/README.md)装到 DS-Bot 的窗口插件目录。外观包独立运行，无需 SuperAgent、重新配置模型或更换基座。支持浅色、深色，另含可选的 Hivebot Motion，需在「设置 → 插件」批准。[桌面实录](work/p10-product-polish/grok-ui/preview.mp4)

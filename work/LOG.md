@@ -3246,3 +3246,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 用户确认已迁至原生团队。按桌面快捷方式核对当前宿主为 DS-Bot 0.4.15、内嵌 DSH 0.2.2-rc.5，使用独立主题和可选动效插件。未更换引擎或修改日用 profile。对照 Grok Bot Linux x64 stable 1.15.1 的样式参数。原 0.4.7 课程包及其验收口径单独保留。
 
 第一次依据宿主 CSS 预留的进入标记实现，实测普通会话没有该标记。改用可选 Motion 观察消息行。空 HOME 私聊回放又测到一轮三次动画，加入同轮同角色去重。最终 Linux 隔离回放退出码 0，审批后 Active，私聊和重启后群聊各录得一发一收两次 240 ms 入场，草稿、还原、减少动态效果和窄窗检查通过。先前测试夹具的 Xvfb 认证、窗口等待和奇数尺寸视频编码问题已在复跑前修复。只用本机固定回答，不含真实模型、Windows 或原版同屏像素验收。独立审查、人工裁决待补。
+
+### 2026-12-26 · Rakazo 首轮原生适配 · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
+
+先核对四组动效和 550 条 Rakazo RPC，再在 DS-Bot 0.4.15 副本中接入任务、动态和电脑状态。修复建群丢弃 workDir，增加应用内目录浏览。Linux 空 HOME 回放通过，Pstack 测试 37/37，桌面驱动独立 Tk 点击回调通过。Rakazo 使用回环夹具。Windows 首次检出被归档文件名阻塞，21 个路径改名后对象不变，Windows 与 Ubuntu 的契约 CI 复验通过。新版 DSH 前端能编译，桌面认证未启动，保留 0.2.2-rc.5。待真实账号、Windows 桌面、全量迁移和人工复审。[记录与回滚](p10-product-polish/rakazo/README.md) · [录像](p10-product-polish/rakazo/native.mp4) · [升级试验](p10-product-polish/rakazo/DSH.md)

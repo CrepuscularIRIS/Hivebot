@@ -1,0 +1,3 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS ed5775f CollectionCalendarView in isolated Chromium, 42 days, 3 visible and +2, record click, next months and Today
+Fixture: React component, local records, substitute shell controls, icons and labels. No CSS or service comparison.

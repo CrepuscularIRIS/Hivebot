@@ -69,12 +69,22 @@ for line in (collections / "routes.tsv").read_text(encoding="utf8").splitlines()
     marked.add(name)
 require(marked == collection_ops and len(marked) == 10, "incomplete collection mapping")
 print("collection RPCs traced", len(marked))
+calendar_ops = {op for op in ops if op.startswith('calendar.')}
+calendar = base.parent / 'collection-calendar'
+scheduled = set()
+for line in (calendar / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in calendar_ops and name not in scheduled and local and remaining, "bad calendar mapping " + name)
+    require((calendar / proof).is_file(), "bad calendar evidence " + name)
+    scheduled.add(name)
+require(scheduled == calendar_ops and len(scheduled) == 4, "incomplete calendar mapping")
+print("calendar RPCs traced", len(scheduled))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

@@ -20,6 +20,7 @@ def stage(host, checkout):
         archive = root / 'sources.tar'
         subprocess.run(['git', '-C', str(checkout), 'archive', '-o', str(archive), PIN,
                         'packages/core/src', 'packages/contracts/src', 'packages/page-kit/src',
+                        'packages/db/src/artifacts/collections.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
         with tarfile.open(archive) as source:
@@ -35,6 +36,9 @@ def stage(host, checkout):
         dest = host / 'upstream/page-kit'
         dest.mkdir(parents=True)
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
+        client = host.parent / 'client'
+        if client.is_dir():
+            shutil.copy(dest / 'local-day.js', client / 'upstream/local-day.js')
         for name in ('LICENSE', 'NOTICE'):
             shutil.copy(root / name, dest)
         shutil.copy(root / 'apps/web/public/html-viewer.html', dest)
@@ -42,6 +46,7 @@ def stage(host, checkout):
             f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
+            'local-day.js uses the unmodified upstream calendar date calculations.\n'
             'Hivebot records.js adds a Record details button to the desktop-only RecordEditor.\n'
             'The desktop supplies a local theme and a restricted set of host actions.\n'
         )

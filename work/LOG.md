@@ -3384,3 +3384,11 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 隔离显示、空 HOME、静音 Linux 实走浅色与深色的关联、跳转、改名、取消删除、重启和确认解除。另回归集合建表、看板拖放、授权、撤销、归档和恢复。临时库从 #107 升级、回退修改标题、再升级，关联保留且授权失效。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 471 通过，适配 65 通过，文档 42 通过。集合 10/10、页面 13/30 有部分本机证据。550 条 RPC 清单一致。跨成员权限、远端来源、跨端同步、Windows 桌面和独立复查待验。
 
 [记录关联草稿 PR #108](https://github.com/CrepuscularIRIS/Hivebot/pull/108) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/108/checks) · [实现 205dba02](https://github.com/CrepuscularIRIS/Hivebot/commit/205dba0255a3be9b257ca83f7b54ea4bd36aaebb)
+
+### 2026-12-26 · M3 / M4 · 工作区日历、两周议程与集合排期
+
+[安装演示和回退](p10-product-polish/collection-calendar/README.md) · [四条日历接口](p10-product-polish/collection-calendar/routes.tsv)。保持 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 和 Rakazo ed5775f。复用上游本地日期算法、输入约束和系统集合字段，沿用 DS-Bot 原生菜单、对话框、主题和控件。普通集合记录用独立时间列，未排期时仅在所属集合日历显示日期。系统日程支持新建、编辑、状态筛选和确认删除。页面不接收日程时间，远端和 Bot 不能调用桌面日历。
+
+Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启、取消删除和来源记录往返，回归看板及双向关联。上游集合月历组件在隔离 Chromium 中用模拟外围控件运行，五条显示三条与余量。Hivebot 实测点余量可看全五条。原版查询函数以模拟 Prisma 行和本机库对照，附四个时区边界和 #108 往返回退。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 472 通过，适配 65 通过，文档 42 通过。550 条 RPC 清单核对一致。D08、D10 和四条日历接口均为部分覆盖。例行任务、会议、预订、额外来源、远端权限、跨端事件、Windows 实机与独立审查待补。
+
+[工作区日历草稿 PR #109](https://github.com/CrepuscularIRIS/Hivebot/pull/109) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/109/checks) · [实现 ae95ca94](https://github.com/CrepuscularIRIS/Hivebot/commit/ae95ca944e0ed2770ec1b752d6cb86e1a8db63bc)

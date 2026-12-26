@@ -1,0 +1,5 @@
+rpc	local	evidence	remaining
+calendar.createEntry	本地系统日历、跨日与全天、标题备注和非法时段提示	run.txt	跨成员可见性、创建者身份和服务端事件
+calendar.updateEntry	日期修改、状态、清空结束时间、冲突校验和非日历来源拒绝	storage.txt	跨端冲突、服务端成员权限和事件
+calendar.deleteEntry	取消后确认、软删除、拒绝过期或其他集合记录	storage.txt	跨端权限、服务端通知及同步
+calendar.range	集合来源、重叠过滤、取消筛选、排序、月历与两周议程	storage.txt	例行任务、会议和预订、额外来源、多成员及实时推送

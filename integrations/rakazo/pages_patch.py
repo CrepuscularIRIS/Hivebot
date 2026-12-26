@@ -7,11 +7,12 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'collections-ui.js', client)
     shutil.copy(HERE / 'record-details.js', client)
+    shutil.copy(HERE / 'calendar-ui.js', client)
     shutil.copy(HERE / 'page-buttons.mjs', client)
     for dest in (client, host):
         (dest / 'upstream').mkdir(exist_ok=True)
@@ -130,7 +131,8 @@ import { useSpeech }"""),
       })) : null,
       speech.option?.(close),"""))
     change(client / 'palette.js',
-           ('import { localCommands,', """import { openCollections, collectionLabel } from './collections-ui.js'
+           ('import { localCommands,', """import { openCollections, collectionLabel, openCalendar } from './collections-ui.js'
+import { calendarLabel } from './calendar-ui.js'
 import { openPages, usePageSearch } from './pages-ui.js'
 import { FileIcon as PageIcon } from './icons.js'
 import { localCommands,"""),
@@ -138,6 +140,9 @@ import { localCommands,"""),
   if(pageRows.length)sections.push([language().startsWith('zh')?'页面':'Pages',pageRows])
   const botRows = people.filter("""),
            ('    ...localCommands({ localDesk:', """    desktop && !roster.readOnly && actions.pages && {
+      key:'cmd:hive-calendar',title:calendarLabel(),keywords:['Calendar','Agenda','日历','议程'],icon:h(PageIcon),run:()=>openCalendar()
+    },
+    desktop && !roster.readOnly && actions.pages && {
       key:'cmd:hive-collections',title:collectionLabel(),keywords:['Collections','Lists','集合'],icon:h(PageIcon),run:()=>openCollections()
     },
     desktop && !roster.readOnly && actions.pages && {
@@ -156,13 +161,15 @@ import { LocalDesk }"""),
       ? h(PageDesk,{actions,showPins:wideContent && pane==='chats'}) : null,
     wideContent && roster.ready ? h(HiveTools,"""))
     change(client / 'local.js',
-           ('import { Dialog }', """import { FileIcon,ListCheckIcon } from './icons.js'
-import { openCollections, collectionLabel } from './collections-ui.js'
+           ('import { Dialog }', """import { FileIcon,ListCheckIcon,CalendarIcon as CollectionCalendarIcon } from './icons.js'
+import { calendarLabel } from './calendar-ui.js'
+import { openCollections, collectionLabel, openCalendar } from './collections-ui.js'
 import { openPages } from './pages-ui.js'
 import { Dialog }"""),
            ("      link(l('Plugins','插件'),PlugIcon,settings('plugins'))", """      link(l('Plugins','插件'),PlugIcon,settings('plugins')),
       link(l('Pages','页面'),FileIcon,()=>openPages(),!!roster.readOnly),
-      link(collectionLabel(),ListCheckIcon,()=>openCollections(),!!roster.readOnly)"""))
+      link(collectionLabel(),ListCheckIcon,()=>openCollections(),!!roster.readOnly),
+      link(calendarLabel(),CollectionCalendarIcon,()=>openCalendar(),!!roster.readOnly)"""))
     change(client / 'styles.js',
            ('.hv-pin-trigger{display:inline-flex}', (HERE / 'pages.css').read_text() + '.hv-pin-trigger{display:inline-flex}'))
     with (client.parents[1] / 'test/sections.test.js').open('a') as out:

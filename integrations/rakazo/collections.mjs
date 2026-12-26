@@ -1,10 +1,11 @@
 // Local analogue of Rakazo ed5775f apps/api/src/content/page-collections.ts.
 // Only the DS desktop can open a grant. The sandbox knows source names, never tickets.
+import {calendarSchema,calendar,systemId,timeFor} from './collection-calendar.mjs'
 import {recordSchema,configureLinks,recordDetails,linkValues,saveLinks,recordEvent} from './record-links.mjs'
 import {createHash,randomUUID} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 
-export const collectionSchema=recordSchema+`
+export const collectionSchema=calendarSchema+recordSchema+`
 CREATE TABLE IF NOT EXISTS hv_lists (
   id TEXT PRIMARY KEY, name TEXT NOT NULL, fields TEXT NOT NULL,
   archived INTEGER NOT NULL DEFAULT 0, pinned INTEGER NOT NULL DEFAULT 0,
@@ -17,7 +18,7 @@ CREATE TABLE IF NOT EXISTS hv_records (
 );
 CREATE INDEX IF NOT EXISTS hv_records_order ON hv_records(parent,archived,createdAt DESC,id DESC);
 `
-const select=`SELECT l.*,(SELECT COUNT(*) FROM hv_records WHERE parent=l.id AND archived=0) AS size FROM hv_lists l`
+const select=`SELECT l.*,EXISTS(SELECT 1 FROM hv_calendar WHERE parent=l.id) AS calendar,(SELECT COUNT(*) FROM hv_records WHERE parent=l.id AND archived=0) AS size FROM hv_lists l`
 const lists=db=>db.prepare(select+' ORDER BY pinned DESC,updated DESC,id').all().map(expose)
 const expose=row=>({...row,fields:JSON.parse(row.fields)})
 function load(db,id,archived=false){
@@ -31,6 +32,7 @@ const labels={
 }
 function manage(db,api,req){
   const {action,id,expected}=req
+  if(action==='record-time'||action?.startsWith('calendar.'))return calendar(db,api,req,load,write)
   if(action==='list')return lists(db)
   if(action==='create'){
     const zh=req.lang==='zh'
@@ -43,7 +45,8 @@ function manage(db,api,req){
     return {id:key,items:lists(db)}
   }
   const row=load(db,id,true)
-  if(action==='record')return recordDetails(db,api,row,req.recordId)
+  const details=()=>({...recordDetails(db,api,row,req.recordId),time:timeFor(db,id,req.recordId),calendar:id===systemId(db)})
+  if(action==='record')return details()
   if(expected!==row.version)throw Error('List changed. Reopen Collections.')
   if(action==='record-edit'||action==='record-delete'){
     const before=recordDetails(db,api,row,req.recordId)
@@ -52,7 +55,7 @@ function manage(db,api,req){
     if(deleting && req.confirm!==true)throw Error('Confirm deletion.')
     const change=deleting?{kind:'delete',recordId:req.recordId}:{kind:'update',recordId:req.recordId,values:req.values}
     write(db,api,{id,fields:before.fields,can:[change.kind]},{pageId:id,sourceId:'items',change})
-    return deleting?{ok:true}:recordDetails(db,api,row,req.recordId)
+    return deleting?{ok:true}:details()
   }
   if(action==='link-field'||action==='unlink-field'){
     configureLinks(db,api,row,req)
@@ -61,6 +64,7 @@ function manage(db,api,req){
     if(!name)throw Error('Enter a name.')
     db.prepare('UPDATE hv_lists SET name=?,version=version+1,updated=? WHERE id=?').run(name,Date.now(),id)
   }else if(action==='archive' && typeof req.archived==='boolean'){
+    if(req.archived&&id===systemId(db))throw Error('The system calendar cannot be archived.')
     db.prepare('UPDATE hv_lists SET archived=?,pinned=0,version=version+1,updated=? WHERE id=?')
       .run(Number(req.archived),Date.now(),id)
   }else if(action==='pin' && !row.archived && typeof req.pinned==='boolean'){

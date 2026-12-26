@@ -1,0 +1,50 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 196 490 ✅ Clicked at (196.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 835 518 ✅ Clicked at (835.0, 518.0) × 1 (delivery_mode=foreground).
+CU left 840 512 ✅ Clicked at (840.0, 512.0) × 1 (delivery_mode=foreground).
+CU left 265 415 ✅ Clicked at (265.0, 415.0) × 1 (delivery_mode=foreground).
+CU left 466 516 ✅ Clicked at (466.0, 516.0) × 1 (delivery_mode=foreground).
+PASS new list, real form saved a record and returned it to the table
+CU left 346 306 ✅ Clicked at (346.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 980 452 Dragged (left) to pid 2840131 from (980, 452) to (766, 389) in 840ms / 28 steps (delivery_
+Board drag [['dragenter', True, 'rk-board-title', 0], ['dragenter', True, 'rk-board-card', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board-add', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board-head', 0], ['drop', True, 'rk-board-head', 32]]
+Alerts []
+PASS real drag from unassigned to Done
+CU left 944 452 ✅ Clicked at (944.0, 452.0) × 1 (delivery_mode=foreground).
+CU left 598 489 ✅ Clicked at (598.0, 489.0) × 1 (delivery_mode=foreground).
+CU left 514 640 ✅ Clicked at (514.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 1047 695 ✅ Clicked at (1047.0, 695.0) × 1 (delivery_mode=foreground).
+CU left 300 306 ✅ Clicked at (300.0, 306.0) × 1 (delivery_mode=foreground).
+PASS search, board card edit, calendar date and compact list
+CU left 876 640 ✅ Clicked at (876.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 745 640 ✅ Clicked at (745.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 1085 198 ✅ Clicked at (1085.0, 198.0) × 1 (delivery_mode=foreground).
+CU left 72 490 ✅ Clicked at (72.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 904 519 ✅ Clicked at (904.0, 519.0) × 1 (delivery_mode=foreground).
+CU left 913 637 ✅ Clicked at (913.0, 637.0) × 1 (delivery_mode=foreground).
+CU left 352 517 ✅ Clicked at (352.0, 517.0) × 1 (delivery_mode=foreground).
+PASS second host client edit followed on the open read-only page
+CU left 957 358 ✅ Clicked at (957.0, 358.0) × 1 (delivery_mode=foreground).
+PASS clipboard template, grant before first read, no write button, immediate disconnect
+CU left 1010 322 ✅ Clicked at (1010.0, 322.0) × 1 (delivery_mode=foreground).
+CU left 134 663 ✅ Clicked at (134.0, 663.0) × 1 (delivery_mode=foreground).
+CU left 292 423 ✅ Clicked at (292.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 462 543 ✅ Clicked at (462.0, 543.0) × 1 (delivery_mode=foreground).
+CU left 694 560 ✅ Clicked at (694.0, 560.0) × 1 (delivery_mode=foreground).
+PASS restart, sidebar pin, record deletion and undo
+CU left 961 640 ✅ Clicked at (961.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 853 476 ✅ Clicked at (853.0, 476.0) × 1 (delivery_mode=foreground).
+CU left 1056 640 ✅ Clicked at (1056.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 827 466 ✅ Clicked at (827.0, 466.0) × 1 (delivery_mode=foreground).
+CU left 738 518 ✅ Clicked at (738.0, 518.0) × 1 (delivery_mode=foreground).
+CU left 516 435 ✅ Clicked at (516.0, 435.0) × 1 (delivery_mode=foreground).
+CU left 826 466 ✅ Clicked at (826.0, 466.0) × 1 (delivery_mode=foreground).
+CU left 516 435 ✅ Clicked at (516.0, 435.0) × 1 (delivery_mode=foreground).
+PASS rename, archive, pin removal, restore with contents
+CU left 1085 198 ✅ Clicked at (1085.0, 198.0) × 1 (delivery_mode=foreground).
+CU left 72 490 ✅ Clicked at (72.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 453 435 ✅ Clicked at (453.0, 435.0) × 1 (delivery_mode=foreground).
+PASS no access retained after close and restart

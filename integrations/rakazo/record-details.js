@@ -1,6 +1,7 @@
 // This panel lives outside the Page Kit sandbox. Even trusted list pages get
 // no reverse edges, activity rows, native handler or DS credential.
 import {createElement as h,useState,useEffect,useRef} from 'react'
+import {TimeEditor,when} from './calendar-ui.js'
 import {language} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
 import {PencilIcon,TrashIcon,ChevronLeftIcon,ClockIcon,LayersIcon} from './icons.js'
@@ -11,7 +12,7 @@ const label=(field,value)=>field.options?.find(x=>x.id===value)?.label || value 
 const dates=()=>new Intl.DateTimeFormat(language(),{dateStyle:'medium',timeStyle:'short'})
 export const detailsLabel=()=>l('Record details','记录详情')
 
-export function RecordDetails({actions,path,navigate,button,onBusy}){
+export function RecordDetails({actions,path,navigate,button,onBusy,calendarBack}){
   const {collectionId:id,recordId}=path.at(-1)
   const [info,show]=useState(null),[mode,set]=useState('read'),[draft,edit]=useState({})
   const [error,report]=useState(''),[saving,wait]=useState(false)
@@ -50,6 +51,19 @@ export function RecordDetails({actions,path,navigate,button,onBusy}){
     }catch(e){report(e.message)}
     finally{lock.current=false;wait(false);onBusy(false)}
   }
+  if(mode==='time'&&info){
+    const save=async time=>{
+      if(lock.current)return
+      lock.current=true;wait(true);onBusy(true)
+      try{
+        await request('record-time',{time,updatedAt:info.updatedAt,expected:info.version})
+        show(null);change('read')
+      }catch(e){report(e.message)}
+      finally{lock.current=false;wait(false);onBusy(false)}
+    }
+    return h(TimeEditor,{entry:{...info,...info.time},only:true,button,save,back:()=>change('read'),busy:saving,error,
+      clear:info.time&&!info.calendar?()=>save(null):null})
+  }
   const fieldInput=f=>{
     const value=Object.hasOwn(draft,f.id)?draft[f.id]:info.values[f.id]??''
     const update=v=>edit(prev=>({...prev,[f.id]:v}))
@@ -59,7 +73,8 @@ export function RecordDetails({actions,path,navigate,button,onBusy}){
     return f.id==='notes'?h('textarea',{...props,rows:3}):h('input',{...props,type:f.type==='date'?'date':'text'})
   }
   const actionsRow=mode==='read'?[
-    button(path.length>1?l('Back','返回'):l('Back to list','返回集合'),back,ChevronLeftIcon),
+    button(path.length>1?l('Back','返回'):calendarBack?l('Back to calendar','返回日历'):l('Back to list','返回集合'),back,ChevronLeftIcon),
+    info&&button(l('Set time','设置时间'),()=>change('time'),ClockIcon),
     info&&button(l('Edit','编辑'),()=>change('edit'),PencilIcon),
     info&&button(l('Delete record','删除记录'),()=>change('delete'),TrashIcon)
   ]:[button(l('Cancel','取消'),()=>change('read')),
@@ -71,6 +86,7 @@ export function RecordDetails({actions,path,navigate,button,onBusy}){
     !info?error?null:h('p',{role:'status'},l('Opening…','正在打开…')):
     h('div',null,
       h('small',null,info.collectionName),h('h3',null,info.title),
+      info.time?h('p',null,when(info.time)):null,
       mode==='delete'?h('p',null,l('Delete this record? It will disappear from linked lists.','删除这条记录？关联集合也将不再显示这条记录。')):
       h('dl',null,info.fields.map(f=>h('div',{key:f.id},
         h('dt',null,f.name),h('dd',null,mode==='edit'?fieldInput(f):label(f,info.values[f.id]))))),

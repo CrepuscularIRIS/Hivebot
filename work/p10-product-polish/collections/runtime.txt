@@ -13,7 +13,7 @@ db966b5637a72cbe85f563688caac711661b34b3da112a3a3cddc89a3636224e  resources/app/
 0aa9ec24b397e95529916f727546fc8a1e7c42a97a930171d1f93f5ca038d0c9  resources/app/node_modules/ds-bot/src/host/page-links.mjs
 549a1490e76dc20afe99153b8e1c4d4d653f6b877a8161aa14f11778369433d2  resources/app/node_modules/ds-bot/src/host/page-source.mjs
 f56e711e491a6348215121e91482df7de601cab308123fc477f102073a559bea  resources/app/node_modules/ds-bot/src/host/reply-pages.mjs
-7813ad04000bd64f49b719fa7be5e2a70d1e0d5f74c59c61f3778e81c8727ab7  resources/app/node_modules/ds-bot/src/host/collections.mjs
+dc5da101c4a0b5c2b83ed1adab129abfc71b6eba848bfe8a442fa745e611c9ea  resources/app/node_modules/ds-bot/src/host/collections.mjs
 76f03c7182158dca6f7f15d5837a526286959dd3abcc6feb7f925a17f439af31  resources/app/node_modules/ds-bot/src/host/collection-view.jsx
 dc9b694e4fca257514a13c1d27dae66b97a17e543445dd9d22b286c9674dcb3e  resources/app/node_modules/ds-bot/src/host/storage-manifest.js
 b9738182c46747cb7cd36cad62d55c8922ca8d0029df280d3d73bb3c95d34935  resources/app/node_modules/ds-bot/src/host/upstream/page-kit/LICENSE

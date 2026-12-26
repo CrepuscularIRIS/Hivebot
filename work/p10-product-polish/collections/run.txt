@@ -9,7 +9,7 @@ CU left 280 415 ✅ Clicked at (280.0, 415.0) × 1 (delivery_mode=foreground).
 CU left 466 516 ✅ Clicked at (466.0, 516.0) × 1 (delivery_mode=foreground).
 PASS new list, real form saved a record and returned it to the table
 CU left 361 306 ✅ Clicked at (361.0, 306.0) × 1 (delivery_mode=foreground).
-CU left 968 452 Dragged (left) to pid 2485557 from (968, 452) to (763, 389) in 840ms / 28 steps (delivery_
+CU left 968 452 Dragged (left) to pid 2562691 from (968, 452) to (763, 389) in 840ms / 28 steps (delivery_
 Board drag [['dragenter', True, 'rk-board-title', 0], ['dragenter', True, 'rk-board-card', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board-add', 0], ['dragenter', True, 'rk-board-column', 0], ['dragenter', True, 'rk-board-head', 0], ['drop', True, 'rk-board-head', 32]]
 Alerts []
 PASS real drag from unassigned to Done

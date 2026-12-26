@@ -1,3 +1,3 @@
 PASS upstream default fields, invalid dates, required fields, status labels, retry deduplication and list isolation
 PASS explicit consent, no privilege escalation, narrow field reads and writes, delete/restore, disconnect, stale frame and bot rejection
-PASS lease rollback, concurrent writes, 103 distinct records across cursor boundary, pin and restart, rename, archive/restore without reviving old grants
+PASS lease rollback, 120 write limit, concurrent writes, 503 distinct records across cursor boundary, pin and restart, rename, archive/restore without reviving old grants

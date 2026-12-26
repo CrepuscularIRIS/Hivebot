@@ -1,26 +1,26 @@
 PASS Rakazo Page Kit compile and runtime, bundled license files: 36
-✔ desktop UI files introduce zero new UI architecture carrier violations (2688.426055ms)
-  ✔ the native Windows kernel32 probe uses WaitForSingleObject and GetProcessTimes without spawning PowerShell (#2857) (2.021216ms)
-  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.069352ms) # SKIP
+✔ desktop UI files introduce zero new UI architecture carrier violations (2878.580188ms)
+  ✔ the native Windows kernel32 probe uses WaitForSingleObject and GetProcessTimes without spawning PowerShell (#2857) (2.001522ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.072911ms) # SKIP
 ℹ tests 253
 ℹ pass 252
 ℹ fail 0
 ℹ skipped 1
-✔ Hivebot global drag preserves sections, hidden slots, persisted ranks and rollback (45.36563ms)
-✔ Hivebot group drops enforce member snapshot, privacy, same permission and durable append (25.872908ms)
-✔ Hivebot ordinary drag persists positions, rejects stale revisions and restores activity order (28.191136ms)
-✔ Hivebot pins check session, role, visible route, disk rollback and serialized capacity (92.552783ms)
-✔ Hivebot pins reject mutation outside the desktop (17.891605ms)
-✔ Hivebot exact jump cannot highlight a duplicate event from a newer part (1.18297ms)
-✔ Hivebot local auto reading belongs to one Bot and survives restart only when enabled (33.113386ms)
-✔ Hivebot embedded clients cannot change auto-read (21.315084ms)
-✔ Hivebot snapshots only visible replies through the desktop channel (63.769082ms)
-✔ Hivebot save_page resolves the DSH agent, never a model-supplied owner (62.309828ms)
-✔ Hivebot requires current interactive page, local consent and the same bot recipient (69.554857ms)
-✔ Hivebot interactive pages keep reader state private and draft in the current part (246.44505ms)
-✔ Hivebot list access ends on disconnect, and neither remote nor bot accepts a desktop ticket (100.615048ms)
-✔ Hivebot keeps a manual boundary through focus, remount and stale acknowledgements (1.958069ms)
-✔ Hivebot explicit read advances only one completion cursor and newer turns still alert (1.492062ms)
+✔ Hivebot global drag preserves sections, hidden slots, persisted ranks and rollback (41.434279ms)
+✔ Hivebot group drops enforce member snapshot, privacy, same permission and durable append (25.136826ms)
+✔ Hivebot ordinary drag persists positions, rejects stale revisions and restores activity order (32.029381ms)
+✔ Hivebot pins check session, role, visible route, disk rollback and serialized capacity (83.951212ms)
+✔ Hivebot pins reject mutation outside the desktop (13.915736ms)
+✔ Hivebot exact jump cannot highlight a duplicate event from a newer part (1.104452ms)
+✔ Hivebot local auto reading belongs to one Bot and survives restart only when enabled (24.494819ms)
+✔ Hivebot embedded clients cannot change auto-read (16.568624ms)
+✔ Hivebot snapshots only visible replies through the desktop channel (73.930156ms)
+✔ Hivebot save_page resolves the DSH agent, never a model-supplied owner (51.581978ms)
+✔ Hivebot requires current interactive page, local consent and the same bot recipient (64.010058ms)
+✔ Hivebot interactive pages keep reader state private and draft in the current part (218.099711ms)
+✔ Hivebot list access ends on disconnect, and neither remote nor bot accepts a desktop ticket (98.521657ms)
+✔ Hivebot keeps a manual boundary through focus, remount and stale acknowledgements (2.403748ms)
+✔ Hivebot explicit read advances only one completion cursor and newer turns still alert (1.923706ms)
 ℹ tests 470
 ℹ pass 470
 ℹ fail 0
@@ -49,7 +49,7 @@ A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
 upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
 .....
 ----------------------------------------------------------------------
-Ran 5 tests in 0.014s
+Ran 5 tests in 0.030s
 
 OK
 DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
@@ -65,7 +65,7 @@ Pstack v1: preserved verified flow, goals and task bindings only
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 273.098575
+ℹ duration_ms 643.28487
 ..
 ----------------------------------------------------------------------
 Ran 2 tests in 0.000s
@@ -75,4 +75,4 @@ PASS private Xvfb pair, temporary HOME, no login bus or audio server
 PASS 8 theme, language and motion combinations × board / notes / calendar and editor
 PASS editor tab order, draft guard, invalid date, cancel, save
 ..........................................                               [100%]
-42 passed in 2.54s
+42 passed in 2.23s

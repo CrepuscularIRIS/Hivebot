@@ -1,11 +1,13 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
 import {RecordDetails,LinkFields,detailsLabel} from './record-details.js'
+import {CalendarView,calendarLabel} from './calendar-ui.js'
 import {Dialog} from './ui/dialog.js'
 import {language} from './i18n.js'
-import {ArchiveIcon,ChevronLeftIcon,CopyIcon,LayersIcon,ListCheckIcon,PencilIcon,PinIcon,PinMarkIcon,PlusIcon} from './icons.js'
+import {CalendarIcon,ArchiveIcon,ChevronLeftIcon,CopyIcon,LayersIcon,ListCheckIcon,PencilIcon,PinIcon,PinMarkIcon,PlusIcon} from './icons.js'
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const launchers=new Set()
 export const openCollections=id=>{for(const open of launchers)open(id)}
+export const openCalendar=()=>openCollections('calendar')
 export const collectionLabel=()=>l('Collections','集合')
 
 export function CollectionDesk({actions,showPins,KitFrame}){
@@ -33,7 +35,8 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     const launch=id=>{
       if(lock.current)return
       filter('');archive(false)
-      if(id)open(id)
+      if(id==='calendar'){pick(null);change('calendar')}
+      else if(id)open(id)
       else home()
       sync()
     }
@@ -70,7 +73,14 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     }catch(e){if(tick===seq.current)report(e.message)}
   },ChevronLeftIcon)
   let heading=collectionLabel(),body,footer
-  if(mode==='home'){
+  if(mode==='calendar'){
+    heading=path.length?detailsLabel():active?active.name+' · '+calendarLabel():calendarLabel()
+    const onBusy=value=>{lock.current=value;wait(value)}
+    body=h('div',null,h('div',{hidden:!!path.length},h(CalendarView,{actions,id:current,button,hidden:!!path.length,
+      onBusy,select:entry=>navigate([entry])})),path.length?h(RecordDetails,{key:path.length+':'+path.at(-1).recordId,
+        actions,path,navigate,button,onBusy,calendarBack:true}):null)
+    footer=path.length?null:current?button(l('Back to list','返回集合'),()=>change('detail'),ChevronLeftIcon):back
+  }else if(mode==='home'){
     const matches=items.filter(row=>!!row.archived===archived && row.name.toLowerCase().includes(search.trim().toLowerCase()))
     const placeholder=l('Search lists','搜索集合')
     body=h('div',null,
@@ -90,7 +100,7 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     body=h('div',null,h('input',{placeholder:title,'aria-label':title,value:name,maxLength:120,
       onChange:e=>edit(e.target.value),onKeyDown:e=>{if(e.key==='Enter'&&!e.nativeEvent.isComposing&&name.trim())save()}}),
       creating?toggle(l('Status and board view','状态与看板视图'),status,stages):null,
-      creating?toggle(l('Date and calendar view','日期与日历视图'),date,dates):null)
+      creating?toggle(l('Date field','日期字段'),date,dates):null)
     footer=[cancel,button(creating?l('Create list','创建集合'):l('Save','保存'),save,null,true,!name.trim())]
   }else if(active && mode==='archive'){
     heading=active.archived?l('Restore list','恢复集合'):l('Archive list','归档集合')
@@ -115,10 +125,10 @@ export function CollectionDesk({actions,showPins,KitFrame}){
           actions,close,onDetails:recordId=>navigate([{collectionId:active.id,recordId}])})),
       path.length?h(RecordDetails,{key:path.length+':'+path.at(-1).recordId,actions,path,navigate,button,
         onBusy:value=>{lock.current=value;wait(value)}}):null)
-    footer=path.length?null:[back,button(l('Linked lists','关联集合'),()=>change('links'),LayersIcon),button(copied?l('Copied','已复制'):l('Copy read-only page','复制只读页面'),copy,CopyIcon),
+    footer=path.length?null:[back,button(calendarLabel(),()=>change('calendar'),CalendarIcon),button(l('Linked lists','关联集合'),()=>change('links'),LayersIcon),button(copied?l('Copied','已复制'):l('Copy read-only page','复制只读页面'),copy,CopyIcon),
       button(active.pinned?l('Unpin','取消置顶'):l('Pin','置顶'),()=>run('pin',{pinned:!active.pinned}),PinIcon),
       button(l('Rename','重命名'),()=>{edit(active.name);change('rename')},PencilIcon),
-      button(l('Archive','归档'),()=>change('archive'),ArchiveIcon)]
+      !active.calendar&&button(l('Archive','归档'),()=>change('archive'),ArchiveIcon)].filter(Boolean)
   }else{
     body=h('p',null,l('List unavailable.','集合不可用。'))
     footer=back
@@ -127,7 +137,7 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     pins?.length?h('div',{className:'hv-page-pins'},pins.map(row=>h('button',{key:row.id,type:'button',
       title:row.name,onClick:()=>openCollections(row.id)},h(ListCheckIcon),h('span',null,row.name)))):null,
     mode?h(Dialog,{variant:'modal',portal:true,focusTrap:true,label:heading,title:heading,onClose:close,
-      width:path.length?'min(560px,100%)':mode==='detail'?'min(880px,100%)':'min(470px,100%)',className:'hv-pages hv-lists',busy,
+      width:path.length?'min(560px,100%)':(mode==='detail'||mode==='calendar')?'min(910px,100%)':'min(470px,100%)',className:'hv-pages hv-lists',busy,
       footer:Array.isArray(footer)?footer.map((item,i)=>h('span',{key:i},item)):footer},
       h('div',{className:'hv-page-body'},error?h('p',{role:'alert'},error):null,body)):null)
 }

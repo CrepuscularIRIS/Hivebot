@@ -48,7 +48,14 @@ const managed=await build({...common,entryPoints:['packages/page-kit/src/runtime
   }}]})
 assert.match(readFileSync(file('records.js'),'utf8'),/record-details/)
 assert.ok(!/<\/script/i.test(readFileSync(file('records.js'),'utf8')))
+await build({...common,entryPoints:['packages/core/src/calendar/local-day.ts'],
+  format:'esm',platform:'browser',target:'es2020',outfile:file('local-day.js')})
+const definitions=readFileSync('packages/db/src/artifacts/collections.ts','utf8')
+const fields=definitions.match(/export const DEFAULT_CALENDAR_FIELDS: CollectionField\[\] = (\[[\s\S]*?\n\]);/)
+assert.ok(fields,'Review the system calendar fields')
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
+  'export const DEFAULT_CALENDAR_FIELDS = '+fields[1],
+  "export {CalendarEntrySchema,CalendarRangeInput,CreateCalendarEntryInput,UpdateCalendarEntryInput,DeleteCalendarEntryInput} from './packages/contracts/src/artifacts/calendar.ts'",
   "export {pageCollectionBindings} from './packages/page-kit/src/compile.ts'",
   "export {collectionRecordTitle} from './packages/core/src/collections/record-format.ts'",
   "export {CollectionRecordRelationLinkSchema,CollectionRecordActivitySchema} from './packages/contracts/src/artifacts/collections.ts'",

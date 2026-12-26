@@ -142,3 +142,24 @@ test('Hivebot activity stays inside desktop details, isolated from page frames, 
   const read=await run({...page,ticket,source:'items',op:'lists-read'})
   assert.ok(!JSON.stringify(read).includes(activities[0].sourceId))
 })
+
+test('Hivebot private calendar denies remote and bot calls and keeps time metadata out of Page Kit',async t=>{
+  const {rt,send,tool}=await rosterFixture(t)
+  const run=body=>send('reply-pages',{op:'collections',...body})
+  const start='2026-12-26T04:00:00.000Z'
+  const {collectionId,recordId}=await run({action:'calendar.createEntry',title:'Calendar test',startsAt:start})
+  const req={op:'collections',action:'calendar.range',from:start,to:'2026-12-27T04:00:00.000Z'}
+  assert.equal((await run(req)).entries[0].recordId,recordId)
+  for(const request of [req,{...req,action:'calendar.createEntry',title:'Denied',startsAt:start}]){
+    const denied=await rt.channelCall('reply-pages',request,undefined,{remote:true})
+    assert.equal(denied.error?.code,'bot/refused')
+    const result=JSON.parse(await tool('save_page').execute(request,{agent:{id:'writer'}}))
+    assert.ok(result.error)
+  }
+  assert.equal((await run(req)).entries.length,1)
+  const page={pageId:collectionId,expected:1,version:1}
+  const {ticket}=await run({...page,op:'collection-view'})
+  const read=await run({...page,ticket,source:'items',op:'lists-read'})
+  assert.equal(read.records[0].values.title,'Calendar test')
+  assert.ok(!Object.hasOwn(read.records[0],'startsAt')&&!Object.hasOwn(read.records[0].values,'startsAt'))
+})

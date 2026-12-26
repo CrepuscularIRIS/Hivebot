@@ -35,6 +35,13 @@ jobs:
       - run: node --check integrations/rakazo/kit/bundle.mjs
       - run: node --check integrations/rakazo/page-kit.mjs
       - run: node --check integrations/rakazo/collections.mjs
+      - run: node --check integrations/rakazo/collection-calendar.mjs
+      - run: node --check integrations/rakazo/calendar-ui.js
+      - run: node --check work/p10-product-polish/collection-calendar/compare.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/verify.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/upgrade.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/reference.mjs
+      - run: python -m py_compile work/p10-product-polish/collection-calendar/replay.py work/p10-product-polish/collection-calendar/reference.py
       - run: node --check integrations/rakazo/record-links.mjs
       - run: node --check integrations/rakazo/record-details.js
       - run: node --check work/p10-product-polish/record-links/verify.mjs
@@ -57,6 +64,7 @@ jobs:
           node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/collections/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/record-links/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/collection-calendar/verify.mjs "$out/upstream/page-kit"
       - run: node --check work/p10-product-polish/page-ask/compare.mjs
       - run: node --check work/p10-product-polish/page-ask/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/page-ask/replay.py

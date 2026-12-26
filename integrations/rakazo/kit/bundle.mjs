@@ -78,8 +78,9 @@ assert.equal(checked.ok,true,JSON.stringify(checked.errors))
 assert.deepEqual(checked.abilities,['ask'])
 assert.equal(compiler.checkPageSource('import fs from "node:fs";'+fixture).ok,false)
 assert.ok(!/<\/script/i.test(readFileSync(file('runtime.js'),'utf8')))
+const web=await (await import('./web-bundle.mjs')).compileWeb(build,common,file)
 const licenses=new Map()
-for(const result of [browser,managed,host]){
+for(const result of [browser,managed,host,web]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

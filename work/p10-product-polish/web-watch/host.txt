@@ -1,0 +1,30 @@
+PASS review makes no network calls, exact target, cadence, consent and expiry
+PASS DNS with private answer refused, 408/429/503 retry, redirects restricted, shared tenants separated, JSON and 1 MB limits
+PASS paused watch and chat receipt survived rollback to file-watch build
+PASS tracked JSON ignores unrelated updates, 503 retry preserves baseline, one receipt, paused silence, restart quiet
+PASS invalid JSON paused, confirmed stock reconfiguration, third unknown paused, unavailable to unknown to available fires once
+PASS second restock re-armed, uncertain delivery halted both checks, no raw body in storage
+PASS pinned FILES_SCRIPT vs installed scanner: baseline null
+PASS pinned FILES_SCRIPT vs installed scanner: unchanged null
+PASS pinned FILES_SCRIPT vs installed scanner: changed "New: reports/today.txt\nEdited: reports/plan.txt\nRemoved: reports/old.txt"
+PASS pinned FILES_SCRIPT vs installed scanner: unchanged null
+PASS both scanners distinguish a missing selection from an empty directory
+PASS all 6 watch kinds mapped to the pinned schema (inventory only)
+PASS expired selection, other task and changed workspace cannot activate a watch
+PASS scoped picker, no link traversal, validation, consent, baseline, quiet checks and 5-minute minimum
+PASS due with injected clock, one DSH delivery containing only redacted relative file changes
+PASS rollback to event-only with paused task and receipt, no traffic, return and resume
+PASS SQLite reopen, missing folder recovery, revoked workspace while resolving session and safe retry
+PASS paging, original 2000-entry cutoff, unknown receipt stops retry, no file contents in storage
+PASS one confirmed task, no DSH timer, stale / altered form rejected, no old event or detached trigger
+PASS disabled watch made no call, grant rechecked after restoring agent, same event recovered once
+PASS mention and page confirmations independently replayed, one send each, manual prompts carry no source
+PASS previous desktop opened the profile without a timer, poll or delivery
+PASS reopen retained receipts, unacknowledged session blocks automatic and manual resend
+PASS new timer/watch pairing refused, testing previously saved link
+PASS original protocol, JSON + SSE pages, header routing, typed arguments, 401, 503, oversized and wrong ID
+PASS baseline, filter, revoke mid-poll, no access while off, busy retry, automatic redacted delivery
+PASS preceding desktop reopens the same SQLite profile
+PASS cold replay, changed task or source, unknown receipt blocks automatic and manual retry, removal
+Remote timer create response, local rows: 0
+PASS local event task hidden from remote list, create and enable responses, remote pause and delete refused

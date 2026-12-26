@@ -168,7 +168,7 @@ test('Hivebot routine management is desktop only, remote calls cannot read dates
   const {rt}=await rosterFixture(t)
   let calls=0
   rt.hiveRoutine=async()=>{calls++;return {}}
-  for(const action of ['range','edit','run','history','mention-list','mention-preview','mention-run','mention-dismiss','event-servers','event-types','event-enable','event-check','event-remove','event-state','event-browse','event-files']){
+  for(const action of ['range','edit','run','history','mention-list','mention-preview','mention-run','mention-dismiss','event-servers','event-types','event-enable','event-check','event-remove','event-state','event-browse','event-files','event-web-review','event-web']){
     const result=await rt.channelCall('hive-routine',{action},undefined,{remote:true})
     assert.equal(result.error?.code,'bot/refused')
   }

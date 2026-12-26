@@ -3450,3 +3450,10 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 550 条 RPC、88 项和 20 处路由差异与固定提交一致。88 项中 22 部分、66 待核。Windows 桌面、真实模型、上游完整错误暂停策略及无变化系统消息仍待验。
 
 [文件变化监听草稿 PR #116](https://github.com/CrepuscularIRIS/Hivebot/pull/116) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/116/checks) · [实现 b177a7ef](https://github.com/CrepuscularIRIS/Hivebot/commit/b177a7ef8d4152799fed0928431e5829709964c1)
+
+### 2026-12-26 · M4 公开 HTTPS 变化与商品补货
+
+- [安装、隔离演示、故障处理与回退](p10-product-polish/web-watch/README.md)。延续 DS-Bot 0.4.15 和 Pstack v1。npm latest 再核为 DSH 0.3.0-rc.5，0.4.0-rc.1 属于 next。本轮保留引擎不变。复用 Rakazo ed5775f 读取器、库存与网络规则，固定 undici 8.14.1、tldts 7.6.9。安装包通过上游 49 项解析和库存判定测试。
+- 空 HOME、双 Xvfb、本机回放模型和无外网路由的测试站点。首次启动测试时隔离环境残留额外权限，bubblewrap 拒绝运行。改为在启动 Xvfb 前撤销测试网络的配置权限，未修改登录桌面、系统证书或宿主机网络配置。三次独立桌面实走确认核对不发请求，JSON 选择字段在真实 5 分钟后仅投递一次，其他规格补货不触发，503 保留任务，302 拒绝跳转并暂停，重新授权后重启不重发。
+- 文件和 MCP 事件桌面回归通过。暂停网页监听后用 #116 宿主打开测试库并切回，历史保留。宿主 474 与桌面 252 通过，Linux 跳过 1 项 Windows 特有检查。另有 100 项 Node、5+2 项 Python 与 42 项文档检查通过。
+- [六种来源](p10-product-polish/file-watch/sources.tsv)有四种部分覆盖。命令输出、只读工具、跨端权限、平台服务、实际公网与 Windows 桌面仍待验。原始 550 条 RPC、88 项功能、20 处路由差异已核对，22 项部分覆盖、66 项待核，未新增整项通过。

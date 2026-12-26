@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('event-source.mjs','routine-events.mjs'):
+    for name in ('event-source.mjs','event-only.mjs','routine-events.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'routine-event-ui.js', client)
     change(host / 'plugins/index.js',
@@ -65,7 +65,7 @@ def apply(client, change):
         }
         case 'schedules':"""))
     change(host / 'schedules.js',
-           ("import { defineTool }", "import { routineEvents } from './routine-events.mjs'\nimport { routineMentions } from './routine-mentions.mjs'\nimport { maskSecrets as maskRoutineSecrets } from '../shared/secret-mask.js'\nimport { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
+           ("import { defineTool }", "import { eventId } from './event-only.mjs'\nimport { routineEvents } from './routine-events.mjs'\nimport { routineMentions } from './routine-mentions.mjs'\nimport { maskSecrets as maskRoutineSecrets } from '../shared/secret-mask.js'\nimport { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
            ("const TIMING_KINDS = { at:", "const TIMING_KINDS = { cron:'cron', at:"),
            ("  switch (when?.kind) {", """  switch (when?.kind) {
     case 'cron': {
@@ -77,26 +77,64 @@ def apply(client, change):
       const selector = selectorOf(body.when)"""),
            ("        await service.edit({ id: body.id, action: 'delete' })", """        await service.edit({ id: body.id, action: 'delete' })
         await rt.hiveEvents?.forget(body.id)"""),
-           ("  const endpoints = {", """  rt.hiveEvents=routineEvents(rt,()=>service,maskRoutineSecrets)
+           ("scheduleEndpoint: (endpoint, body, meta) => endpoints[endpoint](body ?? {}, meta ?? {}),", """scheduleEndpoint: async(endpoint,body,meta)=>{
+    const result=await endpoints[endpoint](body??{},meta??{})
+    // Stock mutations may internally refresh without forwarding metadata.
+    // Only attach private tasks at the original desktop request boundary.
+    if(meta?.remote)return result
+    return result?.view?{...result,view:withEvents(result.view)}:withEvents(result)
+  },"""),
+           ("    async 'schedule-delete'(body) {", """    async 'schedule-delete'(body,meta) {
+      if(eventId(body.id)){
+        rt.hiveEvents.local.manage(body,meta?.remote,true)
+        return schedulesView()
+      }"""),
+           ("    async 'schedule-pause'(body) {", """    async 'schedule-pause'(body,meta) {
+      if(eventId(body.id)){
+        rt.hiveEvents.local.manage(body,meta?.remote,false)
+        return schedulesView()
+      }"""),
+           ("  const endpoints = {", """  rt.hiveEvents=routineEvents(rt,()=>service,maskRoutineSecrets,{delivery:async()=>{
+    const [{renderReminderFraming},{createUserMessage}]=await Promise.all([
+      import('@deepseek-ai/dsh-schedule'),import('@deepseek-ai/dsh-llm')])
+    const sessions=ctx.get('sessions')
+    return {frame:renderReminderFraming,create:createUserMessage,flush:sessions?.flush?.bind(sessions)}
+  }})
+  const localTasks=rt.hiveEvents.local
+  const withEvents=view=>localTasks.project(view,entry=>{
+    const sessionId=entry.target.sessionId
+    const task={...entry,sessionId,state:entry.status==='active'?'watching':'paused'}
+    const mask=rt.groupVaultMask(sessionId)
+    return mask?projectSchedule(task,mask):task
+  })
+  const localTask=(id,sid)=>eventId(id)
+    ? localTasks.list().find(t=>t.id===id&&t.target.sessionId===sid):teamTask(id,sid)
   if(process.env.DS_BOT_APP==='1'&&typeof ctx.effect==='function'){
     ctx.effect(()=>{
       rt.hiveEvents.start()
       return ()=>rt.hiveEvents.dispose()
     },'Hivebot: authorized MCP event checks')
   }
-  rt.hiveMentions=routineMentions(rt,()=>service,maskRoutineSecrets)
-  rt.hivePageRoutine=pageRoutines(rt,()=>service,teamTask)
+  rt.hiveMentions=routineMentions(rt,localTasks.service,maskRoutineSecrets)
+  rt.hivePageRoutine=pageRoutines(rt,localTasks.service,localTask)
   rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
     ? isScheduleChangeNotice(message) : isContextOnlySource(message.source)
-  rt.hiveRoutine=routines({runtime:rt,getService:()=>service,view:schedulesView,teamTask,
+  rt.hiveRoutine=routines({runtime:rt,getService:localTasks.service,view:async()=>withEvents(await schedulesView()),teamTask:localTask,
     locate:(sid,mid)=>ownerOf(sid)?.roomId?null:replyAnchor(rt,sid,mid),
     timing:when=>timingOf(selectorOf(when)),ownerOf:id=>known(ownerOf(id)),mask:id=>rt.groupVaultMask(id)})
   const endpoints = {"""))
     change(client / 'team-core/actions.js',
            ("    schedules: () => call('schedules'),", """    routine: body => call('hive-routine',body),
     schedules: () => call('schedules'),"""))
+    change(client / 'settings-overview.js',
+           ("const soonest = [...tasks].sort", "const soonest = tasks.filter(t=>t.kind!=='event').sort"))
     change(client / 'schedules.js',
-           ("import { BotAvatar,", """import {RoutineTools,editRoutine,hasRoutines,Zone,localAt,label as routineLabel} from './routine-ui.js'
+           ("  switch (task.kind) {", """  switch (task.kind) {
+    case 'event':return routineLabel('MCP event only','仅 MCP 事件')"""),
+           ("export const nextText = (task) => {", """export const nextText = (task) => {
+  if(task.kind==='event'&&task.status==='active')return routineLabel('No timer','无定时计划')"""),
+           ("import { BotAvatar,", """import {NewEvent} from './routine-event-ui.js'
+import {RoutineTools,editRoutine,hasRoutines,Zone,localAt,label as routineLabel} from './routine-ui.js'
 import { BotAvatar,"""),
            ("  isScript && expanded ? h('div',", """  expanded && !isScript && !readOnly && hasRoutines(actions)
     ? h(RoutineTools,{task,actions,onView,roster,Form:TaskForm}) : null,
@@ -109,7 +147,10 @@ import { BotAvatar,"""),
   const [zone,setZone]=useState(entry?.timeZone??localZone())
   const [expression,setExpression]=useState(entry?.expression??'0 9 * * 1-5')
   const custom=mode==='prompt'&&hasRoutines(actions)
-  const choices=custom?[...KINDS,['cron','Cron'],...(initial==='rrule'?[['rrule','Custom schedule']]:[])]:KINDS"""),
+  const [draft,setDraft]=useState(null)
+  const eventBot=roster.bots.find(bot=>bot.id===target)
+  const eventChoice=['event',routineLabel('MCP event','MCP 事件')]
+  const choices=initial==='event'?[eventChoice]:custom?[...KINDS,['cron','Cron'],...(!entry&&eventBot?[eventChoice]:[]),...(initial==='rrule'?[['rrule','Custom schedule']]:[])]:KINDS"""),
            ("useState(inAnHour)", "useState(()=>entry?.scheduledAt?localAt(entry.scheduledAt):inAnHour())"),
            ("useState('09:00')", "useState(entry?.time?.slice(0,5)??'09:00')"),
            ("useState([1, 2, 3, 4, 5])", "useState(entry?.weekdays??[1, 2, 3, 4, 5])"),
@@ -119,19 +160,35 @@ import { BotAvatar,"""),
   const initialKey=useRef(timingKey)
   const validAt ="""),
            ("  const timing = () => {", """  const timing = () => {
+    if(kind==='event')return {kind}
     if(kind==='cron')return {kind,expression,timeZone:zone.trim()}
     if(kind==='rrule')return null"""),
            ("return { kind, time, timeZone: localZone(),", "return { kind, time, timeZone: zone.trim(),"),
-           ("    void actions.scheduleCreate(payload)", """    const request=entry?editRoutine(actions,entry,payload,kind!=='rrule'&&timingKey!==initialKey.current):actions.scheduleCreate(payload)
+           ("    void actions.scheduleCreate(payload)", """    if(kind==='event'&&!entry){
+      setBusy(false)
+      if(custom&&eventBot)setDraft({id:'event-'+crypto.randomUUID(),botId:target,title:title.trim(),prompt:prompt.trim()})
+      return
+    }
+    const request=entry?editRoutine(actions,entry,payload,kind!=='rrule'&&timingKey!==initialKey.current):actions.scheduleCreate(payload)
     void request"""),
+           ("    setMode(nextMode)", """    if(nextMode==='script'&&['event','cron'].includes(kind))setKind('every')
+    setMode(nextMode)"""),
+           ("        onChange: setTarget,", """        onChange:id=>{
+          if(kind==='event'&&!roster.bots.some(b=>b.id===id))setKind('daily')
+          setTarget(id)
+        },"""),
            ("        className: 'bt-task-bot',", "        className: 'bt-task-bot',disabled:!!entry,"),
            ("}, KINDS.map(([id, label])", "}, choices.map(([id, label])"),
            ("        kind === 'at' ? h('input',", """        kind==='cron'?h('input',{className:'bt-input',value:expression,'aria-label':'Cron',placeholder:'0 9 * * 1-5',
           onChange:e=>setExpression(e.target.value)}):null,
         kind === 'at' ? h('input',"""),
-           ("    testResult ? h('div',", """    custom&&['weekly','daily','cron'].includes(kind)?h(Zone,{zone,set:setZone}):null,
+           ("    testResult ? h('div',", """    draft?h(NewEvent,{draft,actions,bot:eventBot,onDone,close:()=>setDraft(null)}):null,
+    kind==='event'?h('div',{className:'bt-set-row'},h('span',{className:'bt-set-hint'},
+      entry?routineLabel('After editing, review the event in MCP events.','修改后，请在 MCP 事件中重新确认。'):
+      routineLabel('Runs only on a matching event. No timer.','只在事件匹配时运行，无定时计划。'))):null,
+    custom&&['weekly','daily','cron'].includes(kind)?h(Zone,{zone,set:setZone}):null,
     testResult ? h('div',"""),
-           ("busy ? t('Creating…') : t('Create task')", """entry?(busy?routineLabel('Saving…','正在保存…'):routineLabel('Save changes','保存更改')):busy ? t('Creating…') : t('Create task')"""))
+           ("busy ? t('Creating…') : t('Create task')", """entry?(busy?routineLabel('Saving…','正在保存…'):routineLabel('Save changes','保存更改')):kind==='event'?routineLabel('Choose event','选择事件'):busy ? t('Creating…') : t('Create task')"""))
     # Classic DS-Bot uses its own menu/submit path. Keep the ordinary send code
     # responsible for uploads, quote rendering, failed sends and draft recovery.
     change(client.parents[2] / 'app/ui/src/composer-area.js',

@@ -1,0 +1,6 @@
+Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e CreateRoutineInput
+PASS timer accepted -
+PASS event only accepted -
+PASS mixed rejected watch
+PASS empty rejected crons
+PASS missing event rejected watch.mcpEvent

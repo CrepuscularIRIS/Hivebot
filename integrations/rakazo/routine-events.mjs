@@ -1,5 +1,6 @@
-// Polling owns only the MCP cursor. DSH owns timing, instructions, permissions,
-// queueing and receipt history. Network I/O never holds the SQLite queue.
+// DSH owns timed tasks. Event-only prompts live with the cursor and use
+// DSH Session delivery directly. No network I/O holds the SQLite queue.
+import {eventTasks,draftTask,eventId,schema,read,write} from './event-only.mjs'
 import {createRequire} from 'node:module'
 import {createHash,randomUUID} from 'node:crypto'
 import {existsSync} from 'node:fs'
@@ -8,12 +9,6 @@ import {eventSource} from './event-source.mjs'
 const require=createRequire(import.meta.url)
 const reject=eventCode=>{throw Object.assign(Error('Check the event trigger.'),{eventCode})}
 const digest=data=>createHash('sha256').update(JSON.stringify(data)).digest('hex')
-const schema='CREATE TABLE IF NOT EXISTS event_watches (id TEXT PRIMARY KEY, body TEXT NOT NULL)'
-const read=(db,id)=>{
-  const row=db.prepare('SELECT body FROM event_watches WHERE id=?').get(id)
-  return row?JSON.parse(row.body):null
-}
-const write=(db,w)=>db.prepare('INSERT OR REPLACE INTO event_watches VALUES (?,?)').run(w.id,JSON.stringify(w))
 function failure(error){
   if(error?.eventCode)return error.eventCode
   if([401,403].includes(error?.status)||/event access/.test(error?.message))return 'permission'
@@ -26,9 +21,10 @@ function summary(w){
   const {version,source,event,filter,status,time,delivered,count,gap}=w
   return {version,source,event,filter,status,time,delivered,count,gap}
 }
-export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}){
+export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Date.now}={}){
   const api=()=>kit??require('./upstream/page-kit/compiler.cjs')
   const stop=new AbortController(),catalogs=new Map(),running=new Set()
+  const local=eventTasks(rt,getService,running,redact,delivery,now)
   let ticking=false,timer
   const storage=(check,fn)=>rt.hivePageStore().withReceipts(db=>{
     check()
@@ -37,9 +33,9 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     return fn(db)
   })
   function sources(botId){return rt.hiveEventSources?.(botId)??[]}
-  async function target(id,sid,check,service){
+  async function target(id,sid,check,service,draft){
     if(!service?.submit)reject('unavailable')
-    const task=(await service.catalog()).find(t=>t.id===id)
+    const task=draft??(eventId(id)?local.list():await service.catalog()).find(t=>t.id===id)
     check()
     const botId=rt.chatOwners.get(sid),bot=botId&&rt.botOf(botId)
     if(!task||!bot||rt.chatOf(botId)!==sid||rt.taskOwners?.has(sid)||rt.groupOwners?.has(sid)||
@@ -48,7 +44,7 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     const mask=rt.groupVaultMask(sid)
     return {botId,active:task.status==='active',title:task.title,prompt:task.prompt,updatedAt:task.updatedAt,
       clean:text=>redact(mask?mask(text):text),
-      binding:digest([id,sid,task.createdAt,task.prompt,task.title,task.target,botId,bot.model,bot.name])}
+      binding:digest([id,sid,task.kind==='event'?null:task.createdAt,task.prompt,task.title,task.target,botId,bot.model,bot.name])}
   }
   function connect(owner,serverId,check,revision){
     const source=sources(owner.botId).find(s=>s.id===serverId)
@@ -69,7 +65,7 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     running.add(id)
     const change=patch=>storage(check,db=>{
       const w=read(db,id)
-      if(!w||w.version!==version)reject('changed')
+      if(!w||w.version!==version||w.task?.updatedAt!==saved.task?.updatedAt)reject('changed')
       Object.assign(w,patch,{time:now(),due:now()+(patch.delay??60000)})
       write(db,w)
       return w
@@ -106,7 +102,8 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
       try{
         await current()
         authorized()
-        await service.submit(id,{text})
+        if(saved.task)await local.send(id,text,authorized)
+        else await service.submit(id,{text})
       }catch(error){
         if(error?.code==='SOURCE_TASK_BUSY')return await change({previous:saved.previous,status:'busy'})
         if(error?.eventCode)return await change({previous:saved.previous,status:error.eventCode})
@@ -126,7 +123,7 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     try{
       const lease=rt.teamWriteLease(),check=()=>rt.assertTeamWriteLease(lease)
       for(const w of await list(check)){
-        if(now()<w.due||w.status==='unknown'||stop.signal.aborted)continue
+        if(w.task?.status==='paused'||now()<w.due||w.status==='unknown'||stop.signal.aborted)continue
         await rt.loadSecrets()
         check()
         await poll(w,check)
@@ -134,16 +131,22 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     }finally{ticking=false}
   }
   async function handle(req,check){
-    const {id,sessionId:sid,action,serverId}=req
+    const {id,action,serverId}=req
+    const draft=req.draft?draftTask(rt,id,req.draft,redact):null
+    const sid=draft?.target.sessionId??req.sessionId
+    if(draft&&!['event-state','event-servers','event-types','event-enable'].includes(action))reject('unavailable')
     if(typeof id!=='string'||typeof sid!=='string'||!id||!sid)reject('unavailable')
     const service=getService()
-    const owner=await target(id,sid,check,service)
+    const owner=await target(id,sid,check,service,draft)
     const saved=await storage(check,db=>read(db,id))
-    if(saved&&saved.sid!==sid)reject('changed')
+    if(saved&&(draft||saved.sid!==sid))reject('changed')
     if(action==='event-state')return {watch:summary(saved)}
-    if((saved?.version??null)!==(req.expected??null)||running.has(id))reject('changed')
+    // Rakazo does not allow a watch alongside crons. Older Hivebot profiles
+    // may manage an existing link, but removing it cannot create a new one.
+    if(!draft&&!saved)reject('unavailable')
+    if((saved?.version??null)!==(req.expected??null)||running.has(id)||local.pending.has(id))reject('changed')
     if(action==='event-remove'){
-      if(!saved||req.confirm!==true)reject('changed')
+      if(!saved||saved.task||req.confirm!==true)reject('changed')
       await storage(check,db=>{
         if(read(db,id)?.version!==saved.version||running.has(id))reject('changed')
         db.prepare('DELETE FROM event_watches WHERE id=?').run(id)
@@ -183,13 +186,23 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
     if(redact(configText)!==configText||/"[^"]*(?:password|secret|token|authorization|api[_-]?key)[^"]*"\s*:/i.test(configText))reject('arguments')
     const result=await client.poll(event,null,revision)
     const previous=helpers.mcpWatchOutcome(result,null,new Date(now()),filter?.data).state
-    const actual=await target(id,sid,check,service)
+    const actual=await target(id,sid,check,service,draft?draftTask(rt,id,req.draft,redact):null)
     if(!actual.active||actual.binding!==offer.binding)reject('changed')
     const w={id,sid,version:randomUUID(),binding:owner.binding,revision,source:owner.clean(source.name),
       event,filter:filter?.data,previous,status:'waiting',time:now(),due:now()+Math.max(30000,result.nextPollMs),count:0}
     await storage(check,db=>{
       authorized()
-      if((read(db,id)?.version??null)!==(req.expected??null)||running.has(id)||offer.until<=now())reject('changed')
+      const prev=read(db,id)
+      if((prev?.version??null)!==(req.expected??null)||running.has(id)||local.pending.has(id)||
+        prev?.task?.updatedAt!==saved?.task?.updatedAt||offer.until<=now())reject('changed')
+      if(draft){
+        const stamp=new Date(now()).toISOString()
+        w.task={...draft,createdAt:stamp,updatedAt:stamp}
+      }else if(prev?.task){
+        w.task={...prev.task,updatedAt:new Date(Math.max(now(),Date.parse(prev.task.updatedAt)+1)).toISOString()}
+        w.records=prev.records
+        w.pruned=prev.pruned
+      }
       write(db,w)
       catalogs.delete(req.token)
     })
@@ -197,7 +210,7 @@ export function routineEvents(rt,getService,redact,{kit,request,now=Date.now}={}
   }
   return {
     async call(req,check){try{return await handle(req,check)}catch(e){return {error:failure(e)}}},
-    tick,
+    tick,local,
     async forget(id){
       if(!rt.home||!existsSync(join(rt.home,'hive-pages.sqlite')))return
       const lease=rt.teamWriteLease()

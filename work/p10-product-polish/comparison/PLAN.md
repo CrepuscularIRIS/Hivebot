@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M4 · [MCP 事件触发](../routine-events/README.md)**　[任务接口](../routines/routes.tsv) 11/11 条已有部分本机证据。本轮覆盖 `routines.mcpEventServers`、`routines.mcpEventTypes`。从已授权的 DS-Bot 插件选服务和事件，给现有私聊定时任务加筛选，命中后交给 DSH。独立事件任务、企业权限、外部服务和跨端行为仍待核。总表仍为 22 项部分、66 项待核。
+**M4 · [只按事件运行](../event-only/README.md)**　从 DS-Bot 新建任务表单选择 MCP 事件，确认后保存独立私聊任务。用 DSH 会话接收匹配结果，支持暂停、恢复、改动后重新确认和按回执查找回复。[11 条任务接口](../routines/routes.tsv)仍为本机部分覆盖。未接入其他事件源、共享权限和跨设备调度。整体仍为 22 部分、66 待核。
+
+**M4 · 历史版本 #114 · [MCP 事件触发](../routine-events/README.md)**　[任务接口](../routines/routes.tsv) 11/11 条已有部分本机证据。本轮覆盖 `routines.mcpEventServers`、`routines.mcpEventTypes`。从已授权的 DS-Bot 插件选服务和事件，给现有私聊定时任务加筛选，命中后交给 DSH。独立事件任务见上方新一轮，企业权限、外部服务和跨端行为仍待核。总表仍为 22 项部分、66 项待核。
 
 **M1 / M4 · [聊天框提及任务](../routine-mentions/README.md)**　[任务接口](../routines/routes.tsv) 9/11 条有部分本机证据。接入 `routines.listForMentions` 和 `threads.sendWithRoutines` 的本机路径。已实测同名任务、双 Bot 单次运行、正文分流、丢回执重试与重启。分步投递与聊天正文无法组成跨服务事务。剩余两个任务接口涉及 MCP 事件服务器和事件类型。完整产品仍有未验项。
 

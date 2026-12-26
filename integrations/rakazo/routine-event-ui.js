@@ -104,7 +104,7 @@ function Editor({task,bot,call,close,initial,save}){
     removing?button(l('Confirm removal','确认移除'),()=>op('remove',{confirm:true},publish),true):
     editing?button(l('Enable trigger','启用触发'),enable,true,!valid):
     watch?h(Fragment,null,
-      button(l('Remove trigger','移除触发'),()=>remove(true)),
+      task.kind==='event'?null:button(l('Remove trigger','移除触发'),()=>remove(true)),
       active?button(l('Change','更改'),()=>{list(null);choose('');load(null);reset('');edit(true)}):null,
       active&&watch.status!=='unknown'?button(l('Check now','立即检查'),()=>op('check',{},publish),true):null):
     error?button(l('Try again','重试'),start):null)
@@ -131,7 +131,8 @@ function Editor({task,bot,call,close,initial,save}){
               value:args,onChange:e=>change(e.target.value)})),
             field(l('Match payload (JSON)','匹配内容 (JSON)'),h('textarea',{rows:2,'aria-label':l('Match payload (JSON)','匹配内容 (JSON)'),
               value:filter,placeholder:'{"where":{"status":["failed"]}}',onChange:e=>where(e.target.value)}))),
-          h('small',null,l('Only new matching events start a model turn. The original schedule stays active. Filter arguments go to the server. Never enter secrets.',
+          h('small',null,task.kind==='event'?l('Only new matches trigger this task. Filter arguments go to the server. Never enter secrets.',
+            '只在新事件匹配时启动任务。事件参数会发送给服务端，请勿填写密钥。'):l('Only new matching events start a model turn. The original schedule stays active. Filter arguments go to the server. Never enter secrets.',
             '只在新事件匹配时额外启动模型，保留原定时计划。事件参数会发送给服务端，请勿填写密钥。'))):null):
       watch?h(Fragment,null,h('b',null,watch.source,' · ',watch.event.name),
         h('code',null,JSON.stringify(watch.event.arguments)),
@@ -143,7 +144,17 @@ function Editor({task,bot,call,close,initial,save}){
       !active?h('small',null,message('paused')):null))
 }
 
-export function EventButton({task,actions,bot}){
+// Until Enable succeeds the draft exists only in this native form.
+export function NewEvent({draft,actions,bot,onDone,close}){
+  const task={...draft,status:'active',kind:'event'}
+  const call=(key,extra)=>actions.routine({id:draft.id,draft,action:'event-'+key,...extra})
+  const save=watch=>{
+    if(watch)actions.schedules().then(onDone,()=>{})
+  }
+  return h(Editor,{task,bot,call,initial:null,save,close})
+}
+
+export function EventButton({task,actions,bot,onView}){
   const [open,show]=useState(false),[watch,save]=useState(null)
   const call=(key,extra)=>actions.routine({id:task.id,sessionId:task.sessionId,action:'event-'+key,...extra})
   useEffect(()=>{
@@ -151,7 +162,11 @@ export function EventButton({task,actions,bot}){
     call('state',{}).then(r=>{if(live)save(r.watch)},()=>{})
     return ()=>{live=false}
   },[task.id,task.updatedAt,open])
+  if(task.kind!=='event'&&!watch)return null
   return h(Fragment,null,h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick:()=>show(true)},
     l('MCP events','MCP 事件'),watch?' · '+watch.event.name:null),
-    open?h(Editor,{task,bot,call,initial:watch,save,close:()=>show(false)}):null)
+    open?h(Editor,{task,bot,call,initial:watch,save,close:()=>{
+      show(false)
+      if(task.kind==='event')actions.schedules().then(onView,()=>{})
+    }}):null)
 }

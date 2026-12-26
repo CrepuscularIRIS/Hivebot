@@ -170,6 +170,13 @@ export function pageLibrary(home,source,guard,kit,runRoutine){
   // Only the local host calls this, never a page operation or a model tool.
   let batches=Promise.resolve()
   return {
+    // Nested event lookups in page/mention runs must not wait on their own
+    // receipt queue. Only synchronous reads and single-row writes are allowed.
+    withEventRows(work){
+      if(closed)throw Error('Host closed')
+      const db=open(home)
+      try{return work(db)}finally{db.close()}
+    },
     withReceipts(work){
       const run=batches.then(async()=>{
         if(closed)throw Error('Host closed')

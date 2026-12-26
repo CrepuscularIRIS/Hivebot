@@ -44,6 +44,7 @@ def stage(host, checkout):
                         'packages/i18n/src/restock-notify.ts',
                         'apps/web/src/components/messages/ArtifactFileCard.tsx',
                         'apps/web/src/lib/pages/file-preview-selection.ts',
+                        'apps/web/src/lib/chat/tool-activity-preference.ts',
                         'apps/api/src/content/artifact-markup.ts',
                         'packages/chat-ui/src/use-image-markup.ts',
                         'packages/adapters/src/media/image-markup.ts',
@@ -92,7 +93,7 @@ def stage(host, checkout):
             'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
             'Shopping: Exact product-cards, product-card and product-text, cart and restock prompts, public photo reader.\n'
             'Chat charts: chart-runtime, plot-spec, plot-catalog, chartViewerDocument with render status.\n'
-            'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT.\n'
+            'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'
             'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'
             'Chat video: ArtifactFileCard useArtifactPlayback (abortable DS reads), threads/attachments.\n'
             'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'

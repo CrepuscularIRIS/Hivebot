@@ -3344,3 +3344,9 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 基于[私有页面 #102](https://github.com/CrepuscularIRIS/Hivebot/pull/102) a750d9ae，分支 codex/rakazo-chat-pages。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。接入 save_page，限定当前私聊和当前群的本地页面，个人快照保持隔离。复用 Rakazo 的页面引用函数，记录修改和上游许可。189 个查询筛选组合一致。18 个身份组合有 4 个访问范围更窄，仍待核对跨会话权限。首次构建因未读补丁匹配不到导入停止，修正后重跑。首次私聊回放误用带职位标记的行名，群聊未找到本轮多段上下文中的用户请求，修正测试定位。截图发现置顶摘要和已发送引用出现内部 ID，修复后在两种主题复跑，模型收到 ID，界面只显示标题。五个临时 HOME 实走通过，含私聊、群聊、私有副本、置顶和审批。应用 252 通过，Windows 专项跳过 1，DS 467 通过，适配测试 56 通过，文档测试 42 通过。用两个安装目录和同一临时库验证升级、回退、再升级。旧版不能区分会话页面与独立副本。见[用法、风险、证据和回退](p10-product-polish/chat-pages/README.md)。页面相关 RPC 有 8/30 条部分本机证据。总表仍为 19 项部分验证、69 项待核。真实网关、Windows 实机、远程和跨用户授权未完成。
 
 [会话页面草稿 PR #103](https://github.com/CrepuscularIRIS/Hivebot/pull/103) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/103/checks) · [实现 4d5624c2](https://github.com/CrepuscularIRIS/Hivebot/commit/4d5624c27f9b072402a45c2ed5b68b45cab69763)
+
+### 2026-12-26 · Linux 桌面回放隔离
+
+在 #103 的运行时上收紧 agent-cu、group-cu、stop 和 inbox 测试入口，检查两台 Xvfb 的归属并隔离设置、会话服务与音频。11 组错误配置全部拒绝。空 HOME 会话页面回放通过，含重启、引用和删除。适配测试 56 通过，文档 42 通过。未更改安装包、用户权限和功能计数。见[复现步骤、截图、限制和回退](p10-product-polish/quiet-replay/README.md)。
+
+[桌面回放隔离草稿 PR #104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/104/checks) · [实现 65c63007](https://github.com/CrepuscularIRIS/Hivebot/commit/65c63007a2cb82b9ed6bc3441c36a959c92be62c)

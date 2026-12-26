@@ -48,7 +48,10 @@ def click(p, target, button="left", drag_to=None):
         ],
         check=True,
         timeout=20,
-        env={k: os.environ[k] for k in ("DISPLAY", "XAUTHORITY", "INNER")}
+        env={k: os.environ[k] for k in (
+            "DISPLAY", "XAUTHORITY", "INNER", "NO_AT_BRIDGE", "GSETTINGS_BACKEND",
+            "XDG_RUNTIME_DIR", "PULSE_SERVER", "DBUS_SESSION_BUS_ADDRESS",
+        )}
         | {"HOME": str(home), "PATH": "/usr/bin:/bin"},
     )
     p.wait_for_timeout(410)

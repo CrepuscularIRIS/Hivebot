@@ -334,6 +334,10 @@ def restart(p, root):
 
 
 def main():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "quiet-replay"))
+    from guard import verify
+
+    verify()
     nested = os.environ["INNER"], os.environ["INNER_AUTH"]
     assert (
         re.fullmatch(r":\d+", nested[0])

@@ -68,3 +68,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/panel" helper-panel panel "$old"
 bash "$p/inbox/replay.sh" "$app" "$out/inline" chat-helpers rollback "$HOME/.local/opt/hivebot-chat-products-v3"
 (cd "$p/helper-panel" && sha256sum -c SHA256SUMS)
 ```
+
+[助手侧栏草稿 PR #127](https://github.com/CrepuscularIRIS/Hivebot/pull/127) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/127/checks) · [实现 cebebb19](https://github.com/CrepuscularIRIS/Hivebot/commit/cebebb19714e54a6d7ad6c33a595d00913d616d8)

@@ -1,0 +1,13 @@
+DS Bot 0.4.15 DSH 0.3.0-rc.4
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+PASS filtered Ctrl+1 opens Scout
+PASS Chinese alias -> view only -> Escape preserves draft
+PASS 文件 Open files
+PASS 命令行 New terminal
+PASS permissions Computer control
+PASS routines Schedules
+PASS 技能 Skills
+PASS extensions Plugins
+PASS restart, 680x730 reduced motion, arrows + Enter
+PASS

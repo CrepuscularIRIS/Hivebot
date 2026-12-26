@@ -3270,3 +3270,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M0 · 运行中的 DSH 宿主退出
 
 从 fba36a75 单独构建 codex/rakazo-recovery。两次空 HOME 对照，SIGKILL 后从手动重试改为首次自动恢复，2.7 秒出现新团队侧栏。60 秒内再次退出保留原生 Try again。回环请求未增加，草稿与对话保留，插件待审批未变。工具执行中断与真模型仍待测。见[结果与回退](p10-product-polish/recovery/README.md)。
+
+### 2026-12-26 · M1 · DS-Bot 搜索与本机动作
+
+承接[异常退出恢复 #88](https://github.com/CrepuscularIRIS/Hivebot/pull/88)，建立 codex/rakazo-palette。本机命令新增 7 项，保留原生样式、键帽和审批。第一次接入了通用浮层，实际桌面仍找不到 Hive Desk。改为接入 Electron 使用的延迟加载入口。空 HOME 的 CU 已验证搜索、只读桌面、操控设置和终端。回环模型窗口另验 Ctrl+1、中文别名与草稿、深色小窗。上游页面与设置等动作尚未覆盖，command-menu 记为部分。见[复验、截图与回退](p10-product-polish/palette/README.md)。

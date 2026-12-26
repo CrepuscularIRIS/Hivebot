@@ -56,7 +56,7 @@ def click(p, target, button="left", drag_to=None):
 
 def menu(p, name, action):
     click(p, row(p, name).first, "right")
-    panel = p.locator(".bt-menu").filter(has_text="Mark as Unread")
+    panel = p.locator(".bt-menu").filter(has_text=re.compile("Mark as (?:Unread|Read)"))
     if action == "Snooze…" and name == "Nova":
         h.shot(p, "context")
     click(p, panel.get_by_text(action, exact=True).first)

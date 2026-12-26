@@ -3326,3 +3326,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 从[置顶消息 #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) 985ec493 分出 codex/rakazo-message-speech。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 与 Pstack v1 保持不变。执行 Rakazo 原码对照 384 组快捷键和 29 条相同的朗读样例。另有 1 条表格跨行停顿差异。复用 DS-Bot 选段、菜单与播放器，自动朗读默认关，仅本机且分 Bot 保存。Linux 隔离桌面浅色和深色实测选段、停止、重启不重读、收藏取回与删除，另验中文群聊两段播放结束、缺少合成程序转到设置、置顶和审批回归。修复页面拦截本机音频、群聊缺成员时引用异常，限制并发保留原测试超时，关窗前等回环模型响应结束。应用 252 通过、Windows 专项跳过 1，DS 435 通过。见[复现、试用与回退](p10-product-polish/message-speech/README.md)。88 项中部分验证 17、待核 71。真实通话、远端、音质、Windows 桌面和外组验收待核。
 
 [消息朗读草稿 PR #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/100/checks) · [实现 2e19b3ea](https://github.com/CrepuscularIRIS/Hivebot/commit/2e19b3ea6838759f41ad9648f4fccc64a45122e4)
+
+### 2026-12-26 · M1 · 从指定消息标为未读
+
+基于[选段与朗读 #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) 992341c6，分支 codex/rakazo-unread-from。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。Rakazo 的分隔线源码对照私聊与群聊各 768 种组合。首次构建因生成代码多余括号与重复导入停止。修正后补齐测试窗口管理器，完成桌面回放。实测发现手动已读还需推进后台回复的已读位置，接入 DS-Bot 原有轮次记录。最终构建应用 252 通过、Windows 专项跳过 1，DS 465 通过。Linux 浅色、深色、动态列表、审批四条空 HOME 回放通过。相同提问定位到第二条后的回复，重启恢复群聊 line:2 和私聊 event:43，已拒绝的电脑请求未重放。见[试用、回放与回退](p10-product-polish/unread-from/README.md)。仍需验证多端、长历史和 Windows 实机。原表 17 项部分验证，71 项待核。

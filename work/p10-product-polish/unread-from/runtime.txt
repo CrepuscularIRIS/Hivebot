@@ -1,0 +1,10 @@
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+32db2b6ead25b08072280133336952218d0be2ed87d752a58ab83d14084c4f9d  resources/app/node_modules/ds-bot/src/host/channel.js
+efb437890fe8174de14fc1cb593d8e5c588c0ce814bc502bf65e5f4879e4531c  resources/app/src/main.mjs
+e04c2df405b77fa2cc2479f454f5fb94d86946f8fface4d26a41b277a0c77cdb  resources/app/src/preload.cjs
+4e7fecf39227832989c03e13b9941c2afa6c8989624b6a3e45dfaf0eba2c4de7  resources/app/src/speech-local.mjs
+de050c9e526f6b45a99d2f97ec09de05bb30bb092d49b98e83da858cb059afb9  resources/app/ui/dist/index.html
+6fc94bbb79b5cba0fea141c9610f242a5e6c1d06023c901db7fcd2bb155b755c  resources/app/ui/dist/assets/index-BvQ0_i74.js
+6b91e3574d5a7e00197e0e7f6f8d55de0b2b949ef77b6dd833b91550bfbb9ab7  resources/app/ui/dist/assets/index-Af-C2HzE.css
+4481118cac8a759d5bba38e5003e3393dcdeb9c38038d6eaafd5846af996e4a2  hive-deps/bin/fluxbox
+34191438b1e0f8f5aac5d4fdc5df574762b6fbb3c7a219a8c6f14feceb1bd076  hive-deps/bin/espeak-ng

@@ -1,0 +1,10 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 510 742 ✅ Clicked at (510.0, 742.0) × 1 (delivery_mode=foreground).
+CU left 793 487 ✅ Clicked at (793.0, 487.0) × 1 (delivery_mode=foreground).
+PASS one DSH receipt despite lost response, original message unsent and still in composer
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+BEFORE one receipt, text restored but no delivery status in original chat

@@ -94,3 +94,43 @@ test('interrupted multi-run reports exact accepted prefix and never resends',asy
     assert.equal(f.calls.length,state==='stopped'?1:2)
   }
 })
+
+test('status only reads an exact receipt, including after restart and catalog changes',async t=>{
+  const f=fixture(t)
+  const req=await f.review()
+  const {items,clientNonce}=req
+  const query={items,clientNonce}
+  await assert.rejects(f.send('status',req))
+  assert.deepEqual(await f.send('status',query),{sent:0,state:'missing'})
+  assert.deepEqual(f.calls,[])
+  assert.equal((await f.send('run',req)).state,'delivered')
+  f.restart()
+  f.rows.length=0
+  assert.deepEqual(await f.send('status',query),{sent:2,state:'delivered'})
+  await assert.rejects(f.send('status',{...query,chat:'b'}))
+  await assert.rejects(f.send('status',{...query,items:[...items].reverse()}))
+  f.lease=false
+  await assert.rejects(f.send('status',query))
+  assert.deepEqual(f.calls,['task-0','task-1'])
+})
+
+test('uncertain delivery lookup reports only confirmed prefix and cannot resume a batch',async t=>{
+  const f=fixture(t)
+  const req=await f.review()
+  f.after=id=>{if(id==='task-1')throw Error('unconfirmed')}
+  await f.send('run',req)
+  f.restart()
+  const {items,clientNonce}=req
+  for(let i=0;i<2;i++)assert.deepEqual(await f.send('status',{items,clientNonce}),{sent:1,state:'unknown'})
+  assert.equal(f.calls.length,2)
+})
+
+test('changed selection is a definitive preflight refusal, not an uncertain delivery',async t=>{
+  const f=fixture(t)
+  const req=await f.review()
+  f.rows[1].title='Revised'
+  await assert.rejects(f.send('run',req),e=>e.code==='bot/stale'&&e.details?.taskPicksRejected===true)
+  assert.deepEqual(f.calls,[])
+  const {items,clientNonce}=req
+  assert.deepEqual(await f.send('status',{items,clientNonce}),{sent:0,state:'missing'})
+})

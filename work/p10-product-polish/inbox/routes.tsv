@@ -38,7 +38,8 @@ threads.react	DS-Bot toggleReaction	../message-pins/actions.png	跨端同步、�
 threads.exportMarkdown	本机侧栏导出私聊与群聊，复用上游格式和 DS-Bot 保存框	../chat-export/README.md	卡片、远端身份、云端权限、跨端与旧格式
 threads.clear	待核	-	取消不变、删除历史与附件、终止运行、记忆清理、权限与并发
 threads.skipImage	按消息和附件跳过私聊与群聊图片，保留原图	../skip-image/README.md	跨端、外部模型、压缩、来源缺失旧消息
-threads.send	两张图发至私聊和群聊，重启后再上传同一张图	../skip-image/README.md	跨端、并发、断线、附件限制
+threads.send	DS-Bot 请求号、失败卡、草稿和附件（图片另见 ../skip-image/README.md）	../send-recovery/README.md	跨端并发、系统断网、超限和附件过期
+threads.sendWithRoutines	任务确认投递后由 DS-Bot 独立发正文，重启可按请求号读取原回执	../send-recovery/README.md	分步执行，非跨服务事务。跨设备、云端权限与附件恢复待核
 artifacts.markUp	本地 DS-Bot 私聊与群聊生成编号副本，与原图及文字成对发送	../image-markup/README.md	跨端产物、共享权限、持久化副本和原消息回复关系
 threads.cart	本地聊天购物车和结算草稿，重读可见消息并检查指定群成员	../chat-products/README.md	跨端、原服务端身份及并发、远程客户端、多人群聊权限
 threads.addCartItem	本地消息位置、去重、限额、失效校验	../chat-products/README.md	服务器事务与多设备并发、跨会话分段

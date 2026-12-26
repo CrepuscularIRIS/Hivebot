@@ -38,7 +38,7 @@
 | transcript | M1 | 流式消息、跨日分隔、断线重连只显示一份 | 部分 | ../transcript/README.md |
 | older-messages | M1 | 上翻分页无跳动，返回最新无重叠遗漏 | 部分 | ../transcript/README.md |
 | markdown | M1 | 表格、代码、链接和长行在窄窗、深色可读 | 待核 | — |
-| send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 待核 | — |
+| send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 部分 | ../send-recovery/README.md |
 | stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 部分 | ../stop/README.md |
 | asks | M1 | 审批允许、拒绝、过期，等待时可继续对话 | 待核 | — |
 | team-chat-asks | M1 | 团队提问转交到正确负责人，重复答复不重跑 | 待核 | — |
@@ -89,7 +89,7 @@
 |---|---|---|---|---|
 | routine-list | M4 | 按 Bot 过滤计划、启停与重启一致，[聊天框任务提及](../routine-mentions/README.md)及批量试跑 | 部分 | ../routines/run.txt |
 | routine-editor | M4 | 时间、[旧版触发器](../routine-events/README.md)、[独立事件](../event-only/README.md)、[文件变化](../file-watch/README.md)、[网页与补货](../web-watch/README.md)、[命令和工具输出](../source-watch/README.md)、时区、试跑、页面触发、编辑和删除 | 部分 | ../routines/dark.txt |
-| routine-runs | M4 | 执行历史、停止、错过补跑、去重并跳到结果 | 部分 | ../routine-runs/README.md |
+| routine-runs | M4 | 执行历史、停止、错过补跑、去重并跳到结果、[恢复投递回执](../send-recovery/README.md) | 部分 | ../routine-runs/README.md |
 
 ## Pages and files
 

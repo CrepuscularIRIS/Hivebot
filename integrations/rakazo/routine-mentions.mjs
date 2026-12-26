@@ -36,7 +36,7 @@ export function routineMentions(rt,getService,redact,kit,now=Date.now){
 
   return async(req,check)=>{
     const {action,chat,clientNonce:nonce}=req
-    if(!validId(chat)||!['mention-list','mention-preview','mention-dismiss','mention-run'].includes(action)||
+    if(!validId(chat)||!['mention-list','mention-preview','mention-dismiss','mention-run','mention-status'].includes(action)||
       Object.keys(req).some(k=>!['action','chat','clientNonce','confirm','items'].includes(k)))stale()
     const origin=()=>rt.botOf(chat)?rt.chatOf(chat):rt.roomOf(chat)&&!rt.roomHasImOrigin?.(chat)?rt.sessionOfRoom(rt.roomOf(chat)):null
     const sid=origin(),service=getService()
@@ -75,7 +75,13 @@ export function routineMentions(rt,getService,redact,kit,now=Date.now){
     const refs=selected(req.items),key=batchKey([chat,sid],refs)
     const resolve=(entries,[id,revision])=>{
       const row=entries.get(id)
-      if(!row||row.revision!==revision)stale()
+      if(!row||row.revision!==revision){
+        // Only preflight errors reach the renderer. The loop after reservation
+        // maps later changes to a stopped batch with an exact sent count.
+        throw Object.assign(Error('Review task selections again.'),{
+          code:'bot/stale',details:{taskPicksRejected:true}
+        })
+      }
       return row
     }
     if(action==='mention-preview'){
@@ -89,7 +95,8 @@ export function routineMentions(rt,getService,redact,kit,now=Date.now){
       offers.set(clientNonce,{sid,key,until:now()+300000})
       return {rows,clientNonce}
     }
-    if(req.confirm!==true||typeof nonce!=='string'||!/^[\da-f-]{36}$/.test(nonce))stale()
+    const status=action==='mention-status'
+    if((status?req.confirm!==undefined:req.confirm!==true)||typeof nonce!=='string'||!/^[\da-f-]{36}$/.test(nonce))stale()
     return rt.hivePageStore().withReceipts(async db=>{
       guard()
       // Never extend a replay. A crash during a DSH call leaves an explicit unknown.
@@ -99,6 +106,9 @@ export function routineMentions(rt,getService,redact,kit,now=Date.now){
         if(prior.batch!==key)stale()
         return {sent:prior.sent,state:prior.state}
       }
+      // Read the exact prior batch inside the same queue. A lookup can never
+      // redeem an outstanding offer, including if the original packet was lost.
+      if(status)return {sent:0,state:'missing'}
       const offer=offers.get(nonce)
       offers.delete(nonce)
       if(!offer||offer.key!==key||offer.until<=now())stale()

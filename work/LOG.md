@@ -3588,3 +3588,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/transcript/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/transcript/checks.txt)含 139 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 38 项部分覆盖、50 项待核。跨段真实长历史、跨端、实际断网和 Windows 桌面仍待验。
 
 [长回复与翻页草稿 PR #133](https://github.com/CrepuscularIRIS/Hivebot/pull/133) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/133/checks) · [实现 87beb05f](https://github.com/CrepuscularIRIS/Hivebot/commit/87beb05f9f74740813ebc106700c32b8aecd747b)
+
+### 2026-12-26 · M1 / M4 · 发送恢复和任务回执
+
+- [Linux 试用、对照与回退](p10-product-polish/send-recovery/README.md)沿用 #133 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。保留 DS-Bot 发送卡、附件、请求号和文字草稿，按会话恢复任务选择。重新执行仍需确认。
+- [旧版](p10-product-polish/send-recovery/before.txt)重开丢失回执入口。[本版](p10-product-polish/send-recovery/run.txt)核对原请求不触发执行，回退复开仍各一份。[弹窗重试](p10-product-polish/send-recovery/retry.txt)两个同名任务各一次。另验取消、任务被改、普通消息和同元数据附件。修正执行前拒绝时误报投递待确认。
+- [构建](p10-product-polish/send-recovery/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/send-recovery/checks.txt)含 145 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 39 项部分覆盖、49 项待核。真实断网、系统输入法、多窗口并发、跨端、真实模型与 Windows 桌面待验。

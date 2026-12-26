@@ -71,3 +71,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/edits" instructions "$HOME/.local/opt/hiv
 # 可选模型回归需要 #127，旧版必须还没有输入框模型菜单
 bash "$p/inbox/replay.sh" "$app" "$out/models" chat-model rollback "$HOME/.local/opt/hivebot-helper-panel-v3"
 ```
+
+[资料与指令历史草稿 PR #129](https://github.com/CrepuscularIRIS/Hivebot/pull/129) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/129/checks) · [实现 42e0eac6](https://github.com/CrepuscularIRIS/Hivebot/commit/42e0eac6d33f906b783ae008c6f067f063b9c068)

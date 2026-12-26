@@ -3554,3 +3554,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [试用、操作和回退](p10-product-polish/bot-instructions/README.md)沿用 #128 的基线。固定 Rakazo ed5775f、DS-Bot 0.4.15、内嵌 DSH latest 0.3.0-rc.5。保留原生头像、标签和名称，独立简介复用上游更新函数。指令支持最近 20 版、差异与全文、过期保护、恢复与撤销。
 - [隔离桌面](p10-product-polish/bot-instructions/run.txt)核对资料、上传并移除合成照片、旧草稿冲突、回退 #128、重启及新分段。22 次真实服务写入保留 20 版，淘汰和其他 Bot 的版本均被拒绝。纠正仅看首条系统消息的误判，按 DSH 的最新身份替换提示核对模拟网关请求。发送前断言标题，防止点到侧栏另一项。[模型回归](p10-product-polish/bot-instructions/model.txt)按脚本指定的 #127 回退版通过。
 - [构建](p10-product-polish/bot-instructions/build.txt)通过 728 项，跳过 Windows 专用探测。[检查](p10-product-polish/bot-instructions/checks.txt)通过 Node 125、Python 7、文档 42，含安装版路由拒绝测试。88 项中 33 项部分、55 项待核，未证明真实模型遵从度、邮箱服务、跨端或 Windows 桌面。
+
+[资料与指令历史草稿 PR #129](https://github.com/CrepuscularIRIS/Hivebot/pull/129) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/129/checks) · [实现 42e0eac6](https://github.com/CrepuscularIRIS/Hivebot/commit/42e0eac6d33f906b783ae008c6f067f063b9c068)

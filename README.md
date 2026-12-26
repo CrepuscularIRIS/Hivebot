@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routine-mentions/README.md)。在 DS-Bot 聊天框输入 `@` 和任务名前几个字，选中一项或多项定时任务，按发送后核对接收方和指令。只选任务时不会发空消息。附带的正文留在当前会话，任务结果回到各自的 Bot。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routine-events/README.md)。在 DS-Bot 的「电脑 → 定时任务」展开私聊任务，点「MCP 事件」，选择已授权的事件源和筛选条件。可用本地示例验证构建失败如何触发聊天回复。默认关闭。
+
+**[聊天框提及任务](work/p10-product-polish/routine-mentions/README.md)**　在 DS-Bot 聊天框输入 `@` 和任务名前几个字，选中一项或多项定时任务，按发送后核对接收方和指令。只选任务时不会发空消息。附带的正文留在当前会话，任务结果回到各自的 Bot。
 
 **[页面运行任务](work/p10-product-polish/page-routines/README.md)**　在私聊动态页面点「编辑 → 添加任务按钮」，可选择同一 Bot 的定时任务。保存后每次运行都需要在桌面确认，回复留在原会话。
 

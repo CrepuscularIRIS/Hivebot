@@ -3424,3 +3424,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - routines.listForMentions 和 threads.sendWithRoutines 有本机部分证据。调度与消息分步发送，中途失败保留已投递记录，无法跨服务原子提交。任务接口 9/11 部分，尚缺 MCP 事件服务器和类型。全量仍为 88 项中 22 项部分、66 项待核，Windows 桌面与外部验收未完成。
 
 [聊天框任务提及草稿 PR #113](https://github.com/CrepuscularIRIS/Hivebot/pull/113) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/113/checks) · [实现 6ba02cca](https://github.com/CrepuscularIRIS/Hivebot/commit/6ba02ccae491a1c801e973d046fca6e0ff915311)
+
+### 2026-12-26 · M4 MCP 事件触发
+
+- [安装、五分钟演示、实测和回退](p10-product-polish/routine-events/README.md) · [任务接口](p10-product-polish/routines/routes.tsv)。DS-Bot 0.4.15，npm latest DSH 0.3.0-rc.5，Pstack v1。沿用 DS-Bot 的插件授权和任务界面、Rakazo 的事件协议和筛选逻辑。只在用户启用后检查，匹配时向 DSH 私聊任务额外投递，保留定时计划。
+- 首版发现插件冷启动未挂载时误报权限不足、高级筛选框过高。新版按已有授权加载，收窄表单。回放服务补齐工具缓存字段，原生插件保存断言改为校验字段清空。空 HOME 隔离 Linux 桌面上，浅色从原生设置添加服务，503 恢复后自动投递，深色手动检查。两轮均核对 401、503、过滤、重复、冷启动、按 Bot 撤权、移除触发。#113 的双任务提及与重启复测通过。未使用日常桌面、音频或真实模型凭据。
+- DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 88、文档 42 通过。routines.mcpEventServers 和 routines.mcpEventTypes 补充本机证据，任务 11/11 条均为部分覆盖。整体 88 项中 22 部分、66 待核，550 条 RPC 清单与固定提交相符。独立事件任务、外部 OAuth、组织权限、并发提交、Windows 桌面实测仍待核。
+
+[MCP 事件触发草稿 PR #114](https://github.com/CrepuscularIRIS/Hivebot/pull/114) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/114/checks) · [实现 792e9f4e](https://github.com/CrepuscularIRIS/Hivebot/commit/792e9f4e2d8f6814d6b9740c746bbadd7bf188bf)

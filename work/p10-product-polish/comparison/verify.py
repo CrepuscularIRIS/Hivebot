@@ -45,7 +45,7 @@ for line in (inbox / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
     require(name in ops and name not in traced and local and remaining, "bad inbox mapping " + name)
     require(proof == "-" or (inbox / proof).is_file(), "missing local evidence " + name)
     traced.add(name)
-require({"threads.stopHelper", "threads.cart", "threads.addCartItem", "threads.clearCart", "artifacts.markUp", "threads.skipImage", "threads.exportMarkdown", "threads.clear", "threads.snooze", "search.query", "bots.archive", "groups.archive"} <= traced,
+require({"models.list", "models.credentials", "bots.get", "bots.update", "threads.stopHelper", "threads.cart", "threads.addCartItem", "threads.clearCart", "artifacts.markUp", "threads.skipImage", "threads.exportMarkdown", "threads.clear", "threads.snooze", "search.query", "bots.archive", "groups.archive"} <= traced,
         "incomplete inbox mapping")
 print("inbox RPCs traced", len(traced))
 page_ops = {op for op in ops if op.startswith(('pages.', 'pageApps.', 'pageReviews.'))
@@ -94,7 +94,7 @@ domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', 
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

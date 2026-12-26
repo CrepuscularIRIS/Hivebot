@@ -31,6 +31,10 @@ jobs:
       - run: node --test integrations/rakazo/roster.test.mjs
       - run: node --test integrations/rakazo/message-pins.test.mjs
       - run: node --test integrations/rakazo/pages.test.mjs integrations/rakazo/chat-pages.test.mjs
+      - run: node --test integrations/rakazo/page-ask.test.mjs
+      - run: node --check work/p10-product-polish/page-ask/compare.mjs
+      - run: node --check work/p10-product-polish/page-ask/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/page-ask/replay.py
       - run: node --check work/p10-product-polish/chat-pages/compare.mjs
       - run: node --check work/p10-product-polish/chat-pages/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/chat-pages/replay.py

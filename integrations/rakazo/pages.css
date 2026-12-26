@@ -45,3 +45,11 @@
 .hv-page-actions .hv-page-card{min-width:0}
 .hv-page-actions .bt-tool{flex:none}
 .hv-page-actions .bt-tool svg{width:16px;height:16px}
+.hv-ask{margin-top:12px}
+.hv-ask>div{display:grid;gap:9px;border-top:1px solid var(--bt-line);padding-top:12px}
+.hv-ask>div>div{display:flex;gap:6px;justify-content:end;flex-wrap:wrap}
+.hv-ask button{justify-self:start}
+.hv-ask small,.hv-ask span,.hv-page-later{color:var(--bt-ink-2)}
+.hv-ask p{white-space:pre-wrap;max-height:28vh;overflow:auto}
+.hv-page-later{display:flex;align-items:center;gap:6px;margin-block:6px;white-space:normal}
+.hv-page-later svg{width:14px;height:14px;flex:none}

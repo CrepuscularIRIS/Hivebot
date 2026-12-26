@@ -46,3 +46,31 @@ test('Hivebot save_page resolves the DSH agent, never a model-supplied owner',as
   rt.state.rooms.r1.members=['chief']
   assert.ok((await invoke('member',{pageId:b.pageId})).error)
 })
+
+test('Hivebot requires current interactive page, local consent and the same bot recipient',async t=>{
+  const {rt,tool,send,call}=await rosterFixture(t)
+  const source='const App = () => <Page title="Plan"><Button label="Ask" onClick={() => askBot("Next?")} /></Page>;\nexport default App;\n'
+  const create=async(id,source)=>JSON.parse(await tool('save_page').execute({title:'Plan',source},{agent:{id}}))
+  const {pageId}=await create('writer',source)
+  const preview={op:'ask-preview',pageId,expected:1,index:0,text:'Next?'}
+  const ask=req=>call('reply-pages',req)
+  const privatePage=await send('reply-pages',{op:'new',title:'Standalone',text:source})
+  for(const args of [{pageId:privatePage.id},{pageId:(await create('writer','ordinary text')).pageId},
+    {expected:2},{index:1},{text:'instead'}])assert.equal((await ask({...preview,...args})).ok,false)
+  const info=await send('reply-pages',preview)
+  assert.equal(info.bot,rt.botOf('writer').name)
+  const confirm={op:'ask-send',clientNonce:info.clientNonce,pageId}
+  assert.equal((await ask(confirm)).ok,false)
+  for(const op of ['ask-preview','ask-send','ask-status','ask-dismiss']){
+    const remote=await rt.channelCall('reply-pages',{...preview,...confirm,op,consent:true},undefined,{remote:true})
+    assert.equal(remote.error?.code,'bot/refused')
+  }
+  await send('reply-pages',{op:'rename',pageId,expected:1,title:'Changed'})
+  assert.equal((await ask({...confirm,consent:true})).ok,false)
+  rt.groupOwners.set('member',{botId:'editor',roomId:'r1'})
+  const other=rt.botOf('chief').name
+  const injected='Next? @'+other
+  const group=await create('member',source.replace('Next?',injected))
+  assert.ok(group.pageId)
+  assert.equal((await ask({...preview,pageId:group.pageId,text:injected})).ok,false)
+})

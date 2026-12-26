@@ -62,7 +62,7 @@ export function reachable(row,scope){
 }
 export const pageSpec={
   name:'save_page',
-  description:'Save a local page for this chat using title and source (plain text or fenced chart JSON, no JSX). Use list or read by pageId. To update, read first and supply pageId and version. Never publish. Include the returned Markdown page link in your reply.',
+  description:'Save a local page for this chat using title and source (plain text, fenced chart JSON, or literal Page Kit Ask buttons. Use help for syntax). Use list or read by pageId. To update, read first and supply pageId and version. Never publish. Include the returned Markdown page link in your reply.',
   parameters:{
     title:{type:'string',description:'Page title (up to 200 characters)'},
     source:{type:'string',description:'Full source. Plain text with optional fenced chart JSON using a barY mark.'},
@@ -76,7 +76,7 @@ export const pageSpec={
 }
 export function agentOp(db,links,args,scope){
   if(Object.keys(args).some(k=>!Object.hasOwn(pageSpec.parameters,k)))throw Error('Unsupported page option.')
-  if(args.help===true)return {result:{guide:'Use title and source. Optional chart: \x60\x60\x60chart\n{"spec":{"marks":[{"type":"barY","options":{"x":"day","y":"total"}}]},"data":[{"day":"Mon","total":12}]}\n\x60\x60\x60'}}
+  if(args.help===true)return {result:{ask:'For an interactive question use this full source, with literal Text or Button children only: const App = () => <Page title="Plan"><Text>Next steps</Text><Button label="Ask" onClick={() => askBot("Next?")} /></Page>;\nexport default App;\n',guide:'Use title and source. Optional chart: \x60\x60\x60chart\n{"spec":{"marks":[{"type":"barY","options":{"x":"day","y":"total"}}]},"data":[{"day":"Mon","total":12}]}\n\x60\x60\x60'}}
   if(args.list===true){
     const rows=db.prepare('SELECT p.id AS pageId,p.version,v.title,p.updated,c.botId,c.groupId FROM pages p JOIN page_chat c ON c.page=p.id '+
       'JOIN versions v ON v.page=p.id AND v.version=p.version ORDER BY p.updated DESC,p.id DESC').all().filter(r=>reachable(r,scope))

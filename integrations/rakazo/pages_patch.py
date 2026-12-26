@@ -7,9 +7,10 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
+    shutil.copy(HERE / 'page-buttons.mjs', client)
     for dest in (client, host):
         (dest / 'upstream').mkdir(exist_ok=True)
         shutil.copy(HERE / 'upstream/page-reference.mjs', dest / 'upstream')
@@ -76,15 +77,22 @@ import { defineTool }"""),
     name: 'show_view',"""))
     change(host / 'channel.js',
            ('import { setMessagePin }', """import { pageLibrary } from './reply-pages.mjs'
+import { pageAsks } from './page-ask.mjs'
+import { mentionsIn as pageMentions } from './groups.js'
+import { maskSecrets as maskPageAnswer } from '../shared/secret-mask.js'
 import { replyContent } from './page-source.mjs'
 import { setMessagePin }"""),
            ("'auto-read', 'message-pin'", "'reply-pages', 'auto-read', 'message-pin'"),
            ("  const allowPins = process.env.DS_BOT_APP === '1'", """  const allowPins = process.env.DS_BOT_APP === '1'
+  const askPage=pageAsks(rt,pageMentions,maskPageAnswer)
   let library
   rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease))"""),
+           ("            delivered = await rt.sendUser({", """            if (meta?.validatePageAsk) await meta.validatePageAsk()
+            delivered = await rt.sendUser({"""),
            ("        case 'message-pin':", """        case 'reply-pages': {
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
+          if (typeof body.op==='string' && body.op.startsWith('ask-')) return ok(await askPage(body))
           return ok(await rt.hivePageStore().request(body,rt.teamWriteLease()))
         }
         case 'message-pin':"""),

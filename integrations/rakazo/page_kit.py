@@ -42,5 +42,6 @@ def stage(host, checkout):
             f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
+            'Hivebot records.js adds a Record details button to the desktop-only RecordEditor.\n'
             'The desktop supplies a local theme and a restricted set of host actions.\n'
         )

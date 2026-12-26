@@ -7,10 +7,11 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'collections-ui.js', client)
+    shutil.copy(HERE / 'record-details.js', client)
     shutil.copy(HERE / 'page-buttons.mjs', client)
     for dest in (client, host):
         (dest / 'upstream').mkdir(exist_ok=True)

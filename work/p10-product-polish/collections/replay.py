@@ -89,7 +89,7 @@ def first(p, root):
     expect(form).to_be_visible()
     expect(form.locator("select")).to_have_value("done")
     form.locator("input").first.fill("Ready to ship")
-    click(p, form.locator(".rk-form-end button"))
+    click(p, form.get_by_role("button", name="Save", exact=True))
     expect(box.locator(".rk-board-card")).to_contain_text("Ready to ship")
     click(p, box.get_by_text("Calendar", exact=True))
     expect(box.locator(".rk-cal-chip")).to_contain_text("Ready to ship")

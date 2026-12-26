@@ -3376,3 +3376,11 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 [本机集合草稿 PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/107/checks) · [实现 0fa1cd17](https://github.com/CrepuscularIRIS/Hivebot/commit/0fa1cd1707b51787a034cf66349dde758ac11913)
 
 同轮复查上游 packages/db/src/artifacts/collection-reads.ts 后，[分页修正 41e91925](https://github.com/CrepuscularIRIS/Hivebot/commit/41e919257c8d218f5a64d181a101584f743c7406) 将每批 100 条和单 ID 改为 500 条和创建时间加 ID。原版 501 条同时间夹具、安装版 503 条写入跨页去重、限流及升级回退通过。重建为 hivebot-collections-v2，重新走通浅色桌面全流程。[复验记录](p10-product-polish/collections/README.md)与 [PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) 保留初版和修正版的证据边界。
+
+### 2026-12-26 · M3 · 集合记录关联、详情与本机活动
+
+[安装、演示、证据与回退](p10-product-polish/record-links/README.md) · [接口缺口](p10-product-polish/collections/routes.tsv)。继续使用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 和 Rakazo ed5775f。增加原生关联菜单和详情，在固定集合模板中复用原版记录选择器。页面和 Bot 不获得反向链接或活动数据。双向查询和活动投影用原函数加模拟 Prisma 行对照 SQLite，仅记录本机实际操作。
+
+隔离显示、空 HOME、静音 Linux 实走浅色与深色的关联、跳转、改名、取消删除、重启和确认解除。另回归集合建表、看板拖放、授权、撤销、归档和恢复。临时库从 #107 升级、回退修改标题、再升级，关联保留且授权失效。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 471 通过，适配 65 通过，文档 42 通过。集合 10/10、页面 13/30 有部分本机证据。550 条 RPC 清单一致。跨成员权限、远端来源、跨端同步、Windows 桌面和独立复查待验。
+
+[记录关联草稿 PR #108](https://github.com/CrepuscularIRIS/Hivebot/pull/108) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/108/checks) · [实现 205dba02](https://github.com/CrepuscularIRIS/Hivebot/commit/205dba0255a3be9b257ca83f7b54ea4bd36aaebb)

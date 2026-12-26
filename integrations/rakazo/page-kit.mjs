@@ -48,7 +48,7 @@ function themeCss(palette){
 }
 
 export function pageKit(base=assets){
-  let api,runtime,server,opening,closed=false
+  let api,runtime,records,server,opening,closed=false
   const lib=()=>api??=require(fileURLToPath(new URL('compiler.cjs',base)))
   const lists=collections(lib)
   const path='/viewer/'+randomBytes(24).toString('base64url')
@@ -115,12 +115,12 @@ export function pageKit(base=assets){
           if(lib().PageStateSchema.safeParse(saved).success)state=saved
         }catch{}
       }
-      runtime??=get(base,'runtime.js')
-      const html=lib().pageViewerDocument({runtime,code:checked.code,theme,state,ask,lists:!!access.ticket,reply:latest&&!!page.botId,
+      const script=page.managed?(records??=get(base,'records.js')):(runtime??=get(base,'runtime.js'))
+      const html=lib().pageViewerDocument({runtime:script,code:checked.code,theme,state,ask,lists:!!access.ticket,reply:latest&&!!page.botId,
         lang:req.lang==='zh'?'zh':'en',errorTitle:req.lang==='zh'?'页面无法运行':'Page could not run'})
       const guard='<meta name="referrer" content="no-referrer">'+
         '<script>addEventListener("submit",e=>e.preventDefault(),true);addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(a&&!a.getAttribute("href").startsWith("#"))e.preventDefault()},true)</script>'
-      return {...access,url:await shell(),ask,document:guard+html.replace('</head>',()=>themeCss(req.palette)+'</head>')}
+      return {...access,url:await shell(),ask,document:guard+html.replace('<html','<html lang="'+(req.lang==='zh'?'zh':'en')+'"').replace('</head>',()=>themeCss(req.palette)+'</head>')}
     },
     save(db,page,req,check){
       if(!isKit(page)||page.version!==req.expected||page.selected!==page.version)

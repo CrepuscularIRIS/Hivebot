@@ -122,3 +122,23 @@ test('Hivebot list access ends on disconnect, and neither remote nor bot accepts
   await run({...token,op:'lists-close'})
   assert.equal((await call('reply-pages',{...token,op:'lists-read'})).ok,false)
 })
+
+test('Hivebot activity stays inside desktop details, isolated from page frames, remote clients and bots',async t=>{
+  const {rt,send,tool}=await rosterFixture(t)
+  const run=body=>send('reply-pages',body)
+  const {id}=await run({op:'collections',action:'create',name:'Queue'})
+  const page={pageId:id,expected:1,version:1}
+  const {ticket}=await run({...page,op:'collection-view'})
+  const {record}=await run({...page,ticket,source:'items',op:'lists-write',
+    change:{kind:'create',clientNonce:'local-only',values:{title:'Prepare'}}})
+  const request={op:'collections',action:'record',id,recordId:record.id}
+  const {activities}=await run(request)
+  assert.equal(activities.length,1)
+  assert.equal(activities[0].kind,'create')
+  const denied=await rt.channelCall('reply-pages',request,undefined,{remote:true})
+  assert.equal(denied.error?.code,'bot/refused')
+  const result=JSON.parse(await tool('save_page').execute(request,{agent:{id:'writer'}}))
+  assert.ok(result.error)
+  const read=await run({...page,ticket,source:'items',op:'lists-read'})
+  assert.ok(!JSON.stringify(read).includes(activities[0].sourceId))
+})

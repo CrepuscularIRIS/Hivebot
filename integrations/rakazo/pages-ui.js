@@ -318,7 +318,7 @@ function AskButton({page,part,actions,finish}){
 
 // Only the stock, opaque viewer shell can speak for this frame. Its nested
 // document never receives a DS endpoint, host token, or another page's state.
-function KitFrame({page,actions,close}){
+function KitFrame({page,actions,close,onDetails}){
   const frame=useRef(null),used=useRef(null),loaded=useRef(false),asking=useRef(false)
   const [view,display]=useState(null),[error,report]=useState(''),[height,resize]=useState(260)
   const [request,ask]=useState(null),[saved,status]=useState('')
@@ -404,6 +404,16 @@ function KitFrame({page,actions,close}){
       if(typeof data.id!=='string'||!data.id||data.id.length>64)return
       if(data.type==='rakazo-page:list' && view.ticket){
         const respond=(ok,value)=>{if(active)send({type:'rakazo-page:list-answer',id:data.id,ok,...(ok?{result:value}:{error:value})})}
+        // Only the desktop's fixed template can ask to open an outer panel.
+        // No details (including backlinks) are posted into either sandbox.
+        if(data.read?.details!==undefined){
+          if(page.managed&&onDetails&&fresh&&data.id==='record-details'&&data.source==='items'&&
+             data.change===undefined&&typeof data.read.details==='string'&&/^[a-f0-9]{32}$/.test(data.read.details)){
+            used.current=data.gesture
+            onDetails(data.read.details)
+          }
+          return
+        }
         const write=data.change!==undefined
         if(typeof data.source!=='string'||write===(data.read!==undefined)||write&&!fresh){
           respond(false,l('Click again to confirm this edit.','请再次点击确认更改。'));return

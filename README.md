@@ -1,6 +1,6 @@
 # Hivebot
 
-**Linux 当前试用版**　[集合安装、演示和回退](work/p10-product-polish/collections/README.md)。打开「电脑 → 集合」，新建带状态和日期的集合，即可在表格、列表、看板和日历中查看同一批记录。此流程不需要模型密钥。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/record-links/README.md)。打开「电脑 → 集合」，可以在[表格、列表、看板和日历](work/p10-product-polish/collections/README.md)中跟踪任务。用「关联集合」给任务选负责人，再从「记录详情」跳到负责人名下查看关联任务。此流程不需要模型密钥。
 
 **动态页面**　[动态页面安装、试用和回退](work/p10-product-polish/page-kit/README.md)。可切换报表周期、填写表单、确认后提问、把页面引用放进草稿。只在可信页面填写非敏感数据。
 

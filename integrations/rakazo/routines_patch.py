@@ -7,6 +7,47 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
+    for name in ('event-source.mjs','routine-events.mjs'):
+        shutil.copy(HERE / name, host)
+    shutil.copy(HERE / 'routine-event-ui.js', client)
+    change(host / 'plugins/index.js',
+           ("  rt.plugins = {", """  // Only already activated, non-slot MCP servers available to this bot.
+  // The private config stays inside the host. Recheck it before every fetch.
+  rt.prepareHiveEvents=async(botId,serverId)=>{
+    if(stopped||isReadOnly()||!rt.botOf(botId))return
+    const store=pluginStore()
+    const pending=Object.entries(store.enabled).some(([id,enabled])=>{
+      if(enabled!==true||(serverId&&id!==serverId)||own(store.offFor,id)?.includes(botId)||
+        activeMounts.has('plugin:'+id))return false
+      const entry=findKnownEntry(id)
+      return entry?.kind==='mcp'&&!entry.slot&&(entry.install?.mcp??entry.mcp)?.transport==='streamable-http'
+    })
+    if(pending)await reconcileAll()
+  }
+  rt.hiveEventSources=botId=>{
+    if(stopped||isReadOnly()||!rt.botOf(botId))return []
+    const store=pluginStore(),sources=[]
+    for(const [id,enabled] of Object.entries(store.enabled)){
+      if(enabled!==true||own(store.offFor,id)?.includes(botId))continue
+      const mount=activeMounts.get('plugin:'+id)
+      if(mount?.kind!=='mcp')continue
+      const entry=findKnownEntry(id)
+      const raw=entry?.install?.mcp??entry?.mcp
+      if(entry?.slot||entry?.kind!=='mcp'||raw?.transport!=='streamable-http')continue
+      try{
+        const config=resolveMcpRuntimeConfig(id,raw)
+        if(fingerprint(config)!==mount.configHash)continue
+        const url=new URL(config.url)
+        if(url.username||url.password||url.hash||!(url.protocol==='https:'||
+          (url.protocol==='http:'&&['127.0.0.1','[::1]'].includes(url.hostname))))continue
+        const refs=extractSecretRefs({...raw.headers,url:raw.url},'event')
+        const secrets=refs.map(key=>rt.secretValue?.(key.split(':').at(-1))).filter(Boolean)
+        sources.push({id,name:entry.name,revision:mount.configHash,config:{...config,secrets}})
+      }catch{}
+    }
+    return sources
+  }
+  rt.plugins = {"""))
     shutil.copy(HERE / 'routines.mjs', host)
     shutil.copy(HERE / 'routine-mentions.mjs', host)
     shutil.copy(HERE / 'routine-chips.js', client)
@@ -18,12 +59,13 @@ def apply(client, change):
           await rt.load()
           const lease=rt.teamWriteLease()
           await rt.loadSecrets()
+          if(body.action?.startsWith?.('event-')) return ok(await rt.hiveEvents.call(body,()=>rt.assertTeamWriteLease(lease)))
           if(body.action?.startsWith?.('mention-')) return ok(await rt.hiveMentions(body,()=>rt.assertTeamWriteLease(lease)))
           return ok(await rt.hiveRoutine(body,()=>rt.assertTeamWriteLease(lease)))
         }
         case 'schedules':"""))
     change(host / 'schedules.js',
-           ("import { defineTool }", "import { routineMentions } from './routine-mentions.mjs'\nimport { maskSecrets as maskRoutineSecrets } from '../shared/secret-mask.js'\nimport { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
+           ("import { defineTool }", "import { routineEvents } from './routine-events.mjs'\nimport { routineMentions } from './routine-mentions.mjs'\nimport { maskSecrets as maskRoutineSecrets } from '../shared/secret-mask.js'\nimport { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
            ("const TIMING_KINDS = { at:", "const TIMING_KINDS = { cron:'cron', at:"),
            ("  switch (when?.kind) {", """  switch (when?.kind) {
     case 'cron': {
@@ -33,7 +75,16 @@ def apply(client, change):
     }"""),
            ("      const selector = selectorOf(body.when)", """      if (body.when?.kind==='cron' && (meta?.remote||process.env.DS_BOT_APP!=='1')) throw refused('Desktop only')
       const selector = selectorOf(body.when)"""),
-           ("  const endpoints = {", """  rt.hiveMentions=routineMentions(rt,()=>service,maskRoutineSecrets)
+           ("        await service.edit({ id: body.id, action: 'delete' })", """        await service.edit({ id: body.id, action: 'delete' })
+        await rt.hiveEvents?.forget(body.id)"""),
+           ("  const endpoints = {", """  rt.hiveEvents=routineEvents(rt,()=>service,maskRoutineSecrets)
+  if(process.env.DS_BOT_APP==='1'&&typeof ctx.effect==='function'){
+    ctx.effect(()=>{
+      rt.hiveEvents.start()
+      return ()=>rt.hiveEvents.dispose()
+    },'Hivebot: authorized MCP event checks')
+  }
+  rt.hiveMentions=routineMentions(rt,()=>service,maskRoutineSecrets)
   rt.hivePageRoutine=pageRoutines(rt,()=>service,teamTask)
   rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
     ? isScheduleChangeNotice(message) : isContextOnlySource(message.source)

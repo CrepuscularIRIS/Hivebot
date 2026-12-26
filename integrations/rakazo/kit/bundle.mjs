@@ -53,7 +53,9 @@ await build({...common,entryPoints:['packages/core/src/calendar/local-day.ts'],
 const definitions=readFileSync('packages/db/src/artifacts/collections.ts','utf8')
 const fields=definitions.match(/export const DEFAULT_CALENDAR_FIELDS: CollectionField\[\] = (\[[\s\S]*?\n\]);/)
 assert.ok(fields,'Review the system calendar fields')
+await import('./event-bundle.mjs')
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
+  "export * from './event-entry.ts'",
   'export const DEFAULT_CALENDAR_FIELDS = '+fields[1],
   "export {buildComposerMentionOptions, resolveComposerSendPlan} from './packages/core/src/composer/composer-mentions.ts'",
   "export {routineRunAt,routineRunLateness,formatCompactDuration,routineHistoryPage} from './packages/core/src/routines/routine-runs.ts'",

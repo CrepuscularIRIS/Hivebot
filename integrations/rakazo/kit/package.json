@@ -7,6 +7,7 @@
     "@orpc/contract": "1.17.4",
     "croner": "10.0.1",
     "esbuild": "0.28.2",
+    "eventsource-parser": "3.1.1",
     "lucide-react": "1.70.0",
     "react": "19.3.1",
     "react-dom": "19.3.1",

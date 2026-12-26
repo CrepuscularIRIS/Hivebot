@@ -61,6 +61,12 @@ jobs:
       - run: node --check work/p10-product-polish/collections/compare.mjs
       - run: node --check work/p10-product-polish/collections/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
+      - run: node --test integrations/rakazo/event-source.test.mjs
+      - run: node --check integrations/rakazo/routine-events.mjs
+      - run: node --check integrations/rakazo/routine-event-ui.js
+      - run: node --check integrations/rakazo/kit/event-bundle.mjs
+      - run: node --check work/p10-product-polish/routine-events/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/routine-events/replay.py work/p10-product-polish/routine-events/demo.py
       - run: node --test integrations/rakazo/routine-mentions.test.mjs
       - run: node --check integrations/rakazo/routine-chips.js
       - run: node --check work/p10-product-polish/routine-mentions/verify.mjs
@@ -78,6 +84,7 @@ jobs:
           out=$(mktemp -d)
           PYTHONPATH=integrations/rakazo python3 -B -c 'import page_kit as kit, sys; kit.stage(kit.Path(sys.argv[1]), None)' "$out"
           node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/routine-events/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/routine-mentions/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/page-routines/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/collections/verify.mjs "$out/upstream/page-kit"

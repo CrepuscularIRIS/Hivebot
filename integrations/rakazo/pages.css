@@ -133,3 +133,13 @@
 .hv-run[data-run-state=running]>div:first-child span{color:var(--bt-accent,var(--bt-ink))}
 .hv-run[data-run-state=failed]>div:last-child{flex-basis:100%;justify-content:space-between}
 .hv-mention-review p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;margin:4px 0 8px}
+.hv-event-form,.hv-event-form fieldset{display:grid;gap:12px;min-width:0;overflow-wrap:anywhere}
+.hv-event-form small{color:var(--bt-ink-2);white-space:pre-wrap}
+.hv-event-form fieldset{padding:0;border:none;margin:0}
+.hv-event-field{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.hv-event-field>*{min-width:0;max-width:62%}
+.hv-event-form summary{cursor:pointer;color:var(--bt-accent)}
+.hv-event-form details[open] .hv-event-field{margin-top:8px}
+.hv-event-form textarea{resize:vertical;height:4.6em;min-height:4em;margin:0;font-family:monospace;font-size:13px}
+.hv-event-form code{overflow-wrap:anywhere;white-space:pre-wrap}
+@media(max-width:540px){.hv-event-field{flex-direction:column;align-items:stretch;gap:4px}.hv-event-field>*{max-width:none}}

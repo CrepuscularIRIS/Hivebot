@@ -1,0 +1,4 @@
+PASS original protocol, JSON + SSE pages, header routing, typed arguments, 401, 503, oversized and wrong ID
+PASS baseline, filter, revoke mid-poll, no access while off, busy retry, automatic redacted delivery
+PASS preceding desktop reopens the same SQLite profile
+PASS cold replay, changed task or source, unknown receipt blocks automatic and manual retry, removal

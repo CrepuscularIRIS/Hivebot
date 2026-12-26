@@ -20,6 +20,11 @@ def stage(host, checkout):
         archive = root / 'sources.tar'
         subprocess.run(['git', '-C', str(checkout), 'archive', '-o', str(archive), PIN,
                         'packages/core/src', 'packages/contracts/src', 'packages/page-kit/src',
+                        'packages/adapters/src/mcp/events/event-protocol.ts',
+                        'packages/adapters/src/mcp/events/event-client.ts',
+                        'packages/adapters/src/mcp/mcp-request-protocol.ts',
+                        'packages/adapters/src/mcp/mcp-param-headers.ts',
+                        'packages/adapters/src/routines/routine-mcp-watch.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
@@ -35,6 +40,7 @@ def stage(host, checkout):
                        cwd=root / 'node_modules/zod', check=True)
         dest = host / 'upstream/page-kit'
         dest.mkdir(parents=True)
+        shutil.copy(HERE / 'kit/event-bundle.mjs', root)
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
         client = host.parent / 'client'
         if client.is_dir():
@@ -46,6 +52,7 @@ def stage(host, checkout):
             f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
+            'Event protocol, discovery, filter and watch logic adapted from packages/adapters and core.\n'
             'local-day.js uses the unmodified upstream calendar date calculations.\n'
             'Hivebot records.js adds a Record details button to the desktop-only RecordEditor.\n'
             'The desktop supplies a local theme and a restricted set of host actions.\n'

@@ -3294,3 +3294,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 群聊点名、电脑审批与文件交付
 
 从[聊天电脑操作 #93](https://github.com/CrepuscularIRIS/Hivebot/pull/93) 5981a38a 分出 codex/rakazo-group-cu。沿用 rc.5 和 Pstack。直接对照固定 Rakazo 的 13 组候选与 11 组光标位置。修复中文句中点名、同一群审批重复显示和历史提示时态。Linux 空 HOME 实测两人同时接单、分别提交同名文件，另一群单人获批操作独立桌面并交回实际导出文件。重启后 3 份文件可读，13 次工具调用未重放。[本轮证据与回退](p10-product-polish/group-cu/README.md)。模型由脚本应答，未验接收方模型、真实输入法、Windows 桌面和远程服务。
+
+### 2026-12-26 · M1 · 群内停止与审批撤销
+
+从[群内点名 #94](https://github.com/CrepuscularIRIS/Hivebot/pull/94) 58da1305 分出 codex/rakazo-stop。对照 Rakazo 的停止范围，复用 DS-Bot 原生停止操作。脚本服务在用户停止后尝试写出三段过期内容，Linux 群聊和重启后均未显示。取消审批后重试仍需授权，拒绝后无窗口图交给模型，两个成员均可继续工作。构建加入两组上游持久化测试。[流程、截图和回退](p10-product-polish/stop/README.md)。后台助手、远程和 Windows 桌面待验。

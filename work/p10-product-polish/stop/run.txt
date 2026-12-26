@@ -1,0 +1,22 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+began ONE Cedar
+began ONE Maple
+attempted STALE ONE Maple
+stream disconnected
+attempted Delivered Cedar
+PASS ONE late chunk attempted after UI acknowledged stop
+began ALL Cedar
+began ALL Maple
+attempted STALE ALL Maple
+stream disconnected
+attempted STALE ALL Cedar
+stream disconnected
+PASS ALL late chunk attempted after UI acknowledged stop
+check list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+PASS stopped member during application permission
+retry list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+retry get_window_state Error: The user did not allow Maple to use Hive Desk.
+PASS another request required fresh consent, denial reached the model without a window image
+PASS continued no stale output, no outstanding approval, one survivor, two new replies
+PASS restart no stale output, no outstanding approval, one survivor, two new replies

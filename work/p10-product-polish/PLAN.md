@@ -6,6 +6,8 @@
 
 **当前 Linux 试用入口**　[群里点名和文件交付](group-cu/README.md)。hivebot-group-cu 复用同一 DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Pstack v1。仅测试时使用本机 litellm/ui-replay，接收方自备模型。[hivebot-agent-cu](agent-cu/README.md) 保留供回退。
 
+**停止操作**　[群内停止、审批撤销与重启复验](stop/README.md)沿用同一 Linux 试用版。
+
 **当前试验基线**　[rc.5 独立升级](rc5/README.md) · DS-Bot 0.4.15 e818174f，内嵌 DSH 0.3.0-rc.5，Node 24.24.0、Cordis 4.2.1、CU 0.28.0、Pstack v1。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。独立 HOME，桌面测试无网关，群聊恢复使用本机 litellm/ui-replay。前版 rc.4 供回退。
 
 **M1 试用**　[原生搜索直达本机桌面与工具](palette/README.md) · [宿主恢复 PR #88](https://github.com/CrepuscularIRIS/Hivebot/pull/88)。沿用 M0 试验基线，暂未切换默认版本。

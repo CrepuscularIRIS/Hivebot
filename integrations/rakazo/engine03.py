@@ -100,7 +100,8 @@ def test(source):
     try:
         for root, opts, files in (
             (app, ['--import', './test/reset-env.mjs'], [f'test/{t}.test.mjs' for t in APP_TESTS]),
-            (source / 'ds-bot', [], [f'test/{t}.test.js' for t in (*TOOL_TESTS, 'at-menu', 'mentions')]),
+            (source / 'ds-bot', [], [f'test/{t}.test.js' for t in (*TOOL_TESTS, 'at-menu', 'mentions',
+                 'group-room-durability-stop', 'group-room-durability-cancel')]),
         ):
             with TemporaryDirectory(prefix='hive-engine-') as home:
                 subprocess.run(['node', *opts, '--test', '--test-force-exit',

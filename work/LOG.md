@@ -3422,3 +3422,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [安装、两分钟演示、实测与回退](p10-product-polish/routine-mentions/README.md) · [任务接口](p10-product-polish/routines/routes.tsv)。沿用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。用 ed5775f 的候选逻辑及发送计划核对同名、纯任务、附正文、仅附文件。首版违反输入框常驻区域限制，已改用原生弹窗和临时提示，未改上游门禁。
 - Linux 空 HOME 双 Xvfb、本地回放模型。深色双任务各一次，浅色正文和文件均在丢回执后重试，原会话各保留一条，重启无重复。群聊组合输入测试初次在 DS-Bot 50 ms 保护期内按 Tab，补拍中间态后实测中文成员、任务变更拦截、重启保留草稿。另修正回放中 Chief 选择器、消息角色与空请求体处理。动态页面旧路径、SQLite 回退读取通过。构建 474 通过，桌面 252 通过、1 项 Windows 专测跳过，适配层 85 通过，文档 42 通过。
 - routines.listForMentions 和 threads.sendWithRoutines 有本机部分证据。调度与消息分步发送，中途失败保留已投递记录，无法跨服务原子提交。任务接口 9/11 部分，尚缺 MCP 事件服务器和类型。全量仍为 88 项中 22 项部分、66 项待核，Windows 桌面与外部验收未完成。
+
+[聊天框任务提及草稿 PR #113](https://github.com/CrepuscularIRIS/Hivebot/pull/113) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/113/checks) · [实现 6ba02cca](https://github.com/CrepuscularIRIS/Hivebot/commit/6ba02ccae491a1c801e973d046fca6e0ff915311)

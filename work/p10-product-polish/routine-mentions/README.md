@@ -75,3 +75,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/file" routine-mentions attachm
 nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/pages" page-routines damaged
 (cd "$d" && sha256sum -c SHA256SUMS)
 ```
+
+[聊天框任务提及草稿 PR #113](https://github.com/CrepuscularIRIS/Hivebot/pull/113) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/113/checks) · [实现 6ba02cca](https://github.com/CrepuscularIRIS/Hivebot/commit/6ba02ccae491a1c801e973d046fca6e0ff915311)

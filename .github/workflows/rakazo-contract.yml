@@ -18,6 +18,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - run: python work/p10-product-polish/comparison/verify.py
       - run: node --test integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs
       - run: node --check integrations/rakazo/local.js
       - run: node --check integrations/rakazo/hive.js

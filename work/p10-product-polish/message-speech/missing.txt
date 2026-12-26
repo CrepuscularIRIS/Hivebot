@@ -1,0 +1,7 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS speech off by default
+CU left 1170 306 ✅ Clicked at (1170.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 1212 408 ✅ Clicked at (1212.0, 408.0) × 1 (delivery_mode=foreground).
+CU left 845 742 ✅ Clicked at (845.0, 742.0) × 1 (delivery_mode=foreground).
+PASS missing offline engine, no sound, speaker released, opened native voice settings

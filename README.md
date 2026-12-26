@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[消息置顶与原文定位](work/p10-product-polish/message-pins/README.md)。把鼠标移到自己的消息旁点图钉，或从回复的「更多」菜单置顶。点会话标题旁的图钉回到原文。
+**Linux 当前试用版**　[选段引用、收藏和朗读](work/p10-product-polish/message-speech/README.md)。选中原文按 Ctrl+L 插入引用。Bot 回复的「更多」菜单可朗读，右键 Bot 可选自动朗读新回复。Ubuntu 本机朗读需要 espeak-ng。
+
+**消息**　[消息置顶与原文定位](work/p10-product-polish/message-pins/README.md)。把鼠标移到自己的消息旁点图钉，或从回复的「更多」菜单置顶。点会话标题旁的图钉回到原文。
 
 **会话管理**　[普通会话排序和拖动入群](work/p10-product-polish/roster/README.md)。拖到群聊后先确认成员和共享目录。右键可恢复按最近活动排序。
 

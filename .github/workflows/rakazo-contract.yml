@@ -30,6 +30,11 @@ jobs:
       - run: node --test integrations/rakazo/sidebar-groups.test.mjs
       - run: node --test integrations/rakazo/roster.test.mjs
       - run: node --test integrations/rakazo/message-pins.test.mjs
+      - run: node --test integrations/rakazo/speech.test.mjs
+      - run: node --check integrations/rakazo/speech-ui.js
+      - run: node --check integrations/rakazo/speech-local.mjs
+      - run: node --check work/p10-product-polish/message-speech/compare.mjs
+      - run: python -m py_compile integrations/rakazo/speech_patch.py work/p10-product-polish/message-speech/replay.py
       - run: node --check integrations/rakazo/message-pin-ui.js
       - run: node --check integrations/rakazo/message-pins-host.mjs
       - run: node --check work/p10-product-polish/message-pins/compare.mjs

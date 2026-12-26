@@ -1,0 +1,6 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 676 280 ✅ Clicked at (676.0, 280.0) × 1 (delivery_mode=foreground).
+CU left 764 382 ✅ Clicked at (764.0, 382.0) × 1 (delivery_mode=foreground).
+group [['playing', 0, 3.384399], ['pause', 3.384399, 3.384399], ['stop', 3.384399, 3.384399], ['ended', 3.384399, 3.384399], ['playing', 0, 3.894331], ['pause', 3.894331, 3.894331], ['stop', 3.894331, 3.894331], ['ended', 3.894331, 3.894331]]
+PASS group Chinese manual read played two complete clips in order and cleared both stop controls

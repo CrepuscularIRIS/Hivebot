@@ -49,7 +49,7 @@
 | skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 待核 | — |
 | inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 待核 | — |
 | rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 待核 | — |
-| message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-pins/README.md |
+| message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |
 | message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |
 | chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |
 | clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 待核 | — |
@@ -62,7 +62,7 @@
 | bot-profile | M1 | 编辑名称、头像、描述，保存和取消后跨页核对 | 待核 | — |
 | bot-instructions | M1 | 指令生效、恢复、旧会话与新会话边界 | 待核 | — |
 | bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 待核 | — |
-| bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 待核 | — |
+| bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 部分 | ../message-speech/README.md |
 | bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
 | bot-archive | M1 | 归档、删除前预览影响、取消操作 | 待核 | — |
 | archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 待核 | — |

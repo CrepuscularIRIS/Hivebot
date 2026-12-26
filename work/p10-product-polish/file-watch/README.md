@@ -84,3 +84,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/dark" file-watch dark
 nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/event" event-only dark
 (cd "$d" && sha256sum -c SHA256SUMS)
 ```
+
+[文件变化监听草稿 PR #116](https://github.com/CrepuscularIRIS/Hivebot/pull/116) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/116/checks) · [实现 b177a7ef](https://github.com/CrepuscularIRIS/Hivebot/commit/b177a7ef8d4152799fed0928431e5829709964c1)

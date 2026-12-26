@@ -3448,3 +3448,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 首版实测发现变化摘要已生成但写回投递次数时误用间隔变量，界面显示 0 和误导提示。[修复前后对照](p10-product-polish/file-watch/delivery-fix.txt)。空 HOME 隔离桌面复验深色手动、浅色真实五分钟自动检查，均只投递一次。重启保留回执、改选、暂停、删除通过。旧 MCP 事件与每日任务重跑通过。使用本机回放模型，未触碰登录桌面的快捷键、音频或输入法。
 - 暂停后在 #115 宿主打开同一测试库再切回，回执保留，无额外调用。自动检查覆盖过期确认、替换工作目录、路径越界、远程拒绝、两千个文件阈值与未知回执停发。宿主 474、桌面 252 通过，Linux 跳过 1 项 Windows 原生检查。另有 96 个 Node、5+2 个 Python、42 个文档测试通过。
 - 550 条 RPC、88 项和 20 处路由差异与固定提交一致。88 项中 22 部分、66 待核。Windows 桌面、真实模型、上游完整错误暂停策略及无变化系统消息仍待验。
+
+[文件变化监听草稿 PR #116](https://github.com/CrepuscularIRIS/Hivebot/pull/116) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/116/checks) · [实现 b177a7ef](https://github.com/CrepuscularIRIS/Hivebot/commit/b177a7ef8d4152799fed0928431e5829709964c1)

@@ -3278,3 +3278,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · rc.5 独立引擎升级
 
 继[命令面板 #89](https://github.com/CrepuscularIRIS/Hivebot/pull/89)从 eb614d90 分出 codex/rakazo-rc5。npm latest 改为 0.3.0-rc.5，清除旧锁冲突，核实 383 个锁定版本与 381 个实际安装包，未改默认入口。首次及重启授权检查通过，真实 SIGKILL 3.63 秒重新出现侧栏，真实 CU 复验新版与 rc.4。见[构建、截图与回退](p10-product-polish/rc5/README.md)。
+
+### 2026-12-26 · 接管键盘与原生窗口复验
+
+继[独立升级 #90](https://github.com/CrepuscularIRIS/Hivebot/pull/90)从 354abab6 分出 codex/rakazo-keyboard。在同一 DSH rc.5 上以真实 CU 复现并修复 E03、E04。核验焦点、取消二次确认、仅一条带日期任务落盘、释放后恢复只读。原生窗口另验群目录、受保护目录拒绝、重启和模拟任务追问。[实测与回退](p10-product-polish/keyboard/README.md)记录范围和限制。

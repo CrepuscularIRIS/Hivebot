@@ -122,7 +122,7 @@ def patch_client(client):
     # Native system dialogs may not open on Linux. Keep the in-window browser available too.
     change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
     change(client / 'settings.js', ('app?.teamWorkspaceChanged(answer.team)', "app?.teamWorkspaceChanged(answer.team)\n      window.dispatchEvent(new Event('hive-workspace'))"))
-    for file in ('hive.js', 'rakazo.js', 'progress.mjs', 'local.js', 'shelf.mjs'):
+    for file in ('hive.js', 'rakazo.js', 'progress.mjs', 'local.js', 'shelf.mjs', 'desk-keys.mjs'):
         shutil.copy(HERE / file, client)
     change(client / 'group-settings.js',
            ('import { WorkingFolders }', 'import { FolderMenu, WorkingFolders }'),

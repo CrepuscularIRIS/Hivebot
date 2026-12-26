@@ -22,13 +22,14 @@ jobs:
       - run: python integrations/rakazo/engine03_test.py
       - run: node --check integrations/rakazo/engine03/smoke.mjs
       - run: node --check work/p10-product-polish/local/cu.mjs
-      - run: node --test integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs
+      - run: node --check work/p10-product-polish/keyboard/chord.mjs
+      - run: node --test integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs
       - run: node --check integrations/rakazo/local.js
       - run: node --check integrations/rakazo/hive.js
       - run: node --check integrations/rakazo/rakazo.js
-      - run: python -m py_compile integrations/rakazo/build.py work/p10-product-polish/recovery/recover.py work/p10-product-polish/palette/check.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
+      - run: python -m py_compile integrations/rakazo/build.py work/p10-product-polish/recovery/recover.py work/p10-product-polish/palette/check.py work/p10-product-polish/keyboard/views.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
       - if: runner.os == 'Linux'
-        run: bash -n integrations/rakazo/start.sh && bash -n integrations/rakazo/local-start.sh && bash -n work/p10-product-polish/local/replay.sh && bash -n work/p10-product-polish/palette/cu.sh
+        run: bash -n integrations/rakazo/start.sh && bash -n integrations/rakazo/local-start.sh && bash -n work/p10-product-polish/local/replay.sh && bash -n work/p10-product-polish/palette/cu.sh && bash -n work/p10-product-polish/keyboard/cu.sh
       - if: runner.os == 'Linux'
         run: |
           sudo apt-get update -qq

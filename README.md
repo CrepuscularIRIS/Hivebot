@@ -2,6 +2,8 @@
 
 **Linux 新引擎验证版**　DS-Bot 0.4.15 已接入 DSH 0.3.0-rc.5，可并排安装。参见[安装、测试与回退](work/p10-product-polish/rc5/README.md)和[Rakazo 全量迁移计划](work/p10-product-polish/comparison/PLAN.md)。下方默认演示版仍使用原引擎。
 
+**接管键盘试用**　[本机演示与复验](work/p10-product-polish/keyboard/README.md) · Ctrl+N 新建，Tab 切到日期，Shift+Esc 释放控制。
+
 ## 现场展示 · Hivebot Local（Linux x64）
 
 [19 秒中文实录](work/p10-product-polish/local/style/preview.mp4) · [原生外观适配](work/p10-product-polish/local/style/README.md) · [安装、演示与回退](work/p10-product-polish/local/README.md) · [功能对照和未完成项](work/p10-product-polish/local/SCOPE.md)

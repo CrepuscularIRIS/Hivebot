@@ -1,0 +1,27 @@
+added 1210 packages in 15s
+✓ built in 3.53s
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.050265ms) # SKIP
+ℹ tests 168
+ℹ suites 25
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 21509.235464
+ℹ tests 226
+ℹ suites 0
+ℹ pass 226
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5077.022837
+added 754 packages in 13s
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH verified: 381 packages at 0.3.0-rc.5

@@ -219,6 +219,7 @@ class Desk:
         self.month = self.today.replace(day=1)
         self.page = 0
         self.modal = None
+        self.editor = None
         self.terminal = None
         self.flags = None
         self.appearance()
@@ -249,14 +250,25 @@ class Desk:
 
     def shortcut(self, window, event):
         if event.keyval == Gdk.KEY_Escape:
-            self.dismiss()
+            self.request_close()
+            return True
+        if self.editor and event.keyval in (Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab):
+            controls = [w for w in self.editor["controls"] if w.get_visible() and w.get_sensitive()]
+            back = event.keyval == Gdk.KEY_ISO_Left_Tab or event.state & Gdk.ModifierType.SHIFT_MASK
+            focus = window.get_focus()
+            idx = controls.index(focus) if focus in controls else (0 if back else -1)
+            controls[(idx + (-1 if back else 1)) % len(controls)].grab_focus()
             return True
         if event.state & Gdk.ModifierType.CONTROL_MASK:
             if event.keyval == Gdk.KEY_n:
-                self.edit()
+                if not self.modal:
+                    self.edit()
                 return True
             if event.keyval == Gdk.KEY_s:
-                self.export()
+                if self.editor:
+                    self.editor["submit"]()
+                elif not self.modal:
+                    self.export()
                 return True
         return False
 
@@ -438,13 +450,23 @@ class Desk:
         self.modal.add(inner)
         box = panel(inner, 230, 122, 500, 356, "sheet")
         label(box, title, 26, 20, 385, 40, "title")
-        button(box, "", 440, 20, 36, 36, self.dismiss, "subtle", "window-close", self.t("Close", "关闭"))
+        self.dialog_close = button(box, "", 440, 20, 36, 36, self.request_close, "subtle", "window-close", self.t("Close", "关闭"))
         return box
+
+    def request_close(self):
+        editor = self.editor
+        if editor and not editor["warned"] and editor["value"]() != editor["original"]:
+            editor["warned"] = True
+            editor["error"].set_text(self.t("Unsaved changes. Press Esc again to discard.",
+                                            "有未保存的修改。再按一次 Esc 放弃修改。"))
+            return
+        self.dismiss()
 
     def dismiss(self):
         if self.modal:
             self.modal.destroy()
             self.modal = None
+            self.editor = None
 
     def edit(self, item=None, state=0, date=""):
         t = self.t
@@ -467,6 +489,7 @@ class Desk:
         error = label(box, "", 26, 234, 447, 36, "danger")
 
         def submit(*_):
+            self.editor["warned"] = False
             title, due = (f.get_text().strip() for f in fields)
             if not 0 < len(title) <= 180:
                 return error.set_text(t("Use 1 to 180 characters.", "请输入 1 到 180 个字符"))
@@ -481,8 +504,14 @@ class Desk:
                 self.data["tasks"].insert(0, dict(title=title, date=due, state=state))
             self.finish_edit()
 
+        def changed(*_):
+            self.editor["warned"] = False
+            error.set_text("")
+
         for entry in fields:
             entry.connect("activate", submit)
+            entry.connect("changed", changed)
+        controls = fields.copy()
         if item:
 
             def confirm():
@@ -491,11 +520,21 @@ class Desk:
                     self.finish_edit()
 
                 delete.destroy()
-                button(box, t("Confirm delete", "确认删除"), 20, 284, 138, 42, remove, "danger").show_all()
+                confirmed = button(box, t("Confirm delete", "确认删除"), 20, 284, 138, 42, remove, "danger")
+                controls[-1] = confirmed
+                confirmed.show_all()
+                confirmed.grab_focus()
 
             delete = button(box, t("Delete", "删除"), 20, 284, 96, 42, confirm, "danger")
-        button(box, t("Cancel", "取消"), 264, 284, 96, 42, self.dismiss, "outline")
-        button(box, t("Save", "保存"), 372, 284, 100, 42, submit, "primary")
+        cancel = button(box, t("Cancel", "取消"), 264, 284, 96, 42, self.request_close, "outline")
+        save = button(box, t("Save", "保存"), 372, 284, 100, 42, submit, "primary")
+        controls.extend([save, cancel, self.dialog_close])
+        if item:
+            controls.append(delete)
+        def value():
+            return tuple(field.get_text() for field in fields)
+        self.editor = dict(value=value, original=value(), warned=False, error=error,
+                           controls=controls, submit=submit)
         self.modal.show_all()
         fields[0].grab_focus()
         GLib.idle_add(fields[0].grab_focus)

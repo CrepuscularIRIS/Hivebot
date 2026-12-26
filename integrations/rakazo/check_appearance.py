@@ -1,6 +1,7 @@
 """Run on a private Xvfb display. No app install, network or credentials needed."""
 
 import tempfile
+from types import SimpleNamespace
 from pathlib import Path
 from unittest.mock import patch
 
@@ -35,9 +36,39 @@ with tempfile.TemporaryDirectory() as temp:
                 )
             desk.edit(desk.data["tasks"][0])
             assert desk.modal.get_visible()
-            desk.dismiss()
+            title, date, save, cancel, close, delete = desk.editor["controls"]
+            def key(name, state=0):
+                event = SimpleNamespace(keyval=getattr(notebook.Gdk, "KEY_" + name), state=state)
+                assert desk.shortcut(desk.win, event)
+            for target in (date, save, cancel, close, delete, title):
+                key("Tab")
+                assert desk.win.get_focus() == target
+            key("ISO_Left_Tab")
+            assert desk.win.get_focus() == delete
+            key("Tab")
+            title.set_text("草稿")
+            key("Escape")
+            assert desk.editor["warned"] and title.get_text() == "草稿"
+            key("n", notebook.Gdk.ModifierType.CONTROL_MASK)
+            assert desk.editor["controls"][0] == title
+            date.set_text("2027-02-30")
+            assert not desk.editor["warned"]
+            key("s", notebook.Gdk.ModifierType.CONTROL_MASK)
+            assert desk.editor and desk.editor["error"].get_text()
+            key("Escape")
+            assert desk.editor["warned"]
+            key("Escape")
+            assert desk.modal is None and desk.editor is None
+            assert desk.data["tasks"][0]["title"] != "草稿"
+            desk.edit()
+            desk.editor["controls"][0].set_text("验收")
+            desk.editor["controls"][1].set_text("2027-01-05")
+            key("s", notebook.Gdk.ModifierType.CONTROL_MASK)
+            assert desk.modal is None
+            assert desk.data["tasks"].pop(0) == dict(title="验收", date="2027-01-05", state=0)
         desk.win.destroy()
         print("PASS 8 theme, language and motion combinations × board / notes / calendar and editor")
+        print("PASS editor tab order, draft guard, invalid date, cancel, save")
 
     # Import the same UI code used by the isolated guest, omitting the window manager.
     with (

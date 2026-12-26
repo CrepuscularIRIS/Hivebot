@@ -73,6 +73,8 @@ def desktop(pw, home, run, *, nested=None):
                DS_BOT_SHELL_DATA=str(home / 'shell'), DS_BOT_HOME=str(home / '.ds-bot'),
                DS_BOT_WORKSPACE=str(home / 'workspace'), DS_BOT_TELEMETRY_DISABLED='1',
                DSH_TELEMETRY_DISABLED='1', DSH_LITELLM_API_KEY='offline-fixture',
+               GSETTINGS_BACKEND='memory', NO_AT_BRIDGE='1',
+               PULSE_SERVER='unix:' + str(home / 'run/no-audio'),
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(home / 'run/no-bus'))
     if nested:
         env.update(HIVE_CU_DISPLAY=nested[0], HIVE_CU_AUTH=nested[1])
@@ -83,7 +85,7 @@ def desktop(pw, home, run, *, nested=None):
     log = home / 'log'
     with log.open('w') as output:
         proc = subprocess.Popen([APP / 'dsbot', '--remote-debugging-port=0', '--disable-gpu',
-                                 '--lang=en-US'], cwd=home, env=env, stdout=output, stderr=output)
+                                 '--mute-audio', '--lang=en-US'], cwd=home, env=env, stdout=output, stderr=output)
     browser = None
     try:
         for _ in range(200):

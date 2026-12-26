@@ -5,7 +5,7 @@ here=$(cd "$(dirname "$0")" && pwd)
 app=$(realpath "$1")
 out=$(realpath -m "$2")
 if [[ ${3:-} == inside ]]; then
-  [[ "$DISPLAY" != "$INNER" && "$XAUTHORITY" == /tmp/xvfb-run.*/* && "$INNER_AUTH" == /tmp/xvfb-run.*/* ]]
+  python -B "$here/../quiet-replay/guard.py"
   wmcmd=$(command -v fluxbox || echo "$app/hive-deps/bin/fluxbox")
   tmp=$(mktemp -d)
   HOME="$tmp" LD_LIBRARY_PATH="$app/hive-deps/lib/x86_64-linux-gnu" "$wmcmd" >"$tmp/wm.log" 2>&1 &
@@ -33,9 +33,4 @@ if [[ ${3:-} == inside ]]; then
   exit
 fi
 mkdir "$out"
-unset WAYLAND_DISPLAY DBUS_SESSION_BUS_ADDRESS XDG_CONFIG_HOME XDG_DATA_HOME
-export TMPDIR=/tmp
-xvfb-run -a -s '-screen 0 960x600x24 -nolisten tcp -noreset' bash -c '
-  export INNER=$DISPLAY INNER_AUTH=$XAUTHORITY
-  exec xvfb-run -a -s "-screen 0 1320x860x24 -nolisten tcp" bash "$@"
-' -- "$here/replay.sh" "$app" "$out" inside "${@:3}" 2>&1 | tee "$out/run.txt"
+bash "$here/../quiet-replay/run.sh" bash "$here/replay.sh" "$app" "$out" inside "${@:3}" 2>&1 | tee "$out/run.txt"

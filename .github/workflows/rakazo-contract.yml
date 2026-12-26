@@ -75,5 +75,6 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y python3-tk python3-pil python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fonts-noto-cjk
+          bash work/p10-product-polish/quiet-replay/test.sh
           /usr/bin/python3 integrations/rakazo/local_test.py
           xvfb-run -a /usr/bin/python3 integrations/rakazo/check_appearance.py

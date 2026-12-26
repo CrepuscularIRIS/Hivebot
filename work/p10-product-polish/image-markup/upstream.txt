@@ -1,0 +1,12 @@
+added 35 packages in 18s
+ ✓ render.test.ts > draws marks at the picture's own size, turned upright as it is shown, and leaves the rest 55ms
+ ✓ render.test.ts > keeps a PNG a PNG with every mark numbered 10ms
+ ✓ render.test.ts > keeps a mark's number over a later mark's line that crosses it 7ms
+ ✓ render.test.ts > shrinks a picture that stays over the limit as a JPEG at full size 236ms
+ ✓ render.test.ts > refuses an animated picture, whose marks were placed on one frame 6ms
+ ✓ render.test.ts > refuses bytes that are not a picture as the caller's mistake 1ms
+ ✓ render.test.ts > keeps the numbers of marks placed at one spot all visible, and a pin's true point marked 1ms
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  13:12:08
+   Duration  478ms (tests 85%, transform 9%, import 5%, worker 1%)

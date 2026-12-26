@@ -27,3 +27,4 @@ threads.exportMarkdown	本机侧栏导出私聊与群聊，复用上游格式和
 threads.clear	待核	-	取消不变、删除历史与附件、终止运行、记忆清理、权限与并发
 threads.skipImage	按消息和附件跳过私聊与群聊图片，保留原图	../skip-image/README.md	跨端、外部模型、压缩、来源缺失旧消息
 threads.send	两张图发至私聊和群聊，重启后再上传同一张图	../skip-image/README.md	跨端、并发、断线、附件限制
+artifacts.markUp	本地 DS-Bot 私聊与群聊生成编号副本，与原图及文字成对发送	../image-markup/README.md	跨端产物、共享权限、持久化副本和原消息回复关系

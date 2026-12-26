@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == skip-image ]]; then
+  if [[ ${4:-} == image-markup ]]; then
+    python -uB "$here/../image-markup/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == skip-image ]]; then
     python -uB "$here/../skip-image/images_check.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == media-check ]]; then
     python -uB "$here/../skip-image/attachments.py" "$app" "$out" "${@:5}"

@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { mkdtemp, mkdir, rm } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { tmpdir } from 'node:os'
+import { pathToFileURL } from 'node:url'
 
 const resources = resolve(process.argv[2], 'resources')
 const app = join(resources, 'app')
@@ -86,6 +87,20 @@ async function boot() {
 }
 
 try {
+  const { classify, levelAllows } = await import(pathToFileURL(
+    join(app, 'node_modules/ds-bot/src/host/computer/catalog.js')))
+  for (const method of ['click', 'type_text', 'press_key', 'hotkey']) {
+    const kind = args => classify('cua_driver_native__' + method, args).kind
+    assert.equal(kind({}), 'background')
+    assert.equal(kind({ delivery_mode: 'background' }), 'background')
+    for (const args of [{ foreground: true }, { delivery_mode: 'foreground' },
+      { foreground: false, delivery_mode: 'foreground' }, { delivery_mode: 'unexpected' }]) {
+      assert.equal(kind(args), 'foreground')
+      assert.equal(levelAllows('background', kind(args)), false)
+      assert.equal(levelAllows('foreground', kind(args)), true)
+    }
+  }
+  console.log('PASS native driver delivery modes respect DS Bot levels')
   await mkdir(workspace)
   await boot()
   await boot()

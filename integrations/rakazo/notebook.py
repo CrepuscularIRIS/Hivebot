@@ -203,6 +203,7 @@ def button(parent, title, x, y, w, h, action, classes="", icon=None, tip=None):
 
 class Desk:
     def __init__(self):
+        Gdk.set_program_class("Hive Desk")
         self.win = Gtk.Window(title="Hive Desk", decorated=False, resizable=False)
         self.win.move(0, 0)
         self.win.set_default_size(960, 600)

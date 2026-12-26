@@ -80,6 +80,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'peer-history.mjs', client / 'upstream/peer-history.mjs')
             shutil.copy(dest / 'helper.mjs', client / 'upstream/helper.mjs')
             shutil.copy(dest / 'attachments.mjs', client / 'upstream/attachments.mjs')
             shutil.copy(dest / 'playback.mjs', client / 'upstream/playback.mjs')
@@ -96,6 +97,7 @@ def stage(host, checkout):
             'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
             'Shopping: Exact product-cards, product-card and product-text, cart and restock prompts, public photo reader.\n'
             'Chat charts: chart-runtime, plot-spec, plot-catalog, chartViewerDocument with render status.\n'
+            'Peer chat: packages/core/src/peers/peer-history and peer-messages with local DS-Bot ledger records.\n'
             'Groups: contracts spaces/groups, adapters bots/child-bots dissolution rule, API duplicateBotName, core display-name.\n'
             'Profile: apps/web/src/lib/bots/bot-profile-patch.ts, core sliceWellFormed.\n'
             'Instructions: packages/core/src/bots/instruction-diff.ts, messages/events.ts REDACTED_MARKER, contracts bot length.\n'

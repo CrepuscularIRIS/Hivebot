@@ -1,0 +1,46 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Model assign delegate_work
+Model question ask_back
+Tool receipt delegate_work Delegated work #W1 to Nova. Its result returns automatically and closes work #W1 when done; do not wait or poll.
+Model answer answer_work
+Model report reply
+Tool receipt answer_work Answered Nova on work #W1; it will resume and return the result when done. Reply [PASS] if nothing needs to be told
+Model done reply
+Please prepare the desk brief. images [] skipped 0 amber headers 0 blue headers 0
+Please prepare the desk brief. images [] skipped 0 amber headers 0 blue headers 0
+Please prepare the desk brief. images [] skipped 0 amber headers 0 blue headers 0
+Please prepare the desk brief. images [] skipped 0 amber headers 0 blue headers 0
+Please prepare the desk brief. images [] skipped 0 amber headers 0 blue headers 0
+Delivered [('request', 'W1'), ('ask_back', 'W1'), ('answer', 'W1'), ('reply', 'W1')]
+PASS delegate, ask back, answer and terminal reply shared one work reference
+Model slow delegate_work
+Tool receipt delegate_work Delegated work #W2 to Nova. Its result returns automatically and closes work #W2 when done; do not wait or poll.
+Start the review with Nova. images [] skipped 0 amber headers 0 blue headers 0
+Start the review with Nova. images [] skipped 0 amber headers 0 blue headers 0
+Model cancel cancel_work
+Tool receipt cancel_work Cancelled #W2 silently. The Bot was not woken and will not reply.
+Cancel the review. images [] skipped 0 amber headers 0 blue headers 0
+Cancel the review. images [] skipped 0 amber headers 0 blue headers 0
+Model note note_bot
+Tool receipt note_bot Left a silent note for Vega. It was not woken and will not reply; it will read this note next time it works.
+Leave a note for Vega. images [] skipped 0 amber headers 0 blue headers 0
+Leave a note for Vega. images [] skipped 0 amber headers 0 blue headers 0
+After cancellation [('request', 'W1'), ('ask_back', 'W1'), ('answer', 'W1'), ('reply', 'W1'), ('request', 'W2'), ('cancelled', 'W2')]
+PASS second work cancelled with in-flight model, delayed response absent, one-way note stayed separate
+CU left 800 30 ✅ Clicked at (800.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 1154 459 ✅ Clicked at (1154.0, 459.0) × 1 (delivery_mode=foreground).
+PASS pair drawer, native dialogue, interactive plot and read-only listing
+CU left 900 736 ✅ Clicked at (900.0, 736.0) × 1 (delivery_mode=foreground).
+PASS 503 kept complete history and exposed Retry
+CU left 800 30 ✅ Clicked at (800.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 1154 405 ✅ Clicked at (1154.0, 405.0) × 1 (delivery_mode=foreground).
+CU left 412 325 ✅ Clicked at (412.0, 325.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes Conversation.txt 24881
+CU left 800 793 ✅ Clicked at (800.0, 793.0) × 1 (delivery_mode=foreground).
+PASS cold restart preserved both pairs, silent note visible without unrelated report
+PASS #131 reopened same profile with original delivered records

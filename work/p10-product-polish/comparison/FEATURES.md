@@ -66,7 +66,7 @@
 | bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
 | bot-archive | M1 | 归档、删除前预览影响、取消操作、核对解散与保留的群 | 部分 | ../group-lifecycle/README.md |
 | archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 部分 | ../group-lifecycle/README.md |
-| bot-conversations | M1 | Bot 间会话、分派、取消与迟到结果归属 | 待核 | — |
+| bot-conversations | M1 | Bot 间会话、分派、取消与迟到结果归属 | 部分 | ../peer-chat/README.md |
 
 ## Groups
 

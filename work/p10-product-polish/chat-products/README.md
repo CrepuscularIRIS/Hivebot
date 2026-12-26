@@ -83,3 +83,5 @@ for case in group edit extras; do
 done
 (cd "$p/chat-products" && sha256sum -c SHA256SUMS)
 ```
+
+[商品与购物车草稿 PR #125](https://github.com/CrepuscularIRIS/Hivebot/pull/125) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/125/checks) · [实现 d2af84b5](https://github.com/CrepuscularIRIS/Hivebot/commit/d2af84b5d2d8ae437638a2478ce2e58946d1e5d3)

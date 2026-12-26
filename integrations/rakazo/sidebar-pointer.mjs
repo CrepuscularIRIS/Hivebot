@@ -27,6 +27,8 @@ export function beginSidebarPointer(event, handlers) {
     const folder = node.closest('.bt-sec')
     const loose = node.closest('.bt-sec-ungrouped')
     const active = handlers.dragItemRef.current
+    if (active?.kind === 'entry' && rowId(row) && handlers.rosterTarget?.(handlers.dragCtx.current,active,row,
+        rowId(row),e,drop,handlers.updateDrop,handlers.ask)) return
     const pinned = active?.pinned && rowId(row) && handlers.dragCtx.current.order
       .some(entry => entry.item.id === rowId(row) && entry.item.pinned)
     const element = pinned ? row : folder ?? loose

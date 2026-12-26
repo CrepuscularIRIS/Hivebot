@@ -99,3 +99,6 @@ import { orderedTeamEntries }"""
            ('    if (hasManualOrder) {', '    if (hasManualOrder && !desktopPins) {'))
     with (client.parents[1] / 'test/sections.test.js').open('a') as out:
         out.write('\n' + (HERE / 'sidebar-host.check.js').read_text())
+
+    import roster_patch
+    roster_patch.apply(client, change)

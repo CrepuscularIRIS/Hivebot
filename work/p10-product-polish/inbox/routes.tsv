@@ -6,14 +6,14 @@ botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
 bots.archive	Hivebot local archive	shelves.png	服务端运行、计划、权限
 bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
 bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
-bots.reorder	DS-Bot pin-order + Hivebot	../sidebar/origin.txt	非置顶手动排序、服务端同步
+bots.reorder	DS-Bot pin-order + Hivebot	../roster/origin.txt	跨空间与服务端同步
 bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
 bots.update	DS-Bot setFlags	pin.png	仅核置顶，其他字段及服务端待核
 groups.archive	Hivebot local archive	-	群归档生命周期
 groups.list	DS-Bot roster.rooms	pin.png	权限及多空间
 groups.listArchived	Hivebot local archive	-	跨端归档列表
 groups.restore	Hivebot local restore	-	群消息与成员恢复
-groups.update	DS-Bot sections	section.png	仅核分组，其他字段及服务端待核
+groups.update	DS-Bot updateRoom + Hivebot	../roster/run.txt	成员增删与过期确认已核，其他字段和服务端待核
 search.query	DS-Bot palette	jump.png	全历史、文件、链接、计划和空间
 threads.markRead	DS-Bot openSession	run.txt	序列水位、并发和多端
 threads.markUnread	DS-Bot markUnread	unread.png	指定消息起点与跨端一致性

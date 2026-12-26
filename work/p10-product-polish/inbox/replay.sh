@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == sidebar ]]; then
+  if [[ ${4:-} == roster ]]; then
+    python -uB "$here/../roster/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == sidebar ]]; then
     python -uB "$here/../sidebar/replay.py" "$app" "$out"
   else
     python -uB "$here/inbox.py" "$app" "$out" "${@:4}"

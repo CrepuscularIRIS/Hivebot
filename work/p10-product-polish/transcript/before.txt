@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+streaming [0, -564, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', None, '2', 'bt-astack']], '80px']
+settled [0, -1634, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack']], '80px']
+BEFORE long reply opens at end, heading above viewport
+reopen [0, -1634, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack']], '80px']
+PASS restart at latest, no repeated title or reply

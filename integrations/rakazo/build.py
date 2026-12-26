@@ -424,6 +424,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_charts.apply(source / 'ds-bot/src/client', change)
         import peer_chat
         peer_chat.apply(source / 'ds-bot/src/client', change)
+        import transcript
+        transcript.apply(source / 'app/ui/src', change)
         import page_kit
         page_kit.stage(source / 'ds-bot/src/host',rakazo)
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)

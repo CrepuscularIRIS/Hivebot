@@ -13,7 +13,11 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == peers ]]; then
+  if [[ ${4:-} == scrollback ]]; then
+    python -uB "$here/../transcript/scrollback.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == transcript ]]; then
+    python -uB "$here/../transcript/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == peers ]]; then
     python -uB "$here/../peer-chat/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == groups ]]; then
     python -uB "$here/../group-lifecycle/desktop.py" "$app" "$out" "${@:5}"

@@ -87,7 +87,7 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| routine-list | M4 | 按 Bot 过滤计划、启停状态与重启一致 | 部分 | ../routines/run.txt |
+| routine-list | M4 | 按 Bot 过滤计划、启停与重启一致，[聊天框任务提及](../routine-mentions/README.md)及批量试跑 | 部分 | ../routines/run.txt |
 | routine-editor | M4 | 时间、事件触发、时区、试跑、页面触发、编辑和删除 | 部分 | ../routines/dark.txt |
 | routine-runs | M4 | 执行历史、停止、错过补跑、去重并跳到结果 | 部分 | ../routine-runs/README.md |
 

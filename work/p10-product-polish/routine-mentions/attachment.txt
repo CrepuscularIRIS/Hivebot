@@ -1,0 +1,21 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+Host list [('Nova', 'Weekly summary'), ('Lead', 'Weekly summary')]
+CU left 510 694 ✅ Clicked at (510.0, 694.0) × 1 (delivery_mode=foreground).
+PASS two owners distinguished, case-insensitive prefix and Backspace remove
+CU left 510 694 ✅ Clicked at (510.0, 694.0) × 1 (delivery_mode=foreground).
+CU left 510 706 ✅ Clicked at (510.0, 706.0) × 1 (delivery_mode=foreground).
+CU left 768 514 ✅ Clicked at (768.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 683 767 ✅ Clicked at (683.0, 767.0) × 1 (delivery_mode=foreground).
+PASS duplicate option suppressed, task-only Enter reviews both, cancel keeps picks, no deliveries
+CU left 1278 801 ✅ Clicked at (1278.0, 801.0) × 1 (delivery_mode=foreground).
+CU left 793 487 ✅ Clicked at (793.0, 487.0) × 1 (delivery_mode=foreground).
+CU left 847 498 ✅ Clicked at (847.0, 498.0) × 1 (delivery_mode=foreground).
+PASS lost post-delivery receipt, retry reused the identical request
+PASS one attachment and no task text in original chat
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS exactly one DSH delivery per selected bot, response visible
+PASS restart replays acknowledgement without repeating either task, both schedules preserved

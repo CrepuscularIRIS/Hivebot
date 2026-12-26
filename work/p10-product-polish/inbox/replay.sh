@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == page-routines ]]; then
+  if [[ ${4:-} == routine-mentions ]]; then
+    python -uB "$here/../routine-mentions/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == page-routines ]]; then
     python -uB "$here/../page-routines/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == routine-missed ]]; then
     python -uB "$here/../routine-runs/missed.py" "$app" "$out" missed "${@:5}"

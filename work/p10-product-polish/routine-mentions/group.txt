@@ -1,0 +1,12 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+Host list [('Lead', 'Weekly summary'), ('Nova', 'Weekly summary')]
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 510 742 ✅ Clicked at (510.0, 742.0) × 1 (delivery_mode=foreground).
+CU left 793 487 ✅ Clicked at (793.0, 487.0) × 1 (delivery_mode=foreground).
+PASS group Chinese IME, member Tab, task picker, changed task prevented both sends, draft preserved
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS restart retains original group draft, no deliveries

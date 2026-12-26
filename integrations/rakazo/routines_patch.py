@@ -8,6 +8,8 @@ HERE = Path(__file__).resolve().parent
 def apply(client, change):
     host = client.parent / 'host'
     shutil.copy(HERE / 'routines.mjs', host)
+    shutil.copy(HERE / 'routine-mentions.mjs', host)
+    shutil.copy(HERE / 'routine-chips.js', client)
     shutil.copy(HERE / 'routine-ui.js', client)
     change(host / 'channel.js',
            ("  'schedules', 'schedule-enable',", "  'hive-routine', 'schedules', 'schedule-enable',"),
@@ -16,11 +18,12 @@ def apply(client, change):
           await rt.load()
           const lease=rt.teamWriteLease()
           await rt.loadSecrets()
+          if(body.action?.startsWith?.('mention-')) return ok(await rt.hiveMentions(body,()=>rt.assertTeamWriteLease(lease)))
           return ok(await rt.hiveRoutine(body,()=>rt.assertTeamWriteLease(lease)))
         }
         case 'schedules':"""))
     change(host / 'schedules.js',
-           ("import { defineTool }", "import { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
+           ("import { defineTool }", "import { routineMentions } from './routine-mentions.mjs'\nimport { maskSecrets as maskRoutineSecrets } from '../shared/secret-mask.js'\nimport { pageRoutines } from './page-routines.mjs'\nimport { routines,replyAnchor } from './routines.mjs'\nimport { defineTool }"),
            ("const TIMING_KINDS = { at:", "const TIMING_KINDS = { cron:'cron', at:"),
            ("  switch (when?.kind) {", """  switch (when?.kind) {
     case 'cron': {
@@ -30,7 +33,8 @@ def apply(client, change):
     }"""),
            ("      const selector = selectorOf(body.when)", """      if (body.when?.kind==='cron' && (meta?.remote||process.env.DS_BOT_APP!=='1')) throw refused('Desktop only')
       const selector = selectorOf(body.when)"""),
-           ("  const endpoints = {", """  rt.hivePageRoutine=pageRoutines(rt,()=>service,teamTask)
+           ("  const endpoints = {", """  rt.hiveMentions=routineMentions(rt,()=>service,maskRoutineSecrets)
+  rt.hivePageRoutine=pageRoutines(rt,()=>service,teamTask)
   rt.hiveRoutineContext=message=>message.source?.kind==='schedule'
     ? isScheduleChangeNotice(message) : isContextOnlySource(message.source)
   rt.hiveRoutine=routines({runtime:rt,getService:()=>service,view:schedulesView,teamTask,
@@ -77,3 +81,39 @@ import { BotAvatar,"""),
            ("    testResult ? h('div',", """    custom&&['weekly','daily','cron'].includes(kind)?h(Zone,{zone,set:setZone}):null,
     testResult ? h('div',"""),
            ("busy ? t('Creating…') : t('Create task')", """entry?(busy?routineLabel('Saving…','正在保存…'):routineLabel('Save changes','保存更改')):busy ? t('Creating…') : t('Create task')"""))
+    # Classic DS-Bot uses its own menu/submit path. Keep the ordinary send code
+    # responsible for uploads, quote rendering, failed sends and draft recovery.
+    change(client.parents[2] / 'app/ui/src/composer-area.js',
+           ("import { roomTrigger }", """import { useRoutineChips } from '../../../ds-bot/src/client/routine-chips.js'
+import { roomTrigger }"""),
+           ("  const menuItems = useMemo(", """  const chips = useRoutineChips(actions,isTeamChat?sessionId:null,trigger,disabled,setError,setCommandNotice,()=>field.current?.focus?.({preventScroll:true}))
+  const baseMenuItems = useMemo("""),
+           ("  const clampedMenuIndex =", """  const menuItems = chips.panel?[]:composerMenus&&chips.menu.length?[...baseMenuItems,...chips.menu]:baseMenuItems
+  const clampedMenuIndex ="""),
+           ("    if (!item || !trigger) return", """    if (!item || !trigger) return
+    if (item.routine && !chips.pick(item.routine)) return"""),
+           ("  const hasDraft = text.trim()", "  const hasDraft = chips.active || text.trim()"),
+           ("  const submit = async (options = {}) =>", "  const submit = async (options = {}, afterTasks = false) =>"),
+           ("    if ((value === '' && items.length === 0) || disabled) return", """    const withTasks = chips.active && !afterTasks
+    if ((!withTasks && value === '' && items.length === 0) || disabled) return"""),
+           ("    const originDraftId = draftScopeId", """    if(withTasks){
+      const version=draftEditSeqRef.current
+      const valid=()=>mountedRef.current && chatKeyRef.current===chatKey && sessionIdRef.current===sessionId &&
+        version===draftEditSeqRef.current && sameSubmittedComposer(textRef.current,attachmentsRef.current,quotesRef.current,
+          {rawText,files:items,quotes:stagedQuotes})
+      return chips.reviewTasks(valid,()=>submit(options,true),value!==''||items.length>0)
+    }
+    const originDraftId = draftScopeId"""),
+           ("  const canSteerQueuedEmpty = !disabled", "  const canSteerQueuedEmpty = !disabled && !chips.active"),
+           ("  const canSendQueuedEmpty = !disabled", "  const canSendQueuedEmpty = !disabled && !chips.active"),
+           ("          if (text.trim() === '' && (quotesRef.current?.length", "          if (!chips.active && text.trim() === '' && (quotesRef.current?.length"),
+           ("        if (event.key !== 'Escape') lastEscAt.current = 0", """        if (event.key !== 'Escape') lastEscAt.current = 0
+        if(chips.active && !event.repeat && !isComposing(event) &&
+          ((chips.panel && event.key==='Escape') || (!chips.panel && !text && event.key==='Backspace' &&
+            !event.metaKey && !event.ctrlKey && !event.altKey))){
+          event.preventDefault()
+          chips.back()
+          return
+        }"""),
+           ("      'data-multiline': (text.includes(", "      'data-multiline': (chips.active || text.includes("),
+           ("    h(ComposerQuotes, {", "    chips.panel, chips.rail,\n    h(ComposerQuotes, {"))

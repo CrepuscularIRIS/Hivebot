@@ -95,3 +95,5 @@ python -B "$d/reference.py" "$RAKAZO" "$host/upstream/page-kit"
 - **适配**　DS-Bot 提供任务表单、动效、插件和会话工具权限。Hivebot 负责[来源选择](../../../integrations/rakazo/source-watch-ui.js)、[执行隔离和授权绑定](../../../integrations/rakazo/source-watch.mjs)、[接入原生检查流程](../../../integrations/rakazo/routines_patch.py)。[宿主检查](host.txt)使用真实 SQLite 与模拟工具、时钟、会话，另测实际命令子进程。
 - **桌面**　[浅色自动检查](run.txt) · [截图时间](capture-times.txt) · [深色工具回放](tool.txt) · [工具结果](tool-changed.png) · [保留回执](tool-revised.png)。同包另测 [MCP 事件](event.txt)、[商品补货](stock.txt)、[文件变化](files.txt)。
 - **剩余**　六类来源均仅在部分本机路径上验过。尚未覆盖远端主机、平台连接器、组织审批规则、密钥绑定和联网命令、完整系统通知、真实模型、Windows 桌面及交叉验收。
+
+[命令与工具输出监听草稿 PR #118](https://github.com/CrepuscularIRIS/Hivebot/pull/118) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/118/checks) · [实现 b2ab21b8](https://github.com/CrepuscularIRIS/Hivebot/commit/b2ab21b82fdfec658e8e209c54dd2c60710c0297)

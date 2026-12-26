@@ -73,3 +73,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/pins" pins
 - 本轮重点为普通私聊。重连使用真实 DSH 与回环模型，分页使用模拟的接口数据，不能证明真实服务上持续跨段翻页的可靠性。长历史虚拟列表、动态图片、多人连续派活、跨端游标、完整断网恢复、中文窄窗、真实模型和 Windows 实机仍待验。
 - [构建](build.txt)728 项通过，跳过 1 项 Windows 专用探测。[回归](checks.txt) · [安装摘要](runtime.txt) · [证据校验](SHA256SUMS)
 - [置顶跳转回归](pins.txt)验证相同提问的定位、复制、表情、引用、私聊与群聊的置顶以及重启后返回原消息。
+
+[长回复与翻页草稿 PR #133](https://github.com/CrepuscularIRIS/Hivebot/pull/133) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/133/checks) · [实现 87beb05f](https://github.com/CrepuscularIRIS/Hivebot/commit/87beb05f9f74740813ebc106700c32b8aecd747b)

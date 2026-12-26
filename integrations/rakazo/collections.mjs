@@ -70,21 +70,26 @@ function projected(row,shown){
   return {id,createdAt,updatedAt,values:Object.fromEntries(shown.fields
     .filter(f=>Object.hasOwn(values,f.id)).map(f=>[f.id,values[f.id]]))}
 }
+// Match packages/db/src/artifacts/collection-reads.ts, including ties by id.
+const pageSize=500
 function read(db,api,shown,input){
   const {cursor}=api.ReadPageCollectionInputSchema.parse(input)
   const {id,name,fields,can}=shown
   const args=[id]
   let after=''
   if(cursor){
-    const row=db.prepare('SELECT createdAt FROM hv_records WHERE parent=? AND id=?').get(id,cursor)
-    if(!row)throw Error('Invalid list cursor.')
+    const split=cursor.indexOf('_')
+    const createdAt=new Date(cursor.slice(0,split))
+    if(split<0||Number.isNaN(createdAt.getTime()))throw Error('Invalid list cursor.')
     after=' AND (createdAt,id)<(?,?)'
-    args.push(row.createdAt,cursor)
+    args.push(createdAt.toISOString(),cursor.slice(split+1))
   }
   const rows=db.prepare('SELECT * FROM hv_records WHERE parent=? AND archived=0'+after+
-    ' ORDER BY createdAt DESC,id DESC LIMIT 101').all(...args)
-  const records=rows.slice(0,100).map(row=>projected(row,shown))
-  return api.PageCollectionReadSchema.parse({name,fields,can,records,nextCursor:rows.length>100?records.at(-1).id:null})
+    ' ORDER BY createdAt DESC,id DESC LIMIT ?').all(...args,pageSize+1)
+  const records=rows.slice(0,pageSize).map(row=>projected(row,shown))
+  const last=records.at(-1)
+  const nextCursor=rows.length>pageSize?last.createdAt+'_'+last.id:null
+  return api.PageCollectionReadSchema.parse({name,fields,can,records,nextCursor})
 }
 function write(db,api,shown,input){
   const {pageId,sourceId,change}=api.WritePageCollectionInputSchema.parse(input)

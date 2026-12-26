@@ -4,8 +4,9 @@ import {mkdtempSync,rmSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {tmpdir} from 'node:os'
 import {pathToFileURL} from 'node:url'
-import {pageKit} from '../../../integrations/rakazo/page-kit.mjs'
-import {pageLibrary} from '../../../integrations/rakazo/reply-pages.mjs'
+const host=process.argv[3]?pathToFileURL(resolve(process.argv[3])+'/'):new URL('../../../integrations/rakazo/',import.meta.url)
+const {pageKit}=await import(new URL('page-kit.mjs',host))
+const {pageLibrary}=await import(new URL('reply-pages.mjs',host))
 
 const assets=pathToFileURL(resolve(process.argv[2])+'/')
 const home=mkdtempSync(join(tmpdir(),'lists-'))
@@ -85,13 +86,27 @@ export default function App(){const list=useCollection("tasks");return <Page><Re
   fail=checks+3
   await assert.rejects(change(own,{kind:'delete',recordId}),/lease/)
   assert.equal((await fetchRows(own)).records.length,1)
-  await Promise.all(Array.from({length:102},(_,i)=>create(own,i+5,{title:'Line '+i})))
+  // Advance only this test process's rate-limit clock. Use the real write path for all rows.
+  const clock=Date.now
+  let now=clock()
+  try{
+    Date.now=()=>now
+    for(let i=0;i<502;i+=120){
+      now+=60001
+      await Promise.all(Array.from({length:Math.min(120,502-i)},(_,j)=>create(own,i+j+5,{title:'Line '+(i+j)})))
+      if(i===0)await assert.rejects(create(own,'denied',{title:'Excess'}),/Too many/)
+    }
+  }finally{Date.now=clock}
   const first=await fetchRows(own)
   const next=await fetchRows(own,{cursor:first.nextCursor})
-  assert.equal(first.records.length,100)
-  assert.equal(new Set([...first.records,...next.records].map(r=>r.id)).size,103)
+  assert.equal(first.records.length,500)
+  assert.equal(first.nextCursor,first.records.at(-1).createdAt+'_'+first.records.at(-1).id)
+  assert.equal(next.records.length,3)
+  assert.equal(new Set([...first.records,...next.records].map(r=>r.id)).size,503)
   assert.equal(next.nextCursor,null)
-  await assert.rejects(fetchRows(other,{cursor:first.nextCursor}))
+  assert.equal((await fetchRows(other,{cursor:first.nextCursor})).records.length,0)
+  await assert.rejects(fetchRows(other,{cursor:'broken'}),/cursor/)
+  await assert.rejects(fetchRows(other,{cursor:'invalid_day'}),/cursor/)
   await cmd('pin',{id,expected:1,pinned:true})
   lib.dispose()
   launch()
@@ -107,7 +122,7 @@ export default function App(){const list=useCollection("tasks");return <Page><Re
   await assert.rejects(tick(last))
   await cmd('archive',{id,expected:3,archived:false})
   await assert.rejects(tick(last))
-  assert.equal((await cmd('list')).find(item=>item.id===id).size,103)
+  assert.equal((await cmd('list')).find(item=>item.id===id).size,503)
   assert.equal((await fetchRows(await open(id,4))).name,'Handoff')
-  console.log('PASS lease rollback, concurrent writes, 103 distinct records across cursor boundary, pin and restart, rename, archive/restore without reviving old grants')
+  console.log('PASS lease rollback, 120 write limit, concurrent writes, 503 distinct records across cursor boundary, pin and restart, rename, archive/restore without reviving old grants')
 }finally{lib?.dispose();rmSync(home,{recursive:true,force:true})}

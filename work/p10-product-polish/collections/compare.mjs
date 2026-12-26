@@ -53,4 +53,22 @@ try{
     }
   }
   console.log('PASS original shownFields and shownRecord across',count,'field masks and access modes')
+  const reads=git('show','HEAD:packages/db/src/artifacts/collection-reads.ts')
+  const paging=Function('readRecordValues','ClientError',stripTypeScriptTypes(
+    reads.slice(reads.indexOf('const PAGE_SIZE'),reads.indexOf('/** One batch')))+
+    'return {afterCursor,pageOf,PAGE_SIZE}')((id,values)=>values,Error)
+  assert.equal(paging.PAGE_SIZE,500)
+  const rows=Array.from({length:501},(_,i)=>({id:String(999-i),createdAt:new Date(0),updatedAt:new Date(0),values:{title:'Entry'},outgoingRelations:[]}))
+  const mock={collectionRecord:{findMany:async({take,orderBy})=>{
+    assert.deepEqual(orderBy,[{createdAt:'desc'},{id:'desc'}])
+    return rows.slice(0,take)
+  }}}
+  const stock=await paging.pageOf(mock,{id,spaceId:'local'})
+  assert.equal(stock.records.length,500)
+  assert.equal(stock.nextCursor,'1970-01-01T00:00:00.000Z_500')
+  const filter=paging.afterCursor(stock.nextCursor)
+  assert.deepEqual(filter.OR[1],{createdAt:new Date(0),id:{lt:'500'}})
+  const current=await run({...owner,ticket,op:'lists-read',source:'items',cursor:stock.nextCursor})
+  assert.deepEqual(current.records,[])
+  console.log('PASS stock pageOf on 501 fixture rows and afterCursor, 500 rows per page, timestamp + id tie-break and stock cursor accepted')
 }finally{lib.dispose();rmSync(root,{recursive:true,force:true})}

@@ -3506,3 +3506,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 采用 Rakazo ed5775f 类型推断、正文选择、播放与倍速逻辑。私聊验证 Markdown 源文复制、焦点、WAV 失败重试、切走暂停与重启保留倍速。群聊验证静态和主动开启的隔离 HTML、双页 PDF 翻页与原件下载。DSH present 预览读取最新版，自动图片请求由 2 降至 0。验证无效编码、损坏 PDF、未知格式、MP4 回归以及退回 #122，两条附件可见、未重发。
 - 初次 PDF 只有阅读器外框。改用随包锁定的 PDF.js 6.5.438 和 DS-Bot 缩放控件，像素测试核对两页内容。[早期失败](p10-product-polish/chat-files/initial-failures.txt)和[最终日志](p10-product-polish/chat-files/group.txt)可比较。PDF 搜索、打印、全部字体和编码、真实音频和 Windows 安装版仍待验。
 - [构建](p10-product-polish/chat-files/build.txt)通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-files/checks.txt)含 Node 114、Python 7、文档 42、隔离拒绝 11。本轮属于既有 pictures-files 的扩展，仍为 27 项部分覆盖、61 项待核。未增加上游 RPC 完成数。
+
+[文档预览与音频草稿 PR #123](https://github.com/CrepuscularIRIS/Hivebot/pull/123) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/123/checks) · [实现 04eb454a](https://github.com/CrepuscularIRIS/Hivebot/commit/04eb454a9f6e9c9cd0e538a56f4e438947752ba6)

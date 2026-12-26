@@ -102,3 +102,5 @@ node "$d/verify.mjs" "$app/resources/app/node_modules/ds-bot/src/host/upstream/p
 ## 回退
 
 退出当前试用窗口，启动 `"$HOME/.local/opt/hivebot-inline-video-v2/hivebot/integrations/rakazo/local-start.sh"`。旧版仍可看到原消息中的文件卡片。本轮没有转换历史数据格式。卸载本轮试用副本前先确认旧版可用，请保留个人配置和聊天目录。
+
+[文档预览与音频草稿 PR #123](https://github.com/CrepuscularIRIS/Hivebot/pull/123) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/123/checks) · [实现 04eb454a](https://github.com/CrepuscularIRIS/Hivebot/commit/04eb454a9f6e9c9cd0e538a56f4e438947752ba6)

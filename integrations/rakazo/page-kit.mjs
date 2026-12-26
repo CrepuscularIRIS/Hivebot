@@ -82,6 +82,8 @@ export function pageKit(base=assets){
   }
   return {
     lists,
+    // Same isolated, opaque-origin viewer for an explicitly enabled HTML attachment.
+    attachmentViewer:shell,
     parse(text){
       if(typeof text!=='string'||!/\bexport\s+default\b/.test(text) ||
          !/^\s*(?:\/\*|\/\/|import\b|export\b|const\b|function\b|let\b)/.test(text))return snapshot(text)

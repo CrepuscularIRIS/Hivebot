@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 330 ✅ Clicked at (134.0, 330.0) × 1 (delivery_mode=foreground).
+Review broken.txt images [] skipped 0 amber headers 0 blue headers 0
+CU left 707 223 ✅ Clicked at (707.0, 223.0) × 1 (delivery_mode=foreground).
+CU left 1074 76 ✅ Clicked at (1074.0, 76.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes broken.txt 9
+CU left 1108 76 ✅ Clicked at (1108.0, 76.0) × 1 (delivery_mode=foreground).
+CU left 1034 223 ✅ Clicked at (1034.0, 223.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes sample.bin 51
+CU left 707 295 ✅ Clicked at (707.0, 295.0) × 1 (delivery_mode=foreground).
+CU left 1108 76 ✅ Clicked at (1108.0, 76.0) × 1 (delivery_mode=foreground).
+CU left 1015 295 ✅ Clicked at (1015.0, 295.0) × 1 (delivery_mode=foreground).
+CU left 1108 76 ✅ Clicked at (1108.0, 76.0) × 1 (delivery_mode=foreground).
+PASS UTF-8 validation, lossless recovery, download-only file, plain text and broken PDF
+CU left 134 273 ✅ Clicked at (134.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 707 295 ✅ Clicked at (707.0, 295.0) × 1 (delivery_mode=foreground).
+PASS plain text reopened after restart

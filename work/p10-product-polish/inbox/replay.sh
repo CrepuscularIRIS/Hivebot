@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == inline-video ]]; then
+  if [[ ${4:-} == chat-files ]]; then
+    python -uB "$here/../chat-files/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == inline-video ]]; then
     python -uB "$here/../inline-video/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == image-markup ]]; then
     python -uB "$here/../image-markup/desktop.py" "$app" "$out" "${@:5}"

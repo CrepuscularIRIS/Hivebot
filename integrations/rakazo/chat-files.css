@@ -1,0 +1,26 @@
+.hv-file-card,.hv-voice-file{max-width:100%;min-width:0}
+.hv-file-card .bt-ufile{width:300px;max-width:100%;padding:0 10px 0 0}
+.hv-file-main{display:flex;flex:1;min-width:0;align-items:center;align-self:stretch;gap:10px;color:var(--bt-ink);text-align:start;padding:8px 12px;background:none;border:none;border-radius:11px;cursor:pointer}
+.hv-file-main:hover{background:var(--bt-active)}
+.hv-file-main .bt-ufile-text{min-width:0}
+.hv-file-line{display:flex;align-items:center;gap:6px;flex:none}
+.hv-file-title{min-width:0;flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:start}
+.hv-voice-file{box-sizing:border-box;width:342px;padding:10px 12px;border-radius:13px;border:.5px solid var(--bt-line-2);background:var(--bt-card);color:var(--bt-ink);font-size:14px}
+.hv-voice-file audio{display:block;width:100%;height:40px;margin-top:8px}
+.hv-voice-file .bt-soft{font-variant-numeric:tabular-nums}
+.hv-file-dialog{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
+.hv-file-dialog .bt-ui-dialog-head{margin:0;padding:12px 18px;border-bottom:.5px solid var(--bt-line-2)}
+.hv-file-dialog .bt-ui-dialog-head .bt-icon-btn{flex:none}
+.hv-file-dialog .hv-file-body{display:flex;flex-direction:column;flex:1;overflow:auto;min-height:0;user-select:text;color:var(--bt-ink);overscroll-behavior:contain}
+.hv-file-body>pre{margin:0;padding:20px 24px;white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4;font:13px/1.65 ui-monospace,monospace}
+.hv-file-body>article{max-width:760px;width:100%;margin:0 auto;box-sizing:border-box;overflow-wrap:anywhere}
+.hv-file-dialog .hv-html-mode{justify-content:space-between;padding:6px 12px}
+.hv-file-dialog .hv-html-mode button{flex:none}
+.hv-file-loading{display:inline-block;box-sizing:border-box;width:16px;height:16px;margin:auto;border:2px solid var(--bt-line-2);border-top-color:var(--bt-ink-2);border-radius:50%}
+.hv-file-card [role=alert],.hv-voice-file [role=alert],.hv-file-dialog [role=alert]{padding:6px;color:var(--bt-danger);font-size:13px}
+.hv-file-body>[role=alert]{margin:auto;display:flex;align-items:center;gap:12px}
+@media(prefers-reduced-motion:no-preference){.hv-file-loading{animation:hv-file-spin .85s linear infinite}}
+@keyframes hv-file-spin{to{transform:rotate(360deg)}}
+.hv-pdf-stage{background:var(--bt-sidebar);scrollbar-gutter:stable}
+.hv-pdf-stage canvas{flex:none;margin:16px auto;box-shadow:var(--bt-glass-shadow)}
+.hv-pdf-stage [role=alert],.hv-pdf-stage [role=status]{position:absolute;top:35%;align-self:center}

@@ -74,3 +74,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/inbox"
 - DS-Bot 提供原生列表、对话框、群会话、成员操作、停止和调度。Hivebot 提供[接入](../../../integrations/rakazo/lifecycle.py)、[预览和状态管理](../../../integrations/rakazo/bot-lifecycle.mjs)、[规则适配](../../../integrations/rakazo/group-rules.mjs)、[确认框](../../../integrations/rakazo/lifecycle-dialog.js)。副本按上游限制 2–10 名活跃非私有 Bot，名称适配 DS-Bot 的 60 个 UTF-16 码元上限和重名限制。新桌面入口保留审批和本机可写限制。其他原生接口未统一改动。
 - [首轮故障](partial.png)出现群已删除但 Bot 仍在。[独立复现](before.txt)发现浏览器清理包装函数未转发内部确认标记。修复后验证清理顺序、失败拒绝和真实桌面删除。**多群清理按顺序提交**，若中间写入失败，已经删除的群无法自动恢复。先核对已删除数量并刷新剩余列表。任务变动会使旧预览失效。恢复中断时请重试，单个计划写入和整个团队存储没有跨服务事务。
 - [单测](tests.txt)含中断、旧版指纹、预览冲突与部分删除。[构建](build.txt)共 728 项通过，Windows 专用探测跳过 1 项。[安装文件摘要](runtime.txt) · [证据清单](SHA256SUMS)。十条群 RPC 均有[本地能力与缺口映射](../inbox/routes.tsv)，未声称提供等效网络接口。活跃群轮次与脚本中断、服务端共享权限、云配额和租约、记忆共享或销毁、跨设备同步、中文界面和 Windows 实机仍待验。
+
+[群聊生命周期草稿 PR #131](https://github.com/CrepuscularIRIS/Hivebot/pull/131) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/131/checks) · [实现 763d8a4c](https://github.com/CrepuscularIRIS/Hivebot/commit/763d8a4cfec6ef568b4c7309edbf447259245525)

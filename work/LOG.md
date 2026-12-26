@@ -3570,3 +3570,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 继承 #130 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和机器基线，npm latest 核对一致。[安装与回退](p10-product-polish/group-lifecycle/README.md) · [群 RPC 映射](p10-product-polish/inbox/routes.tsv)。加入上游原版的副本命名、成员准入和删 Bot 时的群解散规则。保留本机收起操作。
 - [Linux 临时 HOME 和双层 Xvfb](p10-product-polish/group-lifecycle/run.txt)实测副本、独立删除、统一归档区、重启恢复成员与群计划、发送拦截、过期预览拒绝、双人群解散与三人群保留、退回 #130。[首轮故障](p10-product-polish/group-lifecycle/before.txt)为浏览器包装函数遗漏内部确认标记，已独立复现并修复。多群清理依次执行，中途失败须核对剩余项目，已删除群不能靠重试或降级复原。
 - [构建](p10-product-polish/group-lifecycle/build.txt)728 通过，Windows 专用探测跳过 1 项。[检查](p10-product-polish/group-lifecycle/checks.txt)含 15 种上游成员组合、135 Node、7 Python、42 文档及 11 个隔离反例。88 项行为中 35 项部分覆盖、53 项待核。550 RPC 清单不变，群 10 条均有对照。服务端事务、云资源、跨端和 Windows 实机待核，未代签验收。
+
+[群聊生命周期草稿 PR #131](https://github.com/CrepuscularIRIS/Hivebot/pull/131) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/131/checks) · [实现 763d8a4c](https://github.com/CrepuscularIRIS/Hivebot/commit/763d8a4cfec6ef568b4c7309edbf447259245525)

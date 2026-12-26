@@ -3618,3 +3618,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [Linux 试用与回退](p10-product-polish/chat-links/README.md)沿用 #136 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。按 Rakazo ed5775f 保留默认直接打开，复用上游站点判断和 DS-Bot 的设置、弹窗与浏览器。
 - [上一版](p10-product-polish/chat-links/before.txt)、[首次问题](p10-product-polish/chat-links/initial.txt)、[点击、嵌套表格、重启、撤销、写入失败和回退](p10-product-polish/chat-links/run.txt)、[中文深色窄窗](p10-product-polish/chat-links/zh.txt)和[Electron 交接与本地预览](p10-product-polish/chat-links/native.txt)均有记录。系统浏览器调用止于临时副本中的记录器。
 - [构建](p10-product-polish/chat-links/build.txt)728 项通过、1 项 Windows 专用跳过。[附加检查](p10-product-polish/chat-links/checks.txt)含 145 Node、7 Python、42 文档和 11 组隔离反例。[路由表](p10-product-polish/chat-links/routes.tsv)记录 3 条 trustedLinkSites 操作与 preferences.update 的一个字段。88 项中 41 项部分覆盖、47 项待核。账号同步、外站加载、真实模型、Windows 桌面待验。
+
+[链接确认草稿 PR #137](https://github.com/CrepuscularIRIS/Hivebot/pull/137) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/137/checks) · [实现 e3c4d8de](https://github.com/CrepuscularIRIS/Hivebot/commit/e3c4d8def0683f27b289caae61d53384d363f229)

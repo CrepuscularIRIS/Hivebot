@@ -71,3 +71,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/native" chat-links native
 [初次失败](initial.txt)记录 DS-Bot 样式提取时缺少 TransformStream 和测试窗口管理器未启动。构建只引入上游站点函数需要的文本模块后通过。测试机未全局安装 Fluxbox，回放使用本机已有的独立测试依赖目录。首次截图的地址贴边，修正后增加了标题与地址对齐的断言。
 
 [构建与空 HOME 重启](build.txt)共 728 项通过，跳过 Windows 专用探测 1 项。[附加检查](checks.txt)包括[编译后的站点规则](verify.mjs)、145 项 Node、7 项 Python、42 项文档和 11 组隔离反例。[产物摘要](runtime.txt)相对于本机安装目录。
+
+[链接确认草稿 PR #137](https://github.com/CrepuscularIRIS/Hivebot/pull/137) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/137/checks) · [实现 e3c4d8de](https://github.com/CrepuscularIRIS/Hivebot/commit/e3c4d8def0683f27b289caae61d53384d363f229)

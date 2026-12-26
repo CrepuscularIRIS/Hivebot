@@ -3372,3 +3372,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 复用 Rakazo ed5775f 的默认字段、校验、RecordTable、RecordBoard、RecordForm 和 MonthView，接入 DS-Bot 电脑入口、主题、对话框、侧栏和本机存储。页面按声明和一次授权读写，断开、归档和改版使旧授权失效。D09 / D10 有部分证据，D18 移动端待做。[集合台账](p10-product-polish/collections/routes.tsv) 8/10 条、[页面台账](p10-product-polish/reply-pages/routes.tsv) 13/30 条有本机部分证据。88 项产品定义仍为 19 项部分、69 项待核。
 
 [安装、对照、截图和回退](p10-product-polish/collections/README.md)包含两次独立 HOME 的静音 Linux 集合实走和一次群聊动态页面回归。首次拖到列边缘未生效，改拖列标题后浅色与深色实走均验证落盘，边缘命中仍待改善。原版查看器同模板拖动通过，30 组原版字段投影一致。第二个宿主客户端写入后已打开页面刷新。临时库验证 103 条记录分页、权限、回滚和再升级。应用 252 通过、1 项 Windows 探测跳过，DS 470 通过，适配 65 通过，文档 42 通过。npm latest 仍为 DSH 0.3.0-rc.5。关系、活动、跨日时段、远程权限、关窗时连接日志、Windows 实机与独立验收未关闭。
+
+[本机集合草稿 PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/107/checks) · [实现 0fa1cd17](https://github.com/CrepuscularIRIS/Hivebot/commit/0fa1cd1707b51787a034cf66349dde758ac11913)

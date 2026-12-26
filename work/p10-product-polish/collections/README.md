@@ -71,3 +71,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/kit" kit group
 **回退**　退出当前试用窗口，执行 `"$old/hivebot/integrations/rakazo/local-start.sh"`。旧版能编辑普通页面，不能管理集合。切回新版即可再次读取集合。临时库完成了旧版 → 新版 → 旧版 → 新版实测。归档保留数据，不等于彻底删除。
 
 **仍待验收**　关系、活动、复杂字段编辑、真实远端账号和权限、移动端、跨端同步、断线补发、Windows 桌面及独立验收。列表使用紧凑表格呈现，日历按本机日期字段标记，尚未实现上游跨日时段和日历内直接编辑。集合的十条接口中八条有本机部分证据，页面三十条中十三条有本机部分证据，均未判定为完整接口通过。
+
+[本机集合草稿 PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/107/checks) · [实现 0fa1cd17](https://github.com/CrepuscularIRIS/Hivebot/commit/0fa1cd1707b51787a034cf66349dde758ac11913)

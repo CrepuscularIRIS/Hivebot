@@ -69,3 +69,5 @@ python -B "$d/reference.py" "$RAKAZO" "$host/upstream/page-kit"
 - **DS-Bot**　提供侧栏菜单、图标、消息分页与可见性、保存窗口、取消与文件移动。Hivebot 的[桌面入口](../../../integrations/rakazo/chat-export-ui.js)和[宿主适配](../../../integrations/rakazo/chat-export.mjs)限定操作范围、拼接历史并过滤非对话行。[模拟分页与边界](host.txt)覆盖三个分页、两个历史段、权限变化、跨会话拒绝、20,001 条消息超限和转义开销。
 - **真实桌面**　[纯文本](text.txt) · [中文附件](file.txt) · [新旧版本往返](run.txt) · [重启后导出](reopened.md)。调试时保存窗口起始位置为临时主目录，自动化浏览器还重定向了下载。测试现显式选目录并将下载交还 Electron，直接核对文件字节。
 - **未验范围**　`clear-export` 仅部分覆盖。DS-Bot 中特殊提问、卡片和实时工具视图未逐一映射。文件只含已提交的普通对话和关联文件名。远程空间、Windows 桌面与独立验收仍待核。[上游清空操作](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/api/src/routes/threads.ts#L549-L584)涉及权限、取消运行、附件和记忆清理，尚未接入。
+
+[私聊与群聊导出草稿 PR #119](https://github.com/CrepuscularIRIS/Hivebot/pull/119) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/119/checks) · [实现 2c764ec2](https://github.com/CrepuscularIRIS/Hivebot/commit/2c764ec22b479929d9834b73856f5a5f0251dbb1)

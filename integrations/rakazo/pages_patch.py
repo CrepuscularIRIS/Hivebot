@@ -99,6 +99,7 @@ import { setMessagePin }"""),
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
           if (typeof body.op==='string' && body.op.startsWith('routine-')) await rt.loadSecrets()
+          if (body.op==='attachment-viewer') return ok(await kit.attachmentViewer())
           if (body.op==='frame-reply') {
             const page=await rt.hivePageStore().request({op:'get',pageId:body.pageId},rt.teamWriteLease())
             const bot=page.botId && rt.botOf(page.botId)

@@ -5,24 +5,29 @@ import {presentedFileTarget} from './file-target.js'
 import {clipBytes,isClip} from './video-bytes.mjs'
 import {call} from './api.js'
 import {language} from './i18n.js'
+import {attachmentCard} from './chat-files.js'
 import {DownloadIcon} from './icons.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
-export function userVideo(sessionId,file){
-  if(!globalThis.dsBotApp?.localDesk||!sessionId||!file?.attachmentId||!isClip(file,artifactPreviewKind))return null
+export function userAttachment(sessionId,file){
+  if(!globalThis.dsBotApp?.localDesk||!sessionId||!file?.attachmentId)return null
   const target={sessionId,attachmentId:file.attachmentId}
+  if(!isClip(file,artifactPreviewKind))return attachmentCard(target,file)
   return h(ChatVideo,{key:JSON.stringify(target),target,name:file.name,preload:true})
 }
 
 // Presented files can change on disk. Don't read one until the user asks.
 // Keep the DS-Bot file row, including its open, reveal and save actions.
-export function withVideos(items,rows){
+export function withPreviews(items,rows){
   if(!globalThis.dsBotApp?.localDesk)return rows
   const clips=[]
   for(const item of items){
     const target=item.target??presentedFileTarget(item.actionUrl)
-    if(target&&isClip(item,artifactPreviewKind))
-      clips.push(h(ChatVideo,{key:JSON.stringify(target),target,name:item.name}))
+    if(!target)continue
+    const card=isClip(item,artifactPreviewKind)
+      ?h(ChatVideo,{key:JSON.stringify(target),target,name:item.name})
+      :attachmentCard(target,item,true)
+    if(card)clips.push(card)
   }
   return clips.length?h(Fragment,null,clips,rows):rows
 }

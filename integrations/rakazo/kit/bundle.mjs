@@ -144,8 +144,17 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+const attachmentSource=readFileSync('packages/core/src/messages/attachments.ts','utf8')
+const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "import {isAllowedAttachmentMimeType} from './packages/contracts/src/threads/attachments.ts'",
+  "export {isAttachmentAudioMimeType,artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
+  "export * from './packages/core/src/calls/speech-rate.ts'",
+  "export * from './apps/web/src/lib/pages/file-preview-selection.ts'",
+  extract(attachmentSource,'const EXTENSION_MIME_TYPES:', 'const MIME_TYPE_EXTENSIONS:'),
+  extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
+].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

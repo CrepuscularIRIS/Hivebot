@@ -40,6 +40,7 @@ def stage(host, checkout):
                         'packages/db/src/artifacts/collections.ts',
                         'packages/db/src/history/history-text.ts',
                         'apps/web/src/components/messages/ArtifactFileCard.tsx',
+                        'apps/web/src/lib/pages/file-preview-selection.ts',
                         'apps/api/src/content/artifact-markup.ts',
                         'packages/chat-ui/src/use-image-markup.ts',
                         'packages/adapters/src/media/image-markup.ts',
@@ -61,8 +62,18 @@ def stage(host, checkout):
         shutil.copy(HERE / 'kit/event-bundle.mjs', root)
         shutil.copy(HERE / 'kit/web-bundle.mjs', root)
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
+        pdf = root / 'node_modules/pdfjs-dist'
+        shutil.copy(pdf / 'LICENSE', dest / 'pdfjs-LICENSE.txt')
         client = host.parent / 'client'
         if client.is_dir():
+            # Keep third-party viewer assets out of the DS-Bot component tree.
+            # Ship the unmodified ESM + worker with their license at the same origin.
+            vendor = client.parents[2] / 'app/ui/public/vendor/pdfjs-6.5.438'
+            vendor.mkdir(parents=True)
+            for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
+                shutil.copy(pdf / 'build' / filename, vendor / filename)
+            shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'attachments.mjs', client / 'upstream/attachments.mjs')
             shutil.copy(dest / 'playback.mjs', client / 'upstream/playback.mjs')
             shutil.copy(dest / 'image-marks.mjs', client / 'upstream/image-marks.mjs')
             shutil.copy(dest / 'local-day.js', client / 'upstream/local-day.js')
@@ -74,6 +85,8 @@ def stage(host, checkout):
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
             'Chat Markdown and filenames from apps/api/src/threads/chat-export.ts with local history instead of Prisma.\n'
+            'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
+            'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'
             'Chat video: ArtifactFileCard useArtifactPlayback (abortable DS reads), threads/attachments.\n'
             'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'
             'DS-Bot supplies React, sharp, staging and sending. Unsent cleanup is best effort.\n'

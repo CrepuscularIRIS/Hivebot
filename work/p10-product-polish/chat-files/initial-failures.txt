@@ -1,0 +1,9 @@
+TypeError: (0 , import_react27.lazy) is not a function
+✖ test/composer-menus-and-tails.test.mjs (623.564348ms)
+TypeError: (0 , import_react94.lazy) is not a function
+✖ test/composer-parity-b3.test.mjs (627.968585ms)
+TypeError: (0 , import_react41.lazy) is not a function
+✖ test/composer-w6.test.mjs (488.481403ms)
+PDF fixture pixels 0 0
+  selects: ds-bot/src/client/upstream/pdf.min.js: h('select') (+1)
+automatic image requests 2

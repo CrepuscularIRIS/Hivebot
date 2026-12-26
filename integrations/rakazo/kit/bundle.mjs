@@ -186,6 +186,11 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+const scroll=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "export * from './apps/web/src/lib/chat/transcript-scroll.ts'",
+  "export {needsTimeSeparator} from './packages/core/src/messages/time-separators.ts'"
+].join('\n')},
+  platform:'browser',format:'esm',target:'es2020',outfile:file('transcript-scroll.mjs')})
 const history=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',
   contents:"export {loadPeerHistory} from './packages/core/src/peers/peer-history.ts'"},
   platform:'browser',format:'esm',target:'es2020',outfile:file('peer-history.mjs')})
@@ -218,7 +223,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

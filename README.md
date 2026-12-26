@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与查看 Bot 间会话](work/p10-product-polish/peer-chat/README.md)。在私聊顶部点 Bot 名称，打开详情。若有已送达的协作记录，「Bot 间会话」会按最近联系时间列出同事。点头像旁的名称看原文，按任务编号核对追问、答复和取消状态。
+**Linux 当前试用版**　[安装与试用聊天记录](work/p10-product-polish/transcript/README.md)。长回复超过一屏时，开头会留在标题栏下方。想直接看结果可点底部向下箭头。向上翻看历史遇到加载失败时，点「重试」即可继续。
+
+[查看 Bot 间会话](work/p10-product-polish/peer-chat/README.md)。在私聊顶部点 Bot 名称，打开详情。若有已送达的协作记录，「Bot 间会话」会按最近联系时间列出同事。点头像旁的名称看原文，按任务编号核对追问、答复和取消状态。
 
 [复制群聊、归档和恢复](work/p10-product-polish/group-lifecycle/README.md)。右键群聊可复制出一段空白会话。选「本机归档」只收起会话，选「归档并停用」会暂停对应计划。展开「已归档」，悬停或用 Tab 键选择恢复。恢复群聊也会恢复其中已归档的 Bot，请先核对计划。
 

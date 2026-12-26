@@ -3580,3 +3580,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/peer-chat/build.txt)728 项通过，Windows 专用探测跳过 1 项。[检查](p10-product-polish/peer-chat/checks.txt)含 91 条三页合成记录、手机与页面拒绝、11 种桌面隔离反例、139 Node、7 Python、42 文档检查。88 项中 36 项部分覆盖、52 项待核。完整线程与通用附件、跨端授权、真实模型及 Windows 桌面仍待验。
 
 [Bot 间会话草稿 PR #132](https://github.com/CrepuscularIRIS/Hivebot/pull/132) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/132/checks) · [实现 17e3805e](https://github.com/CrepuscularIRIS/Hivebot/commit/17e3805e3d82ad79c2501228c483a788b492480f)
+
+### 2026-12-26 · M1 · 长回复阅读、翻页与重连
+
+- [Linux 试用、复现与回退](p10-product-polish/transcript/README.md)沿用 #132 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。接入固定版 Rakazo 的回复定位、可见行和时间分隔函数。
+- [旧版](p10-product-polish/transcript/before.txt)生成结束后回复顶部位于 −1,634 px。[新版](p10-product-polish/transcript/run.txt)保持 80 px。[会话流重连](p10-product-polish/transcript/reconnect.txt)期间手动位置不变，36 个编号各一份。[界面模拟分页](p10-product-polish/transcript/history.txt)含跨午夜、15 分钟边界、503、加载期间新消息和返回最新。补齐后 37 条有序，第 19 条位置保持 283 px。另验[私聊与群聊置顶跳转](p10-product-polish/transcript/pins.txt)。回放适配首次设置引导，未改产品引导。
+- [构建](p10-product-polish/transcript/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/transcript/checks.txt)含 139 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 38 项部分覆盖、50 项待核。跨段真实长历史、跨端、实际断网和 Windows 桌面仍待验。
+
+[长回复与翻页草稿 PR #133](https://github.com/CrepuscularIRIS/Hivebot/pull/133) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/133/checks) · [实现 87beb05f](https://github.com/CrepuscularIRIS/Hivebot/commit/87beb05f9f74740813ebc106700c32b8aecd747b)

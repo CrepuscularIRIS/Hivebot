@@ -44,6 +44,7 @@ def stage(host, checkout):
                         'packages/i18n/src/restock-notify.ts',
                         'apps/web/src/components/messages/ArtifactFileCard.tsx',
                         'apps/web/src/lib/pages/file-preview-selection.ts',
+                        'apps/web/src/lib/chat/transcript-scroll.ts',
                         'apps/web/src/lib/chat/tool-activity-preference.ts',
                         'apps/web/src/lib/models/composer-model-picker-preference.ts',
                         'apps/web/src/lib/bots/bot-profile-patch.ts',
@@ -80,6 +81,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'transcript-scroll.mjs', client / 'upstream/transcript-scroll.mjs')
             shutil.copy(dest / 'peer-history.mjs', client / 'upstream/peer-history.mjs')
             shutil.copy(dest / 'helper.mjs', client / 'upstream/helper.mjs')
             shutil.copy(dest / 'attachments.mjs', client / 'upstream/attachments.mjs')
@@ -97,6 +99,7 @@ def stage(host, checkout):
             'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
             'Shopping: Exact product-cards, product-card and product-text, cart and restock prompts, public photo reader.\n'
             'Chat charts: chart-runtime, plot-spec, plot-catalog, chartViewerDocument with render status.\n'
+            'Transcript: apps/web/src/lib/chat/transcript-scroll and packages/core/src/messages/time-separators with DS-Bot message anchors.\n'
             'Peer chat: packages/core/src/peers/peer-history and peer-messages with local DS-Bot ledger records.\n'
             'Groups: contracts spaces/groups, adapters bots/child-bots dissolution rule, API duplicateBotName, core display-name.\n'
             'Profile: apps/web/src/lib/bots/bot-profile-patch.ts, core sliceWellFormed.\n'

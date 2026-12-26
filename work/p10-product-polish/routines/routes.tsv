@@ -1,5 +1,5 @@
 rpc	local	evidence	remaining
-routines.create	原生表单每日与时区、一次性真实到点、独立文件监听	../file-watch/README.md	多规则、其他来源事件和远端创建
+routines.create	原生表单每日与时区、一次性真实到点、独立文件与网页监听	../web-watch/README.md	多规则、其他来源事件和远端创建
 routines.history	按回合区分运行、停止、完成与鉴权失败，分页与私聊回复定位	../routine-runs/README.md	多人共享回合、更多失败分支与跨端历史
 routines.list	任务列表、暂停恢复、日历回到所属会话的计划	run.txt	多成员过滤、账号隔离及远端同步
 routines.listForMentions	当前桌面可用 Bot、前缀筛选、同名标识、批量确认与投递	../routine-mentions/README.md	多人可见范围、跨端、模型使用情况汇总

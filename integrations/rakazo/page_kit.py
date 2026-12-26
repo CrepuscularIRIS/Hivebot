@@ -26,6 +26,16 @@ def stage(host, checkout):
                         'packages/adapters/src/mcp/mcp-param-headers.ts',
                         'packages/adapters/src/routines/routine-mcp-watch.ts',
                         'packages/adapters/src/routines/routine-watch-reading.ts',
+                        'packages/adapters/src/routines/routine-http-watch.ts',
+                        'packages/adapters/src/routines/routine-restock-page.ts',
+                        'packages/adapters/src/routines/routine-restock-watch.ts',
+                        'packages/adapters/src/routines/routine-watch-errors.ts',
+                        'packages/adapters/src/routines/routine-watch.prompt.ts',
+                        'packages/adapters/src/web/web-ssrf.ts',
+                        'packages/adapters/src/network/network-address.ts',
+                        'packages/adapters/src/network/proxy-dispatcher.ts',
+                        'packages/adapters/src/network/proxy-connect-hosts.ts',
+                        'packages/adapters/src/network/undici-fetch.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
@@ -42,6 +52,7 @@ def stage(host, checkout):
         dest = host / 'upstream/page-kit'
         dest.mkdir(parents=True)
         shutil.copy(HERE / 'kit/event-bundle.mjs', root)
+        shutil.copy(HERE / 'kit/web-bundle.mjs', root)
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
         client = host.parent / 'client'
         if client.is_dir():
@@ -54,6 +65,8 @@ def stage(host, checkout):
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
             'Event protocol, discovery, filter, file comparison and watch logic adapted from packages/adapters and core.\n'
+            'HTTPS and restock checks use Rakazo web/network adapters, routine comparators and parsers.\n'
+            'Hivebot replaces server logging, rejects TLS overrides and omits credentialed requests.\n'
             'local-day.js uses the unmodified upstream calendar date calculations.\n'
             'Hivebot records.js adds a Record details button to the desktop-only RecordEditor.\n'
             'The desktop supplies a local theme and a restricted set of host actions.\n'

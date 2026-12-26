@@ -6,6 +6,7 @@ import {createHash,randomUUID} from 'node:crypto'
 import {existsSync} from 'node:fs'
 import {join} from 'node:path'
 import {workspace,watchConfig} from './file-watch.mjs'
+import {webChecks} from './web-watch.mjs'
 import {eventSource} from './event-source.mjs'
 const require=createRequire(import.meta.url)
 const reject=eventCode=>{throw Object.assign(Error('Check the event trigger.'),{eventCode})}
@@ -21,11 +22,13 @@ function summary(w){
   if(!w)return null
   const {version,source,event,filter,status,time,delivered,count,gap}=w
   return {version,source,event,filter,status,time,delivered,count,gap,
+    ...(w.task?.trigger==='web'?{paused:w.task.status==='paused',updatedAt:w.task.updatedAt,stock:w.previous?.restock?.availability,detail:w.detail,lastChange:w.lastChange,due:w.due}:{}),
     ...(w.task?.trigger==='files'?{files:w.files,detail:w.detail,lastChange:w.lastChange,due:w.due}:{})}
 }
-export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Date.now}={}){
+export function routineEvents(rt,getService,redact,{kit,request,delivery,reader,http,now=Date.now}={}){
   const api=()=>kit??require('./upstream/page-kit/compiler.cjs')
   const stop=new AbortController(),catalogs=new Map(),running=new Set()
+  const web=()=>webChecks(api(),{reader,http,signal:stop.signal})
   const local=eventTasks(rt,getService,running,redact,delivery,now)
   let ticking=false,timer
   const storage=(check,fn)=>rt.hivePageStore().withReceipts(db=>{
@@ -63,7 +66,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
   }
   async function poll(saved,check){
     const {id,sid,version,event,binding,revision}=saved
-    const files=saved.task?.trigger==='files'
+    const files=saved.task?.trigger==='files',online=saved.task?.trigger==='web'
     if(running.has(id)||saved.status==='unknown')return saved
     running.add(id)
     const change=patch=>storage(check,db=>{
@@ -88,7 +91,18 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
       }
       const owner=await current()
       let authorized,progress,text,changed
-      if(files){
+      if(online){
+        authorized=()=>{check();stop.signal.throwIfAborted()}
+        authorized()
+        const out=await web().inspect(event,saved.previous,new Date(now()),id,owner.clean)
+        changed=out.changed
+        progress={previous:out.state,delay:event.everyMinutes*60000}
+        if(changed){
+          progress.detail=out.detail
+          progress.lastChange=now()
+          text=JSON.stringify({event:event.kind,detail:out.detail})
+        }
+      }else if(files){
         const folder=await workspace(rt,owner,()=>{check();stop.signal.throwIfAborted()},revision)
         authorized=folder.authorized
         const reading=await folder.reading(api(),event.paths)
@@ -132,7 +146,14 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
       }
       return await change({status:'delivered',delivered:now(),count:(saved.count??0)+1,delay:progress.delay})
     }catch(e){
-      return await change({status:failure(e),...(files?{delay:event.everyMinutes*60000}:{})})
+      const status=failure(e)
+      if(online&&status.startsWith('web-')&&status!=='web-retry'){
+        // Persistent failures stop outbound traffic. A resumed unreadable
+        // product gets three new attempts, as in the upstream comparator.
+        return await change({status,previous:{...saved.previous,outcome:'failed'},
+          task:{...saved.task,status:'paused',updatedAt:new Date(Math.max(now(),Date.parse(saved.task.updatedAt)+1)).toISOString()}})
+      }
+      return await change({status,...(files||online?{delay:event.everyMinutes*60000}:{})})
     }
     finally{running.delete(id)}
   }
@@ -155,7 +176,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
     const {id,action,serverId}=req
     const draft=req.draft?draftTask(rt,id,req.draft,redact):null
     const sid=draft?.target.sessionId??req.sessionId
-    if(draft&&!['event-state','event-servers','event-types','event-enable','event-browse','event-files'].includes(action))reject('unavailable')
+    if(draft&&!['event-state','event-servers','event-types','event-enable','event-browse','event-files','event-web-review','event-web'].includes(action))reject('unavailable')
     if(typeof id!=='string'||typeof sid!=='string'||!id||!sid)reject('unavailable')
     const service=getService()
     const owner=await target(id,sid,check,service,draft)
@@ -174,10 +195,20 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
       })
       return {watch:null}
     }
-    if(!owner.active)reject('paused')
+    const online=action==='event-web-review'||action==='event-web'
+    if(!owner.active&&!online)reject('paused')
     if(action==='event-check'&&saved)return {watch:summary(await poll(saved,check))}
     const files=action==='event-files'||action==='event-browse'
-    if(!draft&&files!==(saved.task?.trigger==='files'))reject('unavailable')
+    if(!draft&&(files!==(saved.task?.trigger==='files')||online!==(saved.task?.trigger==='web')))reject('unavailable')
+    if(action==='event-web-review'){
+      const client=web(),event=client.config(req.event,owner.clean)
+      for(const [key,v] of catalogs)if(v.until<=now())catalogs.delete(key)
+      if(catalogs.size>=256)reject('busy')
+      const token=randomUUID()
+      catalogs.set(token,{id,sid,online:true,revision:digest(event),binding:owner.binding,
+        version:saved?.version,updatedAt:owner.updatedAt,until:now()+300000})
+      return {event,site:client.site(event.url),token}
+    }
     if(action==='event-browse'){
       const folder=await workspace(rt,owner,check)
       const result=await folder.browse(req.path,req.offset)
@@ -203,13 +234,23 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
       catalogs.set(token,{id,sid,serverId,revision:source.revision,binding:owner.binding,until:now()+300000})
       return {types,token}
     }
-    if((action!=='event-enable'&&!files)||req.confirm!==true)reject('unavailable')
+    if((action!=='event-enable'&&!files&&!online)||req.confirm!==true)reject('unavailable')
     const offer=catalogs.get(req.token)
-    if(!offer||!!offer.files!==files||offer.until<=now()||offer.id!==id||offer.sid!==sid||offer.binding!==owner.binding||
+    if(!offer||!!offer.online!==online||!!offer.files!==files||offer.until<=now()||offer.id!==id||offer.sid!==sid||offer.binding!==owner.binding||
       offer.serverId!==serverId||owner.updatedAt!==req.updatedAt)reject('changed')
     const helpers=api()
     let w,authorized
-    if(files){
+    if(online){
+      const client=web(),event=client.config(req.event,owner.clean)
+      if(offer.revision!==digest(event)||offer.updatedAt!==owner.updatedAt||offer.version!==saved?.version||offer.used)reject('changed')
+      // Consume the precise review before performing even the baseline GET.
+      offer.used=true
+      authorized=()=>{check();stop.signal.throwIfAborted()}
+      authorized()
+      const {state:previous}=await client.inspect(event,null,new Date(now()),id,owner.clean)
+      w={id,sid,version:randomUUID(),binding:owner.binding,event,previous,status:'waiting',
+        time:now(),due:now()+event.everyMinutes*60000,count:0}
+    }else if(files){
       const event=watchConfig(helpers,req.paths,req.everyMinutes,owner.clean)
       const folder=await workspace(rt,owner,check,offer.revision)
       authorized=folder.authorized
@@ -236,7 +277,7 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
         event,filter:filter?.data,previous,status:'waiting',time:now(),due:now()+Math.max(30000,result.nextPollMs),count:0}
     }
     const actual=await target(id,sid,check,service,draft?draftTask(rt,id,req.draft,redact):null)
-    if(!actual.active||actual.binding!==offer.binding)reject('changed')
+    if((!actual.active&&!online)||actual.binding!==offer.binding)reject('changed')
     await storage(check,db=>{
       authorized()
       const prev=read(db,id)
@@ -244,9 +285,9 @@ export function routineEvents(rt,getService,redact,{kit,request,delivery,now=Dat
         prev?.task?.updatedAt!==saved?.task?.updatedAt||offer.until<=now())reject('changed')
       if(draft){
         const stamp=new Date(now()).toISOString()
-        w.task={...draft,createdAt:stamp,updatedAt:stamp,...(files?{trigger:'files'}:{})}
+        w.task={...draft,createdAt:stamp,updatedAt:stamp,...(files?{trigger:'files'}:online?{trigger:'web'}:{})}
       }else if(prev?.task){
-        w.task={...prev.task,updatedAt:new Date(Math.max(now(),Date.parse(prev.task.updatedAt)+1)).toISOString()}
+        w.task={...prev.task,...(online?{status:'active'}:{}),updatedAt:new Date(Math.max(now(),Date.parse(prev.task.updatedAt)+1)).toISOString()}
         w.records=prev.records
         w.pruned=prev.pruned
       }

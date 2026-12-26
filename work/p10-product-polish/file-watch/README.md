@@ -62,7 +62,7 @@ python3 -B integrations/rakazo/build.py --engine03 "$scratch/base" "$HOME/.local
 
 ## 剩余的变化来源
 
-[六种来源及各自验收要求](sources.tsv)由测试逐项对照 Rakazo 的 `ROUTINE_WATCH_KINDS`。文件与 MCP 事件有部分 Linux 实测。命令输出、只读工具、公开 HTTPS 内容、商品补货四种仍待迁移。DS-Bot 原有的定时执行脚本不计入输出变化监听。对照[上游失败与通知处理](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/adapters/src/routines/routine-watch.ts#L729-L905)，后续还需验证不同错误的重试、暂停和聊天提示。
+[六种来源及各自验收要求](sources.tsv)由测试逐项对照 Rakazo 的 `ROUTINE_WATCH_KINDS`。文件、MCP 事件、[公开 HTTPS 内容和商品补货](../web-watch/README.md)有部分 Linux 实测。命令输出、只读工具仍待迁移。DS-Bot 原有的定时执行脚本不计入输出变化监听。对照[上游失败与通知处理](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/adapters/src/routines/routine-watch.ts#L729-L905)，后续还需验证不同错误的重试、暂停和聊天提示。
 
 ## 复现
 

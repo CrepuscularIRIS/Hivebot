@@ -1,0 +1,25 @@
+2026-12-26T03:15:02-05:00
+1341e9cbfc6bf8fd5329fc0a7a5fbd88dda21dc5
+Grok Bot stable linux-x64/sand
+1.15.1 09441e5c0e28313d0bb280cd4c7a2658e9d1916b https://downloads.cursor.com/grokbot/stable/09441e5c0e28313d0bb280cd4c7a2658e9d1916b/linux/x64/grok-bot_1.15.1_amd64.deb
+Package: grok-bot
+Version: 1.15.1
+Architecture: amd64
+b45cc135f86662a7bd56902135ed4c15b3183a482268bd23524ce1258609f740  grok-reference.deb
+Hivebot Local vs local/style/runtime.txt
+resources/app/package.json: OK
+resources/app/src/main.mjs: OK
+resources/app/src/preload.cjs: OK
+resources/app/src/hive-local.mjs: OK
+resources/app/src/shelf.mjs: OK
+resources/app/src/notebook.py: OK
+resources/app/src/screen.py: OK
+resources/app/src/workspace.py: OK
+resources/app/ui/dist/index.html: OK
+resources/app/node_modules/ds-bot/package.json: OK
+resources/app/node_modules/@deepseek-ai/dsh/package.json: OK
+resources/app/node_modules/@trycua/cua-driver/package.json: OK
+hivebot/integrations/rakazo/local-start.sh: OK
+Hive Desk pixels before and after view-only click
+c71dce511fe9f324b17a82abdd45633a6c1bb500c62361f91e56b8e3e6effb44  hive-desk.png
+c71dce511fe9f324b17a82abdd45633a6c1bb500c62361f91e56b8e3e6effb44  hive-locked.png

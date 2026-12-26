@@ -3250,3 +3250,15 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · Rakazo 首轮原生适配 · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
 
 先核对四组动效和 550 条 Rakazo RPC，再在 DS-Bot 0.4.15 副本中接入任务、动态和电脑状态。修复建群丢弃 workDir，增加应用内目录浏览。Linux 空 HOME 回放通过，Pstack 测试 37/37，桌面驱动独立 Tk 点击回调通过。Rakazo 使用回环夹具。Windows 首次检出被归档文件名阻塞，21 个路径改名后对象不变，Windows 与 Ubuntu 的契约 CI 复验通过。新版 DSH 前端能编译，桌面认证未启动，保留 0.2.2-rc.5。待真实账号、Windows 桌面、全量迁移和人工复审。[记录与回滚](p10-product-polish/rakazo/README.md) · [录像](p10-product-polish/rakazo/native.mp4) · [升级试验](p10-product-polish/rakazo/DSH.md)
+
+### 2026-12-26 · [Hivebot Local / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+在 #85 基础上沿用 0.4.15 和 DSH 0.2.2-rc.5。独立 Linux 入口隐藏远程接入，新增专用桌面、接管与交还、指点提问草稿、任务、笔记、日历、收藏和收纳。修复终端被遮挡及中文键入丢字。空 HOME 真实 CU 回放连续三次通过，另测归档重启恢复。Ubuntu 和 Windows 的接口 CI 通过，Windows 桌面、真实模型操控和一 Bot 一桌面尚未验收。[录像](p10-product-polish/local/desktop.mp4) · [证据](p10-product-polish/local/RESULTS.md) · [剩余场景](p10-product-polish/local/SCOPE.md)
+
+### 2026-12-26 · [Hive Desk 外观适配 / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+保留原设备、模型权限和数据路径。电脑入口和工具栏接入 DS-Bot 外观变量，内层 GTK 3 改用 Sand 明暗色阶，跟随中英文与减弱动效。修复窄窗口接管误关侧栏及键盘焦点。Linux 已安装副本空 HOME 回归通过，另测 680 × 730 抽屉和 8 种外观组合。[中文实录](p10-product-polish/local/style/preview.mp4) · [回归与限制](p10-product-polish/local/style/README.md)
+
+### 2026-12-26 · Rakazo 全量迁移任务与 DSH M0 预检 · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+目标统一为 Rakazo 全量功能、DS-Bot 原生界面、npm latest DSH。按上游 ed5775f 重新生成 13 类 88 项功能 ID、20 处路由差异、74 个前缀的 550 条 RPC，并加入 CI 核对。原本机 20 个场景仍有 10 个未闭环。两套空 HOME 的 CU 实测新增首屏、检索、Esc、Tab 四个观察。Grok Bot 1.15.1 仅到登录等待。DSH 0.3.0-rc.4 独立启动和重启验证 401 → 303 → 200。未更换 DS-Bot 内嵌引擎，未做真模型、Windows 桌面和交叉签字。[计划](p10-product-polish/comparison/PLAN.md) · [上游功能表](p10-product-polish/comparison/FEATURES.md) · [实测](p10-product-polish/comparison/RUN.md) · [回归](p10-product-polish/comparison/evidence/tests.txt)

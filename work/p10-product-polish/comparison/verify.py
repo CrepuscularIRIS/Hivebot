@@ -1,0 +1,70 @@
+"""Check the migration ledger offline. Pass a trusted, pinned Rakazo checkout to compare live."""
+from collections import Counter
+from hashlib import sha256
+import json
+from pathlib import Path
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+base = Path(__file__).resolve().parent
+ref = "ed5775f18219387c9f31d97cae4e241a1c96ea2e"
+rpc = base.parent / "rakazo/rpc.tsv"
+
+def require(condition, detail):
+    if not condition:
+        raise SystemExit(detail)
+
+def rows(name):
+    for line in (base / name).read_text(encoding='utf8').splitlines():
+        if line.startswith('| '):
+            yield [v.strip() for v in line.strip('|').split('|')]
+
+features = [r for r in rows("FEATURES.md") if re.fullmatch('[a-z][a-z-]*', r[0])]
+drift = [r[1] for r in rows("FEATURES.md") if re.fullmatch('D[0-9]+', r[0])]
+ids = [r[0] for r in features]
+require(len(set(ids)) == len(ids) == 88 and len(drift) == 20, "feature map size or duplicate")
+# From upstream parity.mjs --json at ref. A rename is significant even at equal counts.
+require(sha256('\n'.join(ids + drift).encode()).hexdigest() ==
+        '66d4a1e04eea189efb25e7cbf726d192df33c788499cac0d7a93a8ab436b9873', 'feature ID or route mismatch')
+for key, phase, action, state, evidence in features:
+    require(re.fullmatch("M[0-8]", phase) and action, key)
+    require(state in {"待核", "部分", "缺失", "受阻", "通过"}, key)
+    if state != "待核":
+        require((base / evidence).is_file(), "missing evidence for " + key)
+ops = [s.split('\t')[0] for s in rpc.read_text(encoding='utf8').splitlines()[1:]]
+require(len(set(ops)) == len(ops) == 550, "RPC count or duplicate")
+prefixes = Counter(op.partition('.')[0] for op in ops)
+domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
+mapped = [k for names in domains.values() for k in names]
+require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
+        and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md'):
+    for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
+        if not link.startswith('https://'):
+            require((base / link.split('#')[0]).exists(), 'broken link ' + link)
+for line in (base/'SHA256SUMS').read_text().splitlines():
+    digest, name = line.split('  ', 1)
+    data = (base/name).read_bytes()
+    if name.endswith(('.txt', '.tsv')):
+        data = data.replace(b'\r\n', b'\n')
+    require(sha256(data).hexdigest() == digest, name + ' checksum')
+print('features', len(ids), 'drift', len(drift), 'RPC', len(ops), 'prefixes', len(prefixes))
+print(' '.join(f'{d}={sum(prefixes[k] for k in keys)}' for d,keys in domains.items()))
+if len(sys.argv) == 2:
+    checkout = Path(sys.argv[1])
+    def upstream(*args):
+        return subprocess.check_output(args, cwd=checkout, text=True, encoding='utf8')
+    require(upstream('git','rev-parse','HEAD').strip() == ref, 'wrong checkout')
+    require(not upstream('git','status','--porcelain','--untracked-files=no'), 'modified checkout')
+    source = json.loads(upstream('node', 'scripts/feature-map/parity.mjs', '--json'))
+    require(ids == [f['id'] for a in source['areas'] for f in a['features']], 'feature ids differ')
+    require(drift == source['drift'], 'route drift changed')
+    with tempfile.TemporaryDirectory() as tmp:
+        script = shutil.copy(rpc.parent/'contracts.cjs', tmp)
+        upstream('node', script, '.')
+        actual = (Path(tmp)/'rpc.tsv').read_text()
+        require(actual.splitlines() == rpc.read_text().splitlines(), 'contracts differ')
+    print('upstream feature IDs, drift, contracts match', ref)

@@ -1,5 +1,11 @@
 # Hivebot
 
+## 现场展示 · Hivebot Local（Linux x64）
+
+[19 秒中文实录](work/p10-product-polish/local/style/preview.mp4) · [原生外观适配](work/p10-product-polish/local/style/README.md) · [安装、演示与回退](work/p10-product-polish/local/README.md) · [功能对照和未完成项](work/p10-product-polish/local/SCOPE.md)
+
+已构建的机器打开 **Hivebot Local → Computer → Hive Desk → Take control**。可直接演示本机接管、看板、笔记、终端、截屏和 Markdown 导出，无需 Rakazo 服务或 API Key。DS-Bot 提供原生团队、浏览器、电脑驱动与审批。Hivebot 新增独立桌面及交互。真实模型由接收方另行配置，Windows 桌面尚未验证。
+
 ## 原生团队与 Rakazo · Linux 预览
 
 [安装、试用和回退](work/p10-product-polish/rakazo/README.md) · [26 秒实录](work/p10-product-polish/rakazo/native.mp4) · [功能差距与动效清单](work/p10-product-polish/rakazo/INVENTORY.md)

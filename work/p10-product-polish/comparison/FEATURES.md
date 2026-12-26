@@ -1,0 +1,185 @@
+# Rakazo → DS-Bot · 用户功能验收表
+
+[执行计划](PLAN.md) · [上游功能表](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/scripts/feature-map/feature-map.mjs) · [当前演示证据](../local/SCOPE.md)
+
+按上游 ID 逐项跟踪。M 为首轮归属，跨轮子项全部通过才能关闭。上游 Exact 的状态不沿用。待核表示还没有在目标 DSH 上复验，已有能力先测后补。通过时在证据栏填写本目录相对路径，附版本、正反例、截图或日志和复查记录。
+
+## Sign-in and account
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| sign-in-password | M5 | 账号页密码正确进入、输错保留地址、退出清会话 | 待核 | — |
+| server-address | M5 | 选择受信服务地址，切换时旧凭据不可发往新站 | 待核 | — |
+| local-server | M5 | 本机服务启动、端口占用提示、停止与重启后复连 | 待核 | — |
+| phone-server-pairing | M5 | 设备扫码确认、过期拒绝、撤销后断开 | 待核 | — |
+| sign-in-other | M5 | 分测社交登录、通行密钥和 SSO 的成功、取消、重试 | 待核 | — |
+| sign-up | M5 | 注册、重复账号、验证后首次进入 | 待核 | — |
+| password-reset | M5 | 重设链接过期提示、重设后旧会话处理 | 待核 | — |
+| onboarding | M1 | 首次进入、问卷、配置模型、创建首位成员、跳过后可继续 | 待核 | — |
+| invites | M5 | 接受邀请、兑换、重复使用和过期提示 | 待核 | — |
+| referral | M7 | 复制推荐链接、跨账号归属、奖励只记一次 | 待核 | — |
+
+## Chat list and Spaces
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| chat-list | M1 | 置顶优先，最近更新排序，切换时列表无残留 | 待核 | — |
+| unread | M1 | 新消息、工作中、已读和结束后计数一致 | 待核 | — |
+| chat-organize | M1 | 置顶排序、分组、稍后、归档、重启再恢复 | 待核 | — |
+| switch-space | M5 | 切换空间时会话、目录与权限同步切换 | 待核 | — |
+| spaces-manage | M5 | 创建、重命名、成员增删、退出与删除二次确认 | 待核 | — |
+| search | M1 | 跨会话搜索中文、命中原消息、返回保留位置 | 待核 | — |
+| command-menu | M1 | 命令面板可搜本机电脑、常用动作和快捷键 | 待核 | — |
+
+## Chat
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| transcript | M1 | 流式消息、跨日分隔、断线重连只显示一份 | 待核 | — |
+| older-messages | M1 | 上翻分页无跳动，返回最新无重叠遗漏 | 待核 | — |
+| markdown | M1 | 表格、代码、链接和长行在窄窗、深色可读 | 待核 | — |
+| send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 待核 | — |
+| stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 待核 | — |
+| asks | M1 | 审批允许、拒绝、过期，等待时可继续对话 | 待核 | — |
+| team-chat-asks | M1 | 团队提问转交到正确负责人，重复答复不重跑 | 待核 | — |
+| tool-steps | M1 | 展开实际工具步骤、错误、耗时和产物入口 | 待核 | — |
+| failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 待核 | — |
+| attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 待核 | — |
+| pictures-files | M3 | 图片缩放标注、文件预览、下载与失效恢复 | 待核 | — |
+| skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 待核 | — |
+| inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 待核 | — |
+| rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 待核 | — |
+| message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 待核 | — |
+| message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 待核 | — |
+| chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |
+| clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 待核 | — |
+
+## Bots
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| new-bot | M1 | 从 Chief 和原生表单建 Bot，重复名称可恢复 | 待核 | — |
+| bot-profile | M1 | 编辑名称、头像、描述，保存和取消后跨页核对 | 待核 | — |
+| bot-instructions | M1 | 指令生效、恢复、旧会话与新会话边界 | 待核 | — |
+| bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 待核 | — |
+| bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 待核 | — |
+| bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
+| bot-archive | M1 | 归档、删除前预览影响、取消操作 | 待核 | — |
+| archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 待核 | — |
+| bot-conversations | M1 | Bot 间会话、分派、取消与迟到结果归属 | 待核 | — |
+
+## Groups
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| group-chat | M1 | 群内多 Bot 同时回复，身份、顺序和文件归属正确 | 待核 | — |
+| mentions | M1 | 中文输入法选择同名前缀成员，只通知目标 | 待核 | — |
+| group-manage | M1 | 创建、修改成员、选目录、取消变更、重启核对 | 待核 | — |
+
+## Computer
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| computer-panel | M2 | 唤醒、停止、实时画面、接管交还、终端、文件、浏览器、恢复 | 待核 | — |
+| computer-settings | M2 | 私有与共享切换、设备管理、超时、宿主授权撤销 | 待核 | — |
+
+## Routines
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| routine-list | M4 | 按 Bot 过滤计划、启停状态与重启一致 | 待核 | — |
+| routine-editor | M4 | 时间、事件触发、时区、试跑、编辑和删除 | 待核 | — |
+| routine-runs | M4 | 执行历史、停止、错过补跑、去重并跳到结果 | 待核 | — |
+
+## Pages and files
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| pages | M3 | 创建、查找、引用、更新、固定和删除页面 | 待核 | — |
+| page-sharing | M5 | 分享、评论、要求修改、解决、发布、撤权立即生效 | 待核 | — |
+| artifacts | M3 | 从消息打开产物、比较历史、恢复旧版不覆盖新版本 | 待核 | — |
+| board | M3 | 看板与真实任务 ID 对齐，跨列、撤销、重启后状态一致 | 待核 | — |
+
+## Voice, calls and meetings
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| dictation | M6 | 听写授权、取消、确认、撤销麦克风后无录音 | 待核 | — |
+| calls | M6 | 呼入、接听、拒绝、通话中断、结束和记录 | 待核 | — |
+| meetings | M6 | 关联日历、单次及系列入会、离开、转写、分享和删除 | 待核 | — |
+| voice-settings | M6 | 选择输入输出、模型和音色，试听失败可回退 | 待核 | — |
+
+## Apps and tools
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 待核 | — |
+| tool-servers | M4 | 本地和远端 MCP、插件来源、发现、分配、审批和移除 | 待核 | — |
+| skills | M4 | 技能草稿、试跑、快照、更新、撤销与移除 | 待核 | — |
+| bot-templates | M4 | 模板预览、创建、冲突提示与导入回退 | 待核 | — |
+| bot-template-sharing | M5 | 分享前预览脱敏、使用、取消分享 | 待核 | — |
+| agent-import | M4 | 导入配置预览、选择、批量冲突、失败恢复 | 待核 | — |
+| oauth-returns | M5 | 工具与消息渠道登录返回、取消、过期、错账号拒绝 | 待核 | — |
+
+## Settings
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| account | M5 | 名称、密码、通行密钥、导出、自助删除前核对 | 待核 | — |
+| preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持 | 待核 | — |
+| space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
+| models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 待核 | — |
+| memory | M4 | 查看、建议、拒绝、删除、导出、作用域与预算 | 待核 | — |
+| approvals | M1 | 最小权限、准确显示审批、撤权即时生效、重启不提权 | 待核 | — |
+| vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |
+| messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |
+| labs | M4 | 实验开关说明、独立启停、关闭后恢复原行为 | 待核 | — |
+| ai-data-sharing | M5 | 同意、拒绝、撤销并核对实际出站范围 | 待核 | — |
+
+## Organization and billing
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| usage | M7 | 分成员用量、时间范围、上限与明细一致 | 待核 | — |
+| billing | M7 | 测试环境套餐、购买、取消、退款、回调重放不重复记账 | 待核 | — |
+| wallet | M7 | 测试钱包连接、限额拒绝、断开和账单一致 | 待核 | — |
+| organization | M7 | 组织创建、邀请、角色、预算、域、凭据和审计 | 待核 | — |
+| admin | M7 | 服务管理员授权、越权拒绝、配置变更与审计 | 待核 | — |
+
+## Platform
+
+| ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
+|---|---|---|---|---|
+| notifications | M6 | 前后台消息、工作提醒、静音、点击定位、撤销 | 待核 | — |
+| keyboard-shortcuts | M1 | 快捷键帮助、焦点、Esc 层级、冲突与减少动效 | 待核 | — |
+| share-in | M6 | 从系统、扩展分享文字与文件，预览确认后再送到指定聊天 | 待核 | — |
+| links | M6 | 深链冷启动、已有窗口、无权与失效链接 | 待核 | — |
+| client-updates | M8 | 版本提示、失败重试、更新后保留数据与回退 | 待核 | — |
+| public-pages | M7 | 公开页面、匿名权限、链接失效和撤回 | 待核 | — |
+
+## 上游清单与实际路由的差异
+
+D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关联到已有 ID 或新增验收。这里登记的是上游差异，不能直接计作 Hivebot 缺陷。
+
+| ID | 上游检查输出 | 关联 |
+|---|---|---|
+| D01 | board: mobile has no board | board |
+| D02 | connect-apps: web has no overlay:integrations | connect-apps |
+| D03 | tool-servers: web has no overlay:mcp | tool-servers |
+| D04 | skills: web has no overlay:skills | skills |
+| D05 | bot-templates: web has no overlay:templates | bot-templates |
+| D06 | agent-import: web has no overlay:import | agent-import |
+| D07 | Not in the feature map: web /app/mail | 邮件 |
+| D08 | Not in the feature map: web /app/calendar | 日历 |
+| D09 | Not in the feature map: web /app/collections | 集合 |
+| D10 | Not in the feature map: web /app/collections/:collectionId | 集合详情 |
+| D11 | Not in the feature map: web settings:live | 实时语音控制、指点提问、快捷键与托盘 |
+| D12 | Not in the feature map: web panel:side-chat | 侧聊 |
+| D13 | Not in the feature map: web panel:helper | 子任务 |
+| D14 | Not in the feature map: mobile (settings)/feedback/index | 反馈 |
+| D15 | Not in the feature map: mobile (settings)/organization/activity | 组织动态 |
+| D16 | Not in the feature map: mobile (settings)/organization/integrations | 组织集成 |
+| D17 | Not in the feature map: mobile calendar/index | 日历 |
+| D18 | Not in the feature map: mobile collections/index | 集合 |
+| D19 | Not in the feature map: mobile mail/index | 邮件 |
+| D20 | Not in the feature map: mobile new-section | 会话分组 |

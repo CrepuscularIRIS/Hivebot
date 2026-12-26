@@ -1,0 +1,82 @@
+# 唯一目标 · 在 DS-Bot 中完整提供 Rakazo 功能
+
+2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
+
+用户最新指令覆盖此前的本地限定。所有远程、平台、组织、通信和商业能力都登记，默认关闭外部服务，按授权接入。验收目标是用户在 DS-Bot 中完成对应操作。保留 DS-Bot 的布局、主题、控件、动效与权限，复用 Chief、TEAM_TOOLS、群聊、浏览器、审批和 Pstack。无需恢复 SuperAgent、另造客户端或改变默认主题。Grok Bot 仅留作先期体验对比。SkyDive 不属于本任务。
+
+## 核对结果
+
+| 核对对象 | 当前读数 | 怎样使用 |
+|---|---|---|
+| [上游功能表](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/scripts/feature-map/feature-map.mjs) | 13 类 88 项，目标 DSH 下尚无完整验收 | 保留 ID，先测 DS 原生行为，再补实现。Exact 一列只描述上游另一客户端 |
+| [上游路由检查](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/scripts/feature-map/parity.mjs) | 20 处偏差，6 个旧引用不匹配，14 个实际入口未登记 | [D01–D20](FEATURES.md) 单独复核。多个入口会对应同一能力 |
+| 接口清单 | 74 个前缀，550 条操作，归入下方 12 组 | 逐条查请求、权限、成功、失败、重试、事件和 UI 归属。一个功能可用多个接口 |
+| [历史 Linux 抽样](../local/SCOPE.md) | 20 项中 10 项在限定范围跑通、6 项部分完成、2 项未实现、2 项未验收 | 仍有 10 项未闭环。与上面三行重叠，不相加，不估整体百分比 |
+| [本轮 CU](RUN.md) | 两项入口体验差距，两项键盘行为差距 | 进入 M1、M2。只读点击没有产生任务，草稿重开仍在 |
+
+**最大差距**　在演示桌面上手动新建任务、驱动直接点击和模型接到群聊任务后自主操作是三条不同路径。现有 [GTK 看板](../../../integrations/rakazo/notebook.py) 记录本机任务，[旧连接器](../../../integrations/rakazo/rakazo-host.mjs) 只有部分远程任务操作。不能由两者推断端到端联通。优先验真实任务 ID、操作者、审批、状态和产物是否从头到尾对应。
+
+## 固定输入与替换边界
+
+- [Rakazo](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e) ed5775f18219387c9f31d97cae4e241a1c96ea2e，核对时 HEAD。按 [产品定义](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/PRODUCT.md)、功能表、代码和实际行为交叉验证。固定提交后的变化单独评估。
+- [DS-Bot v0.4.15](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.15) e818174f1d48b06150989ee21239c2ed5bf05e66。现有可回退 Hivebot Local 1341e9cb，内嵌 DSH 0.2.2-rc.5，CU 驱动 0.28.0。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX / i9-14900K。外屏 1320×860，内屏 960×600。此次无网关、无 Key。旧回环 litellm/ui-replay 仅用于模拟。
+- 目标用 [npm latest 读数](evidence/dsh.txt) 的 @deepseek-ai/dsh 0.3.0-rc.4，Node 24.24.0。latest 当前为候选版，next 和 alpha 不自动混入。每次切换版本单独 PR、单独目录、保存版本和回退证据，冻结期不换。真模型、外部服务和 Windows 先登记具体网关、模型、系统、机器与版本，再跑验收。凭据由接收方提供，无开发者环境回退。
+
+## 分轮实施与退出条件
+
+先在 Linux 做 M0–M7，再做 M8 的 Windows 实走和最终交付。各轮可拆多份 PR。M1 起新功能均对 M0 的目标引擎验证。缺少外部测试环境时保留待验并推进独立项。每项先查原版，确认复用、适配或缺失，再实现最小可操作路径。服务能力可以复用上游并通过适配层连接，只有跳转或占位按钮不能通过。
+
+| 轮次 | 工作与依赖 | 本轮退出证据 |
+|---|---|---|
+| M0 引擎 | 单独副本迁移 Node、Cordis、认证、工具注册和平台依赖。按[兼容检查](RUN.md)逐步推进 | 空 HOME 启动、匿名拒绝、合法会话可用、内嵌工具实调与审批、重启、失败回退。先保住现有可运行版本 |
+| M1 主路径 | 先做首次引导、命令搜索、团队与目录、消息、审批、Bot 和群，再串联 Chief → 建成员 → 群派活 → 可打开产物 | 同一任务关联会话、成员、事件和文件。重连不重复，取消后不回灌，父会话可用。原生与新增入口对照截图 |
+| M2 电脑 | 接 M1。补键盘、私有与共享桌面、设备授权、真实模型 CU、指点、宿主与云机、浏览器工作区 | 两 Bot 同时执行不串屏；接管期间真实工具拒绝；显式归还后重看屏幕；超时、断连、回收、撤权有记录 |
+| M3 产物 | 接 M1/M2。看板连真实任务。补文件、图片、视频、页面、批注、集合、导出与版本 | 群任务从派发到文件可追溯；并发编辑冲突可见；恢复保留新版；越权读取被拒 |
+| M4 自动化 | 接 M1。统一计划、日历、触发、技能、记忆、导入、模板、插件、MCP 和子任务 | 时间与事件各执行一次；错过补跑去重；停止与迟到结果、权限撤销、导入失败回滚分别验证 |
+| M5 身份与服务 | 接 M0/M1。支持本地服务、自托管和远程账号、设备配对、空间、凭据、连接器与分享。补 M2 云机和 M3 共享线上验收 | 双账号、双空间正反例，配对失效、跨域凭据隔离、分享撤销、服务离线与重连。仅使用测试账号 |
+| M6 通信与跨端 | 接 M5。语音、电话、会议、邮件、消息渠道、通知、深链、扩展、移动入口与 CLI 对应动作 | 同一事件多端只处理一次；撤权后停止采集；取消、断线、转写删除与回跳可验证 |
+| M7 组织与平台 | 接 M5。组织、管理员、审计、公开页、商店、计费、用量、钱包与限额 | 分角色拒绝错权，沙盒订单与回调幂等、限额、撤回及账单核对。不得用实际扣款或对外发送充当测试 |
+| M8 交付 | Linux 先达标，再适配 Windows 原生目录、权限、显示、输入与生命周期。按同一行为表复跑 | 下面的交付标准全部有当前版本证据，遗留项清零，独立复核签字 |
+
+### 旧样本剩余 10 项如何复查
+
+| 项目 | 状态 | 下一步验收 |
+|---|---|---|
+| 11 指点 | 部分 | M2/M3 红圈截图经明确发送后，模型识别区域、连续追问并保留原图 |
+| 12 收藏与检索 | 部分 | M1/M3 媒体收藏、跨会话定位、原消息删除和本地命令检索 |
+| 13 浏览器 | 部分 | M2/M5 登录状态按空间隔离，快照恢复不覆盖同时编辑 |
+| 14 能力 | 部分 | M1/M4 按账号、空间、Bot 检查允许、拒绝和撤销后的真实请求 |
+| 15 日历 | 部分 | M4 合并日历视图与调度源，断线补跑、时区转换不重复 |
+| 16 子代理 | 部分 | M1/M4 串并行、父会话继续、取消、迟到结果只归正确任务 |
+| 17 真实模型操控 | 待验 | M2 用接收方模型完成非浏览器任务，录制人工接管期间拒绝与交回后新帧 |
+| 18 私有电脑 | 未实现 | M2 两个私有桌面和一个显式共享桌面交叉读写、回收与重建 |
+| 19 版本 | 未实现 | M3 文件和页面比较、冲突恢复、历史可追溯 |
+| 20 Windows 与宿主 | 待验 | M2/M8 Linux 专用显示器不证明宿主能力。分别验证显式授权、收回及 Windows 实机操作 |
+
+## 接口归属与补查
+
+下表对 [RPC 索引](../rakazo/rpc.tsv) 做无遗漏分组。每轮以操作名追踪 DS-Bot 复用点、差异、权限、结果和证据。组别只表示检查责任，不表示已实现。
+
+| 组 | 领域 | 接口前缀 | 核对内容 |
+|---|---|---|---|
+| A | 会话与导航 | threads pins search groups botSections | 聊天、分组、消息动作、通话状态和购物车 |
+| B | 成员与团队 | bots botAvatars export availability spaces spacePolicy spaceSettings | 建成员、模板、导入、设置、成员空间、导出 |
+| C | 电脑与浏览器 | computer browserSync computerProvider credentialProviders trustedLinkSites cloudAccounts cloudComputers | 本机与云机、浏览器身份、终端、文件、接管与恢复 |
+| D | 产物与本地数据 | artifacts pages pageApps pageReviews collections scratchpad | 页面、应用、产物、集合、评审、分享、版本 |
+| E | 自动化与提醒 | calendar routines runs notifications | 日历、触发、提醒、推送、历史和取消 |
+| F | 技能、工具与记忆 | agentSkills capabilities skills memory mcp mcpClients mcpConsent | 技能、记忆、MCP、授权范围与撤销 |
+| G | 权限与审计 | agentSecrets botSecrets aiConsent approvalRules audit autoReview security vault | 凭据、审计、审批和数据授权 |
+| H | 设置、模型、语音 | models onboarding preferences usage voice | 偏好、引导、模型、语音与用量 |
+| I | 安装与恢复 | bootstrap health releaseFreshness updater | 健康、更新、引导与故障恢复 |
+| J | 平台与身份 | accessGrants analytics apiKeys connections deployment devices feedback integrationSetup links marketplace me | 登录、授权、设备配对、第三方连接、自托管、遥测与反馈 |
+| K | 通信 | externalConversations mail meetingCalendar meetings messaging phoneCalls | 邮件、电话、会议、外部消息 |
+| L | 组织与支付 | billing organizations paymentWallet spendingLimit | 组织、商业、支付与管理 |
+
+另外逐项核查非 RPC 行为，尤其是 [桌面壳](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/desktop/src/main) 的托盘、离线、窗口、全局快捷键、实时语音控制与屏幕选区，[客户端](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps) 的浏览器扩展、移动分享、Exact、网页与 CLI，还有 API 的 HTTP、SSE、Webhook、后台 worker、迁移与数据删除。发现未列行为就新增子项。禁止仅按清单行数宣称全量。
+
+## 全程验收与回退
+
+1. **DS-Bot 原生风格**　新增入口优先使用现有侧栏、命令面板、成员页、右栏、设置和审批卡。沿用字体、图标、颜色变量、焦点顺序及过渡。对比原生和适配版相同操作的起始、中间、完成、失败状态。中英文、明暗、减少动效、680×730 与宽屏均须可操作。内嵌远程页面不能代替原生适配。
+2. **可追溯**　每项记录原版路径、输入、预期与实际、权限反例、版本、脚本、截图或日志。接口、驱动、真模型、Windows 桌面各自标明。现有 [CI](../../../.github/workflows/rakazo-contract.yml) 仅覆盖部分契约与组件。补每次合并的完整主路径、连续 20 轮、至少两次会话轮转、引擎崩溃和重启恢复、网关停、错 Key、断网和版本不符的 UI 与恢复命令。Chief 禁用全权放宽，保留审批。
+3. **交付**　沿用[总计划](../PLAN.md) AC-1 至 AC-10 的用户结果。旧 AC-2/3 插件专用字段改以真实消息 ID 去重和界面动作回执复验。两平台新人自备上游包及 Key，按 README 30 分钟内拿结果。安装、升级中断可重试，卸载校验原文件摘要并保留用户产物。三次计时演示无需人工补救。
+4. **发布**　每轮独立记录健康读数、空 HOME、截图、失败与恢复，写入 [LOG](../../LOG.md)。补齐同版本规格、缺陷、验收、演示、AI 幻觉和更新说明。核实上游许可证与署名再分发，区分 DS-Bot、Rakazo、Hivebot 来源。PR 记录 Agent 审查、人工裁决和复查，课程交叉验收第 6 节由验收方签字。切换失败关闭本轮入口，恢复备份的运行目录、配置和数据快照，回跑上一版，保留失败证据。

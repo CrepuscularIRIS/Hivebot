@@ -18,9 +18,17 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
-      - run: node --test integrations/rakazo/rakazo-host.test.mjs
+      - run: python work/p10-product-polish/comparison/verify.py
+      - run: node --test integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs
+      - run: node --check integrations/rakazo/local.js
       - run: node --check integrations/rakazo/hive.js
       - run: node --check integrations/rakazo/rakazo.js
-      - run: python -m py_compile integrations/rakazo/build.py work/p10-product-polish/rakazo/replay_native.py
+      - run: python -m py_compile integrations/rakazo/build.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
       - if: runner.os == 'Linux'
-        run: bash -n integrations/rakazo/start.sh
+        run: bash -n integrations/rakazo/start.sh && bash -n integrations/rakazo/local-start.sh && bash -n work/p10-product-polish/local/replay.sh
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-tk python3-pil python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fonts-noto-cjk
+          /usr/bin/python3 integrations/rakazo/local_test.py
+          xvfb-run -a /usr/bin/python3 integrations/rakazo/check_appearance.py

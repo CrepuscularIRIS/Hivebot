@@ -1,0 +1,15 @@
+99,193 ✅ Clicked at (99.0, 193.0) × 1 (delivery_mode=foreground).
+1021,94 ✅ Clicked at (1021.0, 94.0) × 1 (delivery_mode=foreground).
+458,345 ✅ Clicked at (458.0, 345.0) × 1 (delivery_mode=foreground).
+835,552 ✅ Clicked at (835.0, 552.0) × 1 (delivery_mode=foreground).
+735,386 ✅ Clicked at (735.0, 386.0) × 1 (delivery_mode=foreground).
+420,389 ✅ Clicked at (420.0, 389.0) × 1 (delivery_mode=foreground).
+436,173 ✅ Clicked at (436.0, 173.0) × 1 (delivery_mode=foreground).
+345,173 ✅ Clicked at (345.0, 173.0) × 1 (delivery_mode=foreground).
+1023,693 ✅ Clicked at (1023.0, 693.0) × 1 (delivery_mode=foreground).
+247,174 ✅ Clicked at (247.0, 174.0) × 1 (delivery_mode=foreground).
+1030,91 ✅ Clicked at (1030.0, 91.0) × 1 (delivery_mode=foreground).
+1122,93 ✅ Clicked at (1122.0, 93.0) × 1 (delivery_mode=foreground).
+59,258 ✅ Clicked at (59.0, 258.0) × 1 (delivery_mode=foreground).
+906,149 ✅ Clicked at (906.0, 149.0) × 1 (delivery_mode=foreground).
+986,211 ✅ Clicked at (986.0, 211.0) × 1 (delivery_mode=foreground).

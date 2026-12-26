@@ -71,3 +71,5 @@ old="$HOME/.local/opt/hivebot-chat-tools"
 1. 初版只在父轮次结束时取一次聊天记录。群聊实走中记录只有该轮用户问题，页面先报无回复，随后同一 Bot 的回答才进入群聊。现在先查 DS 的群聊与成员活动状态，空结果额外等待落盘。用延迟、错误发言人和有效成员行依次复测，见[专项测试](../../../integrations/rakazo/page-ask.test.mjs)及[群聊重跑](group.txt)。
 2. 私聊首轮截图已有问题，测试却按 Bot 的气泡查找用户消息，修正为 DS 的 prompt 角色。提取共享建页步骤时，原引用回放仍用了已移入函数内的输入框变量，重取输入框后从空 HOME 重跑。测试失败不计入通过。
 3. 另测丢失页面绑定、模型变更、过期版本、并发重试、旁人消息、混合轮次、隐藏交流、未确认投递、脱离群聊及本机链接静态展示。审批和分享回归保留各自日志。此处不含跨设备与第三方验收结论。
+
+[页面问答草稿 PR #105](https://github.com/CrepuscularIRIS/Hivebot/pull/105) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/105/checks) · [实现 b7089534](https://github.com/CrepuscularIRIS/Hivebot/commit/b7089534c0d756c89673f0f9de58027c12d5fa1f)

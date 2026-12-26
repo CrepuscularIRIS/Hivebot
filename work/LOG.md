@@ -3356,3 +3356,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 基于 [#104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) c24f3207，分支 codex/rakazo-page-ask。DS-Bot 0.4.15，npm latest 仍为 DSH 0.3.0-rc.5，保留 Pstack v1。支持 Rakazo 上游样例的固定 askBot 按钮，逐次核对授权、页面版本、私聊或群聊及作者，沿用原生消息队列和可见回复。后续回复再次发出同页面时，旧卡片可定位新卡片。群聊首轮派发先于成员完成而误报无结果，现核对群和成员活动状态并等记录落盘。修正了用户消息角色选择和共享测试输入框作用域。1001 个 emoji 在上游服务端和页面端的校验不同，本版遵循页面端。
 
 六次独立 HOME 的 Linux 桌面回放通过，覆盖私聊、群聊、停止等待、引用置顶、私有副本与分享、审批拒绝。另用临时库验证升级、回退、再升级。应用 252 通过、1 项 Windows 原生探测跳过，DS 468 通过，适配 65 通过，文档 42 通过。见[实走记录与限制](p10-product-polish/page-ask/README.md)。页面接口 9/30 条有部分本机证据，88 项仍为 19 项部分、69 项待核。未开放任意脚本，完整交互页面、账号授权、跨设备重试、真实网关和 Windows 桌面待做。
+
+[页面问答草稿 PR #105](https://github.com/CrepuscularIRIS/Hivebot/pull/105) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/105/checks) · [实现 b7089534](https://github.com/CrepuscularIRIS/Hivebot/commit/b7089534c0d756c89673f0f9de58027c12d5fa1f)

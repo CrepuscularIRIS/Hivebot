@@ -3578,3 +3578,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 沿用 #131 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和机器基线。npm latest 核对一致。[安装与回退](p10-product-polish/peer-chat/README.md) · [接口映射](p10-product-polish/inbox/routes.tsv)
 - [Linux 隔离桌面](p10-product-polish/peer-chat/run.txt)用回环模型经真实 DSH 验证委派、追问、答复、取消、迟到结果、只读商品和图表、静默留言、重启后保存副本及 #131 读取。修复 [503 提示随正文滚出视口](p10-product-polish/peer-chat/initial-error.png)，[复测](p10-product-polish/peer-chat/retry.png)核对视口和重试。原群聊[购物车回放](p10-product-polish/peer-chat/products.txt)通过。
 - [构建](p10-product-polish/peer-chat/build.txt)728 项通过，Windows 专用探测跳过 1 项。[检查](p10-product-polish/peer-chat/checks.txt)含 91 条三页合成记录、手机与页面拒绝、11 种桌面隔离反例、139 Node、7 Python、42 文档检查。88 项中 36 项部分覆盖、52 项待核。完整线程与通用附件、跨端授权、真实模型及 Windows 桌面仍待验。
+
+[Bot 间会话草稿 PR #132](https://github.com/CrepuscularIRIS/Hivebot/pull/132) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/132/checks) · [实现 17e3805e](https://github.com/CrepuscularIRIS/Hivebot/commit/17e3805e3d82ad79c2501228c483a788b492480f)

@@ -65,3 +65,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/group" chat-products group
 - Rakazo 的[会话浮层](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/settings/PeerMessagesOverlay.tsx)提供行为参照。构建直接引入[联系人排序](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/core/src/peers/peer-messages.ts)和[历史加载](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/core/src/peers/peer-history.ts)。未运行 Rakazo 云端。
 - DS-Bot 提供 Chief、TEAM_TOOLS、送达记录、抽屉、气泡、会话窗口和原生保存框。Hivebot 提供[桌面接入](../../../integrations/rakazo/peer_chat.py)、[按双方取数](../../../integrations/rakazo/peer-history.mjs)和[展示与重试](../../../integrations/rakazo/peer-chat.js)。仅新增本机桌面读取，沿用原有审批。任一方为私有 Bot 时列表隐藏摘要。这项保护只涉及摘要。
 - `threads.messages` 仅对照 `includePeerRuns` 相关行为。每页 40 条，全部取完再展示。记录变化导致翻页失败时请重试。商品只展示文本，不取远程图片或提供购物车。任意文件与图片、完整线程同步、跨设备权限、长历史负载、中文和窄屏实测、真实模型、Windows 桌面及独立验收仍待完成。
+
+[Bot 间会话草稿 PR #132](https://github.com/CrepuscularIRIS/Hivebot/pull/132) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/132/checks) · [实现 17e3805e](https://github.com/CrepuscularIRIS/Hivebot/commit/17e3805e3d82ad79c2501228c483a788b492480f)

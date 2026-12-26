@@ -50,14 +50,16 @@ ffmpeg -loglevel error -f x11grab -framerate 20 -draw_mouse 1 -video_size 1320x8
 video=$!
 trap 'kill -INT "$video" || true;stop; kill "$wm" || true' EXIT
 sleep .8
-cu 212,70 wait:550 105,176 wait:850 1061,89 wait:360 1053,176 'text:Release check' key:Return
-cu 426,412 wait:500 744,413 wait:480 1053,176 'text:Prepare slides' key:Return
+cu 212,70 wait:550 105,176 wait:850 1061,89 wait:360 1053,176 wait:430 605,368 'text:Release check' key:Return
+cu 426,389 wait:500 736,389 wait:480 1053,176 wait:430 605,368 'text:Prepare slides' key:Return
 snap board
-cu 588,175 wait:540 506,175 'text:Verified via CU' wait:550 1050,707 wait:550 929,86
+cu 420,172
+snap calendar
+cu 345,172 wait:380 'text:Verified via CU' wait:550 1026,695 wait:550 911,94
 snap notes
-cu 405,174 wait:440 940,174 wait:720 530,370 'text:cat board.json' key:Return
+cu 252,172 wait:440 940,174 wait:720 530,370 'text:cat board.json' key:Return
 snap terminal
-cu 'text:exit' key:Return wait:550 1049,89 wait:340 1138,88 wait:650 61,245 wait:670 905,148 wait:460 978,213
+cu 'text:exit' key:Return wait:550 1049,89 wait:340 1122,92 wait:650 61,245 wait:670 905,148 wait:460 978,213
 snap preview
 sleep .6
 kill -INT "$video"
@@ -73,17 +75,17 @@ cu 1175,96 wait:460 105,175 wait:750 1034,89
 snap pause
 cu 975,90
 snap resume
-cu 1138,88 wait:500 191,293 wait:450 1075,201 wait:420 1175,96
+cu 1122,92 wait:500 191,293 wait:450 1075,201 wait:420 1175,96
 stop
 start
 cu 212,70 wait:500 105,176
 snap restart
 # Drive the inner app directly via the same CuaDriver DS ships with.
 inner(){ tr '\0' '\n' <"/proc/$pid/environ" |sed -n "s/^HIVE_CU_$1=//p"; }
-DISPLAY="$(inner DISPLAY)" XAUTHORITY="$(inner AUTH)" DESK=1 cu 870,53 wait:300 'text:After restart' key:Return
+DISPLAY="$(inner DISPLAY)" XAUTHORITY="$(inner AUTH)" DESK=1 cu 870,48 wait:400 'text:After restart' key:Return
 snap direct
 /usr/bin/python3 "$here/verify.py" "$base/workspace/Hive Desk"
-cu 1057,88 wait:420 501,176 230,761
+cu 1057,88 wait:420 345,172 wait:380 258,751
 # The Linux CU type_text backend reports success for Unicode even when Chromium gets no input.
 # Supply a test clipboard on the outer Xvfb only. CU focuses the field and submits it.
 echo 'Chinese input via temporary Xvfb clipboard + xdotool paste'
@@ -93,7 +95,7 @@ sleep .45
 xdotool key ctrl+v
 cu key:Return wait:650
 snap chinese
-cu 1045,89 wait:360 810,88 410,319
+cu 1045,89 wait:360 784,93 410,319
 snap ask
 /usr/bin/python3 - "$base/workspace/Hive Desk" <<'PY'
 from pathlib import Path
@@ -105,7 +107,7 @@ assert len(list(root.glob('Screen-*.png')))==2
 assert any((218,51,64) in Image.open(f).convert('RGB').getdata() for f in root.glob('Screen-*.png'))
 print('PASS · Chinese text and marked local screenshot')
 PY
-cu 65,512 95,575 'text:Show the team board' 34,619
+cu 65,512 wait:350 95,575 'text:Show the team board' 34,619
 snap clips
 grep -q 'Show the team board' "$base/saved-excerpts.json"
 echo 'PASS · saved excerpt persisted'

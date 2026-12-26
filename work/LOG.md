@@ -3254,3 +3254,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · [Hivebot Local / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
 
 在 #85 基础上沿用 0.4.15 和 DSH 0.2.2-rc.5。独立 Linux 入口隐藏远程接入，新增专用桌面、接管与交还、指点提问草稿、任务、笔记、日历、收藏和收纳。修复终端被遮挡及中文键入丢字。空 HOME 真实 CU 回放连续三次通过，另测归档重启恢复。Ubuntu 和 Windows 的接口 CI 通过，Windows 桌面、真实模型操控和一 Bot 一桌面尚未验收。[录像](p10-product-polish/local/desktop.mp4) · [证据](p10-product-polish/local/RESULTS.md) · [剩余场景](p10-product-polish/local/SCOPE.md)
+
+### 2026-12-26 · [Hive Desk 外观适配 / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+保留原设备、模型权限和数据路径。电脑入口和工具栏接入 DS-Bot 外观变量，内层 GTK 3 改用 Sand 明暗色阶，跟随中英文与减弱动效。修复窄窗口接管误关侧栏及键盘焦点。Linux 已安装副本空 HOME 回归通过，另测 680 × 730 抽屉和 8 种外观组合。[中文实录](p10-product-polish/local/style/preview.mp4) · [回归与限制](p10-product-polish/local/style/README.md)

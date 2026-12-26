@@ -1,6 +1,6 @@
 # Hivebot Local · 课堂演示与复验
 
-[23 秒实录](desktop.mp4) · [功能对照与未完成项](SCOPE.md) · [草稿 PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86) · [版本基线](../PLAN.md)
+[19 秒中文实录](style/preview.mp4) · [新版界面与复验](style/README.md) · [功能对照与未完成项](SCOPE.md) · [草稿 PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86) · [版本基线](../PLAN.md)
 
 ## 本机直接展示
 
@@ -8,14 +8,14 @@
 
 | 演示时间 | 操作 | 现场核验 |
 |---|---|---|
-| 0–15 秒 | 打开桌面，先看只读状态，再接管 | 画框变绿，显示 You control |
+| 0–15 秒 | 打开桌面，先看只读状态，再接管 | 绿色圆点旁显示「由你操控」或 You control |
 | 15–40 秒 | 新建 Release check，点开始、完成，再建 Prepare slides | [进度为 1/2](board.png) |
 | 40–60 秒 | 看日历，切到笔记，输入 Verified via CU。中文可用底部输入框粘贴后回车 | [笔记保存](notes.png) · [中文](chinese.png) |
 | 60–80 秒 | 导出 Markdown，点顶部 Screenshot。在桌面内的终端输入 `cat board.json`，用 `exit` 退出 | [独立终端读到任务和笔记](terminal.png) |
 | 80–100 秒 | 结束接管，关掉画面，在 Computer → Files 展开 Hive Desk，点刚导出的 Markdown | [成品可预览](preview.png) |
 | 加演 | Point & ask → 点想问的位置。在输入框查看截图路径和问题，按需编辑 | [只生成草稿](ask.png)，不会自行发给模型 |
 
-![DS-Bot 内的独立桌面](board.png)
+![DS-Bot 内的独立桌面](style/sand.png)
 
 **口径**　DS-Bot 提供 Chief、群聊、TEAM_TOOLS、文件、外层终端、浏览器、审批和原生电脑驱动。Hivebot 通过独立启动器、IPC 和原生侧栏接入本机桌面、人工接管、截图、提问草稿、收纳及摘录。Hive Desk 看板和笔记是本项目的演示应用，任务要手动推进，和模型分派记录分开保存。Rakazo 用于功能对照，演示不登录 Rakazo。
 
@@ -25,7 +25,7 @@
 2. 选未使用过的输出目录。脚本锁定上游 Git 提交和运行时版本，保留输入目录，构建失败后可重试。已有 Pstack 的输入会保留它，普通上游输入不会凭空获得自定义的 Pstack 配置。
 
 ```bash
-sudo apt-get install bubblewrap xvfb xauth xdotool x11-utils python3-tk python3-pil fonts-noto-cjk fluxbox xterm
+sudo apt-get install bubblewrap xvfb xauth xdotool x11-utils python3-tk python3-pil python3-gi gir1.2-gtk-3.0 adwaita-icon-theme fonts-noto-cjk fluxbox xterm
 git clone --depth 1 --branch v0.4.15 https://github.com/Fei-Craft/DS-Bot.git /tmp/dsbot-src-0415
 base="$HOME/.local/opt/dsbot-0.4.15"
 app="$HOME/.local/opt/hivebot-local"
@@ -42,6 +42,8 @@ python3 integrations/rakazo/build.py /tmp/dsbot-src-0415 "$base" "$app"
 - 初始工作区在 `~/.local/share/hivebot-local/workspace/Hive Desk/`。看板写入 board.json，导出和截图独立成文件。切换团队目录不会迁移这些数据。若看不到文件，回到初始目录查看。提问草稿引用本机路径，发送前确认内容和模型访问范围。
 - 收藏与归档分别保存在独立用户目录下的 saved-excerpts.json 和 chat-shelf.json。均为本地明文，不要收藏密钥。重演前可在退出应用后将 `~/.local/share/hivebot-local` 改名为未占用的备份目录。恢复时将旧目录改回原名。回退到原产品只需退出 Local 并重新打开原 DS-Bot，无需修改日用数据。
 - 卸载只移走本次输出目录、对应的本地快捷方式及独立用户目录，先备份笔记。系统包可能被其他应用共用，保留即可。
+
+初版截图和 [23 秒实录](desktop.mp4) 保留为历史证据。桌面布局以[当前实录](style/preview.mp4)为准。新版新增 GTK 3 和 Python GObject 绑定，依赖已列入上方安装命令。
 
 ## 自动复验
 

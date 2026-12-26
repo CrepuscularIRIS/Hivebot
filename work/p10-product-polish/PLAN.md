@@ -4,6 +4,8 @@
 
 ### 2026-12-26 · Hivebot Local · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
 
+外观复验沿用本节基线。独立桌面增加 GTK 3、PyGObject 和 Adwaita 图标，外层另测 680 × 730。见 [界面适配记录](local/style/README.md)。
+
 锁定 DS-Bot 0.4.15（e818174f1d48b06150989ee21239c2ed5bf05e66）、内嵌 DSH 0.2.2-rc.5、@trycua/cua-driver 0.28.0、Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。沿用 Pstack 输入。与上一轮的差异为 CU 演示不配置网关或 Key，外层 Xvfb 1320 × 860、内层 960 × 600。成员及旧 UI 回归仍用回环 litellm/ui-replay。没有切换日用基座。[复验记录](local/RESULTS.md)
 
 ### 2026-12-26 · Rakazo 第一轮原生适配

@@ -1,0 +1,82 @@
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+212,70 ✅ Clicked at (212.0, 70.0) × 1 (delivery_mode=foreground).
+105,176 ✅ Clicked at (105.0, 176.0) × 1 (delivery_mode=foreground).
+1061,89 ✅ Clicked at (1061.0, 89.0) × 1 (delivery_mode=foreground).
+1053,176 ✅ Clicked at (1053.0, 176.0) × 1 (delivery_mode=foreground).
+605,368 ✅ Clicked at (605.0, 368.0) × 1 (delivery_mode=foreground).
+text:Release check Typed 13 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+426,389 ✅ Clicked at (426.0, 389.0) × 1 (delivery_mode=foreground).
+736,389 ✅ Clicked at (736.0, 389.0) × 1 (delivery_mode=foreground).
+1053,176 ✅ Clicked at (1053.0, 176.0) × 1 (delivery_mode=foreground).
+605,368 ✅ Clicked at (605.0, 368.0) × 1 (delivery_mode=foreground).
+text:Prepare slides Typed 14 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+420,172 ✅ Clicked at (420.0, 172.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+345,172 ✅ Clicked at (345.0, 172.0) × 1 (delivery_mode=foreground).
+text:Verified via CU Typed 15 character(s) (via X11, delivery_mode=foreground).
+1026,695 ✅ Clicked at (1026.0, 695.0) × 1 (delivery_mode=foreground).
+911,94 ✅ Clicked at (911.0, 94.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+252,172 ✅ Clicked at (252.0, 172.0) × 1 (delivery_mode=foreground).
+940,174 ✅ Clicked at (940.0, 174.0) × 1 (delivery_mode=foreground).
+530,370 ✅ Clicked at (530.0, 370.0) × 1 (delivery_mode=foreground).
+text:cat board.json Typed 14 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+text:exit Typed 4 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+1049,89 ✅ Clicked at (1049.0, 89.0) × 1 (delivery_mode=foreground).
+1122,92 ✅ Clicked at (1122.0, 92.0) × 1 (delivery_mode=foreground).
+61,245 ✅ Clicked at (61.0, 245.0) × 1 (delivery_mode=foreground).
+905,148 ✅ Clicked at (905.0, 148.0) × 1 (delivery_mode=foreground).
+978,213 ✅ Clicked at (978.0, 213.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+190,245 ✅ Clicked at (190.0, 245.0) × 1 (delivery_mode=foreground).
+text:ls -a Typed 5 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+58,293 ✅ Clicked at (58.0, 293.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+191,293 ✅ Clicked at (191.0, 293.0) × 1 (delivery_mode=foreground).
+1075,201 ✅ Clicked at (1075.0, 201.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1175,96 ✅ Clicked at (1175.0, 96.0) × 1 (delivery_mode=foreground).
+105,175 ✅ Clicked at (105.0, 175.0) × 1 (delivery_mode=foreground).
+1034,89 ✅ Clicked at (1034.0, 89.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+975,90 ✅ Clicked at (975.0, 90.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1122,92 ✅ Clicked at (1122.0, 92.0) × 1 (delivery_mode=foreground).
+191,293 ✅ Clicked at (191.0, 293.0) × 1 (delivery_mode=foreground).
+1075,201 ✅ Clicked at (1075.0, 201.0) × 1 (delivery_mode=foreground).
+1175,96 ✅ Clicked at (1175.0, 96.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+212,70 ✅ Clicked at (212.0, 70.0) × 1 (delivery_mode=foreground).
+105,176 ✅ Clicked at (105.0, 176.0) × 1 (delivery_mode=foreground).
+Target Hive Desk { height: 600, width: 960, x: 0, y: 0 }
+870,48 ✅ Clicked at (870.0, 48.0) × 1 (delivery_mode=foreground).
+text:After restart Typed 13 character(s) (via X11, delivery_mode=foreground).
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS · CU → export + screenshot → restart → direct CU → persisted state & private permissions
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1057,88 ✅ Clicked at (1057.0, 88.0) × 1 (delivery_mode=foreground).
+345,172 ✅ Clicked at (345.0, 172.0) × 1 (delivery_mode=foreground).
+258,751 ✅ Clicked at (258.0, 751.0) × 1 (delivery_mode=foreground).
+Chinese input via temporary Xvfb clipboard + xdotool paste
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1045,89 ✅ Clicked at (1045.0, 89.0) × 1 (delivery_mode=foreground).
+784,93 ✅ Clicked at (784.0, 93.0) × 1 (delivery_mode=foreground).
+410,319 ✅ Clicked at (410.0, 319.0) × 1 (delivery_mode=foreground).
+PASS · Chinese text and marked local screenshot
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+65,512 ✅ Clicked at (65.0, 512.0) × 1 (delivery_mode=foreground).
+95,575 ✅ Clicked at (95.0, 575.0) × 1 (delivery_mode=foreground).
+text:Show the team board Typed 19 character(s) (via X11, delivery_mode=foreground).
+34,619 ✅ Clicked at (34.0, 619.0) × 1 (delivery_mode=foreground).
+PASS · saved excerpt persisted

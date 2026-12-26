@@ -6,6 +6,7 @@ export async function compileWeb(build,common,file){
   writeFileSync('watch-local.ts',[
     'export const getLogger=()=>({warn(){},info(){}})',
     'export const recordSecurityEvent=()=>{}',
+    'export {wallClock} from "./packages/core/src/primitives/time"',
     'export {withAbort} from "./packages/core/src/primitives/async"',
     'export {isAbandonedRequest} from "./packages/core/src/primitives/user-error"',
     'export {parseRetryAfter} from "./packages/core/src/primitives/retry-policy"',
@@ -21,6 +22,8 @@ export async function compileWeb(build,common,file){
     '@rakazo/core/egress':'./packages/core/src/primitives/egress.ts',
     '@rakazo/db':'./watch-local.ts','@rakazo/logging':'./watch-local.ts'},
     stdin:{resolveDir:process.cwd(),contents:[
+      'export {watchToolRefusal,toolRequiresApproval} from "./packages/core/src/runs/action-approval"',
+      'export {resolveWatchArgs} from "./packages/adapters/src/routines/routine-watch-args"',
       'export {readHttp} from "./packages/adapters/src/routines/routine-http-watch"',
       'export {checkRestockPage,compareRestockObservation} from "./packages/adapters/src/routines/routine-restock-watch"',
       'export {readRestockPage} from "./packages/adapters/src/routines/routine-restock-page"',

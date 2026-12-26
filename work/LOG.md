@@ -3459,3 +3459,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [六种来源](p10-product-polish/file-watch/sources.tsv)有四种部分覆盖。命令输出、只读工具、跨端权限、平台服务、实际公网与 Windows 桌面仍待验。原始 550 条 RPC、88 项功能、20 处路由差异已核对，22 项部分覆盖、66 项待核，未新增整项通过。
 
 [网页与补货监听草稿 PR #117](https://github.com/CrepuscularIRIS/Hivebot/pull/117) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/117/checks) · [实现 7d088aee](https://github.com/CrepuscularIRIS/Hivebot/commit/7d088aeec4d87cb07da518455b43c2be50fc0dfa)
+
+### 2026-12-26 · M4 命令输出与只读工具监听
+
+- [安装、演示、实测与回退](p10-product-polish/source-watch/README.md)。保留 DS-Bot 0.4.15、Pstack v1，npm latest 复核为 DSH 0.3.0-rc.5。使用 Rakazo ed5775f 的变化比较、条件、相对日期与工具拒绝规则。DS-Bot 沿用原生任务表单、会话策略和工具执行流程。Linux 隔离命令只读挂载工作目录，不继承个人环境或外网。工具需已获当前 Bot 授权并明确声明只读。安装版上游测试 39 通过。
+- 空 HOME 与独立 Xvfb 上用 CuaDriver、Playwright、真实桌面和 DSH、本机回放模型验证。首次五分钟自动触发仅投递一次，但模拟命令失败后列表仍显示旧状态。关闭详情时刷新原生列表，重新构建后复跑手动和完整自动流程，列表恢复按钮与宿主暂停状态一致。另验深色工具、商品补货、MCP 事件和文件监听。暂停后回退到 #117 宿主保留回执，无额外执行。
+- 宿主 474 与桌面 252 通过，跳过 1 项 Windows 特有检查。另有 104 项 Node、5+2 项 Python 与 42 项文档检查通过。550 条 RPC、88 项功能和 20 项路由差异与固定上游一致。[六种监听来源](p10-product-polish/file-watch/sources.tsv)均有部分 Linux 证据，仍为 22 项功能部分覆盖、66 项待核。跨端授权、平台服务、真实模型、Windows 桌面和独立验收待完成。

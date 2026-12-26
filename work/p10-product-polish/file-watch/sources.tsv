@@ -1,7 +1,7 @@
 kind	status	local	acceptance
 files	部分	README.md	保留现有三种增删改实测，再测静默和系统消息开关、目录失效时的暂停与通知、Windows 文件句柄与重启
-command	待核	-	在已授权隔离工作目录比较命令输出，核对非零退出、超时、撤权与停止，保留审批，不直接沿用免审批运行
-tool	待核	-	只读工具和固定参数，拒绝写入类工具，撤权后停止，按选定字段跟踪 JSON，覆盖失败后再试
+command	部分	../source-watch/README.md	已验私聊工作目录、只读命令、筛选、非零退出、超时和替换目录。待核远程主机、Windows、凭据与联网命令的授权边界
+tool	部分	../source-watch/README.md	已验已授权 HTTP MCP 工具、参数、条件、撤权、一次重试和暂停。待核平台连接器、组织规则、跨端和 Windows
 http	部分	../web-watch/README.md	已验公开 GET、同意、字段变化、跳转拒绝、临时重试与错误暂停。待验公网代理组合、跨端恢复与 Windows
 mcp	部分	../event-only/README.md	已有筛选、权限、重启和投递实测，补跨端游标、组织可见范围与撤权同步
 restock	部分	../web-watch/README.md	已验结构化数据、规格、缺货转有货、再次补货与连续未知暂停。待验更多站点、跨端和 Windows

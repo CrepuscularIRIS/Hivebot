@@ -1,0 +1,38 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS loopback only, private TLS server, no external route
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 1066 613 ✅ Clicked at (1066.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 983 600 ✅ Clicked at (983.0, 600.0) × 1 (delivery_mode=foreground).
+CU left 1046 724 ✅ Clicked at (1046.0, 724.0) × 1 (delivery_mode=foreground).
+CU left 780 331 ✅ Clicked at (780.0, 331.0) × 1 (delivery_mode=foreground).
+CU left 867 610 ✅ Clicked at (867.0, 610.0) × 1 (delivery_mode=foreground).
+CU left 867 642 ✅ Clicked at (867.0, 642.0) × 1 (delivery_mode=foreground).
+CU left 766 589 ✅ Clicked at (766.0, 589.0) × 1 (delivery_mode=foreground).
+CU left 867 610 ✅ Clicked at (867.0, 610.0) × 1 (delivery_mode=foreground).
+PASS private address rejected, back and review without any GET or saved task
+CU left 849 589 ✅ Clicked at (849.0, 589.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 596 740 ✅ Clicked at (596.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 857 583 ✅ Clicked at (857.0, 583.0) × 1 (delivery_mode=foreground).
+PASS real public-check transport over isolated TLS, ignored untracked change or different variant
+CU left 857 583 ✅ Clicked at (857.0, 583.0) × 1 (delivery_mode=foreground).
+CU left 885 209 ✅ Clicked at (885.0, 209.0) × 1 (delivery_mode=foreground).
+CU left 691 740 ✅ Clicked at (691.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1052 722 ✅ Clicked at (1052.0, 722.0) × 1 (delivery_mode=foreground).
+PASS single real DSH turn and chat receipt, no URL or raw response in replay request
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 596 740 ✅ Clicked at (596.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 857 630 ✅ Clicked at (857.0, 630.0) × 1 (delivery_mode=foreground).
+CU left 775 630 ✅ Clicked at (775.0, 630.0) × 1 (delivery_mode=foreground).
+CU left 867 610 ✅ Clicked at (867.0, 610.0) × 1 (delivery_mode=foreground).
+CU left 849 589 ✅ Clicked at (849.0, 589.0) × 1 (delivery_mode=foreground).
+CU left 596 740 ✅ Clicked at (596.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 885 256 ✅ Clicked at (885.0, 256.0) × 1 (delivery_mode=foreground).
+CU left 1052 672 ✅ Clicked at (1052.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1088 672 ✅ Clicked at (1088.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1078 672 ✅ Clicked at (1078.0, 672.0) × 1 (delivery_mode=foreground).
+PASS restart quiet, change with new consent, receipt retained, pause and delete. TLS GETs: ['/shirt', '/shirt', '/shirt', '/shirt', '/shirt']

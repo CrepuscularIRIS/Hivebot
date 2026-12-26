@@ -135,6 +135,7 @@ export async function workspace(rt,owner,guard,revision){
       })
     }
     authorized()
-    return {revision:identity,authorized,browse,reading}
+    return {revision:identity,authorized,browse,reading,root:owner.clean(basename(base)),
+      withRoot:fn=>run(({walk})=>walk('.',dir=>fn(dir.fd)))}
   }catch(e){error(e)}
 }

@@ -28,6 +28,11 @@ jobs:
       - run: node --check integrations/rakazo/hive-inbox.js
       - run: node --test integrations/rakazo/inbox.test.mjs
       - run: node --test integrations/rakazo/sidebar-groups.test.mjs
+      - run: node --test integrations/rakazo/roster.test.mjs
+      - run: node --check integrations/rakazo/roster-client.js
+      - run: node --check integrations/rakazo/roster-host.mjs
+      - run: node --check work/p10-product-polish/roster/compare.mjs
+      - run: python -m py_compile integrations/rakazo/roster_patch.py work/p10-product-polish/roster/replay.py
       - run: node --check integrations/rakazo/sidebar-pointer.mjs
       - run: node --check work/p10-product-polish/sidebar/compare.mjs
       - run: python -m py_compile integrations/rakazo/sidebar.py work/p10-product-polish/sidebar/replay.py

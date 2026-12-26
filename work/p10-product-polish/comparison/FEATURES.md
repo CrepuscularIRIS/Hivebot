@@ -25,7 +25,7 @@
 |---|---|---|---|---|
 | chat-list | M1 | 置顶优先，最近更新排序，切换时列表无残留 | 部分 | ../inbox/README.md |
 | unread | M1 | 新消息、工作中、已读和结束后计数一致 | 部分 | ../inbox/README.md |
-| chat-organize | M1 | 置顶排序、分组、稍后、归档、重启再恢复 | 部分 | ../sidebar/README.md |
+| chat-organize | M1 | 置顶排序、分组、稍后、归档、重启再恢复 | 部分 | ../roster/README.md |
 | switch-space | M5 | 切换空间时会话、目录与权限同步切换 | 待核 | — |
 | spaces-manage | M5 | 创建、重命名、成员增删、退出与删除二次确认 | 待核 | — |
 | search | M1 | 跨会话搜索中文、命中原消息、返回保留位置 | 部分 | ../inbox/README.md |
@@ -74,7 +74,7 @@
 |---|---|---|---|---|
 | group-chat | M1 | 群内多 Bot 同时回复，身份、顺序和文件归属正确 | 部分 | ../group-cu/README.md |
 | mentions | M1 | 中文输入法选择同名前缀成员，只通知目标 | 部分 | ../group-cu/README.md |
-| group-manage | M1 | 创建、修改成员、选目录、取消变更、重启核对 | 部分 | ../keyboard/README.md |
+| group-manage | M1 | 创建、修改成员、选目录、取消变更、重启核对 | 部分 | ../roster/README.md |
 
 ## Computer
 

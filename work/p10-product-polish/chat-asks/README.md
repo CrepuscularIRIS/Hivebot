@@ -75,3 +75,5 @@ bash "$p/quiet-replay/run.sh" python -uB "$p/chat-asks/approvals.py" "$app" "$ou
 首轮[回执](early.png)沿用点击顺序，第二版按原题顺序排列。[脚本初次失败](initial.txt)涉及误读普通审批列表和切换语言时控件尚未稳定。改为读取 `computerLive.asks` 并等待语言选项稳定后，重新执行以上检查。
 
 [构建](build.txt)通过 728 项，跳过 1 项 Windows 专用测试，空 HOME 重启通过。[附加检查](checks.txt)通过 148 项 Node、7 项 Python、42 项文档测试和 11 组隔离反例。另见[安装文件摘要](runtime.txt)与[证据校验和](SHA256SUMS)。本轮尚未验证真实模型、系统输入法和 Windows 桌面。
+
+[提问卡草稿 PR #138](https://github.com/CrepuscularIRIS/Hivebot/pull/138) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/138/checks) · [实现 0783ad54](https://github.com/CrepuscularIRIS/Hivebot/commit/0783ad54fa38aafdfcbf90e75c328430a549ed54)

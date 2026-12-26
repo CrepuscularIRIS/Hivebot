@@ -1,4 +1,5 @@
 import {createElement as h,useLayoutEffect,useEffect,useState,useRef,useSyncExternalStore} from 'react'
+import {CollectionDesk} from './collections-ui.js'
 import {buttonPage} from './page-buttons.mjs'
 import {language,t} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
@@ -208,6 +209,7 @@ export function PageDesk({actions,showPins}){
         dynamic(page)?null:button(l('Share','分享'),()=>run('get',{link:true}),ShareIcon,true)]
   }else body=h('p',null,l('Opening…','正在打开…'))
   return h('div',{className:'hv-page-root'},
+    h(CollectionDesk,{actions,showPins,KitFrame}),
     pins?.length?h('div',{className:'hv-page-pins'},pins.map(p=>h('button',{key:p.id,type:'button',
       onClick:()=>{restrict(null);open(p.id)},title:p.title},h(PinMarkIcon),h('span',null,p.title)))):null,
     view?h(Dialog,{variant:'modal',portal:true,focusTrap:true,label:heading,title:heading,onClose:close,
@@ -320,6 +322,7 @@ function KitFrame({page,actions,close}){
   const frame=useRef(null),used=useRef(null),loaded=useRef(false),asking=useRef(false)
   const [view,display]=useState(null),[error,report]=useState(''),[height,resize]=useState(260)
   const [request,ask]=useState(null),[saved,status]=useState('')
+  const [connected,link]=useState(!!page.managed)
   const latest=page.selected===page.version
   const call=(op,extra={})=>actions.pages({op,pageId:page.id,version:page.selected,expected:page.version,...extra})
   useEffect(()=>{
@@ -330,21 +333,40 @@ function KitFrame({page,actions,close}){
       'rk-fill':'hover','rk-secondary':'ink-2','rk-line':'line','rk-primary':'accent','rk-primary-ink':'accent-ink'})){
       palette[name]=style.getPropertyValue('--bt-'+token).trim()
     }
-    call('frame',{theme:document.body.hasAttribute('data-ds-dark-theme')?'dark':'light',
+    let ticket
+    call(page.managed?'collection-view':'frame',{theme:document.body.hasAttribute('data-ds-dark-theme')?'dark':'light',
       lang:language().startsWith('zh')?'zh':'en',palette}).then(result=>{
-      if(!active)return
+      ticket=result.ticket
+      if(!active){if(ticket)call('lists-close',{ticket}).catch(()=>{});return}
       if(!/^http:\/\/127\.0\.0\.1:\d+\/viewer\/[\w-]{32}$/.test(result.url)){
         report(l('Invalid viewer address.','查看器地址无效。'));return
       }
       display(result)
     }).catch(e=>{if(active)report(e.message)})
-    return ()=>{active=false}
+    return ()=>{active=false;if(ticket)call('lists-close',{ticket}).catch(()=>{})}
   },[])
   const send=data=>frame.current?.contentWindow?.postMessage(data,'*')
   const answer=(id,text)=>send({type:'rakazo-page:answer',id,ok:typeof text==='string',text})
   useLayoutEffect(()=>{
-    if(!view)return
-    let active=true,revision=0
+    if(!view||view.ticket&&!connected)return
+    let active=true,revision=0,interval,last,pending=false
+    const disconnect=message=>{
+      if(!active)return
+      active=false;clearInterval(interval)
+      call('lists-close',{ticket:view.ticket}).catch(()=>{})
+      display(null);report(message)
+    }
+    const tick=async()=>{
+      if(!active||pending||document.hidden)return
+      pending=true
+      try{
+        const current=await call('lists-follow',{ticket:view.ticket})
+        if(active&&last!==undefined&&current!==last)send({type:'rakazo-page:lists-changed'})
+        last=current
+      }catch(e){disconnect(e.message)}
+      finally{pending=false}
+    }
+    if(view.ticket){tick();interval=setInterval(tick,1500)}
     let writes=Promise.resolve()
     const receive=e=>{
       const node=frame.current,data=e.data
@@ -356,7 +378,7 @@ function KitFrame({page,actions,close}){
       const focused=document.activeElement===node
       if(data.type==='rakazo-page:escape'&&focused&&!asking.current){close();return}
       if(!latest)return
-      if(data.type==='rakazo-page:state'){
+      if(data.type==='rakazo-page:state' && !page.managed){
         if(!data.values || typeof data.values!=='object'||Array.isArray(data.values))return
         const n=++revision
         status(l('Saving…','正在保存…'))
@@ -380,6 +402,17 @@ function KitFrame({page,actions,close}){
         return
       }
       if(typeof data.id!=='string'||!data.id||data.id.length>64)return
+      if(data.type==='rakazo-page:list' && view.ticket){
+        const respond=(ok,value)=>{if(active)send({type:'rakazo-page:list-answer',id:data.id,ok,...(ok?{result:value}:{error:value})})}
+        const write=data.change!==undefined
+        if(typeof data.source!=='string'||write===(data.read!==undefined)||write&&!fresh){
+          respond(false,l('Click again to confirm this edit.','请再次点击确认更改。'));return
+        }
+        if(write)used.current=data.gesture
+        call(write?'lists-write':'lists-read',{ticket:view.ticket,source:data.source,
+          cursor:data.read?.cursor,change:data.change}).then(result=>respond(true,result),e=>respond(false,e.message))
+        return
+      }
       if(data.type==='rakazo-page:ask'){
         if(!view.ask||!fresh||asking.current||typeof data.text!=='string'||!data.text.trim()||data.text.trim().length>2000){
           answer(data.id,null);return
@@ -395,8 +428,14 @@ function KitFrame({page,actions,close}){
       }
     }
     window.addEventListener('message',receive)
-    return ()=>{active=false;window.removeEventListener('message',receive)}
-  },[view])
+    return ()=>{active=false;clearInterval(interval);window.removeEventListener('message',receive)}
+  },[view,connected])
+  const connect=mode=>call('lists-connect',{ticket:view.ticket,mode}).then(()=>link(true),e=>report(e.message))
+  const revoke=()=>{
+    display(null)
+    call('lists-close',{ticket:view.ticket}).catch(()=>{})
+    report(l('Disconnected. Reopen the page to reconnect.','已断开。重新打开页面可再次连接。'))
+  }
   const finish=text=>{
     answer(request.id,text)
     asking.current=false
@@ -405,8 +444,18 @@ function KitFrame({page,actions,close}){
   }
   return h('section',{className:'hv-kit'},
     h('div',{className:'hv-kit-heading'},h('strong',null,page.title),
+      view?.ticket&&connected&&!page.managed?h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick:revoke},
+        l('Disconnect','断开连接')):null,
       h('small',{role:'status'},latest?saved:l('Preview only','仅预览'))),
     error?h('p',{role:'alert'},error):null,
+    view?.ticket&&!connected?h('div',{className:'hv-connect'},
+      h('strong',null,l('Allow this page to read local lists?','允许此页面读取本机集合？')),
+      h('p',null,l('Only connect trusted pages. Access ends when you close the page.','仅连接可信页面。关闭页面后权限失效。')),
+      view.sources.map(s=>h('div',{key:s.source},h('strong',null,s.name),' · ',s.fields.map(f=>f.name).join(', '),
+        h('small',null,s.can.length?s.can.map(k=>({create:l('Add','新增'),update:l('Edit','编辑'),delete:l('Delete and restore','删除和恢复')})[k]).join(' · '):l('Read only','只读')))),
+      h('div',null,h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick:()=>connect('read')},l('Read only','只读')),
+        view.sources.some(s=>s.can.length)?h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick:()=>connect('edit')},
+          l('Allow listed changes','允许上述更改')):null)):
     view?h('iframe',{className:'hv-kit-frame',title:page.title,ref:frame,src:view.url,
       sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{height},hidden:!!request,
       allow:"camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'",

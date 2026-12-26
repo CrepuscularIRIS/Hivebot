@@ -16,16 +16,16 @@ pageReviews.revoke	待核	-	移除审阅者后立即失权
 pageReviews.saveState	本机单用户当前版本合并与重启恢复，限制键数和字节数	../page-kit/storage.txt	不同审阅者、撤权、跨设备写入与同步
 pages.ask	固定与动态问答按钮、逐次同意、原会话收发及回调	../page-kit/run.txt	远程授权、成员私聊、跨设备重试与历史分页
 pages.chatPins	私聊与群聊混合置顶菜单	../chat-pages/run.txt	远程空间隔离、跨端变更
-pages.followCollections	待核	-	集合订阅、重连与取消
+pages.followCollections	本机按变更序号刷新和断开	../collections/run.txt	服务端事件流、心跳与断网补发
 pages.followSource	待核	-	源订阅、重连与取消
 pages.get	本地版本选择、动态页面预览与静态页显式取链接	../page-kit/group.txt	完整组件、实时数据和远端读者
 pages.list	按 Bot 和群筛选、分页与标题检索	../chat-pages/origin.txt	远端空间、游标兼容、并发变更
 pages.pin	会话和侧栏独立固定与取消	../chat-pages/group.txt	与集合统一排序、跨端一致性
-pages.readCollection	待核	-	集合读取与隔离
+pages.readCollection	按源读取、字段投影与游标	../collections/origin.txt	多人角色、远端和关联集合
 pages.readSource	待核	-	源查询与权限
 pages.remove	取消或确认删除全部本地版本	run.txt	远端撤权及关联清理
 pages.rename	编辑标题时新建版本	run.txt	独立改名的版本语义与同步
 pages.routineAction	待核	-	例程触发与授权
 pages.setVisibility	本机只读临时链接授权、撤销与换链	group.txt	远端链接、成员、空间读写与跨进程撤权
-pages.writeCollection	待核	-	集合写入、并发与失权
+pages.writeCollection	授权后增改、删除恢复和重试去重	../collections/storage.txt	跨空间权限、远端冲突与关系字段
 threads.createReplyPage	桌面私聊与群聊回复快照	run.txt	原生图表全集、跨用户所有权与空间权限

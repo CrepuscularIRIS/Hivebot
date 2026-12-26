@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
 import {openSync,closeSync,lstatSync} from 'node:fs'
 import {join} from 'node:path'
+import {collectionSchema,collectionPage} from './collections.mjs'
 import {isKit,readerSchema} from './page-kit.mjs'
 import {localLinks} from './page-links.mjs'
 import {snapshot,pageTitle,editable} from './page-content.mjs'
@@ -19,7 +20,7 @@ function open(home){
   try{
     db.exec('PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON; PRAGMA trusted_schema=OFF;'+
       'CREATE TABLE IF NOT EXISTS pages (id TEXT PRIMARY KEY,version INTEGER NOT NULL,pinned INTEGER NOT NULL,updated INTEGER NOT NULL);'+
-      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema+readerSchema)
+      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema+readerSchema+collectionSchema)
     return db
   }catch(err){db.close();throw err}
 }
@@ -93,6 +94,14 @@ export function pageLibrary(home,source,guard,kit){
         if(req.result)return req.result
       }
       const {op}=req
+      if(kit && !context && typeof op==='string'){
+        if(op==='collections'||op.startsWith('lists-'))return kit.lists.request(db,req,check)
+        if(op==='collection-view'){
+          const view=await kit.frame(db,collectionPage(db,req),req)
+          check()
+          return view
+        }
+      }
       const creating=op==='create'||op==='new'
       const id=creating?randomUUID():req.pageId
       if(op==='chatPins')return chatPins(db,req)

@@ -61,3 +61,11 @@
 .hv-kit .hv-ask>div{border:none;padding:0}
 .hv-kit .hv-ask p{max-height:25vh}
 .hv-kit-frame{border:0;width:100%;max-height:47vh;vertical-align:top}
+.hv-lists .hv-kit{margin:0}
+.hv-lists .hv-kit-frame{max-height:60vh;min-height:320px}
+.hv-lists .hv-list-option{display:flex;align-items:center;gap:10px;margin-top:14px}
+.hv-lists .hv-list-option input{width:16px;height:16px;accent-color:var(--bt-accent)}
+.hv-connect{padding:16px;display:grid;gap:12px;overflow-wrap:anywhere}
+.hv-connect small{display:block;color:var(--bt-ink-2)}
+.hv-connect button+button{margin-left:8px}
+.hv-kit-heading .bt-soft{margin-left:auto}

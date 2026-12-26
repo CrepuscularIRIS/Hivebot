@@ -1,0 +1,4 @@
+PASS upstream createdId on a real create with local as the viewer
+PASS original shownFields and shownRecord across 30 field masks and access modes
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS stock viewer with same template, test host and data, table -> board -> one gesture-backed update status done

@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[动态页面安装、试用和回退](work/p10-product-polish/page-kit/README.md)。可切换报表周期、填写表单、确认后提问、把页面引用放进草稿。只在可信页面填写非敏感数据。
+**Linux 当前试用版**　[集合安装、演示和回退](work/p10-product-polish/collections/README.md)。打开「电脑 → 集合」，新建带状态和日期的集合，即可在表格、列表、看板和日历中查看同一批记录。此流程不需要模型密钥。
+
+**动态页面**　[动态页面安装、试用和回退](work/p10-product-polish/page-kit/README.md)。可切换报表周期、填写表单、确认后提问、把页面引用放进草稿。只在可信页面填写非敏感数据。
 
 **会话页面**　[页面内提问和查看最新卡片](work/p10-product-polish/page-ask/README.md) · [让 Bot 创建和更新会话页面](work/p10-product-polish/chat-pages/README.md)。让 Bot 用 `save_page` 保存内容，点击回复卡片打开，点卡片旁的箭头引用。会话和侧栏可分别置顶。会话页可由本会话的 Bot 读取，勿填入密钥。
 

@@ -75,3 +75,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/links" record-links
 ```
 
 **回退**　退出试用版，执行 `"$HOME/.local/opt/hivebot-record-links/hivebot/integrations/rakazo/local-start.sh"`。旧版可读写普通记录，看不到时段，也不识别系统日历的归档限制。已在临时库验证升级、回退改标题、再次升级，原日期、两项时段和标题均保留，旧授权失效。
+
+[工作区日历草稿 PR #109](https://github.com/CrepuscularIRIS/Hivebot/pull/109) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/109/checks) · [实现 ae95ca94](https://github.com/CrepuscularIRIS/Hivebot/commit/ae95ca944e0ed2770ec1b752d6cb86e1a8db63bc)

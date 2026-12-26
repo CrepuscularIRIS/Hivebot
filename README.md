@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与恢复发送](work/p10-product-polish/send-recovery/README.md)。重启后，未运行的定时任务可点「恢复任务」重新确认。若运行时断线，先点「核对投递」。它只查已有记录，正文请在原聊天里另行核对。
+**Linux 当前试用版**　[安装与使用聊天表格](work/p10-product-polish/chat-tables/README.md)。点列名可依次升序、降序、还原。用表格右上角复制按钮粘贴到电子表格。要保存 CSV，先点展开，再点下载。
+
+[恢复发送](work/p10-product-polish/send-recovery/README.md)。重启后，未运行的定时任务可点「恢复任务」重新确认。若运行时断线，先点「核对投递」。它只查已有记录，正文请在原聊天里另行核对。
 
 [聊天记录](work/p10-product-polish/transcript/README.md)。长回复超过一屏时，开头会留在标题栏下方。想直接看结果可点底部向下箭头。向上翻看历史遇到加载失败时，点「重试」即可继续。
 

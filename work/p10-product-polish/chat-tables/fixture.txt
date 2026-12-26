@@ -1,0 +1,15 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1041 185 ✅ Clicked at (1041.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 1041 185 ✅ Clicked at (1041.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 1041 185 ✅ Clicked at (1041.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 1041 185 ✅ Clicked at (1041.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 1041 185 ✅ Clicked at (1041.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 1037 149 ✅ Clicked at (1037.0, 149.0) × 1 (delivery_mode=foreground).
+CU left 1067 149 ✅ Clicked at (1067.0, 149.0) × 1 (delivery_mode=foreground).
+PASS upstream 12-row fixture, all clipboard cells, Tab within dialog and focus restored
+PASS wide fixture overflows inside the table only, column twelve reachable
+PASS both write paths denied, selectable fallback contains actual TSV
+PASS restart restored original order, two tables and one result

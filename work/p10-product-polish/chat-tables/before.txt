@@ -1,0 +1,7 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+BEFORE plain DS-Bot table, no column buttons or copy rows
+PASS restart restored original order, two tables and one result

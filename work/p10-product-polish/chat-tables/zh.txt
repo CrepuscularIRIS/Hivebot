@@ -1,0 +1,13 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 1067 245 ✅ Clicked at (1067.0, 245.0) × 1 (delivery_mode=foreground).
+CU left 1198 318 ✅ Clicked at (1198.0, 318.0) × 1 (delivery_mode=foreground).
+PASS DS-Bot General language switch, Chinese table controls and close click
+PASS Chinese labels persist after restart
+PASS restart restored original order, two tables and one result

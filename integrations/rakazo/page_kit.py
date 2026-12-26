@@ -50,7 +50,8 @@ def stage(host, checkout):
                         'apps/web/src/lib/bots/bot-profile-patch.ts',
                         'apps/api/src/content/artifact-markup.ts',
                         'apps/api/src/routes/bots.ts', 'packages/adapters/src/bots/child-bots.ts',
-                        'packages/chat-ui/src/use-image-markup.ts',
+                        'packages/chat-ui/src/table-utils.ts', 'packages/chat-ui/src/text-direction.ts',
+                        'packages/chat-ui/src/markdown-copy.tsx', 'packages/chat-ui/src/use-image-markup.ts',
                         'packages/adapters/src/media/image-markup.ts',
                         'apps/api/src/account/onboarding.ts', 'apps/api/src/threads/chat-export.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
@@ -81,6 +82,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'table-utils.mjs', client / 'upstream/table-utils.mjs')
             shutil.copy(dest / 'transcript-scroll.mjs', client / 'upstream/transcript-scroll.mjs')
             shutil.copy(dest / 'peer-history.mjs', client / 'upstream/peer-history.mjs')
             shutil.copy(dest / 'helper.mjs', client / 'upstream/helper.mjs')
@@ -99,6 +101,7 @@ def stage(host, checkout):
             'PDF.js 6.5.438 (Mozilla Foundation) for local PDF rendering. See pdfjs-LICENSE.txt.\n'
             'Shopping: Exact product-cards, product-card and product-text, cart and restock prompts, public photo reader.\n'
             'Chat charts: chart-runtime, plot-spec, plot-catalog, chartViewerDocument with render status.\n'
+            'Chat tables: packages/chat-ui/src/{table-utils,text-direction,markdown-copy} and contracts/text/markdown-text with DS-Bot controls.\n'
             'Transcript: apps/web/src/lib/chat/transcript-scroll and packages/core/src/messages/time-separators with DS-Bot message anchors.\n'
             'Peer chat: packages/core/src/peers/peer-history and peer-messages with local DS-Bot ledger records.\n'
             'Groups: contracts spaces/groups, adapters bots/child-bots dissolution rule, API duplicateBotName, core display-name.\n'

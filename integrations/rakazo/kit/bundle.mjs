@@ -186,6 +186,17 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+// Use the original extraction, ordering and spreadsheet escaping. Only the
+// default messages are needed from the React context in the utility bundle.
+const chatUI='packages/chat-ui/src/'
+writeFileSync(chatUI+'markdown-copy.ts',extract(readFileSync(chatUI+'markdown-copy.tsx','utf8'),
+  'export const defaultMarkdownCopy:', 'const MarkdownCopyContext'))
+const tables=await build({...common,
+  alias:{'@rakazo/contracts':'./packages/contracts/src/text/markdown-text.ts'},
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    "export * from './packages/chat-ui/src/table-utils.ts'",
+    "export {defaultMarkdownCopy} from './packages/chat-ui/src/markdown-copy.ts'"
+  ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('table-utils.mjs')})
 const scroll=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
   "export * from './apps/web/src/lib/chat/transcript-scroll.ts'",
   "export {needsTimeSeparator} from './packages/core/src/messages/time-separators.ts'"
@@ -223,7 +234,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

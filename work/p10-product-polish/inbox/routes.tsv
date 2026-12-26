@@ -30,6 +30,7 @@ threads.markRead	DS-Bot 显式已读与当前访问	../unread-from/run.txt	服�
 threads.markUnread	DS-Bot 手动标记与 Hivebot 消息起点	../unread-from/run.txt	跨端一致性、历史分段和服务端权限
 threads.mute	DS-Bot toggleMuted	-	静音与稍后提醒分离、系统通知
 threads.snooze	Hivebot chat-shelf.json	woke.png	服务端逐用户记录及冲突
+threads.messages	DS-Bot 已送达的双人会话 + Rakazo peerConversations 和 loadPeerHistory	../peer-chat/run.txt	仅对照 includePeerRuns 分支，完整线程分页、跨端授权与任意附件仍待核
 threads.pins	DS-Bot roster.hivePins + Hivebot 置顶菜单	../message-pins/list.png	跨端、归档、过期消息、未挂载预览
 threads.setPin	Hivebot 桌面 message-pin	../message-pins/run.txt	远端锁与访问控制、合并多消息、附件及历史清除
 pages.chatPins	本地会话页面与消息混合菜单	../chat-pages/group.txt	跨端变更与权限

@@ -110,6 +110,7 @@ const groupRules=[
 writeFileSync('group-rules.ts',groupRules)
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export * from './group-rules.ts'",
+  "export {peerConversations} from './packages/core/src/peers/peer-messages.ts'",
   "export * from './event-entry.ts'",
   "export * from './chat-markdown.ts'",
   "export {skippedImageMarker} from './packages/core/src/messages/attachments.prompt.ts'",
@@ -185,6 +186,9 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+const history=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',
+  contents:"export {loadPeerHistory} from './packages/core/src/peers/peer-history.ts'"},
+  platform:'browser',format:'esm',target:'es2020',outfile:file('peer-history.mjs')})
 const diffSource=readFileSync('packages/core/src/bots/instruction-diff.ts','utf8')
 const markerSource=readFileSync('packages/core/src/messages/events.ts','utf8')
 const marker=markerSource.match(/^export const REDACTED_MARKER = .+;$/m)?.[0]
@@ -214,7 +218,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

@@ -1,0 +1,10 @@
+.hv-peers>.bt-row{display:flex;gap:10px;align-items:center}
+.hv-peers .bt-row-body{min-width:0;flex:1}
+.hv-peers .bt-row-preview{white-space:nowrap;text-overflow:ellipsis;overflow:hidden;display:block}
+.hv-peer-error{display:flex;align-items:center;justify-content:center;gap:12px;padding:12px;font-size:13px;color:var(--bt-ink-2)}
+.hv-peer-products{display:flex;gap:8px;overflow:auto;padding-block:6px}
+.hv-peer-products .hv-shop-item{min-width:144px;max-width:224px;flex:1 0 auto}
+.bt-exchange .bt-dialog-foot>.hv-peer-error{position:absolute;bottom:100%;background:var(--bt-main);border:1px solid var(--bt-line);border-radius:14px;z-index:1;max-width:92%}
+.hv-peer-doc{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 0 0 30px;font-size:13px;color:var(--bt-ink-2)}
+.hv-peer-doc .bt-soft{display:inline-flex;gap:6px;align-items:center}
+.hv-peer-doc svg{width:16px;height:16px}

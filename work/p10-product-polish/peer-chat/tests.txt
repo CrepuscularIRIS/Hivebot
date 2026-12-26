@@ -1,0 +1,12 @@
+✔ bounded newest-first pages reconstruct delivery order, hide private fields and skip unchanged ledgers (2.579831ms)
+✔ a cursor cannot be used across pairs or outside the current page range (0.514496ms)
+✔ full text requires a matching record both before and after reading (1.196675ms)
+✔ a mismatched record fails the page and a missing Bot cannot be queried (0.231361ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.777655

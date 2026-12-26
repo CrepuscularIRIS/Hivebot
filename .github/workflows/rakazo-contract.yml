@@ -63,6 +63,9 @@ jobs:
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
       - run: node --check integrations/rakazo/lifecycle-dialog.js
       - run: node --check integrations/rakazo/lifecycle-state.mjs
+      - run: node --test integrations/rakazo/peer-history.test.mjs
+      - run: node --check integrations/rakazo/peer-chat.js
+      - run: python -m py_compile integrations/rakazo/peer_chat.py work/p10-product-polish/peer-chat/desktop.py
       - run: node --test integrations/rakazo/bot-lifecycle.test.mjs
       - run: node --check integrations/rakazo/group-rules.mjs
       - run: python -m py_compile work/p10-product-polish/group-lifecycle/desktop.py
@@ -157,6 +160,7 @@ jobs:
           node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/web-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/peer-chat/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/group-lifecycle/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/bot-instructions/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-model/verify.mjs "$out/upstream/page-kit"

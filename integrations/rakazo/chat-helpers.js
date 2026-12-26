@@ -1,8 +1,11 @@
-import {createElement as h,useEffect,useMemo,useRef,useState} from 'react'
+import {createElement as h,useEffect,useLayoutEffect,useMemo,useRef,useState} from 'react'
+import {createPortal} from 'react-dom'
+import {registerSideApp} from './side-apps.js'
+import {writingBlocks} from './session-log.js'
 import {useSessionFollow} from '../../../app/ui/src/session-chat.js'
 import {MarkdownImageSession} from '../../../app/ui/src/markdown-image.js'
 import {MarkdownText} from './dsh-primitives.js'
-import {ChevronRightIcon,PeopleIcon,StopIcon} from './icons.js'
+import {ChevronRightIcon,PeopleIcon,StopIcon,CloseIcon,SpinnerIcon} from './icons.js'
 import {language} from './i18n.js'
 import {call} from './api.js'
 import * as kit from './upstream/helper.mjs'
@@ -47,42 +50,108 @@ function StopHelper({id,parent}){
     h('button',{type:'button',className:'bt-icon-btn',title:label,'aria-label':label,disabled:pending,onClick:stop},h(StopIcon)))
 }
 
-function Helper({child,parent,feed,disconnected,onOpenSubagent}){
+const view='hive-helper'
+const activityKey='hivebot.showHelperActivity'
+function activityEnabled(){
+  try{return kit.normalizeToolActivityEnabled(localStorage.getItem(activityKey))}catch{return false}
+}
+
+function Helper({child,parent,feed,disconnected,onOpenSubagent,select,panel,close,activity,toggleActivity}){
   const {childSessionId:id,mode,label,name}=child
-  const [open,setOpen]=useState(false)
+  const [inline,setInline]=useState(false)
   const follow=useSessionFollow({sessionId:id,parent,mode,enabled:true,feed})
   const summary=useMemo(()=>childSummary(follow.log,parent,id,kit),[follow.log,parent,id])
   const unavailable=disconnected||follow.failed||follow.terminalError
   const state=unavailable?'unknown':follow.loading?'loading':summary?.state??'unknown'
   const title=label||name||l('Helper','助手')
-  const go=()=>onOpenSubagent({sessionId:id,parentSessionId:parent,mode,label:title,name})
+  const stream=state==='running'&&follow.log?.writing?writingBlocks(follow.log)
+    .filter(block=>block?.type==='text'&&typeof block.text==='string')
+    .map(block=>block.text).join('\n').trim().slice(0,12000):''
+  const body=stream||summary?.body
+  const delivery=summary&&follow.log.events.findLast(event=>event.type==='deliverables/presented'
+    &&event.data?.turn===summary.turn&&Number.isSafeInteger(event.seq)
+    &&Array.isArray(event.data.files)&&event.data.files.some(file=>typeof file?.path==='string'&&file.path.trim()))
+  const go=(fileSeq)=>{
+    if(panel)close()
+    onOpenSubagent({sessionId:id,parentSessionId:parent,mode,label:title,name,helperFileSeq:fileSeq})
+  }
+  const count=summary?.tools.reduce((total,[,n])=>total+n,0)??0
+  const status=h('small',{'aria-live':'polite'},statusText(state))
+  const closeLabel=l('Close helper panel','关闭助手面板')
+  const details=h('div',{className:'hv-helper-detail'},
+    panel?h('div',{className:'hv-helper-task bt-ububble',dir:'auto'},title)
+      :name&&name!==title&&h('strong',null,name),
+    count>0&&h('div',{className:'hv-helper-tools'},
+      h('button',{type:'button',className:'bt-soft bt-soft-sm','aria-expanded':activity,onClick:toggleActivity},
+        l('Tool activity','工具活动')+' · '+count,h(ChevronRightIcon)),
+      activity&&summary.tools.map(([tool,n])=>h('span',{className:'dsb-tool-pill',key:tool},tool+(n>1?' × '+n:'')))),
+    !!body&&h('div',{className:panel?'bt-bubble':undefined},
+      h(MarkdownImageSession.Provider,{value:{previewOnly:true}},h(MarkdownText,{text:body,streaming:!!stream}))),
+    state==='failed'&&h('div',null,l('The helper could not finish. Check its session for details.','助手未能完成任务，请打开子会话查看。')),
+    h('div',{className:'hv-helper-actions'},
+      typeof onOpenSubagent==='function'&&button(l('Open session','打开子会话'),()=>go()),
+      delivery&&typeof onOpenSubagent==='function'&&button(l('View files in chat','在聊天中查看文件'),()=>go(delivery.seq)),
+      state==='unknown'&&!disconnected&&button(l('Retry','重试'),follow.retry)))
+  const inlineLabel=l('Show inline','在聊天中展开')
   return h('section',{className:'hv-helper','data-state':state},
     h('div',{className:'hv-helper-line'},
-      h('button',{type:'button',className:'hv-helper-toggle','aria-expanded':open,onClick:()=>setOpen(v=>!v)},
-        h(PeopleIcon),h('span',{title},title),
-        h('small',{'aria-live':'polite'},statusText(state)),h(ChevronRightIcon)),
-      state==='running'&&mode==='continuable'&&h(StopHelper,{id,parent,key:summary.turn})),
-    open&&h('div',{className:'hv-helper-detail'},
-      name&&name!==title&&h('strong',null,name),
-      !!summary?.tools.length&&h('div',{className:'hv-helper-tools'},
-        summary.tools.map(([tool,count])=>h('span',{className:'dsb-tool-pill',key:tool},tool+(count>1?' × '+count:'')))),
-      !!summary?.body&&h(MarkdownImageSession.Provider,{value:{previewOnly:true}},h(MarkdownText,{text:summary.body})),
-      state==='failed'&&h('div',null,l('The helper could not finish. Check its session for details.','助手未能完成任务，请打开子会话查看。')),
-      h('div',{className:'hv-helper-actions'},
-        typeof onOpenSubagent==='function'&&button(l('Open session','打开子会话'),go),
-        state==='unknown'&&!disconnected&&button(l('Retry','重试'),follow.retry))))
+      h('button',{type:'button',className:'hv-helper-select','aria-expanded':!!panel,
+        'aria-controls':panel?'helper-panel':undefined,onClick:()=>{
+          if(panel)return close()
+          if(select){setInline(false);select(id)}
+          else setInline(v=>!v)
+        }},
+        h(PeopleIcon),h('span',{title,dir:'auto'},name||title),
+        state==='running'&&h('i',{className:'hv-helper-busy','aria-hidden':true},h(SpinnerIcon)),status),
+      state==='running'&&mode==='continuable'&&h(StopHelper,{id,parent,key:summary.turn}),
+      h('button',{type:'button',className:'bt-icon-btn hv-helper-toggle','aria-expanded':inline&&!panel,
+        'aria-label':inlineLabel,title:inlineLabel,onClick:()=>{
+          if(panel)close()
+          setInline(v=>panel||!v)
+        }},h(ChevronRightIcon))),
+    panel?createPortal(h('section',{id:'helper-panel',className:'hv-helper-panel','data-state':state},
+      h('div',{className:'hv-helper-heading'},h(PeopleIcon),h('strong',{dir:'auto'},name||title),status,
+        h('button',{type:'button',className:'bt-icon-btn','aria-label':closeLabel,title:closeLabel,onClick:close},h(CloseIcon))),
+      details),panel):inline&&details)
 }
 
-// Limit live subscriptions regardless of how many children the DM has accumulated.
-export function HelperShelf({catalog,parent,...props}){
+// The DS-Bot Side App owns the tab, drag handle, overlay and transition. A portal
+// lets the panel and inline view share a single scoped child stream, even on resize.
+export function HelperShelf({catalog,parent,actions,...props}){
   const items=useMemo(()=>directHelpers(parent,catalog),[parent,catalog])
   const [page,setPage]=useState(0)
-  const index=Math.min(page,Math.max(0,Math.ceil(items.length/3)-1))
+  const [selected,setSelected]=useState(null)
+  const [mount,setMount]=useState(null)
+  const [activity,setActivity]=useState(activityEnabled)
+  const toggleActivity=()=>{
+    setActivity(!activity)
+    try{localStorage.setItem(activityKey,activity?'off':'on')}catch{}
+  }
+  const position=mount&&selected?items.findIndex(item=>item.childSessionId===selected):-1
+  const index=position>=0?Math.floor((items.length-1-position)/3):Math.min(page,Math.max(0,Math.ceil(items.length/3)-1))
   const end=items.length-index*3
+  const rows=items.slice(Math.max(0,end-3),end)
+  const supported=!!(items.length&&actions?.showDetails&&actions.setPanelView&&actions.closePanel)
+  useLayoutEffect(()=>{
+    if(!supported)return
+    return registerSideApp({id:view,teamOnly:true,label:()=>l('Helpers','助手'),icon:PeopleIcon,
+      width:{min:300,initial:390,max:680},
+      render:({subject,visible})=>subject===parent&&visible?h('div',{ref:setMount,className:'hv-helper-mount'}):null})
+  },[parent,supported])
   if(!items.length)return null
+  const select=id=>{
+    setSelected(id)
+    if(!mount){
+      actions.showDetails(parent)
+      actions.setPanelView(view)
+    }
+  }
+  const focus=rows.some(item=>item.childSessionId===selected)?selected:rows.at(-1).childSessionId
+  const close=()=>{setPage(index);actions.closePanel()}
   return h('div',{className:'hv-helpers'},
     items.length>3&&h('div',{className:'hv-helper-actions'},
-      end>3&&button(l('Earlier helpers','更早的助手'),()=>setPage(index+1)),
-      index>0&&button(l('Newer helpers','更新的助手'),()=>setPage(index-1))),
-    items.slice(Math.max(0,end-3),end).map(child=>h(Helper,{...props,parent,child,key:child.childSessionId})))
+      end>3&&button(l('Earlier helpers','更早的助手'),()=>{setSelected(null);setPage(index+1)}),
+      index>0&&button(l('Newer helpers','更新的助手'),()=>{setSelected(null);setPage(index-1)})),
+    rows.map(child=>h(Helper,{...props,parent,child,key:child.childSessionId,activity,toggleActivity,
+      select:supported?select:null,close,panel:child.childSessionId===focus?mount:null})))
 }

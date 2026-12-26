@@ -3532,3 +3532,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [对照](p10-product-polish/chat-helpers/baseline.txt)与[回放](p10-product-polish/chat-helpers/run.txt)核对模拟的进度、拒绝、重试、中止与回退。测试改用 Chief 专属入口和独立 Zstandard 标头帧。[重启实走](p10-product-polish/chat-helpers/saved.txt)通过真实 DSH 读取合成记录并打开查看器。[群聊商品](p10-product-polish/chat-helpers/group.txt)通过。真实模型中断、远程、独立侧栏、Windows 桌面和人工复查待验。
 
 [助手卡片草稿 PR #126](https://github.com/CrepuscularIRIS/Hivebot/pull/126) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/126/checks) · [实现 f93f5023](https://github.com/CrepuscularIRIS/Hivebot/commit/f93f5023d21531b25cfa21293bfcc7298a1ab719)
+
+## 2026-12-26 · Rakazo M3 · 助手侧栏、续聊与中止
+
+- [试用、安装和回退](p10-product-polish/helper-panel/README.md)沿用 #126 基线。固定 Rakazo ed5775f，DSH latest 0.3.0-rc.5。D13 接入 DS-Bot 原生侧栏和文件定位。工具活动按上游默认收起。88 项中 28 项部分覆盖、60 项待核，550 个 RPC 仍需按行为逐项验收。
+- 发现 #126 的子会话输入误走普通聊天。改用 DSH 专用续聊接口，验证归属与可继续模式并按需恢复原主会话。保留 DS-Bot 请求串行化、重试与持久化确认。[隔离桌面回放](p10-product-polish/helper-panel/live.txt)用合成历史、真实 DSH 与本地模拟流式模型，定位测试文件，重发同一请求，单独中断连接后继续主聊天，重启后核对中止状态与单条输入。
+- [对照](p10-product-polish/helper-panel/panel.txt)使用模拟事件验证侧栏、切换、拒绝、关闭、跨会话隔离、回退与重新升级。[构建](p10-product-polish/helper-panel/build.txt)通过 728 项、跳过 Windows 专项 1 项。[检查](p10-product-polish/helper-panel/checks.txt)通过 120 项 Node、7 项 Python、42 项文档与 11 组回放隔离拒绝。未验外部模型自主派工、嵌套助手、跨端与 Windows 桌面。
+
+[助手侧栏草稿 PR #127](https://github.com/CrepuscularIRIS/Hivebot/pull/127) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/127/checks) · [实现 cebebb19](https://github.com/CrepuscularIRIS/Hivebot/commit/cebebb19714e54a6d7ad6c33a595d00913d616d8)

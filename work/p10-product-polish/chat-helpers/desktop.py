@@ -54,6 +54,8 @@ def first(p,root):
     expect(cards.first.locator("strong").filter(has_text="Ready")).to_be_visible()
     assert "hidden fixture" not in cards.first.inner_text()
     click(p,cards.last.locator(".hv-helper-toggle"))
+    activity=cards.last.get_by_role("button",name="Tool activity · 2")
+    if activity.count() and activity.get_attribute("aria-expanded")=="false":click(p,activity)
     expect(cards.last).to_contain_text("read_file × 2")
     expect(cards.last).to_contain_text("Checking the second option.")
     h.shot(p,"helpers")

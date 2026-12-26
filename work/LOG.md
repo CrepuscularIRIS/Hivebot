@@ -3282,3 +3282,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · 接管键盘与原生窗口复验
 
 继[独立升级 #90](https://github.com/CrepuscularIRIS/Hivebot/pull/90)从 354abab6 分出 codex/rakazo-keyboard。在同一 DSH rc.5 上以真实 CU 复现并修复 E03、E04。核验焦点、取消二次确认、仅一条带日期任务落盘、释放后恢复只读。原生窗口另验群目录、受保护目录拒绝、重启和模拟任务追问。[实测与回退](p10-product-polish/keyboard/README.md)记录范围和限制。
+
+### 2026-12-26 · E01 · 未配置模型时的本机体验
+
+从[键盘修复 #91](https://github.com/CrepuscularIRIS/Hivebot/pull/91) e6cba8b5 分出 codex/rakazo-first-run。Chief 开场卡新增本机只读入口。真实 CU 验证首屏、返回模型设置、命令面板与键盘操作。Playwright 验证宽窄窗口、重启与连接器不显示本机入口。首次窄窗检查误用了折叠侧栏，现核对添加提供商按钮。见[证据与回退](p10-product-polish/first-run/README.md)。无新人计时或真实模型结论。

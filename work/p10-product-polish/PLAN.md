@@ -4,6 +4,8 @@
 
 [Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
 
+**当前 Linux 试用入口**　[首屏、命令及键盘复验](first-run/README.md)。以 hivebot-preview 为当前验证副本，同一 rc.5 基线。
+
 **当前试验基线**　[rc.5 独立升级](rc5/README.md) · DS-Bot 0.4.15 e818174f，内嵌 DSH 0.3.0-rc.5，Node 24.24.0、Cordis 4.2.1、CU 0.28.0、Pstack v1。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。独立 HOME，桌面测试无网关，群聊恢复使用本机 litellm/ui-replay。前版 rc.4 供回退。
 
 **M1 试用**　[原生搜索直达本机桌面与工具](palette/README.md) · [宿主恢复 PR #88](https://github.com/CrepuscularIRIS/Hivebot/pull/88)。沿用 M0 试验基线，暂未切换默认版本。

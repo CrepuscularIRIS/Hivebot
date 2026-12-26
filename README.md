@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、文件预览、音频与回退](work/p10-product-polish/chat-files/README.md)。点击聊天里的文档可预览和下载，机器人交付的文件用眼睛按钮预览。HTML 默认禁用脚本。音频只有点播放后才会读取，倍速设置与消息朗读共用。请使用自己的模型和密钥。
+**Linux 当前试用版**　[安装、图表示例和回退](work/p10-product-polish/chat-charts/README.md)。让机器人用 `render_plot` 生成图表并在回复中贴出返回的 Markdown。鼠标移到柱子上看数值，点「放大」看全图。代码按钮可核对原始数据。
+
+[文件预览与音频](work/p10-product-polish/chat-files/README.md)。点击聊天里的文档可预览和下载，机器人交付的文件用眼睛按钮预览。HTML 默认禁用脚本。音频只有点播放后才会读取，倍速设置与消息朗读共用。请使用自己的模型和密钥。
 
 **[聊天内播放 MP4](work/p10-product-polish/inline-video/README.md)**　发到私聊或群聊的 MP4 默认停在首帧。点播放后可暂停、拖动进度、全屏或保存。机器人交付的工作区视频需点击后才读取，切换聊天会暂停。
 

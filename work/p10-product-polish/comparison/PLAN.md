@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M3 · [文档预览、下载和音频倍速](../chat-files/README.md)**　Linux 试用版 hivebot-chat-files-v4。DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1。沿用 Rakazo ed5775f，新增 PDF.js 6.5.438，详见[锁定依赖](../../../integrations/rakazo/kit/package-lock.json)。沿用 #122 的附件通道。原 iframe 只有外框的故障按双页正文重新验收。HTML 默认静态，手动授权后进入隔离查看器。属于 pictures-files 追验，88 项仍为 27 项部分覆盖、61 项待核。音频输出、完整文件库、跨端和 Windows 安装版待验。
+**M3 · [聊天图表](../chat-charts/README.md)**　Linux 试用版 hivebot-chat-charts-v2，沿用 #123 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。先验私聊与群聊里的内联数据、悬停、放大、查看原文、重试和重启。rich-cards 进入部分覆盖，88 项中 28 项部分覆盖、60 项待核。图表文件读写、同轮替换、其余卡片及 Windows 安装版待验。
+
+**M3 · 历史版本 #123 · [文档预览、下载和音频倍速](../chat-files/README.md)**　Linux 试用版 hivebot-chat-files-v4。DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1。沿用 Rakazo ed5775f，新增 PDF.js 6.5.438，详见[锁定依赖](../../../integrations/rakazo/kit/package-lock.json)。沿用 #122 的附件通道。原 iframe 只有外框的故障按双页正文重新验收。HTML 默认静态，手动授权后进入隔离查看器。属于 pictures-files 追验，88 项仍为 27 项部分覆盖、61 项待核。音频输出、完整文件库、跨端和 Windows 安装版待验。
 
 **M3 · 历史版本 #122 · [聊天内播放 MP4](../inline-video/README.md)**　Linux 试用版 hivebot-inline-video-v2。沿用 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1。以 Rakazo ed5775f 的播放组件、附件合同和无声 MP4 为对照。已验证私聊、群聊、DSH 交付、异常重试和回退到 #121。88 项中 27 项部分覆盖、61 项待核。跨端、其他编码和 Windows 桌面仍待验。播放走 DS-Bot 文件通道，未新增上游 RPC 完成项。
 

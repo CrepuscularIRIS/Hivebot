@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-routines.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-routines.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'chat-plot.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'collections-ui.js', client)
@@ -51,17 +51,29 @@ import { quotePreviewText }"""),
     name: 'coordination.sqlite',"""))
     change(host / 'constants.js',
            ("  'open_canvas', 'open_reader',\n]\n// Team-meta", """  'open_canvas', 'open_reader',
-  ...(process.env.DS_BOT_APP === '1' ? ['save_page'] : []),
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot'] : []),
 ]
 // Team-meta"""),
            ("  'browser_handoff',\n  'ask_user', 'show_view',", """  'browser_handoff',
-  ...(process.env.DS_BOT_APP === '1' ? ['save_page'] : []),
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot'] : []),
   'ask_user', 'show_view',"""))
     change(host / 'tools.js',
-           ("import { defineTool }", """import { agentScope, pageSpec } from './chat-pages.mjs'
+           ("import { defineTool }", """import { plotSpec } from './chat-plot.mjs'
+import { agentScope, pageSpec } from './chat-pages.mjs'
 import { maskSecrets as maskPage } from '../shared/secret-mask.js'
 import { defineTool }"""),
            ("  rt.teamTools.push(defineTool({\n    name: 'show_view',", """  if (process.env.DS_BOT_APP === '1') rt.teamTools.push(defineTool({
+    ...plotSpec, output,
+    async execute(args, exec) {
+      try {
+        await rt.load()
+        const session=exec.agent?.id
+        agentScope(rt,session)
+        return JSON.stringify(rt.preparePlot(rt.redactGroupVault?.(session,args) ?? args,maskPage))
+      } catch(e) { return JSON.stringify({error:e.message}) }
+    },
+  }))
+  if (process.env.DS_BOT_APP === '1') rt.teamTools.push(defineTool({
     ...pageSpec, output,
     async execute(args, exec) {
       try {
@@ -89,6 +101,7 @@ import { setMessagePin }"""),
            ("'auto-read', 'message-pin'", "'reply-pages', 'auto-read', 'message-pin'"),
            ("  const allowPins = process.env.DS_BOT_APP === '1'", """  const allowPins = process.env.DS_BOT_APP === '1'
   const kit=allowPins?pageKit():null
+  if(kit)rt.preparePlot=kit.preparePlot
   const askPage=pageAsks(rt,pageMentions,maskPageAnswer,Date.now,kit)
   let library
   rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease),kit,
@@ -99,6 +112,10 @@ import { setMessagePin }"""),
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
           if (typeof body.op==='string' && body.op.startsWith('routine-')) await rt.loadSecrets()
+          if (body.op==='chart-viewer') {
+            try { return ok(await kit.chart(body.code,body.theme)) }
+            catch { return ok({error:true}) }
+          }
           if (body.op==='attachment-viewer') return ok(await kit.attachmentViewer())
           if (body.op==='frame-reply') {
             const page=await rt.hivePageStore().request({op:'get',pageId:body.pageId},rt.teamWriteLease())
@@ -155,11 +172,12 @@ import { localCommands,"""),
     ...localCommands({ localDesk:"""))
     change(client / 'sidebar.js',
            ('import { LocalDesk }', """import { PageDesk, pageLabels } from './pages-ui.js'
+import { chartPreview } from './chat-charts.js'
 import { LocalDesk }"""),
            ('  const preview = livePreview || roster.botTails?.[id]?.preview',
-            '  const preview = pageLabels(livePreview || roster.botTails?.[id]?.preview)'),
+            '  const preview = chartPreview(pageLabels(livePreview || roster.botTails?.[id]?.preview))'),
            (r"  const preview = room.preview?.replace(/\s+/g, ' ').trim() || fallback",
-            r"  const preview = pageLabels(room.preview?.replace(/\s+/g, ' ').trim() || fallback)"),
+            r"  const preview = chartPreview(pageLabels(room.preview?.replace(/\s+/g, ' ').trim() || fallback))"),
            ('    wideContent && roster.ready ? h(HiveTools,', """    desktopPins() && roster.ready && !roster.readOnly
       ? h(PageDesk,{actions,showPins:wideContent && pane==='chats'}) : null,
     wideContent && roster.ready ? h(HiveTools,"""))

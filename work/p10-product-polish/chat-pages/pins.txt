@@ -1,0 +1,39 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1115 349 ✅ Clicked at (1115.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 562 414 ✅ Clicked at (562.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 651 484 ✅ Clicked at (651.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 843 30 ✅ Clicked at (843.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 807 171 ✅ Clicked at (807.0, 171.0) × 1 (delivery_mode=foreground).
+PASS two equal prompts, only the second highlighted; reply pinned from native menu
+CU left 562 414 ✅ Clicked at (562.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 651 452 ✅ Clicked at (651.0, 452.0) × 1 (delivery_mode=foreground).
+CU left 510 414 ✅ Clicked at (510.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 425 375 ✅ Clicked at (425.0, 375.0) × 1 (delivery_mode=foreground).
+CU left 536 414 ✅ Clicked at (536.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 315 446 ✅ Clicked at (315.0, 446.0) × 1 (delivery_mode=foreground).
+PASS Copy -> paste, add/remove reaction and Reply -> remove quote, pins unchanged
+CU left 562 414 ✅ Clicked at (562.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 651 484 ✅ Clicked at (651.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 562 414 ✅ Clicked at (562.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 651 484 ✅ Clicked at (651.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 843 30 ✅ Clicked at (843.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 640 372 ✅ Clicked at (640.0, 372.0) × 1 (delivery_mode=foreground).
+CU left 729 442 ✅ Clicked at (729.0, 442.0) × 1 (delivery_mode=foreground).
+CU left 836 30 ✅ Clicked at (836.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 800 117 ✅ Clicked at (800.0, 117.0) × 1 (delivery_mode=foreground).
+CU left 1141 192 ✅ Clicked at (1141.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 836 30 ✅ Clicked at (836.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 800 117 ✅ Clicked at (800.0, 117.0) × 1 (delivery_mode=foreground).
+CU left 1141 192 ✅ Clicked at (1141.0, 192.0) × 1 (delivery_mode=foreground).
+PASS group prompt by session event, original, unpin independently
+PASS Escape, menu unpin/repin, room separation and reply jump by line number
+CU left 836 30 ✅ Clicked at (836.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 800 117 ✅ Clicked at (800.0, 117.0) × 1 (delivery_mode=foreground).
+CU left 843 30 ✅ Clicked at (843.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 807 117 ✅ Clicked at (807.0, 117.0) × 1 (delivery_mode=foreground).
+PASS restart restored private and group pins and both jumped to the saved reply
+CU left 843 30 ✅ Clicked at (843.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 977 117 ✅ Clicked at (977.0, 117.0) × 1 (delivery_mode=foreground).
+CU left 977 117 ✅ Clicked at (977.0, 117.0) × 1 (delivery_mode=foreground).
+PASS remove all from picker, prompt reset, other room intact

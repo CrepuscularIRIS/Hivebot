@@ -1,0 +1,4 @@
+PASS upstream pageLink and pageLinksAsTitles, 14 cases including escapes, code, Unicode and 100k brackets
+PASS upstream pages.list (sidebar and unpinned), pages.chatPins query filters, 189 cases. Captured predicates only.
+GAP 4/18 actor cases narrower: DS keeps the same bot in different chats isolated; remote identity and member-private policy pending.
+PASS original pageLinksAsTitles suite via Node assertion adapter: 7 cases, 18 output checks, 12 timing checks

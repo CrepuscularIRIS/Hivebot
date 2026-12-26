@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[把回复存成私有页面](work/p10-product-polish/reply-pages/README.md)。在私聊或群聊的 Bot 回复旁选「更多 → 创建私有页面」。可编辑、固定到侧栏、搜索标题和恢复旧版。分享需单独开启，链接仅限本机，退出主机后失效。
+**Linux 当前试用版**　[让 Bot 创建和更新会话页面](work/p10-product-polish/chat-pages/README.md)。让 Bot 用 `save_page` 保存内容，点击回复卡片打开，点卡片旁的箭头引用。会话和侧栏可分别置顶。会话页可由本会话的 Bot 读取，勿填入密钥。
+
+**个人留存**　[把回复存成私有页面](work/p10-product-polish/reply-pages/README.md)。在私聊或群聊的 Bot 回复旁选「更多 → 创建私有页面」。可编辑、固定到侧栏、搜索标题和恢复旧版。分享需单独开启，链接仅限本机，退出主机后失效。
 
 **未读**　[从指定消息标为未读](work/p10-product-polish/unread-from/README.md)。在回复的「更多」菜单选择起点，切回会话时从「新消息」分隔线继续读。右键侧栏会话可直接标为已读。
 

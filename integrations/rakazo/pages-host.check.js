@@ -26,3 +26,23 @@ test('Hivebot snapshots only visible replies through the desktop channel',async 
   t.after(other.stop)
   assert.equal((await other.call('reply-pages',{op:'list'})).ok,false)
 })
+
+test('Hivebot save_page resolves the DSH agent, never a model-supplied owner',async t=>{
+  const {rt,tool,send}=await rosterFixture(t)
+  const invoke=async(id,args)=>JSON.parse(await tool('save_page').execute(args,{agent:{id}}))
+  const doc={title:'Sprint',source:'Local notes'}
+  const a=await invoke('writer',doc)
+  assert.equal(a.version,1,JSON.stringify(a))
+  assert.equal((await send('reply-pages',{op:'get',pageId:a.pageId})).botId,'writer')
+  assert.equal((await invoke('writer',{pageId:a.pageId})).source,doc.source)
+  assert.ok((await invoke('editor',{pageId:a.pageId})).error)
+  assert.ok((await invoke('missing',doc)).error)
+  const privatePage=await send('reply-pages',{op:'new',...doc,text:'Private'})
+  assert.ok((await invoke('writer',{pageId:privatePage.id})).error)
+  rt.groupOwners.set('member',{botId:'editor',roomId:'r1'})
+  const b=await invoke('member',doc)
+  assert.equal(b.version,1,JSON.stringify(b))
+  assert.equal((await send('reply-pages',{op:'list',groupId:'r1'}))[0].id,b.pageId)
+  rt.state.rooms.r1.members=['chief']
+  assert.ok((await invoke('member',{pageId:b.pageId})).error)
+})

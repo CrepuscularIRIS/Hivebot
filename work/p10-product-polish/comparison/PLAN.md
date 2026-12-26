@@ -2,13 +2,15 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M3 · [会话页面](../chat-pages/README.md)**　用 DSH 的工具注册机制接入 save_page，Bot 可创建、查找、读取、改版和返回引用。核对 DS-Bot 聊天气泡、会话范围、侧栏、置顶消息菜单和原生引用栏。后续需补同页重复更新时的旧卡片状态、页面内问答、多人审批、可交互页面和跨端权限。跨会话的 Bot 可见性比上游更窄，见[18 个权限组合的差异](../chat-pages/origin.txt)。
+
 **M1 · 未读起点**　[私聊与群聊逐条标记](../unread-from/README.md)。聊天中标记后本次访问保留未读，重新进入时使用 DS-Bot 的新消息分隔线。继续核对长历史、跨端、托盘计数和隐藏消息。
 
-**M3 / M5 · [从回复创建私有页面](../reply-pages/README.md)**　[上游入口与确认框](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/chat/message-hover-actions.tsx#L106-L136)要求确认后建立私有页面并打开分享面板。[上游存储](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/api/src/content/reply-page.ts#L47-L96)以读者为所有者，复制可读的文字和图表，保留 v1，隔离源会话。按此验收取消、不可见回复、无有效内容、超限处理、重启和权限。收藏摘录不计入页面验收。已按 [30 条页面接口](../reply-pages/routes.tsv)分别追踪本机行为与缺项。下一步核对会话内页面固定、引用、按 Bot 与群筛选，跨用户授权和审阅另测。
+**M3 / M5 · [从回复创建私有页面](../reply-pages/README.md)**　[上游入口与确认框](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/chat/message-hover-actions.tsx#L106-L136)要求确认后建立私有页面并打开分享面板。[上游存储](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/api/src/content/reply-page.ts#L47-L96)以读者为所有者，复制可读的文字和图表，保留 v1，隔离源会话。按此验收取消、不可见回复、无有效内容、超限处理、重启和权限。收藏摘录不计入页面验收。已按 [30 条页面接口](../reply-pages/routes.tsv)分别追踪本机行为与缺项。独立副本不继承会话归属。跨用户授权和审阅另测。
 
 **M1 / M2 · 选段、收藏和朗读**　[操作、测试与回退](../message-speech/README.md)。选段按 Ctrl+L 放入原生引用栏，支持本机收藏。支持单条朗读和私聊按 Bot 开启自动朗读。企业语音配置、真实通话争用、后台送达和跨设备同步待核。
 
-**M1 · 消息置顶**　[私聊与群聊原文定位](../message-pins/README.md)。每个会话最多 20 条，复用 DS-Bot 菜单和历史高亮。按会话分段和消息编号定位。远端事件、页面置顶、多条合并回复与全历史仍待核。
+**M1 · 消息置顶**　[私聊与群聊原文定位](../message-pins/README.md)。每个会话最多 20 条，复用 DS-Bot 菜单和历史高亮。按会话分段和消息编号定位。远端事件、多条合并回复与全历史仍待核。
 
 **M1 · 侧栏排序**　[全局置顶、分组和快捷键](../sidebar/README.md)。已纳入 chat-organize。[普通会话手动排序、恢复按活动排序和拖动入群](../roster/README.md)接入现有原生控件。需要继续核对跨空间权限、远端并发与同步。
 

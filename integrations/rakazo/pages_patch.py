@@ -7,9 +7,26 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
+    for dest in (client, host):
+        (dest / 'upstream').mkdir(exist_ok=True)
+        shutil.copy(HERE / 'upstream/page-reference.mjs', dest / 'upstream')
+    # Page references keep their stable IDs in the model payload. Only change
+    # plain segments after DS-Bot tokenizes secrets, files and mentions.
+    change(client.parents[2] / 'app/ui/src/user-text.js',
+           ('function UserQuoteBlock({ lines, renderOpts, interactive }) {',
+            """import { pageLinksAsTitles } from '../../../ds-bot/src/client/upstream/page-reference.mjs'
+function UserQuoteBlock({ lines, renderOpts, interactive }) {"""),
+           ('          renderSegments(ln.segments, { ...renderOpts,',
+            """          renderSegments(ln.segments.map(seg=>seg.kind==='text' && seg.text.includes('(page:')
+            ? {...seg,text:pageLinksAsTitles(seg.text)} : seg), { ...renderOpts,"""))
+    change(client.parents[2] / 'app/ui/src/composer-rails.js',
+           ("import { quotePreviewText }", """import { pageLinksAsTitles } from '../../../ds-bot/src/client/upstream/page-reference.mjs'
+import { quotePreviewText }"""),
+           ("    const preview = quotePreviewText(item.quote, 72)",
+            "    const preview = quotePreviewText(pageLinksAsTitles(item.quote), 72)"))
     change(host / 'storage-manifest.js',
            ("    name: 'coordination.sqlite',", """    name: 'hive-pages.sqlite',
     scope: 'bot-home',
@@ -28,18 +45,47 @@ def apply(client, change):
   }),
   entry({
     name: 'coordination.sqlite',"""))
+    change(host / 'constants.js',
+           ("  'open_canvas', 'open_reader',\n]\n// Team-meta", """  'open_canvas', 'open_reader',
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page'] : []),
+]
+// Team-meta"""),
+           ("  'browser_handoff',\n  'ask_user', 'show_view',", """  'browser_handoff',
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page'] : []),
+  'ask_user', 'show_view',"""))
+    change(host / 'tools.js',
+           ("import { defineTool }", """import { agentScope, pageSpec } from './chat-pages.mjs'
+import { maskSecrets as maskPage } from '../shared/secret-mask.js'
+import { defineTool }"""),
+           ("  rt.teamTools.push(defineTool({\n    name: 'show_view',", """  if (process.env.DS_BOT_APP === '1') rt.teamTools.push(defineTool({
+    ...pageSpec, output,
+    async execute(args, exec) {
+      try {
+        await rt.load()
+        const session = exec.agent?.id
+        const scope = () => agentScope(rt,session)
+        scope()
+        const input = {...(rt.redactGroupVault?.(session,args) ?? args)}
+        for (const field of ['source','title']) if (typeof input[field]==='string') input[field]=maskPage(input[field])
+        const result = await rt.hivePageStore().fromBot(input,rt.teamWriteLease(),scope)
+        return JSON.stringify(result)
+      } catch (e) { return JSON.stringify({error:e.message}) }
+    },
+  }))
+  rt.teamTools.push(defineTool({
+    name: 'show_view',"""))
     change(host / 'channel.js',
            ('import { setMessagePin }', """import { pageLibrary } from './reply-pages.mjs'
 import { replyContent } from './page-source.mjs'
 import { setMessagePin }"""),
            ("'auto-read', 'message-pin'", "'reply-pages', 'auto-read', 'message-pin'"),
            ("  const allowPins = process.env.DS_BOT_APP === '1'", """  const allowPins = process.env.DS_BOT_APP === '1'
-  let library"""),
+  let library
+  rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease))"""),
            ("        case 'message-pin':", """        case 'reply-pages': {
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
-          library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease))
-          return ok(await library.request(body,rt.teamWriteLease()))
+          return ok(await rt.hivePageStore().request(body,rt.teamWriteLease()))
         }
         case 'message-pin':"""),
            ('      void stagedUploads.dispose()', """      library?.dispose()
@@ -50,9 +96,14 @@ import { setMessagePin }"""),
     change(client / 'message-pin-ui.js',
            ('  return {mark,pinned, busy,', '  return {owner:item.id,mark,pinned, busy,'))
     change(client / 'cells.js',
-           ('import { useSpeech }', """import { createPageTitle, openPages } from './pages-ui.js'
+           ('import { useSpeech }', """import { createPageTitle, openPages, PageCards, pageLabels } from './pages-ui.js'
 import { FileIcon as PageIcon } from './icons.js'
 import { useSpeech }"""),
+           ('normalizeFileLinks(linkMentions(shown, roster.bots, selfId, mentionTime, shownMentionRefs))',
+            'normalizeFileLinks(linkMentions(pageLabels(shown), roster.bots, selfId, mentionTime, shownMentionRefs))'),
+           ("        control),\n      h(ReplyGuide,", """        control,
+        !live && !folded && shown.includes('(page:') ? h(PageCards,{text:shown,roster,sessionId,actions}) : null),
+      h(ReplyGuide,"""),
            ('      speech.option?.(close),', """      pin && text?.trim() ? item(createPageTitle(),PageIcon,()=>openPages({
         owner:pin.owner,sessionId:imageSessionId,messageId:pinId
       })) : null,
@@ -70,8 +121,12 @@ import { localCommands,"""),
     },
     ...localCommands({ localDesk:"""))
     change(client / 'sidebar.js',
-           ('import { LocalDesk }', """import { PageDesk } from './pages-ui.js'
+           ('import { LocalDesk }', """import { PageDesk, pageLabels } from './pages-ui.js'
 import { LocalDesk }"""),
+           ('  const preview = livePreview || roster.botTails?.[id]?.preview',
+            '  const preview = pageLabels(livePreview || roster.botTails?.[id]?.preview)'),
+           (r"  const preview = room.preview?.replace(/\s+/g, ' ').trim() || fallback",
+            r"  const preview = pageLabels(room.preview?.replace(/\s+/g, ' ').trim() || fallback)"),
            ('    wideContent && roster.ready ? h(HiveTools,', """    desktopPins() && roster.ready && !roster.readOnly
       ? h(PageDesk,{actions,showPins:wideContent && pane==='chats'}) : null,
     wideContent && roster.ready ? h(HiveTools,"""))

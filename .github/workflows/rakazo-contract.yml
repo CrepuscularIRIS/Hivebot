@@ -32,6 +32,17 @@ jobs:
       - run: node --test integrations/rakazo/message-pins.test.mjs
       - run: node --test integrations/rakazo/pages.test.mjs integrations/rakazo/chat-pages.test.mjs
       - run: node --test integrations/rakazo/page-ask.test.mjs
+      - run: node --check integrations/rakazo/kit/bundle.mjs
+      - run: node --check integrations/rakazo/page-kit.mjs
+      - run: node --check work/p10-product-polish/page-kit/compare.mjs
+      - run: node --check work/p10-product-polish/page-kit/upgrade.mjs
+      - run: python -m py_compile integrations/rakazo/page_kit.py work/p10-product-polish/page-kit/replay.py
+      - if: runner.os == 'Linux'
+        name: Build pinned Rakazo viewer and check local state
+        run: |
+          out=$(mktemp -d)
+          PYTHONPATH=integrations/rakazo python3 -B -c 'import page_kit as kit, sys; kit.stage(kit.Path(sys.argv[1]), None)' "$out"
+          node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
       - run: node --check work/p10-product-polish/page-ask/compare.mjs
       - run: node --check work/p10-product-polish/page-ask/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/page-ask/replay.py

@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('page-kit.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'page-buttons.mjs', client)
@@ -77,6 +77,7 @@ import { defineTool }"""),
     name: 'show_view',"""))
     change(host / 'channel.js',
            ('import { setMessagePin }', """import { pageLibrary } from './reply-pages.mjs'
+import { pageKit } from './page-kit.mjs'
 import { pageAsks } from './page-ask.mjs'
 import { mentionsIn as pageMentions } from './groups.js'
 import { maskSecrets as maskPageAnswer } from '../shared/secret-mask.js'
@@ -84,14 +85,24 @@ import { replyContent } from './page-source.mjs'
 import { setMessagePin }"""),
            ("'auto-read', 'message-pin'", "'reply-pages', 'auto-read', 'message-pin'"),
            ("  const allowPins = process.env.DS_BOT_APP === '1'", """  const allowPins = process.env.DS_BOT_APP === '1'
-  const askPage=pageAsks(rt,pageMentions,maskPageAnswer)
+  const kit=allowPins?pageKit():null
+  const askPage=pageAsks(rt,pageMentions,maskPageAnswer,Date.now,kit)
   let library
-  rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease))"""),
+  rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease),kit)"""),
            ("            delivered = await rt.sendUser({", """            if (meta?.validatePageAsk) await meta.validatePageAsk()
             delivered = await rt.sendUser({"""),
            ("        case 'message-pin':", """        case 'reply-pages': {
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
+          if (body.op==='frame-reply') {
+            const page=await rt.hivePageStore().request({op:'get',pageId:body.pageId},rt.teamWriteLease())
+            const bot=page.botId && rt.botOf(page.botId)
+            const room=page.groupId && rt.roomOf(page.groupId)
+            if(!bot || page.version!==body.expected || page.blocks[0]?.kit!==true ||
+                (page.groupId && (!room?.members.includes(bot.id) || rt.roomHasImOrigin?.(page.groupId))))
+              return fail('Page chat unavailable. Reopen the page.','bot/refused')
+            return ok({id:room?.id??bot.id,sessionId:room?rt.sessionOfRoom(room):rt.chatOf(bot.id)})
+          }
           if (typeof body.op==='string' && body.op.startsWith('ask-')) return ok(await askPage(body))
           return ok(await rt.hivePageStore().request(body,rt.teamWriteLease()))
         }

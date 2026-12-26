@@ -10,7 +10,9 @@ export const createPageTitle=()=>l('Create private page','创建私有页面')
 const listeners=new Set()
 export function openPages(source){for(const open of listeners)open(source)}
 const time=value=>new Date(value).toLocaleString(language(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
-function contents(page,actions){
+const dynamic=page=>page?.blocks?.length===1 && page.blocks[0].kit===true
+function contents(page,actions,close){
+  if(dynamic(page))return h(KitFrame,{key:page.id+':'+page.selected+':'+page.version,page,actions,close})
   const parts=buttonPage(page)
   if(parts)return h('article',{className:'hv-page-paper'},h('h2',null,page.title),
     parts.map((part,i)=>part.label && actions?h(AskButton,{key:page.id+':'+page.version+':'+i,page,part,actions}):h('p',{key:i},part.label??part.text)))
@@ -189,7 +191,7 @@ export function PageDesk({actions,showPins}){
             'aria-pressed':pressed,onClick:()=>run('pin',{destination:target,pinned:!pressed})},
             h(pressed?PinMarkIcon:PinIcon),caption)
         })):null,
-      contents(page,!old&&!sharing?actions:null),
+      contents(page,(!old&&!sharing)||dynamic(page)?actions:null,close),
       sharing?h('div',{className:'hv-page-share'},
         h('p',null,l('Anyone with the link on this computer can read this version while the host runs. Editing or restarting revokes it.','本机持有链接的人可以在服务运行期间阅读此版本。编辑或重启后链接失效。')),
         page.shareUrl?h('input',{readOnly:true,value:page.shareUrl,'aria-label':local,onFocus:e=>e.target.select()}):null):null,
@@ -203,13 +205,13 @@ export function PageDesk({actions,showPins}){
         button(l('Restore as new version','恢复为新版本'),()=>run('restore',{version:page.selected}),null,true)]:
       [pagesButton,page.botId?null:button(page.pinned?l('Unpin','取消置顶'):l('Pin','置顶'),()=>run('pin',{pinned:!page.pinned}),page.pinned?PinMarkIcon:PinIcon),
         button(l('Edit','编辑'),()=>draft(page),PencilIcon),button(l('Delete','删除'),()=>change('remove'),TrashIcon),
-        button(l('Share','分享'),()=>run('get',{link:true}),ShareIcon,true)]
+        dynamic(page)?null:button(l('Share','分享'),()=>run('get',{link:true}),ShareIcon,true)]
   }else body=h('p',null,l('Opening…','正在打开…'))
   return h('div',{className:'hv-page-root'},
     pins?.length?h('div',{className:'hv-page-pins'},pins.map(p=>h('button',{key:p.id,type:'button',
       onClick:()=>{restrict(null);open(p.id)},title:p.title},h(PinMarkIcon),h('span',null,p.title)))):null,
     view?h(Dialog,{variant:'modal',portal:true,focusTrap:true,label:heading,title:heading,onClose:close,
-      width:view==='create'||view==='remove'||view==='discard'?'min(420px,100%)':'min(620px,100%)',
+      width:view==='create'||view==='remove'||view==='discard'?'min(420px,100%)':dynamic(page)&&view==='detail'?'min(760px,100%)':'min(620px,100%)',
       className:'hv-pages',busy,footer:Array.isArray(footer)?footer.map((item,i)=>item?h('span',{key:i},item):null):footer},
       h('div',{className:'hv-page-body'},error?h('p',{role:'alert'},error):null,body)):null)
 }
@@ -244,7 +246,7 @@ function CardPosition({id,sessionId,title,children}){
     }},h(FileIcon),title,' · ',l('Updated below','下方有更新')):children)
 }
 
-function AskButton({page,part,actions}){
+function AskButton({page,part,actions,finish}){
   const [state,show]=useState(null),[busy,wait]=useState(false)
   const lock=useRef(false),active=useRef(false)
   const token=useRef(null)
@@ -287,15 +289,20 @@ function AskButton({page,part,actions}){
   },[state])
   const btn=(label,onClick,primary=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm'+(primary?' bt-sapp-primary':''),
     disabled:busy,onClick},label)
-  const reset=()=>{dismiss();show(null)}
+  const reset=()=>{dismiss();show(null);finish?.(null)}
   const preview=()=>run(async()=>{
-    const info=await call('ask-preview',{index:part.index,text:part.text,expected:page.version})
+    const info=await call('ask-preview',{index:part.index,frameQuestion:part.id,text:part.text,expected:page.version})
     token.current=info.clientNonce
     return {...info,kind:'preview'}
   })
+  useEffect(()=>{if(finish)preview()},[])
+  useEffect(()=>{
+    if(finish && state?.kind==='answer')finish(state.text)
+  },[state])
   return h('section',{className:'hv-ask'},
-    !state?btn(part.label,preview):state.kind==='preview'?h('div',null,
+    !state?(finish?l('Reviewing question…','正在核对问题…'):btn(part.label,preview)):state.kind==='preview'?h('div',null,
       h('strong',null,state.group?l('Ask in ','提问到群聊 ')+state.group+' · @'+state.bot:l('Ask ','提问给 ')+state.bot),
+      finish?h('small',null,page.title,l(' · The page will receive this reply.',' · 页面将收到本次回复。')):null,
       h('p',null,state.text),
       h('small',null,l('The page title and question will appear in this chat and may be used by its model and memory.',
         '页面标题和问题会发送到该会话，供模型处理和记忆使用。'),typeof state.model==='string'?' · '+state.model:''),
@@ -305,4 +312,104 @@ function AskButton({page,part,actions}){
       btn(l('Stop waiting','停止等待'),reset)):
     h('div',null,h('p',{role:state.kind==='answer'?'status':'alert'},state.kind==='answer'?pageLabels(state.text):
       state.message??errors[state.reason]??errors.delivery),btn(l('Done','完成'),reset)))
+}
+
+// Only the stock, opaque viewer shell can speak for this frame. Its nested
+// document never receives a DS endpoint, host token, or another page's state.
+function KitFrame({page,actions,close}){
+  const frame=useRef(null),used=useRef(null),loaded=useRef(false),asking=useRef(false)
+  const [view,display]=useState(null),[error,report]=useState(''),[height,resize]=useState(260)
+  const [request,ask]=useState(null),[saved,status]=useState('')
+  const latest=page.selected===page.version
+  const call=(op,extra={})=>actions.pages({op,pageId:page.id,version:page.selected,expected:page.version,...extra})
+  useEffect(()=>{
+    let active=true
+    const style=getComputedStyle(document.body)
+    const palette={}
+    for(const [name,token] of Object.entries({background:'card',foreground:'ink','rk-accent':'accent',
+      'rk-fill':'hover','rk-secondary':'ink-2','rk-line':'line','rk-primary':'accent','rk-primary-ink':'accent-ink'})){
+      palette[name]=style.getPropertyValue('--bt-'+token).trim()
+    }
+    call('frame',{theme:document.body.hasAttribute('data-ds-dark-theme')?'dark':'light',
+      lang:language().startsWith('zh')?'zh':'en',palette}).then(result=>{
+      if(!active)return
+      if(!/^http:\/\/127\.0\.0\.1:\d+\/viewer\/[\w-]{32}$/.test(result.url)){
+        report(l('Invalid viewer address.','查看器地址无效。'));return
+      }
+      display(result)
+    }).catch(e=>{if(active)report(e.message)})
+    return ()=>{active=false}
+  },[])
+  const send=data=>frame.current?.contentWindow?.postMessage(data,'*')
+  const answer=(id,text)=>send({type:'rakazo-page:answer',id,ok:typeof text==='string',text})
+  useLayoutEffect(()=>{
+    if(!view)return
+    let active=true,revision=0
+    let writes=Promise.resolve()
+    const receive=e=>{
+      const node=frame.current,data=e.data
+      if(!node||!node.contentWindow||e.source!==node.contentWindow||e.origin!=='null'||!data||typeof data!=='object')return
+      if(data.type==='rakazo-page:height' && Number.isFinite(data.height)){
+        resize(Math.max(150,Math.min(680,Math.ceil(data.height))))
+        return
+      }
+      const focused=document.activeElement===node
+      if(data.type==='rakazo-page:escape'&&focused&&!asking.current){close();return}
+      if(!latest)return
+      if(data.type==='rakazo-page:state'){
+        if(!data.values || typeof data.values!=='object'||Array.isArray(data.values))return
+        const n=++revision
+        status(l('Saving…','正在保存…'))
+        writes=writes.then(()=>call('frame-state',{values:data.values})).then(()=>{
+          if(active&&n===revision)status(l('Saved locally','已在本机保存'))
+        }).catch(()=>{if(active)report(l('Could not save page state. Reopen the latest version.','未能保存页面状态，请重新打开最新版本。'))})
+        return
+      }
+      const fresh=focused && typeof data.gesture==='string' && data.gesture && used.current!==data.gesture
+      if(data.type==='rakazo-page:reply' && fresh && page.botId && typeof data.text==='string'){
+        const text=data.text.replace(/\s+/g,' ').trim()
+        if(!text||text.length>300)return
+        used.current=data.gesture
+        call('frame-reply').then(({id,sessionId})=>{
+          if(!active||!id||!sessionId)return
+          close()
+          actions.openSession(id)
+          actions.quote(sessionId,pageLink(page))
+          actions.draftInsert(id,text)
+        }).catch(e=>{if(active)report(e.message)})
+        return
+      }
+      if(typeof data.id!=='string'||!data.id||data.id.length>64)return
+      if(data.type==='rakazo-page:ask'){
+        if(!view.ask||!fresh||asking.current||typeof data.text!=='string'||!data.text.trim()||data.text.trim().length>2000){
+          answer(data.id,null);return
+        }
+        used.current=data.gesture
+        asking.current=true
+        ask({id:data.id,text:data.text.trim()})
+      }else if(data.type==='rakazo-page:copy'){
+        const result=ok=>send({type:'rakazo-page:copied',id:data.id,ok})
+        if(!fresh||typeof data.text!=='string'||data.text.length>20000){result(false);return}
+        used.current=data.gesture
+        navigator.clipboard.writeText(data.text).then(()=>result(true),()=>result(false))
+      }
+    }
+    window.addEventListener('message',receive)
+    return ()=>{active=false;window.removeEventListener('message',receive)}
+  },[view])
+  const finish=text=>{
+    answer(request.id,text)
+    asking.current=false
+    ask(null)
+    frame.current?.focus({preventScroll:true})
+  }
+  return h('section',{className:'hv-kit'},
+    h('div',{className:'hv-kit-heading'},h('strong',null,page.title),
+      h('small',{role:'status'},latest?saved:l('Preview only','仅预览'))),
+    error?h('p',{role:'alert'},error):null,
+    view?h('iframe',{className:'hv-kit-frame',title:page.title,ref:frame,src:view.url,
+      sandbox:'allow-scripts',referrerPolicy:'no-referrer',style:{height},hidden:!!request,
+      allow:"camera 'none'; microphone 'none'; geolocation 'none'; clipboard-read 'none'; clipboard-write 'none'",
+      onLoad:()=>{if(!loaded.current){loaded.current=true;send(view.document)}}}):null,
+    request?h(AskButton,{key:request.id,page,part:request,actions,finish}):null)
 }

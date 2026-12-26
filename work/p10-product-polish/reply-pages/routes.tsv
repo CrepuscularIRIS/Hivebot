@@ -13,12 +13,12 @@ pageReviews.list	待核	-	本人可见的审阅列表
 pageReviews.publish	待核	-	发布和读者视图更新
 pageReviews.resolve	待核	-	解决评论与重开规则
 pageReviews.revoke	待核	-	移除审阅者后立即失权
-pageReviews.saveState	待核	-	审阅状态恢复与冲突
-pages.ask	当前会话页的固定问答按钮、逐次同意、原会话收发及超时	../page-ask/run.txt	完整 Page Kit、远程授权、成员私聊、跨设备重试与历史分页
+pageReviews.saveState	本机单用户当前版本合并与重启恢复，限制键数和字节数	../page-kit/storage.txt	不同审阅者、撤权、跨设备写入与同步
+pages.ask	固定与动态问答按钮、逐次同意、原会话收发及回调	../page-kit/run.txt	远程授权、成员私聊、跨设备重试与历史分页
 pages.chatPins	私聊与群聊混合置顶菜单	../chat-pages/run.txt	远程空间隔离、跨端变更
 pages.followCollections	待核	-	集合订阅、重连与取消
 pages.followSource	待核	-	源订阅、重连与取消
-pages.get	本地版本选择与显式取链接	group.txt	上游页面格式和远端读者
+pages.get	本地版本选择、动态页面预览与静态页显式取链接	../page-kit/group.txt	完整组件、实时数据和远端读者
 pages.list	按 Bot 和群筛选、分页与标题检索	../chat-pages/origin.txt	远端空间、游标兼容、并发变更
 pages.pin	会话和侧栏独立固定与取消	../chat-pages/group.txt	与集合统一排序、跨端一致性
 pages.readCollection	待核	-	集合读取与隔离

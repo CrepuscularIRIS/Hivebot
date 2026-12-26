@@ -53,7 +53,7 @@ export function answer(rows,matched,entry,redact){
   return {kind:'answer',text:redact(text).slice(0,20000)}
 }
 
-export function pageAsks(rt,mentionsIn,mask,now=Date.now){
+export function pageAsks(rt,mentionsIn,mask,now=Date.now,kit=null){
   const pending=new Map()
   function target(page,text){
     const bot=rt.botOf(page.botId)
@@ -104,8 +104,10 @@ export function pageAsks(rt,mentionsIn,mask,now=Date.now){
     if(op==='ask-preview'){
       const page=await read(pageId)
       const text=question(req.text)
-      if(page.version!==req.expected || !Number.isInteger(req.index) ||
-          !buttonPage(page)?.some(b=>b.index===req.index && b.text===text))throw Error('Reopen a current page with an Ask button.')
+      const allowed=req.frameQuestion===undefined?
+        Number.isInteger(req.index) && buttonPage(page)?.some(b=>b.index===req.index && b.text===text):
+        kit?.canAsk(page,req)
+      if(page.version!==req.expected || !allowed)throw Error('Reopen a current page with an Ask button.')
       const to=target(page,text)
       if(pending.size>=128)throw Error('Too many recent questions. Try again later.')
       const key=randomUUID()

@@ -1,0 +1,72 @@
+2026-12-26 Ubuntu 24.04.5 x64 / build.py --engine03 v0.4.15
+✔ desktop UI files introduce zero new UI architecture carrier violations (2962.448523ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.077861ms) # SKIP
+ℹ tests 210
+ℹ pass 209
+ℹ fail 0
+ℹ skipped 1
+✔ Hivebot pins check session, role, visible route, disk rollback and serialized capacity (98.648252ms)
+✔ Hivebot pins reject mutation outside the desktop (24.865993ms)
+✔ Hivebot exact jump cannot highlight a duplicate event from a newer part (1.565358ms)
+ℹ tests 365
+ℹ pass 365
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Same build / pending computer approval
+PASS snoozed while permission pending, no Activity row, native inbox 1 to 0, denial reached DSH and snooze persisted
+PASS no approval replay after restart, explicit unsnooze restored River
+Node 24 message pins
+✔ message pins are part and role scoped, text free, idempotent and newest first (1.199123ms)
+✔ 21st pin rejected without eviction, repeat and removal allowed at capacity (0.446699ms)
+✔ exclude unstable ids, role confusion and unsupported sources (0.312876ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.697092
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 24
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.015s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 36
+ℹ suites 0
+ℹ pass 36
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 164.362454
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.19s

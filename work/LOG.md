@@ -3314,3 +3314,9 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 基于[全局置顶 #97](https://github.com/CrepuscularIRIS/Hivebot/pull/97) 2a610334，分支 codex/rakazo-roster。DSH latest 仍为 0.3.0-rc.5，DS-Bot 和 Pstack 沿用本轮基线。对照 Rakazo 72 组 Bot 目标、72 组群目标及 100 组前后移动。Linux 空 HOME 实跑同组拖放、恢复按活动排序、确认与取消、私密拒绝、成员并发变化和重启。修正冲突弹窗人数滞后。第 10 人成功加入，第 11 人拖入被拒，原生设置移除成员后重启核对。DS-Bot 原生群上限仍为 12。[复现、证据与回退](p10-product-polish/roster/README.md)。审批和置顶复验通过。尚未接通远端空间或验收 Windows 桌面。
 
 [拖动入群草稿 PR #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) · 实现 545a458a · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/98/checks)。两平台契约检查与外组桌面验收分开记录。
+
+### 2026-12-26 · M1 · 私聊与群聊消息置顶
+
+从[排序与拖动入群 #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) 23d7a5d0 分出 codex/rakazo-message-pins。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次在插件渲染器接按钮，Linux 桌面没有出现。改接实际私聊与群聊入口后，前台 CU 验证重复正文精确定位、独立计数、取消、重启、表情、复制粘贴、引用回复。审批拒绝后重开未重放。上游可见文本 27 次操作对照使用内存替身。应用 209 通过、Windows 专项跳过 1，DS 365 通过。以[复现、截图与回退](p10-product-polish/message-pins/README.md)为准。原表 88 项中部分验证 16 项、待核 72 项，远端、长历史、页面和 Windows 桌面未签收。
+
+[置顶消息草稿 PR #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) · 实现 9877b31d · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/pull/99/checks)。人工裁决和交叉验收待签。

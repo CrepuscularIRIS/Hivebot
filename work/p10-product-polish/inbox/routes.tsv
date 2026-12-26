@@ -19,3 +19,7 @@ threads.markRead	DS-Bot openSession	run.txt	序列水位、并发和多端
 threads.markUnread	DS-Bot markUnread	unread.png	指定消息起点与跨端一致性
 threads.mute	DS-Bot toggleMuted	-	静音与稍后提醒分离、系统通知
 threads.snooze	Hivebot chat-shelf.json	woke.png	服务端逐用户记录及冲突
+threads.pins	DS-Bot roster.hivePins + Hivebot 置顶菜单	../message-pins/list.png	跨端、归档、过期消息、未挂载预览
+threads.setPin	Hivebot 桌面 message-pin	../message-pins/run.txt	远端锁与访问控制、合并多消息、附件及历史清除
+pages.chatPins	未实现	-	页面置顶与消息置顶分开验收
+threads.react	DS-Bot toggleReaction	../message-pins/actions.png	跨端同步、重载留存、发送者与撤销权限

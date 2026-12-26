@@ -1,0 +1,7 @@
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+2a21256925b0dc2467090fb394ea3127d690dd553d3ec4ab0fd19d40adab0c70  resources/app/node_modules/ds-bot/src/host/channel.js
+2168b78f839f2f3f1fd5a049d1fe0708bf3e894ea32e02605d1bd92d5988b431  resources/app/node_modules/ds-bot/src/host/message-pins-host.mjs
+10faf79208dfe3d3235f1909c213beacaf66da629b6ab7d10f4f3031c3d77c89  resources/app/node_modules/ds-bot/src/shared/message-pins.mjs
+8d0c3498cbb52c600b83bfaa0ffce4edd3b137ebd892b245157d86a8c29879a6  resources/app/ui/dist/index.html
+b4216d6d96a3d52d18b649a975789136c1cf5644f19ccb7af2465be5ca6497f6  resources/app/ui/dist/assets/index-C2c7r_ME.js
+b77eb5a80ebc618fb9b52f2887cd23b3e104656a9a5aa39261fbfce844f6a5b2  resources/app/ui/dist/assets/index-KqHFUJYZ.css

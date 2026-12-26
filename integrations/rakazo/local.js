@@ -5,6 +5,7 @@ import { language } from './i18n.js'
 import { MonitorIcon, FolderIcon, TerminalIcon, GlobeIcon, ClockIcon, MemoryIcon,
   ComputerUseIcon, PlugIcon, ImageIcon, LayersIcon, ArrowUpIcon, CloseIcon, ChevronRightIcon } from './icons.js'
 import { currentPart } from './text.js'
+import { deskKey } from './desk-keys.mjs'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const call=async req=>{
@@ -24,6 +25,7 @@ function Screen({actions,roster,close,sid}) {
   const start=useRef(null)
   const hover=useRef(null)
   const canvas=useRef(null)
+  const takeButton=useRef(null)
   const enabled=roster.computer?.enabled===true
   const readOnly=!!roster.readOnly
   const manual=held && !enabled && !readOnly
@@ -85,13 +87,41 @@ function Screen({actions,roster,close,sid}) {
       note(l('Input was not delivered. Check control.','操作未送达，请检查接管状态。'))
     }
   }
+  // DS-Bot traps Tab and handles Escape on document capture. Intercept only
+  // the guest surface (or the explicit release chord within this dialog).
+  useEffect(()=>{
+    if(!manual && !point)return
+    const route=e=>{
+      const screen=canvas.current
+      if(!screen || document.hidden || !document.hasFocus() ||
+         screen.closest('[inert]') || !screen.closest('.hv-live')?.contains(e.target))return
+      const action=deskKey(e,{manual,point,focused:e.target===screen && document.activeElement===screen})
+      if(!action)return
+      e.preventDefault()
+      e.stopImmediatePropagation()
+      if(e.repeat)return
+      if(action==='cancel'){
+        mark(false)
+        screen.focus({preventScroll:true})
+      }else if(action==='release'){
+        mark(false)
+        setHeld(false)
+        setRestore(false)
+        void call({op:'release'})
+        takeButton.current?.focus({preventScroll:true})
+        note(l('Control released · Bots stay paused','已结束接管 · Bot 保持暂停'))
+      }else void send({op:'key',key:action})
+    }
+    window.addEventListener('keydown',route,true)
+    return ()=>window.removeEventListener('keydown',route,true)
+  },[manual,point])
   function at(e){
     const r=e.currentTarget.getBoundingClientRect()
     return {x:Math.max(0,Math.min(959,Math.floor((e.clientX-r.left)*960/r.width))),
       y:Math.max(0,Math.min(599,Math.floor((e.clientY-r.top)*600/r.height)))}
   }
   function key(e){
-    if(!manual || e.isComposing || e.altKey || e.metaKey)return
+    if(!manual || point || e.isComposing || e.altKey || e.metaKey || e.defaultPrevented)return
     const name=e.ctrlKey && /^[a-z]$/i.test(e.key)?'ctrl+'+e.key.toLowerCase():keyMap[e.key]
     if(!name && e.key.length!==1)return
     if(e.key==='Tab'||e.ctrlKey&&e.key==='v')return
@@ -120,7 +150,8 @@ function Screen({actions,roster,close,sid}) {
       btn(point?l('Cancel','取消'):l('Point & ask','指点提问'),()=>mark(!point),
         {disabled:!src||readOnly||!sid,'aria-pressed':point}),
       btn(l('Screenshot','截屏'),save,{disabled:!src||readOnly},ImageIcon),
-      btn(takeLabel,toggle,{className:'hv-primary',disabled:busy||!src||readOnly,'aria-pressed':manual}),
+      btn(takeLabel,toggle,{ref:takeButton,className:'hv-primary',disabled:busy||!src||readOnly,'aria-pressed':manual,
+        'aria-keyshortcuts':manual?'Shift+Escape':undefined}),
       btn(h(CloseIcon),close,{'aria-label':l('Close','关闭'),className:'hv-x'})),
     src?h('img',{className:'hv-screen','data-point':point,alt:l('Local desktop','本地桌面'),tabIndex:0,draggable:false,
       'data-control':manual,ref:canvas,src,onContextMenu:e=>e.preventDefault(),onKeyDown:key,
@@ -146,7 +177,7 @@ function Screen({actions,roster,close,sid}) {
     }},h('input',{name:'words',maxLength:200,placeholder:l('Type or paste here','输入或粘贴文字'),autoComplete:'off'}),
        h('button',{type:'submit','aria-label':l('Type','输入'),title:l('Type','输入')},h(ArrowUpIcon))):null,
     point?l('Click a spot to save a marked screenshot and draft a question.','点击画面，保存标注图并插入提问草稿。'):notice|| (manual?
-      l('Release after 60 s idle · Closing keeps Bots paused','空闲 60 秒自动释放 · 关闭后 Bot 保持暂停'):
+      l('Shift+Esc to release · 60 s idle timeout · Bots stay paused','Shift+Esc 结束接管 · 空闲 60 秒自动释放 · Bot 保持暂停'):
       l('Dedicated Linux desktop · Saved to the original workspace / Hive Desk','独立 Linux 桌面 · 保存到初始工作区 / Hive Desk')))),document.body)
 }
 

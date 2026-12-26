@@ -1,0 +1,40 @@
+✔ a download starts at once, asks where it goes, and lands there when both are in (9.122898ms)
+✔ an answer before the download is done waits for it (1.185254ms)
+✔ a cancelled picker cancels the download and leaves nothing behind (0.854815ms)
+✔ a picker that cannot be shown saves into the downloads folder under a free name (0.975374ms)
+✔ a replace that the picker allowed overwrites the old file (0.908642ms)
+✔ a server name cannot reach outside the staging folder (0.44108ms)
+✔ a free name counts up past the taken ones (0.298602ms)
+✔ the downloads folder is looked up for each download; a missing one falls back to home (0.521218ms)
+✔ a download from another contents, or without a window, passes through (0.332335ms)
+✔ the window is asked for at the moment of the download, because the app may build a new one (0.564241ms)
+✔ a download whose chosen path cannot be written lands in the downloads folder instead (1.907807ms)
+✔ a download that can go nowhere keeps its staged file (1.019583ms)
+✔ a cross-drive move copies next to the target, then takes its name (0.779394ms)
+✔ a cross-drive move whose copy fails leaves the old file and the staged file alone (0.961785ms)
+✔ two downloads of one name without a picker each keep their own file (1.501441ms)
+✔ a .asar file of the user's stays whole when a download of that name gets a free name (3.454149ms)
+✔ a cross-drive move can copy a staged .asar file (1.664189ms)
+✔ moveAsync copies asynchronously on EXDEV and cleans up partial files on copy error (2.406616ms)
+✔ a folder lists its folders first, each sorted as people read numbers, and hides hidden ones (15.890186ms)
+✔ the breadcrumb runs from the root down to the folder (0.363125ms)
+✔ a folder that is gone, a file and a missing drive are answers, not throws (2.011396ms)
+﹣ a Windows long path lists like any other (0.148636ms) # SKIP
+✔ a new folder is made once, and a bad or taken name says why (1.122928ms)
+✔ Windows names keep to what Windows allows (0.984792ms)
+✔ a save into a taken name asks first; a folder of that name is no file (1.377363ms)
+✔ a typed path: ~ is home, a relative one starts where the picker is (0.435457ms)
+✔ a picker opens in the nearest folder that exists (0.974902ms)
+✔ the page that shows a folder picker lists, makes a folder and chooses it (3.381319ms)
+✔ another page gets nothing from a picker it does not show (0.617614ms)
+✔ a save picker asks before it replaces, and answers once replace is said (1.002125ms)
+✔ a page that does not show the picker in time gets no answer to wait for (51.016876ms)
+✔ a place or drive with a long name is cut with an ellipsis, and its title keeps the whole path (1.019066ms)
+ℹ tests 32
+ℹ suites 0
+ℹ pass 31
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 152.205728

@@ -428,6 +428,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_tables.apply(source / 'app/ui/src', change)
         import chat_diagrams
         chat_diagrams.apply(source / 'app/ui/src', change)
+        import new_bot
+        new_bot.apply(source / 'ds-bot/src/client', change)
         import chat_asks
         chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links
@@ -475,6 +477,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
       : { rakazo: request => ipcRenderer.invoke('hive:rakazo', request) }),
     dataLocation: () =>"""))
     if engine03:
+        new_bot.guard_destination(target / 'src/preload.cjs', change)
         speech_patch.install(target / 'src', change)
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')

@@ -39,6 +39,7 @@ def stage(host, checkout):
                         'packages/adapters/src/network/undici-fetch.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/db/src/history/history-text.ts',
+                        'apps/web/src/pages/shell/bots/avatar-download.ts',
                         'apps/exact/logic/thread/product-cards.ts',
                         'packages/i18n/src/products/product-buy.prompt.ts',
                         'packages/i18n/src/restock-notify.ts',
@@ -85,6 +86,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'new-bot.mjs', client / 'upstream/new-bot.mjs')
             shutil.copy(dest / 'ask-choices.mjs', client / 'upstream/ask-choices.mjs')
             shutil.copy(dest / 'chat-links.mjs', client / 'upstream/chat-links.mjs')
             shutil.copy(dest / 'markdown-flow.mjs', client / 'upstream/markdown-flow.mjs')

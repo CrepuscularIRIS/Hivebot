@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+PASS 1320 860 creation actions and final member fully visible
+PASS 900 360 creation actions and final member fully visible
+PASS group creation opened from scrolled roster

@@ -3628,3 +3628,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/chat-asks/build.txt)728 项通过、1 项 Windows 专用跳过。[回归](p10-product-polish/chat-asks/checks.txt)含 148 Node、7 Python、42 文档和 11 组隔离反例。88 项中 42 项部分覆盖、46 项待核。[接口表](p10-product-polish/chat-asks/routes.tsv)区分本地问题与表单、外部团队会话和 MCP 工具字段。跨端、真实模型、系统输入法及 Windows 桌面待验。
 
 [提问卡草稿 PR #138](https://github.com/CrepuscularIRIS/Hivebot/pull/138) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/138/checks) · [实现 0783ad54](https://github.com/CrepuscularIRIS/Hivebot/commit/0783ad54fa38aafdfcbf90e75c328430a549ed54)
+
+### 2026-12-26 · M1 · Chief 与手工建 Bot、头像下载和目录保护
+
+- [安装教程和回退](p10-product-polish/new-bot/README.md)沿用 #138 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和本机回放模型。Rakazo ed5775f 的外观分配与导出命名接到 DS-Bot 原生成员表单。
+- [空白误建](p10-product-polish/new-bot/before.txt)、[长名单对照](p10-product-polish/new-bot/oldlist.txt)和[无效路径误写](p10-product-polish/new-bot/oldpath.txt)有复现。隔离桌面完成[两条创建路径、错误恢复、导出、重启与回退](p10-product-polish/new-bot/run.txt)、[13 人名单](p10-product-polish/new-bot/long.txt)和[中文窄窗](p10-product-polish/new-bot/zh.txt)。修复了键盘打开头像菜单时焦点滚动导致的意外关闭。
+- [构建](p10-product-polish/new-bot/build.txt)728 项通过，跳过 1 项 Windows 专用测试。[回归](p10-product-polish/new-bot/checks.txt)含 100 组外观对照、[31 项原版选择与下载测试](p10-product-polish/new-bot/native.txt)、148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 43 项部分覆盖、45 项待核。[空间与模板](p10-product-polish/new-bot/routes.tsv)、真实模型、原生输入法和 Windows 桌面待验。

@@ -39,6 +39,7 @@ def stage(host, checkout):
                         'packages/adapters/src/network/undici-fetch.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/db/src/history/history-text.ts',
+                        'apps/web/src/components/messages/ArtifactFileCard.tsx',
                         'apps/api/src/content/artifact-markup.ts',
                         'packages/chat-ui/src/use-image-markup.ts',
                         'packages/adapters/src/media/image-markup.ts',
@@ -62,6 +63,7 @@ def stage(host, checkout):
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
         client = host.parent / 'client'
         if client.is_dir():
+            shutil.copy(dest / 'playback.mjs', client / 'upstream/playback.mjs')
             shutil.copy(dest / 'image-marks.mjs', client / 'upstream/image-marks.mjs')
             shutil.copy(dest / 'local-day.js', client / 'upstream/local-day.js')
         for name in ('LICENSE', 'NOTICE'):
@@ -72,6 +74,7 @@ def stage(host, checkout):
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
             'Chat Markdown and filenames from apps/api/src/threads/chat-export.ts with local history instead of Prisma.\n'
+            'Chat video: ArtifactFileCard useArtifactPlayback (abortable DS reads), threads/attachments.\n'
             'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'
             'DS-Bot supplies React, sharp, staging and sending. Unsent cleanup is best effort.\n'
             'Image skip selection and model marker from packages/core/src/messages/attachments and attachments.prompt.\n'

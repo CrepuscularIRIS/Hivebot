@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M3 · [相册、缩放和图片标注](../image-markup/README.md)**　Linux 试用版 hivebot-image-markup-v2，DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。沿用 Pstack v1。标注复用 Rakazo ed5775f，绘制依赖 DS-Bot 安装树的 sharp 0.35.5（上游项目声明 0.35.6）。在 #120 后追加验证，仍为 26 项部分覆盖、62 项待核。跨设备权限、完整文件库、群聊原消息回复关系、Windows 桌面继续跟踪。
+**M3 · [聊天内播放 MP4](../inline-video/README.md)**　Linux 试用版 hivebot-inline-video-v2。沿用 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1。以 Rakazo ed5775f 的播放组件、附件合同和无声 MP4 为对照。已验证私聊、群聊、DSH 交付、异常重试和回退到 #121。88 项中 27 项部分覆盖、61 项待核。跨端、其他编码和 Windows 桌面仍待验。播放走 DS-Bot 文件通道，未新增上游 RPC 完成项。
+
+**M3 · 历史版本 #121 · [相册、缩放和图片标注](../image-markup/README.md)**　Linux 试用版 hivebot-image-markup-v3，DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。沿用 Pstack v1。标注复用 Rakazo ed5775f，绘制依赖 DS-Bot 安装树的 sharp 0.35.5（上游项目声明 0.35.6）。在 #120 后追加验证，仍为 26 项部分覆盖、62 项待核。跨设备权限、完整文件库、群聊原消息回复关系、Windows 桌面继续跟踪。
 
 **M3 · 历史版本 #120 · [跳过已发图片与附件预览](../skip-image/README.md)**　Linux 试用版 hivebot-skip-image-v3 沿用下方基线。DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。私聊和群聊可以跳过一张图片，保留原图。跟踪预览、保存、取消和超限反馈。旧版 #119 无法执行跳过。88 项中 26 项部分覆盖、62 项待核。真实网关、跨端与 Windows 桌面仍待验。
 

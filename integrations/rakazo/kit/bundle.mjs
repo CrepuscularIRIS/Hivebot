@@ -130,8 +130,22 @@ const render=await build({...common,alias:{...common.alias,'@rakazo/contracts':'
     "export {ImageMarksSchema,isMarkableImageMimeType} from '"+marksPath+"'",
     slots
   ].join('\n')},external:['sharp'],platform:'node',format:'cjs',target:'node24',outfile:file('image-render.cjs')})
+// Bind the original playback lifecycle to the desktop chunk reader. Cancel
+// outstanding reads as well as releasing the blob on unmount.
+const playbackHook=extract(readFileSync('apps/web/src/components/messages/ArtifactFileCard.tsx','utf8'),
+  'function useArtifactPlayback(', 'type PlayableArtifactProps')
+  .replace('= { cancelled: false, started: false }','= { cancelled: false, started: false, controller: new AbortController() }')
+  .replace('current.cancelled = true;', 'current.cancelled = true; current.controller.abort();')
+  .replace('fetchArtifactBytes(target, artifactId)', 'target(current.controller.signal)')
+assert.ok(playbackHook.includes('target(current.controller.signal)') && playbackHook.includes('current.controller.abort()')
+  && playbackHook.includes('controller: new AbortController()'))
+const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "import {useEffect,useRef,useState} from 'react'",
+  "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
+  'export '+playbackHook,
+].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render]){
+for(const result of [browser,managed,host,web,edit,render,playback]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

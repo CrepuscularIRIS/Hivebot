@@ -1,0 +1,10 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 133 169 ✅ Clicked at (133.0, 169.0) × 1 (delivery_mode=foreground).
+Show sample video images [] skipped 0 amber headers 0 blue headers 0
+CU left 633 379 ✅ Clicked at (633.0, 379.0) × 1 (delivery_mode=foreground).
+PASS DSH present, read only after play [0]
+CU left 133 169 ✅ Clicked at (133.0, 169.0) × 1 (delivery_mode=foreground).
+PASS presented file still available

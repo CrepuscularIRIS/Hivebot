@@ -47,7 +47,7 @@
 | attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 部分 | ../skip-image/README.md |
 | pictures-files | M3 | 图片缩放标注、文件预览、下载与失效恢复 | 部分 | ../image-markup/README.md |
 | skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 部分 | ../skip-image/README.md |
-| inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 待核 | — |
+| inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 部分 | ../inline-video/README.md |
 | rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 待核 | — |
 | message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |
 | message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |

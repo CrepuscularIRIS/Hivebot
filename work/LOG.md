@@ -3491,3 +3491,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - Linux 宿主 476 项与客户端 252 项通过，1 项 Windows 专属检查跳过。Node 110 项、Python 5+2 项、文档 42 项通过。550 条 RPC、88 项功能、20 项路由差异与固定上游核对。pictures-files 仍为部分覆盖，26 项部分、62 项待核。完整文件库、回复原消息路由、跨设备、外部网关与 Windows 桌面仍待验。
 
 [相册和标注草稿 PR #121](https://github.com/CrepuscularIRIS/Hivebot/pull/121) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/121/checks) · [实现 f3a01cdd](https://github.com/CrepuscularIRIS/Hivebot/commit/f3a01cdd2aa42a86ff533270edf63b5dd331bab3)
+
+### 2026-12-26 · M3 聊天内播放 MP4
+
+- [安装、截图、复测、回退](p10-product-polish/inline-video/README.md) · [逐项进度](p10-product-polish/comparison/FEATURES.md)。#121 上新增 hivebot-inline-video-v2，沿用 DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。临时 HOME、双 Xvfb、无音频服务、回环模拟模型。
+- 从 Rakazo 固定提交 ed5775f 复用播放生命周期与附件类型判断。首轮在消息入库前读文件导致误报，修正为正式入库后加载。私聊与群聊首帧、播放、暂停、定位、切走暂停、群聊全屏、下载逐字节核对、缺失重试、损坏文件、分块、重启和回退 #121 已实测。工作区交付的 MP4 经 DSH present，点击后才读。旧相册与标注回归通过。
+- [构建](p10-product-polish/inline-video/build.txt)通过 728，Linux 跳过 Windows 专项 1。[本地检查](p10-product-polish/inline-video/checks.txt)涵盖 Node 113、Python 7、文档 42 及 11 个隔离拒绝用例。27 项部分覆盖、61 项待核。上游原件走 HTTP，不改 550 RPC 分母。Windows 安装版、跨端、真实网关和更多编码仍待验证。

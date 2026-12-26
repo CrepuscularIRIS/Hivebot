@@ -75,3 +75,5 @@ done
 [初次失败](initial.txt)保留四项。临时 HOME 默认没有 Downloads，首次按预期路径读文件失败。用 `oldpath` 对照时仅按回车未复现误写，改为实际点击保存才复现。早期版和 #138 的[选择器摘要](picker.txt)相同。要复现，将本版独立副本的 `resources/app/src/preload.cjs` 替换为 #138 对应文件，使用隔离入口和 `new-bot oldpath` 参数。切勿修改已安装版本。新版初测还把 Electron 私有 `downloading` 暂存误计为落盘，现核对实际路径与取消后的清理。中文测试第一次在焦点滚动期间立即打开菜单，菜单[已经收起](early-zh.png)，按 Esc 会退出表单。第二版等待焦点稳定后通过。最终版把键盘开菜单安排在下一帧，去掉按键前的等待后复测通过。
 
 [构建](build.txt)通过 728 项，跳过 1 项 Windows 专用测试，空 HOME 重启通过。[原版目录选择与下载回归](native.txt)通过 31 项，跳过 Windows 长路径用例。[附加检查](checks.txt)包括上游选择算法对比、100 组成员数据、148 项 Node、7 项 Python、42 项文档测试和 11 组隔离反例。另见[安装摘要](runtime.txt)与[证据校验和](SHA256SUMS)。
+
+[新建成员草稿 PR #139](https://github.com/CrepuscularIRIS/Hivebot/pull/139) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/139/checks) · [实现 a91fc527](https://github.com/CrepuscularIRIS/Hivebot/commit/a91fc527128294bfa6cfd2ec5d1dca9828c150a7)

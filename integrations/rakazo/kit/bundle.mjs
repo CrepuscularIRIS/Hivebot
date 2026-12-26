@@ -172,7 +172,9 @@ const helper=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',
   extract(readFileSync('packages/core/src/runs/run-state.ts','utf8'),
     'export const STOPPED_HELPER_RESULT', '/** A helper only holds up computer operations'),
   extract(readFileSync('apps/web/src/lib/chat/tool-activity-preference.ts','utf8'),
-    'export function normalizeToolActivityEnabled', 'export const toolActivityPreference')
+    'export function normalizeToolActivityEnabled', 'export const toolActivityPreference'),
+  extract(readFileSync('apps/web/src/lib/models/composer-model-picker-preference.ts','utf8'),
+    'export function normalizeComposerModelPicker', 'export const composerModelPickerPreference')
 ].join('\n')
 },platform:'browser',format:'esm',target:'es2020',outfile:file('helper.mjs')})
 const attachmentSource=readFileSync('packages/core/src/messages/attachments.ts','utf8')

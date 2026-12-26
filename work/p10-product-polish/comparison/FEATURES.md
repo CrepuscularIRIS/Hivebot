@@ -51,7 +51,7 @@
 | rich-cards | M3 | [图表](../chat-charts/README.md)、商品与购物车、应用、[助手侧栏](../helper-panel/README.md)、页面卡片逐类交互与降级 | 部分 | ../chat-products/README.md |
 | message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |
 | message-pins | M1 | 置顶消息、定位原文、取消后两处同步 | 部分 | ../message-pins/README.md |
-| chat-model | M1 | 单会话切模型，检查实际请求和其他会话不变 | 待核 | — |
+| chat-model | M1 | 私聊切换当前 Bot 的模型，重置思考强度，检查实际请求与其他 Bot 不变 | 部分 | ../chat-model/README.md |
 | clear-export | M3 | 导出 Markdown 可读，取消清空保留，确认后重开核对 | 部分 | ../chat-export/README.md |
 
 ## Bots
@@ -61,7 +61,7 @@
 | new-bot | M1 | 从 Chief 和原生表单建 Bot，重复名称可恢复 | 待核 | — |
 | bot-profile | M1 | 编辑名称、头像、描述，保存和取消后跨页核对 | 待核 | — |
 | bot-instructions | M1 | 指令生效、恢复、旧会话与新会话边界 | 待核 | — |
-| bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 待核 | — |
+| bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 部分 | ../chat-model/README.md |
 | bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 部分 | ../message-speech/README.md |
 | bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
 | bot-archive | M1 | 归档、删除前预览影响、取消操作 | 待核 | — |
@@ -128,7 +128,7 @@
 | account | M5 | 名称、密码、通行密钥、导出、自助删除前核对 | 待核 | — |
 | preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持 | 待核 | — |
 | space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
-| models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 待核 | — |
+| models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
 | memory | M4 | 查看、建议、拒绝、删除、导出、作用域与预算 | 待核 | — |
 | approvals | M1 | 最小权限、准确显示审批、撤权即时生效、重启不提权 | 部分 | ../agent-cu/README.md |
 | vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |

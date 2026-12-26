@@ -4,16 +4,19 @@ botSections.list	DS-Bot roster.sections	section.png	同步与空分组
 botSections.remove	DS-Bot section menu	-	移除后条目归属、冲突
 botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
 bots.archive	Hivebot local archive	shelves.png	服务端运行、计划、权限
+bots.get	DS-Bot roster.byId + state.bots	../chat-model/run.txt	未覆盖跨空间权限及服务端单独查询
 bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
 bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
 bots.reorder	DS-Bot pin-order + Hivebot	../roster/origin.txt	跨空间与服务端同步
 bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
-bots.update	DS-Bot setFlags	pin.png	另见 ../message-speech/run.txt 按 Bot 本机朗读，其他字段及服务端待核
+bots.update	DS-Bot setFlags + updateBot	pin.png	模型与思考见 ../chat-model/run.txt，另见 ../message-speech/run.txt 按 Bot 本机朗读，其他字段及服务端待核
 groups.archive	Hivebot local archive	-	群归档生命周期
 groups.list	DS-Bot roster.rooms	pin.png	权限及多空间
 groups.listArchived	Hivebot local archive	-	跨端归档列表
 groups.restore	Hivebot local restore	-	群消息与成员恢复
 groups.update	DS-Bot updateRoom + Hivebot	../roster/run.txt	成员增删与过期确认已核，其他字段和服务端待核
+models.credentials	DS-Bot providers configured state	../chat-model/missing.png	个人与空间多账号凭据、连接归属
+models.list	DSH pi-ai listModels + DS-Bot ModelMenu	../chat-model/thinking.png	上游完整目录、模态标签与空间锁
 search.query	DS-Bot palette	jump.png	全历史、文件、链接、计划和空间
 threads.markRead	DS-Bot 显式已读与当前访问	../unread-from/run.txt	服务端序列水位、多端并发和全历史
 threads.markUnread	DS-Bot 手动标记与 Hivebot 消息起点	../unread-from/run.txt	跨端一致性、历史分段和服务端权限

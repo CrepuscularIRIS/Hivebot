@@ -3540,3 +3540,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [对照](p10-product-polish/helper-panel/panel.txt)使用模拟事件验证侧栏、切换、拒绝、关闭、跨会话隔离、回退与重新升级。[构建](p10-product-polish/helper-panel/build.txt)通过 728 项、跳过 Windows 专项 1 项。[检查](p10-product-polish/helper-panel/checks.txt)通过 120 项 Node、7 项 Python、42 项文档与 11 组回放隔离拒绝。未验外部模型自主派工、嵌套助手、跨端与 Windows 桌面。
 
 [助手侧栏草稿 PR #127](https://github.com/CrepuscularIRIS/Hivebot/pull/127) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/127/checks) · [实现 cebebb19](https://github.com/CrepuscularIRIS/Hivebot/commit/cebebb19714e54a6d7ad6c33a595d00913d616d8)
+
+## 2026-12-26 · M1 私聊模型、思考强度与凭据
+
+- [Linux 试用和回退](p10-product-polish/chat-model/README.md)沿用 #127 的 DS-Bot 0.4.15、内嵌 DSH latest 0.3.0-rc.5、Rakazo ed5775f 与 Pstack v1。输入框选择默认关闭，复用原生菜单和服务商设置。上游按 Bot 保存，修正原来按单会话隔离的验收假设。
+- [隔离桌面实测](p10-product-polish/chat-model/run.txt)验证服务商无密钥时隐藏，界面保存、测试、选择、移除，7 次聊天请求的模型、思考值和模拟凭据，群聊不显示，另一 Bot 保持原选择，同一目录回退 #127 再启动。调试中关闭开关有一次未生效，两遍后续实走通过，继续观察。[助手回归](p10-product-polish/chat-model/helper.txt)覆盖中断和重启。
+- [构建](p10-product-polish/chat-model/build.txt)通过 728 项，跳过 Windows 专用探测。[检查](p10-product-polish/chat-model/checks.txt)通过 Node 122、Python 7、文档 42 及隔离检查。88 项中 31 项部分、57 项待核。未连接真实服务商，未验证 Windows 桌面、远端权限或跨端同步。

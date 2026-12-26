@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M3 · [助手侧栏和续聊](../helper-panel/README.md)**　Linux 试用版 hivebot-helper-panel-v3，沿用 #126 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。D13 复用 DS-Bot Side App，threads.stopHelper 验证冷启动续聊、流式请求中断和持久化。保持远程、外部助手和真实模型待验。88 项中 28 项部分覆盖、60 项待核。
+**M1 · [聊天模型与思考强度](../chat-model/README.md)**　Linux 试用版 hivebot-chat-model。沿用 #127 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。对照用例扩充同一回环服务的 litellm/ui-alternate 与 keyless/ui-locked，仅使用临时假凭据。按上游 bots.update 语义修正旧规格，同一 Bot 跨聊天共享选择。chat-model、bot-model、models 部分覆盖，尚缺真实服务商、空间权限、跨端与人工验收。88 项中 31 项部分覆盖、57 项待核。
+
+**M3 · 历史版本 #127 · [助手侧栏和续聊](../helper-panel/README.md)**　Linux 试用版 hivebot-helper-panel-v3，沿用 #126 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。D13 复用 DS-Bot Side App，threads.stopHelper 验证冷启动续聊、流式请求中断和持久化。保持远程、外部助手和真实模型待验。88 项中 28 项部分覆盖、60 项待核。
 
 **M3 · 历史版本 #126 · [助手卡片](../chat-helpers/README.md)**　Linux 试用版 hivebot-chat-helpers，沿用 #125 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。私聊中跟随 DSH 子会话，复用 DS-Bot 的单独停止和查看器。threads.stopHelper 追踪到本机操作，联机中止、独立侧栏和服务端仍待核。rich-cards 继续部分覆盖，88 项中 28 项部分覆盖、60 项待核。
 

@@ -53,3 +53,11 @@
 .hv-ask p{white-space:pre-wrap;max-height:28vh;overflow:auto}
 .hv-page-later{display:flex;align-items:center;gap:6px;margin-block:6px;white-space:normal}
 .hv-page-later svg{width:14px;height:14px;flex:none}
+.hv-kit{overflow:hidden;margin-top:14px;border:1px solid var(--bt-line);border-radius:14px;background:var(--bt-card)}
+.hv-kit-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;padding:12px 16px;border-bottom:1px solid var(--bt-line)}
+.hv-kit-heading strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv-kit-heading small{flex:none;font-size:12px;color:var(--bt-ink-2)}
+.hv-kit .hv-ask{display:block;margin:0;padding:14px 16px;white-space:pre-wrap;overflow-wrap:anywhere}
+.hv-kit .hv-ask>div{border:none;padding:0}
+.hv-kit .hv-ask p{max-height:25vh}
+.hv-kit-frame{border:0;width:100%;max-height:47vh;vertical-align:top}

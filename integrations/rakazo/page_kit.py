@@ -1,0 +1,46 @@
+"""Build the original Page Kit from a fixed Git object without running workspace scripts."""
+from pathlib import Path
+import shutil
+import subprocess
+import tarfile
+from tempfile import TemporaryDirectory
+
+HERE = Path(__file__).resolve().parent
+PIN = 'ed5775f18219387c9f31d97cae4e241a1c96ea2e'
+
+
+def stage(host, checkout):
+    with TemporaryDirectory(prefix='hive-kit-') as work:
+        root = Path(work)
+        if checkout is None:
+            checkout = root / 'repo'
+            subprocess.run(['git', 'init', '-q', str(checkout)], check=True)
+            subprocess.run(['git', '-C', str(checkout), 'fetch', '-q', '--depth=1',
+                            'https://github.com/elie222/rakazo.git', PIN], check=True)
+        archive = root / 'sources.tar'
+        subprocess.run(['git', '-C', str(checkout), 'archive', '-o', str(archive), PIN,
+                        'packages/core/src', 'packages/contracts/src', 'packages/page-kit/src',
+                        'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
+                        'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
+        with tarfile.open(archive) as source:
+            source.extractall(root, filter='data')
+        for name in ('NOTICE', 'LICENSE'):
+            if (root / name).read_bytes() != (HERE / 'upstream' / name).read_bytes():
+                raise ValueError('Review Page Kit attribution before building')
+        for name in ('package.json', 'package-lock.json', 'bundle.mjs'):
+            shutil.copy(HERE / 'kit' / name, root)
+        subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-fund', '--no-audit'], cwd=root, check=True)
+        subprocess.run(['patch', '-s', '-p1', '-i', str(root / 'patches/zod@4.6.7.patch')],
+                       cwd=root / 'node_modules/zod', check=True)
+        dest = host / 'upstream/page-kit'
+        dest.mkdir(parents=True)
+        subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
+        for name in ('LICENSE', 'NOTICE'):
+            shutil.copy(root / name, dest)
+        shutil.copy(root / 'apps/web/public/html-viewer.html', dest)
+        (dest / 'source.txt').write_text(
+            f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
+            'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
+            'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
+            'The desktop supplies a local theme and a restricted set of host actions.\n'
+        )

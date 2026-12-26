@@ -74,3 +74,32 @@ test('Hivebot requires current interactive page, local consent and the same bot 
   assert.ok(group.pageId)
   assert.equal((await ask({...preview,pageId:group.pageId,text:injected})).ok,false)
 })
+
+test('Hivebot interactive pages keep reader state private and draft in the current part',async t=>{
+  const {rt,tool,send,call}=await rosterFixture(t)
+  const source='export default function App(){const [q,set]=usePageState("q","");return <Page title="Report"><Input value={q} onChange={set}/><ReplyButton label="Draft"/><Button label="Ask" onClick={()=>askBot(q)}/></Page>}'
+  const invoke=async(id,args)=>JSON.parse(await tool('save_page').execute(args,{agent:{id}}))
+  const {pageId}=await invoke('writer',{title:'Report',source})
+  assert.ok(pageId)
+  const base={pageId,expected:1}
+  const action=(op,args)=>send('reply-pages',{...base,op,...args})
+  const chat=await action('frame-reply',{sessionId:'chief',botId:'chief'})
+  assert.deepEqual(chat,{id:'writer',sessionId:rt.chatOf('writer')})
+  await action('frame-state',{values:{q:'reader-only'}})
+  assert.ok(!(await invoke('writer',{pageId})).source.includes('reader-only'))
+  assert.ok((await invoke('writer',{pageId,op:'frame-state'})).error)
+  const info=await action('ask-preview',{text:'What day?',frameQuestion:'ask-one'})
+  assert.equal(info.bot,rt.botOf('writer').name)
+  for(const op of ['frame','frame-state','frame-reply']){
+    const remote=await rt.channelCall('reply-pages',{...base,op},undefined,{remote:true})
+    assert.equal(remote.error?.code,'bot/refused')
+  }
+  const got=await action('frame')
+  assert.match(got.document,/reader-only/)
+  assert.equal(got.ask,true)
+  await action('rename',{title:'Version 2'})
+  for(const op of ['frame','frame-state','frame-reply']){
+    assert.equal((await call('reply-pages',{...base,op})).ok,false)
+  }
+  assert.equal((await call('reply-pages',{op:'ask-send',pageId,clientNonce:info.clientNonce,consent:true})).ok,false)
+})

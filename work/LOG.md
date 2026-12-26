@@ -3358,3 +3358,9 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 六次独立 HOME 的 Linux 桌面回放通过，覆盖私聊、群聊、停止等待、引用置顶、私有副本与分享、审批拒绝。另用临时库验证升级、回退、再升级。应用 252 通过、1 项 Windows 原生探测跳过，DS 468 通过，适配 65 通过，文档 42 通过。见[实走记录与限制](p10-product-polish/page-ask/README.md)。页面接口 9/30 条有部分本机证据，88 项仍为 19 项部分、69 项待核。未开放任意脚本，完整交互页面、账号授权、跨设备重试、真实网关和 Windows 桌面待做。
 
 [页面问答草稿 PR #105](https://github.com/CrepuscularIRIS/Hivebot/pull/105) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/105/checks) · [实现 b7089534](https://github.com/CrepuscularIRIS/Hivebot/commit/b7089534c0d756c89673f0f9de58027c12d5fa1f)
+
+### 2026-12-26 · M3 · Rakazo Page Kit 与 DS-Bot 本机读者状态
+
+从 ed5775f 构建校验器、运行时和双层查看器。保留静态问答与普通回复快照。动态页面可切换报表、保存表单、逐次确认后问答、复制和追加引用草稿。独立下载生成的产物与本地 Git 构建一致。上游 105 组状态合并与淘汰规则一致，79 个组件仅确认语法。修正演示 Metrics 参数和原生引号断言，保留关窗时 /api/bot 连接拒绝记录。
+
+[安装、截图、回放和回退](p10-product-polish/page-kit/README.md)包含五组空 HOME 的静音隔离 Linux 测试。应用 252 通过、1 项 Windows 探测跳过，DS 469 通过，适配 65 通过，文档 42 通过。npm latest 仍为 DSH 0.3.0-rc.5。页面接口 10/30 条有部分本机证据，88 项仍为 19 项部分、69 项待核。集合、实时数据源、多人授权、真实网关和 Windows 桌面待做。

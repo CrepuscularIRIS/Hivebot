@@ -3,6 +3,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {randomUUID} from 'node:crypto'
 import {openSync,closeSync,lstatSync} from 'node:fs'
 import {join} from 'node:path'
+import {isKit,readerSchema} from './page-kit.mjs'
 import {localLinks} from './page-links.mjs'
 import {snapshot,pageTitle,editable} from './page-content.mjs'
 
@@ -18,7 +19,7 @@ function open(home){
   try{
     db.exec('PRAGMA foreign_keys=ON; PRAGMA secure_delete=ON; PRAGMA trusted_schema=OFF;'+
       'CREATE TABLE IF NOT EXISTS pages (id TEXT PRIMARY KEY,version INTEGER NOT NULL,pinned INTEGER NOT NULL,updated INTEGER NOT NULL);'+
-      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema)
+      'CREATE TABLE IF NOT EXISTS versions (page TEXT REFERENCES pages ON DELETE CASCADE,version INTEGER,title TEXT NOT NULL,body TEXT NOT NULL,PRIMARY KEY(page,version));'+schema+readerSchema)
     return db
   }catch(err){db.close();throw err}
 }
@@ -38,7 +39,7 @@ function append(db,id,v,doc){
   db.prepare('INSERT INTO versions VALUES(?,?,?,?)').run(id,v,doc.title,JSON.stringify(doc.blocks))
   db.prepare('UPDATE pages SET version=?,updated=? WHERE id=?').run(v,Date.now(),id)
 }
-function save(db,req,doc,check,scope,agentPin) {
+function save(db,req,doc,check,scope,agentPin,parse) {
   const {op,id}=req
   db.exec('BEGIN IMMEDIATE')
   try{
@@ -56,7 +57,7 @@ function save(db,req,doc,check,scope,agentPin) {
         if(!v)throw Error('Version not found.')
         append(db,id,row.version+1,{
           title:op==='restore'?v.title:pageTitle(req.title),
-          blocks:op==='edit'?snapshot(req.text).blocks:JSON.parse(v.body),
+          blocks:op==='edit'?parse(req.text).blocks:JSON.parse(v.body),
         })
       }else throw Error('Unknown page command')
     }
@@ -66,7 +67,8 @@ function save(db,req,doc,check,scope,agentPin) {
   }catch(err){db.exec('ROLLBACK');throw err}
 }
 
-export function pageLibrary(home,source,guard){
+export function pageLibrary(home,source,guard,kit){
+  const parse=kit?.parse??snapshot
   const links=localLinks(guard)
   let closed=false, tail=Promise.resolve()
   async function handle(req,lease,context){
@@ -95,7 +97,7 @@ export function pageLibrary(home,source,guard){
       const id=creating?randomUUID():req.pageId
       if(op==='chatPins')return chatPins(db,req)
       if(op!=='list' && typeof id!=='string')throw Error('Invalid page')
-      const doc=op==='new'?{...snapshot(req.text),title:pageTitle(req.title)}:reply
+      const doc=op==='new'?{...parse(req.text),title:pageTitle(req.title)}:reply
       if(op==='list'){
         const rows=db.prepare('SELECT p.id,p.version,pinned,updated,title,c.botId,c.groupId,c.chatPinnedAt FROM pages p '+
           'JOIN versions v ON v.page=p.id AND v.version=p.version LEFT JOIN page_chat c ON c.page=p.id '+
@@ -113,6 +115,13 @@ export function pageLibrary(home,source,guard){
         const items=found.slice(at,at+limit).map(summary)
         return {items,nextCursor:at+limit<found.length?items.at(-1).id:null}
       }
+      if(kit && !context && (op==='frame'||op==='frame-state')){
+        const page=detail(db,id,req.version,links)
+        if(op==='frame-state')return kit.save(db,page,req,check)
+        const view=await kit.frame(db,page,req)
+        check()
+        return view
+      }
       if(op==='get'){
         const page=detail(db,id,req.version,links,req.link===true)
         if(context)return {pageId:id,title:page.title,version:page.version,source:page.text,sharedByLink:page.shared}
@@ -123,11 +132,12 @@ export function pageLibrary(home,source,guard){
         if(op==='private')links.revoke(id)
         else{
           if(page.version!==req.expected)throw Error('Page changed. Reopen it and try again.')
+          if(isKit(page))throw Error('Interactive pages are local to this profile.')
           await links.publish(page,lease)
         }
         return {...page,shared:!!links.url(id),shareUrl:links.url(id)}
       }
-      save(db,{...req,id},doc,check,scope,agentPin)
+      save(db,{...req,id},doc,check,scope,agentPin,parse)
       // A published revision never silently gains new text. Re-share explicitly.
       if(op!=='pin')links.revoke(id)
       if(context){
@@ -145,6 +155,6 @@ export function pageLibrary(home,source,guard){
   return {
     request:(req,lease)=>enqueue(req,lease),
     fromBot:(args,lease,context)=>enqueue(args,lease,context),
-    dispose(){closed=true;links.dispose()},
+    dispose(){closed=true;links.dispose();kit?.dispose()},
   }
 }

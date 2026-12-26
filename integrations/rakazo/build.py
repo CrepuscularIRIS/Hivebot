@@ -356,6 +356,7 @@ def main():
     parser.add_argument('output', type=Path, help='new sibling directory')
     parser.add_argument('--engine03', action='store_true',
                         help='Linux x64 only: test and stage pinned DSH 0.3 in a new copy')
+    parser.add_argument('--rakazo', type=Path, help='Local Rakazo checkout containing the pinned Page Kit commit (otherwise fetched during build)')
     args = parser.parse_args()
     source, desktop, out = (p.resolve() for p in (args.source, args.desktop, args.output))
     if out.exists() or desktop in out.parents or source in out.parents:
@@ -375,14 +376,14 @@ def main():
         checkout = root/'source'
         subprocess.run(['git','clone','-q','--no-checkout','--no-hardlinks',str(source),str(checkout)],check=True)
         subprocess.run(['git','checkout','-q','--detach',REV],cwd=checkout,check=True)
-        build(checkout,desktop,root/'stage',engine03=args.engine03)
+        build(checkout,desktop,root/'stage',engine03=args.engine03,rakazo=args.rakazo)
         if out.exists():
             raise SystemExit('Output was created during build')
         (root/'stage').rename(out)
     print('Built',out)
 
 
-def build(source,desktop,out,*,engine03=False):
+def build(source,desktop,out,*,engine03=False,rakazo=None):
     if engine03:
         import engine03 as migration
         migration.configure(source, desktop)
@@ -401,6 +402,8 @@ def build(source,desktop,out,*,engine03=False):
         unread_patch.apply(source / 'ds-bot/src/client', change)
         import pages_patch
         pages_patch.apply(source / 'ds-bot/src/client', change)
+        import page_kit
+        page_kit.stage(source / 'ds-bot/src/host',rakazo)
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:

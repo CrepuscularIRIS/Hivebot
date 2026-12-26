@@ -1,0 +1,50 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS all loopback responses finished before exit 4
+CU left 1176 396 ✅ Clicked at (1176.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 1213 530 ✅ Clicked at (1213.0, 530.0) × 1 (delivery_mode=foreground).
+CU left 704 478 ✅ Clicked at (704.0, 478.0) × 1 (delivery_mode=foreground).
+CU left 1176 396 ✅ Clicked at (1176.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 1213 530 ✅ Clicked at (1213.0, 530.0) × 1 (delivery_mode=foreground).
+CU left 798 477 ✅ Clicked at (798.0, 477.0) × 1 (delivery_mode=foreground).
+PASS group cancel, visible reply, private v1 with three bars, no prompt
+CU left 888 591 ✅ Clicked at (888.0, 591.0) × 1 (delivery_mode=foreground).
+CU left 907 615 ✅ Clicked at (907.0, 615.0) × 1 (delivery_mode=foreground).
+CU left 809 615 ✅ Clicked at (809.0, 615.0) × 1 (delivery_mode=foreground).
+CU left 888 591 ✅ Clicked at (888.0, 591.0) × 1 (delivery_mode=foreground).
+PASS consent, local GET 200, copied, revoked 404, new link, old link remains 404
+CU left 710 615 ✅ Clicked at (710.0, 615.0) × 1 (delivery_mode=foreground).
+CU left 676 587 ✅ Clicked at (676.0, 587.0) × 1 (delivery_mode=foreground).
+CU left 748 587 ✅ Clicked at (748.0, 587.0) × 1 (delivery_mode=foreground).
+CU left 730 467 ✅ Clicked at (730.0, 467.0) × 1 (delivery_mode=foreground).
+CU left 913 648 ✅ Clicked at (913.0, 648.0) × 1 (delivery_mode=foreground).
+PASS pinned, draft guard, edit to v2 revoked live link
+CU left 940 310 ✅ Clicked at (940.0, 310.0) × 1 (delivery_mode=foreground).
+PASS all loopback responses finished before exit 4
+CU left 140 663 ✅ Clicked at (140.0, 663.0) × 1 (delivery_mode=foreground).
+CU left 932 354 ✅ Clicked at (932.0, 354.0) × 1 (delivery_mode=foreground).
+CU left 920 423 ✅ Clicked at (920.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 879 598 ✅ Clicked at (879.0, 598.0) × 1 (delivery_mode=foreground).
+CU left 669 587 ✅ Clicked at (669.0, 587.0) × 1 (delivery_mode=foreground).
+CU left 940 252 ✅ Clicked at (940.0, 252.0) × 1 (delivery_mode=foreground).
+CU left 72 490 ✅ Clicked at (72.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 660 435 ✅ Clicked at (660.0, 435.0) × 1 (delivery_mode=foreground).
+CU left 829 587 ✅ Clicked at (829.0, 587.0) × 1 (delivery_mode=foreground).
+CU left 666 467 ✅ Clicked at (666.0, 467.0) × 1 (delivery_mode=foreground).
+PASS restart, sidebar pin, restore v1 as v3, retained v2, unpin, search and cancel delete
+CU left 829 587 ✅ Clicked at (829.0, 587.0) × 1 (delivery_mode=foreground).
+CU left 779 466 ✅ Clicked at (779.0, 466.0) × 1 (delivery_mode=foreground).
+PASS confirmed removal, empty library
+CU left 904 519 ✅ Clicked at (904.0, 519.0) × 1 (delivery_mode=foreground).
+PASS 200 emoji code points accepted, 201 rejected
+CU left 913 637 ✅ Clicked at (913.0, 637.0) × 1 (delivery_mode=foreground).
+CU left 940 310 ✅ Clicked at (940.0, 310.0) × 1 (delivery_mode=foreground).
+CU left 660 298 ✅ Clicked at (660.0, 298.0) × 1 (delivery_mode=foreground).
+CU left 915 528 ✅ Clicked at (915.0, 528.0) × 1 (delivery_mode=foreground).
+CU left 788 533 ✅ Clicked at (788.0, 533.0) × 1 (delivery_mode=foreground).
+CU left 829 528 ✅ Clicked at (829.0, 528.0) × 1 (delivery_mode=foreground).
+CU left 779 466 ✅ Clicked at (779.0, 466.0) × 1 (delivery_mode=foreground).
+PASS created independent page, Chinese global title search, reopening and private status
+PASS all loopback responses finished before exit 5

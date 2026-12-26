@@ -1,0 +1,10 @@
+{
+  "dsh": "0.3.0-rc.4",
+  "node": "24.24.0",
+  "nodeSha256": "33a44002e9325102d5c6b62ded489d780fa5de598991538bc3c83187718ce48f",
+  "adapter": "7b471ddb951a2f57bc108e4a3afc779967fd5e37",
+  "pstack": true,
+  "patchesFrom": "57841196ebd23bda984a4716f7fec84157bb1db2",
+  "seedFix": "beb216a14711786f80885cd11604ab4cc7b51f5e",
+  "lockSha256": "73af75f3e58540db08a3cda724ce8f7fd73861ec2aba2d1a8d4a1063229d17d8"
+}

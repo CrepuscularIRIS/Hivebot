@@ -1,0 +1,20 @@
+resources/app/package.json: OK
+resources/app/src/main.mjs: OK
+resources/app/src/preload.cjs: OK
+resources/app/src/hive-local.mjs: OK
+resources/app/src/shelf.mjs: OK
+resources/app/src/notebook.py: OK
+resources/app/src/screen.py: OK
+resources/app/src/workspace.py: OK
+resources/app/ui/dist/index.html: OK
+resources/app/node_modules/ds-bot/package.json: OK
+resources/app/node_modules/@deepseek-ai/dsh/package.json: OK
+resources/app/node_modules/@trycua/cua-driver/package.json: OK
+hivebot/integrations/rakazo/local-start.sh: OK
+DS Bot: start window: engine took 1881 ms
+DS Bot: start window: team window shown (behind) at ready + 780 ms
+DS Bot: start window: engine took 1800 ms
+DS Bot: start window: team window shown (behind) at ready + 781 ms
+PASS · CU → export + screenshot → restart → direct CU → persisted state & private permissions
+PASS · Chinese text and marked local screenshot
+PASS · saved excerpt persisted

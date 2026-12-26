@@ -90,3 +90,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/event" event-only dark
 | 桌面 | 真实 Electron、DSH 和隔离 TLS。CuaDriver 点击，Playwright 填写和断言，模型为本机 litellm/ui-replay。[浅色自动](run.txt) · [检查前](quiet.png) · [状态变化](changed.png) · [截图时间](capture-times.txt) · [深色补货](stock.txt) · [改为 10 分钟](stock-revised.png) |
 | 回归 | [宿主和回退](host.txt)用真实 SQLite 和模拟的 DNS、HTTP 响应、时钟及会话。另有空 HOME 的[文件监听](files.txt)与 [MCP 事件](event.txt)桌面回归 |
 | 尚待验收 | 真实公网商家、代理配置、线上模型、Windows 桌面、跨端权限与历史、可选的无变化聊天提示、系统消息和平台审计。命令输出与只读工具监听仍待迁移。此轮没有登录外部服务，也没有发起购买 |
+
+[网页与补货监听草稿 PR #117](https://github.com/CrepuscularIRIS/Hivebot/pull/117) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/117/checks) · [实现 7d088aee](https://github.com/CrepuscularIRIS/Hivebot/commit/7d088aeec4d87cb07da518455b43c2be50fc0dfa)

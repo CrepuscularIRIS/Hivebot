@@ -79,3 +79,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/mentions" routine-mentions dar
 nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/upgrade" event-upgrade "$HOME/.local/opt/hivebot-routine-events-v2"
 (cd "$d" && sha256sum -c SHA256SUMS)
 ```
+
+[独立事件任务草稿 PR #115](https://github.com/CrepuscularIRIS/Hivebot/pull/115) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/115/checks) · [实现 2ceef668](https://github.com/CrepuscularIRIS/Hivebot/commit/2ceef66815b602ccad9dc9d9d8b3d4f679d17cf2)

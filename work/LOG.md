@@ -3620,3 +3620,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/chat-links/build.txt)728 项通过、1 项 Windows 专用跳过。[附加检查](p10-product-polish/chat-links/checks.txt)含 145 Node、7 Python、42 文档和 11 组隔离反例。[路由表](p10-product-polish/chat-links/routes.tsv)记录 3 条 trustedLinkSites 操作与 preferences.update 的一个字段。88 项中 41 项部分覆盖、47 项待核。账号同步、外站加载、真实模型、Windows 桌面待验。
 
 [链接确认草稿 PR #137](https://github.com/CrepuscularIRIS/Hivebot/pull/137) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/137/checks) · [实现 e3c4d8de](https://github.com/CrepuscularIRIS/Hivebot/commit/e3c4d8def0683f27b289caae61d53384d363f229)
+
+### 2026-12-26 · M1 · 问题卡、多选与迟到的关闭请求
+
+- [Linux 试用与回退](p10-product-polish/chat-asks/README.md)沿用 #137 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。复用 Rakazo ed5775f 的答案选择逻辑和 DS-Bot 原生问题卡，允许自填时提供「其他答案」。
+- [旧版](p10-product-polish/chat-asks/before.txt)能误关下一张问题卡或表单。[本版](p10-product-polish/chat-asks/run.txt)核对卡片编号并保留新卡。[单选及并发](p10-product-polish/chat-asks/typed.txt)、[待答重启](p10-product-polish/chat-asks/resume.txt)、[中文窄窗与模拟组词](p10-product-polish/chat-asks/zh.txt)、[独立电脑审批与接管](p10-product-polish/chat-asks/approval.txt)均使用临时 HOME 和隔离桌面。旧客户端缺失编号时需在新版桌面关闭。
+- [构建](p10-product-polish/chat-asks/build.txt)728 项通过、1 项 Windows 专用跳过。[回归](p10-product-polish/chat-asks/checks.txt)含 148 Node、7 Python、42 文档和 11 组隔离反例。88 项中 42 项部分覆盖、46 项待核。[接口表](p10-product-polish/chat-asks/routes.tsv)区分本地问题与表单、外部团队会话和 MCP 工具字段。跨端、真实模型、系统输入法及 Windows 桌面待验。
+
+[提问卡草稿 PR #138](https://github.com/CrepuscularIRIS/Hivebot/pull/138) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/138/checks) · [实现 0783ad54](https://github.com/CrepuscularIRIS/Hivebot/commit/0783ad54fa38aafdfcbf90e75c328430a549ed54)

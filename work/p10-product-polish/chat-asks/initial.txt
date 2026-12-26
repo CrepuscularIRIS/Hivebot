@@ -1,0 +1,7 @@
+    assert len(active)==1
+AssertionError
+playwright._impl._errors.TimeoutError: Locator.scroll_into_view_if_needed: Timeout 7000ms exceeded.
+  - waiting for get_by_text("简体中文", exact=True).last
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 7000ms exceeded.
+  - waiting for get_by_text("简体中文", exact=True).last
+  - element was detached from the DOM, retrying

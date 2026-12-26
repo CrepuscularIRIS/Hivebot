@@ -85,6 +85,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'ask-choices.mjs', client / 'upstream/ask-choices.mjs')
             shutil.copy(dest / 'chat-links.mjs', client / 'upstream/chat-links.mjs')
             shutil.copy(dest / 'markdown-flow.mjs', client / 'upstream/markdown-flow.mjs')
             shutil.copy(dest / 'table-utils.mjs', client / 'upstream/table-utils.mjs')

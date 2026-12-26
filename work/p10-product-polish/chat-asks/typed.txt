@@ -1,0 +1,11 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL ask_user Which build?
+CU left 575 425 ✅ Clicked at (575.0, 425.0) × 1 (delivery_mode=foreground).
+CU left 575 425 ✅ Clicked at (575.0, 425.0) × 1 (delivery_mode=foreground).
+PASS single custom Escape, focus return, empty draft and Enter
+MODEL ask_user Which folder?
+PASS concurrent replies, exactly one accepted, unoffered custom text rejected
+PASS no reopened questions or views after restart

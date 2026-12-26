@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M1 · [归档、恢复与删除预览](../bot-lifecycle/README.md)**　Linux 试用版 hivebot-lifecycle。沿用 #129 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。区分收起聊天与停用 Bot，核对个人定时计划、重启、恢复和群管理员变动。删除沿用 DS-Bot 的保群语义。bot-archive 部分覆盖，88 项中 34 项部分覆盖、54 项待核。
+
 **M1 · [资料与指令历史](../bot-instructions/README.md)**　Linux 试用版 hivebot-instructions-v3。沿用 #128 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。bot-profile、bot-instructions 部分覆盖。按上游分开保存简介和指令，核对同一会话中的替换提示与新分段的初始身份。邮箱、空间权限、真实模型和跨端仍待验。88 项中 33 项部分覆盖、55 项待核。
 
 **M1 · 历史版本 #128 · [聊天模型与思考强度](../chat-model/README.md)**　Linux 试用版 hivebot-chat-model。沿用 #127 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。对照用例扩充同一回环服务的 litellm/ui-alternate 与 keyless/ui-locked，仅使用临时假凭据。按上游 bots.update 语义修正旧规格，同一 Bot 跨聊天共享选择。chat-model、bot-model、models 部分覆盖，尚缺真实服务商、空间权限、跨端与人工验收。88 项中 31 项部分覆盖、57 项待核。

@@ -1,0 +1,5 @@
+✖ composer-adjacent mount surfaces stay within the closed allowlist (356.303593ms)
+  AssertionError [ERR_ASSERTION]: Unapproved UI mounted around the composer:
+  anchor "desktopComposerWrap" expected exact count 1, got 2 (missing, tampered, or duplicated container/helper)
+  desktopComposerWrap: unapproved slot "tag:span.(unnamed)" (1 found) — persistent status belongs in DynamicIsland, request cards in DeepView (transcript tail); do NOT expand composer-slot-allowlist.json without explicit maintainer approval
+  desktopComposerWrap: unapproved slot "tag:button.bt-soft.bt-soft-sm" (1 found) — persistent status belongs in DynamicIsland, request cards in DeepView (transcript tail); do NOT expand composer-slot-allowlist.json without explicit maintainer approval

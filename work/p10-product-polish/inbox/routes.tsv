@@ -3,12 +3,14 @@ botSections.create	DS-Bot saveSection	section.png	跨空间及权限
 botSections.list	DS-Bot roster.sections	section.png	同步与空分组
 botSections.remove	DS-Bot section menu	-	移除后条目归属、冲突
 botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
-bots.archive	Hivebot local archive	shelves.png	服务端运行、计划、权限
+bots.archive	Hivebot bot-lifecycle + DS-Bot stopChat/schedule-pause	../bot-lifecycle/paused.png	后台任务、群运行、跨端权限和机器租约
 bots.get	DS-Bot roster.byId + state.bots	../chat-model/run.txt	未覆盖跨空间权限及服务端单独查询
 bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
-bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
+bots.listArchived	Hivebot Archived Bots via DS-Bot state	../bot-lifecycle/restore.png	跨空间和服务端归档列表
+bots.remove	DS-Bot deleteBot via Hivebot preview	../bot-lifecycle/run.txt	群解散、记忆销毁或共享、平台资源回收
+bots.removePreview	Hivebot lifecycle preview	../bot-lifecycle/delete.png	DS-Bot 保留群，上游会解散低于人数下限的群
 bots.reorder	DS-Bot pin-order + Hivebot	../roster/origin.txt	跨空间与服务端同步
-bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
+bots.restore	Hivebot hiveResume + DS-Bot schedule-pause	../bot-lifecycle/run.txt	服务端恢复、按成员筛选和过期计划
 bots.restoreInstructions	Hivebot bot-instructions + DS-Bot staged save	../bot-instructions/run.txt	空间角色、服务端行锁、跨设备通知与移动端
 bots.update	DS-Bot setFlags + updateBot	pin.png	简介与指令见 ../bot-instructions/run.txt，模型与思考见 ../chat-model/run.txt，另见 ../message-speech/run.txt 按 Bot 本机朗读，其他字段及服务端待核
 groups.archive	Hivebot local archive	-	群归档生命周期

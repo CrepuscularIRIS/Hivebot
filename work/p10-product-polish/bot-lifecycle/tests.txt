@@ -1,0 +1,12 @@
+✔ archive keeps membership and only resumes its own tasks (3.774908ms)
+✔ paused and resumed prefixes retry after restart without replaying completed steps (1.878084ms)
+✔ delete requires matching intent, task and group preview and protects Main (0.56371ms)
+✔ concurrent mutation, missing catalog and lost lease fail closed (0.37464ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 63.933594

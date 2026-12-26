@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == instructions ]]; then
+  if [[ ${4:-} == lifecycle ]]; then
+    python -uB "$here/../bot-lifecycle/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == instructions ]]; then
     python -uB "$here/../bot-instructions/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == chat-model ]]; then
     python -uB "$here/../chat-model/desktop.py" "$app" "$out" "${@:5}"

@@ -418,6 +418,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_model.apply(source / 'ds-bot/src/client', change)
         import instructions
         instructions.apply(source / 'ds-bot/src/client', change)
+        import lifecycle
+        lifecycle.apply(source / 'ds-bot/src/client', change)
         import chat_charts
         chat_charts.apply(source / 'ds-bot/src/client', change)
         import page_kit

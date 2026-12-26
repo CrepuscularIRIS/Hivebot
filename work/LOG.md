@@ -3514,3 +3514,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [安装、演示、回退和验收记录](p10-product-polish/chat-charts/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。Linux hivebot-chat-charts-v2 基于 #123，DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。沿用本地会话权限，凭据由试用者提供。
 - 使用 DSH render_plot 工具和 Rakazo ed5775f 绘图模块。私聊、深色群聊实测提示、展开、原始数据、重启。失败时重试，回退到 #123 可读原文。隔离桌面使用模拟网关。[上游图表文档与适配文档](p10-product-polish/chat-charts/reference.txt)在同一浏览器的 20 个示例逐图相同。
 - [构建](p10-product-polish/chat-charts/build.txt)修正工具注册问题后通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-charts/checks.txt)含 Node 116、Python 7、文档 42、隔离拒绝 11。88 项中 28 项部分覆盖、60 项待核。未实现工具自动发图、PNG 落盘和替换，未验 Windows 安装版和真实模型。
+
+[聊天图表草稿 PR #124](https://github.com/CrepuscularIRIS/Hivebot/pull/124) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/124/checks) · [实现 2e003bdf](https://github.com/CrepuscularIRIS/Hivebot/commit/2e003bdfb54fc2aa947407431011a4acd17f1dcb)

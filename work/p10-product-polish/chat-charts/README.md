@@ -86,3 +86,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/group" chat-charts group
 bash "$p/inbox/replay.sh" "$app" "$out/error" chat-charts error
 (cd "$p/chat-charts" && sha256sum -c SHA256SUMS)
 ```
+
+[聊天图表草稿 PR #124](https://github.com/CrepuscularIRIS/Hivebot/pull/124) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/124/checks) · [实现 2e003bdf](https://github.com/CrepuscularIRIS/Hivebot/commit/2e003bdfb54fc2aa947407431011a4acd17f1dcb)

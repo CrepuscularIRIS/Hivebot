@@ -1,0 +1,32 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Before archive images [] skipped 0 amber headers 0 blue headers 0
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 344 ✅ Clicked at (265.0, 344.0) × 1 (delivery_mode=foreground).
+CU left 697 522 ✅ Clicked at (697.0, 522.0) × 1 (delivery_mode=foreground).
+PASS preview and cancel preserved group, chat and active task
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 344 ✅ Clicked at (265.0, 344.0) × 1 (delivery_mode=foreground).
+CU left 800 522 ✅ Clicked at (800.0, 522.0) × 1 (delivery_mode=foreground).
+CU left 102 288 ✅ Clicked at (102.0, 288.0) × 1 (delivery_mode=foreground).
+PASS archived Bot paused only active personal schedule, blocked send, timer and promotion
+CU left 222 288 ✅ Clicked at (222.0, 288.0) × 1 (delivery_mode=foreground).
+CU left 799 522 ✅ Clicked at (799.0, 522.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Restored request images [] skipped 0 amber headers 0 blue headers 0
+PASS restart, selective restore, history and real DSH prompt with loopback response
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 760 ✅ Clicked at (265.0, 760.0) × 1 (delivery_mode=foreground).
+CU left 806 544 ✅ Clicked at (806.0, 544.0) × 1 (delivery_mode=foreground).
+CU left 788 456 ✅ Clicked at (788.0, 456.0) × 1 (delivery_mode=foreground).
+PASS concurrent schedule change prevented deletion and required fresh preview
+CU left 710 544 ✅ Clicked at (710.0, 544.0) × 1 (delivery_mode=foreground).
+PASS delete preview showed admin and both schedules. Cancel retained admin
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 760 ✅ Clicked at (265.0, 760.0) × 1 (delivery_mode=foreground).
+CU left 806 544 ✅ Clicked at (806.0, 544.0) × 1 (delivery_mode=foreground).
+PASS DS-Bot deleted fixture, retained group, cleared admin, removed only linked schedules
+PASS #129 same home retained Lead, Launch and unaffected task

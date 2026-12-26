@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、编辑 Bot 资料与恢复指令](work/p10-product-polish/bot-instructions/README.md)。右键机器人，选「编辑 Bot」。简介显示在聊天详情里，工作要求写在「指令」。修改后点「指令历史」预览差异、恢复或撤销恢复。历史会随团队保存在本机，请勿在指令里粘贴密钥。
+**Linux 当前试用版**　[安装、归档和恢复 Bot](work/p10-product-polish/bot-lifecycle/README.md)。右键普通机器人，选「本机归档」只收起会话，选「归档并停用 Bot」会预览并暂停它的个人计划。展开「已归档的 Bot」即可恢复。删除前会列出关联计划和受影响的群，删除无法撤销。
+
+[编辑 Bot 资料与恢复指令](work/p10-product-polish/bot-instructions/README.md)。右键机器人，选「编辑 Bot」。简介显示在聊天详情里，工作要求写在「指令」。修改后点「指令历史」预览差异、恢复或撤销恢复。历史会随团队保存在本机，请勿在指令里粘贴密钥。
 
 [切换聊天模型](work/p10-product-polish/chat-model/README.md)。在「设置 → 常规」开启「在输入框显示模型」，再到机器人私聊，点发送旁边的模型名。切换对这个 Bot 的所有聊天生效，其他 Bot 保持原样。模型搜不到时，从菜单进入模型设置，检查服务商和自己的密钥。
 

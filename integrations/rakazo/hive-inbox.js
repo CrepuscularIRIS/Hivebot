@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom'
 import { language } from './i18n.js'
 import { BotMark, RoomAvatar } from './mark.js'
 import { ChevronRightIcon, ClockIcon, LayersIcon, CloseIcon } from './icons.js'
+import { openLifecycle } from './lifecycle-state.mjs'
 import { Dialog } from './ui/dialog.js'
 import { snapshot, subscribe, choose, change, stateOf, localInbox, reload, partition } from './inbox-store.mjs'
 import { shelfId, wakeDay, wakeTime } from './shelf.mjs'
@@ -22,12 +23,18 @@ export function shelfMenu(entry, room, roster) {
   const kind = room ? 'room' : 'bot'
   const id = kind + ':' + entry.id
   const state = stateOf(roster, kind, entry.id)
+  if (!room && entry.hiveArchive) return [
+    [label('Restore Bot…','恢复 Bot…'), LayersIcon, () => openLifecycle(entry.id,'restore')],
+    ...(entry.hiveArchive === 'pausing'
+      ? [[label('Retry archive…','重试归档…'), LayersIcon, () => openLifecycle(entry.id,'archive')]] : [])
+  ]
   if (state === 'archived') return [[label('Restore chat','恢复会话'), LayersIcon, () => change(id,'restore')]]
   return [
     state === 'snoozed'
       ? [label('Unsnooze','取消稍后提醒'), ClockIcon, () => change(id,'restore')]
       : [label('Snooze…','稍后提醒…'), ClockIcon, () => choose(id)],
     [label('Archive locally','本机归档'), LayersIcon, () => change(id,'archive')],
+    ...(room ? [] : [[label('Archive Bot…','归档并停用 Bot…'), LayersIcon, () => openLifecycle(entry.id,'archive')]]),
   ]
 }
 
@@ -62,10 +69,10 @@ function Later({entry}) {
   ),document.body)
 }
 
-function Collection({archive=false, items, actions, roster, shelf}) {
+function Collection({archive=false, paused=false, items, actions, roster, shelf}) {
   const [expanded, set] = useState(false)
   if (!items.length) return null
-  const title = archive ? label('Local archive','本机归档') : label('Snoozed','稍后提醒')
+  const title = paused ? label('Archived Bots','已归档的 Bot') : archive ? label('Local archive','本机归档') : label('Snoozed','稍后提醒')
   const restore = archive ? label('Restore','恢复') : label('Unsnooze','取消提醒')
   return h('div',{className:'bt-sec hv-collection','data-collapsed':String(!expanded)},
     h('div',{className:'bt-sec-head-wrap'},
@@ -88,7 +95,7 @@ function Collection({archive=false, items, actions, roster, shelf}) {
             h('span',{className:'bt-row-body'},h('span',{className:'bt-row-title'},item.name),
               time && h('span',{className:'bt-row-preview'},time))),
           h('button',{type:'button',className:'bt-soft bt-soft-sm',disabled:!!roster.readOnly,
-            'aria-label':restore+' '+item.name,onClick:()=>change(key,'restore')},restore))
+            'aria-label':restore+' '+item.name,onClick:()=>paused ? openLifecycle(item.id,'restore') : change(key,'restore')},restore))
       }))))
 }
 
@@ -96,7 +103,8 @@ export function Collections({shelf, actions, roster}) {
   if (!localInbox()) return null
   return h(Fragment,null,
     h(Collection,{items:shelf.snoozed,shelf,actions,roster}),
-    h(Collection,{items:shelf.archived,shelf,actions,roster,archive:true}),
+    h(Collection,{items:shelf.archived.filter(e=>!!e.item.hiveArchive),shelf,actions,roster,archive:true,paused:true}),
+    h(Collection,{items:shelf.archived.filter(e=>!e.item.hiveArchive),shelf,actions,roster,archive:true}),
     shelf.problem && h('div',{className:'bt-error',role:'alert'},
       label('Chat list could not sync.','会话列表同步失败。'),
       h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick:reload},label('Retry','重试'))))

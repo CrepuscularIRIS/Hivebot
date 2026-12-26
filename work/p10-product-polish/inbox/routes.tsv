@@ -6,17 +6,22 @@ botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
 bots.archive	Hivebot bot-lifecycle + DS-Bot stopChat/schedule-pause	../bot-lifecycle/paused.png	后台任务、群运行、跨端权限和机器租约
 bots.get	DS-Bot roster.byId + state.bots	../chat-model/run.txt	未覆盖跨空间权限及服务端单独查询
 bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
-bots.listArchived	Hivebot Archived Bots via DS-Bot state	../bot-lifecycle/restore.png	跨空间和服务端归档列表
-bots.remove	DS-Bot deleteBot via Hivebot preview	../bot-lifecycle/run.txt	群解散、记忆销毁或共享、平台资源回收
-bots.removePreview	Hivebot lifecycle preview	../bot-lifecycle/delete.png	DS-Bot 保留群，上游会解散低于人数下限的群
+bots.listArchived	Hivebot Archived via DS-Bot state	../group-lifecycle/actions.png	跨空间和服务端归档列表
+bots.remove	Rakazo groupsDissolvedByRemovingBot + DS-Bot deleteRoom/deleteBot	../group-lifecycle/run.txt	跨群事务、记忆销毁或共享、平台资源回收
+bots.removePreview	Hivebot lifecycle preview	../group-lifecycle/cascade.png	服务端权限与行锁
 bots.reorder	DS-Bot pin-order + Hivebot	../roster/origin.txt	跨空间与服务端同步
 bots.restore	Hivebot hiveResume + DS-Bot schedule-pause	../bot-lifecycle/run.txt	服务端恢复、按成员筛选和过期计划
 bots.restoreInstructions	Hivebot bot-instructions + DS-Bot staged save	../bot-instructions/run.txt	空间角色、服务端行锁、跨设备通知与移动端
 bots.update	DS-Bot setFlags + updateBot	pin.png	简介与指令见 ../bot-instructions/run.txt，模型与思考见 ../chat-model/run.txt，另见 ../message-speech/run.txt 按 Bot 本机朗读，其他字段及服务端待核
-groups.archive	Hivebot local archive	-	群归档生命周期
+groups.archive	DS-Bot stopRoomWork + Hivebot lifecycle	../group-lifecycle/archive.png	运行中群轮次、后台任务和计算机租约
+groups.create	DS-Bot createRoom	../group-lifecycle/run.txt	服务端权限、成员上限和移动端
+groups.duplicate	Rakazo duplicateBotName + canJoinGroup + DS-Bot createRoom	../group-lifecycle/copy.png	跨端创建、重名及长标题规则差异
+groups.exists	DS-Bot state.rooms 身份查找	../group-lifecycle/run.txt	未核独立 RPC 与跨空间隔离
+groups.get	DS-Bot state.rooms + 聊天历史	../group-lifecycle/run.txt	服务端消息分页、归档访问和权限
 groups.list	DS-Bot roster.rooms	pin.png	权限及多空间
-groups.listArchived	Hivebot local archive	-	跨端归档列表
-groups.restore	Hivebot local restore	-	群消息与成员恢复
+groups.listArchived	Hivebot Archived via state.rooms	../group-lifecycle/paused.png	服务端分页、跨端归档列表
+groups.remove	DS-Bot deleteRoom via Hivebot preview	../group-lifecycle/delete-group.png	平台页面、分享和存储清理
+groups.restore	Hivebot lifecycle + DS-Bot staged save	../group-lifecycle/restore.png	云端配额、事务和跨用户恢复
 groups.update	DS-Bot updateRoom + Hivebot	../roster/run.txt	成员增删与过期确认已核，其他字段和服务端待核
 models.credentials	DS-Bot providers configured state	../chat-model/missing.png	个人与空间多账号凭据、连接归属
 models.list	DSH pi-ai listModels + DS-Bot ModelMenu	../chat-model/thinking.png	上游完整目录、模态标签与空间锁

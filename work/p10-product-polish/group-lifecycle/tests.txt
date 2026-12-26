@@ -1,0 +1,18 @@
+✔ archive keeps membership and only resumes its own tasks (5.835358ms)
+✔ paused and resumed prefixes retry after restart without replaying completed steps (2.746716ms)
+✔ delete requires matching intent, task and group preview and protects Main (1.513404ms)
+✔ concurrent mutation, missing catalog and lost lease fail closed (0.685666ms)
+✔ group stop is scoped, restore includes archived members and their original timers (1.897602ms)
+✔ same-size membership changes, member archive and group timers invalidate delete (0.884864ms)
+✔ partial cascade reports removed count and only remaining groups are retried (10.154211ms)
+✔ duplicate is membership-only, handles title collision and excludes restricted members (0.68905ms)
+✔ a changed personal task between group and Bot cleanup requires another preview (1.126593ms)
+✔ old bot-only archive fingerprints remain restorable from a group (1.294329ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 99.863843

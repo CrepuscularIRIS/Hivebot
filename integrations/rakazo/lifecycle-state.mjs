@@ -5,7 +5,7 @@ export function subscribe(fn) {
   subscribers.add(fn)
   return () => subscribers.delete(fn)
 }
-export function openLifecycle(id, intent) {
-  current = id ? {id, intent} : null
+export function openLifecycle(id, intent, kind='bot') {
+  current = id ? {id, intent, kind} : null
   for (const fn of subscribers) fn()
 }

@@ -65,6 +65,7 @@ export function update(records, id, action, now = Date.now(), expected) {
 export function chatState(roster, kind, id, records, now) {
   if (kind === 'agent' || (kind === 'bot' &&
       (id === roster.mainBotId || roster.mainBotIds?.includes(id)))) return 'active'
+  if (kind === 'room' && roster.roomsById?.[id]?.hiveArchive) return 'archived'
   if (kind === 'bot' && roster.byId?.[id]?.hiveArchive) return 'archived'
   const value = records[kind + ':' + id]
   return value === 'archive' ? 'archived' : value > now ? 'snoozed' : value ? 'woke' : 'active'

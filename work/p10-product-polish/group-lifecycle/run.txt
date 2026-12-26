@@ -1,0 +1,48 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Original discussion images [] skipped 0 amber headers 0 blue headers 0
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+PASS group copy opened fresh history, same members, no inherited folder, notice, admin, permission or tasks
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 696 ✅ Clicked at (265.0, 696.0) × 1 (delivery_mode=foreground).
+CU left 695 510 ✅ Clicked at (695.0, 510.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 696 ✅ Clicked at (265.0, 696.0) × 1 (delivery_mode=foreground).
+CU left 799 510 ✅ Clicked at (799.0, 510.0) × 1 (delivery_mode=foreground).
+PASS cancelled then removed only the copy
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 344 ✅ Clicked at (265.0, 344.0) × 1 (delivery_mode=foreground).
+CU left 792 522 ✅ Clicked at (792.0, 522.0) × 1 (delivery_mode=foreground).
+CU left 102 400 ✅ Clicked at (102.0, 400.0) × 1 (delivery_mode=foreground).
+CU right 134 306 ✅ Clicked at (134.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 265 405 ✅ Clicked at (265.0, 405.0) × 1 (delivery_mode=foreground).
+CU left 800 533 ✅ Clicked at (800.0, 533.0) × 1 (delivery_mode=foreground).
+CU right 102 344 ✅ Clicked at (102.0, 344.0) × 1 (delivery_mode=foreground).
+CU left 213 366 ✅ Clicked at (213.0, 366.0) × 1 (delivery_mode=foreground).
+CU left 696 533 ✅ Clicked at (696.0, 533.0) × 1 (delivery_mode=foreground).
+PASS combined archive, focus and two actions, cancelled member restore
+PASS paused group timer first, archived member independently, send and scheduling rejected
+CU left 222 401 ✅ Clicked at (222.0, 401.0) × 1 (delivery_mode=foreground).
+CU left 680 562 ✅ Clicked at (680.0, 562.0) × 1 (delivery_mode=foreground).
+CU left 222 401 ✅ Clicked at (222.0, 401.0) × 1 (delivery_mode=foreground).
+CU left 791 562 ✅ Clicked at (791.0, 562.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Restored discussion images [] skipped 0 amber headers 0 blue headers 0
+PASS restart, cancel and restore group with archived member, history and original active tasks
+CU right 134 362 ✅ Clicked at (134.0, 362.0) × 1 (delivery_mode=foreground).
+CU left 265 821 ✅ Clicked at (265.0, 821.0) × 1 (delivery_mode=foreground).
+CU left 769 595 ✅ Clicked at (769.0, 595.0) × 1 (delivery_mode=foreground).
+CU left 788 456 ✅ Clicked at (788.0, 456.0) × 1 (delivery_mode=foreground).
+CU left 710 545 ✅ Clicked at (710.0, 545.0) × 1 (delivery_mode=foreground).
+PASS changing membership invalidated delete, refreshed preview kept both groups
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU right 134 362 ✅ Clicked at (134.0, 362.0) × 1 (delivery_mode=foreground).
+CU left 265 821 ✅ Clicked at (265.0, 821.0) × 1 (delivery_mode=foreground).
+CU left 769 595 ✅ Clicked at (769.0, 595.0) × 1 (delivery_mode=foreground).
+PASS removed only two-member group plus Nova and linked tasks, kept Studio and its timer, cleared admin
+PASS #130 opened same temporary home with surviving group, Bots and schedule

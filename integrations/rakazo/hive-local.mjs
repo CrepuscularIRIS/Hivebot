@@ -93,7 +93,10 @@ export async function local(sender, req) {
   const held=session.active(op)
   if(op==='take'||op==='release')return {held}
   if(op==='frame'||op==='save'){
-    const frame=await session.pipe.send({op:'frame',mark:op==='save'?req.mark:undefined})
+    const frame=await session.pipe.send({
+      op:'frame',appearance:op==='frame'?req.appearance:undefined,
+      hover:held && op==='frame'?req.hover:undefined,mark:op==='save'?req.mark:undefined
+    })
     if(frame.error)return frame
     if(op==='frame')return {...frame,held:session.active('frame')}
     const root=join(process.env.HOME,'workspace','Hive Desk')

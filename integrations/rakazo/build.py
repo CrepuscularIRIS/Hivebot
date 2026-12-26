@@ -78,6 +78,8 @@ def patch_client(client):
       },document.documentElement.lang.startsWith('zh')?'收藏':'Save') : null,
       allowQuote ? h('button', {'''))
     change(client / 'sidebar.js',
+           # A portalled desktop belongs to the drawer. Don't unmount it on the first click.
+           (".bt-sec-add-menu,.bt-update-pop')) return", ".bt-sec-add-menu,.bt-update-pop,.hv-live')) return"),
            ('export const SIDEBAR_CSS = `', 'export const SIDEBAR_CSS = `' + (HERE / 'hive.css').read_text() + (HERE/'local.css').read_text()),
            ('import { memo }', "import { LocalDesk, useShelf } from './local.js'\nimport { HiveTabs, HiveTools, Activity, Rakazo } from './hive.js'\nimport { memo }"),
            ('  const order = useMemo(() => {','  const allEntries = useMemo(() => {'),

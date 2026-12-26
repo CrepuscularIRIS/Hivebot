@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { Dialog } from './ui/dialog.js'
 import { language } from './i18n.js'
 import { MonitorIcon, FolderIcon, TerminalIcon, GlobeIcon, ClockIcon, MemoryIcon,
-  ComputerUseIcon, PlugIcon, ImageIcon, LayersIcon } from './icons.js'
+  ComputerUseIcon, PlugIcon, ImageIcon, LayersIcon, ArrowUpIcon, CloseIcon, ChevronRightIcon } from './icons.js'
 import { currentPart } from './text.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
@@ -22,6 +22,7 @@ function Screen({actions,roster,close,sid}) {
   const [notice,note]=useState('')
   const [busy,pending]=useState(false)
   const start=useRef(null)
+  const hover=useRef(null)
   const canvas=useRef(null)
   const enabled=roster.computer?.enabled===true
   const readOnly=!!roster.readOnly
@@ -31,7 +32,14 @@ function Screen({actions,roster,close,sid}) {
     let stop=false,timer
     async function tick(){
       if (!document.hidden) {
-        const snap=await call({op:'frame'})
+        const body=document.body
+        const quiet=body.dataset.btMotion==='quiet'||body.dataset.btEffects==='off'||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        const appearance=(body.hasAttribute('data-ds-dark-theme')?1:0) |
+          (language().startsWith('zh')?2:0) | (quiet?4:0)
+        const move=hover.current
+        hover.current=null
+        const snap=await call({op:'frame',appearance,hover:move})
         if (stop)return
         frame(snap.png?'data:image/png;base64,'+snap.png:'')
         if(!snap.held)setHeld(false)
@@ -113,16 +121,19 @@ function Screen({actions,roster,close,sid}) {
         {disabled:!src||readOnly||!sid,'aria-pressed':point}),
       btn(l('Screenshot','截屏'),save,{disabled:!src||readOnly},ImageIcon),
       btn(takeLabel,toggle,{className:'hv-primary',disabled:busy||!src||readOnly,'aria-pressed':manual}),
-      btn('×',close,{'aria-label':l('Close','关闭'),className:'hv-x'})),
-    src?h('img',{className:'hv-screen',alt:l('Local desktop','本地桌面'),tabIndex:0,draggable:false,
+      btn(h(CloseIcon),close,{'aria-label':l('Close','关闭'),className:'hv-x'})),
+    src?h('img',{className:'hv-screen','data-point':point,alt:l('Local desktop','本地桌面'),tabIndex:0,draggable:false,
       'data-control':manual,ref:canvas,src,onContextMenu:e=>e.preventDefault(),onKeyDown:key,
       onPaste:e=>{e.preventDefault();void send({op:'text',text:e.clipboardData.getData('text/plain').slice(0,512).replace(/[\x00-\x1f]/g,' ')})},
-      onPointerDown:e=>{e.currentTarget.focus();e.currentTarget.setPointerCapture(e.pointerId);start.current=at(e)},
+      onPointerMove:e=>{if(manual&&!point&&!e.buttons)hover.current=at(e)},
+      onPointerLeave:()=>{hover.current=null},
+      onPointerDown:e=>{e.preventDefault();hover.current=null;e.currentTarget.focus({preventScroll:true});e.currentTarget.setPointerCapture(e.pointerId);start.current=at(e)},
       onPointerCancel:()=>{start.current=null},
       onPointerUp:e=>{
         const from=start.current;start.current=null
         if(from && point && sid && !readOnly)return void ask(at(e))
         if(!from || !manual)return
+        e.currentTarget.focus({preventScroll:true})
         const end=at(e)
         void send(Math.hypot(end.x-from.x,end.y-from.y)>5?{op:'drag',...from,end}:{op:'click',...end,right:e.button===2})
       },
@@ -133,9 +144,9 @@ function Screen({actions,roster,close,sid}) {
       const input=e.currentTarget.elements.words
       if(input.value){void send({op:'text',text:input.value});input.value=''}
     }},h('input',{name:'words',maxLength:200,placeholder:l('Type or paste here','输入或粘贴文字'),autoComplete:'off'}),
-       h('button',{type:'submit'},l('Type','输入'))):null,
+       h('button',{type:'submit','aria-label':l('Type','输入'),title:l('Type','输入')},h(ArrowUpIcon))):null,
     point?l('Click a spot to save a marked screenshot and draft a question.','点击画面，保存标注图并插入提问草稿。'):notice|| (manual?
-      l('Click to focus · 60 s idle releases control · Closing keeps Bots paused','点击画面输入 · 空闲 60 秒自动释放 · 关闭后 Bot 保持暂停'):
+      l('Release after 60 s idle · Closing keeps Bots paused','空闲 60 秒自动释放 · 关闭后 Bot 保持暂停'):
       l('Dedicated Linux desktop · Saved to the original workspace / Hive Desk','独立 Linux 桌面 · 保存到初始工作区 / Hive Desk')))),document.body)
 }
 
@@ -151,7 +162,7 @@ export function LocalDesk({actions,roster,useSessions,shelf}) {
   const settings=page=>()=>actions.openSettings(page)
   return h('div',{className:'bt-list hv-desk'},
     h('p',null,l('This computer','本地电脑')),
-    btn([h('b',{key:'name'},'Hive Desk'),h('small',{key:'caption'},l('Live desktop · Board · Notes','实时桌面 · 看板 · 笔记'))],
+    btn([h('b',{key:'name'},'Hive Desk'),h('small',{key:'caption'},l('Desktop · Board · Notes','实时桌面 · 看板 · 笔记')),h(ChevronRightIcon,{key:'go'})],
       ()=>show(true),{className:'hv-launch'},MonitorIcon),
     h('div',{className:'hv-links'},
       link(l('Files','文件'),FolderIcon,()=>actions.openFiles(),!actions.canOpenFiles()),

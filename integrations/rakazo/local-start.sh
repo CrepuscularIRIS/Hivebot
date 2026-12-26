@@ -8,7 +8,7 @@ home="$HOME/.local/share/hivebot-local"
 for cmd in bwrap xvfb-run Xvfb xauth xdotool xprop; do
   command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }
 done
-/usr/bin/python3 -c 'import tkinter,PIL.ImageGrab'
+/usr/bin/python3 -c 'import tkinter,PIL.ImageGrab,gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk'
 test -f "$app/resources/app/src/hive-local.mjs"
 mkdir -p "$home"/{shell,workspace,.ds-bot/ui-plugins,tmp}
 export HIVE_LOCAL_ROOT="$home" HIVE_LAUNCH_APP="$app" HIVE_LAUNCH_SOURCE="$root"

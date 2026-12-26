@@ -9,7 +9,7 @@ from pathlib import Path
 from zipfile import ZipFile
 
 def register_window(desk):
-    # Tk has no _NET_WM_PID. CU needs the real PID outside the bubblewrap PID namespace.
+    # The window manager sees a namespace-local _NET_WM_PID. CU needs the real PID outside the bubblewrap PID namespace.
     for _ in range(60):
         if desk.poll() is not None:
             break
@@ -27,7 +27,7 @@ def register_window(desk):
                 if not children:break
                 pid = int(children[0])
         time.sleep(.1)
-    raise RuntimeError('Desktop unavailable. Check bubblewrap, python3-tk, Xvfb and fonts.')
+    raise RuntimeError('Desktop unavailable. Check bubblewrap, GTK 3, Xvfb and fonts.')
 
 def launch():
     env = os.environ
@@ -48,16 +48,20 @@ def launch():
             if not target.exists():
                 with target.open('xb') as f:
                     f.write(archive.read(name))
+    # A read-only, per-display theme signal. Never copy user settings into the sandbox.
+    style = Path(env['XAUTHORITY']).with_name('appearance')
+    style.touch(mode=0o600,exist_ok=False)
     sock = '/tmp/.X11-unix/X'+display[1:]
     args = ['bwrap','--die-with-parent','--unshare-all','--new-session','--clearenv',
             '--ro-bind','/usr','/usr','--symlink','usr/bin','/bin','--symlink','usr/lib','/lib',
             '--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev','--tmpfs','/tmp',
             '--dir','/home/desk','--ro-bind','/etc/fonts','/etc/fonts',
             '--ro-bind',sock,sock,'--ro-bind',env['XAUTHORITY'],'/auth',
+            '--ro-bind',str(style),'/app/appearance',
             '--ro-bind',str(Path(__file__).with_name('notebook.py')),'/app/notebook.py',
             '--bind',str(root),'/work','--chdir','/work','--setenv','DISPLAY',display,
             '--setenv','XAUTHORITY','/auth','--setenv','HOME','/home/desk',
-            '--setenv','PATH','/usr/bin:/bin','--setenv','LANG','C.UTF-8']
+            '--setenv','PATH','/usr/bin:/bin','--setenv','LANG','C.UTF-8','--setenv','GTK_IM_MODULE','simple']
     extras = app/'hive-deps'
     if extras.is_dir():
         args.extend(['--ro-bind',str(extras),'/optional','--setenv','LD_LIBRARY_PATH','/optional/lib/x86_64-linux-gnu'])
@@ -88,6 +92,7 @@ def launch():
             time.sleep(.4)
         return child.returncode
     finally:
+        style.unlink(missing_ok=True)
         if desk.poll() is None:
             desk.terminate()
             desk.wait(timeout=4)

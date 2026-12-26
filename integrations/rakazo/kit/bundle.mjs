@@ -78,6 +78,20 @@ writeFileSync('chat-markdown.ts',[
   extract(readFileSync('packages/db/src/history/history-text.ts','utf8'),'function objectBlocks','export function historyReadText'),
   extract(originalChat,'export function chatExportFileName','export async function exportChat')
 ].join('\n'))
+// Keep the original Exact projection, checkout data delimiters and English
+// prompts. DS-Bot supplies the Chinese labels instead of the Lingui runtime.
+writeFileSync('product-core.ts',[
+  'export * from "./packages/core/src/messages/product-card.ts"',
+  'export * from "./packages/core/src/messages/product-text.ts"',
+  'export * from "./packages/core/src/messages/restock-notify.ts"',
+].join('\n'))
+for(const path of ['apps/exact/logic/thread/product-cards.ts','packages/i18n/src/products/product-buy.prompt.ts','packages/i18n/src/restock-notify.ts']){
+  let text=readFileSync(path,'utf8')
+  text=text.replace(/from "@rakazo\/core(?:\/thread-cards)?"/g,'from "./product-core"')
+    .replace('import { t } from "@lingui/core/macro";','const t=String.raw;')
+  assert.ok(!text.includes('@rakazo/core')&&!text.includes('@lingui/'))
+  writeFileSync(path.split('/').at(-1),text)
+}
 const chart=await build({...common,entryPoints:['packages/core/src/plot/chart-runtime.ts'],
   platform:'browser',format:'iife',target:'es2020',outfile:file('chart.js')})
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
@@ -98,6 +112,12 @@ const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {CreateCollectionInput,UpdateCollectionInput,defaultCollectionFields} from './packages/contracts/src/artifacts/collections.ts'",
   "export {ReadPageCollectionInputSchema,WritePageCollectionInputSchema,PageCollectionReadSchema,PageCollectionWriteSchema} from './packages/contracts/src/artifacts/page-collections.ts'",
   "export {checkPageSource} from './packages/page-kit/src/validate.ts'",
+  "export * from './product-core.ts'",
+  "export * from './product-cards.ts'",
+  "export * from './product-buy.prompt.ts'",
+  "export * from './restock-notify.ts'",
+  "export {ProductsInputSchema,ProductItemSchema} from './packages/contracts/src/threads/message-blocks.ts'",
+  "export {mentionedGroupBotIds} from './packages/core/src/composer/group-mentions.ts'",
   "export {assertPlotDataWithinLimits,supportedPlotNames} from './packages/core/src/plot/plot-spec.ts'",
   "export {searchChartCatalog} from './packages/core/src/plot/plot-catalog.ts'",
   "export {chartViewerDocument,pageViewerDocument,pageStateRequest,pageAskRequest,pageRoutineActionRequest} from './packages/core/src/computers/artifact-sandbox.ts'",

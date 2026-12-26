@@ -9,7 +9,8 @@ const l=(en,zh)=>language().startsWith('zh')?zh:en
 // DS previews are truncated and may start with a group member's name.
 // Only consume a chart fence followed by JSON, never parse incomplete JSON.
 export function chartPreview(text){
-  return typeof text==='string'?text.replace(/\x60{3}chart\s*\{[\s\S]*$/,l('Chart','图表')):text
+  return typeof text==='string'?text.replace(/\x60{3}(chart|products)\s*\{[\s\S]*$/,(_,kind)=>
+    kind==='chart'?l('Chart','图表'):l('Products','商品')):text
 }
 const dark=()=>document.body.hasAttribute('data-ds-dark-theme')
 const button=(text,onClick)=>h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick},text)

@@ -7,7 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-routines.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'chat-plot.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
+    for name in ('collection-calendar.mjs', 'record-links.mjs', 'collections.mjs', 'collection-view.jsx', 'page-kit.mjs', 'page-routines.mjs', 'page-ask.mjs', 'page-buttons.mjs', 'chat-pages.mjs', 'chat-plot.mjs', 'chat-products.mjs', 'page-content.mjs', 'page-source.mjs', 'reply-pages.mjs', 'page-links.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'pages-ui.js', client)
     shutil.copy(HERE / 'collections-ui.js', client)
@@ -51,18 +51,31 @@ import { quotePreviewText }"""),
     name: 'coordination.sqlite',"""))
     change(host / 'constants.js',
            ("  'open_canvas', 'open_reader',\n]\n// Team-meta", """  'open_canvas', 'open_reader',
-  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot'] : []),
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot','show_products'] : []),
 ]
 // Team-meta"""),
            ("  'browser_handoff',\n  'ask_user', 'show_view',", """  'browser_handoff',
-  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot'] : []),
+  ...(process.env.DS_BOT_APP === '1' ? ['save_page','render_plot','show_products'] : []),
   'ask_user', 'show_view',"""))
     change(host / 'tools.js',
-           ("import { defineTool }", """import { plotSpec } from './chat-plot.mjs'
+           ("import { defineTool }", """import { prepareProducts, productSpec } from './chat-products.mjs'
+import { plotSpec } from './chat-plot.mjs'
 import { agentScope, pageSpec } from './chat-pages.mjs'
 import { maskSecrets as maskPage } from '../shared/secret-mask.js'
 import { defineTool }"""),
            ("  rt.teamTools.push(defineTool({\n    name: 'show_view',", """  if (process.env.DS_BOT_APP === '1') rt.teamTools.push(defineTool({
+    ...productSpec, output,
+    async execute(args, exec) {
+      try {
+        await rt.load()
+        const session=exec.agent?.id
+        agentScope(rt,session)
+        const masked=rt.redactGroupVault?.(session,args) ?? args
+        return JSON.stringify(prepareProducts(masked,text=>maskPage(rt.groupVaultMask?.(session)?.(text) ?? text)))
+      } catch(e) { return JSON.stringify({error:e.shop?'Use a title, images array and public HTTPS link for each product.':'Local chat required.'}) }
+    },
+  }))
+  if (process.env.DS_BOT_APP === '1') rt.teamTools.push(defineTool({
     ...plotSpec, output,
     async execute(args, exec) {
       try {
@@ -91,7 +104,8 @@ import { defineTool }"""),
   rt.teamTools.push(defineTool({
     name: 'show_view',"""))
     change(host / 'channel.js',
-           ('import { setMessagePin }', """import { pageLibrary } from './reply-pages.mjs'
+           ('import { setMessagePin }', """import { shopping } from './chat-products.mjs'
+import { pageLibrary } from './reply-pages.mjs'
 import { pageKit } from './page-kit.mjs'
 import { pageAsks } from './page-ask.mjs'
 import { mentionsIn as pageMentions } from './groups.js'
@@ -102,6 +116,7 @@ import { setMessagePin }"""),
            ("  const allowPins = process.env.DS_BOT_APP === '1'", """  const allowPins = process.env.DS_BOT_APP === '1'
   const kit=allowPins?pageKit():null
   if(kit)rt.preparePlot=kit.preparePlot
+  const shop=allowPins?shopping(rt,req=>replyContent(rt,req),maskPageAnswer):null
   const askPage=pageAsks(rt,pageMentions,maskPageAnswer,Date.now,kit)
   let library
   rt.hivePageStore = () => library ??= pageLibrary(rt.home,req=>replyContent(rt,req),lease=>rt.assertTeamWriteLease(lease),kit,
@@ -112,6 +127,10 @@ import { setMessagePin }"""),
           if (!allowPins || remote) return fail('Desktop only','bot/refused')
           await rt.load()
           if (typeof body.op==='string' && body.op.startsWith('routine-')) await rt.loadSecrets()
+          if (typeof body.op==='string' && body.op.startsWith('shop-')) {
+            try { return ok(await shop(body,signal)) }
+            catch(e) { return ok({shopError:e.shop??'unavailable'}) }
+          }
           if (body.op==='chart-viewer') {
             try { return ok(await kit.chart(body.code,body.theme)) }
             catch { return ok({error:true}) }

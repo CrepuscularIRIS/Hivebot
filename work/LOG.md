@@ -3516,3 +3516,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/chat-charts/build.txt)修正工具注册问题后通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-charts/checks.txt)含 Node 116、Python 7、文档 42、隔离拒绝 11。88 项中 28 项部分覆盖、60 项待核。未实现工具自动发图、PNG 落盘和替换，未验 Windows 安装版和真实模型。
 
 [聊天图表草稿 PR #124](https://github.com/CrepuscularIRIS/Hivebot/pull/124) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/124/checks) · [实现 2e003bdf](https://github.com/CrepuscularIRIS/Hivebot/commit/2e003bdfb54fc2aa947407431011a4acd17f1dcb)
+
+## 2026-12-26 · Rakazo M3 · 商品卡片与购物车
+
+- [安装、演示、回退和证据](p10-product-polish/chat-products/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。Linux hivebot-chat-products-v3 基于 #124，DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。无开发者密钥，照片默认不请求。
+- Rakazo ed5775f 商品定义和购买文本接入 DS-Bot 输入框，私聊、群聊、订单、酒店、补货及编辑四组隔离桌面回放通过。结算追加草稿，未发消息或下单。上游网络读取器的限长函数导出路径已纠正，模拟 GET 与真实校验逻辑覆盖内网拒绝和图片超限。
+- [构建](p10-product-polish/chat-products/build.txt)通过 728 项，Linux 跳过 Windows 专项 1 项。[回归](p10-product-polish/chat-products/checks.txt)含 Node 117、Python 7、文档 42、隔离拒绝 11、[图表复验](p10-product-polish/chat-products/charts.txt)。新增 3 条购物车本地对应记录，88 项中仍有 28 项部分覆盖、60 项待核。未验跨端同步、真实图片服务、生产网关与 Windows 安装版。
+
+[商品与购物车草稿 PR #125](https://github.com/CrepuscularIRIS/Hivebot/pull/125) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/125/checks) · [实现 d2af84b5](https://github.com/CrepuscularIRIS/Hivebot/commit/d2af84b5d2d8ae437638a2478ce2e58946d1e5d3)

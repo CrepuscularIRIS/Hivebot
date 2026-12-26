@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、图表示例和回退](work/p10-product-polish/chat-charts/README.md)。让机器人用 `render_plot` 生成图表并在回复中贴出返回的 Markdown。鼠标移到柱子上看数值，点「放大」看全图。代码按钮可核对原始数据。
+**Linux 当前试用版**　[安装、商品卡片、购物车和回退](work/p10-product-polish/chat-products/README.md)。请机器人用 `show_products` 整理商品并在回复中原样贴出返回的 Markdown。图片由你选择是否加载。点「购买」「预订」「到货提醒」或购物车里的「结算」会填写草稿，请先核对再发送。这些按钮不会下单、扣款或启动监听。
+
+[交互图表](work/p10-product-polish/chat-charts/README.md)。让机器人用 `render_plot` 生成图表并在回复中贴出返回的 Markdown。鼠标移到柱子上看数值，点「放大」看全图。代码按钮可核对原始数据。
 
 [文件预览与音频](work/p10-product-polish/chat-files/README.md)。点击聊天里的文档可预览和下载，机器人交付的文件用眼睛按钮预览。HTML 默认禁用脚本。音频只有点播放后才会读取，倍速设置与消息朗读共用。请使用自己的模型和密钥。
 

@@ -37,7 +37,7 @@
 |---|---|---|---|---|
 | transcript | M1 | 流式消息、跨日分隔、断线重连只显示一份 | 部分 | ../transcript/README.md |
 | older-messages | M1 | 上翻分页无跳动，返回最新无重叠遗漏 | 部分 | ../transcript/README.md |
-| markdown | M1 | [表格](../chat-tables/README.md)、图示、代码、链接和长行在窄窗、深色可读 | 部分 | ../chat-diagrams/README.md |
+| markdown | M1 | [表格](../chat-tables/README.md)、图示、代码、[链接确认与本地预览](../chat-links/README.md)和长行在窄窗、深色可读 | 部分 | ../chat-diagrams/README.md |
 | send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 部分 | ../send-recovery/README.md |
 | stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 部分 | ../stop/README.md |
 | asks | M1 | 审批允许、拒绝、过期，等待时可继续对话 | 待核 | — |
@@ -126,7 +126,7 @@
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
 | account | M5 | 名称、密码、通行密钥、导出、自助删除前核对 | 待核 | — |
-| preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持 | 待核 | — |
+| preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持。已验本机链接开关与站点，账号同步待核 | 部分 | ../chat-links/README.md |
 | space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
 | memory | M4 | 查看、建议、拒绝、删除、导出、作用域与预算 | 待核 | — |

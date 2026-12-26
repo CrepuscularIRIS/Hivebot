@@ -79,3 +79,5 @@ node "$d/verify.mjs" "$app/resources/app/node_modules/ds-bot/src/host/upstream/p
 - DS-Bot 提供会话、文件授权、分块通道、保存窗口和主题。Hivebot 将播放逻辑接入消息、控制延迟加载和离开时的清理。仅在本地桌面启用，预览上限 16 MiB。其他类型沿用原卡片。播放后下载使用已载入的副本，若工作区文件已更新，请用文件行的保存操作取得当前版本。
 - Linux 安装版、临时 HOME、隔离 Xvfb、模拟模型、无声音轨。Computer Use 执行按钮和会话点击，Playwright 填表、设置附件、读进度并调用播放器暂停与定位。没有人工拖动进度条的验收记录。没有验证真实网关、Windows 桌面、其他编码、跨设备权限和音频输出。
 - 退出本版，运行 `"$HOME/.local/opt/hivebot-image-markup-v3/hivebot/integrations/rakazo/local-start.sh"`。在同一临时 HOME 上，旧版能再看到两条附件的[原文件卡片](rollback.png)，无重发。切回新版重启可再次加载首帧。此功能未增加持久化格式，无需删除历史或改写配置。
+
+[聊天内播放草稿 PR #122](https://github.com/CrepuscularIRIS/Hivebot/pull/122) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/122/checks) · [实现 00fff8f9](https://github.com/CrepuscularIRIS/Hivebot/commit/00fff8f91b9ba1923ac7edfc10f4de97491e5056)

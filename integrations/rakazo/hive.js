@@ -13,6 +13,7 @@ const label = (en, zh) => language().startsWith('zh') ? zh : en
 
 export function HiveTabs({ pane, setPane }) {
   const tabs = [['chats', t('Chats')], ['activity', label('Activity', '动态')]]
+  if (globalThis.dsBotApp?.localDesk) tabs.push(['local',label('Computer','电脑')])
   if (globalThis.dsBotApp?.rakazo) tabs.push(['rakazo', 'Rakazo'])
   function choose(id) {
     if (id === pane) return

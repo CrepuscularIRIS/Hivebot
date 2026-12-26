@@ -43,7 +43,7 @@ def patch_client(client):
     # Native system dialogs may not open on Linux. Keep the in-window browser available too.
     change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
     change(client / 'settings.js', ('app?.teamWorkspaceChanged(answer.team)', "app?.teamWorkspaceChanged(answer.team)\n      window.dispatchEvent(new Event('hive-workspace'))"))
-    for file in ('hive.js', 'rakazo.js', 'progress.mjs'):
+    for file in ('hive.js', 'rakazo.js', 'progress.mjs', 'local.js', 'shelf.mjs'):
         shutil.copy(HERE / file, client)
     change(client / 'group-settings.js',
            ('import { WorkingFolders }', 'import { FolderMenu, WorkingFolders }'),
@@ -65,16 +65,32 @@ def patch_client(client):
       (group && admin !== null) || picked.length > 1 ? h('div', { className: 'hv-pick' },
         t('Working folder'), h(FolderMenu, { value: workDir, group: true, actions,
           run: task => Promise.resolve(task).catch(err => setError(err.message)), disabled: busy, onPick: setFolder })) : null,"""))
+    change(client / 'text-annotation.js',
+           ("      allowQuote ? h('button', {", '''      allowQuote && globalThis.dsBotApp?.localDesk ? h('button', {
+        type:'button',className:'bt-selection-action',
+        onPointerDown:event=>event.preventDefault(),
+        onClick:async()=>{
+          const result=await globalThis.dsBotApp.localDesk({op:'clips',text:quoteText()})
+          if(!result.items)return actions.reportError(new Error('Cannot save excerpt (8000 characters / 200 items)'), 'text-annotation')
+          window.dispatchEvent(new Event('hive-clips'))
+          close()
+        },
+      },document.documentElement.lang.startsWith('zh')?'收藏':'Save') : null,
+      allowQuote ? h('button', {'''))
     change(client / 'sidebar.js',
-           ('export const SIDEBAR_CSS = `', 'export const SIDEBAR_CSS = `' + (HERE / 'hive.css').read_text()),
-           ('import { memo }', "import { HiveTabs, HiveTools, Activity, Rakazo } from './hive.js'\nimport { memo }"),
+           ('export const SIDEBAR_CSS = `', 'export const SIDEBAR_CSS = `' + (HERE / 'hive.css').read_text() + (HERE/'local.css').read_text()),
+           ('import { memo }', "import { LocalDesk, useShelf } from './local.js'\nimport { HiveTabs, HiveTools, Activity, Rakazo } from './hive.js'\nimport { memo }"),
+           ('  const order = useMemo(() => {','  const allEntries = useMemo(() => {'),
+           ('  }, [roster, updated])', '''  }, [roster, updated])
+  const shelf = useShelf(allEntries,roster)
+  const order = shelf.order'''),
            ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
   const [pane, setPane] = useState('chats')"""),
            ('    top,\n    wideContent && roster.readOnly', '''    top,
     wideContent && roster.ready ? h(HiveTabs, { pane, setPane }) : null,
     wideContent && roster.readOnly'''),
            ('    h(\'div\', {\n      ref: listRef,', """    h(Rakazo, { visible: wideContent && pane === 'rakazo', readOnly: !!roster.readOnly }),
-    wideContent && pane === 'activity'
+    wideContent && pane === 'local' && roster.ready ? h(LocalDesk, { actions, roster, useSessions, shelf }) : wideContent && pane === 'activity'
       ? h(Activity, { order, main, rowProps, markedUnread, renderSidebarEntry })
       : wideContent && pane === 'rakazo' ? null : h('div', {
       ref: listRef,"""),
@@ -124,17 +140,42 @@ def build(source,desktop,out):
         if not (target/name).resolve().is_relative_to(out):
             raise SystemExit('Refusing to follow a link outside the copy')
     patch_host(target / 'node_modules/ds-bot/src/host')
-    change(target/'src/main.mjs', ('  ipcMain.handle(IPC.dataLocation,', """  ipcMain.handle('hive:rakazo', async (event, request) => {
+    change(target/'src/main.mjs',
+           ('function newHost() {', 'import { displayEnv, local as hiveLocal } from "./hive-local.mjs"\nfunction newHost() {'),
+           ('  const env = proxyBridge ? proxyBridge.applyHostEnv(baseEnv) : baseEnv', '''  const localDisplay = displayEnv(process.env)
+  if (localDisplay) {
+    Object.assign(baseEnv,localDisplay)
+    delete baseEnv.WAYLAND_DISPLAY
+    baseEnv.XDG_SESSION_TYPE='x11'
+  }
+  const env = proxyBridge ? proxyBridge.applyHostEnv(baseEnv) : baseEnv'''),
+           ('additionalArguments: [`--ds-bot-origin=', "additionalArguments: [...(displayEnv(process.env) ? ['--hive-local'] : []), `--ds-bot-origin="),
+           ('  ipcMain.handle(IPC.dataLocation,', """  ipcMain.handle('hive:local', (event,request) => {
+    assertWindow(event)
+    return hiveLocal(event.sender, request)
+  })
+  ipcMain.handle('hive:rakazo', async (event, request) => {
     assertWindow(event)
     const { handle } = await import('./rakazo-host.mjs')
     return handle(event.sender, request)
   })
   ipcMain.handle(IPC.dataLocation,"""))
-    change(target/'src/preload.cjs', ('    dataLocation: () =>', """    rakazo: request => ipcRenderer.invoke('hive:rakazo', request),
+    change(target/'src/preload.cjs', ('    dataLocation: () =>', """    ...(process.argv.includes('--hive-local')
+      ? { localDesk: request => ipcRenderer.invoke('hive:local', request) }
+      : { rakazo: request => ipcRenderer.invoke('hive:rakazo', request) }),
     dataLocation: () =>"""))
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')
-    shutil.copy(HERE/'rakazo-host.mjs',target/'src')
+    for file in ('rakazo-host.mjs','hive-local.mjs','shelf.mjs','workspace.py','screen.py','notebook.py'):
+        if (target/'src'/file).is_symlink():
+            raise SystemExit('Unexpected link in runtime')
+        shutil.copy(HERE/file,target/'src')
+    launcher=out/'hivebot'
+    launcher.mkdir()
+    (launcher/'integrations/rakazo').mkdir(parents=True)
+    (launcher/'downloads').mkdir()
+    shutil.copy(HERE/'local-start.sh',launcher/'integrations/rakazo')
+    shutil.copy(HERE.parents[1]/'downloads/hivebot-sand.zip', launcher/'downloads')
     shutil.rmtree(target / 'ui/dist')
     shutil.copytree(source / 'app/ui/dist',target / 'ui/dist')
 

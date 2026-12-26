@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == speech ]]; then
+  if [[ ${4:-} == unread ]]; then
+    python -uB "$here/../unread-from/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == speech ]]; then
     python -uB "$here/../message-speech/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == pins ]]; then
     python -uB "$here/../message-pins/replay.py" "$app" "$out"

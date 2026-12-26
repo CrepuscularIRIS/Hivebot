@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[选段引用、收藏和朗读](work/p10-product-polish/message-speech/README.md)。选中原文按 Ctrl+L 插入引用。Bot 回复的「更多」菜单可朗读，右键 Bot 可选自动朗读新回复。Ubuntu 本机朗读需要 espeak-ng。
+**Linux 当前试用版**　[从指定消息标为未读](work/p10-product-polish/unread-from/README.md)。在回复的「更多」菜单选择起点，切回会话时从「新消息」分隔线继续读。右键侧栏会话可直接标为已读。
+
+**引用与朗读**　[选段引用、收藏和朗读](work/p10-product-polish/message-speech/README.md)。选中原文按 Ctrl+L 插入引用。Bot 回复的「更多」菜单可朗读，右键 Bot 可选自动朗读新回复。Ubuntu 本机朗读需要 espeak-ng。
 
 **消息**　[消息置顶与原文定位](work/p10-product-polish/message-pins/README.md)。把鼠标移到自己的消息旁点图钉，或从回复的「更多」菜单置顶。点会话标题旁的图钉回到原文。
 

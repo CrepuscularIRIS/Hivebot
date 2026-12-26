@@ -53,7 +53,7 @@ domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', 
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

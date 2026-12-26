@@ -1,0 +1,31 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU right 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 265 400 ✅ Clicked at (265.0, 400.0) × 1 (delivery_mode=foreground).
+PASS read a background completion in place without opening Atlas
+CU left 1089 349 ✅ Clicked at (1089.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 134 306 ✅ Clicked at (134.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS equal outgoing texts at event:24 event:34 divider at first incoming after second event:35
+CU left 610 636 ✅ Clicked at (610.0, 636.0) × 1 (delivery_mode=foreground).
+CU left 699 534 ✅ Clicked at (699.0, 534.0) × 1 (delivery_mode=foreground).
+CU right 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 271 344 ✅ Clicked at (271.0, 344.0) × 1 (delivery_mode=foreground).
+CU right 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 271 344 ✅ Clicked at (271.0, 344.0) × 1 (delivery_mode=foreground).
+CU left 140 306 ✅ Clicked at (140.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+PASS sending removed divider, explicit read and whole chat unread on active row
+CU left 610 636 ✅ Clicked at (610.0, 636.0) × 1 (delivery_mode=foreground).
+CU left 699 534 ✅ Clicked at (699.0, 534.0) × 1 (delivery_mode=foreground).
+CU left 140 250 ✅ Clicked at (140.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 763 312 ✅ Clicked at (763.0, 312.0) × 1 (delivery_mode=foreground).
+CU left 852 414 ✅ Clicked at (852.0, 414.0) × 1 (delivery_mode=foreground).
+CU left 140 306 ✅ Clicked at (140.0, 306.0) × 1 (delivery_mode=foreground).
+PASS all loopback responses finished before exit 10
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 140 250 ✅ Clicked at (140.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 140 250 ✅ Clicked at (140.0, 250.0) × 1 (delivery_mode=foreground).
+PASS restart group line:2 and private event:43 exact anchors, one visit each
+PASS all loopback responses finished before exit 10

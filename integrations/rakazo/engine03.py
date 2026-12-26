@@ -103,7 +103,7 @@ def test(source):
             (source / 'ds-bot', [], [f'test/{t}.test.js' for t in (*TOOL_TESTS, 'at-menu', 'mentions',
                  'group-room-durability-stop', 'group-room-durability-cancel',
                  'text-annotation', 'voice', 'speech-playback', 'message-jump',
-                 'notify', 'sections', 'shortcuts-model', 'sidebar-approval-status')]),
+                 'notify', 'sections', 'team-core', 'shared-map', 'shortcuts-model', 'sidebar-approval-status')]),
         ):
             with TemporaryDirectory(prefix='hive-engine-') as home:
                 subprocess.run(['node', *opts, '--test', '--test-concurrency=4', '--test-force-exit',

@@ -397,6 +397,8 @@ def build(source,desktop,out,*,engine03=False):
         message_pins.apply(source / 'ds-bot/src/client', change)
         import speech_patch
         speech_patch.apply(source / 'ds-bot/src/client', change)
+        import unread_patch
+        unread_patch.apply(source / 'ds-bot/src/client', change)
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:

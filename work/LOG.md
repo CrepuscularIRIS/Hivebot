@@ -3332,3 +3332,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 基于[选段与朗读 #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) 992341c6，分支 codex/rakazo-unread-from。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。Rakazo 的分隔线源码对照私聊与群聊各 768 种组合。首次构建因生成代码多余括号与重复导入停止。修正后补齐测试窗口管理器，完成桌面回放。实测发现手动已读还需推进后台回复的已读位置，接入 DS-Bot 原有轮次记录。最终构建应用 252 通过、Windows 专项跳过 1，DS 465 通过。Linux 浅色、深色、动态列表、审批四条空 HOME 回放通过。相同提问定位到第二条后的回复，重启恢复群聊 line:2 和私聊 event:43，已拒绝的电脑请求未重放。见[试用、回放与回退](p10-product-polish/unread-from/README.md)。仍需验证多端、长历史和 Windows 实机。原表 17 项部分验证，71 项待核。
 
 [逐条未读草稿 PR #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/101/checks) · [实现 fa0dee46](https://github.com/CrepuscularIRIS/Hivebot/commit/fa0dee46d61387af0a7aa032302e3aae65a47876)
+
+### 2026-12-26 · M3 / M5 · 回复转私有页面与本机分享
+
+基于[逐条未读 #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) 9aff280d，分支 codex/rakazo-reply-pages。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次构建因原生 select 未过 DS-Bot 架构检查，改用 SelectMenu。Rakazo 标题对照发现表情按 UTF-16 长度被重复计数，修正后 13 个样例一致。早期群聊回放关窗时中断后台响应，另一次弹窗动画期间点击未命中。增加响应完成检查、等待控件稳定和关窗断言后重跑。应用 252 通过、Windows 专项跳过 1，DS 466 通过，迁移单测 50 通过，文档测试 42 通过。四次 Linux 隔离桌面实走覆盖浅色私聊、深色群聊、逐条未读和审批拒绝。验证取消、三条数据的柱图、撤权 404、换链、编辑撤权、重启、还原 v1 为 v3、保留 v2、删除和中文全局检索。见[复现、试用与回退](p10-product-polish/reply-pages/README.md)。页面相关 30 条接口中 7 条有部分本机证据，未覆盖远端授权、多人审阅和 Windows 实机。上游 88 项中 19 项部分验证，69 项待核。

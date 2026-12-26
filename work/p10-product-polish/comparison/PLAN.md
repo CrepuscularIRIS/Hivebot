@@ -4,7 +4,7 @@
 
 **M1 · 未读起点**　[私聊与群聊逐条标记](../unread-from/README.md)。聊天中标记后本次访问保留未读，重新进入时使用 DS-Bot 的新消息分隔线。继续核对长历史、跨端、托盘计数和隐藏消息。
 
-**下一项 · 从回复创建页面**　[上游入口与确认框](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/chat/message-hover-actions.tsx#L106-L136)要求确认后建立私有页面并打开分享面板。[上游存储](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/api/src/content/reply-page.ts#L47-L96)以读者为所有者，复制可读的文字和图表，保留 v1，隔离源会话。按此验收取消、不可见回复、无有效内容、超限处理、重启和权限。收藏摘录不计入页面验收。
+**M3 / M5 · [从回复创建私有页面](../reply-pages/README.md)**　[上游入口与确认框](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/chat/message-hover-actions.tsx#L106-L136)要求确认后建立私有页面并打开分享面板。[上游存储](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/api/src/content/reply-page.ts#L47-L96)以读者为所有者，复制可读的文字和图表，保留 v1，隔离源会话。按此验收取消、不可见回复、无有效内容、超限处理、重启和权限。收藏摘录不计入页面验收。已按 [30 条页面接口](../reply-pages/routes.tsv)分别追踪本机行为与缺项。下一步核对会话内页面固定、引用、按 Bot 与群筛选，跨用户授权和审阅另测。
 
 **M1 / M2 · 选段、收藏和朗读**　[操作、测试与回退](../message-speech/README.md)。选段按 Ctrl+L 放入原生引用栏，支持本机收藏。支持单条朗读和私聊按 Bot 开启自动朗读。企业语音配置、真实通话争用、后台送达和跨设备同步待核。
 

@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[从指定消息标为未读](work/p10-product-polish/unread-from/README.md)。在回复的「更多」菜单选择起点，切回会话时从「新消息」分隔线继续读。右键侧栏会话可直接标为已读。
+**Linux 当前试用版**　[把回复存成私有页面](work/p10-product-polish/reply-pages/README.md)。在私聊或群聊的 Bot 回复旁选「更多 → 创建私有页面」。可编辑、固定到侧栏、搜索标题和恢复旧版。分享需单独开启，链接仅限本机，退出主机后失效。
+
+**未读**　[从指定消息标为未读](work/p10-product-polish/unread-from/README.md)。在回复的「更多」菜单选择起点，切回会话时从「新消息」分隔线继续读。右键侧栏会话可直接标为已读。
 
 **引用与朗读**　[选段引用、收藏和朗读](work/p10-product-polish/message-speech/README.md)。选中原文按 Ctrl+L 插入引用。Bot 回复的「更多」菜单可朗读，右键 Bot 可选自动朗读新回复。Ubuntu 本机朗读需要 espeak-ng。
 

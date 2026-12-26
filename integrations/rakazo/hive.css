@@ -70,3 +70,14 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-steps :is([data-step=current],[data-step=checking]){background:var(--bt-accent)}
 .hv-steps [data-step=paused]{background:var(--bt-star)}
 .bt-panel-view[data-hv-room-approval] .bt-member-cards .hv-room-access{display:none}
+.hv-held,.hv-later-head,.bt-tag.hv-woke{display:flex;align-items:center;gap:6px;min-width:0}
+.hv-held>.bt-row{flex:1;min-width:0;padding:6px}
+.hv-held>.bt-soft{flex:none}
+.bt-tag.hv-woke{color:var(--bt-accent);gap:3px;flex:none}
+.hv-woke svg{width:12px;height:12px}
+.bt-palette.hv-later{width:min(360px,92vw);padding:10px;box-sizing:border-box;max-height:90vh;overflow:auto}
+.hv-later-head{padding:3px 4px 10px 10px;gap:9px;color:var(--bt-ink)}
+.hv-later-head>svg{width:18px;height:18px;flex:none}
+.hv-later-head>.bt-row-title{flex:1;font-size:13px;color:var(--bt-ink-2)}
+.hv-later>.bt-row{justify-content:space-between;padding:10px 12px}
+.hv-later>.bt-hint{padding:10px 12px 4px}

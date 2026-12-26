@@ -4,7 +4,7 @@
 
 [Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
 
-**当前 Linux 试用入口**　[群里点名和文件交付](group-cu/README.md)。hivebot-group-cu 复用同一 DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Pstack v1。仅测试时使用本机 litellm/ui-replay，接收方自备模型。[hivebot-agent-cu](agent-cu/README.md) 保留供回退。
+**当前 Linux 试用入口**　[会话管理、稍后提醒和搜索](inbox/README.md)。hivebot-inbox 采用同一 DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Pstack v1。测试用本机 litellm/ui-replay，试用时接收方自备模型。[hivebot-group-cu](group-cu/README.md) 保留供回退。
 
 **停止操作**　[群内停止、审批撤销与重启复验](stop/README.md)沿用同一 Linux 试用版。
 

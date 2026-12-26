@@ -68,7 +68,10 @@ export function Activity({ order, main, rowProps, markedUnread, renderSidebarEnt
   const titles = [label('Needs you', '等你处理'), t('Working'), t('Task board'), t('Unread activity')]
   return h('div', { className: 'bt-list hv-activity', 'aria-label': label('Activity', '动态') },
     sections.every(s => !s.length) ? h('div', { className: 'hv-empty', role: 'status' },
-      label('All caught up', '已全部处理')) : null,
+      roster.inbox?.count > 0
+        ? h('button', { type:'button', className:'bt-soft bt-soft-sm', onClick:() => rowProps.actions.openInbox() },
+            label('Open inbox', '查看收件箱'), ' · ', roster.inbox.count)
+        : label('No activity to show', '暂无动态')) : null,
     sections.map((s, i) => !s.length ? null : h('div', { key: i, className: 'hv-group', 'data-state': i },
       h('strong', null, titles[i], h('span', null, s.length)),
       s.map(e => h('div', { key:e.kind+e.item.id },

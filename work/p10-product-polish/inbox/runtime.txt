@@ -1,0 +1,11 @@
+0b989b9e71d26b11285ba76cda766a2afdb593fbe03928175050de17119a1762  resources/app/src/shelf.mjs
+3563c8c5633fe508ccd397266e1cea94c60847a83ab918e1e0defe382e7be7c8  resources/app/src/hive-local.mjs
+090806053cb54c561172b0e8399c01e6145cb548797eba5f404328445081a9f4  resources/app/node_modules/ds-bot/src/host/groups.js
+2a6bc7fb72303d2e4832fa696b081c1c7c5273f17c9d62b5824aff48d13a8682  resources/app/node_modules/ds-bot/src/host/roster.js
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+de19c6364861692add77599b0ebdaff65cb37bcff0c88d8bd04656b3d2a94f5d  resources/app/ui/dist/index.html
+6e7940cf1af48d52ad1d1c6d885b64e018ba30ebf7e6658efcc0c1ddf5765888  resources/app/ui/dist/assets/index-KqsYCKeC.js
+e964586ddd5d1dd58d31f6f54279b593c1da202e5901f2c432d3078b1cf20db2  resources/app/ui/dist/assets/context-menu-Bv8mZXFh.js
+5285ebb700e2bf04beaa22dc876c782a471596961950cde83e1c7a9f636a4762  resources/app/ui/dist/assets/member-status-UGrYBjPG.js
+876d8981cd6db2a09885d434f2ab38d1e085756f6819edb3b39ec3920c00eb4c  resources/app/ui/dist/assets/inbox-CE4zYWlJ.js
+b1a8d3629fb7f347854c7bdaa05457ddfcf69ee28d3f88151575676b953b4ff6  resources/app/ui/dist/assets/composer-menus-1q3_YH0v.js

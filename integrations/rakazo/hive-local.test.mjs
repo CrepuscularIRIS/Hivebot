@@ -32,13 +32,13 @@ test('passive frames cannot refresh a lease. Input refreshes it, release is imme
   assert.equal(active('release'),false)
   assert.equal(active('text'),false)
 })
-test('snooze expires, archive persists, pending requests override both',()=>{
+test('legacy sidebar allows pending requests, keeps wake markers for the modern client',()=>{
   const entries=[{kind:'bot',item:{id:'a'}},{kind:'room',item:{id:'b'}}]
   const rows=update(update({},'bot:a','hour',1),'room:b','archive',1)
   assert.deepEqual(visible(entries,rows,[],2),[])
   assert.deepEqual(visible(entries,rows,[{roomId:'b'},{botId:'a'}],2),entries)
   assert.deepEqual(visible(entries,rows,[],3600001),[entries[0]])
-  assert.deepEqual(update(rows,'room:b','restore',3600001),{})
+  assert.deepEqual(update(rows,'room:b','restore',3600001),{'bot:a':3600001})
   assert.throws(()=>update(rows,'agent:c','archive'))
   assert.throws(()=>update(rows,'bot:b','delete'))
 })

@@ -3306,3 +3306,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 跨分组置顶
 
 从[会话管理 #96](https://github.com/CrepuscularIRIS/Hivebot/pull/96) 985dcb30 分出 codex/rakazo-sidebar。npm latest 仍是 DSH 0.3.0-rc.5。沿用 DS-Bot 0.4.15 和 Pstack v1。上游函数对照每个桌面入口 128 组置顶与折叠组合，另查 50 组前后插入。Linux 真窗口复现拖动后未收到 drop，改为跟踪侧栏内部指针。前台拖动、Esc 取消、Alt 调序、Ctrl 数字、空组移入移出、重启与恢复原组均已复验。审批拒绝与稍后提醒复跑通过。[截图、失败记录、重放和回退](p10-product-polish/sidebar/README.md)。普通行手动排序、拖动入群、跨端同步和 Windows 桌面仍待验。14 项部分验证，74 项待核。
+
+[侧栏草稿 PR #97](https://github.com/CrepuscularIRIS/Hivebot/pull/97) · 实现 811afc38 · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/51936611133)通过。真实窗口证据限 Linux，未完成 Windows 安装或外组签收。

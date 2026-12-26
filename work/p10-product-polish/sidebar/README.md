@@ -55,3 +55,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 ```
 
 **未覆盖**　普通行组内手动排序、拖 Bot 到群聊添加成员、远端 bots.reorder 与跨端冲突、触摸和 Windows 桌面。chat-organize 仍为部分验证。
+
+[草稿 PR #97](https://github.com/CrepuscularIRIS/Hivebot/pull/97) · [实现 811afc38 的自动检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/51936611133)。Ubuntu 与 Windows 契约检查均通过，Windows 仍需干净机器安装和桌面复验。

@@ -57,3 +57,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/unread" unread
 bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 (cd "$p/reply-pages" && sha256sum -c SHA256SUMS)
 ```
+
+[私有页面草稿 PR #102](https://github.com/CrepuscularIRIS/Hivebot/pull/102) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/102/checks) · [实现 8a646da3](https://github.com/CrepuscularIRIS/Hivebot/commit/8a646da3fd4ae0f94ab453b9a0d82645b81fd846)

@@ -83,3 +83,5 @@ python -B "$d/reference.py" "$RAKAZO" "$app"
 ## 回退
 
 退出新版，保留安装与账户数据，启动 #120 的 `hivebot/integrations/rakazo/local-start.sh`。两个 0.3 版默认共用 `$HOME/.local/share/hivebot-local-03`。旧版可读普通 PNG 标注副本，无法继续编辑尚未发送的标记。建议先用独立测试账户复现。继续回退到 #119 或更早版本会失去图片跳过功能，请遵守[旧版安全回退步骤](../skip-image/README.md#回退)。
+
+[相册和标注草稿 PR #121](https://github.com/CrepuscularIRIS/Hivebot/pull/121) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/121/checks) · [实现 f3a01cdd](https://github.com/CrepuscularIRIS/Hivebot/commit/f3a01cdd2aa42a86ff533270edf63b5dd331bab3)

@@ -7,9 +7,10 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     host = client.parent / 'host'
-    for name in ('event-source.mjs','event-only.mjs','routine-events.mjs'):
+    for name in ('file-watch.mjs','event-source.mjs','event-only.mjs','routine-events.mjs'):
         shutil.copy(HERE / name, host)
     shutil.copy(HERE / 'routine-event-ui.js', client)
+    shutil.copy(HERE / 'file-watch-ui.js', client)
     change(host / 'plugins/index.js',
            ("  rt.plugins = {", """  // Only already activated, non-slot MCP servers available to this bot.
   // The private config stays inside the host. Recheck it before every fetch.
@@ -130,10 +131,11 @@ def apply(client, change):
            ("const soonest = [...tasks].sort", "const soonest = tasks.filter(t=>t.kind!=='event').sort"))
     change(client / 'schedules.js',
            ("  switch (task.kind) {", """  switch (task.kind) {
-    case 'event':return routineLabel('MCP event only','仅 MCP 事件')"""),
+    case 'event':return task.trigger==='files'?routineLabel('File changes','文件变化'):routineLabel('MCP event only','仅 MCP 事件')"""),
            ("export const nextText = (task) => {", """export const nextText = (task) => {
   if(task.kind==='event'&&task.status==='active')return routineLabel('No timer','无定时计划')"""),
-           ("import { BotAvatar,", """import {NewEvent} from './routine-event-ui.js'
+           ("import { BotAvatar,", """import {NewFiles} from './file-watch-ui.js'
+import {NewEvent} from './routine-event-ui.js'
 import {RoutineTools,editRoutine,hasRoutines,Zone,localAt,label as routineLabel} from './routine-ui.js'
 import { BotAvatar,"""),
            ("  isScript && expanded ? h('div',", """  expanded && !isScript && !readOnly && hasRoutines(actions)
@@ -142,7 +144,7 @@ import { BotAvatar,"""),
            ("function TaskForm({ roster, actions, start,", "function TaskForm({ roster, actions, start, entry,"),
            ("  const [title, setTitle] = useState('')", "  const [title, setTitle] = useState(entry?.title??'')"),
            ("  const [prompt, setPrompt] = useState('')", "  const [prompt, setPrompt] = useState(entry?.prompt??'')"),
-           ("  const [kind, setKind] = useState(() => (!canPrompt && canScript ? 'every' : 'daily'))", """  const initial=entry?.kind==='after'?'at':entry?.kind
+           ("  const [kind, setKind] = useState(() => (!canPrompt && canScript ? 'every' : 'daily'))", """  const initial=entry?.trigger==='files'?'files':entry?.kind==='after'?'at':entry?.kind
   const [kind,setKind]=useState(initial??(!canPrompt&&canScript?'every':'daily'))
   const [zone,setZone]=useState(entry?.timeZone??localZone())
   const [expression,setExpression]=useState(entry?.expression??'0 9 * * 1-5')
@@ -150,7 +152,9 @@ import { BotAvatar,"""),
   const [draft,setDraft]=useState(null)
   const eventBot=roster.bots.find(bot=>bot.id===target)
   const eventChoice=['event',routineLabel('MCP event','MCP 事件')]
-  const choices=initial==='event'?[eventChoice]:custom?[...KINDS,['cron','Cron'],...(!entry&&eventBot?[eventChoice]:[]),...(initial==='rrule'?[['rrule','Custom schedule']]:[])]:KINDS"""),
+  const fileChoice=['files',routineLabel('Files','文件')]
+  const byChange=kind==='files'||kind==='event'
+  const choices=initial==='files'?[fileChoice]:initial==='event'?[eventChoice]:custom?[...KINDS,['cron','Cron'],...(!entry&&eventBot?[eventChoice,fileChoice]:[]),...(initial==='rrule'?[['rrule','Custom schedule']]:[])]:KINDS"""),
            ("useState(inAnHour)", "useState(()=>entry?.scheduledAt?localAt(entry.scheduledAt):inAnHour())"),
            ("useState('09:00')", "useState(entry?.time?.slice(0,5)??'09:00')"),
            ("useState([1, 2, 3, 4, 5])", "useState(entry?.weekdays??[1, 2, 3, 4, 5])"),
@@ -160,21 +164,21 @@ import { BotAvatar,"""),
   const initialKey=useRef(timingKey)
   const validAt ="""),
            ("  const timing = () => {", """  const timing = () => {
-    if(kind==='event')return {kind}
+    if(byChange)return {kind}
     if(kind==='cron')return {kind,expression,timeZone:zone.trim()}
     if(kind==='rrule')return null"""),
            ("return { kind, time, timeZone: localZone(),", "return { kind, time, timeZone: zone.trim(),"),
-           ("    void actions.scheduleCreate(payload)", """    if(kind==='event'&&!entry){
+           ("    void actions.scheduleCreate(payload)", """    if(byChange&&!entry){
       setBusy(false)
       if(custom&&eventBot)setDraft({id:'event-'+crypto.randomUUID(),botId:target,title:title.trim(),prompt:prompt.trim()})
       return
     }
     const request=entry?editRoutine(actions,entry,payload,kind!=='rrule'&&timingKey!==initialKey.current):actions.scheduleCreate(payload)
     void request"""),
-           ("    setMode(nextMode)", """    if(nextMode==='script'&&['event','cron'].includes(kind))setKind('every')
+           ("    setMode(nextMode)", """    if(nextMode==='script'&&['event','files','cron'].includes(kind))setKind('every')
     setMode(nextMode)"""),
            ("        onChange: setTarget,", """        onChange:id=>{
-          if(kind==='event'&&!roster.bots.some(b=>b.id===id))setKind('daily')
+          if(byChange&&!roster.bots.some(b=>b.id===id))setKind('daily')
           setTarget(id)
         },"""),
            ("        className: 'bt-task-bot',", "        className: 'bt-task-bot',disabled:!!entry,"),
@@ -182,13 +186,15 @@ import { BotAvatar,"""),
            ("        kind === 'at' ? h('input',", """        kind==='cron'?h('input',{className:'bt-input',value:expression,'aria-label':'Cron',placeholder:'0 9 * * 1-5',
           onChange:e=>setExpression(e.target.value)}):null,
         kind === 'at' ? h('input',"""),
-           ("    testResult ? h('div',", """    draft?h(NewEvent,{draft,actions,bot:eventBot,onDone,close:()=>setDraft(null)}):null,
-    kind==='event'?h('div',{className:'bt-set-row'},h('span',{className:'bt-set-hint'},
+           ("    testResult ? h('div',", """    draft?h(kind==='files'?NewFiles:NewEvent,{draft,actions,bot:eventBot,onDone,close:()=>setDraft(null)}):null,
+    byChange?h('div',{className:'bt-set-row'},h('span',{className:'bt-set-hint'},
+      kind==='files'?(entry?routineLabel('Review the selection after editing.','修改后，请重新确认监听范围。'):
+        routineLabel('Watch files or folders in this bot’s working folder.','监听当前 Bot 工作目录中的文件或文件夹。')):
       entry?routineLabel('After editing, review the event in MCP events.','修改后，请在 MCP 事件中重新确认。'):
       routineLabel('Runs only on a matching event. No timer.','只在事件匹配时运行，无定时计划。'))):null,
     custom&&['weekly','daily','cron'].includes(kind)?h(Zone,{zone,set:setZone}):null,
     testResult ? h('div',"""),
-           ("busy ? t('Creating…') : t('Create task')", """entry?(busy?routineLabel('Saving…','正在保存…'):routineLabel('Save changes','保存更改')):kind==='event'?routineLabel('Choose event','选择事件'):busy ? t('Creating…') : t('Create task')"""))
+           ("busy ? t('Creating…') : t('Create task')", """entry?(busy?routineLabel('Saving…','正在保存…'):routineLabel('Save changes','保存更改')):kind==='files'?routineLabel('Choose files','选择文件'):kind==='event'?routineLabel('Choose event','选择事件'):busy ? t('Creating…') : t('Create task')"""))
     # Classic DS-Bot uses its own menu/submit path. Keep the ordinary send code
     # responsible for uploads, quote rendering, failed sends and draft recovery.
     change(client.parents[2] / 'app/ui/src/composer-area.js',

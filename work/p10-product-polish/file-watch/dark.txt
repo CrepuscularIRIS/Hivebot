@@ -1,0 +1,38 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 1066 613 ✅ Clicked at (1066.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 1049 600 ✅ Clicked at (1049.0, 600.0) × 1 (delivery_mode=foreground).
+CU left 1048 724 ✅ Clicked at (1048.0, 724.0) × 1 (delivery_mode=foreground).
+CU left 675 378 ✅ Clicked at (675.0, 378.0) × 1 (delivery_mode=foreground).
+CU left 480 331 ✅ Clicked at (480.0, 331.0) × 1 (delivery_mode=foreground).
+CU left 441 331 ✅ Clicked at (441.0, 331.0) × 1 (delivery_mode=foreground).
+CU left 446 413 ✅ Clicked at (446.0, 413.0) × 1 (delivery_mode=foreground).
+CU left 849 648 ✅ Clicked at (849.0, 648.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 600 740 ✅ Clicked at (600.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 857 556 ✅ Clicked at (857.0, 556.0) × 1 (delivery_mode=foreground).
+PASS native folder and file selection, ignored link, 5 minute minimum, no old or unrelated delivery
+CU left 857 556 ✅ Clicked at (857.0, 556.0) × 1 (delivery_mode=foreground).
+CU left 857 560 ✅ Clicked at (857.0, 560.0) × 1 (delivery_mode=foreground).
+PASS missing directory reported without firing, restore kept the prior reading
+CU left 857 556 ✅ Clicked at (857.0, 556.0) × 1 (delivery_mode=foreground).
+CU left 885 226 ✅ Clicked at (885.0, 226.0) × 1 (delivery_mode=foreground).
+CU left 700 740 ✅ Clicked at (700.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1052 722 ✅ Clicked at (1052.0, 722.0) × 1 (delivery_mode=foreground).
+PASS one real DSH turn for added, changed and removed relative filenames, no content marker, receipt opened chat
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 600 740 ✅ Clicked at (600.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 857 613 ✅ Clicked at (857.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 775 613 ✅ Clicked at (775.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 446 413 ✅ Clicked at (446.0, 413.0) × 1 (delivery_mode=foreground).
+CU left 849 648 ✅ Clicked at (849.0, 648.0) × 1 (delivery_mode=foreground).
+CU left 600 740 ✅ Clicked at (600.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 885 283 ✅ Clicked at (885.0, 283.0) × 1 (delivery_mode=foreground).
+CU left 1052 672 ✅ Clicked at (1052.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1088 672 ✅ Clicked at (1088.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1078 672 ✅ Clicked at (1078.0, 672.0) × 1 (delivery_mode=foreground).
+PASS restart did not duplicate, revised selection and cadence, kept receipt, paused and removed

@@ -25,6 +25,7 @@ def stage(host, checkout):
                         'packages/adapters/src/mcp/mcp-request-protocol.ts',
                         'packages/adapters/src/mcp/mcp-param-headers.ts',
                         'packages/adapters/src/routines/routine-mcp-watch.ts',
+                        'packages/adapters/src/routines/routine-watch-reading.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
@@ -52,7 +53,7 @@ def stage(host, checkout):
             f'Rakazo https://github.com/elie222/rakazo/tree/{PIN}\n'
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
-            'Event protocol, discovery, filter and watch logic adapted from packages/adapters and core.\n'
+            'Event protocol, discovery, filter, file comparison and watch logic adapted from packages/adapters and core.\n'
             'local-day.js uses the unmodified upstream calendar date calculations.\n'
             'Hivebot records.js adds a Record details button to the desktop-only RecordEditor.\n'
             'The desktop supplies a local theme and a restricted set of host actions.\n'

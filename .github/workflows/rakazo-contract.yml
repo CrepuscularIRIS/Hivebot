@@ -61,7 +61,12 @@ jobs:
       - run: node --check work/p10-product-polish/collections/compare.mjs
       - run: node --check work/p10-product-polish/collections/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
-      - run: node --test integrations/rakazo/event-source.test.mjs integrations/rakazo/event-only.test.mjs
+      - run: node --check integrations/rakazo/file-watch-ui.js
+      - run: node --check integrations/rakazo/file-watch.mjs
+      - run: node --check work/p10-product-polish/file-watch/verify.mjs
+      - run: node --check work/p10-product-polish/file-watch/reference.mjs
+      - run: python -m py_compile work/p10-product-polish/file-watch/replay.py
+      - run: node --test integrations/rakazo/event-source.test.mjs integrations/rakazo/event-only.test.mjs integrations/rakazo/file-watch.test.mjs
       - run: python -m py_compile work/p10-product-polish/event-only/check.py work/p10-product-polish/event-only/reference.py work/p10-product-polish/event-only/upgrade.py
       - run: node --check work/p10-product-polish/event-only/verify.mjs
       - run: node --check work/p10-product-polish/event-only/boundary.mjs
@@ -89,6 +94,7 @@ jobs:
           node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/routine-events/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/routine-mentions/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/page-routines/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/collections/verify.mjs "$out/upstream/page-kit"

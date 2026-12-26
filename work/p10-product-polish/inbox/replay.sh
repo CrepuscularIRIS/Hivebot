@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == event-upgrade ]]; then
+  if [[ ${4:-} == file-watch ]]; then
+    python -uB "$here/../file-watch/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == event-upgrade ]]; then
     python -uB "$here/../event-only/upgrade.py" "$app" "$out" dark "$5"
   elif [[ ${4:-} == event-only ]]; then
     python -uB "$here/../event-only/check.py" "$app" "$out" "${@:5}"

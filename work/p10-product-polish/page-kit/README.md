@@ -66,3 +66,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 ```
 
 回退时退出所有试用窗口，运行 `"$old/hivebot/integrations/rakazo/local-start.sh"`。上一版将动态正文显示为文本，请勿在旧版分享或修改这类页面。重新启动新版可恢复交互和原有字段。升级测试只对临时数据库执行，保留原有页面历史，未改动日用数据。
+
+[动态页面草稿 PR #106](https://github.com/CrepuscularIRIS/Hivebot/pull/106) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/106/checks) · [实现 ff8a0597](https://github.com/CrepuscularIRIS/Hivebot/commit/ff8a0597fcecead6f8bbe64dfb581daf8cac300b)

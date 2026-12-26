@@ -3475,3 +3475,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 分页与越权反例通过。宿主 475 和客户端 252 项通过，Linux 跳过 1 项 Windows 专属检查。另有 Node 104、Python 5+2、文档 42 项通过。固定上游 550 RPC、88 个功能和 20 项路由差异复核一致。23 项部分覆盖、65 项待核。清空会话、完整特殊卡片、远端、真实服务和 Windows 桌面未验。
 
 [私聊与群聊导出草稿 PR #119](https://github.com/CrepuscularIRIS/Hivebot/pull/119) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/119/checks) · [实现 2c764ec2](https://github.com/CrepuscularIRIS/Hivebot/commit/2c764ec22b479929d9834b73856f5a5f0251dbb1)
+
+### 2026-12-26 · M3 在后续对话跳过已发送的图片
+
+- [安装、演示、运行证据与安全回退](p10-product-polish/skip-image/README.md)。基于 #119，沿用 DS-Bot 0.4.15、Pstack v1 和 DSH 0.3.0-rc.5（npm latest）。从 Rakazo ed5775f 构建筛选与跳过标记。DS-Bot 私聊和群聊保留原图，Hivebot 在发送模型请求前按消息与附件过滤。旧版无法执行跳过，回退时不要继续在真实历史上发消息或运行自动任务。
+- 隔离检查拒绝 11 种异常配置。空 HOME、双 Xvfb、CuaDriver 和 Playwright 实走，本地模拟模型收到的图片从两张变成一张，重启、同图重发与升级前已有消息分别核对。真实 PNG 保存后字节一致，粘贴和拖放使用合成事件。#119 关闭预览后焦点丢失，延迟卸载仍未解决。跟踪显示弹窗先拿到焦点，最终在打开时记录缩略图并在关闭后恢复。首次接入漏了无事件参数的调用，修正后原版上传和重试用例通过。
+- Linux 宿主 476 项、客户端 252 项通过，跳过 1 项 Windows 特有检查。另有 Node 106 项、Python 5+2 项、文档 42 项通过。固定提交 550 RPC、88 项功能与 20 项差异核对。26 项部分覆盖、62 项待核。外部网关、跨端、来源缺失的旧群聊、附件上限与 Windows 桌面待验。

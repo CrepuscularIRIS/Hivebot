@@ -1,0 +1,16 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Compare samples images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 0 blue headers 0
+Direct followup images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 0 blue headers 0
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Group samples images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 1 blue headers 1
+Group followup images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 1 blue headers 1
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+After restart images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 0 blue headers 0
+Second upload images ['9c334dd0c37b', 'c8a9447fc091', '9c334dd0c37b'] skipped 0 amber headers 0 blue headers 0
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Group restart images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 1 blue headers 1
+PASS restart and new copy of same bytes is independently visible

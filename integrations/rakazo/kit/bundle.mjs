@@ -81,6 +81,9 @@ writeFileSync('chat-markdown.ts',[
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export * from './event-entry.ts'",
   "export * from './chat-markdown.ts'",
+  "export {skippedImageMarker} from './packages/core/src/messages/attachments.prompt.ts'",
+  "import {isModelImageBlock} from './packages/contracts/src/threads/message-blocks.ts'",
+  extract(readFileSync('packages/core/src/messages/attachments.ts','utf8'),'export function skippableMessageImages','export function attachmentKindForMimeType'),
   'export const DEFAULT_CALENDAR_FIELDS = '+fields[1],
   "export {buildComposerMentionOptions, resolveComposerSendPlan} from './packages/core/src/composer/composer-mentions.ts'",
   "export {routineRunAt,routineRunLateness,formatCompactDuration,routineHistoryPage} from './packages/core/src/routines/routine-runs.ts'",
@@ -95,7 +98,7 @@ const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {checkPageSource} from './packages/page-kit/src/validate.ts'",
   "export {pageViewerDocument,pageStateRequest,pageAskRequest,pageRoutineActionRequest} from './packages/core/src/computers/artifact-sandbox.ts'",
   "export {PageStateSchema,pageStateBytes} from './packages/contracts/src/artifacts/page-reader-state.ts'",
-].join('\n')},format:'cjs',platform:'node',target:'node24',outfile:file('compiler.cjs')})
+].join('\n'),loader:'ts'},format:'cjs',platform:'node',target:'node24',outfile:file('compiler.cjs')})
 const compiler=createRequire(import.meta.url)(file('compiler.cjs'))
 const fixture='export default function Plan(){const [n,set]=usePageState("count",0);return <Page title="Plan"><Button label="Ask" onClick={()=>askBot("Next?").then(()=>set(n+1))}/></Page>}'
 const checked=compiler.checkPageSource(fixture)

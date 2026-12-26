@@ -68,6 +68,7 @@ def stage(host, checkout):
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
             'Chat Markdown and filenames from apps/api/src/threads/chat-export.ts with local history instead of Prisma.\n'
+            'Image skip selection and model marker from packages/core/src/messages/attachments and attachments.prompt.\n'
             'Event protocol, discovery, filter, file comparison and watch logic adapted from packages/adapters and core.\n'
             'HTTPS and restock checks use Rakazo web/network adapters, routine comparators and parsers.\n'
             'Hivebot replaces server logging, rejects TLS overrides and omits credentialed requests.\n'

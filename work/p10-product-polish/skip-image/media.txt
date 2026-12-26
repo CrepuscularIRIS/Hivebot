@@ -1,0 +1,20 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 273 ✅ Clicked at (134.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 438 752 ✅ Clicked at (438.0, 752.0) × 1 (delivery_mode=foreground).
+focus [['BUTTON.dsb-attach-thumb-btn', 'DIV.bt-ui-dialog dsb-lightbox', 'BUTTON.dsb-lightbox-close', 'BUTTON.dsb-attach-thumb-btn'], 'dsb-attach-thumb-btn']
+PASS 600x1200 preview in viewport, Escape closes. Focus returned: True
+CU left 438 752 ✅ Clicked at (438.0, 752.0) × 1 (delivery_mode=foreground).
+CU left 1221 34 ✅ Clicked at (1221.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original PNG saved byte for byte
+CU left 453 738 ✅ Clicked at (453.0, 738.0) × 1 (delivery_mode=foreground).
+CU left 453 738 ✅ Clicked at (453.0, 738.0) × 1 (delivery_mode=foreground).
+PASS synthetic paste and remove
+CU left 453 738 ✅ Clicked at (453.0, 738.0) × 1 (delivery_mode=foreground).
+PASS synthetic drop and remove
+PASS 17 MiB rejected
+PASS no unsent attachment after restart, no image sent to model

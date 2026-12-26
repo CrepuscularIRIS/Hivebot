@@ -39,7 +39,7 @@ app="$HOME/.local/opt/hivebot-inbox"
 
 [20 个相关 RPC](routes.tsv) 对应[全量 550 个 RPC](../rakazo/rpc.tsv)中的会话管理操作。证据列表示本地对应行为，短横线表示待验证。以上均未在远端执行。
 
-[排序反例](origin.txt)给出两个会话。Recent 最近更新且未分组，Pinned 属于 Projects 且已置顶。[Rakazo](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/core/src/bots/bot-sections.ts#L13-L55) 会先列 Pinned。[DS-Bot](https://github.com/Fei-Craft/DS-Bot/blob/e818174f1d48b06150989ee21239c2ed5bf05e66/ds-bot/src/client/shortcuts-model.js#L844-L879) 先列未分组的 Recent。本轮筛掉稍后提醒和本机归档项，其余沿用原生顺序。跨分组置顶、拖拽和快捷键需一起复查。
+[排序反例](origin.txt)给出两个会话。Recent 最近更新且未分组，Pinned 属于 Projects 且已置顶。[Rakazo](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/core/src/bots/bot-sections.ts#L13-L55) 会先列 Pinned。[DS-Bot](https://github.com/Fei-Craft/DS-Bot/blob/e818174f1d48b06150989ee21239c2ed5bf05e66/ds-bot/src/client/shortcuts-model.js#L844-L879) 先列未分组的 Recent。本轮筛掉稍后提醒和本机归档项，其余沿用原生顺序。后续 [hivebot-sidebar](../sidebar/README.md) 单独处理跨分组置顶、拖拽和快捷键。
 
 ## 复现与回退
 

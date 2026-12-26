@@ -1,0 +1,22 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU right 138 289 ✅ Clicked at (138.0, 289.0) × 1 (delivery_mode=foreground).
+CU left 269 311 ✅ Clicked at (269.0, 311.0) × 1 (delivery_mode=foreground).
+CU right 138 382 ✅ Clicked at (138.0, 382.0) × 1 (delivery_mode=foreground).
+CU left 269 371 ✅ Clicked at (269.0, 371.0) × 1 (delivery_mode=foreground).
+CU left 134 300 ✅ Clicked at (134.0, 300.0) × 1 (delivery_mode=foreground).
+PASS global pins stay visible outside a collapsed section and an empty section Atlas Nova
+CU left 134 250 Dragged (left) to pid 662810 from (134, 250) to (134, 173) in 840ms / 28 steps (delivery_m
+PASS native CU drag between pins from different sections Nova Atlas
+PASS visible insertion line, Escape clears the drag without moving rows
+CU left 134 194 Dragged (left) to pid 662810 from (134, 194) to (134, 329) in 840ms / 28 steps (delivery_m
+PASS Alt+Down, Alt+Up and no reassignment on pinned drop over a section
+PASS Ctrl+2/3/4 matches displayed order and skips the folded row
+CU left 134 138 ✅ Clicked at (134.0, 138.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 216 ✅ Clicked at (265.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 134 244 ✅ Clicked at (134.0, 244.0) × 1 (delivery_mode=foreground).
+PASS restart preserved order, fold, shortcut and both origins, unpin returned Nova to Design
+CU left 134 472 Dragged (left) to pid 668222 from (134, 472) to (134, 386) in 840ms / 28 steps (delivery_m
+CU left 138 439 Dragged (left) to pid 668222 from (138, 439) to (134, 474) in 840ms / 28 steps (delivery_m
+PASS unpinned drag into an empty section and back to Unassigned

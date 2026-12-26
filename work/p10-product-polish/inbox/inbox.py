@@ -22,7 +22,7 @@ def row(p, name):
     )
 
 
-def click(p, target, button="left"):
+def click(p, target, button="left", drag_to=None):
     target.scroll_into_view_if_needed()
     p.wait_for_timeout(340)
     box = target.bounding_box()
@@ -30,6 +30,10 @@ def click(p, target, button="left"):
         str(round(box[axis] + box[dim] / 2))
         for axis, dim in (("x", "width"), ("y", "height"))
     )
+    end = []
+    if drag_to:
+        dest = drag_to.bounding_box()
+        end = [str(round(dest["x"] + dest["width"] / 2)), str(round(dest["y"] + 6))]
     home = target_home
     subprocess.run(
         [
@@ -40,6 +44,7 @@ def click(p, target, button="left"):
             button,
             x,
             y,
+            *end,
         ],
         check=True,
         timeout=20,
@@ -357,11 +362,12 @@ def after_denial(p, root):
     print("PASS no approval replay after restart, explicit unsnooze restored River")
 
 
-if sys.argv[3:] == ["approval"]:
-    cu.exercise = checked(waiting)
-    cu.restart = checked(after_denial)
-else:
-    cu.Model = h.Replay
-    cu.exercise = checked(first)
-    cu.restart = checked(again)
-cu.main()
+if __name__ == "__main__":
+    if sys.argv[3:] == ["approval"]:
+        cu.exercise = checked(waiting)
+        cu.restart = checked(after_denial)
+    else:
+        cu.Model = h.Replay
+        cu.exercise = checked(first)
+        cu.restart = checked(again)
+    cu.main()

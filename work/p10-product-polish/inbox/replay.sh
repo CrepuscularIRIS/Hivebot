@@ -13,7 +13,11 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  python -uB "$here/inbox.py" "$app" "$out" "${@:4}"
+  if [[ ${4:-} == sidebar ]]; then
+    python -uB "$here/../sidebar/replay.py" "$app" "$out"
+  else
+    python -uB "$here/inbox.py" "$app" "$out" "${@:4}"
+  fi
   exit
 fi
 mkdir "$out"

@@ -75,3 +75,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/live" routine-mentions
 本机 localStorage 的 `hivebot:task-picks:v1:<chat>` 只记录任务编号、版本摘要和可空请求号。没有保存确认、指令、正文、附件或密钥。写入前比较旧值，无法保证多个窗口同时写入的原子性。存储不可用时停止新的任务投递。核对按原聊天、任务次序、版本及请求号查本机记录。手机和页面不可调用。
 
 回退前先在原聊天核对未决回执并记录结果，暂停测试任务，完全退出应用并备份个人数据目录。运行 `"$HOME/.local/opt/hivebot-transcript-v2/hivebot/integrations/rakazo/local-start.sh"`。旧版忽略新增的本机提醒，不能撤销已完成的投递。不要为清理提示删除整个用户目录。实测回退覆盖已核对的临时团队，未覆盖执行到一半的强制降级。
+
+[发送恢复草稿 PR #134](https://github.com/CrepuscularIRIS/Hivebot/pull/134) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/134/checks) · [实现 76ad406d](https://github.com/CrepuscularIRIS/Hivebot/commit/76ad406d58e7ccd48f42993621ea7ff051547bcb)

@@ -6,7 +6,7 @@ botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
 bots.archive	Hivebot local archive	shelves.png	服务端运行、计划、权限
 bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
 bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
-bots.reorder	DS-Bot sidebar-order	origin.txt	跨分组置顶、拖拽及按键
+bots.reorder	DS-Bot pin-order + Hivebot	../sidebar/origin.txt	非置顶手动排序、服务端同步
 bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
 bots.update	DS-Bot setFlags	pin.png	仅核置顶，其他字段及服务端待核
 groups.archive	Hivebot local archive	-	群归档生命周期

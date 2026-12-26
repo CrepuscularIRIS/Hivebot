@@ -1,0 +1,5 @@
+PASS localDesk embedded [ 'Recent', 'Pinned' ] desktop [ 'Pinned', 'Recent' ]
+PASS localDesk 128 pin / fold combinations with orphan and unassigned chats
+PASS rakazo embedded [ 'Recent', 'Pinned' ] desktop [ 'Pinned', 'Recent' ]
+PASS rakazo 128 pin / fold combinations with orphan and unassigned chats
+PASS 50 pinned before/after cases including self drops and adjacent no-ops

@@ -3302,3 +3302,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 会话稍后提醒与收件箱
 
 从[停止与恢复 #95](https://github.com/CrepuscularIRIS/Hivebot/pull/95) dfec1793 分出 codex/rakazo-inbox。沿用 rc.5 和 Pstack。普通 Bot 和群的右键菜单接入稍后提醒与本机归档。收件箱保留审批，修复空动态误报已处理和无关的连接器表单仍加载。三时区直接对照上游 84 个时间样例，另留跨分组置顶顺序差异。[操作、脚本、桌面证据、接口范围与回退](p10-product-polish/inbox/README.md)。只验 Linux，远程同步、真实模型和 Windows 桌面待验。
+
+### 2026-12-26 · M1 · 跨分组置顶
+
+从[会话管理 #96](https://github.com/CrepuscularIRIS/Hivebot/pull/96) 985dcb30 分出 codex/rakazo-sidebar。npm latest 仍是 DSH 0.3.0-rc.5。沿用 DS-Bot 0.4.15 和 Pstack v1。上游函数对照每个桌面入口 128 组置顶与折叠组合，另查 50 组前后插入。Linux 真窗口复现拖动后未收到 drop，改为跟踪侧栏内部指针。前台拖动、Esc 取消、Alt 调序、Ctrl 数字、空组移入移出、重启与恢复原组均已复验。审批拒绝与稍后提醒复跑通过。[截图、失败记录、重放和回退](p10-product-polish/sidebar/README.md)。普通行手动排序、拖动入群、跨端同步和 Windows 桌面仍待验。14 项部分验证，74 项待核。

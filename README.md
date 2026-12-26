@@ -1,6 +1,6 @@
 # Hivebot
 
-**Linux 当前试用版**　[启动、会话管理与回退](work/p10-product-polish/inbox/README.md)。右键普通 Bot 或群可设置稍后提醒，提前查看不会改动提醒时间。收件箱仍可处理审批。本机归档只整理当前侧栏。
+**Linux 当前试用版**　[启动、跨分组置顶与回退](work/p10-product-polish/sidebar/README.md)。置顶后可拖动排序，取消置顶会回到原分组。[稍后提醒与本机归档](work/p10-product-polish/inbox/README.md)继续可用。右键普通 Bot 或群可设置稍后提醒，提前查看不会改动提醒时间。收件箱仍可处理审批。本机归档只整理当前侧栏。
 
 **群里派活**　[点名成员、查看审批、打开交付文件](work/p10-product-polish/group-cu/README.md)。试用版在群内输入 `请@小` 可以直接选人。Linux 实测包括两名成员交回同名文件后重启核对。
 

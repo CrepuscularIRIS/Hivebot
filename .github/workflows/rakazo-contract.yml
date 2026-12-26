@@ -27,6 +27,10 @@ jobs:
       - run: node --check work/p10-product-polish/inbox/compare.mjs
       - run: node --check integrations/rakazo/hive-inbox.js
       - run: node --test integrations/rakazo/inbox.test.mjs
+      - run: node --test integrations/rakazo/sidebar-groups.test.mjs
+      - run: node --check integrations/rakazo/sidebar-pointer.mjs
+      - run: node --check work/p10-product-polish/sidebar/compare.mjs
+      - run: python -m py_compile integrations/rakazo/sidebar.py work/p10-product-polish/sidebar/replay.py
       - run: python -m py_compile work/p10-product-polish/inbox/inbox.py
       - if: runner.os == 'Linux'
         run: bash -n work/p10-product-polish/inbox/replay.sh

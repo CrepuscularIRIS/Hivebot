@@ -1,11 +1,14 @@
 // Local shares live only in this DS host. Nothing is published on startup.
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
+import {buttonPage} from './page-buttons.mjs'
 import {fraction} from './page-content.mjs'
 
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
-function documentOf({title,blocks}){
-  const body=blocks.map(b=>{
+function documentOf(page){
+  const {title,blocks}=page
+  const parts=buttonPage(page)
+  const body=parts?parts.map(p=>'<p>'+escape(p.label??p.text)+'</p>').join(''):blocks.map(b=>{
     if(b.kind==='text')return '<p>'+escape(b.text)+'</p>'
     const ratio=fraction(b.values)
     return '<section><h2>'+escape(b.title)+'</h2>'+b.values.map(([x,y])=>

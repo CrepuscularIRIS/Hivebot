@@ -14,7 +14,7 @@ pageReviews.publish	待核	-	发布和读者视图更新
 pageReviews.resolve	待核	-	解决评论与重开规则
 pageReviews.revoke	待核	-	移除审阅者后立即失权
 pageReviews.saveState	待核	-	审阅状态恢复与冲突
-pages.ask	待核	-	页面内提问与上下文边界
+pages.ask	当前会话页的固定问答按钮、逐次同意、原会话收发及超时	../page-ask/run.txt	完整 Page Kit、远程授权、成员私聊、跨设备重试与历史分页
 pages.chatPins	私聊与群聊混合置顶菜单	../chat-pages/run.txt	远程空间隔离、跨端变更
 pages.followCollections	待核	-	集合订阅、重连与取消
 pages.followSource	待核	-	源订阅、重连与取消

@@ -141,7 +141,7 @@ def press(p, name):
     click(p, target)
 
 
-def first(p, root):
+def setup(p, root):
     lead = api(p, "state", since=0)["bots"][0]["id"]
     api(p, "update-bot", id=lead, model=h.MODEL, name="Lead")
     api(
@@ -187,6 +187,11 @@ def first(p, root):
     drain(p)
     h.shot(p, "card")
     print("PASS DSH tool roundtrip and linked v2 card", chat)
+    return card
+
+
+def first(p, root):
+    card = setup(p, root)
     click(p, card)
     expect(dialog(p)).to_contain_text("Release on Friday")
     press(p, "In chat")
@@ -239,6 +244,7 @@ def first(p, root):
     expect(pill).to_have_attribute(
         "title", "[" + title + "](page:" + ids["pageId"] + ")"
     )
+    field = p.locator(".dsb-composer textarea")
     field.fill(question)
     h.shot(p, "quote")
     field.press("Enter")
@@ -294,7 +300,8 @@ def again(p, root):
     drain(p)
 
 
-cu.Model = Model
-cu.exercise = checked(first)
-cu.restart = checked(again)
-cu.main()
+if __name__ == "__main__":
+    cu.Model = Model
+    cu.exercise = checked(first)
+    cu.restart = checked(again)
+    cu.main()

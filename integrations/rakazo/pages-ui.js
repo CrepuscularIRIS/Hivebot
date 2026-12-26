@@ -1,4 +1,5 @@
-import {createElement as h,useEffect,useState,useRef,useSyncExternalStore} from 'react'
+import {createElement as h,useLayoutEffect,useEffect,useState,useRef,useSyncExternalStore} from 'react'
+import {buttonPage} from './page-buttons.mjs'
 import {language,t} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
 import {Dialog} from './ui/dialog.js'
@@ -9,7 +10,10 @@ export const createPageTitle=()=>l('Create private page','创建私有页面')
 const listeners=new Set()
 export function openPages(source){for(const open of listeners)open(source)}
 const time=value=>new Date(value).toLocaleString(language(),{month:'short',day:'numeric',hour:'2-digit',minute:'2-digit'})
-function contents(page){
+function contents(page,actions){
+  const parts=buttonPage(page)
+  if(parts)return h('article',{className:'hv-page-paper'},h('h2',null,page.title),
+    parts.map((part,i)=>part.label && actions?h(AskButton,{key:page.id+':'+page.version+':'+i,page,part,actions}):h('p',{key:i},part.label??part.text)))
   return h('article',{className:'hv-page-paper'},
     h('h2',null,page.title),
     page.blocks.map((b,i)=>{
@@ -72,7 +76,7 @@ export function PageCards({text,roster,sessionId,actions}){
   const reply=l('Reply about page','引用页面')
   const byId=new Map(items.map(row=>[row.id,row]))
   return Array.from(ids,id=>byId.get(id)).filter(Boolean).map(row=>
-    h('div',{key:row.id,className:'hv-page-actions'},
+    h(CardPosition,{key:row.id,id:row.id,sessionId,title:row.title},
       h('button',{type:'button',className:'hv-page-card',onClick:()=>openPages({pageId:row.id})},
         h(FileIcon),h('span',null,row.title),h('small',null,l('Page','页面')+' · v'+row.version)),
       actions?.quote?h('button',{type:'button',className:'bt-tool',title:reply,'aria-label':reply,
@@ -185,7 +189,7 @@ export function PageDesk({actions,showPins}){
             'aria-pressed':pressed,onClick:()=>run('pin',{destination:target,pinned:!pressed})},
             h(pressed?PinMarkIcon:PinIcon),caption)
         })):null,
-      contents(page),
+      contents(page,!old&&!sharing?actions:null),
       sharing?h('div',{className:'hv-page-share'},
         h('p',null,l('Anyone with the link on this computer can read this version while the host runs. Editing or restarting revokes it.','本机持有链接的人可以在服务运行期间阅读此版本。编辑或重启后链接失效。')),
         page.shareUrl?h('input',{readOnly:true,value:page.shareUrl,'aria-label':local,onFocus:e=>e.target.select()}):null):null,
@@ -208,4 +212,97 @@ export function PageDesk({actions,showPins}){
       width:view==='create'||view==='remove'||view==='discard'?'min(420px,100%)':'min(620px,100%)',
       className:'hv-pages',busy,footer:Array.isArray(footer)?footer.map((item,i)=>item?h('span',{key:i},item):null):footer},
       h('div',{className:'hv-page-body'},error?h('p',{role:'alert'},error):null,body)):null)
+}
+
+// Compare the mounted cards in document order, even when older history is
+// prepended. A bare save never supersedes a card; only another reply does.
+const timelines=new WeakMap()
+function CardPosition({id,sessionId,title,children}){
+  const ref=useRef(null),[later,setLater]=useState(null)
+  useLayoutEffect(()=>{
+    const node=ref.current
+    const root=node.closest('[data-chat-flow],[data-bt-flow],[data-bt-center]')??node.ownerDocument
+    const map=timelines.get(root)??new Map()
+    timelines.set(root,map)
+    const key=JSON.stringify([sessionId,id])
+    const cards=map.get(key)??new Map()
+    map.set(key,cards)
+    const update=()=>{
+      let last
+      for(const el of cards.keys())if(!last||last.compareDocumentPosition(el)&4)last=el
+      for(const [el,show] of cards)show(last===el?null:last)
+    }
+    cards.set(node,setLater)
+    update()
+    return ()=>{cards.delete(node);if(!cards.size)map.delete(key);else update()}
+  },[sessionId,id])
+  return h('div',{ref,className:'hv-page-actions'},later?
+    h('button',{type:'button',className:'bt-soft bt-soft-sm hv-page-later',onClick:()=>{
+      const card=later.querySelector('.hv-page-card')
+      card?.scrollIntoView({block:'center'})
+      card?.focus({preventScroll:true})
+    }},h(FileIcon),title,' · ',l('Updated below','下方有更新')):children)
+}
+
+function AskButton({page,part,actions}){
+  const [state,show]=useState(null),[busy,wait]=useState(false)
+  const lock=useRef(false),active=useRef(false)
+  const token=useRef(null)
+  const call=(op,props={})=>actions.pages({op,pageId:page.id,clientNonce:token.current,...props})
+  const dismiss=()=>{
+    if(token.current)call('ask-dismiss').catch(()=>{})
+    token.current=null
+  }
+  useEffect(()=>{active.current=true;return ()=>{active.current=false;dismiss()}},[])
+  const errors={
+    timeout:l('Still working. Check the chat for the answer.','仍在处理，请在会话中查看后续回复。'),
+    ambiguous:l('Could not identify a single answer. Check the chat.','无法确认对应的回复，请查看会话。'),
+    stopped:l('The bot could not finish. Check the chat.','Bot 未能完成，请查看会话。'),
+    empty:l('No text reply. Check the chat.','没有文字回复，请查看会话。'),
+    delivery:l('Could not confirm delivery. Check the chat before retrying.','无法确认是否送达，重试前请检查会话。')
+  }
+  const run=async task=>{
+    if(lock.current)return
+    lock.current=true;wait(true)
+    try{
+      const next=await task()
+      if(active.current)show(next)
+      else dismiss()
+    }catch(e){if(active.current)show({kind:'failed',message:e.message})}
+    finally{lock.current=false;if(active.current)wait(false)}
+  }
+  useEffect(()=>{
+    if(state?.kind!=='working')return
+    let stopped=false,timer
+    const check=async()=>{
+      try{
+        const result=await call('ask-status')
+        if(stopped)return
+        if(result.kind==='working')timer=setTimeout(check,950)
+        else show(result)
+      }catch{if(!stopped)show({kind:'failed',reason:'delivery'})}
+    }
+    timer=setTimeout(check,480)
+    return ()=>{stopped=true;clearTimeout(timer)}
+  },[state])
+  const btn=(label,onClick,primary=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm'+(primary?' bt-sapp-primary':''),
+    disabled:busy,onClick},label)
+  const reset=()=>{dismiss();show(null)}
+  const preview=()=>run(async()=>{
+    const info=await call('ask-preview',{index:part.index,text:part.text,expected:page.version})
+    token.current=info.clientNonce
+    return {...info,kind:'preview'}
+  })
+  return h('section',{className:'hv-ask'},
+    !state?btn(part.label,preview):state.kind==='preview'?h('div',null,
+      h('strong',null,state.group?l('Ask in ','提问到群聊 ')+state.group+' · @'+state.bot:l('Ask ','提问给 ')+state.bot),
+      h('p',null,state.text),
+      h('small',null,l('The page title and question will appear in this chat and may be used by its model and memory.',
+        '页面标题和问题会发送到该会话，供模型处理和记忆使用。'),typeof state.model==='string'?' · '+state.model:''),
+      h('div',null,btn(t('Cancel'),reset),btn(l('Send to chat','发送到会话'),()=>run(()=>call('ask-send',{consent:true})),true))):
+    state.kind==='working'?h('div',null,h('span',{role:'status'},l('Waiting for the bot…','正在等待回复…')),
+      h('small',null,l('If you stop waiting, the reply will still appear in the chat.','停止等待后仍可在会话中查看回复。')),
+      btn(l('Stop waiting','停止等待'),reset)):
+    h('div',null,h('p',{role:state.kind==='answer'?'status':'alert'},state.kind==='answer'?pageLabels(state.text):
+      state.message??errors[state.reason]??errors.delivery),btn(l('Done','完成'),reset)))
 }

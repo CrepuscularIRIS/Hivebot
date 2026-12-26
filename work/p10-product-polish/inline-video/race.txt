@@ -1,0 +1,4 @@
+read response {'ok': False} [('error', ['code', 'message', 'details'])]
+{'code': 'bot/not-found', 'message': 'This file is no longer available', 'details': '{}'}
+read response {'ok': True} [('value', ['name', 'mime', 'bytes', 'size', 'version', 'nextOffset', 'done'])]
+retried [0, 0] 1

@@ -1,0 +1,52 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 273 ✅ Clicked at (134.0, 273.0) × 1 (delivery_mode=foreground).
+Show these colours Launch images ['82a4022afd20', '03fed99f0ac2'] skipped 0 amber headers 0 blue headers 0
+CU left 932 248 ✅ Clicked at (932.0, 248.0) × 1 (delivery_mode=foreground).
+PASS carousel same DOM node, 300 ms transform and opacity, reduced motion 0 ms
+CU left 1286 438 ✅ Clicked at (1286.0, 438.0) × 1 (delivery_mode=foreground).
+CU left 745 757 ✅ Clicked at (745.0, 757.0) × 1 (delivery_mode=foreground).
+CU left 34 438 ✅ Clicked at (34.0, 438.0) × 1 (delivery_mode=foreground).
+CU left 127 34 ✅ Clicked at (127.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 81 34 ✅ Clicked at (81.0, 34.0) × 1 (delivery_mode=foreground).
+PASS arrows wrap, modified keys ignored, thumbnails, zoom, drag and reset team
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 484 644 ✅ Clicked at (484.0, 644.0) × 1 (delivery_mode=foreground).
+CU left 533 664 ✅ Clicked at (533.0, 664.0) × 1 (delivery_mode=foreground).
+CU left 660 322 ✅ Clicked at (660.0, 322.0) × 1 (delivery_mode=foreground).
+CU left 586 686 ✅ Clicked at (586.0, 686.0) × 1 (delivery_mode=foreground).
+PASS Esc discards, tiny mark ignored, stroke, box, pin, undo, keyboard pin and note focus team
+CU left 890 686 ✅ Clicked at (890.0, 686.0) × 1 (delivery_mode=foreground).
+model team ['82a4022afd20', '03fed99f0ac2', '82a4022afd20', 'b84321d2c4bf'] numbered notes True escaped mention True
+PASS original bytes reused, distinct marked PNG and notes 1 + 3 in one message team
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Show these colours Nova images ['82a4022afd20', '03fed99f0ac2'] skipped 0 amber headers 0 blue headers 0
+CU left 932 266 ✅ Clicked at (932.0, 266.0) × 1 (delivery_mode=foreground).
+PASS carousel same DOM node, 300 ms transform and opacity, reduced motion 0 ms
+CU left 1286 438 ✅ Clicked at (1286.0, 438.0) × 1 (delivery_mode=foreground).
+CU left 745 757 ✅ Clicked at (745.0, 757.0) × 1 (delivery_mode=foreground).
+CU left 34 438 ✅ Clicked at (34.0, 438.0) × 1 (delivery_mode=foreground).
+CU left 127 34 ✅ Clicked at (127.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 81 34 ✅ Clicked at (81.0, 34.0) × 1 (delivery_mode=foreground).
+PASS arrows wrap, modified keys ignored, thumbnails, zoom, drag and reset private
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 484 644 ✅ Clicked at (484.0, 644.0) × 1 (delivery_mode=foreground).
+CU left 533 664 ✅ Clicked at (533.0, 664.0) × 1 (delivery_mode=foreground).
+CU left 660 322 ✅ Clicked at (660.0, 322.0) × 1 (delivery_mode=foreground).
+CU left 586 686 ✅ Clicked at (586.0, 686.0) × 1 (delivery_mode=foreground).
+PASS Esc discards, tiny mark ignored, stroke, box, pin, undo, keyboard pin and note focus private
+CU left 890 686 ✅ Clicked at (890.0, 686.0) × 1 (delivery_mode=foreground).
+model private ['82a4022afd20', '03fed99f0ac2', '82a4022afd20', 'b84321d2c4bf'] numbered notes True escaped mention False
+PASS original bytes reused, distinct marked PNG and notes 1 + 3 in one message private
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 1180 485 ✅ Clicked at (1180.0, 485.0) × 1 (delivery_mode=foreground).
+Review Nova images ['82a4022afd20', '03fed99f0ac2', '82a4022afd20', 'b84321d2c4bf'] skipped 0 amber headers 0 blue headers 0
+PASS restart kept both uploads and one marked copy, deduplicated carousel Nova
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 1180 489 ✅ Clicked at (1180.0, 489.0) × 1 (delivery_mode=foreground).
+Review Launch images ['82a4022afd20', '03fed99f0ac2', '82a4022afd20', 'b84321d2c4bf'] skipped 0 amber headers 0 blue headers 0
+PASS restart kept both uploads and one marked copy, deduplicated carousel Launch

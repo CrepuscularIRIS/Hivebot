@@ -167,7 +167,18 @@ export function pageLibrary(home,source,guard,kit,runRoutine){
     tail=run.catch(()=>{})
     return run
   }
+  // Only the local host calls this, never a page operation or a model tool.
+  let batches=Promise.resolve()
   return {
+    withReceipts(work){
+      const run=batches.then(async()=>{
+        if(closed)throw Error('Host closed')
+        const db=open(home)
+        try{return await work(db)}finally{db.close()}
+      })
+      batches=run.catch(()=>{})
+      return run
+    },
     request:(req,lease)=>enqueue(req,lease),
     fromBot:(args,lease,context)=>enqueue(args,lease,context),
     dispose(){closed=true;links.dispose();kit?.dispose()},

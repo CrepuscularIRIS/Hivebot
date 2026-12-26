@@ -10,7 +10,7 @@ const reject=()=>{throw Error('This task is unavailable for this page. Check Sch
 const stale=()=>{throw Error('The page or task changed. Reopen the page and review it again.')}
 const uncertain=()=>{throw Error('Delivery is unconfirmed. Check the task history before running again.')}
 const fields=new Set(['op','pageId','version','expected','routineId','revision','clientNonce','confirm'])
-const fingerprint=(sid,bot,task)=>createHash('sha256').update(JSON.stringify([
+export const fingerprint=(sid,bot,task)=>createHash('sha256').update(JSON.stringify([
   sid,bot.id,bot.name,bot.model,task.id,task.updatedAt,task.status,task.title,task.prompt,
   task.target,task.kind,task.time,task.timeZone,task.weekdays,task.expression,task.everySeconds,task.scheduledAt,
   task.rrule,task.createdAt,task.involvedSessionIds

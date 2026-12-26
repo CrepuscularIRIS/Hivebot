@@ -1,0 +1,60 @@
+Pstack v1: preserved verified flow, goals and task bindings only
+PASS Rakazo Page Kit compile and runtime, bundled license files: 36
+✔ composer-adjacent mount surfaces stay within the closed allowlist (279.396854ms)
+✔ desktop UI files introduce zero new UI architecture carrier violations (2855.565706ms)
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+✔ Hivebot routine management is desktop only, remote calls cannot read dates, edit, dispatch or retrieve delivery receipts (20.670053ms)
+ℹ tests 474
+ℹ pass 474
+ℹ fail 0
+ℹ skipped 0
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 24
+page RPCs traced 30
+collection RPCs traced 10
+calendar RPCs traced 4
+routine RPCs traced 11
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.020s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 85
+ℹ suites 0
+ℹ pass 85
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 399.635226
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.39s

@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/page-routines/README.md)。在私聊动态页面点「编辑 → 添加任务按钮」，可选择同一 Bot 的定时任务。保存后每次运行都需要在桌面确认，回复留在原会话。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routine-mentions/README.md)。在 DS-Bot 聊天框输入 `@` 和任务名前几个字，选中一项或多项定时任务，按发送后核对接收方和指令。只选任务时不会发空消息。附带的正文留在当前会话，任务结果回到各自的 Bot。
+
+**[页面运行任务](work/p10-product-polish/page-routines/README.md)**　在私聊动态页面点「编辑 → 添加任务按钮」，可选择同一 Bot 的定时任务。保存后每次运行都需要在桌面确认，回复留在原会话。
 
 **[执行历史](work/p10-product-polish/routine-runs/README.md)**　在「电脑 → 定时任务」展开任务，可[修改时区与计划](work/p10-product-polish/routines/README.md)、确认立即运行。在「投递记录」查看执行结果、停止单独运行的私聊任务或跳到对应回复。运行会调用你自己配置的模型，可能计费。
 

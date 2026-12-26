@@ -1,0 +1,4 @@
+PASS original Rakazo composer matching, duplicate titles and schedules [ 'Every Monday at 9:00 AM (Lead)', 'Every Monday at 9:00 AM (Nova)' ]
+PASS pinned send plan: chip only, repeated chip plus text, attachment only
+PASS previous version reopens profile after mention batch
+PASS two bots in one batch, concurrent duplicate and cold replay, real SQLite, recording scheduler

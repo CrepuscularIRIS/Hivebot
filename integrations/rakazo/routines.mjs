@@ -4,7 +4,7 @@ const require=createRequire(import.meta.url)
 const unavailable=()=>{throw Error('Task changed or unavailable. Reopen Scheduled tasks.')}
 const valid=date=>Number.isFinite(Date.parse(date))
 const maxTasks=200, maxDates=500
-function rules(task){
+export function rules(task){
   if(task.kind==='at'||task.kind==='after')return ['@once']
   if(task.kind==='cron')return [task.expression]
   if(!['daily','weekly'].includes(task.kind))return []

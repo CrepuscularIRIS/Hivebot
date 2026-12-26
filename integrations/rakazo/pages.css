@@ -132,3 +132,4 @@
 .hv-run+.hv-run{border-top:1px solid var(--bt-line);padding-top:10px}
 .hv-run[data-run-state=running]>div:first-child span{color:var(--bt-accent,var(--bt-ink))}
 .hv-run[data-run-state=failed]>div:last-child{flex-basis:100%;justify-content:space-between}
+.hv-mention-review p{white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;margin:4px 0 8px}

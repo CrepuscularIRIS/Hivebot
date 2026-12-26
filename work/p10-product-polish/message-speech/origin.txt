@@ -1,0 +1,3 @@
+PASS Rakazo desktop quote shortcut + composition guard 384 combinations
+PASS Rakazo speakable 29 fixed text and Markdown cases
+Known difference: pause between Markdown table rows; upstream merges PriceCup

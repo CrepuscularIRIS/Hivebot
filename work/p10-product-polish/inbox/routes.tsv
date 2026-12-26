@@ -8,7 +8,7 @@ bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
 bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
 bots.reorder	DS-Bot pin-order + Hivebot	../roster/origin.txt	跨空间与服务端同步
 bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
-bots.update	DS-Bot setFlags	pin.png	仅核置顶，其他字段及服务端待核
+bots.update	DS-Bot setFlags	pin.png	另见 ../message-speech/run.txt 按 Bot 本机朗读，其他字段及服务端待核
 groups.archive	Hivebot local archive	-	群归档生命周期
 groups.list	DS-Bot roster.rooms	pin.png	权限及多空间
 groups.listArchived	Hivebot local archive	-	跨端归档列表

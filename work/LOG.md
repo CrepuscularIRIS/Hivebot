@@ -3320,3 +3320,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 从[排序与拖动入群 #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) 23d7a5d0 分出 codex/rakazo-message-pins。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次在插件渲染器接按钮，Linux 桌面没有出现。改接实际私聊与群聊入口后，前台 CU 验证重复正文精确定位、独立计数、取消、重启、表情、复制粘贴、引用回复。审批拒绝后重开未重放。上游可见文本 27 次操作对照使用内存替身。应用 209 通过、Windows 专项跳过 1，DS 365 通过。以[复现、截图与回退](p10-product-polish/message-pins/README.md)为准。原表 88 项中部分验证 16 项、待核 72 项，远端、长历史、页面和 Windows 桌面未签收。
 
 [置顶消息草稿 PR #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) · 实现 9877b31d · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/pull/99/checks)。人工裁决和交叉验收待签。
+
+### 2026-12-26 · M1 / M2 · 选段引用与回复朗读
+
+从[置顶消息 #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) 985ec493 分出 codex/rakazo-message-speech。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 与 Pstack v1 保持不变。执行 Rakazo 原码对照 384 组快捷键和 29 条相同的朗读样例。另有 1 条表格跨行停顿差异。复用 DS-Bot 选段、菜单与播放器，自动朗读默认关，仅本机且分 Bot 保存。Linux 隔离桌面浅色和深色实测选段、停止、重启不重读、收藏取回与删除，另验中文群聊两段播放结束、缺少合成程序转到设置、置顶和审批回归。修复页面拦截本机音频、群聊缺成员时引用异常，限制并发保留原测试超时，关窗前等回环模型响应结束。应用 252 通过、Windows 专项跳过 1，DS 435 通过。见[复现、试用与回退](p10-product-polish/message-speech/README.md)。88 项中部分验证 17、待核 71。真实通话、远端、音质、Windows 桌面和外组验收待核。

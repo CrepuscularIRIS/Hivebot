@@ -1,0 +1,89 @@
+2026-12-26 Ubuntu 24.04.5 x64 / DS-Bot v0.4.15 build.py --engine03
+First build stopped, no output installed
+✖ ask_user stays an exclusive, turn-concluding barrier (4690.55395ms)
+  Error: the last read did not start after ask_user
+Quote test isolated before guarding group roster
+✖ hover Reply stages and sends the same quotes as selection in a rolled group (31.196643ms)
+  TypeError [Error]: Cannot read properties of undefined (reading 'map')
+Current build, isolated homes, concurrency=4
+✔ desktop UI files introduce zero new UI architecture carrier violations (2956.397107ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.062189ms) # SKIP
+✔ hover Reply stages and sends the same quotes as selection in a private chat (98.563652ms)
+✔ hover Reply stages and sends the same quotes as selection in a rolled group (33.217213ms)
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+✔ ask_user stays an exclusive, turn-concluding barrier (189.26441ms)
+✔ Hivebot local auto reading belongs to one Bot and survives restart only when enabled (33.839985ms)
+✔ Hivebot embedded clients cannot change auto-read (14.638491ms)
+ℹ tests 435
+ℹ pass 435
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Same build / pins and reactions
+PASS two equal prompts, only the second highlighted; reply pinned from native menu
+PASS Copy -> paste, add/remove reaction and Reply -> remove quote, pins unchanged
+PASS group prompt by session event, original, unpin independently
+PASS Escape, menu unpin/repin, room separation and reply jump by line number
+PASS restart restored private and group pins and both jumped to the saved reply
+PASS remove all from picker, prompt reset, other room intact
+Local eSpeak NG / Ubuntu package SHA-256
+ffeac730f1f43b5cdbca708a8215d6b7310bf3bd40d7dcf0affd6a62f86aa6df  voice.deb
+eSpeak NG text-to-speech: 1.51  Data at: /usr/lib/x86_64-linux-gnu/espeak-ng-data
+✔ quote selection chord respects editors, IME, consumed and modified shortcuts (0.781735ms)
+✔ drop code and link destinations, retain the readable labels and row boundaries (3.04541ms)
+✔ one speaker, stop during a call, no stale error from a replaced reader (0.989523ms)
+✔ auto-read only a new completed reply in this visible conversation once (0.386841ms)
+✔ local clip rejects bad requests before spawning and drops a stopped synthesis (3.703225ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 66.324964
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 24
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.014s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 41
+ℹ suites 0
+ℹ pass 41
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 188.262457
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.23s

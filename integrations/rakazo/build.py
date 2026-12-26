@@ -155,7 +155,7 @@ import { ComposerPlus, ComposerVoice }"""),
   const nativeTrigger = disabled ? null : (referenceTrigger'''),
            ('    : activeComposerTrigger(text, caret, { fileMentions: true }))',
             '''    : activeComposerTrigger(text, caret, { fileMentions: true }))
-  const rawTrigger = !isRoomChat || disabled || referenceTrigger ? nativeTrigger
+  const rawTrigger = !isRoomChat || disabled || referenceTrigger || !Array.isArray(roster.roomsById[sessionId]?.members) ? nativeTrigger
     : selectedRange ? null : roomTrigger(nativeTrigger, text, caret,
         roster.roomsById[sessionId].members.map(id => roster.byId[id]), literalSpans)'''),
            ("    if (typeof pos === 'number') setCaret(pos)", """    if (typeof pos === 'number') {
@@ -395,6 +395,8 @@ def build(source,desktop,out,*,engine03=False):
         sidebar.patch(source / 'ds-bot/src/client', change)
         import message_pins
         message_pins.apply(source / 'ds-bot/src/client', change)
+        import speech_patch
+        speech_patch.apply(source / 'ds-bot/src/client', change)
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:
@@ -433,6 +435,8 @@ def build(source,desktop,out,*,engine03=False):
       ? { localDesk: request => ipcRenderer.invoke('hive:local', request) }
       : { rakazo: request => ipcRenderer.invoke('hive:rakazo', request) }),
     dataLocation: () =>"""))
+    if engine03:
+        speech_patch.install(target / 'src', change)
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')
     for file in ('rakazo-host.mjs','hive-local.mjs','shelf.mjs','workspace.py','screen.py','notebook.py'):

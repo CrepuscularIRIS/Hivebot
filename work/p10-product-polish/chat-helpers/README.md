@@ -63,3 +63,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/group" chat-products group
 ```
 
 [自动检查](checks.txt) · [证据摘要](SHA256SUMS)
+
+[助手卡片草稿 PR #126](https://github.com/CrepuscularIRIS/Hivebot/pull/126) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/126/checks) · [实现 f93f5023](https://github.com/CrepuscularIRIS/Hivebot/commit/f93f5023d21531b25cfa21293bfcc7298a1ab719)

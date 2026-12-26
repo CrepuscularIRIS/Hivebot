@@ -3530,3 +3530,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [验收与回退](p10-product-polish/chat-helpers/README.md)沿用 #125 的 Linux 基线。npm latest 仍为 0.3.0-rc.5。复用 Rakazo helperCardState、DS-Bot 子会话查看器与停止接口。33 条收件箱路由有本机映射，含 threads.stopHelper。550 条 RPC、88 项和 20 条补查均与 ed5775f 对齐。28 项部分覆盖，60 项待核。
 - [构建](p10-product-polish/chat-helpers/build.txt)通过 728 项，跳过 Windows kernel32 探测。[检查](p10-product-polish/chat-helpers/checks.txt)含 117 项 Node、7 项 Python、42 项文档、11 组隔离拒绝和单独停止测试。双 Xvfb 静音临时 HOME，未接入登录桌面。
 - [对照](p10-product-polish/chat-helpers/baseline.txt)与[回放](p10-product-polish/chat-helpers/run.txt)核对模拟的进度、拒绝、重试、中止与回退。测试改用 Chief 专属入口和独立 Zstandard 标头帧。[重启实走](p10-product-polish/chat-helpers/saved.txt)通过真实 DSH 读取合成记录并打开查看器。[群聊商品](p10-product-polish/chat-helpers/group.txt)通过。真实模型中断、远程、独立侧栏、Windows 桌面和人工复查待验。
+
+[助手卡片草稿 PR #126](https://github.com/CrepuscularIRIS/Hivebot/pull/126) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/126/checks) · [实现 f93f5023](https://github.com/CrepuscularIRIS/Hivebot/commit/f93f5023d21531b25cfa21293bfcc7298a1ab719)

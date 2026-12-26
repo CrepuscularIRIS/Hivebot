@@ -78,3 +78,5 @@ done
 本轮覆盖本机消息中的表格。保留 DS-Bot 的链接与文件处理方式。只检查测试链接节点和行对应关系，未访问外部网站。还要对照链接确认、嵌套弹窗、表头结构变化的完整界面行为、图示、更多数学公式、远程客户端、真实模型与 Windows 桌面。当前不宣称 Markdown 全部通过。
 
 关闭新版，运行 `"$HOME/.local/opt/hivebot-send-recovery-v2/hivebot/integrations/rakazo/local-start.sh"`。本次无需迁移存储。已保存的 CSV 仍在原位置。对同一临时团队先[重启](reopened.png)，再[回退到 #134](rollback.png)，两张原表恢复原有顺序，只有一条测试回复。
+
+[聊天表格草稿 PR #135](https://github.com/CrepuscularIRIS/Hivebot/pull/135) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/135/checks) · [实现 6b3bfcc3](https://github.com/CrepuscularIRIS/Hivebot/commit/6b3bfcc36330f3629af22a5d425d0d8b7664988a)

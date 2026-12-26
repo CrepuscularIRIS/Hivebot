@@ -43,7 +43,7 @@ body.hv-changing .bt-side > :is(.bt-list,.hv-cloud:not([hidden])){view-transitio
 html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view-transition-old(root),html:has(.hv-changing)::view-transition-new(root){animation:none}
 ::view-transition-group(hive-list){animation-duration:0s}
 ::view-transition-old(hive-list){animation:hv-out 120ms ease both}
-::view-transition-new(hive-list){animation:hv-in 220ms cubic-bezier(.22,.61,.36,1) 60ms both}
+::view-transition-new(hive-list){animation:hv-in ${SPRING_GLIDE.duration}ms ${SPRING_GLIDE.easing} 60ms both}
 @keyframes hv-out{to{opacity:0}}
 @keyframes hv-in{from{opacity:0;transform:translateY(6px)}}
 .hv-cloud output{display:grid;gap:6px;line-height:1.55;padding:10px;background:var(--bt-card);border-radius:12px;border:1px solid var(--bt-line)}
@@ -69,3 +69,4 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-steps [data-step=done]{background:var(--bt-green)}
 .hv-steps :is([data-step=current],[data-step=checking]){background:var(--bt-accent)}
 .hv-steps [data-step=paused]{background:var(--bt-star)}
+.bt-panel-view[data-hv-room-approval] .bt-member-cards .hv-room-access{display:none}

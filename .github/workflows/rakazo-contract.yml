@@ -61,6 +61,11 @@ jobs:
       - run: node --check work/p10-product-polish/collections/compare.mjs
       - run: node --check work/p10-product-polish/collections/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
+      - run: node --check integrations/rakazo/image-gallery.js
+      - run: node --check integrations/rakazo/image-editor.js
+      - run: node --test integrations/rakazo/image-markup.test.mjs
+      - run: node --check work/p10-product-polish/image-markup/verify.mjs
+      - run: python -m py_compile integrations/rakazo/image_markup.py work/p10-product-polish/image-markup/desktop.py work/p10-product-polish/image-markup/reference.py
       - run: node --check integrations/rakazo/skip-image.mjs
       - run: node --test integrations/rakazo/skip-image.test.mjs
       - run: node --check integrations/rakazo/skip-image-ui.js
@@ -116,6 +121,7 @@ jobs:
           node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/web-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/image-markup/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/skip-image/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-export/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/source-watch/verify.mjs "$out/upstream/page-kit"

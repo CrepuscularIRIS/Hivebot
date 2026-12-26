@@ -107,8 +107,31 @@ assert.deepEqual(checked.abilities,['ask'])
 assert.equal(compiler.checkPageSource('import fs from "node:fs";'+fixture).ok,false)
 assert.ok(!/<\/script/i.test(readFileSync(file('runtime.js'),'utf8')))
 const web=await (await import('./web-bundle.mjs')).compileWeb(build,common,file)
+// Keep the upstream editor state and renderer, binding to the desktop's
+// React instance and native sharp. No Prisma, web transport or global logger.
+const marksPath='./packages/contracts/src/artifacts/image-markup.ts'
+const hook=readFileSync('packages/chat-ui/src/use-image-markup.ts','utf8')
+const cleanup='import { bestEffort } from "@rakazo/logging/best-effort";'
+assert.ok(hook.includes(cleanup))
+writeFileSync('markup-hook.ts',hook.replace(cleanup,
+  'const bestEffort = (_:string,task:Promise<unknown>) => task.catch(()=>undefined)'))
+const edit=await build({...common,alias:{...common.alias,
+    '@rakazo/core':'./packages/core/src/primitives/client-id.ts','@rakazo/contracts':marksPath},
+  stdin:{resolveDir:process.cwd(),contents:[
+    "export {useImageMarkup} from './markup-hook.ts'",
+    "export {isMarkableImageMimeType,IMAGE_MARK_NOTE_MAX_LENGTH,IMAGE_MARK_LAYERS,imageMarkAnchor,imageMarkBox,imageMarkPointAt} from '"+marksPath+"'",
+  ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('image-marks.mjs')})
+const slots=extract(readFileSync('apps/api/src/content/artifact-markup.ts','utf8'),
+  'const MAX_CONCURRENT_MARKUP_RENDERS','/**\n * A copy of a picture in this chat')
+writeFileSync('image-contracts.ts',"export * from '"+marksPath+"'\nexport {ATTACHMENT_MAX_BYTES} from './packages/contracts/src/threads/attachments.ts'")
+const render=await build({...common,alias:{...common.alias,'@rakazo/contracts':'./image-contracts.ts'},
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    "export * from './packages/adapters/src/media/image-markup.ts'",
+    "export {ImageMarksSchema,isMarkableImageMimeType} from '"+marksPath+"'",
+    slots
+  ].join('\n')},external:['sharp'],platform:'node',format:'cjs',target:'node24',outfile:file('image-render.cjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web]){
+for(const result of [browser,managed,host,web,edit,render]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 330 ✅ Clicked at (134.0, 330.0) × 1 (delivery_mode=foreground).
+Gallery Nova images ['82a4022afd20', '03fed99f0ac2', '94c2348c4531', 'f25bfb97f7e6'] skipped 0 amber headers 0 blue headers 0
+CU left 1069 425 ✅ Clicked at (1069.0, 425.0) × 1 (delivery_mode=foreground).
+PASS fourth image reachable from third +2 tile Nova restart False
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 827 686 ✅ Clicked at (827.0, 686.0) × 1 (delivery_mode=foreground).
+PASS 20 mark cap, 500 character limit, cancel kept gallery selection and did not send
+CU left 134 330 ✅ Clicked at (134.0, 330.0) × 1 (delivery_mode=foreground).
+Gallery Launch images ['82a4022afd20', '03fed99f0ac2', '94c2348c4531', 'f25bfb97f7e6'] skipped 0 amber headers 0 blue headers 0
+CU left 1069 248 ✅ Clicked at (1069.0, 248.0) × 1 (delivery_mode=foreground).
+PASS fourth image reachable from third +2 tile Launch restart False
+CU left 189 34 ✅ Clicked at (189.0, 34.0) × 1 (delivery_mode=foreground).
+CU left 827 686 ✅ Clicked at (827.0, 686.0) × 1 (delivery_mode=foreground).
+PASS 20 mark cap, 500 character limit, cancel kept gallery selection and did not send
+CU left 134 330 ✅ Clicked at (134.0, 330.0) × 1 (delivery_mode=foreground).
+CU left 1069 425 ✅ Clicked at (1069.0, 425.0) × 1 (delivery_mode=foreground).
+PASS fourth image reachable from third +2 tile Nova restart True
+CU left 134 273 ✅ Clicked at (134.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 1069 214 ✅ Clicked at (1069.0, 214.0) × 1 (delivery_mode=foreground).
+PASS fourth image reachable from third +2 tile Launch restart True

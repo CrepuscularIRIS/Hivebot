@@ -39,6 +39,9 @@ def stage(host, checkout):
                         'packages/adapters/src/network/undici-fetch.ts',
                         'packages/db/src/artifacts/collections.ts',
                         'packages/db/src/history/history-text.ts',
+                        'apps/api/src/content/artifact-markup.ts',
+                        'packages/chat-ui/src/use-image-markup.ts',
+                        'packages/adapters/src/media/image-markup.ts',
                         'apps/api/src/account/onboarding.ts', 'apps/api/src/threads/chat-export.ts',
                         'packages/ui-tokens/src', 'patches/zod@4.6.7.patch',
                         'apps/web/public/html-viewer.html', 'LICENSE', 'NOTICE'], check=True)
@@ -59,6 +62,7 @@ def stage(host, checkout):
         subprocess.run(['node', 'bundle.mjs', str(dest.resolve())], cwd=root, check=True)
         client = host.parent / 'client'
         if client.is_dir():
+            shutil.copy(dest / 'image-marks.mjs', client / 'upstream/image-marks.mjs')
             shutil.copy(dest / 'local-day.js', client / 'upstream/local-day.js')
         for name in ('LICENSE', 'NOTICE'):
             shutil.copy(root / name, dest)
@@ -68,6 +72,8 @@ def stage(host, checkout):
             'Page Kit, viewer, ui-tokens, core and contracts. Bundled for Hivebot with esbuild.\n'
             'See integrations/rakazo/kit/bundle.mjs for entry points and substitutions.\n'
             'Chat Markdown and filenames from apps/api/src/threads/chat-export.ts with local history instead of Prisma.\n'
+            'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'
+            'DS-Bot supplies React, sharp, staging and sending. Unsent cleanup is best effort.\n'
             'Image skip selection and model marker from packages/core/src/messages/attachments and attachments.prompt.\n'
             'Event protocol, discovery, filter, file comparison and watch logic adapted from packages/adapters and core.\n'
             'HTTPS and restock checks use Rakazo web/network adapters, routine comparators and parsers.\n'

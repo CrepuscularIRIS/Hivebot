@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M3 · [跳过已发图片与附件预览](../skip-image/README.md)**　Linux 试用版 hivebot-skip-image-v3 沿用下方基线。DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。私聊和群聊可以跳过一张图片，保留原图。跟踪预览、保存、取消和超限反馈。旧版 #119 无法执行跳过。88 项中 26 项部分覆盖、62 项待核。真实网关、跨端与 Windows 桌面仍待验。
+**M3 · [相册、缩放和图片标注](../image-markup/README.md)**　Linux 试用版 hivebot-image-markup-v2，DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。沿用 Pstack v1。标注复用 Rakazo ed5775f，绘制依赖 DS-Bot 安装树的 sharp 0.35.5（上游项目声明 0.35.6）。在 #120 后追加验证，仍为 26 项部分覆盖、62 项待核。跨设备权限、完整文件库、群聊原消息回复关系、Windows 桌面继续跟踪。
+
+**M3 · 历史版本 #120 · [跳过已发图片与附件预览](../skip-image/README.md)**　Linux 试用版 hivebot-skip-image-v3 沿用下方基线。DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay。私聊和群聊可以跳过一张图片，保留原图。跟踪预览、保存、取消和超限反馈。旧版 #119 无法执行跳过。88 项中 26 项部分覆盖、62 项待核。真实网关、跨端与 Windows 桌面仍待验。
 
 **M3 · 历史版本 #119 · [导出私聊和群聊](../chat-export/README.md)**　在 DS-Bot 原生侧栏菜单中保存本地聊天记录，复用 Rakazo 的文件名与 Markdown 渲染。检查导出其他聊天、取消、重启与中文附件名。清空历史、旧版特殊卡片、外部账号权限与跨端仍待核。88 项中 23 项部分覆盖、65 项待核，前轮统计按当时记录保留。
 

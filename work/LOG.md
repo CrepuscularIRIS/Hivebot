@@ -3483,3 +3483,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - Linux 宿主 476 项、客户端 252 项通过，跳过 1 项 Windows 特有检查。另有 Node 106 项、Python 5+2 项、文档 42 项通过。固定提交 550 RPC、88 项功能与 20 项差异核对。26 项部分覆盖、62 项待核。外部网关、跨端、来源缺失的旧群聊、附件上限与 Windows 桌面待验。
 
 [跳过已发送图片草稿 PR #120](https://github.com/CrepuscularIRIS/Hivebot/pull/120) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/120/checks) · [实现 6658b0d5](https://github.com/CrepuscularIRIS/Hivebot/commit/6658b0d5e9ae1a783c2ab084651da4fad92f08c0)
+
+### 2026-12-26 · M3 相册、缩放与发送标注副本
+
+- [安装、两分钟演示、故障复现和回退](p10-product-polish/image-markup/README.md)。叠在 #120 上，保持 DS-Bot 0.4.15、Pstack v1、DSH 0.3.0-rc.5（npm latest）。复用 Rakazo ed5775f 的编辑状态、标记约束、原尺寸绘制与渲染并发控制。用 DS-Bot 自带的 sharp 0.35.5 执行上游 7 个绘制测试，全部通过。与 Rakazo 声明的 0.35.6 差异已记入 PLAN。
+- 第一次隔离回放只有私聊进入相册，群聊另走 MemoChatRows。补齐后两条路径均核对了四图折叠、重启顺序、动效及减少动画、画笔、框选、键盘标点、撤销、字数和数量上限。主机接受后模拟丢响应，重试复用请求与附件，只生成一份副本。英文提示改为未确认送达。旧版能打开副本，重新加载可恢复临时丢失的原图。空 HOME、双 Xvfb、真实 Electron 与 CuaDriver、Playwright、本机 litellm/ui-replay。未操作登录桌面。
+- Linux 宿主 476 项与客户端 252 项通过，1 项 Windows 专属检查跳过。Node 110 项、Python 5+2 项、文档 42 项通过。550 条 RPC、88 项功能、20 项路由差异与固定上游核对。pictures-files 仍为部分覆盖，26 项部分、62 项待核。完整文件库、回复原消息路由、跨设备、外部网关与 Windows 桌面仍待验。

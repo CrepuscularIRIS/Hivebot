@@ -1,0 +1,3 @@
+PASS pinned browser coordinates, reverse box, pin, SVG, GIF, 20 marks, 500 points and 500-character note cap
+PASS original four concurrent slots, queued cancellation and release
+PASS DS-Bot sharp 0.35.5 unchanged original, white corner and red box edge in PNG

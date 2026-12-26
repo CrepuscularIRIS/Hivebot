@@ -2,6 +2,18 @@
 
 > 长程 goal：goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4（上限 457 轮；2026-12-11 换会话时重建——上一个 goal-9405d918-bdf7-454a-9201-799ef69a2f36 用掉了 43 轮，两个合起来还是 500 轮）。每轮开工先读 §6「现在做什么」和 work/LOG.md 最后 3 条；收尾更新这两处。需求原话见 BRIEF.md，完成标准原文见附录 A。
 
+### 2026-12-26 · 独立桌面外观 1.0.0
+
+按用户当前桌面单独验证，课程版的安装、模型与验收记录仍使用下表原基线。[需求](grok-ui/BRIEF.md) · [安装与复验](grok-ui/README.md)
+
+| 项目 | 本轮基线 |
+|---|---|
+| 桌面 | 本机已有 DS-Bot 0.4.15 Linux x64，内嵌 DSH 0.2.2-rc.5。主界面 CSS 与 JS 摘要见复验记录。无 SuperAgent 依赖 |
+| 系统和机器 | Ubuntu 24.04 x64，Gigabyte Z790 EAGLE AX，Xvfb 1320 × 860。复验禁用 GPU |
+| 模型网关 | 本机隔离的 HTTP 回放服务，仅监听 127.0.0.1 随机端口，litellm/ui-replay。无真实推理 |
+| 视觉对照 | Grok Bot Linux x64 stable 1.15.1，提交 09441e5c0e28313d0bb280cd4c7a2658e9d1916b |
+| 范围 | Hivebot Sand 主题和另行审批的 Hivebot Motion。侧栏、团队气泡视图、输入区、搜索和详情。暂不认定全界面逐帧一致或 Windows 实测通过 |
+
 ## 0. 基线对象（改任何一项都要单独留证；改了之后旧证据作废）
 
 | 项 | 现值 |

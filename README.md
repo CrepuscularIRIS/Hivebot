@@ -1,5 +1,13 @@
 # Hivebot
 
+## 当前桌面外观 · DS-Bot 0.4.15
+
+已在使用原生团队的同学，直接[下载 Hivebot Sand](downloads/hivebot-sand.zip)，按[图文步骤](work/p10-product-polish/grok-ui/README.md)装到 DS-Bot 的窗口插件目录。外观包独立运行，无需 SuperAgent、重新配置模型或更换基座。支持浅色、深色，另含可选的 Hivebot Motion，需在「设置 → 插件」批准。[桌面实录](work/p10-product-polish/grok-ui/preview.mp4)
+
+## 课程交付存档 · DS-Bot 0.4.7
+
+以下命令面向此前的 SuperAgent 课程包。只想换外观的用户请停在上一节。
+
 **给第一次来的人：Hivebot 是什么、装了能干什么。** Hivebot 是给开源桌面应用 [DS-Bot](https://github.com/Fei-Craft/DS-Bot) 配上的一套东西：一条命令把 DS-Bot 配好、接到你自己的模型网关上（安装器）；一个跟在它的助手 Chief 身后记账、不插话的插件（DSH SuperAgent）；还有几条命令告诉你装没装对、模型通不通（健康检查）。装好以后你跟 Chief 说要做什么，它把活派给 Bot、把结果报回来——建 Bot、建群、@Chief 派活、在团队工作区拿到文件，这些是 DS-Bot 本来的能力。
 
 **想装**：照下面「一键开始」做，卡住了看[逐步教程](scripts/dsbot-provision/README.md)。2026-12-10 让一个没见过这个项目的人只照文档走了一遍：从开始做算起（clone 和下载都在内），装好并验证大约 15 分钟，再走一遍主路径约 3 分钟。

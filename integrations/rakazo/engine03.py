@@ -8,7 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parent
-VERSION = '0.3.0-rc.4'
+VERSION = '0.3.0-rc.5'
 NODE = '24.24.0'
 NODE_HASH = '33a44002e9325102d5c6b62ded489d780fa5de598991538bc3c83187718ce48f'
 UPSTREAM = 'https://github.com/Fei-Craft/DS-Bot.git'
@@ -109,6 +109,28 @@ def test(source):
         (source / 'ds-bot/node_modules').unlink()
 
 
+def verify_runtime(modules, lock):
+    """Check every DSH package installed by npm ci --omit=dev on Linux x64."""
+    packages = json.loads(lock.read_text(encoding='utf8'))['packages']
+    scope = modules/'@deepseek-ai'
+    expected = set()
+    for key, entry in packages.items():
+        if not key.startswith('node_modules/@deepseek-ai/dsh') or key.count('/') != 2:
+            continue
+        if entry.get('dev') or (entry.get('optional') and entry.get('os') == ['darwin']):
+            print('DSH omitted from Linux production:', key)
+            continue
+        name = key.split('/')[-1]
+        expected.add(name)
+        package = scope/name/'package.json'
+        data = json.loads(package.read_text(encoding='utf8'))
+        if data['version'] != VERSION or data['name'] != '@deepseek-ai/' + name:
+            raise ValueError(f'Wrong runtime package: {name}')
+    if 'dsh' not in expected or {d.name for d in scope.glob('dsh*')} != expected:
+        raise ValueError('Unexpected DSH package set')
+    print('DSH verified:', len(expected), 'packages at', VERSION)
+
+
 def stage(source, out):
     app = source / 'app'
     target = out / 'resources/app'
@@ -151,11 +173,7 @@ def stage(source, out):
     marker = json.loads(compiled.read_text())
     marker['payloadDigest'] = data['payloadDigest']
     compiled.write_text(json.dumps(marker) + '\n')
-    for name in ('dsh', 'dsh-host-authentication-token', 'dsh-tool-document',
-                 'dsh-tool-registry-native', 'dsh-tool-registry-ptc'):
-        pkg = json.loads((modules/'@deepseek-ai'/name/'package.json').read_text())
-        if pkg['version'] != VERSION:
-            raise ValueError(f'Wrong runtime version: {name}')
+    verify_runtime(modules, app/'package-lock.json')
     pstack = (source/'ds-bot/src/host/pstack-flow.mjs').exists()
     if pstack:
         for name, expected in PSTACK.items():

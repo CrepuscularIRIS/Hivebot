@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**当前基线**　[DSH rc.5 独立升级](../rc5/README.md)已完成 Linux 构建、恢复回放和真实 CU，rc.4 保留用于回退。
+
 **M0 更新**　[Linux 内嵌 0.3.0-rc.4 验证版](../engine03/README.md)完成真实宿主授权与重启、桌面 CU 和原生团队回环测试。[宿主恢复实测](../recovery/README.md)验证了 SIGKILL 后自动重启及二次退出时的手动重试。原安装可切回。目标版的真模型与完整验收仍待补齐。
 
 用户最新指令覆盖此前的本地限定。所有远程、平台、组织、通信和商业能力都登记，默认关闭外部服务，按授权接入。验收目标是用户在 DS-Bot 中完成对应操作。保留 DS-Bot 的布局、主题、控件、动效与权限，复用 Chief、TEAM_TOOLS、群聊、浏览器、审批和 Pstack。无需恢复 SuperAgent、另造客户端或改变默认主题。Grok Bot 仅留作先期体验对比。SkyDive 不属于本任务。
@@ -24,7 +26,7 @@
 
 - [Rakazo](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e) ed5775f18219387c9f31d97cae4e241a1c96ea2e，核对时 HEAD。按 [产品定义](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/PRODUCT.md)、功能表、代码和实际行为交叉验证。固定提交后的变化单独评估。
 - [DS-Bot v0.4.15](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.15) e818174f1d48b06150989ee21239c2ed5bf05e66。现有可回退 Hivebot Local 1341e9cb，内嵌 DSH 0.2.2-rc.5，CU 驱动 0.28.0。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX / i9-14900K。外屏 1320×860，内屏 960×600。此次无网关、无 Key。旧回环 litellm/ui-replay 仅用于模拟。
-- 目标用 [npm latest 读数](evidence/dsh.txt) 的 @deepseek-ai/dsh 0.3.0-rc.4，Node 24.24.0。latest 当前为候选版，next 和 alpha 不自动混入。每次切换版本单独 PR、单独目录、保存版本和回退证据，冻结期不换。真模型、外部服务和 Windows 先登记具体网关、模型、系统、机器与版本，再跑验收。凭据由接收方提供，无开发者环境回退。
+- 目标用 [npm latest 读数](../rc5/npm.txt) 的 @deepseek-ai/dsh 0.3.0-rc.5，Node 24.24.0。latest 当前为候选版，next 和 alpha 不自动混入。每次切换版本单独 PR、单独目录、保存版本和回退证据，冻结期不换。真模型、外部服务和 Windows 先登记具体网关、模型、系统、机器与版本，再跑验收。凭据由接收方提供，无开发者环境回退。
 
 ## 分轮实施与退出条件
 

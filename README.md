@@ -1,6 +1,6 @@
 # Hivebot
 
-**Linux 新引擎验证版**　DS-Bot 0.4.15 已接入 DSH 0.3.0-rc.4，可并排安装。参见[安装、测试与回退](work/p10-product-polish/engine03/README.md)和[Rakazo 全量迁移计划](work/p10-product-polish/comparison/PLAN.md)。下方默认演示版仍使用原引擎。
+**Linux 新引擎验证版**　DS-Bot 0.4.15 已接入 DSH 0.3.0-rc.5，可并排安装。参见[安装、测试与回退](work/p10-product-polish/rc5/README.md)和[Rakazo 全量迁移计划](work/p10-product-polish/comparison/PLAN.md)。下方默认演示版仍使用原引擎。
 
 ## 现场展示 · Hivebot Local（Linux x64）
 

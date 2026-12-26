@@ -1,6 +1,6 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routines/README.md)。在「电脑 → 定时任务」展开任务，可修改时区与计划、确认立即运行、查看投递记录并跳到私聊回复。运行会调用你自己配置的模型，可能计费。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routine-runs/README.md)。在「电脑 → 定时任务」展开任务，可[修改时区与计划](work/p10-product-polish/routines/README.md)、确认立即运行。在「投递记录」查看执行结果、停止单独运行的私聊任务或跳到对应回复。运行会调用你自己配置的模型，可能计费。
 
 **[日历和集合](work/p10-product-polish/collection-calendar/README.md)**　在「电脑 → 日历」创建跨日安排，切到「议程」查看两周计划。已有任务可从「电脑 → 集合」打开[记录详情](work/p10-product-polish/record-links/README.md)，设置时间后会出现在日历里。还可以在[表格、列表和看板](work/p10-product-polish/collections/README.md)中跟踪进度。此流程不需要模型密钥。
 

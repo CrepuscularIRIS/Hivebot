@@ -1,0 +1,28 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 626 672 ✅ Clicked at (626.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 503 740 ✅ Clicked at (503.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 472 722 ✅ Clicked at (472.0, 722.0) × 1 (delivery_mode=foreground).
+Live running 2 True
+CU left 1059 722 ✅ Clicked at (1059.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 943 722 ✅ Clicked at (943.0, 722.0) × 1 (delivery_mode=foreground).
+PASS wrong turn, wrong receipt, unconfirmed stop and cancelled confirmation leave the original request running
+CU left 1059 722 ✅ Clicked at (1059.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 1048 722 ✅ Clicked at (1048.0, 722.0) × 1 (delivery_mode=foreground).
+PASS confirmed stop closed the HTTP stream, durable user cancellation and unchanged next schedule
+CU left 693 616 ✅ Clicked at (693.0, 616.0) × 1 (delivery_mode=foreground).
+PASS stale receipt rejected, later normal turn at same target succeeded
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 626 714 ✅ Clicked at (626.0, 714.0) × 1 (delivery_mode=foreground).
+CU left 503 765 ✅ Clicked at (503.0, 765.0) × 1 (delivery_mode=foreground).
+CU left 472 722 ✅ Clicked at (472.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 1043 718 ✅ Clicked at (1043.0, 718.0) × 1 (delivery_mode=foreground).
+PASS the failure links directly to DS-Bot model providers
+PASS local HTTP 401, actionable auth error, no server error body in the run row
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 626 640 ✅ Clicked at (626.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 600 707 ✅ Clicked at (600.0, 707.0) × 1 (delivery_mode=foreground).
+PASS restart restored the stopped turn, no active stop control, stale stop rejected

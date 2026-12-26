@@ -13,7 +13,11 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == routine-upgrade ]]; then
+  if [[ ${4:-} == routine-missed ]]; then
+    python -uB "$here/../routine-runs/missed.py" "$app" "$out" missed "${@:5}"
+  elif [[ ${4:-} == routine-runs ]]; then
+    python -uB "$here/../routine-runs/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == routine-upgrade ]]; then
     python -uB "$here/../routines/upgrade.py" "$app" "$out" upgrade "${@:5}"
   elif [[ ${4:-} == routines ]]; then
     python -uB "$here/../routines/replay.py" "$app" "$out" "${@:5}"

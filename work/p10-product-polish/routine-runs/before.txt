@@ -1,0 +1,5 @@
+PASS wrong turn, wrong receipt, unconfirmed stop and cancelled confirmation leave the original request running
+PASS confirmed stop closed the HTTP stream, durable user cancellation and unchanged next schedule
+PASS stale receipt rejected, later normal turn at same target succeeded
+AssertionError: Locator expected to contain text 'Failed'
+Actual value: 12/26/2026, 9:38:10 AMShared turnShow reply

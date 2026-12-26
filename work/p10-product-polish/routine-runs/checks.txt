@@ -1,0 +1,80 @@
+Pstack v1: preserved verified flow, goals and task bindings only
+PASS Rakazo Page Kit compile and runtime, bundled license files: 36
+✔ desktop UI files introduce zero new UI architecture carrier violations (3383.82338ms)
+  ✔ the native Windows kernel32 probe uses WaitForSingleObject and GetProcessTimes without spawning PowerShell (#2857) (2.081609ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.085653ms) # SKIP
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+✔ Hivebot global drag preserves sections, hidden slots, persisted ranks and rollback (51.304939ms)
+✔ Hivebot group drops enforce member snapshot, privacy, same permission and durable append (40.574468ms)
+✔ Hivebot ordinary drag persists positions, rejects stale revisions and restores activity order (34.310819ms)
+✔ Hivebot pins check session, role, visible route, disk rollback and serialized capacity (101.581773ms)
+✔ Hivebot pins reject mutation outside the desktop (16.296508ms)
+✔ Hivebot exact jump cannot highlight a duplicate event from a newer part (1.391913ms)
+✔ Hivebot local auto reading belongs to one Bot and survives restart only when enabled (28.66982ms)
+✔ Hivebot embedded clients cannot change auto-read (18.744287ms)
+✔ Hivebot snapshots only visible replies through the desktop channel (90.086466ms)
+✔ Hivebot save_page resolves the DSH agent, never a model-supplied owner (71.22555ms)
+✔ Hivebot requires current interactive page, local consent and the same bot recipient (82.969724ms)
+✔ Hivebot interactive pages keep reader state private and draft in the current part (258.431514ms)
+✔ Hivebot list access ends on disconnect, and neither remote nor bot accepts a desktop ticket (140.053511ms)
+✔ Hivebot activity stays inside desktop details, isolated from page frames, remote clients and bots (112.360873ms)
+✔ Hivebot private calendar denies remote and bot calls and keeps time metadata out of Page Kit (109.286275ms)
+✔ Hivebot routine management is desktop only, remote calls cannot read dates, edit, dispatch or retrieve delivery receipts (18.744821ms)
+✔ Hivebot keeps a manual boundary through focus, remount and stale acknowledgements (1.401281ms)
+✔ Hivebot explicit read advances only one completion cursor and newer turns still alert (1.232513ms)
+ℹ tests 473
+ℹ pass 473
+ℹ fail 0
+ℹ skipped 0
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 24
+page RPCs traced 30
+collection RPCs traced 10
+calendar RPCs traced 4
+routine RPCs traced 11
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.017s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1012.161523
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.59s

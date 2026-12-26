@@ -1,0 +1,24 @@
+PASS in-window folder browser -> non-ASCII team workspace
+PASS protected directory rejected without orphan, group workspace set before first message
+PASS computer use Off -> Ready -> Off, no automatic grant
+PASS active group in activity while working, disappears after result
+PASS service window without DS preload, key or cookies
+PASS resume existing task by ID
+PASS Rakazo fixture 401 -> models -> create -> task SSE -> follow-up -> result -> disconnect
+PASS reduced motion skips tab animation
+PASS restart preserves team + group workspace and disabled computer
+PASS
+DS Bot 0.4.15 DSH 0.2.2-rc.5
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+Approval needed -> Active via Settings > Plugins
+6 native bots, 1 room, replay calls before chat 6
+Sand light: user bubble 38px/r19, main bot 54px, composer 44px
+DM animations [['hive-switch', 260, 'dsb-flow'], ['hive-arrive', 240, 'bt-umsg'], ['hs-float', 1400, 'bt-typing-text'], ['hs-float', 1400, 'bt-typing-label'], ['hs-float', 1400, 'bt-typing-label'], ['hive-arrive', 240, 'bt-astack'], ['hs-float', 1400, 'bt-typing-text'], ['hs-float', 1400, 'bt-typing-label'], ['hs-float', 1400, 'bt-typing-label']]
+Switch without history replay, draft retention, collapse, search, dark, details OK
+UI motion [['hive-switch', 260, 'dsb-flow'], ['hs-enter', 130, 'dsb-send'], ['hive-switch', 260, 'dsb-flow'], ['hs-enter', 130, 'dsb-send'], ['hive-switch', 260, 'dsb-flow'], ['hs-lift', 260, 'bt-ui-dialog bt-palette'], ['hs-lift', 160, 'bt-menu bt-menu-up bt-account-menu'], ['hs-lift', 260, 'bt-ui-dialog bt-ui-dialog-xl bt-settings'], ['hs-pane', 260, 'bt-panel']]
+Reduced motion: no Hivebot animations
+DeepSeek restored: bubble r12, tall chief, no Hivebot animations
+Group animations after restart [['hs-float', 1400, 'bt-typing-text'], ['hs-float', 1400, 'bt-typing-label'], ['hs-float', 1400, 'bt-typing-label'], ['hive-arrive', 240, 'bt-urow'], ['hive-arrive', 240, 'bt-group-msg']]
+640x720: composer fits, no page overflow
+PASS

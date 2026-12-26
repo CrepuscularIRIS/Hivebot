@@ -2,6 +2,10 @@
 
 > 长程 goal：goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4（上限 457 轮；2026-12-11 换会话时重建——上一个 goal-9405d918-bdf7-454a-9201-799ef69a2f36 用掉了 43 轮，两个合起来还是 500 轮）。每轮开工先读 §6「现在做什么」和 work/LOG.md 最后 3 条；收尾更新这两处。需求原话见 BRIEF.md，完成标准原文见附录 A。
 
+### 2026-12-26 · Hivebot Local · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+锁定 DS-Bot 0.4.15（e818174f1d48b06150989ee21239c2ed5bf05e66）、内嵌 DSH 0.2.2-rc.5、@trycua/cua-driver 0.28.0、Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。沿用 Pstack 输入。与上一轮的差异为 CU 演示不配置网关或 Key，外层 Xvfb 1320 × 860、内层 960 × 600。成员及旧 UI 回归仍用回环 litellm/ui-replay。没有切换日用基座。[复验记录](local/RESULTS.md)
+
 ### 2026-12-26 · Rakazo 第一轮原生适配
 
 沿用下表的机器、系统和模型网关，Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，Xvfb 1320 × 860，回环 litellm/ui-replay。锁定 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66 和 DSH 0.2.2-rc.5。桌面以现有 Pstack 副本为输入，模板 c230a27f3505abf58652b5007e407fdeb2914feb。Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e，远端契约用独立回环 HTTP / SSE 回放。Node 24.21.0，npm 11.16.0。[范围和实测](rakazo/README.md) · [升级隔离试验](rakazo/DSH.md) · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
@@ -91,6 +95,9 @@
 | 更新说明 | docs-public/RELEASE-NOTES.md | 已有，持续更新 |
 
 ## 6. 现在做什么
+
+- [x] Local · 本机独立桌面、接管和产物 [CU 回放](local/README.md)。
+- [ ] Local · [剩余场景](local/SCOPE.md) 优先查真实模型操控和归还后的屏幕状态，再做每 Bot 独立桌面与 Windows。
 
 - [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框：换到 0.4.7 时没有，但上游 2026-12-08 发布 0.4.8 后同样每次启动都弹（KNOWN-ISSUES K-026）。
 - [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。

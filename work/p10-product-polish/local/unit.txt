@@ -1,0 +1,18 @@
+✔ only distinct authenticated local displays are selected (1.353625ms)
+✔ no action in a regular desktop session (0.266993ms)
+✔ passive frames cannot refresh a lease. Input refreshes it, release is immediate (0.203025ms)
+✔ snooze expires, archive persists, pending requests override both (0.474039ms)
+✔ window ownership, release on navigation and isolated local preferences (9.196563ms)
+✔ origins only, HTTP permitted on loopback only (0.889507ms)
+✔ task events, ID changes, no callback secrets or extra inputs (35.647168ms)
+✔ no arbitrary routes, redirects, unlisted bots or cross-window calls (9.826737ms)
+✔ key removed on reconnect failure, reload, disconnect and close (8.460625ms)
+✔ board flags paused and blocked work, excludes history and preserves source order (0.311649ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 146.971611

@@ -67,13 +67,15 @@ class Replay(BaseHTTPRequestHandler):
         self.wfile.write(b'data: [DONE]\n\n')
 
 
-def desktop(pw, home, run):
+def desktop(pw, home, run, *, nested=None):
     env = dict(PATH='/usr/bin:/bin', LANG='en_US.UTF-8', DISPLAY=os.environ['DISPLAY'],
                HOME=str(home), TMPDIR=str(home / 'tmp'), XDG_RUNTIME_DIR=str(home / 'run'),
                DS_BOT_SHELL_DATA=str(home / 'shell'), DS_BOT_HOME=str(home / '.ds-bot'),
                DS_BOT_WORKSPACE=str(home / 'workspace'), DS_BOT_TELEMETRY_DISABLED='1',
                DSH_TELEMETRY_DISABLED='1', DSH_LITELLM_API_KEY='offline-fixture',
                DBUS_SESSION_BUS_ADDRESS='unix:path=' + str(home / 'run/no-bus'))
+    if nested:
+        env.update(HIVE_CU_DISPLAY=nested[0], HIVE_CU_AUTH=nested[1])
     if 'XAUTHORITY' in os.environ:
         env['XAUTHORITY'] = os.environ['XAUTHORITY']
     if Path('/opt/google/chrome/chrome-sandbox').exists():

@@ -50,3 +50,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/pins" pins
 ```
 
 在没有 `/usr/bin/espeak-ng` 且没有附加语音程序的隔离副本中执行 `bash "$p/inbox/replay.sh" "$app" "$out/missing" speech missing`。本次先验证缺失情形，再将本机 Ubuntu noble 的 espeak-ng 1.51+dfsg-12build1 amd64 包校验后提取至独立试用副本 `hive-deps/bin`。没有更改系统安装或随仓库分发二进制文件。[本次安装文件摘要](runtime.txt)包含可选程序与本机构建产物。
+
+[消息朗读草稿 PR #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/100/checks) · [实现 2e19b3ea](https://github.com/CrepuscularIRIS/Hivebot/commit/2e19b3ea6838759f41ad9648f4fccc64a45122e4)

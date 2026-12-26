@@ -67,3 +67,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/previous" collections
 ```
 
 **回退**　退出新版，运行 `"$HOME/.local/opt/hivebot-collections-v2/hivebot/integrations/rakazo/local-start.sh"`。已在临时库验证旧版 → 新版 → 旧版修改标题 → 再升级。两版的旧授权均失效，原关联和新标题保留。旧版不提供详情和关联编辑。版本回退不会撤销已确认的字段删除。
+
+[记录关联草稿 PR #108](https://github.com/CrepuscularIRIS/Hivebot/pull/108) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/108/checks) · [实现 205dba02](https://github.com/CrepuscularIRIS/Hivebot/commit/205dba0255a3be9b257ca83f7b54ea4bd36aaebb)

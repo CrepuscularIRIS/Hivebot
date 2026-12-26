@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == chat-tables ]]; then
+  if [[ ${4:-} == chat-diagrams ]]; then
+    python -uB "$here/../chat-diagrams/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == chat-tables ]]; then
     python -uB "$here/../chat-tables/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == send-files ]]; then
     python -uB "$here/../send-recovery/files.py" "$app" "$out"

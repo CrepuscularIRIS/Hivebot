@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M1 · [Mermaid 图示和多语言 Markdown](../chat-diagrams/README.md)**　Linux 试用版 hivebot-chat-diagrams-v3。沿用 #135 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。Mermaid 11.17.2 按 Rakazo 固定提交锁定，在隔离预览中按需绘图。88 项中 40 项部分覆盖、48 项待核。链接确认、完整公式、跨端仍待验。
+
 **M1 · [聊天表格与 Markdown](../chat-tables/README.md)**　Linux 试用版 hivebot-chat-tables-v3。沿用 #134 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。接入原版排序、方向判断与电子表格导出函数。Markdown 部分覆盖。88 项中 40 项部分覆盖、48 项待核。完整图表、链接行为与跨端仍待验。
 
 **M1 / M4 · [发送恢复与任务回执](../send-recovery/README.md)**　Linux 试用版 hivebot-send-recovery-v2。沿用 #133 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。未确认的任务按版本恢复，投递待确认时只查原回执。普通消息沿用 DS-Bot 请求号、草稿和附件。send 部分覆盖。88 项中 39 项部分覆盖、49 项待核。跨设备与多窗口并发、系统输入法和真实断网待验。

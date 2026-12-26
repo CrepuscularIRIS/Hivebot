@@ -1,9 +1,9 @@
-// Only the compiler handles page source on the host. Code executes exclusively
-// in the upstream inner sandbox. The HTTP listener serves an empty shell only.
+// The loopback listener serves the empty page shell and an isolated, immutable
+// diagram renderer. Neither HTTP response contains conversation data.
 import {fileURLToPath} from 'node:url'
 import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
-import {randomBytes} from 'node:crypto'
+import {createHash,randomBytes} from 'node:crypto'
 import {createServer} from 'node:http'
 import {plotDocument,preparePlot} from './chat-plot.mjs'
 import {collections} from './collections.mjs'
@@ -53,6 +53,20 @@ export function pageKit(base=assets){
   const lib=()=>api??=require(fileURLToPath(new URL('compiler.cjs',base)))
   const lists=collections(lib)
   const path='/viewer/'+randomBytes(24).toString('base64url')
+  const diagramPath=path+'/diagram'
+  let renderer
+  async function diagram(){
+    if(!renderer){
+      const {diagramIntegrity}=await import(new URL('markdown-flow.mjs',base))
+      const html=get(base,'renderer.html')
+      if('sha256-'+createHash('sha256').update(html).digest('base64')!==diagramIntegrity)
+        throw Error('Invalid diagram bundle')
+      const hash=html.match(/script-src '(sha256-[a-zA-Z0-9+/]{43}=)'/)?.[1]
+      if(!hash)throw Error('Missing diagram script hash')
+      renderer={html,hash}
+    }
+    return {url:await shell()+'/diagram'}
+  }
   async function shell(){
     if(closed)throw Error('Host closed')
     if(!opening)opening=new Promise((resolve,reject)=>{
@@ -64,12 +78,16 @@ export function pageKit(base=assets){
         res.setHeader('X-Content-Type-Options','nosniff')
         res.setHeader('X-DNS-Prefetch-Control','off')
         res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; frame-src about:; img-src data:; media-src data: blob:; font-src data:; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'")
-        if(closed||req.method!=='GET'||req.headers.host!==authority||req.url!==path||req.headers['sec-fetch-dest']!=='iframe'){
+        const drawing=renderer&&req.url===diagramPath
+        if(closed||req.method!=='GET'||req.headers.host!==authority||(!drawing&&req.url!==path)||req.headers['sec-fetch-dest']!=='iframe'){
           res.writeHead(404).end()
           return
         }
         res.setHeader('Content-Type','text/html; charset=utf-8')
-        res.end(html)
+        if(drawing){
+          res.setHeader('Content-Security-Policy',"sandbox allow-scripts; default-src 'none'; script-src '"+renderer.hash+"'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; worker-src 'none'; form-action 'none'; base-uri 'none'")
+          res.end(renderer.html)
+        }else res.end(html)
       })
       server.once('error',reject)
       server.listen(0,'127.0.0.1',()=>{
@@ -85,6 +103,7 @@ export function pageKit(base=assets){
     lists,
     // Same isolated, opaque-origin viewer for an explicitly enabled HTML attachment.
     attachmentViewer:shell,
+    diagram,
     preparePlot:(args,mask)=>preparePlot(lib(),args,mask),
     async chart(raw,theme){
       const document=plotDocument(lib(),get(base,'chart.js'),raw,theme)

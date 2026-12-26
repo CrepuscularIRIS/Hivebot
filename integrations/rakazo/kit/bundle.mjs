@@ -233,15 +233,24 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'const EXTENSION_MIME_TYPES:', 'const MIME_TYPE_EXTENSIONS:'),
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
+const {diagramBundle}=await import('./diagram-bundle.mjs')
+const diagrams=await diagramBundle(common,file,extract)
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]
     if(licenses.has(folder))continue
     const pkg=JSON.parse(readFileSync(join(folder,'package.json')))
-    const license=['LICENSE','LICENSE.md','LICENSE.txt','LICENSE-MIT','license','license.md','LICENSE-MIT.txt','COPYING']
+    const license=['LICENSE','LICENSE.md','LICENSE.txt','LICENSE-MIT','license','license.md','LICENSE-MIT.txt','COPYING','license.txt']
       .map(f=>join(folder,f)).find(existsSync)
+    if(!license&&pkg.name==='fastdom'){
+      const notice=readFileSync(join(folder,'README.md'),'utf8').split('## License')[1]
+      assert.match(notice,/Copyright.*Wilson Page/)
+      assert.match(notice,/THE SOFTWARE IS PROVIDED/)
+      licenses.set(folder,pkg.name+' '+pkg.version+' '+pkg.license+'\n'+notice)
+      continue
+    }
     assert.ok(license,'Missing license for '+folder)
     licenses.set(folder,pkg.name+' '+pkg.version+' '+pkg.license+'\n'+readFileSync(license,'utf8'))
   }

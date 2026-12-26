@@ -13,7 +13,7 @@ test('Hivebot snapshots only visible replies through the desktop channel',async 
   assert.equal(page.text,'Public text')
   assert.equal(page.shareUrl,null)
   assert.equal(page.version,1)
-  for(const req of [{op:'list'},{op:'get',pageId:page.id},{op:'share',pageId:page.id,expected:1},src]){
+  for(const req of [{op:'diagram-viewer'},{op:'list'},{op:'get',pageId:page.id},{op:'share',pageId:page.id,expected:1},src]){
     const denied=await rt.channelCall('reply-pages',req,undefined,{remote:true})
     assert.equal(denied.error?.code,'bot/refused')
   }

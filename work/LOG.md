@@ -3432,3 +3432,12 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 88、文档 42 通过。routines.mcpEventServers 和 routines.mcpEventTypes 补充本机证据，任务 11/11 条均为部分覆盖。整体 88 项中 22 部分、66 待核，550 条 RPC 清单与固定提交相符。独立事件任务、外部 OAuth、组织权限、并发提交、Windows 桌面实测仍待核。
 
 [MCP 事件触发草稿 PR #114](https://github.com/CrepuscularIRIS/Hivebot/pull/114) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/114/checks) · [实现 792e9f4e](https://github.com/CrepuscularIRIS/Hivebot/commit/792e9f4e2d8f6814d6b9740c746bbadd7bf188bf)
+
+### 2026-12-26 · M4 独立事件任务
+
+- [安装、演示、两种主题截图与回退](p10-product-polish/event-only/README.md)。本轮直接执行 Rakazo ed5775f 的 CreateRoutineInput，五种输入与原版编辑器均表明定时和变化监听互斥。纠正 #114 中新任务可叠加两者的做法，兼容已保存的组合，移除后不能新建组合。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 与 Pstack v1 不变。用 DSH 的原生消息格式、会话和持久化确认，独立任务不创建定时器。
+- 初次接入时，远程创建普通定时任务后的列表曾包含一条本机事件任务。修正为只在桌面请求返回时附加，主机对照从 1 条降为 0 条。远程暂停和删除拒绝。空 HOME 隔离桌面四次切换 #114 → 新版 → #114 → 新版，保持原时间、回执、移除与暂停状态，未重复投递。测试期间修改回放入口使一次浅色回放在收尾时重新进入，输出目录保护正确拒绝。使用新的空目录独立复跑，证据只收完整成功的运行。
+- 不扩大已验收数量。11 条任务接口仍为部分覆盖，整体 88 项内 22 部分、66 待核，550 条 RPC 与固定提交对齐。文件、命令等其他监听源、多人权限、Windows 桌面和外部模型仍需验证。
+- 最终构建浅色后台与深色手动触发通过。两轮均从原生表单新建，核对取消、暂停、同编号事件仅一次回复、回执定位、重启、改名重新确认、删除、普通定时任务保持独立。双任务提及重启回归通过。DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 92、文档 42 通过。
+
+[独立事件任务草稿 PR #115](https://github.com/CrepuscularIRIS/Hivebot/pull/115) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/115/checks) · [实现 2ceef668](https://github.com/CrepuscularIRIS/Hivebot/commit/2ceef66815b602ccad9dc9d9d8b3d4f679d17cf2)

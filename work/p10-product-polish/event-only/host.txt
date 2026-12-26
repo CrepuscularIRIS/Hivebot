@@ -1,0 +1,5 @@
+PASS one confirmed task, no DSH timer, stale / altered form rejected, no old event or detached trigger
+PASS disabled watch made no call, grant rechecked after restoring agent, same event recovered once
+PASS mention and page confirmations independently replayed, one send each, manual prompts carry no source
+PASS previous desktop opened the profile without a timer, poll or delivery
+PASS reopen retained receipts, unacknowledged session blocks automatic and manual resend

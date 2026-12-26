@@ -63,6 +63,19 @@ const start=()=>{
 const call=(action,args={})=>host.call({id:'a',sessionId:'s',action:'event-'+action,expected:version,...args},()=>{})
 try{
   start()
+  if(host.local){
+    // Post-#114: only profiles with a previously attached watcher can
+    // reconfigure it. Recreate that persisted shape before testing upgrade.
+    for(const key of ['servers','types','enable'])
+      assert.equal((await call(key)).error,'unavailable')
+    version='before-upgrade'
+    const {schema,write}=await load('event-only')
+    await store.withReceipts(db=>{
+      db.exec(schema)
+      write(db,{id:'a',sid:'s',version,status:'waiting',event:{serverId:source.id,name:'build',arguments:{project:'demo'}}})
+    })
+    console.log('PASS new timer/watch pairing refused, testing previously saved link')
+  }
   assert.deepEqual((await call('servers')).servers,[{id:source.id,name:source.name}])
   assert.equal(requests,0)
   const serverId=source.id
@@ -131,6 +144,7 @@ try{
   await host.tick()
   assert.equal(sends.length,2)
   assert.equal((await call('remove',{confirm:true})).watch,null)
+  if(host.local)assert.equal((await call('servers')).error,'unavailable')
   console.log('PASS cold replay, changed task or source, unknown receipt blocks automatic and manual retry, removal')
 }finally{
   host.dispose();store.dispose()

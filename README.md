@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/routine-events/README.md)。在 DS-Bot 的「电脑 → 定时任务」展开私聊任务，点「MCP 事件」，选择已授权的事件源和筛选条件。可用本地示例验证构建失败如何触发聊天回复。默认关闭。
+**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/event-only/README.md)。想让 Bot 只在构建失败时提醒你，在「电脑 → 定时任务 → 新建任务」选择私聊 Bot，把运行条件设为「MCP 事件」。只要桌面开着，就会按授权检查事件，无需填写执行时间。
+
+上一版已配置的[定时任务附加触发器](work/p10-product-polish/routine-events/README.md)仍可管理。新任务按 Rakazo 规则在定时和监听之间二选一。
 
 **[聊天框提及任务](work/p10-product-polish/routine-mentions/README.md)**　在 DS-Bot 聊天框输入 `@` 和任务名前几个字，选中一项或多项定时任务，按发送后核对接收方和指令。只选任务时不会发空消息。附带的正文留在当前会话，任务结果回到各自的 Bot。
 

@@ -7,3 +7,10 @@
 .hv-life-actions{justify-content:flex-end;margin-top:18px}
 .hv-life-actions .hv-life-delete{color:var(--bt-danger);background:color-mix(in srgb,var(--bt-danger) 10%,transparent)}
 .hv-life-actions .hv-life-confirm{font-weight:600}
+.hv-life-details .hv-life-loss strong{color:var(--bt-danger)}
+@media (hover:hover) and (pointer:fine){
+  .hv-held[data-paused]:not(:hover,:focus-within)>.bt-soft{opacity:0;pointer-events:none}
+}
+@media (prefers-reduced-motion:no-preference){
+  body:not([data-bt-motion=quiet],[data-bt-effects=off]) .hv-held[data-paused]>.bt-soft{transition:opacity .12s ease,background-color .12s ease}
+}

@@ -64,8 +64,8 @@
 | bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 部分 | ../chat-model/README.md |
 | bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 部分 | ../message-speech/README.md |
 | bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
-| bot-archive | M1 | 归档、删除前预览影响、取消操作 | 部分 | ../bot-lifecycle/README.md |
-| archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 待核 | — |
+| bot-archive | M1 | 归档、删除前预览影响、取消操作、核对解散与保留的群 | 部分 | ../group-lifecycle/README.md |
+| archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 部分 | ../group-lifecycle/README.md |
 | bot-conversations | M1 | Bot 间会话、分派、取消与迟到结果归属 | 待核 | — |
 
 ## Groups
@@ -74,7 +74,7 @@
 |---|---|---|---|---|
 | group-chat | M1 | 群内多 Bot 同时回复，身份、顺序和文件归属正确 | 部分 | ../group-cu/README.md |
 | mentions | M1 | 中文输入法选择同名前缀成员，只通知目标 | 部分 | ../group-cu/README.md |
-| group-manage | M1 | 创建、修改成员、选目录、取消变更、重启核对 | 部分 | ../roster/README.md |
+| group-manage | M1 | 创建、修改成员、选目录、取消变更、复制、归档与删除、重启核对 | 部分 | ../group-lifecycle/README.md |
 
 ## Computer
 

@@ -94,7 +94,22 @@ for(const path of ['apps/exact/logic/thread/product-cards.ts','packages/i18n/src
 }
 const chart=await build({...common,entryPoints:['packages/core/src/plot/chart-runtime.ts'],
   platform:'browser',format:'iife',target:'es2020',outfile:file('chart.js')})
+// Use the same membership rule for preview and commit. Keep DB code out of the desktop.
+const nameSource=readFileSync('apps/api/src/routes/bots.ts','utf8')
+const copyName=nameSource.match(/function duplicateBotName\(name: string\) \{[^]*?\n\}/)?.[0]
+assert.ok(copyName)
+const groupRules=[
+  extract(readFileSync('packages/contracts/src/spaces/groups.ts','utf8'),
+    'export const GROUP_MEMBER_MIN','/** Preserve pick order'),
+  extract(readFileSync('packages/core/src/bots/display-name.ts','utf8'),
+    'export function isOpaqueName','export function accountDisplay'),
+  'export '+copyName,
+  'export '+extract(readFileSync('packages/adapters/src/bots/child-bots.ts','utf8'),
+    'function groupsDissolvedByRemovingBot','/** The groups '),
+].join('\n')
+writeFileSync('group-rules.ts',groupRules)
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
+  "export * from './group-rules.ts'",
   "export * from './event-entry.ts'",
   "export * from './chat-markdown.ts'",
   "export {skippedImageMarker} from './packages/core/src/messages/attachments.prompt.ts'",
@@ -124,6 +139,8 @@ const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {PageStateSchema,pageStateBytes} from './packages/contracts/src/artifacts/page-reader-state.ts'",
 ].join('\n'),loader:'ts'},format:'cjs',platform:'node',target:'node24',outfile:file('compiler.cjs')})
 const compiler=createRequire(import.meta.url)(file('compiler.cjs'))
+assert.equal(compiler.GROUP_MEMBER_MIN,2)
+assert.equal(compiler.duplicateBotName('Launch'),'Launch copy')
 const fixture='export default function Plan(){const [n,set]=usePageState("count",0);return <Page title="Plan"><Button label="Ask" onClick={()=>askBot("Next?").then(()=>set(n+1))}/></Page>}'
 const checked=compiler.checkPageSource(fixture)
 assert.equal(checked.ok,true,JSON.stringify(checked.errors))

@@ -1,0 +1,12 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS flowchart in place, decoded SVG contains all four labels
+CU left 957 322 ✅ Clicked at (957.0, 322.0) × 1 (delivery_mode=foreground).
+CU left 927 322 ✅ Clicked at (927.0, 322.0) × 1 (delivery_mode=foreground).
+CU left 711 322 ✅ Clicked at (711.0, 322.0) × 1 (delivery_mode=foreground).
+PASS actual clipboard source, source toggle, light to dark changed SVG fills
+PASS requests for local measuring frame 1 no remote HTTP(S) requests observed
+PASS cold reopen, no duplicate reply or diagram
+PASS #135 reopened same profile with original source

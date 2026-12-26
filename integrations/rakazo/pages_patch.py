@@ -131,6 +131,10 @@ import { setMessagePin }"""),
             try { return ok(await shop(body,signal)) }
             catch(e) { return ok({shopError:e.shop??'unavailable'}) }
           }
+          if (body.op==='diagram-viewer') {
+            try { return ok(await kit.diagram()) }
+            catch { return ok({error:true}) }
+          }
           if (body.op==='chart-viewer') {
             try { return ok(await kit.chart(body.code,body.theme)) }
             catch { return ok({error:true}) }

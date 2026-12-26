@@ -3604,3 +3604,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/chat-tables/build.txt)728 项通过，跳过 Windows 专用探测 1 项。[检查](p10-product-polish/chat-tables/checks.txt)含 145 Node、7 Python、42 文档检查和 11 组隔离反例。88 项中 40 项部分覆盖、48 项待核。Markdown 仍缺链接确认、嵌套场景与图示等验证，跨端、真实模型及 Windows 桌面待验。
 
 [聊天表格草稿 PR #135](https://github.com/CrepuscularIRIS/Hivebot/pull/135) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/135/checks) · [实现 6b3bfcc3](https://github.com/CrepuscularIRIS/Hivebot/commit/6b3bfcc36330f3629af22a5d425d0d8b7664988a)
+
+### 2026-12-26 · M1 · 聊天图示与多语言段落
+
+- [试用、复现及回退](p10-product-polish/chat-diagrams/README.md)沿用 #135 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。采用 Rakazo ed5775f 的 Mermaid 渲染与段落规则，使用 DS-Bot 主题、代码块、剪贴板及本地预览服务。
+- [首次问题](p10-product-polish/chat-diagrams/initial.txt)涉及脚本限制与双向文字样式。[流程图](p10-product-polish/chat-diagrams/run.txt)实测复制、主题、重启与 #135 回退。[流式闭合](p10-product-polish/chat-diagrams/stream.txt)、[首次加载失败后重试](p10-product-polish/chat-diagrams/retry.txt)、[时序图、无效语法与窄窗](p10-product-polish/chat-diagrams/gallery.txt)、[多语言段落](p10-product-polish/chat-diagrams/prose.txt)和[表格](p10-product-polish/chat-diagrams/tables.txt)通过隔离 Linux 桌面回放。
+- [构建](p10-product-polish/chat-diagrams/build.txt)728 项通过、1 项 Windows 专用跳过。[检查](p10-product-polish/chat-diagrams/checks.txt)包含 145 Node、7 Python、42 文档和 11 组隔离反例。88 项中 40 项部分覆盖、48 项待核。链接确认、复杂嵌套、其他图种、真实模型与 Windows 桌面待验。
+
+[聊天图示草稿 PR #136](https://github.com/CrepuscularIRIS/Hivebot/pull/136) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/136/checks) · [实现 7adac683](https://github.com/CrepuscularIRIS/Hivebot/commit/7adac683bcf03b8faaae1d233d3e1c80acd64961)

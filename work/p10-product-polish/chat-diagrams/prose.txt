@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+overflow, bidi, body font [[0, 'plaintext', True], [133, 'isolate', False], [0, 'isolate', False], [0, 'isolate', False]]
+PASS text wraps with body font, program and ASCII drawing retain mono
+directions {'items': ['rtl', 'rtl', 'ltr', 'ltr', 'rtl'], 'quotes': [['0px', '3px'], ['3px', '0px']], 'code': [['rtl', 'ltr'], ['rtl', 'ltr']], 'prose': ['ltr', 'rtl', 'ltr', 'rtl', 'rtl', 'ltr']}
+PASS independent paragraph, list marker, quote, code and math directions

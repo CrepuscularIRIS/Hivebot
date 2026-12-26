@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与试用聊天提问卡](work/p10-product-polish/chat-asks/README.md)。多选题可以勾选几项再补充「其他答案」。关闭旧问题或表单的请求即使迟到，也不会关闭新卡片。应用权限仍由 DS-Bot 单独询问。
+**Linux 当前试用版**　[安装与创建 Bot](work/p10-product-polish/new-bot/README.md)。点「＋」新建成员，或直接请 Chief 帮你创建。右键预览可下载头像。新成员会优先使用团队里少见的形象和颜色。
+
+[聊天提问卡](work/p10-product-polish/chat-asks/README.md)。多选题可以勾选几项再补充「其他答案」。关闭旧问题或表单的请求即使迟到，也不会关闭新卡片。应用权限仍由 DS-Bot 单独询问。
 
 [聊天链接设置](work/p10-product-polish/chat-links/README.md)。在「设置 → 通用」关闭「直接打开聊天链接」，可以先看清目标地址，再选择取消、仅打开这次或始终打开该站点。站点列表保存在本机，可随时移除。
 

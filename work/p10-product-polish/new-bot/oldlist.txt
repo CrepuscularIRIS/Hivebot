@@ -1,0 +1,7 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+BEFORE 1320 create actions scrolled away
+BEFORE 900 create actions scrolled away

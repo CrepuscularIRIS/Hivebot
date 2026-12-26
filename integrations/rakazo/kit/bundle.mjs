@@ -246,12 +246,19 @@ const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/c
     extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
     extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
   ].join('\n')}})
+const newBot=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('new-bot.mjs'),
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    extract(readFileSync('packages/core/src/bots/bot-look.ts','utf8'),
+      'export function pickLeastUsed', '/** An existing bot'),
+    'export '+extract(readFileSync('apps/web/src/pages/shell/bots/avatar-download.ts','utf8'),
+      'function avatarFileBase(', 'function rasterExtension(')
+  ].join('\n')}})
 const choices=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('ask-choices.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:extract(
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

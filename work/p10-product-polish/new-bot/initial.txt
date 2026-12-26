@@ -1,0 +1,9 @@
+main1
+FileNotFoundError: [Errno 2] No such file or directory: '/tmp/hive-agent-9fn_ns8n/Downloads/river-avatar.png'
+oldpath1
+AssertionError: Locator expected not to be visible
+main3
+    assert not list(root.parents[1].rglob(name))
+AssertionError
+zh1
+AssertionError: Locator expected to have Value '小河'

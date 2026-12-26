@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M1 · [创建成员与下载头像](../new-bot/README.md)**　Linux 试用版 hivebot-new-bot-v3。沿用 #138 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K 与本机 litellm/ui-replay。核对 Chief 和原生表单两条路径，复测长名单、下载目录、失败重试与回退。[接口表](../new-bot/routes.tsv)保留空间与模板缺口。
+
 **M1 · [提问卡、回执与应用审批](../chat-asks/README.md)**　Linux 试用版 hivebot-chat-asks-v2。沿用 #137 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。复用 DS-Bot 的问题、表单、审批和消息持久化，迁移 Rakazo 的多选与补充答案逻辑。[接口表](../chat-asks/routes.tsv)单列团队外部会话与工具表单缺口。88 项中 42 项部分覆盖、46 项待核。
 
 **M1 · [聊天链接与偏好](../chat-links/README.md)**　Linux 试用版 hivebot-chat-links-v2。沿用 #136 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。按原版保留点击后直接打开的默认值。逐次确认与站点列表仅限桌面配置。新增[四条接口映射](../chat-links/routes.tsv)，含 preferences.update 的一个字段。88 项中 41 项部分覆盖、47 项待核。账号、远程和其他客户端仍待验。

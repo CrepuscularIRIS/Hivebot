@@ -67,3 +67,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/calendar" routines dark
 ```
 
 回退时先暂停无需继续运行的计划，退出当前版本，启动 `"$HOME/.local/opt/hivebot-routines-v2/hivebot/integrations/rakazo/local-start.sh"`。旧版可查看回执与暂停任务，不显示新增执行状态。不要同时运行两个版本或删除会话目录。
+
+[任务执行历史草稿 PR #111](https://github.com/CrepuscularIRIS/Hivebot/pull/111) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/111/checks) · [实现 b3ca77ce](https://github.com/CrepuscularIRIS/Hivebot/commit/b3ca77ce7c03aeefd4767f05b3b2f8a095e1d74f)

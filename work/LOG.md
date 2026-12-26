@@ -3348,3 +3348,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · Linux 桌面回放隔离
 
 在 #103 的运行时上收紧 agent-cu、group-cu、stop 和 inbox 测试入口，检查两台 Xvfb 的归属并隔离设置、会话服务与音频。11 组错误配置全部拒绝。空 HOME 会话页面回放通过，含重启、引用和删除。适配测试 56 通过，文档 42 通过。未更改安装包、用户权限和功能计数。见[复现步骤、截图、限制和回退](p10-product-polish/quiet-replay/README.md)。
+
+[桌面回放隔离草稿 PR #104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/104/checks) · [实现 65c63007](https://github.com/CrepuscularIRIS/Hivebot/commit/65c63007a2cb82b9ed6bc3441c36a959c92be62c)

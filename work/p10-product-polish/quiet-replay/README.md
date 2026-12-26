@@ -19,3 +19,5 @@ bash work/p10-product-polish/inbox/replay.sh "$APP" "$(mktemp -d)/demo" chat-pag
 - [检查](guard.py)通过 Linux 进程、X 锁、授权文件和父进程链确认两台 Xvfb 均由本次启动。环境异常或无法核实就退出。适用入口为 agent-cu、group-cu、stop 和 inbox（含会话页面等分支）。其他历史工具不在这次验收范围内。
 - [本次实走](run.txt)使用 Ubuntu 24.04 x64、DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和本机模拟模型。核对 [#103 运行时摘要](../chat-pages/runtime.txt)后，实走创建、读取、改版、引用、置顶、重启和删除。结束后未发现残留 Xvfb。未测音响输出、真实模型、Windows 桌面或屏幕阅读器兼容性。没有证据将系统朗读的启动归因于某次回放。
 - 仅更改测试环境，本轮没有增加 Rakazo 已迁移功能数。若宿主不支持检查，停用相应回放，在独立 Linux 测试机上复现。回退可直接检出上一轮 `4f6e788c` 的测试代码，无需改应用或迁移数据。
+
+[桌面回放隔离草稿 PR #104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/104/checks) · [实现 65c63007](https://github.com/CrepuscularIRIS/Hivebot/commit/65c63007a2cb82b9ed6bc3441c36a959c92be62c)

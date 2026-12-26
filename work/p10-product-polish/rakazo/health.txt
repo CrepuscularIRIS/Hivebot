@@ -1,0 +1,28 @@
+Xvfb 1320x860 / Ubuntu 24.04.5 / Gigabyte Z790 EAGLE AX / Linux x64
+DS Bot: start window: team window shown (behind) at ready + 784 ms
+PASS
+PASS Xvfb / Fluxbox / Tk button received CLICKED via bundled CuaDriver foreground
+Pstack c230a27f3505abf58652b5007e407fdeb2914feb
+identical goals.js
+identical tools.js
+identical tasks.js
+identical pstack-flow.mjs
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 149.534159
+From resources/app in built copy
+b0cd6e1b3b227054967b060248896f524e07863d89892d8d5c4f23c297571bae  src/main.mjs
+de3c6e87d9c7330be9c399213640fcea0d4c795c09fca423ab093dc7c6c6580f  src/preload.cjs
+228655a46bbf348106b98168f415a6e83d56f62230a8737e24b87f0c072157ae  src/rakazo-host.mjs
+857b0a76bcdaacd7c130b058610969f37aa3f16574d28937e6ed7687505d5f3a  ui/dist/index.html
+f011c8ec791d6825bc23cb8037e9ac9fde0cd457b1cbe05f285aaca1348bf01b  node_modules/ds-bot/src/host/roster.js
+d7ccd58228eca55e69232f8bc73b51ab415496a6e82ba965c40b8f11507e51bc  node_modules/ds-bot/src/host/channel.js
+e0e1c0701547b19631b0a499bde413fffb544f9b4c9dfa47624f7c2d9eabc633  node_modules/ds-bot/src/host/goals.js
+6c95e0ff42693e3de08e00c6cd5d6e65e6efe7e72b332cddb90a5ff0ca4f3f22  node_modules/ds-bot/src/host/tasks.js
+495eb6a18fc25235716cfa11262e5f52fe8718d58b3b09acc37b88f5f8b11cb5  node_modules/ds-bot/src/host/tools.js
+b8efccb80797b25595d32ff373df382f8e7fba184cf8f2c62fe2051d32bdcb11  node_modules/ds-bot/src/host/pstack-flow.mjs

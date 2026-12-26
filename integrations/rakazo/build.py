@@ -1,0 +1,143 @@
+"""Apply Hivebot to a clean, pinned DS source tree and a NEW copy of the user's app."""
+from pathlib import Path
+import argparse
+import json
+import shutil
+from tempfile import TemporaryDirectory
+import subprocess
+
+HERE = Path(__file__).resolve().parent
+REV = 'e818174f1d48b06150989ee21239c2ed5bf05e66'
+
+
+def change(path, *edits):
+    if path.is_symlink():
+        raise ValueError(f'Unexpected link at {path.name}')
+    text = path.read_text()
+    for before, after in edits:
+        if text.count(before) != 1:
+            raise ValueError(f'{path.name}: incompatible source at {before!r}')
+        text = text.replace(before, after)
+    path.write_text(text)
+
+
+def patch_host(host):
+    change(host / 'channel.js',
+           ('name: body.name, avatar: body.avatar, section: body.section, sectionId: body.sectionId, ...(typeof body.admin',
+            'name: body.name, avatar: body.avatar, workDir: body.workDir, section: body.section, sectionId: body.sectionId, ...(typeof body.admin'))
+    # Mirror updateRoom. Run the deferred privacy check immediately before publishing.
+    change(host / 'roster.js',
+           ('name: roomName, avatar, notice, mode, admin, createdBy, section, sectionId }',
+            'name: roomName, avatar, notice, mode, admin, createdBy, section, sectionId, workDir: requestedDir }'),
+           ('const photo = cleanRoomAvatar(avatar)', '''const photo = cleanRoomAvatar(avatar)
+    const workDir = requestedDir ? await rt.cleanWorkDir(requestedDir) : undefined'''),
+           ('buildRoom({ members, custom, avatar: photo,', 'buildRoom({ workDir, members, custom, avatar: photo,'),
+           ('function buildRoom({ members, custom,', 'function buildRoom({ workDir, members, custom,'),
+           ('// A member deleted while the Session was made', '''const checkFolders = workDir ? await rt.prepareRoomFolderCheck([workDir]) : undefined
+      checkFolders?.()
+      // A member deleted while the Session was made'''),
+           ('members: live,\n        admin: lead,', 'members: live,\n        ...(workDir ? { workDir } : {}),\n        admin: lead,'))
+
+
+def patch_client(client):
+    # Native system dialogs may not open on Linux. Keep the in-window browser available too.
+    change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
+    change(client / 'settings.js', ('app?.teamWorkspaceChanged(answer.team)', "app?.teamWorkspaceChanged(answer.team)\n      window.dispatchEvent(new Event('hive-workspace'))"))
+    for file in ('hive.js', 'rakazo.js', 'progress.mjs'):
+        shutil.copy(HERE / file, client)
+    change(client / 'group-settings.js',
+           ('import { WorkingFolders }', 'import { FolderMenu, WorkingFolders }'),
+           ('const [members, setMembers] = useState([])', '''const [members, setMembers] = useState([])
+  const [workDir, setFolder] = useState('')'''),
+           ('{ admin, greet: true,', '{ admin, workDir, greet: true,'),
+           ("    h('div', { className: 'bt-set-row bt-task-foot' },\n      h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onCancel",
+            """    admin && members.length ? h('div', { className: 'bt-set-row bt-bs-row' },
+      h('span', { className: 'bt-set-copy' }, t('Working folder')),
+      h(FolderMenu, { value: workDir, group: true, actions, run, disabled: busy, onPick: setFolder })) : null,
+    h('div', { className: 'bt-set-row bt-task-foot' },
+      h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick: onCancel"""))
+    change(client / 'new-chat.js',
+           ("import { FishLogo }", "import { FolderMenu } from './folder-menu.js'\nimport { FishLogo }"),
+           ("const [query, setQuery]", "const [workDir, setFolder] = useState('')\n  const [query, setQuery]"),
+           ("roomFor([admin, ...picked], { admin,", "roomFor([admin, ...picked], { admin, workDir,"),
+           ("roomFor(picked, sectionId ? { sectionId } : {})", "roomFor(picked, { workDir, ...(sectionId ? { sectionId } : {}) })"),
+           ("h('div', { className: 'bt-nc-spacer' }),", """h('div', { className: 'bt-nc-spacer' }),
+      (group && admin !== null) || picked.length > 1 ? h('div', { className: 'hv-pick' },
+        t('Working folder'), h(FolderMenu, { value: workDir, group: true, actions,
+          run: task => Promise.resolve(task).catch(err => setError(err.message)), disabled: busy, onPick: setFolder })) : null,"""))
+    change(client / 'sidebar.js',
+           ('export const SIDEBAR_CSS = `', 'export const SIDEBAR_CSS = `' + (HERE / 'hive.css').read_text()),
+           ('import { memo }', "import { HiveTabs, HiveTools, Activity, Rakazo } from './hive.js'\nimport { memo }"),
+           ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
+  const [pane, setPane] = useState('chats')"""),
+           ('    top,\n    wideContent && roster.readOnly', '''    top,
+    wideContent && roster.ready ? h(HiveTabs, { pane, setPane }) : null,
+    wideContent && roster.readOnly'''),
+           ('    h(\'div\', {\n      ref: listRef,', """    h(Rakazo, { visible: wideContent && pane === 'rakazo', readOnly: !!roster.readOnly }),
+    wideContent && pane === 'activity'
+      ? h(Activity, { order, main, rowProps, markedUnread, renderSidebarEntry })
+      : wideContent && pane === 'rakazo' ? null : h('div', {
+      ref: listRef,"""),
+           ('    foot)\n  const hideTitleToggle', '''    wideContent && roster.ready ? h(HiveTools, { actions, roster }) : null,
+    foot)
+  const hideTitleToggle'''))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('source', type=Path, help='DS-Bot Git checkout containing v0.4.15')
+    parser.add_argument('desktop', type=Path, help='DS Bot desktop folder containing resources/app')
+    parser.add_argument('output', type=Path, help='new sibling directory')
+    args = parser.parse_args()
+    source, desktop, out = (p.resolve() for p in (args.source, args.desktop, args.output))
+    if out.exists() or desktop in out.parents or source in out.parents:
+        raise SystemExit('Choose a fresh output outside the inputs')
+    def git(*args):
+        return subprocess.check_output(['git', *args], cwd=source, text=True).strip()
+    if git('rev-parse', '--verify', REV+'^{commit}') != REV:
+        raise SystemExit('Use a fresh DS-Bot v0.4.15 clone')
+    app = desktop / 'resources/app'
+    for name, version in [('', '0.4.15'), ('node_modules/ds-bot', '0.4.15'), ('node_modules/@deepseek-ai/dsh', '0.2.2-rc.5')]:
+        if json.loads((app / name / 'package.json').read_text())['version'] != version:
+            raise SystemExit(f'Incompatible desktop package {name}')
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(prefix='hive-build-',dir=out.parent) as scratch:
+        root = Path(scratch)
+        # Build the pinned commit. Never edit an input checkout or a running installation.
+        checkout = root/'source'
+        subprocess.run(['git','clone','-q','--no-checkout','--no-hardlinks',str(source),str(checkout)],check=True)
+        subprocess.run(['git','checkout','-q','--detach',REV],cwd=checkout,check=True)
+        build(checkout,desktop,root/'stage')
+        if out.exists():
+            raise SystemExit('Output was created during build')
+        (root/'stage').rename(out)
+    print('Built',out)
+
+
+def build(source,desktop,out):
+    patch_client(source / 'ds-bot/src/client')
+    subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
+    subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
+    shutil.copytree(desktop, out, symlinks=True)
+    target = out / 'resources/app'
+    for name in ('ui/dist', 'src', 'node_modules/ds-bot/src/host'):
+        if not (target/name).resolve().is_relative_to(out):
+            raise SystemExit('Refusing to follow a link outside the copy')
+    patch_host(target / 'node_modules/ds-bot/src/host')
+    change(target/'src/main.mjs', ('  ipcMain.handle(IPC.dataLocation,', """  ipcMain.handle('hive:rakazo', async (event, request) => {
+    assertWindow(event)
+    const { handle } = await import('./rakazo-host.mjs')
+    return handle(event.sender, request)
+  })
+  ipcMain.handle(IPC.dataLocation,"""))
+    change(target/'src/preload.cjs', ('    dataLocation: () =>', """    rakazo: request => ipcRenderer.invoke('hive:rakazo', request),
+    dataLocation: () =>"""))
+    if (target/'src/rakazo-host.mjs').is_symlink():
+        raise SystemExit('Unexpected link in runtime')
+    shutil.copy(HERE/'rakazo-host.mjs',target/'src')
+    shutil.rmtree(target / 'ui/dist')
+    shutil.copytree(source / 'app/ui/dist',target / 'ui/dist')
+
+
+if __name__ == '__main__':
+    main()

@@ -1,0 +1,21 @@
+DS Bot 0.4.15 DSH 0.2.2-rc.5
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+PASS in-window folder browser -> non-ASCII team workspace
+PASS protected directory rejected without orphan, group workspace set before first message
+PASS computer use Off -> Ready -> Off, no automatic grant
+PASS active group in activity while working, disappears after result
+127.0.0.1 - - [26/Dec/2026 01:38:44] code 401, message Unauthorized
+127.0.0.1 - - [26/Dec/2026 01:38:44] "GET /api/v1/models HTTP/1.1" 401 -
+127.0.0.1 - - [26/Dec/2026 01:38:44] "GET /api/v1/models HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 01:38:44] "GET / HTTP/1.1" 200 -
+PASS service window without DS preload, key or cookies
+127.0.0.1 - - [26/Dec/2026 01:38:44] "POST /api/v1/tasks HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 01:38:44] "GET /api/v1/tasks/t1/events HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 01:38:44] "POST /api/v1/tasks/t1/messages HTTP/1.1" 200 -
+127.0.0.1 - - [26/Dec/2026 01:38:45] "GET /api/v1/tasks/t1 HTTP/1.1" 200 -
+PASS resume existing task by ID
+PASS Rakazo fixture 401 -> models -> create -> task SSE -> follow-up -> result -> disconnect
+PASS reduced motion skips tab animation
+PASS restart preserves team + group workspace and disabled computer
+PASS

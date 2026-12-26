@@ -1,0 +1,13 @@
+✔ origins only, HTTP permitted on loopback only (0.905251ms)
+✔ task events, ID changes, no callback secrets or extra inputs (35.905415ms)
+✔ no arbitrary routes, redirects, unlisted bots or cross-window calls (10.30387ms)
+✔ key removed on reconnect failure, reload, disconnect and close (9.216251ms)
+✔ board flags paused and blocked work, excludes history and preserves source order (0.317148ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 137.957756

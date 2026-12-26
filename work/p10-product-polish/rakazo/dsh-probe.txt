@@ -1,0 +1,108 @@
+Isolated installation of @deepseek-ai/dsh (npm latest channel)
+v24.24.0
+0.3.0-rc.4
+DS-Bot exact package probes (0.3.0-rc.4)
+@deepseek-ai/dsh 200
+@deepseek-ai/dsh-agent-instructions 200
+@deepseek-ai/dsh-agent-preset 200
+@deepseek-ai/dsh-agent-preset-registry 200
+@deepseek-ai/dsh-anonymous-user-id 200
+@deepseek-ai/dsh-api-remotes 200
+@deepseek-ai/dsh-api-session-controller 200
+@deepseek-ai/dsh-app-boot 200
+@deepseek-ai/dsh-attachment 200
+@deepseek-ai/dsh-base 200
+@deepseek-ai/dsh-bash-local 200
+@deepseek-ai/dsh-client-connection 200
+@deepseek-ai/dsh-client-file-upload 200
+@deepseek-ai/dsh-client-store 200
+@deepseek-ai/dsh-client-ui-primitives 200
+@deepseek-ai/dsh-client-ui-slots 200
+@deepseek-ai/dsh-command-compact 200
+@deepseek-ai/dsh-compaction 200
+@deepseek-ai/dsh-compaction-basic 200
+@deepseek-ai/dsh-compaction-tool-result-pruner 200
+@deepseek-ai/dsh-computer-use 200
+@deepseek-ai/dsh-cordis-host-runner 200
+@deepseek-ai/dsh-cua 200
+@deepseek-ai/dsh-deepseek-account 200
+@deepseek-ai/dsh-deliverable-file-references 200
+@deepseek-ai/dsh-error 200
+@deepseek-ai/dsh-experimental-computer-use-cua-driver-native 200
+@deepseek-ai/dsh-experimental-cua-macos 404
+@deepseek-ai/dsh-experimental-voice-input-bundle 200
+@deepseek-ai/dsh-file-reference-local 200
+@deepseek-ai/dsh-fs 200
+@deepseek-ai/dsh-hook-protocol 200
+@deepseek-ai/dsh-host-directory-picker-browse 200
+@deepseek-ai/dsh-host-directory-picker-native 200
+@deepseek-ai/dsh-host-webserver 200
+@deepseek-ai/dsh-jobs 200
+@deepseek-ai/dsh-llm 200
+@deepseek-ai/dsh-llm-deepseek 200
+@deepseek-ai/dsh-mcp-manager 200
+@deepseek-ai/dsh-message-feedback 200
+@deepseek-ai/dsh-office-kit 200
+@deepseek-ai/dsh-output-retention 200
+@deepseek-ai/dsh-persona 200
+@deepseek-ai/dsh-plan-mode 200
+@deepseek-ai/dsh-plugin-manager 200
+@deepseek-ai/dsh-plugin-market 200
+@deepseek-ai/dsh-ptc-runtime 200
+@deepseek-ai/dsh-sandbox 200
+@deepseek-ai/dsh-schedule 200
+@deepseek-ai/dsh-scope 200
+@deepseek-ai/dsh-sdk-protocol 200
+@deepseek-ai/dsh-session-format 200
+@deepseek-ai/dsh-session-format-catalog 200
+@deepseek-ai/dsh-session-persistence 200
+@deepseek-ai/dsh-session-query 200
+@deepseek-ai/dsh-session-reference 200
+@deepseek-ai/dsh-session-stats 200
+@deepseek-ai/dsh-session-telemetry 200
+@deepseek-ai/dsh-session-title-llm 200
+@deepseek-ai/dsh-session-turn-outline 200
+@deepseek-ai/dsh-shell 200
+@deepseek-ai/dsh-skill-filesystem 200
+@deepseek-ai/dsh-skill-office 200
+@deepseek-ai/dsh-spill 200
+@deepseek-ai/dsh-terminal 200
+@deepseek-ai/dsh-terminal-bash 200
+@deepseek-ai/dsh-time-context 200
+@deepseek-ai/dsh-tool-ask-user 200
+@deepseek-ai/dsh-tool-bash 200
+@deepseek-ai/dsh-tool-bash-persistent 200
+@deepseek-ai/dsh-tool-cordis 200
+@deepseek-ai/dsh-tool-executor-ptc 404
+@deepseek-ai/dsh-tool-fs 200
+@deepseek-ai/dsh-tool-fs-search 200
+@deepseek-ai/dsh-tool-jobs 200
+@deepseek-ai/dsh-tool-office 404
+@deepseek-ai/dsh-tool-present 200
+@deepseek-ai/dsh-tool-pwsh 200
+@deepseek-ai/dsh-tool-pwsh-persistent 200
+@deepseek-ai/dsh-tool-schedule 200
+@deepseek-ai/dsh-tool-skill 200
+@deepseek-ai/dsh-tool-subagent 200
+@deepseek-ai/dsh-tool-subagent-control 200
+@deepseek-ai/dsh-tool-todo 200
+@deepseek-ai/dsh-tool-web 200
+@deepseek-ai/dsh-tool-workflow 200
+@deepseek-ai/dsh-tool-workspace-dependencies 200
+@deepseek-ai/dsh-tools 200
+@deepseek-ai/dsh-typert-protocol 200
+@deepseek-ai/dsh-util-time 200
+@deepseek-ai/dsh-util-workspace-path 200
+@deepseek-ai/dsh-web 200
+@deepseek-ai/dsh-workflow 200
+@deepseek-ai/dsh-workflow-ptc 200
+@deepseek-ai/dsh-workspace 200
+@deepseek-ai/dsh-workspace-changes 200
+npm error code ETARGET
+npm error notarget No matching version found for @deepseek-ai/dsh-tool-executor-ptc@0.3.0-rc.4.
+After manual dependency alignment
+✓ built in 2.83s
+SyntaxError: The requested module '@deepseek-ai/cordis-plugin-include' does not provide an export named 'entryListSchema'
+After upgrading DS-Bot YAML imports
+cordis-inspect-providers (@deepseek-ai/dsh-tool-cordis/host): failed to import: Error [ERR_PACKAGE_PATH_NOT_EXPORTED]: Package subpath './host' is not defined by "exports"
+TypeError: connection.authenticatedUrl is not a function

@@ -171,8 +171,8 @@ D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关
 | D06 | agent-import: web has no overlay:import | agent-import |
 | D07 | Not in the feature map: web /app/mail | 邮件 |
 | D08 | Not in the feature map: web /app/calendar | 日历 |
-| D09 | Not in the feature map: web /app/collections | 集合 |
-| D10 | Not in the feature map: web /app/collections/:collectionId | 集合详情 |
+| D09 | Not in the feature map: web /app/collections | [本机集合](../collections/README.md) · 部分 |
+| D10 | Not in the feature map: web /app/collections/:collectionId | [集合详情](../collections/routes.tsv) · 部分 |
 | D11 | Not in the feature map: web settings:live | 实时语音控制、指点提问、快捷键与托盘 |
 | D12 | Not in the feature map: web panel:side-chat | 侧聊 |
 | D13 | Not in the feature map: web panel:helper | 子任务 |

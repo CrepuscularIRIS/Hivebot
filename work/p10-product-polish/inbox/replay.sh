@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == kit ]]; then
+  if [[ ${4:-} == collections ]]; then
+    python -uB "$here/../collections/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == kit ]]; then
     python -uB "$here/../page-kit/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == ask ]]; then
     python -uB "$here/../page-ask/replay.py" "$app" "$out" "${@:5}"

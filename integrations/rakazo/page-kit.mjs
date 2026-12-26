@@ -5,6 +5,7 @@ import {createRequire} from 'node:module'
 import {readFileSync} from 'node:fs'
 import {randomBytes} from 'node:crypto'
 import {createServer} from 'node:http'
+import {collections} from './collections.mjs'
 import {buttonPage} from './page-buttons.mjs'
 import {snapshot,maxBytes} from './page-content.mjs'
 
@@ -42,13 +43,14 @@ function themeCss(palette){
     if(typeof value==='string'&&/^#[0-9a-f]{6}$/i.test(value))rules.push('--'+name+':'+value)
   }
   return '<style>:root[data-theme]{'+rules.join(';')+';--rk-primary-hover:color-mix(in srgb,var(--rk-primary) 90%,var(--background));--rk-font:system-ui,sans-serif;font-size:14px;scrollbar-width:thin}'+
-    'body .rk-page{padding:18px;gap:14px}body .rk-button{border-radius:10px}'+
+    'body .rk-header:has(>.rk-title:empty:only-child){display:none}body .rk-page{padding:18px;gap:14px}body .rk-button{border-radius:10px}'+
     '@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>'
 }
 
 export function pageKit(base=assets){
   let api,runtime,server,opening,closed=false
   const lib=()=>api??=require(fileURLToPath(new URL('compiler.cjs',base)))
+  const lists=collections(lib)
   const path='/viewer/'+randomBytes(24).toString('base64url')
   async function shell(){
     if(closed)throw Error('Host closed')
@@ -79,6 +81,7 @@ export function pageKit(base=assets){
     return opening
   }
   return {
+    lists,
     parse(text){
       if(typeof text!=='string'||!/\bexport\s+default\b/.test(text) ||
          !/^\s*(?:\/\*|\/\/|import\b|export\b|const\b|function\b|let\b)/.test(text))return snapshot(text)
@@ -104,7 +107,8 @@ export function pageKit(base=assets){
       const ask=!!page.botId && latest && checked.abilities.includes('ask')
       const theme=req.theme==='dark'?'dark':'light'
       let state
-      if(latest){
+      const access=lists.prepare(db,page)
+      if(latest && !page.managed){
         state={}
         try{
           const saved=Object.fromEntries(JSON.parse(select(db,page.id)))
@@ -112,11 +116,11 @@ export function pageKit(base=assets){
         }catch{}
       }
       runtime??=get(base,'runtime.js')
-      const html=lib().pageViewerDocument({runtime,code:checked.code,theme,state,ask,reply:latest&&!!page.botId,
+      const html=lib().pageViewerDocument({runtime,code:checked.code,theme,state,ask,lists:!!access.ticket,reply:latest&&!!page.botId,
         lang:req.lang==='zh'?'zh':'en',errorTitle:req.lang==='zh'?'页面无法运行':'Page could not run'})
       const guard='<meta name="referrer" content="no-referrer">'+
         '<script>addEventListener("submit",e=>e.preventDefault(),true);addEventListener("click",e=>{const a=e.target.closest?.("a[href]");if(a&&!a.getAttribute("href").startsWith("#"))e.preventDefault()},true)</script>'
-      return {url:await shell(),ask,document:guard+html.replace('</head>',()=>themeCss(req.palette)+'</head>')}
+      return {...access,url:await shell(),ask,document:guard+html.replace('</head>',()=>themeCss(req.palette)+'</head>')}
     },
     save(db,page,req,check){
       if(!isKit(page)||page.version!==req.expected||page.selected!==page.version)
@@ -132,6 +136,6 @@ export function pageKit(base=assets){
         return true
       }catch(error){db.exec('ROLLBACK');throw error}
     },
-    dispose(){closed=true;server?.close();server?.closeAllConnections()}
+    dispose(){closed=true;lists.dispose();server?.close();server?.closeAllConnections()}
   }
 }

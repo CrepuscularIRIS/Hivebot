@@ -103,3 +103,22 @@ test('Hivebot interactive pages keep reader state private and draft in the curre
   }
   assert.equal((await call('reply-pages',{op:'ask-send',pageId,clientNonce:info.clientNonce,consent:true})).ok,false)
 })
+
+test('Hivebot list access ends on disconnect, and neither remote nor bot accepts a desktop ticket',async t=>{
+  const {rt,tool,send,call}=await rosterFixture(t)
+  const run=body=>send('reply-pages',body)
+  const {id}=await run({op:'collections',action:'create',name:'Local'})
+  const base={pageId:id,expected:1,version:1}
+  const view=await run({...base,op:'collection-view'})
+  const token={...base,ticket:view.ticket,source:'items'}
+  for(const op of ['collections','collection-view','lists-connect','lists-follow','lists-read','lists-write','lists-close']){
+    const rejected=await rt.channelCall('reply-pages',{...token,op},undefined,{remote:true})
+    assert.equal(rejected.error?.code,'bot/refused')
+  }
+  const result=JSON.parse(await tool('save_page').execute({...token,op:'lists-read'},{agent:{id:'writer'}}))
+  assert.ok(result.error)
+  const {record}=await run({...token,op:'lists-write',change:{kind:'create',clientNonce:'trial-001',values:{title:'Ship'}}})
+  assert.equal(record.values.title,'Ship')
+  await run({...token,op:'lists-close'})
+  assert.equal((await call('reply-pages',{...token,op:'lists-read'})).ok,false)
+})

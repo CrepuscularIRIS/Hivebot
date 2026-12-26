@@ -59,12 +59,22 @@ for line in (pages / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
     tracked.add(name)
 require(tracked == page_ops and len(page_ops) == 30, "incomplete page mapping")
 print("page RPCs traced", len(tracked))
+collection_ops = {op for op in ops if op.startswith('collections.')}
+collections = base.parent / 'collections'
+marked = set()
+for line in (collections / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in collection_ops and name not in marked and local and remaining, "bad collection mapping " + name)
+    require(proof == "-" if local == "待核" else (collections / proof).is_file(), "bad collection evidence " + name)
+    marked.add(name)
+require(marked == collection_ops and len(marked) == 10, "incomplete collection mapping")
+print("collection RPCs traced", len(marked))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

@@ -88,3 +88,5 @@ node "$d/verify.mjs" "$host/upstream/page-kit" "$host"
 ## 回退
 
 退出新版，保留数据和安装目录。注意多个 0.3 试用版在同一账户下默认共用 `$HOME/.local/share/hivebot-local-03`。**#119 不识别跳过标记，继续聊天或自动运行可能重新发送图片。** 如需试用旧版，用单独的系统测试账户或隔离 HOME，禁用外部连接和自动任务，仅用测试数据。不要让旧版连接含敏感历史的真实账户。自动升级用例只在隔离环境打开旧记录，不在回退期间发消息。重新启动新版，核对两类聊天的跳过状态再继续。
+
+[跳过已发送图片草稿 PR #120](https://github.com/CrepuscularIRIS/Hivebot/pull/120) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/120/checks) · [实现 6658b0d5](https://github.com/CrepuscularIRIS/Hivebot/commit/6658b0d5e9ae1a783c2ab084651da4fad92f08c0)

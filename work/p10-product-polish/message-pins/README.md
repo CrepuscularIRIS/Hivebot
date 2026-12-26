@@ -43,3 +43,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 (cd "$p/message-pins" && sha256sum -c SHA256SUMS)
 (cd "$app" && sha256sum -c "$OLDPWD/$p/message-pins/runtime.txt")
 ```
+
+[草稿 PR #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/99/checks) · [实现 9877b31d](https://github.com/CrepuscularIRIS/Hivebot/commit/9877b31df77a8c528ad47ebfdad5b195b26ede93)

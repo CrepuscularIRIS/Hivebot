@@ -3318,3 +3318,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 私聊与群聊消息置顶
 
 从[排序与拖动入群 #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) 23d7a5d0 分出 codex/rakazo-message-pins。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次在插件渲染器接按钮，Linux 桌面没有出现。改接实际私聊与群聊入口后，前台 CU 验证重复正文精确定位、独立计数、取消、重启、表情、复制粘贴、引用回复。审批拒绝后重开未重放。上游可见文本 27 次操作对照使用内存替身。应用 209 通过、Windows 专项跳过 1，DS 365 通过。以[复现、截图与回退](p10-product-polish/message-pins/README.md)为准。原表 88 项中部分验证 16 项、待核 72 项，远端、长历史、页面和 Windows 桌面未签收。
+
+[置顶消息草稿 PR #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) · 实现 9877b31d · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/pull/99/checks)。人工裁决和交叉验收待签。

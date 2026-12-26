@@ -2,7 +2,9 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
-**M3 · [商品卡片与购物车](../chat-products/README.md)**　Linux 试用版 hivebot-chat-products-v3，沿用 #124 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。核对图像授权、链接确认、订单、酒店、补货草稿、独立购物车与指定群成员。threads.cart、addCartItem、clearCart 追踪到本地行为，服务端和跨设备操作仍待验证。rich-cards 继续部分覆盖，88 项中 28 项部分覆盖、60 项待核。
+**M3 · [助手卡片](../chat-helpers/README.md)**　Linux 试用版 hivebot-chat-helpers，沿用 #125 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。私聊中跟随 DSH 子会话，复用 DS-Bot 的单独停止和查看器。threads.stopHelper 追踪到本机操作，联机中止、独立侧栏和服务端仍待核。rich-cards 继续部分覆盖，88 项中 28 项部分覆盖、60 项待核。
+
+**M3 · 历史版本 #125 · [商品卡片与购物车](../chat-products/README.md)**　Linux 试用版 hivebot-chat-products-v3，沿用 #124 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。核对图像授权、链接确认、订单、酒店、补货草稿、独立购物车与指定群成员。threads.cart、addCartItem、clearCart 追踪到本地行为，服务端和跨设备操作仍待验证。rich-cards 继续部分覆盖，88 项中 28 项部分覆盖、60 项待核。
 
 **M3 · 历史版本 #124 · [聊天图表](../chat-charts/README.md)**　Linux 试用版 hivebot-chat-charts-v2，沿用 #123 的 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay、Pstack v1 和 Rakazo ed5775f。先验私聊与群聊里的内联数据、悬停、放大、查看原文、重试和重启。rich-cards 进入部分覆盖，88 项中 28 项部分覆盖、60 项待核。图表文件读写、同轮替换、其余卡片及 Windows 安装版待验。
 

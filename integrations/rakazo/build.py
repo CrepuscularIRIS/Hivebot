@@ -412,6 +412,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         image_markup.apply(source / 'ds-bot/src/client', change)
         import inline_video
         inline_video.apply(source / 'ds-bot/src/client', change)
+        import chat_helpers
+        chat_helpers.apply(source / 'ds-bot/src/client', change)
         import chat_charts
         chat_charts.apply(source / 'ds-bot/src/client', change)
         import page_kit

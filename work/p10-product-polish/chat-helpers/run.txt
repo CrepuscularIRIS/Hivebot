@@ -1,0 +1,26 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Can I mention sandbox-3 or stopped without triggering controls? images [] skipped 0 amber headers 0 blue headers 0
+PASS real host refuses unknown child. Plain DM text gives no controls.
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 574 349 ✅ Clicked at (574.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 553 581 ✅ Clicked at (553.0, 581.0) × 1 (delivery_mode=foreground).
+PASS simulated child streams: markdown report, error, live activity, no reasoning
+CU left 827 581 ✅ Clicked at (827.0, 581.0) × 1 (delivery_mode=foreground).
+CU left 827 581 ✅ Clicked at (827.0, 581.0) × 1 (delivery_mode=foreground).
+PASS simulated refusal, retry, disabled pending, stopped only on aborted, exact child and parent
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Continue the real parent DM images [] skipped 0 amber headers 0 blue headers 0
+PASS no cards on Lead; real parent accepts follow-up
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS #125 same synthetic catalog, original real history, no helper shelf
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 574 525 ✅ Clicked at (574.0, 525.0) × 1 (delivery_mode=foreground).
+PASS restart with replayed terminal frames, dark theme, original DM retained

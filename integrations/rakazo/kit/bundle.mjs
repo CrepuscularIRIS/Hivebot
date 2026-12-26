@@ -168,6 +168,10 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+const helper=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:
+  extract(readFileSync('packages/core/src/runs/run-state.ts','utf8'),
+    'export const STOPPED_HELPER_RESULT', '/** A helper only holds up computer operations')
+},platform:'browser',format:'esm',target:'es2020',outfile:file('helper.mjs')})
 const attachmentSource=readFileSync('packages/core/src/messages/attachments.ts','utf8')
 const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
   "import {isAllowedAttachmentMimeType} from './packages/contracts/src/threads/attachments.ts'",
@@ -178,7 +182,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

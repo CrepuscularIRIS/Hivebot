@@ -85,3 +85,5 @@ nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/dark" page-routines dark lost
 nice -n 10 bash "$p/inbox/replay.sh" "$app" "$out/group" kit group
 (cd "$d" && sha256sum -c SHA256SUMS)
 ```
+
+[页面运行任务草稿 PR #112](https://github.com/CrepuscularIRIS/Hivebot/pull/112) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/112/checks) · [实现 57bc2d20](https://github.com/CrepuscularIRIS/Hivebot/commit/57bc2d203ad5c80d6ae8c09eaeded891434df7f4)

@@ -406,6 +406,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         routines_patch.apply(source / 'ds-bot/src/client', change)
         import chat_export
         chat_export.apply(source / 'ds-bot/src/client', change)
+        import skip_image
+        skip_image.apply(source / 'ds-bot/src/client', change)
         import page_kit
         page_kit.stage(source / 'ds-bot/src/host',rakazo)
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)

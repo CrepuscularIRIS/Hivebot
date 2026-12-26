@@ -1,0 +1,40 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Compare samples images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 0 blue headers 0
+Direct followup images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 0 blue headers 0
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Group samples images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 1 blue headers 1
+Group followup images ['9c334dd0c37b', 'c8a9447fc091'] skipped 0 amber headers 1 blue headers 1
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 1222 282 ✅ Clicked at (1222.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 1222 282 ✅ Clicked at (1222.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 1136 405 ✅ Clicked at (1136.0, 405.0) × 1 (delivery_mode=foreground).
+CU left 1243 282 ✅ Clicked at (1243.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 1145 224 ✅ Clicked at (1145.0, 224.0) × 1 (delivery_mode=foreground).
+PASS Escape, single attachment skip, remaining action active, original visible private
+Old direct images ['c8a9447fc091'] skipped 1 amber headers 0 blue headers 0
+PASS only blue reaches the model, amber has marker and no original path or OCR header
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 1222 228 ✅ Clicked at (1222.0, 228.0) × 1 (delivery_mode=foreground).
+CU left 1222 228 ✅ Clicked at (1222.0, 228.0) × 1 (delivery_mode=foreground).
+CU left 1136 351 ✅ Clicked at (1136.0, 351.0) × 1 (delivery_mode=foreground).
+CU left 1243 228 ✅ Clicked at (1243.0, 228.0) × 1 (delivery_mode=foreground).
+CU left 1145 172 ✅ Clicked at (1145.0, 172.0) × 1 (delivery_mode=foreground).
+PASS Escape, single attachment skip, remaining action active, original visible team
+Old room images ['c8a9447fc091'] skipped 1 amber headers 0 blue headers 1
+PASS only blue reaches the model, amber has marker and no original path or OCR header
+PASS skipped images posted before the upgrade, both chat types
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS #119 reopened both histories offline without sending a turn. It cannot enforce skipped images.
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+After restart images ['c8a9447fc091'] skipped 1 amber headers 0 blue headers 0
+PASS only blue reaches the model, amber has marker and no original path or OCR header
+Second upload images ['c8a9447fc091', '9c334dd0c37b'] skipped 1 amber headers 0 blue headers 0
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Group restart images ['c8a9447fc091'] skipped 1 amber headers 0 blue headers 1
+PASS only blue reaches the model, amber has marker and no original path or OCR header
+PASS restart and new copy of same bytes is independently visible

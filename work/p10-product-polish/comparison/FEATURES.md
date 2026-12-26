@@ -44,9 +44,9 @@
 | team-chat-asks | M1 | 团队提问转交到正确负责人，重复答复不重跑 | 待核 | — |
 | tool-steps | M1 | 展开实际工具步骤、错误、耗时和产物入口 | 待核 | — |
 | failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 待核 | — |
-| attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 待核 | — |
-| pictures-files | M3 | 图片缩放标注、文件预览、下载与失效恢复 | 待核 | — |
-| skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 待核 | — |
+| attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 部分 | ../skip-image/README.md |
+| pictures-files | M3 | 图片缩放标注、文件预览、下载与失效恢复 | 部分 | ../skip-image/README.md |
+| skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 部分 | ../skip-image/README.md |
 | inline-video | M3 | MP4 播放、暂停、跳转、切走停止及失败提示 | 待核 | — |
 | rich-cards | M3 | 图表、商品、应用、助手、页面卡片逐类交互与降级 | 待核 | — |
 | message-actions | M1 | 复制、选段引用、回复、表情、朗读和收藏逐项重开核对 | 部分 | ../message-speech/README.md |

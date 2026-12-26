@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装、演示和回退](work/p10-product-polish/chat-export/README.md)。右击侧栏里的 Bot 或群聊，选「导出聊天记录」，在 DS-Bot 保存窗口选择位置。Markdown 包含消息、发送者、UTC 时间和附件名。导出前请确认目标目录适合存放对话内容。
+**Linux 当前试用版**　[安装、演示和安全回退](work/p10-product-polish/skip-image/README.md)。在私聊或群聊中，点自己已发图片旁的「模型可见图片」，选择要在后续请求里跳过的图片。原图留在聊天里，已发送的内容无法撤回。旧版本不会执行跳过。
+
+**[导出私聊与群聊](work/p10-product-polish/chat-export/README.md)**　右击侧栏里的 Bot 或群聊，选「导出聊天记录」，在 DS-Bot 保存窗口选择位置。Markdown 包含消息、发送者、UTC 时间和附件名。导出前请确认目标目录适合存放对话内容。
 
 **[命令与只读工具](work/p10-product-polish/source-watch/README.md)**　在「电脑 → 定时任务 → 新建任务」选私聊 Bot，再选「输出」，可以监听工作目录里的只读命令或已授权的 MCP 工具。先核对具体操作和检查间隔，再点「开始监听」。结果可能发送给模型，请使用自己的凭据和非敏感数据。
 

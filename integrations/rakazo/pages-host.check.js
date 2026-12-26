@@ -163,3 +163,14 @@ test('Hivebot private calendar denies remote and bot calls and keeps time metada
   assert.equal(read.records[0].values.title,'Calendar test')
   assert.ok(!Object.hasOwn(read.records[0],'startsAt')&&!Object.hasOwn(read.records[0].values,'startsAt'))
 })
+
+test('Hivebot routine management is desktop only, remote calls cannot read dates, edit, dispatch or retrieve delivery receipts', async t=>{
+  const {rt}=await rosterFixture(t)
+  let calls=0
+  rt.hiveRoutine=async()=>{calls++;return {}}
+  for(const action of ['range','edit','run','history']){
+    const result=await rt.channelCall('hive-routine',{action},undefined,{remote:true})
+    assert.equal(result.error?.code,'bot/refused')
+  }
+  assert.equal(calls,0)
+})

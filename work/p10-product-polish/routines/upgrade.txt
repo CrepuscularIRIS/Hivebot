@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS old desktop created a task on the disposable Chief
+PASS new desktop weekly edit, real DSH one-shot due, delivered once at the intended schedule, matching reply in chat
+PASS old desktop can still read and pause the updated weekly task
+PASS re-upgrade kept pause and same receipt without replaying the one-shot

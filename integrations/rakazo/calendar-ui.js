@@ -1,7 +1,7 @@
 import {createElement as h,useEffect,useMemo,useRef,useState} from 'react'
 import {language} from './i18n.js'
 import {SelectMenu} from './select-menu.js'
-import {CalendarIcon,ChevronLeftIcon,ChevronRightIcon,PlusIcon,TrashIcon,PencilIcon} from './icons.js'
+import {CalendarIcon,ClockIcon,ChevronLeftIcon,ChevronRightIcon,PlusIcon,TrashIcon,PencilIcon} from './icons.js'
 import {localDateKey as day,entryLastDay,monthGridDays,entryDayKeys,addDaysLocal,startOfDayLocal} from './upstream/local-day.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
@@ -66,7 +66,7 @@ export function TimeEditor({entry,only=false,button,back,save,clear,busy,error})
         busy||!start||(!only&&!title.trim()))))
 }
 
-export function CalendarView({actions,id,button,select,onBusy,hidden}){
+export function CalendarView({actions,close,id,button,select,onBusy,hidden}){
   const [anchor,jump]=useState(today),[agenda,mode]=useState(false),[selected,pick]=useState(null)
   const [screen,view]=useState('grid'),[result,show]=useState(null),[error,report]=useState('')
   const [cancelled,include]=useState(false)
@@ -80,7 +80,15 @@ export function CalendarView({actions,id,button,select,onBusy,hidden}){
       if(document.hidden||pending)return
       pending=true
       try{
-        const data=await call('range',{id,from:days[0].toISOString(),to:addDaysLocal(days.at(-1),1).toISOString(),includeCancelled:cancelled})
+        const span={from:days[0].toISOString(),to:addDaysLocal(days.at(-1),1).toISOString()}
+        const [data,extra]=await Promise.all([call('range',{id,...span,includeCancelled:cancelled}),
+          !id&&actions.routine?actions.routine({action:'range',...span}).catch(()=>({failed:true})):null])
+        if(extra?.entries?.length){
+          data.entries=[...data.entries,...extra.entries.map(e=>({...e,collectionName:l('Scheduled task','定时任务')}))]
+            .sort((a,b)=>a.startsAt.localeCompare(b.startsAt)||Number(b.allDay)-Number(a.allDay)||a.title.localeCompare(b.title))
+        }
+        data.limited||=extra?.limited
+        data.missing=extra?.failed
         if(active){show(data);report('')}
       }catch(e){if(active){report(e.message);show(null)}}
       finally{pending=false}
@@ -103,6 +111,15 @@ export function CalendarView({actions,id,button,select,onBusy,hidden}){
   }
   if(screen==='form')return h(TimeEditor,{entry:selected,button,back:()=>change(selected?'detail':'grid'),
     save:fields=>mutate(selected?'updateEntry':'createEntry',fields),error,busy:lock.current})
+  if(screen==='routine')return h('section',{className:'hv-calendar-info'},
+    h('small',null,selected.collectionName),h('h3',null,selected.title),h('div',null,when(selected)),
+    h('small',null,l('Planned time. See the task for deliveries.','这里显示计划时间，实际投递请查看任务记录。')),
+    h('div',{className:'hv-record-actions'},
+      button(l('Back to calendar','返回日历'),()=>change('grid'),ChevronLeftIcon),
+      button(l('Manage tasks','管理任务'),()=>{
+        close()
+        actions.openSettings('schedules',selected.roomId?'room:'+selected.roomId:'bot:'+selected.botId)
+      },CalendarIcon,true)))
   if(screen==='detail'||screen==='delete'){
     const remove=screen==='delete'
     return h('section',{className:'hv-calendar-info'},
@@ -123,11 +140,12 @@ export function CalendarView({actions,id,button,select,onBusy,hidden}){
     map.get(key).push(entry)
   }
   const move=n=>jump(agenda?addDaysLocal(anchor,n*7):new Date(anchor.getFullYear(),anchor.getMonth()+n,1))
-  const row=entry=>h('button',{key:entry.id,type:'button',className:'hv-event','data-state':entry.status,
+  const row=entry=>h('button',{key:entry.id,type:'button',className:'hv-event','data-state':entry.status,'data-source':entry.source,
     title:when(entry)+' · '+entry.title,onClick:()=>{
-      if(!entry.editable||id)select(entry)
+      if(entry.source==='routine'){pick(entry);change('routine')}
+      else if(!entry.editable||id)select(entry)
       else {pick(entry);change('detail')}
-    }},agenda?h('time',null,when(entry)):null,h('span',null,entry.title),agenda?h('small',null,entry.collectionName):null)
+    }},entry.source==='routine'?h(ClockIcon):null,agenda?h('time',null,when(entry)):null,h('span',null,entry.title),agenda?h('small',null,entry.collectionName):null)
   const limit=id?3:4
   const keyToday=day(today())
   return h('section',{className:'hv-calendar'},
@@ -140,6 +158,7 @@ export function CalendarView({actions,id,button,select,onBusy,hidden}){
         h('button',{type:'button',className:'bt-soft bt-soft-sm',key:text,'aria-pressed':agenda===!!i,onClick:()=>mode(!!i)},text))),
       !id?button(l('New entry','新建日程'),()=>{pick(null);change('form')},PlusIcon,true):null),
     error?h('p',{role:'alert'},error):null,
+    result?.missing?h('p',{role:'alert'},l('Scheduled tasks could not be loaded. Retrying…','定时任务暂不可用，正在重试…')):null,
     !result?error?null:h('p',{role:'status'},l('Opening…','正在打开…')):
     agenda?map.size?days.map(d=>map.has(day(d))?h('section',{key:day(d),className:'hv-agenda'},
       h('strong',null,fmt(d,{month:'short',day:'numeric',weekday:'short'})),map.get(day(d)).map(row)):null):

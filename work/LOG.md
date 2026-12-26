@@ -3392,3 +3392,11 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启、取消删除和来源记录往返，回归看板及双向关联。上游集合月历组件在隔离 Chromium 中用模拟外围控件运行，五条显示三条与余量。Hivebot 实测点余量可看全五条。原版查询函数以模拟 Prisma 行和本机库对照，附四个时区边界和 #108 往返回退。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 472 通过，适配 65 通过，文档 42 通过。550 条 RPC 清单核对一致。D08、D10 和四条日历接口均为部分覆盖。例行任务、会议、预订、额外来源、远端权限、跨端事件、Windows 实机与独立审查待补。
 
 [工作区日历草稿 PR #109](https://github.com/CrepuscularIRIS/Hivebot/pull/109) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/109/checks) · [实现 ae95ca94](https://github.com/CrepuscularIRIS/Hivebot/commit/ae95ca944e0ed2770ec1b752d6cb86e1a8db63bc)
+
+### 2026-12-26 · M4 定时任务与投递记录
+
+- [安装、演示、回退与实测](p10-product-polish/routines/README.md) · [接口对照](p10-product-polish/routines/routes.tsv)。复用 DS-Bot 0.4.15 的任务表单与 DSH 0.3.0-rc.5 调度服务，npm latest 未变，保留 Pstack v1。新增时区和 Cron 编辑、立即运行确认、私聊回复定位与日历联动。修正纽约春季时钟跳变时多列一次的问题。
+- 隔离 Linux 空 HOME、临时 Xvfb 和本机回放模型。浅深色均实走编辑、取消、确认、定位、暂停、重启与删除。新旧版本往返 4 次启动，一次性任务真实到点、投递一次、旧版暂停周计划后新版仍保留。构建测试 473 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 69 通过、文档 42 通过。
+- 固定上游 ed5775f 的 550 条 RPC、88 个功能、20 项差异已再对照。6/11 条任务接口有部分证据，功能表共 22 项部分、66 项待核。运行停止、事件、页面触发、远端及 Windows 桌面等未验收。未使用个人密钥，未操作登录桌面。
+
+[定时任务草稿 PR #110](https://github.com/CrepuscularIRIS/Hivebot/pull/110) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/110/checks) · [实现 0234e30a](https://github.com/CrepuscularIRIS/Hivebot/commit/0234e30a308ca0890466bcb11c8db7904dd65660)

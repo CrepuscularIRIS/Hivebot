@@ -1,0 +1,33 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 1066 613 ✅ Clicked at (1066.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 1050 750 ✅ Clicked at (1050.0, 750.0) × 1 (delivery_mode=foreground).
+CU left 625 672 ✅ Clicked at (625.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 409 740 ✅ Clicked at (409.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1042 750 ✅ Clicked at (1042.0, 750.0) × 1 (delivery_mode=foreground).
+PASS native form creates daily task, edit preserves identity, zone, rule and prompt, stale edit rejected daily
+CU left 600 722 ✅ Clicked at (600.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 503 652 ✅ Clicked at (503.0, 652.0) × 1 (delivery_mode=foreground).
+CU left 396 765 ✅ Clicked at (396.0, 765.0) × 1 (delivery_mode=foreground).
+CU left 503 722 ✅ Clicked at (503.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 472 765 ✅ Clicked at (472.0, 765.0) × 1 (delivery_mode=foreground).
+PASS cancel, confirm, one DSH receipt, next scheduled time unchanged
+CU left 772 727 ✅ Clicked at (772.0, 727.0) × 1 (delivery_mode=foreground).
+PASS scheduled prompt seen once, only matching model call returns marker, receipt highlights exactly that reply
+CU left 72 539 ✅ Clicked at (72.0, 539.0) × 1 (delivery_mode=foreground).
+CU left 1036 476 ✅ Clicked at (1036.0, 476.0) × 1 (delivery_mode=foreground).
+CU left 858 477 ✅ Clicked at (858.0, 477.0) × 1 (delivery_mode=foreground).
+CU left 1052 672 ✅ Clicked at (1052.0, 672.0) × 1 (delivery_mode=foreground).
+PASS projected dates -> owner schedules -> pause
+CU left 72 539 ✅ Clicked at (72.0, 539.0) × 1 (delivery_mode=foreground).
+CU left 1085 145 ✅ Clicked at (1085.0, 145.0) × 1 (delivery_mode=foreground).
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 669 672 ✅ Clicked at (669.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 506 740 ✅ Clicked at (506.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1052 584 ✅ Clicked at (1052.0, 584.0) × 1 (delivery_mode=foreground).
+CU left 1088 584 ✅ Clicked at (1088.0, 584.0) × 1 (delivery_mode=foreground).
+CU left 1078 584 ✅ Clicked at (1078.0, 584.0) × 1 (delivery_mode=foreground).
+PASS restart preserves paused status and delivery, hidden on calendar, resume and confirmed deletion

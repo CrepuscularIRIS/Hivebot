@@ -76,7 +76,7 @@ export function CollectionDesk({actions,showPins,KitFrame}){
   if(mode==='calendar'){
     heading=path.length?detailsLabel():active?active.name+' · '+calendarLabel():calendarLabel()
     const onBusy=value=>{lock.current=value;wait(value)}
-    body=h('div',null,h('div',{hidden:!!path.length},h(CalendarView,{actions,id:current,button,hidden:!!path.length,
+    body=h('div',null,h('div',{hidden:!!path.length},h(CalendarView,{actions,close,id:current,button,hidden:!!path.length,
       onBusy,select:entry=>navigate([entry])})),path.length?h(RecordDetails,{key:path.length+':'+path.at(-1).recordId,
         actions,path,navigate,button,onBusy,calendarBack:true}):null)
     footer=path.length?null:current?button(l('Back to list','返回集合'),()=>change('detail'),ChevronLeftIcon):back

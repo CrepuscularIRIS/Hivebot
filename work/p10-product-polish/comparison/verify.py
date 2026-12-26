@@ -79,12 +79,22 @@ for line in (calendar / "routes.tsv").read_text(encoding="utf8").splitlines()[1:
     scheduled.add(name)
 require(scheduled == calendar_ops and len(scheduled) == 4, "incomplete calendar mapping")
 print("calendar RPCs traced", len(scheduled))
+routine_ops = {op for op in ops if op.startswith('routines.')}
+routines = base.parent / 'routines'
+mapped_routines = set()
+for line in (routines / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in routine_ops and name not in mapped_routines and local and remaining, "bad routine mapping " + name)
+    require(proof == "-" if local == "待核" else (routines / proof).is_file(), "bad routine evidence " + name)
+    mapped_routines.add(name)
+require(mapped_routines == routine_ops and len(mapped_routines) == 11, "incomplete routine mapping")
+print("routine RPCs traced", len(mapped_routines))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

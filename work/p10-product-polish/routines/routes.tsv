@@ -1,0 +1,12 @@
+rpc	local	evidence	remaining
+routines.create	原生表单每日与时区、一次性真实到点	upgrade.txt	多规则、事件和远端创建
+routines.history	本机投递记录与当前私聊同轮回答定位	run.txt	完整运行状态、失败原因和跨设备历史
+routines.list	任务列表、暂停恢复、日历回到所属会话的计划	run.txt	多成员过滤、账号隔离及远端同步
+routines.listForMentions	待核	-	编辑器提及、权限和搜索
+routines.mcpEventServers	待核	-	已授权事件源列表及断连
+routines.mcpEventTypes	待核	-	事件类型、筛选与加载失败
+routines.remove	原生删除确认后从列表消失	dark.txt	远端删除、权限和运行中处理
+routines.runFromPage	待核	-	页面授权、传参与结果
+routines.stopRun	待核	-	停止进行中的执行及并发裁决
+routines.testRun	二次确认后真实投递、取消和下次时间不变	run.txt	上游独立试跑语义、失败结果和跨进程重试
+routines.update	身份与目标不变、修改内容、Cron 和时区、拒绝旧版本	dark.txt	事件规则、跨端冲突及完整编辑器

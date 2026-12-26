@@ -13,7 +13,11 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == collection-calendar ]]; then
+  if [[ ${4:-} == routine-upgrade ]]; then
+    python -uB "$here/../routines/upgrade.py" "$app" "$out" upgrade "${@:5}"
+  elif [[ ${4:-} == routines ]]; then
+    python -uB "$here/../routines/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == collection-calendar ]]; then
     python -uB "$here/../collection-calendar/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == record-links ]]; then
     python -uB "$here/../record-links/replay.py" "$app" "$out" "${@:5}"

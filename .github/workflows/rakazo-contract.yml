@@ -1,0 +1,25 @@
+name: Hivebot Rakazo contract
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node --test integrations/rakazo/rakazo-host.test.mjs
+      - run: node --check integrations/rakazo/hive.js
+      - run: node --check integrations/rakazo/rakazo.js
+      - run: python -m py_compile integrations/rakazo/build.py work/p10-product-polish/rakazo/replay_native.py
+      - if: runner.os == 'Linux'
+        run: bash -n integrations/rakazo/start.sh

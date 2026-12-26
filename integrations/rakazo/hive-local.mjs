@@ -110,7 +110,7 @@ export async function local(sender, req) {
   return session.pipe.send(req)
 }
 
-import { update } from './shelf.mjs'
+import { update, validShelf } from './shelf.mjs'
 import { readFile, rename } from 'node:fs/promises'
 let shelfQueue=Promise.resolve()
 async function shelf(req){
@@ -120,6 +120,7 @@ async function shelf(req){
     if(e.code==='ENOENT')return clips?'[]':'{}'
     throw e
   }))
+  if(!clips && !validShelf(records))throw Error('Invalid shelf')
   if(req.op==='shelf')return {records}
   let next
   if(clips){
@@ -129,7 +130,7 @@ async function shelf(req){
       next=[{id:randomUUID(),text:req.text.trim()},...records.filter(i=>i.text!==req.text.trim())]
       if(next.length>200)return {error:'full'}
     }else return {items:records}
-  }else next=update(records,req.id,req.action)
+  }else next=update(records,req.id,req.action,Date.now(),req.expected)
   const temp=file+'.'+randomUUID()
   await writeFile(temp,JSON.stringify(next),{flag:'wx',mode:0o600})
   await rename(temp,file)

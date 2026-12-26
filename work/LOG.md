@@ -3298,3 +3298,7 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M1 · 群内停止与审批撤销
 
 从[群内点名 #94](https://github.com/CrepuscularIRIS/Hivebot/pull/94) 58da1305 分出 codex/rakazo-stop。对照 Rakazo 的停止范围，复用 DS-Bot 原生停止操作。脚本服务在用户停止后尝试写出三段过期内容，Linux 群聊和重启后均未显示。取消审批后重试仍需授权，拒绝后无窗口图交给模型，两个成员均可继续工作。构建加入两组上游持久化测试。[流程、截图和回退](p10-product-polish/stop/README.md)。后台助手、远程和 Windows 桌面待验。
+
+### 2026-12-26 · M1 · 会话稍后提醒与收件箱
+
+从[停止与恢复 #95](https://github.com/CrepuscularIRIS/Hivebot/pull/95) dfec1793 分出 codex/rakazo-inbox。沿用 rc.5 和 Pstack。普通 Bot 和群的右键菜单接入稍后提醒与本机归档。收件箱保留审批，修复空动态误报已处理和无关的连接器表单仍加载。三时区直接对照上游 84 个时间样例，另留跨分组置顶顺序差异。[操作、脚本、桌面证据、接口范围与回退](p10-product-polish/inbox/README.md)。只验 Linux，远程同步、真实模型和 Windows 桌面待验。

@@ -46,7 +46,7 @@
 .hv-send{display:flex;align-items:center;width:35%;min-width:165px;padding:4px 5px 4px 14px;box-sizing:border-box;
   gap:6px;border:1px solid var(--bt-line);border-radius:22px;background:var(--bt-card);box-shadow:var(--bt-seg-shadow)}
 .hv-send input{height:26px;font:inherit;min-width:0;flex:1;border:0;color:var(--bt-ink);outline:0;background:none}
-.hv-send:focus-within{border-color:var(--bt-accent)}
+.hv-send:has(:focus-visible){border-color:var(--bt-accent)}
 .hv-send button{padding:5px;border-radius:50%}
 .hv-head button[aria-pressed=true]:not(.hv-primary){background:var(--bt-hover);color:var(--bt-accent)}
 .hv-clips input,.hv-clips textarea{box-sizing:border-box;font:inherit;padding:9px 12px;background:var(--bt-card);color:inherit;border:1px solid var(--bt-line);border-radius:14px;width:100%;margin:5px 0}

@@ -88,6 +88,56 @@ def patch_host(host):
            ('members: live,\n        admin: lead,', 'members: live,\n        ...(workDir ? { workDir } : {}),\n        admin: lead,'))
 
 
+def patch_inbox(client):
+    for file in ('inbox-store.mjs', 'hive-inbox.js'):
+        shutil.copy(HERE / file, client)
+    change(client / 'sidebar.js',
+           ("import { LocalDesk, useShelf } from './local.js'", """import { LocalDesk } from './local.js'
+import { Collections, SnoozePicker, WakeTag, useShelf } from './hive-inbox.js'"""),
+           ("'bt-row-title' }, bot.name), bot.engine", """'bt-row-title' }, bot.name),
+      h(WakeTag, { roster, kind: 'bot', id }), bot.engine"""),
+           ("'bt-row-title' }, room.name), pinned", """'bt-row-title' }, room.name),
+      h(WakeTag, { roster, kind: 'room', id }), pinned"""),
+           ("""        onKeyDownSec,
+      }))),""", """        onKeyDownSec,
+      })),
+      wideContent ? h(Collections, { shelf, actions, roster }) : null),"""),
+           ('    hideTitleToggle ? null : h(TitleToggle,', '''    h(SnoozePicker, { shelf, roster }),
+    hideTitleToggle ? null : h(TitleToggle,'''))
+    change(client / 'context-menu.js',
+           ('import { isMuted, toggleMuted }', """import { shelfMenu } from './hive-inbox.js'
+import { isMuted, toggleMuted }"""),
+           ("      moveEntry,\n      [t('Mark as Unread')", """      moveEntry,
+      ...(isMainBot || isTile ? [] : shelfMenu(entry, room, roster)),
+      [t('Mark as Unread')"""))
+    change(client / 'team-core/actions.js',
+           ("import { chatOfSession }", """import { opened } from '../inbox-store.mjs'
+import { chatOfSession }"""),
+           ('      return host.openTeamSession?.({ id, target, fromInbox, message, actions })',
+            '''      const result = host.openTeamSession?.({ id, target, fromInbox, message, actions })
+      opened(roster.getSnapshot(), chatOfSession(roster.getSnapshot(), id)?.id ?? id)
+      return result'''))
+    change(client / 'shortcuts-model.js',
+           ('import { orderedTeamEntries }', """import { listable } from './inbox-store.mjs'
+import { orderedTeamEntries }"""),
+           ('.filter(entry => isVisible(entry.item, entry.kind))',
+            '.filter(entry => listable(roster, entry) && isVisible(entry.item, entry.kind))'))
+    change(client / 'notification-watcher.js',
+           ("import { useEffect, useRef, useState } from 'react'", """import { useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import { subscribe, snapshot, stateOf } from './inbox-store.mjs'"""),
+           ('  const roster = useRoster(value => value)', '''  const roster = useRoster(value => value)
+  const shelf = useSyncExternalStore(subscribe, snapshot, snapshot)'''),
+           ('    const rows = notificationRows({ statuses, roster })', """    const rows = notificationRows({ statuses, roster })
+    const snoozed = row => stateOf(roster, row.group ? 'room' : 'bot', row.id, shelf) === 'snoozed'"""),
+           ('muted: prefs.muted[id] === true,', 'muted: prefs.muted[id] === true || snoozed(row),'),
+           ('    const badge = badgeOf(rows)', '    const badge = badgeOf(rows.filter(row => !snoozed(row)))'),
+           ('  }, [statuses, viewing, roster])', '  }, [statuses, viewing, roster, shelf])'))
+    change(client / 'local.js',
+           ("l('Pending requests stay visible.','有待办请求时仍会显示。')",
+            "l('Snoozed chats stay in Chats under Snoozed.','可在聊天列表的“稍后提醒”中找回会话。')"),
+           ("action(l('Archive','归档'),'archive')", "action(l('Archive locally','本机归档'),'archive')"))
+
+
 def patch_group(client):
     shutil.copy(HERE / 'group-picker.mjs', client)
     change(client / 'at-menu.js',
@@ -289,7 +339,7 @@ def patch_client(client):
            ('    top,\n    wideContent && roster.readOnly', '''    top,
     wideContent && roster.ready ? h(HiveTabs, { pane, setPane }) : null,
     wideContent && roster.readOnly'''),
-           ('    h(\'div\', {\n      ref: listRef,', """    h(Rakazo, { visible: wideContent && pane === 'rakazo', readOnly: !!roster.readOnly }),
+           ('    h(\'div\', {\n      ref: listRef,', """    globalThis.dsBotApp?.rakazo ? h(Rakazo, { visible: wideContent && pane === 'rakazo', readOnly: !!roster.readOnly }) : null,
     wideContent && pane === 'local' && roster.ready ? h(LocalDesk, { actions, roster, useSessions, shelf }) : wideContent && pane === 'activity'
       ? h(Activity, { order, main, rowProps, markedUnread, renderSidebarEntry })
       : wideContent && pane === 'rakazo' ? null : h('div', {
@@ -340,6 +390,7 @@ def build(source,desktop,out,*,engine03=False):
     if engine03:
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
+        patch_inbox(source / 'ds-bot/src/client')
     subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-audit', '--no-fund'], cwd=source/'app', check=True)
     subprocess.run(['npm', 'run', 'build'], cwd=source/'app', check=True)
     if engine03:

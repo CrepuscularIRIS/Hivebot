@@ -1,5 +1,7 @@
 # Hivebot
 
+**Linux 当前试用版**　[启动、会话管理与回退](work/p10-product-polish/inbox/README.md)。右键普通 Bot 或群可设置稍后提醒，提前查看不会改动提醒时间。收件箱仍可处理审批。本机归档只整理当前侧栏。
+
 **群里派活**　[点名成员、查看审批、打开交付文件](work/p10-product-polish/group-cu/README.md)。试用版在群内输入 `请@小` 可以直接选人。Linux 实测包括两名成员交回同名文件后重启核对。
 
 **聊天中的电脑操作**　[本机试用、审批、接管和复现](work/p10-product-polish/agent-cu/README.md)。展开电脑操作时间线，点 View live desktop 查看实时桌面。Linux 下已用脚本请求验证真实工具执行，外部模型需自行配置。

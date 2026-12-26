@@ -36,15 +36,27 @@ for key, phase, action, state, evidence in features:
         require((base / evidence).is_file(), "missing evidence for " + key)
 ops = [s.split('\t')[0] for s in rpc.read_text(encoding='utf8').splitlines()[1:]]
 require(len(set(ops)) == len(ops) == 550, "RPC count or duplicate")
+# A local check is not an upstream RPC pass. Route notes must refer to a
+# real pinned operation and retain a remaining gap or independent review.
+inbox = base.parent / "inbox"
+traced = set()
+for line in (inbox / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in ops and name not in traced and local and remaining, "bad inbox mapping " + name)
+    require(proof == "-" or (inbox / proof).is_file(), "missing local evidence " + name)
+    traced.add(name)
+require({"threads.snooze", "search.query", "bots.archive", "groups.archive"} <= traced,
+        "incomplete inbox mapping")
+print("inbox RPCs traced", len(traced))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
-            require((base / link.split('#')[0]).exists(), 'broken link ' + link)
+            require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)
 for line in (base/'SHA256SUMS').read_text().splitlines():
     digest, name = line.split('  ', 1)
     data = (base/name).read_bytes()

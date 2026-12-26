@@ -1,0 +1,21 @@
+rpc	local	evidence	remaining
+botSections.create	DS-Bot saveSection	section.png	跨空间及权限
+botSections.list	DS-Bot roster.sections	section.png	同步与空分组
+botSections.remove	DS-Bot section menu	-	移除后条目归属、冲突
+botSections.update	DS-Bot saveSection	section.png	远程改名及折叠保存
+bots.archive	Hivebot local archive	shelves.png	服务端运行、计划、权限
+bots.list	DS-Bot roster.bots	pin.png	团队隔离与实时更新
+bots.listArchived	Hivebot local archive	reopened.png	服务端归档列表
+bots.reorder	DS-Bot sidebar-order	origin.txt	跨分组置顶、拖拽及按键
+bots.restore	Hivebot local restore	run.txt	服务端恢复和身份
+bots.update	DS-Bot setFlags	pin.png	仅核置顶，其他字段及服务端待核
+groups.archive	Hivebot local archive	-	群归档生命周期
+groups.list	DS-Bot roster.rooms	pin.png	权限及多空间
+groups.listArchived	Hivebot local archive	-	跨端归档列表
+groups.restore	Hivebot local restore	-	群消息与成员恢复
+groups.update	DS-Bot sections	section.png	仅核分组，其他字段及服务端待核
+search.query	DS-Bot palette	jump.png	全历史、文件、链接、计划和空间
+threads.markRead	DS-Bot openSession	run.txt	序列水位、并发和多端
+threads.markUnread	DS-Bot markUnread	unread.png	指定消息起点与跨端一致性
+threads.mute	DS-Bot toggleMuted	-	静音与稍后提醒分离、系统通知
+threads.snooze	Hivebot chat-shelf.json	woke.png	服务端逐用户记录及冲突

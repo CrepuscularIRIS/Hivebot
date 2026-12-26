@@ -235,8 +235,19 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const {diagramBundle}=await import('./diagram-bundle.mjs')
 const diagrams=await diagramBundle(common,file,extract)
+// Share the pinned chat site boundary (including private suffixes) with the
+// desktop settings list. Keep the upstream URL parser out of the React layer.
+const linksText=readFileSync('packages/core/src/user-markdown/links.ts','utf8')
+const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/contracts/src/text/trim-chars.ts'},
+  format:'esm',platform:'browser',target:'es2020',outfile:file('chat-links.mjs'),
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    "import {urlSite} from './packages/core/src/primitives/egress.ts'",
+    extract(linksText,'export const protocolPattern', 'const safeProtocols'),
+    extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
+    extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
+  ].join('\n')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

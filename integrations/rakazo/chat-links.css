@@ -1,0 +1,7 @@
+.hv-link-prompt #hv-link-destination{margin:8px 16px 6px;font-size:14px;line-height:1.5;overflow-wrap:anywhere;white-space:pre-wrap;text-align:left;user-select:text;color:var(--bt-ink-2);max-height:42vh;overflow:auto}
+.hv-link-prompt strong{font-weight:600;color:var(--bt-ink)}
+.hv-link-prompt .bt-ui-dialog-foot{flex-wrap:wrap}
+.hv-link-prompt .hv-link-always{height:auto;min-height:32px;min-width:0;white-space:normal;overflow-wrap:anywhere;padding-block:6px}
+.hv-link-sites{width:100%;display:grid;gap:6px}
+.hv-link-sites>div{display:flex;align-items:center;justify-content:space-between;gap:10px;overflow-wrap:anywhere}
+.hv-link-sites button{flex:none}

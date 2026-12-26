@@ -1,0 +1,5 @@
+rpc	桌面行为	回放	未验
+trustedLinkSites.list	当前桌面配置按站点名排序和去重	run.txt	登录账号隔离及跨端读取
+trustedLinkSites.trust	通过上游 urlSite 合并子域名并区分共享托管租户	run.txt	服务端写入及多端并发
+trustedLinkSites.remove	移除后同站点再次弹出提示	run.txt	跨客户端撤销传播
+preferences.update	仅本机 chatPreferences.openLinksWithoutPrompt 的开关与重启保留	run.txt	账号同步及其他偏好字段

@@ -428,6 +428,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_tables.apply(source / 'app/ui/src', change)
         import chat_diagrams
         chat_diagrams.apply(source / 'app/ui/src', change)
+        import chat_asks
+        chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links
         chat_links.apply(source / 'ds-bot/src/client', change)
         import transcript

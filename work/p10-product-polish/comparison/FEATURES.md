@@ -40,8 +40,8 @@
 | markdown | M1 | [表格](../chat-tables/README.md)、图示、代码、[链接确认与本地预览](../chat-links/README.md)和长行在窄窗、深色可读 | 部分 | ../chat-diagrams/README.md |
 | send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 部分 | ../send-recovery/README.md |
 | stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 部分 | ../stop/README.md |
-| asks | M1 | 审批允许、拒绝、过期，等待时可继续对话 | 待核 | — |
-| team-chat-asks | M1 | 团队提问转交到正确负责人，重复答复不重跑 | 待核 | — |
+| asks | M1 | 单选、多选、自填、允许与拒绝、旧卡片失效和等待时继续对话。工具表单、超时与账号归属待核 | 部分 | ../chat-asks/README.md |
+| team-chat-asks | M1 | [外部团队会话](../chat-asks/routes.tsv)提问转交到正确负责人，重复答复不重跑 | 待核 | — |
 | tool-steps | M1 | 展开实际工具步骤、错误、耗时和产物入口 | 待核 | — |
 | failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 待核 | — |
 | attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 部分 | ../skip-image/README.md |
@@ -130,7 +130,7 @@
 | space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
 | memory | M4 | 查看、建议、拒绝、删除、导出、作用域与预算 | 待核 | — |
-| approvals | M1 | 最小权限、准确显示审批、撤权即时生效、重启不提权 | 部分 | ../agent-cu/README.md |
+| approvals | M1 | 最小权限、准确显示审批、撤权即时生效、[过期请求与重启](../chat-asks/README.md)不提权 | 部分 | ../agent-cu/README.md |
 | vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |
 | messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |
 | labs | M4 | 实验开关说明、独立启停、关闭后恢复原行为 | 待核 | — |

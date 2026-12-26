@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与聊天链接设置](work/p10-product-polish/chat-links/README.md)。在「设置 → 通用」关闭「直接打开聊天链接」，可以先看清目标地址，再选择取消、仅打开这次或始终打开该站点。站点列表保存在本机，可随时移除。
+**Linux 当前试用版**　[安装与试用聊天提问卡](work/p10-product-polish/chat-asks/README.md)。多选题可以勾选几项再补充「其他答案」。关闭旧问题或表单的请求即使迟到，也不会关闭新卡片。应用权限仍由 DS-Bot 单独询问。
+
+[聊天链接设置](work/p10-product-polish/chat-links/README.md)。在「设置 → 通用」关闭「直接打开聊天链接」，可以先看清目标地址，再选择取消、仅打开这次或始终打开该站点。站点列表保存在本机，可随时移除。
 
 [查看 Mermaid 图示](work/p10-product-polish/chat-diagrams/README.md)。聊天回复里的流程图与时序图可直接查看、切换源码和复制。语法错误时保留原文。宽图在图内横向滚动。
 

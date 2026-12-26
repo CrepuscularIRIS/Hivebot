@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL ask_user Where should we start?
+MODEL ask_user What should we test?
+Delayed question {'ok': False, 'error': {'code': 'bot/stale', 'message': 'This question is no longer open', 'details': {}}} current card present True
+CU left 575 521 ✅ Clicked at (575.0, 521.0) × 1 (delivery_mode=foreground).
+CU left 575 565 ✅ Clicked at (575.0, 565.0) × 1 (delivery_mode=foreground).
+CU left 575 565 ✅ Clicked at (575.0, 565.0) × 1 (delivery_mode=foreground).
+CU left 575 477 ✅ Clicked at (575.0, 477.0) × 1 (delivery_mode=foreground).
+CU left 575 609 ✅ Clicked at (575.0, 609.0) × 1 (delivery_mode=foreground).
+CU left 575 609 ✅ Clicked at (575.0, 609.0) × 1 (delivery_mode=foreground).
+CU left 575 609 ✅ Clicked at (575.0, 609.0) × 1 (delivery_mode=foreground).
+CU left 798 700 ✅ Clicked at (798.0, 700.0) × 1 (delivery_mode=foreground).
+PASS one receipt in original option order, hidden draft restored, no duplicate chat message
+PASS multi-select, toggle, custom input, stale replay and wrong session
+MODEL show_view Export as
+MODEL show_view Report language
+Delayed view {'ok': False, 'error': {'code': 'bot/stale', 'message': 'This view is no longer open', 'details': {}}} current card present True
+CU left 824 614 ✅ Clicked at (824.0, 614.0) × 1 (delivery_mode=foreground).
+PASS native dismiss, old and missing form IDs cannot dismiss a replacement
+PASS no reopened questions or views after restart
+PASS #137 reopened same profile, preserved original answer, no pending cards

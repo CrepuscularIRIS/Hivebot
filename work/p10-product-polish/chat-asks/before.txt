@@ -1,0 +1,10 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL ask_user Where should we start?
+MODEL ask_user What should we test?
+Delayed question {'ok': True, 'value': True} current card present False
+MODEL show_view Export as
+MODEL show_view Report language
+Delayed view {'ok': True, 'value': True} current card present False

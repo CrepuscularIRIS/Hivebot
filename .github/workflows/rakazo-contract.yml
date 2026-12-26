@@ -67,6 +67,11 @@ jobs:
       - run: node --check integrations/rakazo/transcript.mjs
       - run: node --check integrations/rakazo/chat-tables.js
       - run: node --check integrations/rakazo/chat-diagrams.js
+      - run: node --test integrations/rakazo/ask-policy.test.mjs
+      - run: node --check integrations/rakazo/ask-choices.js
+      - run: node --check work/p10-product-polish/chat-asks/host.mjs
+      - run: node --check work/p10-product-polish/chat-asks/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_asks.py work/p10-product-polish/chat-asks/replay.py work/p10-product-polish/chat-asks/approvals.py
       - run: node --check integrations/rakazo/chat-links.js
       - run: node --check integrations/rakazo/link-policy.mjs
       - run: node --check work/p10-product-polish/chat-links/verify.mjs
@@ -178,6 +183,7 @@ jobs:
           node work/p10-product-polish/chat-tables/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-diagrams/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-links/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-asks/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/peer-chat/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/group-lifecycle/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/bot-instructions/verify.mjs "$out/upstream/page-kit"

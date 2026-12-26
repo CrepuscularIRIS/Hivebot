@@ -21,6 +21,45 @@ def change(path, *edits):
     path.write_text(text)
 
 
+def patch_recovery(src):
+    """Keep DS-Bot's native boot, retry and watchdog flow on the 0.3 build."""
+    with (src / 'host-recovery.mjs').open('xb') as module:
+        module.write((HERE / 'host-recovery.mjs').read_bytes())
+    change(src / 'host-process.mjs',
+           ('settle(new Error(withLogTail(hostStoppedMessage(code, signal), this.#stderr)))',
+            '''const error = new Error(withLogTail(hostStoppedMessage(code, signal), this.#stderr))
+      if (signal || (typeof code === 'number' && code !== 0)) error.hiveHostExit = true
+      settle(error)'''))
+    change(src / 'main.mjs',
+           ('async function fail(error) {',
+            '''import { hostRecovery } from './host-recovery.mjs'
+const recoverHost = hostRecovery()
+async function fail(error) {'''),
+           ('''  failed = true
+  forgetHost()
+  const mine = attempt
+  startWindow.fail(error, startKind())''',
+            '''  const recover = recoverHost(error, {
+    revealed: startWindow.revealed, hostReady, mainReady,
+    busy: restarting || picking || copying !== undefined || answering !== undefined,
+    quitting: relaunching || shell.isQuitting() || shell.isSessionEnding(),
+  })
+  failed = true
+  forgetHost()
+  const mine = attempt
+  if (startWindow.fail(error, startKind(), recover)) return'''))
+    change(src / 'start-window.mjs',
+           ("fail(error, kind = 'later') {", "fail(error, kind = 'later', recover = false) {"),
+           ('    let done\n    if (engineRan) {',
+            '''    if (recover && showing) {
+      this.#retry()
+      return true
+    }
+    let done
+    if (engineRan) {'''))
+
+
+
 def patch_host(host):
     change(host / 'channel.js',
            ('name: body.name, avatar: body.avatar, section: body.section, sectionId: body.sectionId, ...(typeof body.admin',
@@ -150,6 +189,8 @@ def build(source,desktop,out,*,engine03=False):
     for name in ('ui/dist', 'src', 'node_modules/ds-bot/src/host'):
         if not (target/name).resolve().is_relative_to(out):
             raise SystemExit('Refusing to follow a link outside the copy')
+    if engine03:
+        patch_recovery(target / 'src')
     patch_host(target / 'node_modules/ds-bot/src/host')
     change(target/'src/main.mjs',
            ('function newHost() {', 'import { displayEnv, local as hiveLocal } from "./hive-local.mjs"\nfunction newHost() {'),

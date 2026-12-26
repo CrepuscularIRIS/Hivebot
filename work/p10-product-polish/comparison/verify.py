@@ -48,12 +48,23 @@ for line in (inbox / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
 require({"threads.snooze", "search.query", "bots.archive", "groups.archive"} <= traced,
         "incomplete inbox mapping")
 print("inbox RPCs traced", len(traced))
+page_ops = {op for op in ops if op.startswith(('pages.', 'pageApps.', 'pageReviews.'))
+            or op == 'threads.createReplyPage'}
+pages = base.parent / "reply-pages"
+tracked = set()
+for line in (pages / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in page_ops and name not in tracked and local and remaining, "bad page mapping " + name)
+    require(proof == "-" if local == "待核" else (pages / proof).is_file(), "bad page evidence " + name)
+    tracked.add(name)
+require(tracked == page_ops and len(page_ops) == 30, "incomplete page mapping")
+print("page RPCs traced", len(tracked))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

@@ -30,6 +30,12 @@ jobs:
       - run: node --test integrations/rakazo/sidebar-groups.test.mjs
       - run: node --test integrations/rakazo/roster.test.mjs
       - run: node --test integrations/rakazo/message-pins.test.mjs
+      - run: node --test integrations/rakazo/pages.test.mjs
+      - run: node --check integrations/rakazo/pages-ui.js
+      - run: node --check integrations/rakazo/pages-host.check.js
+      - run: node --check integrations/rakazo/page-source.mjs
+      - run: node --check work/p10-product-polish/reply-pages/compare.mjs
+      - run: python -m py_compile integrations/rakazo/pages_patch.py work/p10-product-polish/reply-pages/replay.py
       - run: node --test integrations/rakazo/unread-from.test.mjs
       - run: node --check integrations/rakazo/unread-ui.js
       - run: node --check integrations/rakazo/unread-store.check.js

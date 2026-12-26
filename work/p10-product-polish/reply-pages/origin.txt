@@ -1,0 +1,3 @@
+PASS Rakazo title schema matched 13 cases, byte ceiling 262144 (different serialized formats)
+PASS Rakazo reply-page fixture: text, sales chart, text; file excluded in upstream projection, DS chart encoded as fenced data
+UPSTREAM ONLY 7 exclusions for user, progress, subagent, channel, delivery and peer events; DS projection tested separately

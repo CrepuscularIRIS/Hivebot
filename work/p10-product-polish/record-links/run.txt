@@ -1,0 +1,32 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 196 490 ✅ Clicked at (196.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 497 460 ✅ Clicked at (497.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 606 640 ✅ Clicked at (606.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 498 485 ✅ Clicked at (498.0, 485.0) × 1 (delivery_mode=foreground).
+CU left 289 423 ✅ Clicked at (289.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 598 512 ✅ Clicked at (598.0, 512.0) × 1 (delivery_mode=foreground).
+PASS native list selector, Page Kit relation, details disabled with unsaved edits
+CU left 289 423 ✅ Clicked at (289.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 500 512 ✅ Clicked at (500.0, 512.0) × 1 (delivery_mode=foreground).
+CU left 455 493 ✅ Clicked at (455.0, 493.0) × 1 (delivery_mode=foreground).
+CU left 767 281 ✅ Clicked at (767.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 874 321 ✅ Clicked at (874.0, 321.0) × 1 (delivery_mode=foreground).
+CU left 865 260 ✅ Clicked at (865.0, 260.0) × 1 (delivery_mode=foreground).
+CU left 427 393 ✅ Clicked at (427.0, 393.0) × 1 (delivery_mode=foreground).
+CU left 432 260 ✅ Clicked at (432.0, 260.0) × 1 (delivery_mode=foreground).
+CU left 448 260 ✅ Clicked at (448.0, 260.0) × 1 (delivery_mode=foreground).
+PASS outgoing, activity, incoming, edit target, cancel delete, back with updated title
+CU left 196 490 ✅ Clicked at (196.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 497 460 ✅ Clicked at (497.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 289 423 ✅ Clicked at (289.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 500 512 ✅ Clicked at (500.0, 512.0) × 1 (delivery_mode=foreground).
+CU left 448 260 ✅ Clicked at (448.0, 260.0) × 1 (delivery_mode=foreground).
+CU left 606 640 ✅ Clicked at (606.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 820 327 ✅ Clicked at (820.0, 327.0) × 1 (delivery_mode=foreground).
+CU left 820 436 ✅ Clicked at (820.0, 436.0) × 1 (delivery_mode=foreground).
+CU left 289 423 ✅ Clicked at (289.0, 423.0) × 1 (delivery_mode=foreground).
+CU left 500 459 ✅ Clicked at (500.0, 459.0) × 1 (delivery_mode=foreground).
+PASS restart preserves linked title and activity, confirmed unlink leaves both records

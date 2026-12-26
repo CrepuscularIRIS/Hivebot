@@ -22,8 +22,36 @@ const common={
 }
 const browser=await build({...common,entryPoints:['packages/page-kit/src/runtime.tsx'],
   format:'iife',platform:'browser',target:['es2020','safari15'],jsx:'automatic',outfile:file('runtime.js')})
+// Keep custom pages on the original bundle. Only the host's immutable list
+// template gets the desktop details action. Never send its result into the frame.
+const recordsPath='packages/page-kit/src/kit/records.tsx'
+const original=readFileSync(recordsPath,'utf8')
+const anchor='      <div className="rk-form-end">'
+assert.equal(original.split(anchor).length,2,'Review upstream RecordEditor changes')
+const adapted=original.replace(anchor,anchor+`
+        {editing && onFinish && list.id === 'items' ? (
+          <Button label={document.documentElement.lang==='zh'?'记录详情':'Record details'}
+            disabled={saving || Object.keys(draft).length>0}
+            onClick={()=>{
+              window.parent.postMessage({type:'rakazo-page:list',source:'items',
+                id:'record-details',read:{details:editing.id}},'*')
+              onFinish()
+            }} />
+        ) : null}`)
+const managed=await build({...common,entryPoints:['packages/page-kit/src/runtime.tsx'],
+  format:'iife',platform:'browser',target:['es2020','safari15'],jsx:'automatic',outfile:file('records.js'),
+  plugins:[{name:'hivebot-record-details',setup(builder){
+    builder.onLoad({filter:/[\\/]kit[\\/]records\.tsx$/},args=>{
+      assert.equal(args.path,resolve(recordsPath))
+      return {contents:adapted,loader:'tsx'}
+    })
+  }}]})
+assert.match(readFileSync(file('records.js'),'utf8'),/record-details/)
+assert.ok(!/<\/script/i.test(readFileSync(file('records.js'),'utf8')))
 const host=await build({...common,stdin:{resolveDir:process.cwd(),contents:[
   "export {pageCollectionBindings} from './packages/page-kit/src/compile.ts'",
+  "export {collectionRecordTitle} from './packages/core/src/collections/record-format.ts'",
+  "export {CollectionRecordRelationLinkSchema,CollectionRecordActivitySchema} from './packages/contracts/src/artifacts/collections.ts'",
   "export {parseRecordValues} from './packages/core/src/collections/record-values.ts'",
   "export {CreateCollectionInput,UpdateCollectionInput,defaultCollectionFields} from './packages/contracts/src/artifacts/collections.ts'",
   "export {ReadPageCollectionInputSchema,WritePageCollectionInputSchema,PageCollectionReadSchema,PageCollectionWriteSchema} from './packages/contracts/src/artifacts/page-collections.ts'",
@@ -39,7 +67,7 @@ assert.deepEqual(checked.abilities,['ask'])
 assert.equal(compiler.checkPageSource('import fs from "node:fs";'+fixture).ok,false)
 assert.ok(!/<\/script/i.test(readFileSync(file('runtime.js'),'utf8')))
 const licenses=new Map()
-for(const result of [browser,host]){
+for(const result of [browser,managed,host]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

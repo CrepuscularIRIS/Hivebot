@@ -1,13 +1,15 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
+import {RecordDetails,LinkFields,detailsLabel} from './record-details.js'
 import {Dialog} from './ui/dialog.js'
 import {language} from './i18n.js'
-import {ArchiveIcon,ChevronLeftIcon,CopyIcon,ListCheckIcon,PencilIcon,PinIcon,PinMarkIcon,PlusIcon} from './icons.js'
+import {ArchiveIcon,ChevronLeftIcon,CopyIcon,LayersIcon,ListCheckIcon,PencilIcon,PinIcon,PinMarkIcon,PlusIcon} from './icons.js'
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const launchers=new Set()
 export const openCollections=id=>{for(const open of launchers)open(id)}
 export const collectionLabel=()=>l('Collections','集合')
 
 export function CollectionDesk({actions,showPins,KitFrame}){
+  const [path,navigate]=useState([])
   const [items,show]=useState([]),[mode,view]=useState(null),[current,pick]=useState(null)
   const [name,edit]=useState(''),[status,stages]=useState(true),[date,dates]=useState(true)
   const [archived,archive]=useState(false),[search,filter]=useState('')
@@ -15,7 +17,7 @@ export function CollectionDesk({actions,showPins,KitFrame}){
   const lock=useRef(false),seq=useRef(0)
   const call=(action,extra={})=>actions.pages({op:'collections',action,...extra})
   const active=items.find(i=>i.id===current)
-  const change=to=>{view(to);report('');confirm(false)}
+  const change=to=>{navigate([]);view(to);report('');confirm(false)}
   const open=id=>{pick(id);change('detail')}
   const home=()=>{pick(null);change('home')}
   const close=()=>{if(!lock.current)change(null)}
@@ -95,6 +97,10 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     body=h('p',null,h('strong',null,active.name),active.archived?
       l(' will be available again.',' 将恢复使用。'):l(' will move to Archived. Connected pages lose access.',' 将移至已归档，关联页面将失去访问权限。'))
     footer=[button(l('Cancel','取消'),()=>active.archived?home():change('detail')),button(heading,()=>run('archive',{archived:!active.archived}),ArchiveIcon,true)]
+  }else if(active&&!active.archived && mode==='links'){
+    heading=l('Linked lists','关联集合')
+    body=h(LinkFields,{list:active,items,run,button})
+    footer=button(l('Back to list','返回集合'),()=>change('detail'),ChevronLeftIcon)
   }else if(active&&!active.archived){
     const copy=async()=>{
       const snippet='/* page-sources '+JSON.stringify({items:{collection:active.id}})+' */\n'+
@@ -102,8 +108,14 @@ export function CollectionDesk({actions,showPins,KitFrame}){
       try{await navigator.clipboard.writeText(snippet);confirm(true)}
       catch{report(l('Could not copy the page.','无法复制页面。'))}
     }
-    body=h(KitFrame,{key:active.id+':'+active.version,page:{...active,title:active.name,selected:active.version,managed:true},actions,close})
-    footer=[back,button(copied?l('Copied','已复制'):l('Copy read-only page','复制只读页面'),copy,CopyIcon),
+    if(path.length)heading=detailsLabel()
+    body=h('div',null,
+      h('div',{hidden:!!path.length},
+        h(KitFrame,{key:active.id+':'+active.version,page:{...active,title:active.name,selected:active.version,managed:true},
+          actions,close,onDetails:recordId=>navigate([{collectionId:active.id,recordId}])})),
+      path.length?h(RecordDetails,{key:path.length+':'+path.at(-1).recordId,actions,path,navigate,button,
+        onBusy:value=>{lock.current=value;wait(value)}}):null)
+    footer=path.length?null:[back,button(l('Linked lists','关联集合'),()=>change('links'),LayersIcon),button(copied?l('Copied','已复制'):l('Copy read-only page','复制只读页面'),copy,CopyIcon),
       button(active.pinned?l('Unpin','取消置顶'):l('Pin','置顶'),()=>run('pin',{pinned:!active.pinned}),PinIcon),
       button(l('Rename','重命名'),()=>{edit(active.name);change('rename')},PencilIcon),
       button(l('Archive','归档'),()=>change('archive'),ArchiveIcon)]
@@ -115,7 +127,7 @@ export function CollectionDesk({actions,showPins,KitFrame}){
     pins?.length?h('div',{className:'hv-page-pins'},pins.map(row=>h('button',{key:row.id,type:'button',
       title:row.name,onClick:()=>openCollections(row.id)},h(ListCheckIcon),h('span',null,row.name)))):null,
     mode?h(Dialog,{variant:'modal',portal:true,focusTrap:true,label:heading,title:heading,onClose:close,
-      width:mode==='detail'?'min(880px,100%)':'min(470px,100%)',className:'hv-pages hv-lists',busy,
+      width:path.length?'min(560px,100%)':mode==='detail'?'min(880px,100%)':'min(470px,100%)',className:'hv-pages hv-lists',busy,
       footer:Array.isArray(footer)?footer.map((item,i)=>h('span',{key:i},item)):footer},
       h('div',{className:'hv-page-body'},error?h('p',{role:'alert'},error):null,body)):null)
 }

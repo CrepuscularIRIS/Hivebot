@@ -35,6 +35,12 @@ jobs:
       - run: node --check integrations/rakazo/kit/bundle.mjs
       - run: node --check integrations/rakazo/page-kit.mjs
       - run: node --check integrations/rakazo/collections.mjs
+      - run: node --check integrations/rakazo/record-links.mjs
+      - run: node --check integrations/rakazo/record-details.js
+      - run: node --check work/p10-product-polish/record-links/verify.mjs
+      - run: node --check work/p10-product-polish/record-links/compare.mjs
+      - run: node --check work/p10-product-polish/record-links/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/record-links/replay.py
       - run: node --check integrations/rakazo/collections-ui.js
       - run: node --check work/p10-product-polish/collections/verify.mjs
       - run: node --check work/p10-product-polish/collections/compare.mjs
@@ -50,6 +56,7 @@ jobs:
           PYTHONPATH=integrations/rakazo python3 -B -c 'import page_kit as kit, sys; kit.stage(kit.Path(sys.argv[1]), None)' "$out"
           node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/collections/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/record-links/verify.mjs "$out/upstream/page-kit"
       - run: node --check work/p10-product-polish/page-ask/compare.mjs
       - run: node --check work/p10-product-polish/page-ask/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/page-ask/replay.py

@@ -3342,3 +3342,5 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 ### 2026-12-26 · M3 · Bot 会话页面、引用和混合置顶
 
 基于[私有页面 #102](https://github.com/CrepuscularIRIS/Hivebot/pull/102) a750d9ae，分支 codex/rakazo-chat-pages。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。接入 save_page，限定当前私聊和当前群的本地页面，个人快照保持隔离。复用 Rakazo 的页面引用函数，记录修改和上游许可。189 个查询筛选组合一致。18 个身份组合有 4 个访问范围更窄，仍待核对跨会话权限。首次构建因未读补丁匹配不到导入停止，修正后重跑。首次私聊回放误用带职位标记的行名，群聊未找到本轮多段上下文中的用户请求，修正测试定位。截图发现置顶摘要和已发送引用出现内部 ID，修复后在两种主题复跑，模型收到 ID，界面只显示标题。五个临时 HOME 实走通过，含私聊、群聊、私有副本、置顶和审批。应用 252 通过，Windows 专项跳过 1，DS 467 通过，适配测试 56 通过，文档测试 42 通过。用两个安装目录和同一临时库验证升级、回退、再升级。旧版不能区分会话页面与独立副本。见[用法、风险、证据和回退](p10-product-polish/chat-pages/README.md)。页面相关 RPC 有 8/30 条部分本机证据。总表仍为 19 项部分验证、69 项待核。真实网关、Windows 实机、远程和跨用户授权未完成。
+
+[会话页面草稿 PR #103](https://github.com/CrepuscularIRIS/Hivebot/pull/103) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/103/checks) · [实现 4d5624c2](https://github.com/CrepuscularIRIS/Hivebot/commit/4d5624c27f9b072402a45c2ed5b68b45cab69763)

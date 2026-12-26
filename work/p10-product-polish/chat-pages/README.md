@@ -63,3 +63,5 @@ bash "$p/inbox/replay.sh" "$app" "$out/approval" approval
 old="$HOME/.local/opt/hivebot-private-pages"
 "$app/resources/primary-runtime/dependencies/node/bin/node" "$p/chat-pages/upgrade.mjs" "$old" "$app"
 ```
+
+[会话页面草稿 PR #103](https://github.com/CrepuscularIRIS/Hivebot/pull/103) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/103/checks) · [实现 4d5624c2](https://github.com/CrepuscularIRIS/Hivebot/commit/4d5624c27f9b072402a45c2ed5b68b45cab69763)

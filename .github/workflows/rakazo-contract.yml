@@ -61,6 +61,9 @@ jobs:
       - run: node --check work/p10-product-polish/collections/compare.mjs
       - run: node --check work/p10-product-polish/collections/upgrade.mjs
       - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
+      - run: node --check integrations/rakazo/instruction-editor.js
+      - run: node --test integrations/rakazo/instruction-history.test.mjs
+      - run: python -m py_compile integrations/rakazo/instructions.py work/p10-product-polish/bot-instructions/desktop.py
       - run: node --check integrations/rakazo/chat-model.js
       - run: node --test integrations/rakazo/model-controls.test.mjs
       - run: python -m py_compile integrations/rakazo/chat_model.py work/p10-product-polish/chat-model/desktop.py
@@ -148,6 +151,7 @@ jobs:
           node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/web-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/bot-instructions/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-model/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/helper-panel/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-helpers/verify.mjs "$out/upstream/page-kit"

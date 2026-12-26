@@ -1,0 +1,51 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Initial request images [] skipped 0 amber headers 0 blue headers 0
+Active rules Initial request [['Use only the reference BLUE-871.']]
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 482 ✅ Clicked at (265.0, 482.0) × 1 (delivery_mode=foreground).
+CU left 386 162 ✅ Clicked at (386.0, 162.0) × 1 (delivery_mode=foreground).
+CU left 389 283 ✅ Clicked at (389.0, 283.0) × 1 (delivery_mode=foreground).
+CU left 428 232 ✅ Clicked at (428.0, 232.0) × 1 (delivery_mode=foreground).
+CU left 540 386 ✅ Clicked at (540.0, 386.0) × 1 (delivery_mode=foreground).
+PASS native avatar shape, temporary PNG upload, remove and return to shape
+CU left 386 162 ✅ Clicked at (386.0, 162.0) × 1 (delivery_mode=foreground).
+CU left 1067 451 ✅ Clicked at (1067.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1034 451 ✅ Clicked at (1034.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 730 584 ✅ Clicked at (730.0, 584.0) × 1 (delivery_mode=foreground).
+PASS Escape cancelled name and instruction drafts, profile saved, exact restore diff
+CU left 800 30 ✅ Clicked at (800.0, 30.0) × 1 (delivery_mode=foreground).
+PASS description cancel, save and details; no change to instructions
+After editing images [] skipped 0 amber headers 0 blue headers 0
+Active rules After editing [['Use only the reference GREEN-490.']]
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 482 ✅ Clicked at (265.0, 482.0) × 1 (delivery_mode=foreground).
+PASS live service rejects stale editor with bot/instruction-conflict
+CU left 1062 558 ✅ Clicked at (1062.0, 558.0) × 1 (delivery_mode=foreground).
+CU left 1034 534 ✅ Clicked at (1034.0, 534.0) × 1 (delivery_mode=foreground).
+CU left 1066 570 ✅ Clicked at (1066.0, 570.0) × 1 (delivery_mode=foreground).
+CU left 1060 698 ✅ Clicked at (1060.0, 698.0) × 1 (delivery_mode=foreground).
+CU left 1046 534 ✅ Clicked at (1046.0, 534.0) × 1 (delivery_mode=foreground).
+PASS concurrent native edit kept draft, reload, older restore, undo
+After undo images [] skipped 0 amber headers 0 blue headers 0
+Active rules After undo [['Use only the reference GOLD-603.']]
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+On previous build images [] skipped 0 amber headers 0 blue headers 0
+Active rules On previous build [['Use only the reference GOLD-603.']]
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 482 ✅ Clicked at (265.0, 482.0) × 1 (delivery_mode=foreground).
+PASS #128 reads profile and active prompt in same HOME
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 482 ✅ Clicked at (265.0, 482.0) × 1 (delivery_mode=foreground).
+CU left 1034 451 ✅ Clicked at (1034.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1060 615 ✅ Clicked at (1060.0, 615.0) × 1 (delivery_mode=foreground).
+Restored after restart images [] skipped 0 amber headers 0 blue headers 0
+Active rules Restored after restart [['Use only the reference BLUE-871.']]
+New conversation images [] skipped 0 amber headers 0 blue headers 0
+Active rules New conversation [['Use only the reference BLUE-871.']]
+PASS installed service: 22 edits retain 20 versions, stale and cross-Bot restore rejected
+PASS restart, profile and history, restored rule in existing and new part, no renderer errors

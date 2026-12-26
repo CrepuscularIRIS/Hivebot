@@ -168,7 +168,17 @@ const playback=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts
   "export {artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   'export '+playbackHook,
 ].join('\n')},external:['react'],platform:'browser',format:'esm',target:'es2020',outfile:file('playback.mjs')})
+const diffSource=readFileSync('packages/core/src/bots/instruction-diff.ts','utf8')
+const markerSource=readFileSync('packages/core/src/messages/events.ts','utf8')
+const marker=markerSource.match(/^export const REDACTED_MARKER = .+;$/m)?.[0]
+const limit=readFileSync('packages/contracts/src/bots/bot.ts','utf8').match(/^export const BOT_INSTRUCTIONS_MAX_LENGTH = 20000;$/m)?.[0]
+assert.ok(marker && limit && diffSource.startsWith('import { REDACTED_MARKER }'))
 const helper=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  extract(readFileSync('packages/contracts/src/bots/bot.ts','utf8'),
+    'export const BOT_DESCRIPTION_MAX_LENGTH', 'export const BOT_INSTRUCTIONS_MAX_LENGTH'),
+  readFileSync('packages/core/src/primitives/slice-well-formed.ts','utf8'),
+  readFileSync('apps/web/src/lib/bots/bot-profile-patch.ts','utf8').replace(/^import .*$/gm,''),
+  marker, limit, diffSource.slice(diffSource.indexOf('\n')),
   extract(readFileSync('packages/core/src/runs/run-state.ts','utf8'),
     'export const STOPPED_HELPER_RESULT', '/** A helper only holds up computer operations'),
   extract(readFileSync('apps/web/src/lib/chat/tool-activity-preference.ts','utf8'),

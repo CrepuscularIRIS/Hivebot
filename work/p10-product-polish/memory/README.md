@@ -70,3 +70,5 @@ python -B "$p/comparison/verify.py"
 构建时先修正了记忆面板意外引入文件预览依赖的问题，又将下载函数放入独立文件，避免与上游已有的 `file-save.js` 重名。完整重建后 728 项通过，Windows 专用探针在 Linux 跳过。重复添加相同条目在上游属于成功且不产生变更，回放核对写入前后的全部条目。未验收 Windows 实机、真实外部服务或陌生人安装计时。
 
 同一临时账户[重开新版本](reopened.png)后再[回到 #148](rollback.png)，仍可读取两条记忆。另有[中文重启截图](zh-reopened.png)。本次对比对象是 #148 和本次构建，未将固定提交的源代码对照计作 Rakazo 客户端实测。
+
+[记忆管理草稿 PR #149](https://github.com/CrepuscularIRIS/Hivebot/pull/149) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/149/checks) · [实现 e43886d8](https://github.com/CrepuscularIRIS/Hivebot/commit/e43886d8d53e07a3d911046d2f961f0536464fbd)

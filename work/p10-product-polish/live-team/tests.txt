@@ -1,0 +1,58 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Linux plugin tests (HIVE_SANDBOX_TEST=1)
+ℹ tests 155
+ℹ suites 0
+ℹ pass 155
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 495.501747
+Poteto project
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 226.332682
+Local build admission and direct keys
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 78.908123
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Native offline migration
+team-ds/deepseek-v4.1-flash registered text
+team-ds-scout/deepseek-v4.1-flash registered text
+team-kimi/k3.1-pro registered vision
+team-glm/glm-5.4 registered vision
+team-m4/MiniMax-M4 registered vision
+opencode-go/hy4-flash registered vision
+Managed rooms 2 members 8 CU enabled false
+PASS Desktop, ptc, pstack-dev, existing member bindings and project access
+Daily restart
+DS Bot: start window: engine took 3152 ms
+DS Bot: start window: team took 828 ms
+DS Bot: start window: team window shown (focused) at ready + 470 ms
+DSH added its device login journal
+PASS original members, sessions, scopes, skills, approvals, plugins, providers and API credentials unchanged
+PASS daily launcher and host, original profile, separate display, configured workspace
+Bots 9 rooms 2 session selections 31 Pstack pack size 12

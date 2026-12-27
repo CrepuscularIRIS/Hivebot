@@ -52,3 +52,16 @@ export async function createTeam(plan, actions) {
   }
   return actions.createRoom(members, { name:groupName, admin:members[0], greet:false, hiveNotice:notice })
 }
+
+// Show the actual Poteto roster instead of offering to create a second team.
+// Read only. Never infer membership or authority from a name alone.
+export function managedRoster(roster) {
+  const bots = roster.bots ?? []
+  const leader = bots.find(b => b.name === 'Lead' && b.instructions?.startsWith('[DS Bot Dev]\n'))
+  if (!leader) return []
+  const rooms = (roster.rooms ?? []).filter(r => r.admin === leader.id && r.mode === 'admin'
+    && r.notice?.startsWith('[DS Bot Dev]\nPstack Flow v1 ·') && r.members?.includes(leader.id))
+  if (!rooms.length) return []
+  return bots.filter(b => !b.private && b.instructions?.startsWith('[DS Bot Dev]\n')
+    && rooms.some(room => room.members.includes(b.id)))
+}

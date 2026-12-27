@@ -105,7 +105,7 @@ export async function local(sender, req) {
     })
     if(frame.error)return frame
     if(op==='frame')return {...frame,held:session.active('frame')}
-    const root=join(process.env.HOME,'workspace','Hive Desk')
+    const root=process.env.HIVE_DESK_ROOT || join(process.env.HOME,'workspace','Hive Desk')
     if(await realpath(root)!==root)return {error:'directory'}
     const name='Screen-'+randomUUID().slice(0,8)+'.png'
     await writeFile(join(root,name),Buffer.from(frame.png,'base64'),{flag:'wx',mode:0o600})
@@ -121,7 +121,11 @@ import { readFile, rename } from 'node:fs/promises'
 let shelfQueue=Promise.resolve()
 async function shelf(req){
   const clips=req.op==='clips'
-  const file=join(process.env.HOME,clips?'saved-excerpts.json':'chat-shelf.json')
+  const base=process.env.HIVE_SHELF_ROOT || process.env.HOME
+  if(await realpath(base)!==base)throw Error('Unsafe preference directory')
+  const file=join(base,clips?'saved-excerpts.json':'chat-shelf.json')
+  if(await realpath(file).catch(e=>{if(e.code==='ENOENT')return file;throw e})!==file)
+    throw Error('Unsafe preference file')
   const records=JSON.parse(await readFile(file,'utf8').catch(e=>{
     if(e.code==='ENOENT')return clips?'[]':'{}'
     throw e

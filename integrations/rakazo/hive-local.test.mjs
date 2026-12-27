@@ -44,7 +44,7 @@ test('legacy sidebar allows pending requests, keeps wake markers for the modern 
 })
 
 import { EventEmitter } from 'node:events'
-import { mkdtemp,rm } from 'node:fs/promises'
+import { mkdtemp,rm,symlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 test('window ownership, release on navigation and isolated local preferences',async t=>{
@@ -77,4 +77,14 @@ test('window ownership, release on navigation and isolated local preferences',as
   assert.equal(items[0].text,'中文摘录')
   assert.equal((await local(b,{op:'clips',text:'a'.repeat(8001)})).error,'invalid')
   assert.deepEqual(await local(a,{op:'clips',remove:items[0].id}),{items:[]})
+  const saved=process.env.HIVE_SHELF_ROOT
+  try {
+    process.env.HIVE_SHELF_ROOT=await mkdtemp(join(dir,'daily-'))
+    assert.deepEqual((await local(a,{op:'shelf'})).records,{})
+    await symlink(join(dir,'chat-shelf.json'),join(process.env.HIVE_SHELF_ROOT,'saved-excerpts.json'))
+    assert.deepEqual(await local(b,{op:'clips'}),{error:'shelf'})
+  } finally {
+    if(saved===undefined) delete process.env.HIVE_SHELF_ROOT
+    else process.env.HIVE_SHELF_ROOT=saved
+  }
 })

@@ -3793,3 +3793,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 ## 2026-12-27 · Hive Dev 模型分工 v1
 
 [功能与证据](p10-product-polish/model-routing/README.md)。沿用 DS-Bot 0.4.15 / DSH 0.3.0-rc.5。核对 OpenCode Go、Zen 和内嵌 pi-ai，Hy4.1 Flash 实际使用 hy4-flash 或 hy4-flash-free。DS-Bot 原生建群，Kimi 负责方案与派工，DeepSeek 和 GLM 分担代码，HY 负责电脑操作，M4 独立评估方案。主机、演示 profile 与依赖检查未发现旧 SuperAgent 运行依赖。构建 728 通过 1 跳过，路由单测 6/6。隔离桌面回放覆盖建群、重启、群首条请求、五个模型出站、图片输入及缺失 HY。未调用付费模型，未更改私人团队和凭据。
+
+## 2026-12-27 · Hivebot 接入已有 Pstack 团队
+
+[分工与回退](p10-product-polish/live-team/README.md) · [脱敏验证记录](p10-product-polish/live-team/tests.txt)。Linux 上复用现有两群，8 个成员增加到 9 个，保留已有会话模型选择和 Build 授权。重启后确认宿主、隔离显示和数据目录。六条供应商路由以模拟请求验证，未调用真实厂商。Windows 原生操作待验。

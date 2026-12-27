@@ -2,7 +2,7 @@ import { createElement as h, useRef, useState } from 'react'
 import { language } from './i18n.js'
 import { SettingRow, SelectMenu } from './ui/controls.js'
 import { isLocalRoute } from './agent-routes.js'
-import { createTeam, planTeam } from './team-routing.mjs'
+import { createTeam, planTeam, managedRoster } from './team-routing.mjs'
 
 export function TeamRouting({ roster, actions }) {
   const [choices, select] = useState({})
@@ -10,6 +10,14 @@ export function TeamRouting({ roster, actions }) {
   const lock = useRef(false)
   const zh = language().startsWith('zh')
   const l = (en,cn) => zh ? cn : en
+  const managed = managedRoster(roster)
+  if (managed.length) {
+    return h('details', { className:'hv-team-routing' },
+      h('summary', { className:'bt-set-row', style:{ cursor:'pointer',display:'list-item' } },
+        l('Pstack · Current project roles','Pstack · 当前项目分工')),
+      ...managed.map(bot => h(SettingRow, { key:bot.id, label:bot.name, hint:bot.role },
+        h('span', { style:{ overflowWrap:'anywhere' } }, bot.model || bot.appliedModel || '—'))))
+  }
   const roles = { plan:'Plan & delegate', code:'Code & test', build:'Build & integrate', desk:'Computer Use', expert:'Senior advisor' }
   const plan = planTeam({ ...roster, models:(roster.models ?? []).filter(m => !isLocalRoute(m.ref)) }, choices)
   const busy = status === 'busy'

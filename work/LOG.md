@@ -3807,3 +3807,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [启动包教程](p10-product-polish/windows-local/START-HERE.md) · [截图和证据](p10-product-polish/windows-local/TEST.md)。分离免密钥预览和自带密钥 Pstack 建队。修复长路径启动与自检锁继承。Linux 构建 728 项通过、1 项跳过，空目录重启通过。Windows CI 模拟 WSL 检查 7 个入口，Windows 真机与五模型实单仍待接收方记录。
 
 2026-12-27 · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · Windows Local 2 · 更正 Local 1 Windows 入口空跑。修正用例表，Windows runner 已执行 9 × 2 次模拟 WSL。仓库安装可升级旧界面。Linux 新构建 728 通过、跳过 1，空 HOME 重启、侧栏、底栏、抽屉、角色眼睛跟随及 Hive Desk 画面通过。真机 Windows 待验。[日志、命令和截图](p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与新增 3 个接口](p10-product-polish/comparison/TRIAGE.md)。
+
+2026-12-27 · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163) · Local 3 · [通知和更新](p10-product-polish/local-3/README.md)。Linux 728 通过、1 跳过，23 项定向通过，空 HOME 重启、桌面导航、通知设置、版本失败重试入口和模拟升级回退通过。系统异步失败曾误显示已提交，已修正并复现失败提示。窗口内通知用模拟会话，Windows 真机待验。Rakazo 61 部分、27 待核、0 全部签收。

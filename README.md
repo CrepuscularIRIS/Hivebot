@@ -2,7 +2,7 @@
 
 **Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 
-**已从 GitHub 克隆仓库的用户**　Windows Local 2 需要 WSL2、Ubuntu-24.04 和 WSLg。先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
+**已从 GitHub 克隆仓库的用户**　Windows Local 3 需要 WSL2、Ubuntu-24.04 和 WSLg。先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
 
 ```powershell
 git pull --ff-only origin main
@@ -12,6 +12,8 @@ git pull --ff-only origin main
 拉取代码后请运行一次安装入口，才能升级已安装的旧桌面。同一 WSL 用户下已有的 Local 团队和密钥会保留。日常用 `.\Start-Hivebot.cmd`。旧课程脚本和单独的外观包不提供这套桌面。
 
 看到左上角 **Hivebot** 后，宽窗口从左侧选 **聊天 / 动态 / 电脑**，窄窗口从底部选。鼠标移到动态 Bot 头像上可以看到眼睛跟随。[界面实测](work/p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与取舍建议](work/p10-product-polish/comparison/TRIAGE.md)
+
+**Local 3**　「设置 → 通用 → 基础」可测试通知。「设置 → 关于 DS Bot」可手动检查 Hivebot 版本。先退出再用安装器升级。[通知与版本检查实测](work/p10-product-polish/local-3/README.md)
 
 **使用 ZIP 的用户**　准备好 WSL2、Ubuntu-24.04 和 WSLg 后，完整解压，双击 `Install-Hivebot.cmd`。按回车选 **P** 预览「动态 → 电脑 → Hive Desk」。选 **T** 用自己的密钥自动创建 Pstack 七人团队。日常双击 `Start-Hivebot.cmd`。电脑操控默认关闭，保留审批。Windows 启动脚本已通过模拟测试，真机安装和 WSLg 操控待验。
 

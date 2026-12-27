@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M5 · [手机直连与配对](../phone-pairing/README.md)**　2026-12-27 Linux 试用版 hivebot-phone-pairing-v3。沿用 #155 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。[10 组配对行为](../phone-pairing/behavior.tsv)单独核对。59 项部分覆盖、29 项待核、0 项整体验收关闭。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作分别追踪。实体手机、真实外网、设备任务与 Windows 桌面待验。
+
 **M5 · [本机服务](../local-server/README.md)**　Linux 试用版 hivebot-local-server-v2。沿用 #154 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。[9 组桌面行为](../local-server/behavior.tsv)单独核对，含待补差别。58 项部分覆盖、30 项待核、0 项整体验收关闭。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作分别追踪。退出后常驻、连续端口冲突、远程实例切换和 Windows 桌面待验。
 
 **M4 · [技能搜索与参考文件](../skill-directory/README.md)**　Linux 试用版 hivebot-skill-directory-v2。沿用 #153 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。[本轮 5 项](../skill-directory/routes.tsv)补测 skills.sh 和技能附件，保留原 [#153 记录](../plugin-market/routes.tsv)。57 项部分覆盖、31 项待核、0 项整体验收关闭。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作分别追踪。远程设备同步、平台审核与 Windows 桌面待验。

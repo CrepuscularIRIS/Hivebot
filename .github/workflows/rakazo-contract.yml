@@ -70,6 +70,31 @@ jobs:
       - run: node --test integrations/rakazo/ask-policy.test.mjs
       - run: bash -n work/p10-product-polish/new-bot/native.sh
       - run: node --check integrations/rakazo/teach-ui.js
+      - run: node --check integrations/rakazo/phone-access.js
+      - run: node work/p10-product-polish/phone-pairing/verify.mjs
+      - name: Check out pinned DS-Bot phone modules
+        uses: actions/checkout@v4
+        with:
+          repository: Fei-Craft/DS-Bot
+          ref: e818174f1d48b06150989ee21239c2ed5bf05e66
+          path: .phone-base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ds-bot/package.json
+            /ds-bot/link.js
+            /ds-bot/src/client/phone-page.js
+            /ds-bot/src/host/remote.js
+            /ds-bot/src/host/phone*.js
+            /ds-bot/src/host/files.js
+            /ds-bot/src/shared/*.js
+            /mobile/src/team/pair-input.ts
+      - name: Pair and revoke a DS-Bot phone peer over loopback
+        run: python -X utf8 -B work/p10-product-polish/phone-pairing/host_test.py .phone-base
+      - run: node --check work/p10-product-polish/phone-pairing/peer.mjs
+      - run: node --check work/p10-product-polish/phone-pairing/proxy.mjs
+      - run: bash -n work/p10-product-polish/phone-pairing/lab.sh
+      - run: python -m py_compile integrations/rakazo/phone_pairing.py work/p10-product-polish/phone-pairing/replay.py
       - run: node --check integrations/rakazo/local-server.js
       - run: node work/p10-product-polish/local-server/verify.mjs
       - run: python -m py_compile integrations/rakazo/local_server.py work/p10-product-polish/local-server/replay.py

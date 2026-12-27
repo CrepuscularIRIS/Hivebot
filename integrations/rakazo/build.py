@@ -436,6 +436,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links
         chat_links.apply(source / 'ds-bot/src/client', change)
+        import phone_pairing
+        phone_pairing.apply(source / 'ds-bot/src', change)
         import local_server
         local_server.apply(source / 'ds-bot/src', change)
         import team_asks

@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS local team anonymous 401, authenticated state, default API and phone off
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+CU left 30 807 ✅ Clicked at (30.0, 807.0) × 1 (delivery_mode=foreground).
+CU left 135 677 ✅ Clicked at (135.0, 677.0) × 1 (delivery_mode=foreground).
+CU left 228 375 ✅ Clicked at (228.0, 375.0) × 1 (delivery_mode=foreground).
+CU left 487 135 ✅ Clicked at (487.0, 135.0) × 1 (delivery_mode=foreground).
+CU left 721 385 ✅ Clicked at (721.0, 385.0) × 1 (delivery_mode=foreground).
+CU left 1051 593 ✅ Clicked at (1051.0, 593.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window zh
+PASS peer pair Desk phone
+PASS peer reject Repeat
+CU left 1075 295 ✅ Clicked at (1075.0, 295.0) × 1 (delivery_mode=foreground).
+CU left 953 358 ✅ Clicked at (953.0, 358.0) × 1 (delivery_mode=foreground).
+PASS peer check Desk phone
+CU left 1075 295 ✅ Clicked at (1075.0, 295.0) × 1 (delivery_mode=foreground).
+CU left 1039 358 ✅ Clicked at (1039.0, 358.0) × 1 (delivery_mode=foreground).
+PASS peer disconnect Desk phone
+PASS cancelled and confirmed disconnect, all removed, no listener
+PASS restart off, no retained pairing, no paired devices

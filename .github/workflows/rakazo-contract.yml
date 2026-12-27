@@ -69,6 +69,10 @@ jobs:
       - run: node --check integrations/rakazo/chat-diagrams.js
       - run: node --test integrations/rakazo/ask-policy.test.mjs
       - run: bash -n work/p10-product-polish/new-bot/native.sh
+      - run: node --check integrations/rakazo/template-picker.js
+      - run: node --check integrations/rakazo/bot-templates.mjs
+      - run: node --check work/p10-product-polish/bot-templates/verify.mjs
+      - run: python -m py_compile integrations/rakazo/bot_templates.py work/p10-product-polish/bot-templates/replay.py
       - run: node --check integrations/rakazo/open-work.js
       - run: node --check integrations/rakazo/open-work.mjs
       - run: node --check work/p10-product-polish/open-work/verify.mjs
@@ -216,6 +220,9 @@ jobs:
           node work/p10-product-polish/chat-tables/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-diagrams/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/chat-links/verify.mjs "$out/upstream/page-kit"
+          npm install --prefix "$root" --ignore-scripts --no-fund --no-audit --save-exact @deepseek-ai/dsh-schedule@0.3.0-rc.5
+          cp integrations/rakazo/bot-templates.mjs "$out/"
+          node work/p10-product-polish/bot-templates/verify.mjs "$out"
           node work/p10-product-polish/open-work/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/artifacts/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tickets/verify.mjs "$out/upstream/page-kit"

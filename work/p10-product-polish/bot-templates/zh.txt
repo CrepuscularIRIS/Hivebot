@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+Reviewed [('晨间简报', 'morning-briefing'), ('收件箱整理', 'inbox-triage'), ('PR 审查员', 'pr-review'), ('话题追踪', 'topic-watch')]
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+CU left 616 86 ✅ Clicked at (616.0, 86.0) × 1 (delivery_mode=foreground).
+CU left 189 259 ✅ Clicked at (189.0, 259.0) × 1 (delivery_mode=foreground).
+CU left 309 140 ✅ Clicked at (309.0, 140.0) × 1 (delivery_mode=foreground).
+CU left 334 788 ✅ Clicked at (334.0, 788.0) × 1 (delivery_mode=foreground).
+PASS Chinese narrow reduced motion, inbox schedule paused after restart

@@ -58,7 +58,7 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| new-bot | M1 | 从 Chief 和原生表单建 Bot、预览与导出头像、重名、失败恢复和长名单。空间及模板待核 | 部分 | ../new-bot/README.md |
+| new-bot | M1 | 从 Chief 和原生表单建 Bot、预览与导出头像、重名、失败恢复和长名单。内置模板见 M4，跨空间待核 | 部分 | ../new-bot/README.md |
 | bot-profile | M1 | 编辑名称、头像、简介，保存和取消后跨页核对，核验邮箱地址 | 部分 | ../bot-instructions/README.md |
 | bot-instructions | M1 | 指令生效、冲突、20 版历史、恢复、旧会话与新会话边界 | 部分 | ../bot-instructions/README.md |
 | bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 部分 | ../chat-model/README.md |
@@ -116,7 +116,7 @@
 | connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 待核 | — |
 | tool-servers | M4 | 本地和远端 MCP、插件来源、发现、分配、审批和移除 | 待核 | — |
 | skills | M4 | 技能草稿、试跑、快照、更新、撤销与移除 | 待核 | — |
-| bot-templates | M4 | 模板预览、创建、冲突提示与导入回退 | 待核 | — |
+| bot-templates | M4 | 四套内置模板预览、创建、技能冲突与回退。社区审核、远端空间待核 | 部分 | ../bot-templates/README.md |
 | bot-template-sharing | M5 | 分享前预览脱敏、使用、取消分享 | 待核 | — |
 | agent-import | M4 | 导入配置预览、选择、批量冲突、失败恢复 | 待核 | — |
 | oauth-returns | M5 | 工具与消息渠道登录返回、取消、过期、错账号拒绝 | 待核 | — |

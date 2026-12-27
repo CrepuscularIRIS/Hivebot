@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M4 · [内置 Bot 模板](../bot-templates/README.md)**　Linux 试用版 hivebot-bot-templates-v2。沿用 #145 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 53 项部分覆盖、35 项待核。[模板与设置的 8 个操作](../bot-templates/routes.tsv)覆盖本机预览、创建和初始设置，账号共享、发布和审核待核。550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作保持单列。
+
 **M4 · [Bot 待办与模型审批](../open-work/README.md)**　Linux 试用版 hivebot-open-work-v4。沿用 #144 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 52 项部分覆盖、36 项待核。[4 条 scratchpad 操作](../open-work/routes.tsv)分开登记桌面行为和待验项。知识库、跨设备同步、私有成员账号权限仍待核。550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作保持单列。
 
 **M3 · [文件版本与本地图库](../artifacts/README.md)**　Linux 试用版 hivebot-artifacts-v2。沿用 #143 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 51 项部分覆盖、37 项待核。按[9 条 artifacts 操作](../artifacts/routes.tsv)区分本机实测与远程缺口。550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作保持单列。

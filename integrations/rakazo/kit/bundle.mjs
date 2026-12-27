@@ -257,6 +257,20 @@ function choicesOf(name,expected){
 }
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
+// Only reviewed templates, no connector catalog or remote code.
+const templateSource=readFileSync('packages/core/src/bots/bot-templates.ts','utf8')
+const zhCatalog=new Map()
+for(const block of readFileSync('packages/i18n/locales/zh-CN/messages.po','utf8').split('\n\n')){
+  if(!block.includes('bot-template-copy.ts'))continue
+  const entries=block.split(/^msg(?:id|str) /m).slice(1)
+  if(entries.length===2)zhCatalog.set(...entries.map(item=>item.trim().split('\n').map(s=>JSON.parse(s)).join('')))
+}
+assert.ok(zhCatalog.has("Morning briefing"))
+const templateKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  extract(templateSource,'export const BOT_TEMPLATES:', 'export function botTemplateApps('),
+  templateSource.slice(templateSource.indexOf('export function botTemplateInstructionsText(')),
+  'export const translated='+JSON.stringify(Object.fromEntries(zhCatalog))
+].join('\n')},platform:'node',format:'esm',target:'node22',outfile:file('bot-templates.mjs')})
 const workList=await build({...common,entryPoints:['packages/core/src/bots/open-work-list.ts'],
   platform:'neutral',format:'esm',target:'es2020',outfile:file('open-work-list.mjs')})
 const workSource=readFileSync('packages/adapters/src/runtime/context/scratchpad-context.ts','utf8')
@@ -327,7 +341,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,workList,workKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,templateKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

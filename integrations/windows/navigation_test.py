@@ -15,11 +15,12 @@ class Navigation(unittest.TestCase):
             src = app/'src'
             assets.mkdir(parents=True)
             src.mkdir()
-            (src/'main.mjs').write_text('--hive-local')
-            (src/'preload.cjs').write_text('hive:local')
+            (src/'main.mjs').write_text('--hive-local hive:revision')
+            (src/'preload.cjs').write_text('hive:local hive:dismiss')
+            (src/'release-check.mjs').write_text('hivebot-local')
             (src/'hive-local.mjs').write_text('HIVE_CU_DISPLAY')
-            (assets/'index-new.js').write_text('data-hive-nav local-2 data-hive-pane')
-            (assets/'index-old.js').write_text('old')
+            (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane')
+            (assets/'index-old.js').write_text('data-hive-nav local-2 data-hive-pane')
             html = dist/'index.html'
             html.write_text('<script type="module" src="./assets/index-old.js"></script>')
             with self.assertRaises(ValueError):

@@ -90,3 +90,12 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-later-head>.bt-row-title{flex:1;font-size:13px;color:var(--bt-ink-2)}
 .hv-later>.bt-row{justify-content:space-between;padding:10px 12px}
 .hv-later>.bt-hint{padding:10px 12px 4px}
+
+.hv-notices{position:fixed;z-index:var(--bt-z-toast);right:14px;top:48px;width:min(305px,calc(100vw - 28px));display:grid;gap:8px;-webkit-app-region:no-drag}
+.hv-notice{display:flex;align-items:center;background:var(--bt-card);color:var(--bt-ink);border-radius:15px;box-shadow:0 4px 24px #0002,0 0 0 1px var(--bt-hover);padding:4px}
+.hv-notice button{font:inherit;color:inherit;background:transparent;border:none;cursor:pointer;padding:10px;border-radius:12px}
+.hv-notice button:first-child{flex:1;min-width:0;text-align:start;display:grid;gap:4px;font-size:14px}
+.hv-notice strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-notice span{color:var(--bt-ink-2);font-size:13px}
+.hv-notice button:hover{background:var(--bt-hover)}
+@media(prefers-reduced-motion:no-preference){.hv-notice{animation:hv-notice-in .18s ease-out}@keyframes hv-notice-in{from{opacity:0;transform:translateY(-5px)}}}

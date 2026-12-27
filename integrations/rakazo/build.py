@@ -129,8 +129,7 @@ import { subscribe, snapshot, stateOf } from './inbox-store.mjs'"""),
   const shelf = useSyncExternalStore(subscribe, snapshot, snapshot)'''),
            ('    const rows = notificationRows({ statuses, roster })', """    const rows = notificationRows({ statuses, roster })
     const snoozed = row => stateOf(roster, row.group ? 'room' : 'bot', row.id, shelf) === 'snoozed'"""),
-           ('muted: prefs.muted[id] === true,', 'muted: prefs.muted[id] === true || snoozed(row),'),
-           ('    const badge = badgeOf(rows)', '    const badge = badgeOf(rows.filter(row => !snoozed(row)))'),
+           ('    const badge = badgeOf(rows)', '    const badge = badgeOf(rows.filter(row => row.pending || !snoozed(row)))'),
            ('  }, [statuses, viewing, roster])', '  }, [statuses, viewing, roster, shelf])'))
     change(client / 'local.js',
            ("l('Pending requests stay visible.','有待办请求时仍会显示。')",
@@ -398,7 +397,7 @@ import { BotReturn, TeamSidebar, YouAvatar }"""),
   const order = shelf.order'''),
            ('import { frameLayout, dragColumn,', 'import { MIN_CHAT, frameLayout, dragColumn,'),
            ("h('span', { className: 'bt-brand' }, h(BrandName))",
-            """h('span', { className: 'bt-brand', title:'Hivebot Local 2 · DS Bot' },
+            """h('span', { className: 'bt-brand', title:'Hivebot Local 3 · DS Bot' },
           globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName))"""),
            ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
   const [ownPane, setOwnPane] = useState('chats')
@@ -465,6 +464,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import local_delivery
+        local_delivery.apply(source / "ds-bot/src/client", change)
         import sidebar
         sidebar.patch(source / 'ds-bot/src/client', change)
         import message_pins
@@ -582,6 +583,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
       : { rakazo: request => ipcRenderer.invoke('hive:rakazo', request) }),
     dataLocation: () =>"""))
     if engine03:
+        local_delivery.install(target / 'src', change)
         new_bot.guard_destination(target / 'src/preload.cjs', change)
         speech_patch.install(target / 'src', change)
         team_asks.install(target / 'src', change)

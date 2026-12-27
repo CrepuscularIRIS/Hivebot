@@ -1,6 +1,6 @@
 # Hivebot Windows Local 3 开发说明
 
-仓库根目录的两个 CMD 通过 `checkout.sh` 把同一提交的 ZIP 解到 WSL 临时目录。入口脚本固定 LF，避免检出时换行转换破坏构建。`install` 检查当前 index.html 实际引用的 JS 和桌面桥接，旧版自动重建，`start` 只启动。强制重建用 `update`。CI 要求 9 个入口各跑 2 种退出码。
+仓库根目录的两个 CMD 通过 `checkout.sh` 把同一提交的 ZIP 解到 WSL 临时目录。入口脚本固定 LF，避免检出时换行转换破坏构建。`install` 检查当前 index.html 实际引用的 JS 和桌面桥接，运行时清单和打包源码标识，旧版自动重建，`start` 只启动。强制重建用 `update`。CI 要求 9 个入口各跑 2 种退出码。
 
 使用者请看[安装与演示](../../work/p10-product-polish/windows-local/START-HERE.md)。本目录实现 Windows 11 x64 → WSL2 / Ubuntu-24.04 → WSLg / Electron 的本机启动流程。
 
@@ -24,3 +24,5 @@ sha256sum downloads/Hivebot-Windows-Local.zip
 ```
 
 提交更新后的 ZIP 并同步[校验值](../../work/p10-product-polish/windows-local/SHA256SUMS)。Windows CI 的 `windows-test.ps1` 在临时目录中仅替换对 wsl.exe 的调用，真机验收按[表格](../../work/p10-product-polish/windows-local/TEST.md)执行。
+
+安装源由 package.py 从 Git 跟踪文件生成。ZIP 的 integrations/windows/SOURCE.sha256 汇总规范化后的输入名和内容摘要，排除 START-HERE.txt。setup.sh 在切换前将标识写入 releases/build.<ID>.sha256。该值用于识别是否需要更新。校验整个下载请对照 windows-local/SHA256SUMS。回退按原发布目录切换，启动不会触发重建。

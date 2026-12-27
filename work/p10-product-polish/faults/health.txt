@@ -1,0 +1,28 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ duration_ms 23288.291749
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+ℹ duration_ms 19496.012562
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-BMsRJLME.js
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.986s
+
+OK
+PASS 285 kit entries match tracked inputs
+25722ccfa1d56e725b953f9386bb8577e8b8c8d1a464c4df0a5c3192192c4f99
+3ded502ed85d3a5a712ea949da32969491d064b41576f38017a19b4f87f11856  Hivebot-Windows-Local.zip

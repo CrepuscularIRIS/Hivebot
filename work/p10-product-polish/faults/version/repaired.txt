@@ -1,0 +1,1 @@
+Hivebot runtime manifests: DS-Bot 0.4.15 + DSH 0.3.0-rc.5

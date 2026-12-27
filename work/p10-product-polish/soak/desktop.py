@@ -313,7 +313,25 @@ def launch(pw, home, run):
                 h.shot(p, "failure")
             raise
 
-    driver(pw, home, invoke)
+    try:
+        driver(pw, home, invoke)
+    except AssertionError as error:
+        if str(error) == "No isolated Electron endpoint":
+            # Emit a bounded startup diagnostic without posting session URLs or raw logs.
+            logs = (home / "log").read_text(errors="replace")
+            for reason in (
+                "No usable sandbox",
+                "SUID sandbox helper",
+                "Failed to move to new namespace",
+                "Operation not permitted",
+                "error while loading shared libraries",
+                "Missing X server",
+                "Failed to initialize",
+                "Trace/breakpoint trap",
+            ):
+                if reason in logs:
+                    print("Electron startup:", reason)
+        raise
 
 
 stamp = json.loads((h.APP / "resources/app/hive-engine.json").read_text())

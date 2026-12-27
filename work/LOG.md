@@ -3823,3 +3823,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [群派工与前台输入](p10-product-polish/group-cu/focus/README.md)。缺少窗口管理器时，预览可见但焦点保护拒绝点击。测试副本补齐依赖后，13 次工具调用、临时审批、导出及重启无重复通过。安装器增加 Fluxbox 自检和修复，模拟 WSL 验证。未将 Linux 回环模型结果算作五模型实单或 Windows 交互。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [20 轮 Linux 空 HOME 回放](p10-product-polish/soak/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5，回环模型驱动原生建员、建群和交付。两次换段、一次 Host 异常退出、完整重开后逐群核对，20 份文件、80 次工具调用，145.68 秒。接入 PR 与 main，首次云端在切换 HOME 后导入依赖失败，改为独立 venv。补强安装后版本核验、升级拒绝和连接中断提示，版本检查 5 项、模拟 WSL 回滚通过。Windows 真机及真实模型仍待验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [断网及安装源复验](p10-product-polish/faults/README.md)。独立网络命名空间证实代理在断网时也会返回 502，修正服务商归因，重新实测网关停、401、网络不可达、连接断开和版本不符。20 轮再次通过，143.45 秒。模拟安装实测同版本源码变化曾被漏掉，改用 ZIP 内源码摘要后，更新、失败重试、同包复用和回退通过。云端 [7a2e61b75](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52141295252) 已完成构建，但未找到 Electron 调试端点。继续用系统沙箱复验。

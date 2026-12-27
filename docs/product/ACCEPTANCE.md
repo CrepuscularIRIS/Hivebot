@@ -1,5 +1,9 @@
 # 测试与验收记录（ACCEPTANCE）
 
+> **当前集成分支 · 2026-12-27**　按 [Local 3 计划](../../work/p10-product-polish/PLAN.md)与 [88 项功能验收表](../../work/p10-product-polish/comparison/FEATURES.md)复核。DS-Bot 0.4.15 + DSH 0.3.0-rc.5，未引入 SuperAgent。AC-5 有 [20 轮及异常退出](../../work/p10-product-polish/soak/README.md)、[四类故障](../../work/p10-product-polish/faults/README.md)的 Linux 测试记录。Windows 真机、真实模型、合并后 CI 和外组验收未完成。下文版本与通过项只对应历史交付。
+
+## 历史记录 · DS-Bot 0.4.7
+
 > **状态：草稿**（2026-12-08 第 13 轮起草，随每轮更新）。验收项的定义以 `work/p10-product-polish/PLAN.md` §1 为准；规格见 `docs/product/SPEC.md`；已知缺陷见 `docs/product/KNOWN-ISSUES.md`。
 >
 > **版本行**：基座 DS-Bot **0.4.7**（AppImage sha256 `9b6162a6…cef0`）· 内嵌 DSH **0.2.2-rc.5** · 插件 dsh-superagent **0.1.0** · 安装器与脚本：仓库 `main`，提交 **1add7b5c**（PR #82 的合并提交，2026-12-12 第 46 轮换上的；本表建立时是 b9d13f2a，之后每次合并的回测记在 work/LOG.md。2026-12-12 说明：表里四行（AC-1、AC-6、AC-8、AC-10）的提交号写在证据列里，AC-2 的写在「怎么验」列，其余各行没有写提交号、各引自己的证据页或文档；复查 review46-2 的 C4、review46-3 的 N1），最近一次整遍全过的提交见第 3 节 pytest 那一行。

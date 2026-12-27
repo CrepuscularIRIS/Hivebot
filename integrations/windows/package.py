@@ -1,4 +1,5 @@
 """Bundle tracked integration sources only. Run from the repository root."""
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import subprocess
@@ -26,6 +27,14 @@ def inputs():
     template = Path(win+'launcher.cmd.in').read_text()
     for name,action in actions.items():
         files[name+'.cmd'] = template.replace('@ACTION@',action).replace('\n','\r\n').encode('ascii')
+    # A change detector for builds with the same navigation and runtime versions.
+    # Hash normalized kit inputs rather than the checkout's CRLFs or commit ID.
+    digest = sha256()
+    for name, data in sorted(files.items()):
+        if name == 'START-HERE.txt':
+            continue
+        digest.update(name.encode('utf-8') + b'\0' + sha256(data).digest())
+    files[win+'SOURCE.sha256'] = (digest.hexdigest()+'\n').encode('ascii')
     return files
 
 if __name__=='__main__':

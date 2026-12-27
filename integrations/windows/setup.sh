@@ -43,9 +43,21 @@ check_navigation(){
 has_desktop_wm(){
   [[ -x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox ]]
 }
+# The version tuple and sidebar may be identical across two different kits.
+identity="$kit/integrations/windows/SOURCE.sha256"
+same_source(){
+  local release
+  release=$(readlink current) || return 1
+  [[ "$release" =~ ^releases/build\.[A-Za-z0-9]+$ && -f "$release.sha256" ]] &&
+    cmp -s "$identity" "$release.sha256"
+}
+if [[ "$mode" == install || "$mode" == update || "$mode" == doctor ]]; then
+  [[ -f "$identity" && $(wc -c <"$identity") == 65 && $(cat "$identity") =~ ^[a-f0-9]{64}$ ]] ||
+    die 'Invalid Hivebot kit identity. Extract a fresh copy of the complete ZIP.'
+fi
 rebuild=no
 if [[ "$mode" == install || "$mode" == update ]]; then
-  if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! check_runtime current >/dev/null 2>&1 || ! check_navigation current >/dev/null 2>&1; then
+  if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! same_source || ! check_runtime current >/dev/null 2>&1 || ! check_navigation current >/dev/null 2>&1; then
     rebuild=yes
     if [[ -x current/launch/run.sh ]]; then
       echo 'Updating the desktop. Existing team, keys and preview will be kept.'
@@ -75,6 +87,11 @@ if [[ "$mode" == doctor ]]; then
   [[ -x current/launch/run.sh ]] || die 'No release yet.'
   check_runtime current
   check_navigation current
+  if same_source; then
+    echo "Source matches kit: $(cut -c1-12 "$identity")"
+  else
+    echo 'Source differs from this kit or predates tracking. Run Install-Hivebot.cmd to update.'
+  fi
   has_desktop_wm || die 'Hive Desk cannot confirm foreground input without Fluxbox. Run Install-Hivebot.cmd to repair it.'
   echo 'Hive Desk: Fluxbox found (foreground input still requires approval).'
   if [[ -f team/.hive-ready ]]; then echo 'Default profile: Team'; else echo 'Default profile: Preview'; fi
@@ -96,6 +113,8 @@ if [[ "$rebuild" == yes ]]; then
   check_navigation "$scratch/app"
   release="releases/${scratch##*/}"
   mv -T "$scratch/app" "$release"
+  cp --no-clobber "$identity" "$release.sha256"
+  cmp -s "$identity" "$release.sha256" || die 'Unable to record the new release source.'
   activate "$release"
   rm -rf -- "$scratch"
   scratch=

@@ -4,6 +4,8 @@
 
 ## 集成分支 Windows 预检 · 2026-12-27
 
+[安装器状态机复验](../faults/installer.txt)覆盖版本不符、同版本不同源码、构建失败重试、回退和保留用户资料。使用真实 Linux 文件系统和模拟 WSL 环境，不计入下表 Windows 实机通过数。
+
 [aba4561b1 双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52138091978)通过。另从公开提交重新下载并[核对 Windows 安装源 ZIP](../recovery/rc5/download.txt)。窗口操作和[引擎恢复](../recovery/rc5/README.md)在 Linux 实测，未替代 Windows 实机。
 
 [用量筛选代码 96c05fc77 的双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52133655381)通过。Windows runner 的九个启动入口使用模拟 WSL，不能替代以下整机测试。

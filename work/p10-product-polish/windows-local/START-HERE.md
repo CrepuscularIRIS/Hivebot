@@ -31,7 +31,28 @@
 
 ## 2　安装 Windows Local 3
 
-### 已经 git clone 的用户
+### 测试 PR #164 的新功能
+
+在 Windows PowerShell 中选择一处可写目录。以下操作单独下载[集成分支](https://github.com/CrepuscularIRIS/Hivebot/pull/164)，不会切换已有 Git 仓库。安装器复用同一 WSL 用户的本地安装和数据，先退出应用并按下方回退说明备份。全新账号按第 3–5 步选择预览或自备密钥。
+
+```powershell
+git clone --single-branch --branch codex/hivebot-rakazo-parity https://github.com/CrepuscularIRIS/Hivebot.git Hivebot-parity
+cd .\Hivebot-parity
+git rev-parse --short HEAD
+.\Install-Hivebot.cmd
+```
+
+后续更新在此目录执行 `git pull --ff-only origin codex/hivebot-rakazo-parity`。退出程序，重新运行安装入口。首次从旧版更新时会重建一次。之后即使导航与版本号相同，安装器也会按包内源码标识判断是否更新。构建或检查失败时先看报错。
+
+```powershell
+.\Install-Hivebot.cmd
+wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
+.\Start-Hivebot.cmd
+```
+
+应看到 `DS-Bot 0.4.15 + DSH 0.3.0-rc.5`、`Source matches kit` 和下节的三项导航。若显示 `Source differs`，说明安装源与活动程序不同或是旧版。主动回退后看到此提示属于预期。若显示版本不符，重新运行本版安装器并复查。密钥、连接或网关问题见[故障恢复](../faults/README.md)。上面是试用步骤，Windows 真机验收仍待完成。
+
+### 使用 main 的已有仓库
 
 先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
 

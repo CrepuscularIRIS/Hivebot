@@ -24,6 +24,8 @@ with tempfile.TemporaryDirectory() as folder:
     shutil.copy(win/'navigation.py',kit)
     (kit.parent/'rakazo').mkdir()
     shutil.copy(win.parent/'rakazo/runtime_check.py',kit.parent/'rakazo')
+    identity=kit/'SOURCE.sha256'
+    identity.write_text('a'*64+'\n')
     script = (win/'setup.sh').read_text()
     mock_apt = """
 sudo(){
@@ -85,3 +87,24 @@ sudo(){
     run('rollback')
     assert (root/'current').resolve()==app
     print('PASS rollback and restore preserve both data markers (simulated WSL)')
+
+    first=os.readlink(root/'current')
+    identity.write_text('b'*64+'\n')
+    assert 'Build failed' in run('install',False)
+    assert os.readlink(root/'current')==first
+    print('PASS same UI, changed source, failed automatic update kept previous build')
+    build.write_text('ln -s "$HOME/staged" "$1/app"\n')
+    assert 'Updating the desktop' in run('install')
+    second=os.readlink(root/'current')
+    assert second!=first and os.readlink(root/'previous')==first
+    assert 'bbbbbbbbbbbb' in run('doctor')
+    run('rollback')
+    assert 'Source differs' in run('doctor')
+    assert 'WOULD-LAUNCH' in run('start') and os.readlink(root/'current')==first
+    run('rollback')
+    build.write_text('exit 10\n')
+    assert 'WOULD-LAUNCH' in run('install') and os.readlink(root/'current')==second
+    identity.write_text('bad\n')
+    assert 'Invalid' in run('install',False)
+    assert os.readlink(root/'current')==second
+    print('PASS changed source rebuilt once, same source reused, rollback starts old build, invalid marker rejected')

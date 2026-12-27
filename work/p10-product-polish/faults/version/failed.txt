@@ -1,0 +1,1 @@
+Hivebot: DS-Bot version 0.4.7, expected 0.4.15. Required DS-Bot 0.4.15 + DSH 0.3.0-rc.5. Use a compatible release or rebuild with --engine03 in a fresh directory.

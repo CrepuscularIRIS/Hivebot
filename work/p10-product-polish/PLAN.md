@@ -8,6 +8,8 @@
 2. 按用户原验收标准先 Linux 再真实 Windows。两端各一次独立 30 分钟安装实走，验证主路径、重启和引擎崩溃恢复、20 轮稳定性、四类故障、升级回滚与卸载。保留测试命令、运行记录、截图和第三方验收结论。模拟和 CI 分列。
 3. 补齐规格、已知缺陷、测试验收、演示数据和计时脚本、AI 幻觉记录、更新说明及来源标注，连续演练 3 次。全量验收、许可证复核、审查及 CI 通过后统一合并 main，发布正式 GitHub Release，复核公开安装包、校验值与回退。
 
+本轮回归基线固定为 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K。本机 OpenAI 兼容测试网关 litellm/ui-replay，回环地址或临时网络命名空间内的 192.0.2.1。仅作故障注入和[20 轮桌面测试](soak/README.md)，与日用五模型线路分开。[四类故障与复测](faults/README.md)覆盖 Linux，安装状态机使用模拟 WSL。CI 环境另列。
+
 ### 2026-12-27 · Windows Local 3
 
 沿用 Local 1 的主机、基座、网关与 DSH，不变更上游固定提交。对照 [Rakazo 功能表](comparison/TRIAGE.md)补齐 [通知撤销、稍后提醒例外和独立版本检查](local-3/README.md)。基础 37 项已有局部证据，继续分项复验。优先核对真实 Windows 安装、通知回跳、Hive Desk 接管与恢复、Pstack 工作目录及重启后的记忆。

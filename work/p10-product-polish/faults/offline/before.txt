@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS ENETUNREACH on a private dummy interface, gateway still listening
+failure 2 SERVER {'id': '19b1c31f-513e-49d7-ac7c-d60ea406315e', 'owner': 'session-6dabf64d-5734-48e4-85e6-8e83a73f5570', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text Local replay failed (502).
+Retry
+Technical details

@@ -380,7 +380,7 @@ def main():
       litellm:
         apiKeyEnv: DSH_LITELLM_API_KEY
         api: openai-completions
-        baseURL: http://127.0.0.1:{server.server_port}/v1
+        baseURL: http://{server.server_address[0]}:{server.server_port}/v1
         displayName: Local replay
         models:
           - id: ui-replay

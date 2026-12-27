@@ -22,6 +22,15 @@ def stage(host, checkout):
                         'packages/core/src', 'packages/contracts/src', 'packages/page-kit/src',
                         'packages/i18n/locales/zh-CN/messages.po',
                         'apps/api/src/bots/hidden-turns.prompt.ts',
+                        'examples/plugins',
+                        'packages/adapters/src/tools/curated-skills.prompt.ts',
+                        'packages/adapters/src/tools/builtin-skills.prompt.ts',
+                        'packages/adapters/src/integrations/plugin-connectors.ts',
+                        'packages/adapters/src/integrations/plugin-marketplace.ts',
+                        'packages/adapters/src/integrations/plugin-source.ts',
+                        'packages/adapters/src/integrations/plugin-preview.ts',
+                        'packages/adapters/src/integrations/plugin-skill-resources.ts',
+                        'packages/adapters/src/integrations/connector-http.ts',
                         'packages/db/src/bots/memory-suggestions.ts',
                         'packages/adapters/src/memory/memory-suggestions.prompt.ts',
                         'packages/adapters/src/tasks/scratchpad-tools.ts',
@@ -100,6 +109,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'plugin-search.mjs', client / 'upstream/plugin-search.mjs')
             shutil.copy(dest / 'tool-access.mjs', client / 'upstream/tool-access.mjs')
             shutil.copy(dest / 'ticket-drag.mjs', client / 'upstream/ticket-drag.mjs')
             shutil.copy(dest / 'open-work-list.mjs', client / 'upstream/open-work-list.mjs')
@@ -144,6 +154,7 @@ def stage(host, checkout):
             'Skill teaching: core skills/teach-playbook and teach-recording, contracts/skills/taught-skills.\n'
             'Agent import: core agent-import, skills/agent-skill and contracts. Local parsing only.\n'
             'Bot templates: core bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
+            'Marketplace: plugin catalog, parser, marketplace, preview, skill packs and example plugin sources.\n'
             'Tool servers: API mcpConnectedPrompt, core mcpToolAccess, humanizeToolName and appToolLabel, contracts McpToolNamesSchema.\n'
             'Memory suggestions: DB pending limit and duplicate rule, adapters prompts, core credentials and contracts bot-memory.\n'
             'Open work: adapters scratchpad-tools, scratchpad-context formatter and prompt, core open-work-list and contracts scratchpad.\n'

@@ -1,0 +1,7 @@
+Public GitHub true [ 'api.github.com', 'raw.githubusercontent.com' ] ed5775f18219387c9f31d97cae4e241a1c96ea2e
+PASS pinned public repository preview, no installation
+Catalog ms 10684 requests 483 errors 0 incomplete false
+Cursor entries 447 unavailable false
+xAI entries 31 unavailable false
+Skipped upstream entries 66
+PASS opt-in public catalogs, no installation

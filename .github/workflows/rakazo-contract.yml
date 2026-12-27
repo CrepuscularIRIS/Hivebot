@@ -38,7 +38,7 @@ jobs:
           python -B portal_test.py
       - run: python work/p10-product-polish/comparison/verify.py
       - run: python integrations/rakazo/engine03_test.py
-      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs integrations/rakazo/local-delivery.test.mjs
+      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs integrations/rakazo/local-delivery.test.mjs integrations/rakazo/usage-routes.test.mjs
       - run: node --check integrations/rakazo/team-routing.js
       - run: node --check integrations/rakazo/engine03/smoke.mjs
       - run: node --check work/p10-product-polish/local/cu.mjs

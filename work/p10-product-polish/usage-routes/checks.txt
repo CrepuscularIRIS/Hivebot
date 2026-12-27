@@ -1,0 +1,35 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Preserved Pstack, direct providers, existing Build grants: 0
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-BB08SEjU.js
+ℹ tests 3
+ℹ pass 3
+ℹ fail 0
+ℹ skipped 0
+PASS calls 9 tokens 900
+PASS calls 5 tokens 500
+PASS calls 2 tokens 200
+PASS calls 3 tokens 300
+PASS calls 0 tokens 0
+PASS calls 3 tokens 300
+PASS calls 11 tokens 1150
+PASS calls 3 tokens 300
+PASS calls 1 tokens 100
+PASS calls 0 tokens 0
+PASS calls 2 tokens 200
+PASS joint filters, duplicate models across providers, date boundaries, empty and reset

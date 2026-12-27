@@ -464,6 +464,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import usage_routes
+        usage_routes.apply(source / "ds-bot/src/client", change)
         import local_delivery
         local_delivery.apply(source / "ds-bot/src/client", change)
         import sidebar

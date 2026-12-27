@@ -1,5 +1,13 @@
 # PLAN · p10-product-polish
 
+### 2026-12-27 · Rakazo 全量对齐目标
+
+以 main `0177dd25f` 为起点，沿用 Local 3 的基座、主机、网关、审批与自备密钥要求。当前工作在 `codex/hivebot-rakazo-parity` 集成，维持草稿 PR。以[功能验收表](comparison/FEATURES.md)、[最新范围](comparison/TRIAGE.md)和[接口对照](rakazo/rpc.tsv)为准。前期暂缓仅表示顺序。首轮[用量归属](usage-routes/README.md)有局部证据。
+
+1. 先验证本地 37 项，继续覆盖所有 23 项扩展、28 项跨端与服务、20 条路由差异和后续上游新增接口。跟踪同一模型在不同线路上的用量、工作空间隔离、插件连接、密钥与权限、Pstack 派工、持续学习和 Computer Use。比对原版，优先复用已有功能。
+2. 按用户原验收标准先 Linux 再真实 Windows。两端各一次独立 30 分钟安装实走，验证主路径、重启和引擎崩溃恢复、20 轮稳定性、四类故障、升级回滚与卸载。保留测试命令、运行记录、截图和第三方验收结论。模拟和 CI 分列。
+3. 补齐规格、已知缺陷、测试验收、演示数据和计时脚本、AI 幻觉记录、更新说明及来源标注，连续演练 3 次。全量验收、许可证复核、审查及 CI 通过后统一合并 main，发布正式 GitHub Release，复核公开安装包、校验值与回退。
+
 ### 2026-12-27 · Windows Local 3
 
 沿用 Local 1 的主机、基座、网关与 DSH，不变更上游固定提交。对照 [Rakazo 功能表](comparison/TRIAGE.md)补齐 [通知撤销、稍后提醒例外和独立版本检查](local-3/README.md)。基础 37 项已有局部证据，继续分项复验。优先核对真实 Windows 安装、通知回跳、Hive Desk 接管与恢复、Pstack 工作目录及重启后的记忆。

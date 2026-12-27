@@ -3809,3 +3809,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · Windows Local 2 · 更正 Local 1 Windows 入口空跑。修正用例表，Windows runner 已执行 9 × 2 次模拟 WSL。仓库安装可升级旧界面。Linux 新构建 728 通过、跳过 1，空 HOME 重启、侧栏、底栏、抽屉、角色眼睛跟随及 Hive Desk 画面通过。真机 Windows 待验。[日志、命令和截图](p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与新增 3 个接口](p10-product-polish/comparison/TRIAGE.md)。
 
 2026-12-27 · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163) · Local 3 · [通知和更新](p10-product-polish/local-3/README.md)。Linux 728 通过、1 跳过，23 项定向通过，空 HOME 重启、桌面导航、通知设置、版本失败重试入口和模拟升级回退通过。系统异步失败曾误显示已提交，已修正并复现失败提示。窗口内通知用模拟会话，Windows 真机待验。Rakazo 61 部分、27 待核、0 全部签收。
+
+2026-12-27 · Rakazo 全量对齐目标启动。基线 main 0177dd25f，集成分支 codex/hivebot-rakazo-parity。首轮[用量联合筛选](p10-product-polish/usage-routes/README.md)，DS-Bot 账本模拟输入，Linux Electron 验证同名模型不同线路、空交集、切换日期与重置。构建 728 通过、1 跳过，3 项定向测试及空 HOME 重启通过。当前 62 部分、26 待核，真实提供方账单与 Windows 独立验收未签收。全部完成后统一合并和发布。

@@ -1,5 +1,7 @@
 # Hivebot
 
+**集成分支进展**　[用量页可按成员、模型线路与日期联合筛选](work/p10-product-polish/usage-routes/README.md)。模拟账本演示只说明本机记录归属。正式版发布进度见[验收表](work/p10-product-polish/comparison/TRIAGE.md)。
+
 **Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 
 **已从 GitHub 克隆仓库的用户**　Windows Local 3 需要 WSL2、Ubuntu-24.04 和 WSLg。先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。

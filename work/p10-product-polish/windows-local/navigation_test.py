@@ -107,13 +107,15 @@ def exercise(page, output):
     print('PASS Hive Desk live frame')
 
 
-def main(*, exercise_ui=exercise, private_display=None):
+def main(*, exercise_ui=exercise, private_display=None, prepare_home=None):
     app, output = (Path(arg).resolve() for arg in sys.argv[1:])
     output.mkdir(parents=True,exist_ok=True)
     win = Path(__file__).resolve().parents[3]/'integrations/windows'
     with TemporaryDirectory(prefix='hive-nav-') as scratch, sync_playwright() as pw:
         home = Path(scratch)/'preview'
         subprocess.run(['/usr/bin/python3','-IB',win/'seed.py',app,home,'preview'],check=True)
+        if prepare_home is not None:
+            prepare_home(app,home)
         runtime = home/'run'
         runtime.mkdir(mode=0o700)
         shell = home/'.config/DS Bot'

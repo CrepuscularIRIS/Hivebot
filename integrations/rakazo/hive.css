@@ -99,3 +99,9 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-notice span{color:var(--bt-ink-2);font-size:13px}
 .hv-notice button:hover{background:var(--bt-hover)}
 @media(prefers-reduced-motion:no-preference){.hv-notice{animation:hv-notice-in .18s ease-out}@keyframes hv-notice-in{from{opacity:0;transform:translateY(-5px)}}}
+
+.hv-usage{display:grid;gap:7px;margin:0 0 14px;min-width:0}
+.hv-usage-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px}
+.hv-usage-controls .bt-sel{flex:1 1 165px;min-width:0;max-width:100%}
+.hv-usage-controls .bt-sel-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hv-usage-note{color:var(--bt-ink-2);font-size:12px;line-height:1.45}

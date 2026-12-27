@@ -3690,8 +3690,10 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-26 · M4 内置 Bot 模板、技能与暂停计划
 
-- 从 #145 继续，[Linux 试用版 hivebot-bot-templates-v2](p10-product-polish/bot-templates/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 53 项部分覆盖、35 项待核。[模板与导入设置的 8 个操作](p10-product-polish/bot-templates/routes.tsv)中三项有本机证据，共享与审核五项待核。
+- 从 #145 继续，[Linux 试用版 hivebot-bot-templates-v3](p10-product-polish/bot-templates/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 53 项部分覆盖、35 项待核。[模板与导入设置的 8 个操作](p10-product-polish/bot-templates/routes.tsv)中三项有本机证据，共享与审核五项待核。
 - [预览与真实技能调用](p10-product-polish/bot-templates/main.txt) · [四模板、过期拦截、同名与重启](p10-product-polish/bot-templates/batch.txt) · [中文窄窗](p10-product-polish/bot-templates/narrow.png) · [Chief 与原生表单回归](p10-product-polish/bot-templates/plain.txt)。DSH 的创建函数会直接启动任务，本版先原子保存暂停计划，点恢复时才交接给 DSH。首次试跑发现设置清单在首屏以下，移到[成员资料上方](p10-product-polish/bot-templates/created.png)，显示当前任务状态。交接后再暂停并用 #145 重开通过。
 - [构建](p10-product-polish/bot-templates/build.txt)728 项通过，跳过 1 项 Windows 专用探针。空 HOME 重启通过。[回归](p10-product-polish/bot-templates/checks.txt)含 11 个隔离反例、148 Node、7 Python、42 文档检查。[Pstack 三项](p10-product-polish/bot-templates/bindings.txt)与 #145 相同。上游远端双端、外部连接、真实模型、Windows 桌面与独立交叉验收待核。
 
-[内置 Bot 模板草稿 PR #146](https://github.com/CrepuscularIRIS/Hivebot/pull/146) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/146/checks) · [实现 a79069b3](https://github.com/CrepuscularIRIS/Hivebot/commit/a79069b38dbde0b1c5771a43276db5ce26b575c6)
+- 复查上游 API 发现模板明确不主动问候。[v2 复现](p10-product-polish/bot-templates/before.txt)确认新建模板成员会调用模型。v3 跳过模板的即时与延期问候，普通创建流程保持不变。
+
+[内置 Bot 模板草稿 PR #146](https://github.com/CrepuscularIRIS/Hivebot/pull/146) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/146/checks) · [首版实现 a79069b3](https://github.com/CrepuscularIRIS/Hivebot/commit/a79069b38dbde0b1c5771a43276db5ce26b575c6)

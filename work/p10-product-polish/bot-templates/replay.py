@@ -11,12 +11,22 @@ mode=sys.argv[3]
 zh=mode=="zh"
 marker="Read your briefing skill without contacting any services."
 observed=[]
+intro=[]
+def check_quiet(p):
+    p.wait_for_timeout(1200)
+    assert not intro, "Unrequested intro reached DSH"
+    print("PASS no introductory DSH request for a newly created template member")
 class Model(cu.Model):
     def do_POST(self):
         req=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
         names=[t["function"]["name"] for t in req.get("tools",[])]
         messages=req["messages"]
         text=json.dumps(messages)
+        if marker not in text and names and any(instruction in text for instruction in (
+            "You write the user's morning briefing", "You triage the user's email",
+            "You review pull requests", "You keep the user up to date on the topics")):
+            intro.append(True)
+            print("Observed template request before any user prompt")
         delta=dict(role="assistant",content="Ready.")
         if marker in text and names:
             if messages[-1]["role"]=="tool":
@@ -86,6 +96,14 @@ def first(p,root):
     templates=listing(p)
     print("Reviewed",[(t["name"],t["skill"]) for t in templates])
     assert len(templates)==4 and not any(t["botId"] for t in templates)
+    if mode=="before":
+        api(p,"create-bot",name="Dawn",model=h.MODEL,template=payload(templates[0]))
+        for _ in range(60):
+            if intro:break
+            p.wait_for_timeout(200)
+        assert intro
+        print("BEFORE template starts a model turn at creation")
+        return
     if mode=="batch":
         return batch(p,templates)
     picker(p)
@@ -100,6 +118,7 @@ def first(p,root):
         tap(p,"使用模板")
         click(p,p.locator(".bt-create-go"))
         expect(p.locator(".bt-create-go")).to_have_count(0)
+        check_quiet(p)
         return
     item=btn(p,"Morning briefing")
     expect(item).to_have_accessible_description("Your day at a glance, every weekday morning")
@@ -127,6 +146,7 @@ def first(p,root):
     verify(p)
     expect(p.locator(".hv-t-setup")).to_contain_text("Morning briefing")
     shot(p,"created")
+    check_quiet(p)
     send(p,marker)
     expect(p.get_by_text("Skill received.",exact=True).last).to_be_visible(timeout=20000)
     assert observed==[True,True],observed
@@ -147,7 +167,9 @@ def verify(p):
     assert len(queue)==1 and queue[0]["status"]=="paused" and queue[0]["botId"]==bot["id"],queue
     print("PASS Dawn + skill + paused",queue[0]["expression"])
 def again(p,root):
+    if mode=="before":return
     p.wait_for_timeout(850)
+    check_quiet(p)
     if mode=="zh":
         assert len(bots(p))==2 and listing(p)[1]["botId"]
         assert len(tasks(p))==1 and tasks(p)[0]["status"]=="paused"
@@ -214,6 +236,7 @@ def batch(p,templates):
     else:raise AssertionError("stale update accepted")
     assert any(t["title"]=="Test morning" and t["status"]=="paused" for t in tasks(p))
     print("PASS paused template edit, previous version refused")
+    check_quiet(p)
     shot(p,"all")
 
 def rollback(pw,home,run,**kwargs):

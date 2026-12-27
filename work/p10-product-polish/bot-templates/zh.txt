@@ -11,4 +11,6 @@ CU left 616 86 ✅ Clicked at (616.0, 86.0) × 1 (delivery_mode=foreground).
 CU left 189 259 ✅ Clicked at (189.0, 259.0) × 1 (delivery_mode=foreground).
 CU left 309 140 ✅ Clicked at (309.0, 140.0) × 1 (delivery_mode=foreground).
 CU left 334 788 ✅ Clicked at (334.0, 788.0) × 1 (delivery_mode=foreground).
+PASS no introductory DSH request for a newly created template member
+PASS no introductory DSH request for a newly created template member
 PASS Chinese narrow reduced motion, inbox schedule paused after restart

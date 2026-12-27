@@ -8,4 +8,6 @@ Rejected {'ok': False, 'error': {'code': 'bot/refused', 'message': 'The template
 Rejected {'ok': False, 'error': {'code': 'bot/refused', 'message': 'The template or its setup changed. Reopen and check it before continuing.', 'deta
 PASS stale version, skill conflict and unknown id rejected, renamed skill, fixed instructions, duplicate retries, four paused tasks
 PASS paused template edit, previous version refused
+PASS no introductory DSH request for a newly created template member
+PASS no introductory DSH request for a newly created template member
 PASS all four templates survive restart

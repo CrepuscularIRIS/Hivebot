@@ -11,6 +11,7 @@ CU left 794 270 ✅ Clicked at (794.0, 270.0) × 1 (delivery_mode=foreground).
 CU left 950 140 ✅ Clicked at (950.0, 140.0) × 1 (delivery_mode=foreground).
 CU left 979 783 ✅ Clicked at (979.0, 783.0) × 1 (delivery_mode=foreground).
 PASS Dawn + skill + paused 30 7 * * 1-5
+PASS no introductory DSH request for a newly created template member
 DSH instructions True catalog True
 DSH skill content True
 PASS native DSH catalog, instructions and full skill result
@@ -21,6 +22,7 @@ CU left 794 183 ✅ Clicked at (794.0, 183.0) × 1 (delivery_mode=foreground).
 CU left 970 140 ✅ Clicked at (970.0, 140.0) × 1 (delivery_mode=foreground).
 PASS Dawn + skill + paused 30 7 * * 1-5
 PASS Open reuses existing bot and paused task
+PASS no introductory DSH request for a newly created template member
 PASS Dawn + skill + paused 30 7 * * 1-5
 CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
 CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).

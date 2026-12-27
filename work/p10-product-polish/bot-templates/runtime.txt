@@ -7,7 +7,7 @@ db966b5637a72cbe85f563688caac711661b34b3da112a3a3cddc89a3636224e  resources/app/
 1be2fefc23683e5c1356d4430afc386093207832773e7fb7937095a2ef594a62  resources/app/node_modules/ds-bot/src/host/browser-plugins.js
 dbfef07e6f23c95233e182b818898f565ad20d45f798167911793f2390f4ffec  resources/app/node_modules/ds-bot/src/host/bot-lifecycle.mjs
 84a1e739d4a76ec96c05b0a2fb67220a7070d7ec4492d0b691cfe89f7f6ef507  resources/app/node_modules/ds-bot/src/host/group-rules.mjs
-c0546bdd9dfcc7e1a3fdab0c503800a420b2cd0a210a15a99d5cda100bc2706c  resources/app/node_modules/ds-bot/src/host/roster.js
+88b6ca1baa9195f255bcb1f955c78377f3830ec770f61c884a7fb5c32d6d07dd  resources/app/node_modules/ds-bot/src/host/roster.js
 ecb9583ce9de3692b70324c6223498ac0928a1e8c4868a6ad66e4bfc86ef5f97  resources/app/node_modules/ds-bot/src/host/store.js
 b73fd4e97b3f1d4a1302356524243b37a85fdee9de9923d454a48c2bfaa481cf  resources/app/node_modules/ds-bot/src/host/instruction-history.mjs
 b493eda4be1ad1e54fd4917bf5eda3cb9583b278403ca799640424ecdcd39de8  resources/app/node_modules/ds-bot/src/host/models.js

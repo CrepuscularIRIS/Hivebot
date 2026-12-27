@@ -7,7 +7,7 @@ Roster [('Lead', 'Chief of Staff', 'deepseek', 'whale', 'litellm/ui-replay'), ('
 CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
 CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
 CU left 708 696 ✅ Clicked at (708.0, 696.0) × 1 (delivery_mode=foreground).
-Suggested ('kitty', 'Blue') shuffled ('gumdrop', 'Yellow')
+Suggested ('spark', 'Violet') shuffled ('peanut', 'Yellow')
 CU left 710 307 ✅ Clicked at (710.0, 307.0) × 1 (delivery_mode=foreground).
 CU left 969 627 ✅ Clicked at (969.0, 627.0) × 1 (delivery_mode=foreground).
 CU right 794 160 ✅ Clicked at (794.0, 160.0) × 1 (delivery_mode=foreground).

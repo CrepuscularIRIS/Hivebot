@@ -128,7 +128,7 @@ Pstack v1: preserved verified flow, goals and task bindings only
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 547.589453
+ℹ duration_ms 500.728755
 ..
 ----------------------------------------------------------------------
 Ran 2 tests in 0.000s
@@ -138,4 +138,4 @@ PASS private Xvfb pair, temporary HOME, no login bus or audio server
 PASS 8 theme, language and motion combinations × board / notes / calendar and editor
 PASS editor tab order, draft guard, invalid date, cancel, save
 ..........................................                               [100%]
-42 passed in 2.50s
+42 passed in 2.42s

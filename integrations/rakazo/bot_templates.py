@@ -23,7 +23,10 @@ import { recordInstructions,"""),
       if (template) delete state.bots[id]
       const saveCreated = () => template ? saveTemplate(rt,bot,template) : rt.save()
       const greeting"""),
-           ('        bot.kickoff = greeting\n        await rt.save()', '        bot.kickoff = greeting\n        await saveCreated()'),
+           ('        bot.kickoff = greeting\n        await rt.save()', '        if (!template) bot.kickoff = greeting\n        await saveCreated()'),
+           # Rakazo template creation never starts an introductory model turn.
+           ('        .then(() => sendKickoff(bot, greeting))',
+            '        .then(() => template ? undefined : sendKickoff(bot, greeting))'),
            ('      await rt.save()\n      await scopeTools()', '      await saveCreated()\n      await scopeTools()'),
            ('        delete state.hiveOpenWork?.[id]\n        rt.forgetBotRequests',
             '        delete state.hiveOpenWork?.[id]\n        delete state.hiveTemplateTasks?.[id]\n        rt.forgetBotRequests'),

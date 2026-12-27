@@ -1,0 +1,20 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 72 441 ✅ Clicked at (72.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 1053 202 ✅ Clicked at (1053.0, 202.0) × 1 (delivery_mode=foreground).
+CU left 983 341 ✅ Clicked at (983.0, 341.0) × 1 (delivery_mode=foreground).
+CU left 983 416 ✅ Clicked at (983.0, 416.0) × 1 (delivery_mode=foreground).
+CU left 1044 631 ✅ Clicked at (1044.0, 631.0) × 1 (delivery_mode=foreground).
+CU left 1006 734 ✅ Clicked at (1006.0, 734.0) × 1 (delivery_mode=foreground).
+CU left 1043 631 ✅ Clicked at (1043.0, 631.0) × 1 (delivery_mode=foreground).
+PASS native skill creation, list, inspection and update without implicit attachment
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 72 441 ✅ Clicked at (72.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 1006 734 ✅ Clicked at (1006.0, 734.0) × 1 (delivery_mode=foreground).
+CU left 954 631 ✅ Clicked at (954.0, 631.0) × 1 (delivery_mode=foreground).
+CU left 1064 734 ✅ Clicked at (1064.0, 734.0) × 1 (delivery_mode=foreground).
+CU left 1025 734 ✅ Clicked at (1025.0, 734.0) × 1 (delivery_mode=foreground).
+PASS native skill persisted, two-step removal

@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与导入成员](work/p10-product-polish/agent-import/README.md)。点「＋ → 新建 Bot → 导入 Bot」，选择来源，粘贴 Grok Bot 导出回复或选择文件。预览后勾选成员和内容。技能、文件和群聊需手动选择，定时任务先暂停。请先移除密钥，在 DS-Bot 中自行配置模型和连接。
+**Linux 当前试用版**　[安装与示教技能](work/p10-product-polish/teach-skills/README.md)。点「电脑 → Hive Desk → 示教技能」，选择 Bot、填写目标，接管后在独立桌面演示。默认隐藏输入，点「添加快照」可保存检查点。停止后核对草稿并替换隐藏内容，再保存或试跑。试跑会使用已配置的模型，电脑操控需另行开启并审批。
+
+[安装与导入成员](work/p10-product-polish/agent-import/README.md)。点「＋ → 新建 Bot → 导入 Bot」，选择来源，粘贴 Grok Bot 导出回复或选择文件。预览后勾选成员和内容。技能、文件和群聊需手动选择，定时任务先暂停。请先移除密钥，在 DS-Bot 中自行配置模型和连接。
 
 [安装与使用四套 Bot 模板](work/p10-product-polish/bot-templates/README.md)。点侧栏「＋ → 新建 Bot → Bot 模板」，可以试用晨间简报、收件箱整理、PR 审查员或话题追踪。创建前先看示例、技能和任务内容。定时任务默认暂停，外部应用需自行连接，模型密钥由使用者提供。
 

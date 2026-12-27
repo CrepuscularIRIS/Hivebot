@@ -1,0 +1,18 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+CU left 212 82 ✅ Clicked at (212.0, 82.0) × 1 (delivery_mode=foreground).
+CU left 134 192 ✅ Clicked at (134.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 795 94 ✅ Clicked at (795.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 1054 194 ✅ Clicked at (1054.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 916 426 ✅ Clicked at (916.0, 426.0) × 1 (delivery_mode=foreground).
+CU left 1104 118 ✅ Clicked at (1104.0, 118.0) × 1 (delivery_mode=foreground).
+CU left 795 94 ✅ Clicked at (795.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 1054 194 ✅ Clicked at (1054.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 916 426 ✅ Clicked at (916.0, 426.0) × 1 (delivery_mode=foreground).
+CU left 660 456 ✅ Clicked at (660.0, 456.0) × 1 (delivery_mode=foreground).
+PASS discard then guest Shift+Escape ends control, creates one draft, Bots off
+PASS Chinese draft survives restart

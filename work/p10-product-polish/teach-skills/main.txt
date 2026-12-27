@@ -1,0 +1,50 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 134 185 ✅ Clicked at (134.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 713 94 ✅ Clicked at (713.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 1045 194 ✅ Clicked at (1045.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 898 444 ✅ Clicked at (898.0, 444.0) × 1 (delivery_mode=foreground).
+CU left 1052 202 ✅ Clicked at (1052.0, 202.0) × 1 (delivery_mode=foreground).
+
+(notebook.py:2): IBUS-WARNING **: 02:48:31.573: Unable to load /var/lib/dbus/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+CU left 498 782 ✅ Clicked at (498.0, 782.0) × 1 (delivery_mode=foreground).
+CU left 1016 118 ✅ Clicked at (1016.0, 118.0) × 1 (delivery_mode=foreground).
+CU left 909 62 ✅ Clicked at (909.0, 62.0) × 1 (delivery_mode=foreground).
+PASS confirmed click, redacted text, Return, three snapshot fingerprints, no public roster copy
+CU left 384 218 ✅ Clicked at (384.0, 218.0) × 1 (delivery_mode=foreground).
+CU left 402 247 ✅ Clicked at (402.0, 247.0) × 1 (delivery_mode=foreground).
+CU left 454 218 ✅ Clicked at (454.0, 218.0) × 1 (delivery_mode=foreground).
+CU left 384 218 ✅ Clicked at (384.0, 218.0) × 1 (delivery_mode=foreground).
+CU left 495 247 ✅ Clicked at (495.0, 247.0) × 1 (delivery_mode=foreground).
+PASS undo restores original steps and save preserves edited steps with computer off
+CU left 1122 62 ✅ Clicked at (1122.0, 62.0) × 1 (delivery_mode=foreground).
+CU left 134 753 ✅ Clicked at (134.0, 753.0) × 1 (delivery_mode=foreground).
+CU left 1075 200 ✅ Clicked at (1075.0, 200.0) × 1 (delivery_mode=foreground).
+CU left 1035 454 ✅ Clicked at (1035.0, 454.0) × 1 (delivery_mode=foreground).
+CU left 992 593 ✅ Clicked at (992.0, 593.0) × 1 (delivery_mode=foreground).
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 134 185 ✅ Clicked at (134.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 633 94 ✅ Clicked at (633.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 628 540 ✅ Clicked at (628.0, 540.0) × 1 (delivery_mode=foreground).
+CU left 527 218 ✅ Clicked at (527.0, 218.0) × 1 (delivery_mode=foreground).
+create list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+CU left 605 595 ✅ Clicked at (605.0, 595.0) × 1 (delivery_mode=foreground).
+create get_window_state 960x600 PNG
+create click ✅ Clicked at (872.0, 46.0) × 1 (delivery_mode=foreground).
+create type_text Typed 9 character(s) (via X11, delivery_mode=foreground).
+create press_key Pressed key 'Return' (delivery_mode=foreground).
+create hotkey Pressed ctrl+s on pid # (delivery_mode=foreground).
+PASS safe-test prompt, scoped one-time approval, six real DSH CU calls, new card and Markdown export
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 134 185 ✅ Clicked at (134.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 633 94 ✅ Clicked at (633.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 628 540 ✅ Clicked at (628.0, 540.0) × 1 (delivery_mode=foreground).
+CU left 688 218 ✅ Clicked at (688.0, 218.0) × 1 (delivery_mode=foreground).
+CU left 709 218 ✅ Clicked at (709.0, 218.0) × 1 (delivery_mode=foreground).
+PASS removal needs confirmation
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 134 185 ✅ Clicked at (134.0, 185.0) × 1 (delivery_mode=foreground).
+PASS previous desktop opens board after local teaching

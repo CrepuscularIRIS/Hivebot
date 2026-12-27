@@ -3706,3 +3706,12 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/agent-import/build.txt)728 项通过，跳过 Windows 原生探针，空 HOME 重启通过。[综合回归](p10-product-polish/agent-import/checks.txt)含五类来源、写盘失败、并发重试、手机和嵌入页拦截。[回退](p10-product-polish/agent-import/rollback.png)验证上一版打开成员、群聊及已接管的原生计划。跨空间恢复、真实外部服务、Windows 和独立签字待核。
 
 [成员导入草稿 PR #147](https://github.com/CrepuscularIRIS/Hivebot/pull/147) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/147/checks) · [实现 6aacac1c](https://github.com/CrepuscularIRIS/Hivebot/commit/6aacac1c816714f980cbaced30ee1891a841d463)
+
+### 2026-12-26 · M4 桌面示教、试跑与共享技能库
+
+- 接续 #147。[Linux 试用版 hivebot-teach-skills-v2](p10-product-polish/teach-skills/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1 和 Rakazo ed5775f。88 项中 55 项部分覆盖，33 项待核。[19 个操作](p10-product-polish/teach-skills/routes.tsv)区分本机示教、原生技能库、跨空间和目录。
+- [接管、隐藏输入、检查点、保存、试跑、移除和旧版重开](p10-product-polish/teach-skills/main.txt) · [中文放弃与交还](p10-product-polish/teach-skills/zh.txt) · [显式调用与普通提及](p10-product-polish/teach-skills/direct.txt) · [原生技能库](p10-product-polish/teach-skills/library.txt)。独立双 Xvfb，回环脚本请求实际工具。仅本次授权后 DSH 完成 6 次 CU 调用，检查真实看板和 Markdown 输出，没有永久授权。
+- 首版末帧的指纹覆盖了用户填写的验收说明，v2 改成优先使用最后一条检查点说明，并验证[未按停止即关闭后的草稿恢复](p10-product-polish/teach-skills/checkpoint.txt)。未验证断电或提交前输入恢复。
+- [构建](p10-product-polish/teach-skills/build.txt)728 项通过，跳过 Windows 探针，空 HOME 重启通过。[回归](p10-product-polish/teach-skills/checks.txt)覆盖隔离反例、写盘失败、权限变化、任务时限和版本冲突。多人、远端设备、聊天草稿卡、真实模型规划、Windows 桌面和签字待核。
+
+[桌面示教草稿 PR #148](https://github.com/CrepuscularIRIS/Hivebot/pull/148) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/148/checks) · [实现 69e28a38](https://github.com/CrepuscularIRIS/Hivebot/commit/69e28a38baba94072121d9aaf2b65f9529d34abf)

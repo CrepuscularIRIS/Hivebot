@@ -1,0 +1,20 @@
+公开操作	本机行为	证据	待核
+skills.list	Hive Desk 按成员和会话隐私分隔草稿与已保存技能	main.txt	同空间多成员和远端会话
+skills.get	重开查看名称、步骤、审批、检查方法和检查点	main.txt	其他成员可见范围
+skills.start	接管后输入目标，录制标记与时限，空闲释放	zh.txt	远端设备和多教师租约
+skills.appendEvent	送达后追加点击、按键、文本，另测拖动和滚动	checks.txt	远端输入序列、跨设备校准
+skills.snapshot	检查说明和专用显示器指纹，持久化恢复草稿	checkpoint.txt	上游活动窗口元数据和服务端观察
+skills.stop	结束生成草稿并释放接管，Shift+Esc 中断也落盘	zh.txt	发布到原生对话的草稿卡
+skills.updateDraft	可编辑七项操作说明、保存草稿、撤销一次、拒绝旧版本	main.txt	多端编辑和在线冲突
+skills.save	命名、保存并重启，英文显式技能请求与同名检查	checks.txt	跨空间共享及中文自然语言匹配
+skills.testRun	向所选成员发送原版安全试跑提示，用户批准后六项真实调用	main.txt	真实模型自主规划和远端队列
+skills.remove	两次确认后从该成员技能列表移除	main.txt	在线撤销与多教师
+agentSkills.list	电脑 → 技能，复用 DS-Bot 共享能力列表	library.txt	跨空间目录和权限字段
+agentSkills.get	重新打开已保存的技能读取内容	library.txt	按远端 ID 查询
+agentSkills.create	原生表单创建描述和指令，不自动分配	library.txt	附件、发布者和多人协作
+agentSkills.update	修改正文，重启重新读取	library.txt	远端版本与附带文件更新
+agentSkills.remove	原生两次删除确认，列表移除	library.txt	已挂载关联检查与跨空间清理
+availability.set	待核	-	本人跨空间开放策略
+availability.items	待核	-	技能、MCP、插件和工具来源的账户列表
+availability.chooseForSpace	待核	-	批量精确选择空间及其他空间保留
+marketplace.skillDirectorySearch	待核	-	技能市场来源、目录搜索与授权

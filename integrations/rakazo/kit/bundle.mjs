@@ -258,6 +258,11 @@ function choicesOf(name,expected){
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
 // Only reviewed templates, no connector catalog or remote code.
+const teachKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "export * from './packages/core/src/skills/teach-playbook.ts'",
+  "export {DEFAULT_TEACH_RECORDING_TTL_MS} from './packages/core/src/skills/teach-recording.ts'",
+  "export {SkillPlaybookSchema,TeachRecordingEventSchema} from './packages/contracts/src/skills/taught-skills.ts'"
+].join('\n')},platform:'node',format:'cjs',target:'node22',outfile:file('teach-skills.cjs')})
 const importKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
   "export * from './packages/core/src/agent-import/index.ts'",
   "export {parseSkillMd} from './packages/core/src/skills/agent-skill.ts'"
@@ -345,7 +350,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,teachKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

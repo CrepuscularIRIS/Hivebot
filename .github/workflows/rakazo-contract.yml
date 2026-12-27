@@ -448,5 +448,6 @@ jobs:
           fi
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/responses" --responses
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/share-in/desktop.py "$app" "$RUNNER_TEMP/share"

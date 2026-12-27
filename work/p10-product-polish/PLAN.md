@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 10 轮保留 3a37da5b0 的安装源。[Responses 回归](model-probe/README.md)覆盖缺失调用 ID 和中断恢复，已在相同构建上[复跑三遍](demo-local/3a37da5b0/README.md)。
+
 2026-12-27 · 第 9 轮沿用 Local 3 回归基线。新增[启动与图形恢复](desktop-recovery/README.md)。实测不加禁用 GPU 的启动参数，测试显示器为 Xvfb，窗口管理器为 Fluxbox。Linux 内核与 WSLg 驱动分别核验。
 
 [第 12 周交叉验收](classroom/README.md)沿用 Local 3。自测与外组判定分别记录。正式发布前仍需完成未决项。

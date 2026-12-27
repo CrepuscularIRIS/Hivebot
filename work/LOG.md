@@ -3839,3 +3839,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 文档轮 · [课程包](p10-product-polish/classroom/README.md)含简报、规格边界、坏点、误判、补丁和验收表。第 6 节待验收方填写。以 DSH.md 和随包的 Poteto 方法为准，旧编排留存历史版本。代码 84869fcfa [云端 20 轮](p10-product-polish/classroom/ci-84869fcfa.txt)通过，Host 恢复核验 6.13 秒，重开 20 群和文件，80 次工具调用未重放。ce9d518ec 公开 ZIP SHA 与 84869fcfa 相同，模拟 Windows 换行的全新检出实走浏览器、导入、手动发送和重启通过。均不代替 Windows 实机和外组签收。
 
 2026-12-27 · PR #164 第 9 轮 · [启动与图形恢复](p10-product-polish/desktop-recovery/README.md)。对照 Rakazo fcdef28。Linux 隔离桌面实测最小化唤回同一进程和窗口，退出过程中重新打开，运行期间拒绝更新、回滚和换密钥。三次 GPU 进程异常仅收到两次 Electron 通知，修正后启动器自动重试一次，软件渲染生效，草稿和 Chief 跨重启保留。19 个针对性测试通过，构建 857 通过、1 跳过。Windows 安装源包 298 项一致，安装模拟 8 组通过。真实 WSLg、独立安装与签收待验。保留 67 项局部证据、21 项待核的分类。
+
+2026-12-27 · PR #164 第 10 轮 · [指定模型试连](p10-product-polish/model-probe/README.md)新增 Responses 桌面回归。两个空 HOME 分别发出 4 和 7 次回环请求。核对错误草稿、调用 ID、流截断和单次重试。[相同应用的三遍复跑](p10-product-polish/demo-local/3a37da5b0/README.md)计时 117、115、114 秒。未变更运行代码或安装包。Windows、真实模型和独立验收仍待核。

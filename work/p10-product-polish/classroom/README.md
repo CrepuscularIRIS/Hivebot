@@ -1,12 +1,14 @@
 # Hivebot Local 3 · 第 12 周交叉验收简报
 
+[3a37da5b0 最新演示计时](../demo-local/3a37da5b0/README.md) · [图形故障](../desktop-recovery/README.md) · [模型试连反例](../model-probe/README.md)
+
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [基线与验收范围](../PLAN.md) · [30 分钟记录表](mvp1-acceptance.md) · [演示和回滚](../demo-local/mvp1-demo-script.md)
 
 ## 一分钟汇报
 
 我们把早期复现 Grok Bot 的方向调整为在 DS-Bot 上接入 Rakazo 的工作流。现场可展示 Chief 建成员、群聊交付、单次审批后在隔离桌面操作、重启后找回同一份文件。还可以从浏览器选中文字，放入某个 Bot 的已有草稿。团队自己的工作集中在模型分工、权限衔接、文件归属、桌面恢复、安装和回归。
 
-Linux 用脚本提供模型回复，真实运行桌面、引擎和工具。三遍自动演示用时 103、102、99 秒。最值得核查的误判是把 Windows CI 的绿色状态当成 WSLg 实机可用。我们按 Windows Git 配置重新检出后，发现安装器校验能通过，验收脚本却会卡在第一条 Bash 设置。已修换行并加入回归。真实 Windows 安装、真实分工和外组签字仍缺证，暂不作交叉验收结论。
+Linux 用脚本提供模型回复，真实运行桌面、引擎和工具。三遍自动演示用时 117、115、114 秒（应用 3a37da5b0）。最值得核查的误判是把 Windows CI 的绿色状态当成 WSLg 实机可用。我们按 Windows Git 配置重新检出后，发现安装器校验能通过，验收脚本却会卡在第一条 Bash 设置。已修换行并加入回归。真实 Windows 安装、真实分工和外组签字仍缺证，暂不作交叉验收结论。
 
 ## 开发沿革与边界
 

@@ -26,7 +26,7 @@
 | 新接口 | 上游行为 | Hivebot 可复用和需复验 |
 |---|---|---|
 | [dashboard.list](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L488) | 按可见会话、成员、状态筛选问题与审批，默认待处理 50 条 | [工作台筛选与历史](../team-board/README.md) 已测桌面回环。在线授权、回原会话和直接操作待核 |
-| [models.testCompatibleModel](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/models/models-rpc.ts#L222) | 按凭据和模型 ID 试连，区分完整工具调用与仅回复 | [已测行级工具调用、仅回复与错误凭据恢复](../model-probe/README.md)，Chat Completions 真实桌面回环。Responses 实走、托管与移动端待核 |
+| [models.testCompatibleModel](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/models/models-rpc.ts#L222) | 按凭据和模型 ID 试连，区分完整工具调用与仅回复 | [已测行级工具调用、仅回复与错误凭据恢复](../model-probe/README.md)，Chat Completions 和 Responses 桌面回环已测。托管与移动端待核 |
 | [threads.replies](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L159) | 在同一会话按显式引用或 Bot 运行来源双向递归，按序号向前每页 50 条 | [两页 52 条有序回复](../team-board/chain.png) 已测桌面回环。数据库递归、任意消息入口、非文字内容待核 |
 
 复核时在仓库根目录运行 `python3 work/p10-product-polish/comparison/verify.py`。另在空临时目录复制 [contracts.cjs](../rakazo/contracts.cjs)，安装 TypeScript 5.9.3，执行 `node contracts.cjs <Rakazo-6e903f5-目录>`，按第一列与[固定接口表](../rakazo/rpc.tsv)比较。工具输出为脚本同目录的 `rpc.tsv`，勿覆盖旧表。

@@ -2,6 +2,17 @@
 
 [本版构建、桌面、通知与升级验证](../local-3/README.md) · [本版安装包哈希](SHA256SUMS) · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163)
 
+## 集成分支 Windows 预检 · 2026-12-27
+
+[用量筛选代码 96c05fc77 的双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52133655381)通过。Windows runner 的九个启动入口使用模拟 WSL，不能替代以下整机测试。
+
+| 系统 | 条件 | 结果 |
+|---|---|---|
+| 项目 Windows 11 镜像 A | QEMU/KVM，4 vCPU、6 GiB，临时 QCOW2 差分盘，复制的 UEFI 和 TPM 状态，断网 | 进入登录界面后提示测试账户密码过期 |
+| 项目 Windows 11 镜像 B | 相同 CPU、内存和磁盘隔离，复制该镜像配套 UEFI，断网 | 同一登录提示 |
+
+两次启动都使用当前系统时钟。未更改原镜像或账户。两份截图像素相同，仅保留[一份](preflight-login.png)。验证止于登录前，未读取 WSL 状态，未运行安装，计时和 Windows 验收继续留空。后续使用可正常登录的干净 Windows 11 测试环境，先记录 OS 构建号、机器和虚拟化条件，再按下方真机记录单执行。
+
 ## 历史记录 · Local 2
 
 2026-12-27 · [安装教程](START-HERE.md) · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [历史哈希](https://github.com/CrepuscularIRIS/Hivebot/blob/6083cc93d/work/p10-product-polish/windows-local/SHA256SUMS)

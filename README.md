@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与技能搜索演示](work/p10-product-polish/skill-directory/README.md)。在「设置 → 插件 → 插件市场 → 技能」勾选「搜索 skills.sh」后，搜索词会发到公开目录，切换分类即关闭。先核对仓库和文件清单，再决定是否安装。Hivebot 接入 Rakazo 的搜索与解析，DS-Bot 负责成员分配，DSH 读取技能参考文件。
+**Linux 当前试用版**　[安装、演示与回退](work/p10-product-polish/local-server/README.md)。打开「设置 → 通用 → 本机服务」可查看 DS-Bot 本机服务的地址。Hivebot 增加了停止确认和重新启动入口。停服会关闭团队窗口并暂停计划任务，等任务和审批处理完再试。使用模型时请填写自己的密钥。
+
+[技能搜索演示](work/p10-product-polish/skill-directory/README.md)。在「设置 → 插件 → 插件市场 → 技能」勾选「搜索 skills.sh」后，搜索词会发到公开目录，切换分类即关闭。先核对仓库和文件清单，再决定是否安装。Hivebot 接入 Rakazo 的搜索与解析，DS-Bot 负责成员分配，DSH 读取技能参考文件。
 
 [两分钟离线插件演示](work/p10-product-polish/plugin-market/README.md)。打开「设置 → 插件 → 插件市场」，搜索 `hello`，预览并安装示例。新增技能和连接器默认不分配给 Bot。DS-Bot 提供插件页面和共享能力，Hivebot 接入 Rakazo 的目录和预览。离线示例无需密钥，公开目录仅在手动加载时访问 GitHub。使用模型时请填写自己的密钥。
 

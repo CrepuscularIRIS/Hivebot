@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | sign-in-password | M5 | 账号页密码正确进入、输错保留地址、退出清会话 | 部分 | ../team-asks/README.md |
 | server-address | M5 | 选择受信服务地址，切换时旧凭据不可发往新站 | 部分 | ../team-asks/README.md |
-| local-server | M5 | 本机服务启动、端口占用提示、停止与重启后复连 | 待核 | — |
+| local-server | M5 | 本机服务启停、忙碌保护、端口替换、手动重启保留文字草稿。退出后常驻、连续冲突和跨平台待核 | 部分 | ../local-server/README.md |
 | phone-server-pairing | M5 | 设备扫码确认、过期拒绝、撤销后断开 | 待核 | — |
 | sign-in-other | M5 | 分测社交登录、通行密钥和 SSO 的成功、取消、重试 | 待核 | — |
 | sign-up | M5 | 注册、重复账号、验证后首次进入 | 待核 | — |

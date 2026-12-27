@@ -3763,3 +3763,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 在 DS-Bot「插件市场 → 技能」接入 Rakazo 的 skills.sh 搜索、仓库去重、技能包筛选与文本附件。默认关闭远端查询。实际查询 react 返回 8 个仓库，另一次服务未返回可用结果，界面提示重试。重新实走从结果预览 9 个技能并展开附件，未安装该包。仅在隔离 HOME 安装固定提交的 ui-design。DSH 两次实读 references/components.md，重启、删除与回退 #153 通过。原生测试 728 项通过，跳过 1 个 Windows 专测。[记录、截图和复现](p10-product-polish/skill-directory/README.md)。Windows 桌面、远端同步、平台审核、强杀清理仍待验。
 
 [技能目录草稿 PR #154](https://github.com/CrepuscularIRIS/Hivebot/pull/154) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/154/checks) · [实现 449f4640](https://github.com/CrepuscularIRIS/Hivebot/commit/449f4640810d05be5344547370c8ff71e82c3c0d)
+
+### 2026-12-26 · M5 本机服务启停与端口恢复
+
+[安装、演示和回退](p10-product-polish/local-server/README.md) · [行为对照](p10-product-polish/local-server/behavior.tsv) · [回归](p10-product-polish/local-server/checks.txt)
+
+- 从 #154 独立构建 Linux 试用版 hivebot-local-server-v2。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 未换。沿用本机 Host、通用设置控件和启动卡片。主窗口二次确认，停服前复核任务和审批。
+- 在临时 HOME 与嵌套 Xvfb 比较旧版及新版，用隔离模型服务测试英文浅色、中文深色、运行中拒绝、取消、释放端口、复连、重启与 #154 回退。首版冲突时缺提示和文字草稿，改为在窗口可见后提示，换端口时在同一进程和数据目录内交接文字。复测 33795 → 46769，旧端口监听者零连接。独立统计用户请求和后台模型调用。
+- 构建 728 通过，Linux 跳过 Windows 专有 1 项。另测 148 项 Node、7 项 Python 和 42 项文档校验。88 项中 58 项部分覆盖、30 项待核、0 项整体验收关闭。新增 9 组桌面对照，不计入 550 条公开 RPC。仍缺退出后常驻、连续冲突、远端切换、Windows 真机和外部验收。

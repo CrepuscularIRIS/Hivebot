@@ -45,3 +45,7 @@ PASS rollback and restore preserve both data markers (simulated WSL)
 ℹ pass 23
 ℹ fail 0
 ℹ skipped 0
+System result 已请求系统通知，请核对桌面是否出现横幅。
+Native D-Bus displayed 1
+PASS real Dunst click callback closes settings for current Chief
+PASS Local 3 > DS Bot notify > Linux D-Bus > Dunst 1.9.2

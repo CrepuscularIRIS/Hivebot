@@ -104,5 +104,4 @@ def exercise(p,output):
 
 
 if __name__=='__main__':
-    navigation_test.exercise=exercise
-    navigation_test.main()
+    navigation_test.main(exercise_ui=exercise)

@@ -1,0 +1,4 @@
+rpc	本地证据范围	证据	待核
+threads.messages	历史步骤、失败状态、交付文件和重启	main.txt	远端分页、跨成员记录与回放
+threads.subscribe	本机 DSH 实时记录进入单聊，结束收起	main.txt	多客户端游标、跨设备恢复和乱序
+threads.codeModeActivity	内存测试覆盖嵌套调用状态与隐藏源码	checks.txt	真实代码模式运行、服务端鉴权、重放标记和字节统计

@@ -113,34 +113,29 @@ for line in (asks / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
     mapped_asks.add(name)
 require(mapped_asks == ask_ops, "incomplete question mapping")
 print("question RPCs tracked", len(mapped_asks), "including external conversations")
-creation = base.parent / "new-bot"
-creation_ops = {'bots.create', 'spaces.list', 'bots.templates', 'bots.createFromTemplate'}
-mapped_creation = set()
-for line in (creation / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
-    name, local, proof, remaining = line.split("\t")
-    require(name in ops and name in creation_ops and name not in mapped_creation and local and remaining,
-            "bad bot creation mapping " + name)
-    require(proof == "-" if local == "待核" else (creation / proof).is_file(), "missing creation evidence " + name)
-    mapped_creation.add(name)
-require(mapped_creation == creation_ops, "incomplete creation mapping")
-print("creation RPCs tracked", len(mapped_creation), "including spaces and templates")
-retry = base.parent / "failed-run"
-retry_ops = {'threads.retry', 'threads.send'}
-mapped_retry = set()
-for line in (retry / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
-    name, local, proof, remaining = line.split("\t")
-    require(name in ops and name in retry_ops and name not in mapped_retry and local and remaining,
-            "bad bot retry mapping " + name)
-    require(proof == "-" if local == "待核" else (retry / proof).is_file(), "missing retry evidence " + name)
-    mapped_retry.add(name)
-require(mapped_retry == retry_ops, "incomplete retry mapping")
-print("retry RPCs tracked", len(mapped_retry), "including superseding user input")
+def check_routes(folder, expected):
+    location = base.parent / folder
+    mapped = set()
+    for line in (location / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+        name, local, proof, remaining = line.split("\t")
+        require(name in ops and name in expected and name not in mapped and local and remaining,
+                f"bad {folder} mapping {name}")
+        require(proof == "-" if local == "待核" else (location / proof).is_file(),
+                f"missing {folder} evidence {name}")
+        mapped.add(name)
+    require(mapped == expected, f"incomplete {folder} mapping")
+    print(folder, "RPCs tracked", len(mapped))
+
+
+check_routes("new-bot", {'bots.create', 'spaces.list', 'bots.templates', 'bots.createFromTemplate'})
+check_routes("failed-run", {'threads.retry', 'threads.send'})
+check_routes("tool-steps", {'threads.messages', 'threads.subscribe', 'threads.codeModeActivity'})
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md', '../tool-steps/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

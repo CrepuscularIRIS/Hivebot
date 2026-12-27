@@ -99,3 +99,5 @@ python -B "$p/comparison/verify.py"
 [构建](build.txt)中 728 项通过，跳过一个 Windows 原生探针，空 HOME 启动和重启通过。[Pstack 三项](bindings.txt) · [运行文件](runtime.txt) · [校验和](SHA256SUMS)。Windows 桌面、真实上游账户对照、陌生用户干净安装计时、20 轮主路径与跨组签字均待核。
 
 本机在独立目录安装，未更改默认启动方式。`rsync -rlpc --link-dest` 只复用与 #146 相同的文件，主进程、界面与启动脚本另行复制。368 个独立普通文件共 17,838,531 字节，按内容对比构建目录无差异。避免原地编辑共享文件。首次安装用上方独立构建命令。
+
+[成员导入草稿 PR #147](https://github.com/CrepuscularIRIS/Hivebot/pull/147) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/147/checks) · [实现 6aacac1c](https://github.com/CrepuscularIRIS/Hivebot/commit/6aacac1c816714f980cbaced30ee1891a841d463)

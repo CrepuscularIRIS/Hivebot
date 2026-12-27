@@ -3704,3 +3704,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 原版解析器接入原生创建和设置页。[Grok Bot 三选二、明确群聊、私有记忆、文件、技能、重启、手动启停和回退](p10-product-polish/agent-import/main.txt) · [Rakazo 文件双时段](p10-product-polish/agent-import/file.png) · [中文窄屏错误恢复](p10-product-polish/agent-import/zh.txt)。所有点击在隔离桌面完成。用户模型凭据未参与，回环模型请求实际加载技能。
 - 第一版自检拦下普通下拉框，换为 DS-Bot SelectMenu。复验发现多时段标题相同，v3 在预览标题附时间和时区。文件、技能和群聊须显式勾选，任务默认暂停。保留原版审批，未更改默认启动方式。
 - [构建](p10-product-polish/agent-import/build.txt)728 项通过，跳过 Windows 原生探针，空 HOME 重启通过。[综合回归](p10-product-polish/agent-import/checks.txt)含五类来源、写盘失败、并发重试、手机和嵌入页拦截。[回退](p10-product-polish/agent-import/rollback.png)验证上一版打开成员、群聊及已接管的原生计划。跨空间恢复、真实外部服务、Windows 和独立签字待核。
+
+[成员导入草稿 PR #147](https://github.com/CrepuscularIRIS/Hivebot/pull/147) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/147/checks) · [实现 6aacac1c](https://github.com/CrepuscularIRIS/Hivebot/commit/6aacac1c816714f980cbaced30ee1891a841d463)

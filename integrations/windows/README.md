@@ -1,4 +1,6 @@
-# Hivebot Windows Local 1 开发说明
+# Hivebot Windows Local 2 开发说明
+
+仓库根目录的两个 CMD 通过 `checkout.sh` 把同一提交的 ZIP 解到 WSL 临时目录。入口脚本固定 LF，避免检出时换行转换破坏构建。`install` 检查当前 index.html 实际引用的 JS 和桌面桥接，旧版自动重建，`start` 只启动。强制重建用 `update`。CI 要求 9 个入口各跑 2 种退出码。
 
 使用者请看[安装与演示](../../work/p10-product-polish/windows-local/START-HERE.md)。本目录实现 Windows 11 x64 → WSL2 / Ubuntu-24.04 → WSLg / Electron 的本机启动流程。
 

@@ -1,0 +1,84 @@
+# Rakazo 对齐清单 · 2026-12-27
+
+**建议先把本地版的 37 项验扎实，再按需要选择扩展。** 这是范围建议，未删功能。以下从[逐项台账](FEATURES.md)按使用场景重新分组，每个 ID 只出现一次。点击 ID 可看已有证据。加粗的待核项缺少对应验收记录，可能有原生实现。
+
+| 建议范围 | 总计 | 有局部证据 | 待核 | 建议先验什么 |
+|---|---:|---:|---:|---|
+| 基础 | 37 | 35 | 2 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知和应用内更新待核 |
+| 选做 | 23 | 18 | 5 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
+| 暂缓 | 28 | 6 | 22 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
+| 合计 | 88 | 59 | 29 | 严格按原表，完整验收通过 0 项 |
+
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。59 项已有局部证据仍需补验，不能据此计算开发完成率。29 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+
+### 建议优先复核的三条路径
+
+1. **Windows 交付**　从 main 拉取，仓库根目录安装。空配置、旧环境升级各一次。最大化、窗口缩放、头像列和隐藏侧栏均能切换聊天、动态、电脑；测试机上重启、输入法、通知定位和回滚。见[本地安装](../windows-local/START-HERE.md)。
+2. **派工与交付**　用自己的密钥核对五个模型的真实请求。建 Bot → 选择群工作目录 → 分派 → 退回重做 → 独立复验 → 重启查群记忆。重点检查切换、重复投递、失败归属和会话隔离。见[已有验证](../dispatch/README.md)。
+3. **电脑操控**　手动接管、Bot 获批、拒绝、前后台权限、断开恢复分别留证。WSLg 的 Hive Desk 只证明独立 Linux 画面，访问 Windows 原生窗口需单独决定范围并实测。见[工具链路](../agent-cu/README.md)。
+
+### 对照上游源码
+
+本次同时核对 [Rakazo 固定提交 ed5775f](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e) 和 [核查时的 HEAD 6e903f5](https://github.com/elie222/rakazo/tree/6e903f56568364c10c73b846440f2476b17683dc)。两版 `scripts/feature-map/feature-map.mjs` Git 对象均为 `45099dad5275cde985d5c348d751f74b2aab57b6`。功能清单相同，接口名称从 550 个变为 553 个，新增如下。安装仍用固定版本。
+
+| 新接口 | 上游行为 | Hivebot 可复用和需复验 |
+|---|---|---|
+| [dashboard.list](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L488) | 汇总可见成员的待处理和最近已处理问题、审批 | 可复用动态和收件箱。已处理历史、可见性和点击回原会话待核 |
+| [models.testCompatibleModel](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/models/models-rpc.ts#L222) | 按凭据和模型 ID 试连 | 复用 DS-Bot 的提供方测试。确认指定模型实际收到请求、失败不保存错误配置 |
+| [threads.replies](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L159) | 按消息取回复和运行 ID，支持向前分页 | 先核对引用回复和跳转。完整分线程浏览可选 |
+
+复核时在仓库根目录运行 `python3 work/p10-product-polish/comparison/verify.py`。另在空临时目录复制 [contracts.cjs](../rakazo/contracts.cjs)，安装 TypeScript 5.9.3，执行 `node contracts.cjs <Rakazo-6e903f5-目录>`，按第一列与[固定接口表](../rakazo/rpc.tsv)比较。工具输出为脚本同目录的 `rpc.tsv`，勿覆盖旧表。
+
+## 基础 · 37 项，部分 35，待核 2
+
+**进入团队与导航（8）**　核对干净安装、侧栏三入口、搜索返回、置顶、未读状态及重启。
+
+[onboarding](../first-run/README.md) · [chat-list](../inbox/README.md) · [unread](../unread-from/README.md) · [chat-organize](../roster/README.md) · [search](../inbox/README.md) · [command-menu](../palette/README.md) · [preferences](../chat-links/README.md) · [keyboard-shortcuts](../keyboard/README.md)
+
+**聊天不中断（11）**　逐项核对中文输入、流式续接、长记录翻页、文件交付、审批过期、停止及重试不重复。
+
+[transcript](../transcript/README.md) · [older-messages](../transcript/README.md) · [markdown](../chat-diagrams/README.md) · [send](../send-recovery/README.md) · [stop](../stop/README.md) · [asks](../chat-asks/README.md) · [tool-steps](../tool-steps/README.md) · [failed-run](../failed-run/README.md) · [attachments](../skip-image/README.md) · [pictures-files](../chat-files/README.md) · [message-actions](../message-speech/README.md)
+
+**Bot 与派工（9）**　同名成员、工作目录、头像、指令及模型独立生效。核对单聊与群聊中的回报、取消和文件归属。
+
+[new-bot](../new-bot/README.md) · [bot-profile](../bot-instructions/README.md) · [bot-instructions](../bot-instructions/README.md) · [bot-model](../chat-model/README.md) · [bot-conversations](../peer-chat/README.md) · [group-chat](../group-cu/README.md) · [mentions](../group-cu/README.md) · [group-manage](../group-lifecycle/README.md) · [chat-model](../chat-model/README.md)
+
+**本地 Computer Use（2）**　确认图形驱动就绪、只读与前台、访问审批、接管交还、超时撤销和重启。独立桌面与 Windows 原生应用分开测。
+
+[computer-panel](../agent-cu/README.md) · [computer-settings](../agent-cu/README.md)
+
+**插件、记忆和模型（5）**　检查接收人凭据、单模型试连、工具最小授权、技能分配、项目记忆隔离和撤权。
+
+[tool-servers](../plugin-market/README.md) · [skills](../skill-directory/README.md) · [models](../chat-model/README.md) · [memory](../memory-review/README.md) · [approvals](../agent-cu/README.md)
+
+**系统集成（2）**　Windows 点击通知回原会话，更新失败可重试和回退。手动脚本升级不等于应用内更新。
+
+**notifications（待核）** · **client-updates（待核）**
+
+## 选做 · 23 项，部分 18，待核 5
+
+**个人效率（8）**　优先保留已有本地功能。按展示需求决定补哪些富卡片、导出、知识与生命周期边界。
+
+[skip-image](../skip-image/README.md) · [rich-cards](../chat-products/README.md) · [message-pins](../message-pins/README.md) · [clear-export](../chat-export/README.md) · [bot-options](../message-speech/README.md) · [bot-knowledge](../open-work/README.md) · [bot-archive](../group-lifecycle/README.md) · [archived-bots](../group-lifecycle/README.md)
+
+**项目工作台（9）**　先用项目目录、群看板、集合和日历验证单人流程。是否需要完整空间系统另定。
+
+**switch-space（待核）** · **spaces-manage（待核）** · [routine-list](../routines/run.txt) · [routine-editor](../routines/dark.txt) · [routine-runs](../routine-runs/README.md) · [pages](../page-kit/README.md) · [artifacts](../artifacts/README.md) · [board](../tickets/README.md) · [labs](../tickets/README.md)
+
+**本地扩展与成本（6）**　保留原生凭据、插件、导入和用量入口。外部账号授权、凭据保险库和完整用量审计单独评估。
+
+[local-server](../local-server/README.md) · **connect-apps（待核）** · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · **vault（待核）** · **usage（待核）**
+
+## 暂缓 · 28 项，部分 6，待核 22
+
+**云账号和组织运营（14）**　当前以自备密钥、本地工作区为目标。暂缓仿制托管平台；现有隐私与审批保护继续保留。
+
+[sign-in-password](../team-asks/README.md) · [server-address](../team-asks/README.md) · **sign-in-other（待核）** · **sign-up（待核）** · **password-reset（待核）** · **invites（待核）** · **referral（待核）** · **account（待核）** · **space-settings（待核）** · **ai-data-sharing（待核）** · **billing（待核）** · **wallet（待核）** · **organization（待核）** · **admin（待核）**
+
+**跨设备与对外协作（9）**　暂缓跨端账号绑定、外部渠道、深链与公开发布。已有局部实现继续保留。
+
+[phone-server-pairing](../phone-pairing/README.md) · [team-chat-asks](../team-asks/README.md) · [page-sharing](../reply-pages/README.md) · **bot-template-sharing（待核）** · **oauth-returns（待核）** · **messaging（待核）** · **share-in（待核）** · **links（待核）** · **public-pages（待核）**
+
+**音视频（5）**　推迟通话、会议、设备适配及完整媒体体验，不影响现有文件预览。
+
+[inline-video](../inline-video/README.md) · **dictation（待核）** · **calls（待核）** · **meetings（待核）** · **voice-settings（待核）**

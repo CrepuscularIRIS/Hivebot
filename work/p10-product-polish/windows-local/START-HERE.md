@@ -29,13 +29,34 @@
 
 参考微软的 [WSL 安装说明](https://learn.microsoft.com/zh-cn/windows/wsl/install)、[运行 Linux GUI 应用](https://learn.microsoft.com/zh-cn/windows/wsl/tutorials/gui-apps)和[基本命令](https://learn.microsoft.com/zh-cn/windows/wsl/basic-commands)。
 
-## 2　下载、校验和首次启动
+## 2　安装 Windows Local 2
+
+### 已经 git clone 的用户
+
+先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
+
+```powershell
+git pull --ff-only origin main
+.\Install-Hivebot.cmd
+```
+
+首次安装按下文第 3–5 步操作。仓库入口自动使用当前提交的安装包。只拉代码或只启动，现有桌面不会升级。已有 Local 团队时跳过建队，原生 DS-Bot 及历史课程版数据不自动导入。以后运行 `.\Start-Hivebot.cmd`。
+
+**如何识别版本**　宽窗口看[左上角 Hivebot 和三个标签](wide.png)。拖窄侧栏后看[头像列的图标](rail.png)，侧栏隐藏或窗口宽度不超过 768 像素时看[底部导航](narrow.png)。英文对应 Chats、Activity、Computer。鼠标移到侧栏动态角色头像上，眼睛跟随移动。照片、静态缩略图和减少动效模式不强制跟随。
+
+若仍找不到三个入口，退出窗口，在仓库根目录执行下列检查。程序会核对当前加载的界面包和本地桌面桥接文件，正常时打印 `Hivebot Local 2 | Chats / Activity / Computer`。若没有这个标记，重新运行本目录的安装入口。若有标记，核对窗口是否从同一仓库启动，避免打开原生 DS-Bot 快捷方式。
+
+```powershell
+wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
+```
+
+### 下载 ZIP 的用户
 
 1. 下载上方的 `Hivebot-Windows-Local.zip`。在下载目录打开 PowerShell，执行 `Get-FileHash .\Hivebot-Windows-Local.zip -Algorithm SHA256`，与[本版校验值](SHA256SUMS)第一行对照。
 2. 右键**全部解压**到例如 `C:\Hivebot`。应直接看到 `Install-Hivebot.cmd`、`Start-Hivebot.cmd`、`integrations` 和 `downloads`。保留整个文件夹。只运行来自可信仓库的脚本，受组织策略限制时请联系管理员。
 3. 双击 **Install-Hivebot.cmd**。用 Ubuntu 密码完成 `sudo` 提示，等待 `[1/4]` 到 `[4/4]`。请保留终端窗口。步骤 3 编译时可能长时间没有新输出，可另开 PowerShell 运行 `wsl -d Ubuntu-24.04 -- bash -c 'tail -f ~/.local/share/hivebot-win/build.log'`。按 Ctrl+C 仅退出这个查看日志的窗口。
 4. 安装器在使用者机器上直接从 [DS-Bot 官方 v0.4.15](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.15) 取得 Linux amd64 包，校验 SHA-256 后解包到私有目录。也可以自己下载 `DS-Bot-0.4.15-linux-amd64.deb` 放在 `Install-Hivebot.cmd` 旁，**保留原文件名**。源码和依赖仍需联网。无需另装 DS-Bot Windows 版。
-5. 选择一种使用方式。应用标题和侧栏保留 **DS Bot**。看到「聊天、动态、电脑」三个入口才是这套桌面。若只看到网页看板，检查是否打开了旧版远程演示。
+5. 选择一种使用方式。系统窗口标题可能仍显示 **DS Bot**，展开侧栏后顶部应为 **Hivebot**。看到「聊天、动态、电脑」三个入口才是这套桌面。若只看到网页看板，检查是否打开了旧版远程演示。
 
 | 输入 | 首次启动得到什么 | 下次怎么开 |
 |---|---|---|
@@ -111,7 +132,7 @@
 
 ## 6　检查、更新和安全退回
 
-所有入口都在解压目录。操作前先退出应用。数据根目录是 Ubuntu 下的 `~/.local/share/hivebot-win/`。
+下表的 `.cmd` 文件在 ZIP 解压目录。Git 用户在仓库根目录用第 2 节的 `doctor` 命令，将末尾参数换成 `preview`、`keys`、`update` 或 `rollback` 执行对应操作。操作前先退出应用。数据根目录是 Ubuntu 下的 `~/.local/share/hivebot-win/`。
 
 | 入口或目录 | 用途 |
 |---|---|

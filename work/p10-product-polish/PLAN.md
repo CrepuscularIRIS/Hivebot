@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+### 2026-12-27 · Windows Local 2
+
+沿用下列 Local 1 全部基线。[仓库安装、旧版识别、窄窗导航和角色视线](windows-local/TEST.md)分别以 Windows 模拟入口和 Linux 桌面实测记录。Windows 真机、审批操控与首次计时仍待测。按 [Rakazo 逐项对照](comparison/TRIAGE.md)建议优先验证本地 37 项，23 项候选、28 项暂缓，未变更范围或升级基座。
+
 ### 2026-12-27 · Windows Local 1
 
 [安装与配置](windows-local/START-HERE.md) · [分层证据](windows-local/TEST.md)。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Rakazo ed5775f、Poteto c230a27。直连 OpenCode Go（DS、HY）、Kimi Coding、智谱、MiniMax。主机验证基线 Ubuntu 24.04.5 x64 / Z790 EAGLE AX，模拟凭据。新增目标 Windows 11 x64 / Ubuntu-24.04 WSL2 + WSLg，机器型号与系统构建号待独立实测登记，尚未替换 Linux 验收基线。Windows 首装 30 分钟和原生操控均未签收。

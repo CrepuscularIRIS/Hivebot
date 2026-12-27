@@ -1,12 +1,32 @@
-# Windows Local 1 验证记录
+# Windows Local 2 验证记录
 
 2026-12-27 · [安装教程](START-HERE.md) · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [哈希](SHA256SUMS)
 
 **可试用。Windows 真机交叉验收待做。** 无开发者密钥或日用团队数据随包分发。
 
+## Local 2 · 仓库安装与窗口交互
+
+- **更正**　旧提交 `b1ad9fc05` 的 PowerShell 用例表写错，启动循环执行 0 次。撤回此前「7 个入口均通过」的记录。修正后用计数断言防止空跑。[Windows runner](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52124963039/job/161178273101) 在 `1207e3c6c` 对 ZIP 七个和仓库两个入口各测成功和失败一次，18 次均通过。真实 cmd，模拟 wsl.exe。[脚本](../../../integrations/windows/windows-test.ps1) · [Ubuntu runner](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52124963039/job/161178273364)
+- **本地构建**　校验上游 deb，使用固定源码镜像与 npm 缓存。Ubuntu 24.04.5 x64 / Z790 EAGLE AX 从新 ZIP 构建，252 + 476 通过，0 失败，跳过 Windows kernel32 探测 1 项。DSH 核对 381 个包，空 HOME 与重启通过。六条模型路由用模拟请求。[构建、交互与升级摘要](local2.txt)
+- **升级模拟**　临时 HOME 的旧版指针、团队标记和新版构建，替换 WSLg 目录检查、系统装包、构建和最终启动，运行 install → doctor → install → rollback。识别旧版、切换、再次安装复用、回退后保留团队。自检只证明资源存在。
+- **实际交互**　Linux Xvfb 中打开新版 Electron，Playwright 在空预览点击。确认三项都可见且点击中心未被遮挡，切换聊天、动态、电脑，拖动折叠，隐藏侧栏，在 768、620、390 像素开关抽屉，收到 Hive Desk 实时画面。Chief 眼睛横向读数从 −0.585 到 +0.585，移出和减少动效已验证。未由此推断 Windows 原生窗口可控。
+
+| 检查点 | 画面 |
+|---|---|
+| 旧版问题 | [窄窗口](narrow-before.png) · [头像列](rail-before.png) |
+| Local 2 | [宽窗口](wide.png) · [头像列](rail.png) · [底部导航](narrow.png) · [抽屉](drawer.png) |
+| 眼睛随指针移动 | ![左上](look-left.png) ![右下](look-right.png) |
+
+在完成依赖安装的 Linux 测试机上，用已安装 Python Playwright 和 Xvfb 的环境执行[回放脚本](navigation_test.py)。第一个参数指向构建好的应用目录。脚本另建临时 HOME 和显示器。
+
+```bash
+python3 work/p10-product-polish/windows-local/navigation_test.py ~/.local/share/hivebot-win/current "$(mktemp -d)"
+```
+
+## Local 1 · 历史验证
+
 | 环境与方法 | 结果 | 可复核证据 |
 |---|---|---|
-| GitHub Actions，Windows runner，代码 `b1ad9fc05` | 通过。校验 ZIP，解压到带空格和 & 的目录，用 cmd 执行 7 个入口各 2 次。替身核对发行版、路径、动作和返回码 | [Windows 日志](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52115590841/job/161148332871) · [替身代码](../../../integrations/windows/windows-test.ps1) |
 | GitHub Actions，Ubuntu runner | 通过。包内容与源码一致，检查 Bash 语法、模拟密钥轮换、取消、锁与既有记录保留 | [Ubuntu 日志](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52115590841/job/161148333309) |
 | Ubuntu 24.04.5 x64，Z790 EAGLE AX，Xvfb | 真实上游 deb 构建。252 + 476 通过，0 失败，跳过 Windows kernel32 真探测 1 项。381 个 DSH 包核对通过，空 HOME 和重启通过 | [构建摘要](linux.txt) |
 | 新目录、模拟凭据、无真实模型消费 | 七名成员、五个模型、六条提供方路由、Pstack、workspace-write、电脑操控默认关闭。预览与正式团队均打开窗口 | [测试输出](linux.txt) · [分工断言](../../../integrations/windows/team.mjs) |

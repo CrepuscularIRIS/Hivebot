@@ -74,3 +74,5 @@ python -B "$p/comparison/verify.py"
 | 授权与审批 | 初始无工具，授权后仅 Nova 有四个工具，Lead 没有。试过允许添加、拒绝删除、允许完成与允许删除。撤销后新增标记未进入 DSH 请求 | [回放](agent.txt) · [完成审批](approval-done.png) · [删除审批](approval-delete.png) |
 | 手动完成 | 首次私聊请求含完成标题，无该项备注与暂存标题。成功后重启检查磁盘，待发标记已清除，记录仍在 | [回放](completed.txt) |
 | 中文窄窗 | 中文深色、390 px 宽、减弱动效，清单无横向溢出，重启后两项仍在 | [回放](zh.txt) · [界面](narrow.png) |
+
+[Bot 待办草稿 PR #145](https://github.com/CrepuscularIRIS/Hivebot/pull/145) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/145/checks) · [实现 5210525f](https://github.com/CrepuscularIRIS/Hivebot/commit/5210525f3ffd96e315469518dd9d30033f3d658f)

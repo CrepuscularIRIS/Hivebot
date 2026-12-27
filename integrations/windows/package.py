@@ -11,7 +11,7 @@ actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'previe
 
 def inputs():
     tracked = subprocess.check_output(['git','ls-files','-z','--','integrations/rakazo',
-        win+'wish', win+'*.sh', win+'keys.py',win+'seed.py',win+'team.mjs',
+        win+'wish', win+'setup.sh',win+'run.sh',win+'build.sh', win+'keys.py',win+'seed.py',win+'team.mjs',win+'navigation.py',
         win+'START-HERE.txt','LICENSE','downloads/hivebot-sand.zip']).decode().split('\0')
     files = {}
     for path in sorted(filter(None,tracked)):

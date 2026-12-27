@@ -3,6 +3,9 @@
 # 完整 UI 体验按 pack/manifest.json 拉取外部资源到本地（私用）。
 set -euo pipefail
 cd "$(dirname "$0")"
+if [[ -n "${WSL_DISTRO_NAME:-}" || -d /mnt/wslg ]]; then
+  exec /bin/bash integrations/windows/checkout.sh install
+fi
 
 say() { printf '\033[1;36m[hivebot]\033[0m %s\n' "$*"; }
 die() { printf '\033[1;31m[hivebot]\033[0m %s\n' "$*" >&2; exit 1; }

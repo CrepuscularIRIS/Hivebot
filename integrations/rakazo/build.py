@@ -288,6 +288,52 @@ const commandIcons = { monitor: MonitorIcon, folder: FolderIcon, terminal: Termi
 
 
 def patch_client(client):
+    shutil.copy(HERE / 'hover-gaze.mjs', client)
+    change(client / 'mark.js',
+           ('const PET_ZONE = ', "import { bindHoverGaze } from './hover-gaze.mjs'\nconst PET_ZONE = "),
+           ('    const zone = live || pokeable ?', """    const hoverZone = live && !image && !gaze && !pokeable
+      ? node.closest('.bt-row[data-bot-id],.bt-tile[data-bot-id],.bt-pill') : null
+    if (hoverZone) {
+      const unbind = bindHoverGaze(mark, node, hoverZone)
+      return () => { unbind(); mark.destroy() }
+    }
+    const zone = live || pokeable ?"""),
+           ('}, [awake.current, shape])', '}, [awake.current, shape, live, gaze, pokeable])'),
+           ('size, live, state, follow: gaze }) },', "size, live, state, follow: gaze || ref.current.hasAttribute('data-hive-look') }) },"))
+    change(client / 'avatar/live.js',
+           ('    mark.engine.gaze(box && { x: (pointer.x - box.left - r) / r, y: (pointer.y - box.top - box.height / 2) / r })',
+            """    // The original gaze is tuned for a large preview. Keep its spring and
+    // clamping, but cover most of the gaze range inside a small sidebar face.
+    const scale = mark.host.hasAttribute('data-hive-look') ? 2.15 : 1
+    mark.engine.gaze(box && { x: (pointer.x - box.left - r) * scale / r, y: (pointer.y - box.top - box.height / 2) * scale / r })"""))
+    # DS Bot unmounts the sidebar in Agent mode. On small screens the shell owns
+    # the drawer. Keep one selected pane across these native layout transitions.
+    change(client.parents[2] / 'app/ui/src/app.js',
+           ('import { BotReturn, TeamSidebar, YouAvatar }', """import { HiveTabs } from '../../../ds-bot/src/client/hive.js'
+import { BotReturn, TeamSidebar, YouAvatar }"""),
+           ('  const effectivePref = hooks.useSidebarPref(pref => pref)', """  const effectivePref = hooks.useSidebarPref(pref => pref)
+  const [hivePane, setHivePane] = useState('chats')
+  const [returnToTeam, setReturnToTeam] = useState(false)
+  const revealHive = () => {
+    teamSidebarActions.setPanelYield?.(false)
+    teamSidebarActions.setSidebarPref('open')
+  }
+  useEffect(() => {
+    if (!returnToTeam || inClassicMode) return
+    setReturnToTeam(false)
+    revealHive()
+  }, [returnToTeam, inClassicMode, teamSidebarActions])"""),
+           ('      actions: teamSidebarActions,', '      actions: teamSidebarActions, hivePane, setHivePane,'),
+           ("    isNarrow && !drawerOpen ? h('button', {", """    rosterReady && (inClassicMode || effectivePref === 'hidden') && !drawerOpen
+      ? h(HiveTabs, { placement: 'bar', setPane: setHivePane, reveal: () => {
+          if (!inClassicMode) return revealHive()
+          setReturnToTeam(true)
+          void Promise.resolve(actions.setSurface('bot')).catch(error => {
+            setReturnToTeam(false)
+            actions.reportError?.(error, 'surface')
+          })
+        } }) : null,
+    isNarrow && !drawerOpen ? h('button', {"""))
     # Native system dialogs may not open on Linux. Keep the in-window browser available too.
     change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
     change(client / 'settings.js', ('app?.teamWorkspaceChanged(answer.team)', "app?.teamWorkspaceChanged(answer.team)\n      window.dispatchEvent(new Event('hive-workspace'))"))
@@ -350,10 +396,21 @@ def patch_client(client):
            ('  }, [roster, updated])', '''  }, [roster, updated])
   const shelf = useShelf(allEntries,roster)
   const order = shelf.order'''),
+           ('import { frameLayout, dragColumn,', 'import { MIN_CHAT, frameLayout, dragColumn,'),
+           ("h('span', { className: 'bt-brand' }, h(BrandName))",
+            """h('span', { className: 'bt-brand', title:'Hivebot Local 2 · DS Bot' },
+          globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName))"""),
            ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
-  const [pane, setPane] = useState('chats')"""),
+  const [ownPane, setOwnPane] = useState('chats')
+  const pane = props.hivePane ?? ownPane
+  const setPane = props.setHivePane ?? setOwnPane"""),
            ('    top,\n    wideContent && roster.readOnly', '''    top,
-    wideContent && roster.ready ? h(HiveTabs, { pane, setPane }) : null,
+    roster.ready ? h(HiveTabs, { pane, setPane, placement: wideContent ? 'sidebar' : 'rail',
+      reveal: wideContent ? undefined : () => {
+        actions.setPanelYield?.(false)
+        actions.setSidebarPref?.('open')
+        actions.setLeftDrawer?.(frameSnap.viewport < frameSnap.sidebarWidth + MIN_CHAT)
+      } }) : null,
     wideContent && roster.readOnly'''),
            ('    h(\'div\', {\n      ref: listRef,', """    globalThis.dsBotApp?.rakazo ? h(Rakazo, { visible: wideContent && pane === 'rakazo', readOnly: !!roster.readOnly }) : null,
     wideContent && pane === 'local' && roster.ready ? h(LocalDesk, { actions, roster, useSessions, shelf }) : wideContent && pane === 'activity'

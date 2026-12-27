@@ -6,16 +6,21 @@ import { goalView } from './goal-model.js'
 import { progress } from './progress.mjs'
 import { waitsOf } from './inbox-summary.js'
 import { FolderMenu } from './folder-menu.js'
-import { ComputerUseIcon, FolderIcon } from './icons.js'
+import { ChatsIcon, ClockIcon, MonitorIcon, GlobeIcon, ComputerUseIcon, FolderIcon } from './icons.js'
 export { Rakazo } from './rakazo.js'
 
 const label = (en, zh) => language().startsWith('zh') ? zh : en
 
-export function HiveTabs({ pane, setPane }) {
-  const tabs = [['chats', t('Chats')], ['activity', label('Activity', '动态')]]
-  if (globalThis.dsBotApp?.localDesk) tabs.push(['local',label('Computer','电脑')])
-  if (globalThis.dsBotApp?.rakazo) tabs.push(['rakazo', 'Rakazo'])
+export function HiveTabs({ pane, setPane, placement = 'sidebar', reveal }) {
+  const tabs = [['chats', t('Chats'), ChatsIcon], ['activity', label('Activity', '动态'), ClockIcon],
+    ['local', label('Computer','电脑'), MonitorIcon]]
+  if (globalThis.dsBotApp?.rakazo) tabs.push(['rakazo', 'Rakazo', GlobeIcon])
   function choose(id) {
+    if (reveal) {
+      setPane(id)
+      reveal()
+      return
+    }
     if (id === pane) return
     const body = document.body.dataset
     if (document.startViewTransition && body.btEffects !== 'off' && body.btMotion !== 'quiet'
@@ -27,9 +32,11 @@ export function HiveTabs({ pane, setPane }) {
       transition.finished.finally(() => document.body.classList.remove('hv-changing'))
     } else setPane(id)
   }
-  return h('div', { className: 'hv-tabs', role: 'group', 'aria-label': t('Chats') },
-    tabs.map(([id, title]) => h('button', { key: id, type: 'button', 'aria-pressed': pane === id,
-      onClick: () => choose(id) }, title)))
+  return h('div', { className: 'hv-tabs', role: 'group', 'aria-label': 'Hivebot',
+    'data-hive-nav': 'local-2', 'data-placement': placement },
+    tabs.map(([id, title, Icon]) => h('button', { key: id, type: 'button', title,
+      'data-hive-pane': id, 'aria-pressed': reveal ? undefined : pane === id,
+      onClick: () => choose(id) }, reveal ? h(Icon) : null, title)))
 }
 
 // Read the same inbox and session stores as the native rows. No transcript copy.

@@ -16,6 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python integrations/windows/package.py --check
+      - run: python -B integrations/windows/navigation_test.py
       - name: Exercise Windows launchers with a mock WSL command
         if: runner.os == 'Windows'
         shell: powershell
@@ -37,7 +38,7 @@ jobs:
           python -B portal_test.py
       - run: python work/p10-product-polish/comparison/verify.py
       - run: python integrations/rakazo/engine03_test.py
-      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs
+      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs
       - run: node --check integrations/rakazo/team-routing.js
       - run: node --check integrations/rakazo/engine03/smoke.mjs
       - run: node --check work/p10-product-polish/local/cu.mjs

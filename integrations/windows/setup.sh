@@ -34,8 +34,16 @@ if [[ "$mode" == rollback ]]; then
   echo 'Application rolled back. Team data unchanged.'
   exit 0
 fi
+check_navigation(){
+  python3 -IB "$kit/integrations/windows/navigation.py" "$1"
+}
+rebuild=no
 if [[ "$mode" == install || "$mode" == update ]]; then
-  if [[ ! -x current/launch/run.sh || "$mode" == update ]]; then
+  if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! check_navigation current >/dev/null 2>&1; then
+    rebuild=yes
+    if [[ -x current/launch/run.sh ]]; then
+      echo 'Updating the desktop. Existing team, keys and preview will be kept.'
+    fi
     echo '[1/4] Ubuntu packages. sudo may ask for the Ubuntu password.'
     sudo apt-get update
     sudo apt-get install -y git curl ca-certificates patch util-linux bubblewrap xvfb xauth xdotool \
@@ -54,11 +62,13 @@ xvfb-run -a 9>&- /bin/bash -c 'xdpyinfo >/dev/null && test -S "/tmp/.X11-unix/X$
   die 'Private Xvfb socket unavailable. Check WSLg and /tmp/.X11-unix.'
 if [[ "$mode" == doctor ]]; then
   [[ -x current/launch/run.sh ]] || die 'No release yet.'
+  check_navigation current
+  if [[ -f team/.hive-ready ]]; then echo 'Default profile: Team'; else echo 'Default profile: Preview'; fi
   cat current/resources/app/hive-engine.json
   echo; echo 'PASS desktop prerequisites (no model requests)'
   exit 0
 fi
-if [[ "$mode" == update || ( "$mode" == install && ! -x current/launch/run.sh ) ]]; then
+if [[ "$rebuild" == yes ]]; then
   echo '[3/4] Fetching DS-Bot and building locally. See ~/.local/share/hivebot-win/build.log'
   scratch=$(mktemp -d "$root/build.XXXXXXXX")
   # WSL mounts the ZIP contents from NTFS. Run package installs on the Linux filesystem.
@@ -68,6 +78,7 @@ if [[ "$mode" == update || ( "$mode" == install && ! -x current/launch/run.sh ) 
     tail -20 build.log >&2
     die 'Build failed. Fix the problem and retry. The active release was not replaced.'
   fi
+  check_navigation "$scratch/app"
   release="releases/${scratch##*/}"
   mv -T "$scratch/app" "$release"
   activate "$release"
@@ -78,6 +89,9 @@ fi
 if [[ "$mode" == update ]]; then
   echo 'Updated application. Start again to use the existing profile.'
   exit 0
+fi
+if [[ "$rebuild" == no && "$mode" != keys ]]; then
+  check_navigation current || echo 'Launching the previous version. Install-Hivebot.cmd upgrades it.'
 fi
 if [[ "$mode" == install && ! -f team/.hive-ready ]]; then
   [[ ! -e team && ! -L team ]] || die 'Preserve the incomplete team folder before retrying.'

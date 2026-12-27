@@ -1,4 +1,6 @@
-Hivebot · Windows 11 x64 · WSL2 + WSLg · Local 1
+Hivebot · Windows 11 x64 · WSL2 + WSLg · Local 2
+从 Local 1 升级请完全退出应用，解压新版后双击 Install-Hivebot.cmd。原有团队、密钥和预览保留。
+侧栏展开时看左上角 Hivebot。窄窗口或隐藏侧栏时看底部的「聊天 / 动态 / 电脑」。Doctor.cmd 可核对当前安装版本。
 请先完整解压到本地目录。不要在压缩包内启动。
 首次使用 WSL，在管理员 PowerShell 执行 wsl --install -d Ubuntu-24.04
 按提示重启，在 Ubuntu 创建普通用户和密码。之后在 Windows 双击 Install-Hivebot.cmd。

@@ -3,6 +3,15 @@
 .hv-tabs button,.hv-computer,.hv-cloud button{border:0;background:transparent;color:var(--bt-ink-2);font:inherit;cursor:pointer;min-width:0;border-radius:8px;padding:7px}
 .hv-tabs button{flex:1 1 0;padding:6px 0;font-weight:500}
 .hv-tabs button[aria-pressed=true]{color:var(--bt-ink);background:var(--bt-card);box-shadow:var(--bt-seg-shadow)}
+.hv-tabs{flex:none;-webkit-app-region:no-drag}
+.hv-tabs button:hover{background:var(--bt-card);color:var(--bt-ink)}
+.hv-tabs button:focus-visible{outline:2px solid var(--bt-accent);outline-offset:-2px}
+.hv-tabs[data-placement=rail]{flex-direction:column;margin:0 0 6px;padding:2px;background:none}
+.hv-tabs[data-placement=rail] button{flex:none;flex-direction:column;gap:2px;font-size:11px;padding:4px 0}
+.hv-tabs[data-placement=bar]{order:10;align-self:center;width:min(420px,calc(100% - 24px));box-sizing:border-box;margin:4px 0 8px}
+.hv-tabs:not([data-placement=sidebar]) button{display:flex;align-items:center;justify-content:center;gap:5px;min-height:34px}
+.hv-tabs button svg{width:16px;height:16px;flex:none}
+@media(max-width:400px){.hv-tabs[data-placement=bar] button{flex-direction:column;font-size:12px;gap:3px}}
 .hv-group>strong{display:flex;align-items:center;gap:7px;color:var(--bt-ink-2);font-size:.92em;font-weight:550;padding:9px 7px}
 .hv-group>strong:before,.hv-computer span:before{content:"";background:currentColor;width:6px;height:6px;border-radius:100%}
 .hv-group[data-state="0"]>strong:before{background:var(--bt-star)}

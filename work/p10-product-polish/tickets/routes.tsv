@@ -1,0 +1,8 @@
+Exact 客户端操作	本机对应路径	证据	待核
+tickets/list	从 DS-Bot 当前群任务列表生成看板和归档视图，使用上游卡片字段	main.txt	云空间全量任务、分页与权限
+tickets/get	从群详情中按任务 ID 读取，核对最新快照	main.txt	跨设备重读、已删除响应
+tickets/comments	复用 DS-Bot 群任务备注，详情显示作者和时间	main.txt	云作者、完整历史
+tickets/create	上游表单字段转群任务，派发到原生群消息	dispatch.txt	后台独立任务与多端幂等
+tickets/move	同 ID 状态改变与条件撤销	main.txt	离线并发合并
+tickets/update	标题、说明、负责人、优先级、归档和恢复	main.txt	跨设备通知
+tickets/comment	上游输入校验，保留最近 50 条备注	main.txt	云通知和长文评论

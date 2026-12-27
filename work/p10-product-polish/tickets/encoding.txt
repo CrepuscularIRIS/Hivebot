@@ -1,0 +1,7 @@
+for line in (ticket_dir / 'routes.tsv').read_text().splitlines()[1:]:
+UnicodeDecodeError: 'charmap' codec can't decode byte 0x8d in position 17: character maps to <undefined>
+Linux after fix, LC_ALL=C PYTHONUTF8=0 PYTHONCOERCECLOCALE=0
+team-asks RPCs tracked 2
+Exact client paths 326 including additional board operations 7
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48

@@ -1,0 +1,56 @@
+.hv-ticket-entry{display:flex;align-items:center}
+.hv-activity>.hv-ticket-entry{padding:6px 10px}
+.hv-tickets{max-width:96vw;transition:width .15s ease}
+.hv-ticket-body{padding:8px 18px 18px;max-height:74vh;overflow:auto;color:var(--bt-ink);font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.hv-ticket-body p,.hv-ticket-body small,.hv-ticket-owner,.hv-ticket-empty{color:var(--bt-ink-2)}
+.hv-ticket-body [role=alert]{color:var(--bt-danger)}
+.hv-ticket-empty{text-align:center;padding:72px 0}
+.hv-ticket-bar,.hv-ticket-undo{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
+.hv-ticket-bar{margin:6px 0 14px}
+.hv-ticket-bar>.bt-send,.hv-ticket-bar>button:last-child:not(:first-child){margin-inline-start:auto}
+.hv-ticket-body .bt-send{width:auto;padding:0 16px;justify-self:end}
+.hv-ticket-body .bt-input{min-width:0;width:100%;max-width:100%;font:inherit;box-sizing:border-box}
+.hv-ticket-bar .bt-sel{width:auto;max-width:210px;cursor:pointer}
+.hv-ticket-bar>input{flex:1;min-width:100px}
+.hv-ticket-undo{margin-bottom:12px}
+.hv-ticket-lanes{display:grid;grid-template-columns:repeat(6,minmax(160px,1fr));gap:8px;overflow-x:auto;padding-bottom:8px}
+.hv-ticket-lanes section{border-radius:14px;background:var(--bt-hover);padding:8px;min-height:300px;transition:background-color .14s}
+.hv-ticket-lanes section[data-over]{outline:2px solid var(--bt-accent);outline-offset:-2px}
+.hv-ticket-lanes h3{display:flex;align-items:center;gap:7px;font-size:13px;font-weight:550;margin:4px 4px 12px}
+.hv-ticket-lanes h3 small{margin-inline-start:auto}
+.hv-ticket-lanes i{width:8px;height:8px;border-radius:50%;background:var(--bt-ink-3)}
+.hv-ticket-lanes [data-lane=doing] i{background:var(--bt-accent)}
+.hv-ticket-lanes [data-lane=done] i{background:var(--bt-success,#219565)}
+.hv-ticket-lanes [data-lane=review] i{background:#b4883b}
+.hv-ticket-lanes [data-lane=blocked] i{background:var(--bt-danger)}
+.hv-ticket-card{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:7px;padding:11px;border-radius:11px;transition:background-color .14s,box-shadow .14s}
+.hv-ticket-card[draggable=true]{cursor:grab}
+.hv-ticket-card:hover{background:var(--bt-hover)}
+.hv-ticket-lanes .hv-ticket-card{background:var(--bt-solid-main);box-shadow:0 1px 3px #0001;margin-bottom:7px}
+.hv-ticket-lanes .hv-ticket-card:hover{box-shadow:0 2px 8px #0002}
+.hv-ticket-title{color:inherit;background:none;border:0;padding:0;cursor:pointer;display:grid;gap:3px;text-align:start;font:inherit;overflow-wrap:anywhere}
+.hv-ticket-title span{font-weight:520}
+.hv-ticket-title:hover span{text-decoration:underline}
+.hv-ticket-title small{font-variant-numeric:tabular-nums}
+.hv-ticket-lanes .hv-ticket-title,.hv-ticket-lanes .hv-ticket-card>small{grid-column:1/-1}
+.hv-ticket-card strong{font-weight:500;font-size:12px}
+.hv-ticket-card [data-priority=urgent]{color:var(--bt-danger)}
+.hv-ticket-table .hv-ticket-card{grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,.5fr) minmax(116px,.7fr);border-bottom:1px solid var(--bt-line)}
+.hv-ticket-editor,.hv-ticket-editor label{display:grid;gap:8px;min-width:0}
+.hv-ticket-editor textarea{min-height:74px;padding:8px;resize:vertical}
+.hv-ticket-editor .hv-ticket-bar{align-items:end}
+.hv-ticket-editor .hv-ticket-notify{display:flex;align-items:center;color:var(--bt-ink-2)}
+.hv-ticket-note{margin:8px 0;padding:8px 10px;background:var(--bt-hover);border-radius:10px}
+@media(max-width:620px){
+.hv-ticket-body{padding:4px 12px 12px}
+.hv-ticket-lanes{display:block}
+.hv-ticket-lanes section{margin-bottom:8px;min-height:0}
+.hv-ticket-lanes section:not(:has(.hv-ticket-card)){display:none}
+.hv-ticket-table .hv-ticket-card{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hv-ticket-bar .bt-sel{max-width:100%}
+}
+@media(prefers-reduced-motion:reduce){.hv-tickets,.hv-ticket-card,.hv-ticket-lanes section{transition:none}}
+/* Keep one drop target throughout the column, including a release just
+   outside the title. Chromium can skip the final dragover on a new child. */
+.hv-ticket-lanes h3,.hv-ticket-lanes[data-dragging] section[data-over]>*{pointer-events:none}
+.hv-ticket-lanes[data-dragging] section[data-over]{background:color-mix(in srgb,var(--bt-accent) 10%,var(--bt-solid-main))}

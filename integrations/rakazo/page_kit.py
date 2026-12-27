@@ -48,6 +48,9 @@ def stage(host, checkout):
                         'apps/web/src/lib/pages/file-preview-selection.ts',
                         'apps/web/src/lib/chat/transcript-scroll.ts',
                         'apps/web/src/lib/chat/tool-activity-preference.ts',
+                        'packages/ui-web/src/hooks/use-column-drag.ts',
+                        'apps/exact/logic/board/board.ts',
+                        'apps/exact/src/board/shapes.contract',
                         'apps/web/src/lib/query/rpc.ts',
                         'apps/web/src/lib/chat/tool-activity-view.ts',
                         'apps/web/src/components/messages/ToolActivityDisclosure.tsx',
@@ -90,6 +93,8 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'ticket-drag.mjs', client / 'upstream/ticket-drag.mjs')
+            shutil.copy(dest / 'tickets.mjs', client / 'upstream/tickets.mjs')
             shutil.copy(dest / 'tool-steps.mjs', client / 'upstream/tool-steps.mjs')
             shutil.copy(dest / 'run-retry.mjs', client / 'upstream/run-retry.mjs')
             shutil.copy(dest / 'new-bot.mjs', client / 'upstream/new-bot.mjs')
@@ -123,6 +128,7 @@ def stage(host, checkout):
             'Profile: apps/web/src/lib/bots/bot-profile-patch.ts, core sliceWellFormed.\n'
             'Instructions: packages/core/src/bots/instruction-diff.ts, messages/events.ts REDACTED_MARKER, contracts bot length.\n'
             'Chat model: apps/web/src/lib/models/composer-model-picker-preference.ts normalizeComposerModelPicker.\n'
+            'Tasks: Exact board sources, ticket shape labels, priorities and statuses, ui-web useColumnDrag. Local transport.\n'
             'Team questions: contracts space link, core ask-kind and askSelection, web withSpaceHeaders and oRPC client.\n'
             'Tool steps: core messages/events.ts, routine-runs.ts, web tool-activity-view.ts and ToolActivityDisclosure.tsx.\n'
             'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'

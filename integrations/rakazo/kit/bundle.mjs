@@ -246,6 +246,27 @@ const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/c
     extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
     extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
   ].join('\n')}})
+// Exact's board accepts a transport and a bot-name lookup. Keep the actual
+// actions, legacy archive handling, labels and wire payloads from the pin.
+const boardSource=readFileSync('apps/exact/logic/board/board.ts','utf8')
+const shapes=readFileSync('apps/exact/src/board/shapes.contract','utf8')
+function choicesOf(name,expected){
+  const line=shapes.split('\n').find(s=>s.startsWith('fn '+name+'('))
+  const pairs=[...line.matchAll(/LabeledChoice\(key="([^"]+)", label="([^"]+)"\)/g)].map(m=>m.slice(1))
+  assert.deepEqual(pairs.map(x=>x[0]),expected)
+  return JSON.stringify(Object.fromEntries(pairs))
+}
+const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
+  outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
+const tickets=await build({...common,format:'esm',platform:'neutral',target:'es2020',outfile:file('tickets.mjs'),
+  stdin:{loader:'ts',contents:[
+    'export const statuses='+choicesOf('ticketStatuses',['todo','doing','review','blocked','done','closed']),
+    'export const priorities='+choicesOf('ticketPriorities',['low','normal','high','urgent']),
+    'export function board(rpc,chatName,isGone){',
+    'const Refusal=Error,reply=work=>work()',
+    boardSource.slice(boardSource.indexOf('type Card =')).replace('export const boardSources:', 'const boardSources:'),
+    'return { ...boardSources, card }}',
+  ].join('\n')}})
 const teamKit=await build({...common,format:'esm',platform:'node',target:'node22',outfile:file('team-kit.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     'export {createORPCClient} from "@orpc/client"',
@@ -293,7 +314,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

@@ -1,0 +1,9 @@
+test_binary_roundtrip_and_exclusive_control (__main__.PortalTest.test_binary_roundtrip_and_exclusive_control) ... ok
+test_host_and_origin (__main__.PortalTest.test_host_and_origin) ... ok
+test_only_frontend_files (__main__.PortalTest.test_only_frontend_files) ... ok
+test_reject_before_dial (__main__.PortalTest.test_reject_before_dial) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.075s
+
+OK

@@ -18,6 +18,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 24
+      - name: Check the SSH demo portal with a private test socket
+        if: runner.os == 'Linux'
+        working-directory: integrations/rakazo/demo
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          python -m pip install --only-binary=:all: -r requirements.txt
+          python -B portal_test.py
       - run: python work/p10-product-polish/comparison/verify.py
       - run: python integrations/rakazo/engine03_test.py
       - run: node --check integrations/rakazo/engine03/smoke.mjs

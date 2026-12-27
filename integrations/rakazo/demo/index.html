@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<title>Hivebot · Linux 演示桌面</title>
+<style>
+  body {margin:0;font:15px system-ui;color:#322f2a;background:#f7f6f2}
+  main {height:100vh;display:grid;place-items:center}
+  form {max-width:420px;padding:32px;background:white;border-radius:18px;border:1px solid #deddd9}
+  h1 {font-size:24px} p {color:#64635e;line-height:1.7}
+  input,button {font:inherit;padding:12px;border-radius:8px;border:1px solid #ccc;box-sizing:border-box;width:100%}
+  button {margin-top:12px;cursor:pointer;background:#292823;color:white}
+  #view {width:100vw;height:100vh}
+</style>
+<main>
+<form>
+  <small>HIVEBOT　 /　DS-BOT　 +　 DSH</small>
+  <h1>连接 Linux 演示桌面</h1>
+  <p>请确认 SSH 隧道已连接，再输入服务器本次启动生成的访问码。仅供桌面操作，模型密钥请在应用中单独设置。</p>
+  <input type="password" autofocus autocomplete="off" aria-label="访问码" required placeholder="访问码">
+  <button>进入桌面</button>
+  <p role="status"></p>
+</form>
+<div hidden id="view"></div>
+</main>
+<script type="module">
+import RFB from './core/rfb.js';
+const form = document.querySelector('form'), view = document.querySelector('#view');
+const button = form.querySelector('button'), input = form.querySelector('input');
+form.onsubmit = event => {
+  event.preventDefault();
+  button.disabled = true;
+  const socket = new WebSocket('ws://' + location.host + '/desk');
+  socket.binaryType = 'arraybuffer';
+  socket.addEventListener('close', e => {
+    view.hidden = true;
+    form.hidden = button.disabled = false;
+    form.querySelector('[role=status]').textContent = e.code === 1008 ? '访问码无效，请重新输入。'
+        : e.code === 1013 ? '桌面正在使用中，请先断开原连接。' : '已断开，请检查隧道和服务后重新连接。';
+    input.focus();
+  });
+  socket.onopen = () => {
+    socket.send(input.value.trim());
+    input.value = '';
+    form.hidden = true;
+    view.hidden = false;
+    const desk = new RFB(view, socket);
+    desk.scaleViewport = true;
+    desk.background = '#262624';
+    desk.addEventListener('connect', () => desk.focus());
+  };
+};
+</script>
+</html>

@@ -1,0 +1,12 @@
+Hivebot demo.1 • 2026-12-27T05:42:20Z
+Windows 11 10.0.26200.9974 / Chrome for Testing 159.0.8154.112 / OpenSSH
+Guest RTC pinned to VM fixture 2026-11-25. Disposable overlay only.
+Dedicated OpenSSH server: accepted Windows public key
+HTTP listen 127.0.0.1:16080
+SSH forwarded desktop connection established
+x11vnc network namespace separate
+x11vnc namespace TCP listeners 0
+access-code mode 600
+board.json identical after server restart
+d2f2b57d48693d41563704d5f82664f2c63f77a53b712e13b572cb6e0ec83cca
+stop.sh removed access code and PID

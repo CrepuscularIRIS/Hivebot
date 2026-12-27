@@ -1,6 +1,10 @@
 # PLAN · p10-product-polish
 
-### 2026-12-26 · 当前唯一目标
+### 2026-12-27 · v0.4.15-demo.1
+
+[Windows 远程操作 Linux](demo-release/README.md) · [验证记录](demo-release/TEST.md) · [移至后续](demo-release/TODO.md)。本次发布优先基础展示。沿用 #156 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Pstack v1、Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。Linux 主机为 Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX / i9-14900K。原回放网关 litellm/ui-replay 本轮未启用，空用户资料、无模型、无密钥。另加 Windows 11 10.0.26200.9974 QEMU q35 x64 来宾作为操作端，Chrome for Testing 159.0.8154.112、OpenSSH、noVNC 1.7.0、aiohttp 3.14.5。未变更应用基座。
+
+### 2026-12-26 · 全量目标归档
 
 [Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
 

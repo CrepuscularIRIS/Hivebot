@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装和两分钟插件演示](work/p10-product-polish/plugin-market/README.md)。打开「设置 → 插件 → 插件市场」，搜索 `hello`，预览并安装示例。新增技能和连接器默认不分配给 Bot。DS-Bot 提供插件页面和共享能力，Hivebot 接入 Rakazo 的目录和预览。离线示例无需密钥，公开目录仅在手动加载时访问 GitHub。使用模型时请填写自己的密钥。
+**Linux 当前试用版**　[安装与技能搜索演示](work/p10-product-polish/skill-directory/README.md)。在「设置 → 插件 → 插件市场 → 技能」勾选「搜索 skills.sh」后，搜索词会发到公开目录，切换分类即关闭。先核对仓库和文件清单，再决定是否安装。Hivebot 接入 Rakazo 的搜索与解析，DS-Bot 负责成员分配，DSH 读取技能参考文件。
+
+[两分钟离线插件演示](work/p10-product-polish/plugin-market/README.md)。打开「设置 → 插件 → 插件市场」，搜索 `hello`，预览并安装示例。新增技能和连接器默认不分配给 Bot。DS-Bot 提供插件页面和共享能力，Hivebot 接入 Rakazo 的目录和预览。离线示例无需密钥，公开目录仅在手动加载时访问 GitHub。使用模型时请填写自己的密钥。
 
 [私聊审批演示](work/p10-product-polish/tool-approval/README.md)。Bot 申请使用 MCP 服务时，在聊天卡片点「查看工具」，测试可信服务并勾选需要的工具。连接后，空闲的 Bot 会继续原任务。「暂不连接」只结束申请。点「设置 → 工具 → 能力 → 按 Bot 查看工具权限」核对各成员权限。DS-Bot 提供会话与共享能力，Hivebot 将 Rakazo 的授权流程接入 DSH，保留原生的命令批准。
 

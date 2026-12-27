@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [团队账号](work/p10-product-polish/team-auth/README.md)新增按服务配置注册、邮箱验证提示和申请重设邮件。已有账号的密码登录不依赖新接口。
+
 - [服务端模板](work/p10-product-polish/template-share/README.md)支持核对草稿、申请上架、审核与下架、在目标空间创建暂停的副本和停止分享。修复使用列表中的空指令导致指纹不符，以及技能解析器在桌面加载失败的问题。
 
 - [Computer Use 连续操作保护](work/p10-product-polish/visual-loop/README.md)可识别重复聚焦和点击，沿用 DS-Bot 操作时间线显示拦截原因。没有增加截图请求。

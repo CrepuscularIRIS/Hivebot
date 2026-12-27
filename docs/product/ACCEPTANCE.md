@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[团队账号](../../work/p10-product-polish/team-auth/README.md) · DS-Bot 设置页，Hivebot 提供表单和提交前核对，Rakazo 处理账号和验证。Linux 三次空环境桌面验证了开放注册、重复注册和验证后登录。过期、重用和旧会话失效通过服务端接口验证。真实邮箱、浏览器页面、Windows 和独立签字待验。
+
 [服务端模板](../../work/p10-product-polish/template-share/README.md) · DS-Bot 提供设置页，Hivebot 负责预览与二次确认，Rakazo 服务负责账号和数据。Linux 临时 PostgreSQL 原版 11 例、新增 2 例通过。三账号实走提交、批准、创建和撤回。创建副本保留一条暂停任务。Windows、跨端同步、外部部署和独立签字待核。
 
 [Computer Use 连续操作保护](../../work/p10-product-polish/visual-loop/README.md) · DS-Bot 提供控制和审批，DSH 执行并提供已授权画面，Hivebot 判断重复与显示原因。隔离 Linux 的真实驱动分别拦下第 4 次相同点击和聚焦，换目标后各导出 1 份。脚本模型与审批，缺帧、其他平台及真实模型待核。

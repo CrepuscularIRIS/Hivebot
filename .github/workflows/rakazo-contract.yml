@@ -177,6 +177,7 @@ jobs:
       - run: node --check integrations/rakazo/team-templates.js
       - run: node --check integrations/rakazo/team-templates.mjs
       - run: python -m py_compile work/p10-product-polish/template-share/bridge.py work/p10-product-polish/template-share/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-auth/desktop.py
       - run: node --check integrations/rakazo/team-members.js
       - run: node --check integrations/rakazo/team-vault.js
       - run: node --test integrations/rakazo/visual-loop.test.mjs
@@ -353,6 +354,7 @@ jobs:
           node work/p10-product-polish/team-board/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/team-members/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/template-share/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-auth/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/organization-vault/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/organization/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tool-steps/verify.mjs "$out/upstream/page-kit"

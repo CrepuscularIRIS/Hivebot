@@ -3865,3 +3865,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 16 轮复核 · bf1d40eb1 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52172570843)。公开安装包、旧检出快进和新克隆均核对 306 项。
 
 2026-12-27 · PR #164 第 17 轮 · [服务端模板](p10-product-polish/template-share/README.md)。保留 Local 3 基线。修复列表指令为空和 YAML 加载失败，组装包空 HOME 与重启通过。临时 PostgreSQL 522 个迁移，原版 11 例和新增 2 例通过，含 Linux 三账号 46 次原生点击、撤回后副本与暂停状态检查。Windows 包 308 项，模拟升级回退通过。71 项有局部证据，17 项待核，Windows 真机与外组签字未完成。
+
+2026-12-27 · PR #164 第 17 轮复核 · 666f075a1 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52176247229)。[公开 ZIP 与两种检出](p10-product-polish/template-share/public.txt)核对 308 项。三次演示 95、98、102 秒，日志和截图哈希通过。外层进程退出后单独启动 20 轮，143.70 秒，重启后群和文档均在。回环模型及脚本审批。
+
+2026-12-27 · PR #164 第 18 轮 · [团队账号](p10-product-polish/team-auth/README.md)。原基线不变，新增注册和邮件重设申请。Linux 构建、空 HOME 与重启通过，三次独立桌面 26 次点击。临时服务和内存邮件测试验证重复注册、验证后登录、过期拒绝和重设后旧会话失效。真实投递、浏览器页面、Windows 及独立签字待核。73 项有局部证据，15 项待核。

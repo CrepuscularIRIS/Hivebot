@@ -1,5 +1,7 @@
 # 在同一 Rakazo 服务分享 Bot 模板
 
+666f075a1 补充复验 · [匿名下载与两种检出](public.txt) · [三次计时演示](timing.txt) · [20 轮派工与重启](soak.txt) · [CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52176247229)。演示和派工使用回环模型与脚本审批。
+
 Local 3 集成分支 · 第 17 轮 · 2026-12-27
 
 DS-Bot 提供设置界面。Hivebot 新增服务端模板入口、草稿核对、写入确认和结果回读。Rakazo 服务负责账号、空间、审核、上架和创建。**批准后，该服务所有用户都能看到模板**，包括其他空间的用户。仅用测试账号和可公开的示例。只在本机使用 Hivebot 时，无需登录，可继续使用[本地内置模板](../bot-templates/README.md)。

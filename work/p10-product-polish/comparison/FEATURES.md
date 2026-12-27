@@ -15,8 +15,8 @@
 | local-server | M5 | 本机服务启停、忙碌保护、端口替换、手动重启保留文字草稿。退出后常驻、连续冲突和跨平台待核 | 部分 | ../local-server/README.md |
 | phone-server-pairing | M5 | 桌面扫码、链接、过期拒绝、单台与全部撤销，隔离 LAN 与 HTTPS 实连。实体手机确认、跨机网络与移动登录待验 | 部分 | ../phone-pairing/README.md |
 | sign-in-other | M5 | 分测社交登录、通行密钥和 SSO 的成功、取消、重试 | 待核 | — |
-| sign-up | M5 | 注册、重复账号、验证后首次进入 | 待核 | — |
-| password-reset | M5 | 重设链接过期提示、重设后旧会话处理 | 待核 | — |
+| sign-up | M5 | 开放注册、重复账号、验证后首次进入已测。真实投递与跨端验证待核 | 部分 | ../team-auth/README.md |
+| password-reset | M5 | 重设申请、过期与重用拒绝、旧会话失效已测。浏览器过期提示待核 | 部分 | ../team-auth/README.md |
 | onboarding | M1 | 首次进入、问卷、配置模型、创建首位成员、跳过后可继续 | 部分 | ../first-run/README.md |
 | invites | M5 | 共享空间预览、兑换、重复打开、过期与撤权已测。另测组织邀请与撤销，真实邮件待核 | 部分 | ../team-members/README.md |
 | referral | M7 | 复制推荐链接、跨账号归属、奖励只记一次 | 待核 | — |

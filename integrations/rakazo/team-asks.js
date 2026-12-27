@@ -16,6 +16,13 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 
 function problem(code){
   return templateError(code) || orgError(code) || ({
+    entryRead:l('Server options unavailable or changed. Check the server and reopen account options.','服务选项不可用或已变化，请核对服务并重新打开账号选项。'),
+    entryMismatch:l('Passwords do not match. Enter both again.','两次输入的密码不一致，请重新填写。'),
+    entryVerify:l('Verify your email before signing in.','请先验证邮箱，再登录。'),
+    entryRate:l('Too many requests. Try again later.','请求过于频繁，请稍后重试。'),
+    entryUnknown:l('Result uncertain. Check your email or try signing in before submitting again.','结果未确认。再次提交前请检查邮箱或尝试登录。'),
+    entryClosed:l('Registration is restricted on this server.','此服务限制注册，请联系服务管理员。'),
+    entryRejected:l('Check the email and password requirements. If already registered, sign in.','请检查邮箱和密码要求。已有账号请直接登录。'),
     inviteLink:l('Paste an exact invitation link from this server.','请粘贴当前服务的完整空间邀请链接。'),
     inviteGone:l('Link invalid, expired or already used. Ask the owner for a new link.','链接无效、已过期或已被使用，请向所有者索取新链接。'),
     spaceAccess:l('Space unavailable or permission denied. Check membership and email verification.','空间不可用或权限不足，请核对成员身份和邮箱验证状态。'),
@@ -76,6 +83,7 @@ function TeamDialog({onExit}){
   const lock=useRef(false)
   const revision=useRef(0)
   const [origin,setOrigin]=useState('')
+  const [entry,setEntry]=useState(null)
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
   const [members,setMembers]=useState(false)
@@ -102,6 +110,7 @@ function TeamDialog({onExit}){
     active.current=null
     setMembers(false)
     setBoard(false)
+    setEntry(null)
     setReady(false)
     setOpened(false)
     setAccount('')
@@ -133,6 +142,12 @@ function TeamDialog({onExit}){
     setBusy(false)
     if(silent && revision.current!==turn && !result.closed)return
     if(result.error){
+      if(['accountOptions','register','recover'].includes(op)){
+        setEntry(null)
+        if(result.closed)reset()
+        setError(['network','invalid'].includes(result.error)?(op==='accountOptions'?'entryRead':'entryUnknown'):result.error)
+        return
+      }
       if(op==='templates' && !result.closed){
         setData(null)
         setError(['invalid','network','stale'].includes(result.error)?(extra.mode==='apply'?'tplUnknown':'tplRead'):result.error)
@@ -165,7 +180,10 @@ function TeamDialog({onExit}){
       active.current=result.id
       setOrigin(result.origin)
       setReady(true)
-    }else if(op==='login'){
+    }else if(result.options || result.notice && ['recover','register'].includes(op)){
+      setEntry(result.options||{notice:result.notice})
+    }else if(op==='login'||op==='register'){
+      setEntry(null)
       setAccount(result.email)
     }else if(op==='close'){
       reset()
@@ -235,6 +253,42 @@ function TeamDialog({onExit}){
       required:true,disabled:busy,autoComplete:'off',spellCheck:false,...options,
     }))
   }
+  function submitEntry(e){
+    e.preventDefault()
+    const fields=e.currentTarget.elements
+    if(entry.mode==='recover')return void perform('recover',{email,ticket:entry.ticket})
+    const password=fields.secret.value
+    const match=password===fields.again.value
+    fields.secret.value=fields.again.value=''
+    if(!match)return setError('entryMismatch')
+    void perform('register',{ticket:entry.ticket,email,password,name:fields.display.value})
+  }
+  const back=()=>{setEntry(null);setError('')}
+  const options=entry && h('div',{className:'hv-team-entry'},
+    entry.mode?h('form',{onSubmit:submitEntry,autoComplete:'off'},
+      entry.mode==='register' && input(l('Display name','显示名称'),undefined,null,{name:'display',maxLength:100}),
+      input(l('Email','邮箱'),email,setEmail,{type:'email',maxLength:320}),
+      entry.mode==='register' && input(l('New password (8–128 characters)','新密码（8–128 个字符）'),undefined,null,
+        {type:'password',name:'secret',minLength:8,maxLength:128,autoComplete:'new-password'}),
+      entry.mode==='register' && input(l('Repeat password','再次输入密码'),undefined,null,
+        {type:'password',name:'again',maxLength:128,autoComplete:'new-password'}),
+      h('p',null,entry.mode==='register'?
+        l('Create an account on the server shown above. Use a unique password.','将在上方服务创建账号，请使用独立密码。'):
+        l('Ask this server for a reset email. Follow its link in your browser. Never paste the link in chat.',
+          '向上方服务申请重设邮件。请在浏览器打开邮件链接，不要把链接粘贴到聊天里。')),
+      h('div',{className:'hv-team-controls'},button(l('Cancel','取消'),back,busy),
+        button(entry.mode==='register'?l('Create account','创建账号'):l('Send reset email','发送重设邮件'),null,busy,true))):
+      h('div',null,
+        entry.notice?h('p',{role:'status'},entry.notice==='verification'?
+          l('Check your inbox for a verification link. If already registered, sign in.','请查收验证邮件。已有账号可直接登录。'):
+          l('If the account can receive a reset email, follow its link. Request another if it expires. Sign in again after resetting.',
+            '如果账号可以接收重设邮件，请按邮件链接操作。链接过期请重新申请。重设后请重新登录。')):
+          h('p',null,[!entry.register && l('Registration unavailable.','此服务未开放注册。'),
+            !entry.recover && l('Email recovery unavailable here. Check the server website.','此处不支持邮箱重设，请查阅服务官网。')].filter(Boolean).join(' ')),
+        h('div',{className:'hv-team-controls'},
+          button(l('Back to sign in','返回登录'),back,busy),
+          entry.register && button(l('Register','注册'),()=>setEntry({...entry,mode:'register'}),busy),
+          entry.recover && button(l('Forgot password','忘记密码'),()=>setEntry({...entry,mode:'recover'}),busy))))
   const form=h('form',{onSubmit:submit,autoComplete:'off'},
     !ready ? input(l('Rakazo server','Rakazo 服务地址'),origin,setOrigin,{ref:field,placeholder:'https://team.example.org'})
       : !account ? [
@@ -246,6 +300,7 @@ function TeamDialog({onExit}){
         },{ref:field,placeholder:origin+(board?'/app/dashboard?space=…':'/app/c/…?space=…')}),
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
+      ready && !account && button(l('Register or reset password','注册或重设密码'),()=>perform('accountOptions'),busy),
       account && button(l('Server templates','服务端模板'),()=>{
         revision.current++
         setOpened(false);setData(null);setError('');setLink('');setMembers('templates')
@@ -288,7 +343,7 @@ function TeamDialog({onExit}){
             '请先核对上方地址，再输入自己的 Rakazo 账号和密码。关闭窗口会退出登录。')),
       members?h('div',{className:'hv-team-controls'},
         button(l('Sign out','退出登录'),()=>perform('close'),busy),
-        button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):form,
+        button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):(options||form),
       error && h('p',{role:'alert'},problem(error)),
       members && h(libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
       data?.items && h(Board,{data,perform,busy,link}),

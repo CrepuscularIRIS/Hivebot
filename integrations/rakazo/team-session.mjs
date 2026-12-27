@@ -88,6 +88,16 @@ async function send(state,path,body,headers,closing=false) {
     credentials:'include',redirect:'error',cache:'no-store',
     signal:closing ? signal : AbortSignal.any([state.abort.signal,signal]),
   })
+  if(!response.ok && ['/api/auth/sign-up/email','/api/auth/request-password-reset','/api/auth/sign-in/email'].includes(path)){
+    let code
+    try{code=JSON.parse((await responseBytes(response,16384)).toString()).code}catch{}
+    if(code==='EMAIL_NOT_VERIFIED')throw new Issue('entryVerify')
+    if(response.status===429)throw new Issue('entryRate')
+    if(path==='/api/auth/sign-in/email')throw new Issue(response.status>=500?'network':'auth')
+    if(response.status>=500)throw new Issue('entryUnknown')
+    if(code==='REGISTRATION_CLOSED'||code==='EMAIL_NOT_ALLOWED')throw new Issue('entryClosed')
+    throw new Issue('entryRejected')
+  }
   requireThat(response.status!==401,'auth')
   if(path.startsWith('/rpc/bots/') && !response.ok){
     await response.body?.cancel().catch(()=>{})
@@ -444,7 +454,58 @@ async function manageSpace(state,req){
   return next
 }
 
+// Only the options screen asks for capabilities. Existing sign-in does not
+// depend on this API. No email link or provider redirect is consumed here.
+async function accountOptions(state,req){
+  requireThat(!state.attempted && !state.user,'closed')
+  const previous=state.entry
+  state.entry=null
+  const caps=await (await send(state,'/api/auth/capabilities')).json()
+  requireThat(typeof caps?.passwordAuth==='boolean' &&
+    (caps.registrationOpen===undefined || typeof caps.registrationOpen==='boolean'),'entryRead')
+  const register=caps.passwordAuth && caps.registrationOpen!==false && !caps.firstAccountSetup
+  const recover=caps.passwordAuth && caps.passwordReset===true &&
+    caps.resetUrl===state.origin+'/reset-password'
+  if(req.op==='accountOptions'){
+    const ticket=randomUUID()
+    state.entry={ticket,register,recover}
+    return {options:{ticket,register,recover}}
+  }
+  requireThat(previous && req.ticket===previous.ticket && previous.register===register &&
+    previous.recover===recover && text(req.email,320),'entryRead')
+  const email=req.email.trim()
+  if(req.op==='recover'){
+    requireThat(recover,'entryRead')
+    const result=await (await send(state,'/api/auth/request-password-reset',
+      JSON.stringify({email,redirectTo:caps.resetUrl}))).json()
+    requireThat(result?.status===true,'entryUnknown')
+    return {notice:'recovery'}
+  }
+  requireThat(register && req.op==='register' && text(req.name,100) &&
+    typeof req.password==='string' && req.password.length>=8 && req.password.length<=128,'entryRead')
+  state.attempted=true
+  const result=await (await send(state,'/api/auth/sign-up/email',
+    JSON.stringify({email,name:req.name.trim(),password:req.password}))).json()
+  if(result?.token===null){
+    // Some servers deliberately return this for both new and existing users.
+    await state.jar.clearStorageData()
+    state.attempted=false
+    return {notice:'verification'}
+  }
+  requireThat(text(result?.user?.id) && text(result?.token,8192),'entryUnknown')
+  return confirmAccount(state,result,email,'entryUnknown')
+}
+
+async function confirmAccount(state,account,email,code){
+  const session=await (await send(state,'/api/auth/get-session')).json()
+  requireThat(text(session?.user?.id) && session.user.id===account?.user?.id &&
+    session.user.email?.toLowerCase()===email.trim().toLowerCase(),code)
+  state.user=session.user.id
+  return {email:session.user.email}
+}
+
 async function perform(state,req) {
+  if(['accountOptions','register','recover'].includes(req.op))return accountOptions(state,req)
   if (req.op==='login') {
     requireThat(!state.attempted && text(req.email,320) && typeof req.password==='string' &&
       req.password.length && req.password.length<=4096,'invalid')
@@ -452,12 +513,7 @@ async function perform(state,req) {
     const login=await send(state,'/api/auth/sign-in/email',JSON.stringify({
       email:req.email.trim(),password:req.password,rememberMe:false,
     }))
-    const account=await login.json()
-    const session=await (await send(state,'/api/auth/get-session')).json()
-    requireThat(text(session?.user?.id) && session.user.id===account?.user?.id &&
-      session.user.email?.toLowerCase()===req.email.trim().toLowerCase(),'auth')
-    state.user=session.user.id
-    return {email:session.user.email}
+    return confirmAccount(state,await login.json(),req.email,'auth')
   }
   requireThat(state.user,'auth')
   const previous=state.library
@@ -533,7 +589,7 @@ export async function dispatchTeam(sender,req,session,pickAudit) {
       if (req.op==='reviewOrg' && state.org && ['orgInput','orgDomain'].includes(code))
         return {error:code,keepDraft:true}
       state.org=state.board=state.roster=state.invitation=null
-      if (req.op==='login' || code==='auth') {
+      if (req.op==='login' || req.op==='register' && state.attempted || code==='auth') {
         await close(sender,state)
         return {error:code,closed:true}
       }

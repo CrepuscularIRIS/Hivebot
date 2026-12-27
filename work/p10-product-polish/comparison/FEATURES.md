@@ -145,7 +145,7 @@
 | usage | M7 | 分成员用量、时间范围、上限与明细一致 | 部分 | ../usage-routes/README.md |
 | billing | M7 | 测试环境套餐、购买、取消、退款、回调重放不重复记账 | 待核 | — |
 | wallet | M7 | 测试钱包连接、限额拒绝、断开和账单一致 | 待核 | — |
-| organization | M7 | 创建、改名、成员权限、邀请、域名、预算、策略和集成统计已联测。删除、凭据和审计待核 | 部分 | ../organization/README.md |
+| organization | M7 | 组织生命周期、权限、邀请、域名、预算、策略、集成、共享登录和审计已局部联测。真实身份与跨端待核 | 部分 | ../organization-vault/README.md |
 | admin | M7 | 服务管理员授权、越权拒绝、配置变更与审计 | 待核 | — |
 
 ## Platform

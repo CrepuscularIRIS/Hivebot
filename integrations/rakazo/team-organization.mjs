@@ -1,9 +1,9 @@
-// Only inventory binds a space, taken from fresh organization membership. Links and review tickets
+// Scoped routes use the space from fresh organization membership. Links and review tickets
 // are bound to this window's authenticated session, not stored in the profile.
 import {randomUUID} from 'node:crypto'
 
 const routes=new Set([
-  'list','create','rename','setPolicy','integrations','members/list','members/setRole','members/remove',
+  'list','create','rename','remove','setPolicy','integrations','members/list','members/setRole','members/remove',
   'members/setBudget','members/addAllowedDomain','members/removeAllowedDomain',
   'invitations/create','invitations/createMany','invitations/preview',
   'invitations/accept','invitations/cancel',
@@ -18,7 +18,7 @@ const validDomain=value=>typeof value==='string' && value.length<=200 && value.i
   value.split('.').every(part=>/^[a-z0-9][a-z0-9-]{0,62}$/.test(part) && !part.endsWith('-'))
 const same=(left,right)=>JSON.stringify(left)===JSON.stringify(right)
 
-export async function organization(state,req,rpcFor,check,text){
+export async function organization(state,req,rpcFor,check,text,downloadAudit){
   const previous=state.org
   state.org=null
   const api=rpcFor(state,{space:null},routes).organizations
@@ -87,7 +87,10 @@ export async function organization(state,req,rpcFor,check,text){
       return {id:i.id,email:i.email,expiresAt:i.expiresAt}
     }) : []
     check(new Set(pending.map(i=>i.id)).size===pending.length,'invalid')
-    const org={organizationId,name,role,manage,members,domains}
+    const otherOwner=list.organizations.some(o=>o.id!==organizationId && o.role==='owner')
+    const deleteBlock=role!=='owner'?'owner':!otherOwner?'last':
+      members.some(m=>!m.self && !m.guest)?'members':null
+    const org={organizationId,name,role,manage,members,domains,deleteBlock}
     if(manage && selected.policy){
       check(policyKeys.every(k=>typeof selected.policy[k]==='boolean'),'invalid')
       org.policy=Object.fromEntries(policyKeys.map(k=>[k,selected.policy[k]]))
@@ -97,7 +100,7 @@ export async function organization(state,req,rpcFor,check,text){
     const space=selected.defaultSpaceId
     const active=text(space) && selected.spaceIds.includes(space) && Array.isArray(selected.pausedSpaceIds??[]) &&
       !selected.pausedSpaceIds?.includes(space)
-    const snapshot={org,pending,inventorySpace:manage && active?space:null}
+    const snapshot={org,pending,auditSpace:active?space:null,spaces:[...selected.spaceIds].sort(),inventorySpace:manage && active?space:null}
     const ticket=same(snapshot,previous?.snapshot)?previous.ticket:randomUUID()
     const invitations=pending.map(({email,expiresAt},index)=>({email,expiresAt,index}))
     const displayed=members.map(person=>usage.has(person.userId)
@@ -142,6 +145,16 @@ export async function organization(state,req,rpcFor,check,text){
   const {organizationId}=org
   const current=await load(organizationId)
   check(current.ticket===previous.ticket,'orgChanged')
+  if(['openAudit','moreAudit','filterAudit','exportAudit'].includes(req.op)){
+    const {audit}=await import('./team-audit.mjs')
+    return audit(state,previous,req,rpcFor,check,text,load,downloadAudit)
+  }
+  check(!previous.audit,'orgChanged')
+  if(['openVault','refreshVault','reviewVault','applyVault'].includes(req.op)){
+    const {vault}=await import('./team-vault.mjs')
+    return vault(state,previous,req,rpcFor,check,text)
+  }
+  check(!previous.vault,'orgChanged')
   if(req.op==='orgLink'){
     check(org.manage && Number.isSafeInteger(req.index) && pending[req.index],'orgAccess')
     return {...show(current),link:{index:req.index,url:state.origin+'/join/'+pending[req.index].id}}
@@ -154,6 +167,11 @@ export async function organization(state,req,rpcFor,check,text){
     const review={action,name:current.view.choices.find(c=>c.value===organizationId).label}
     check(org.manage || action==='create','orgAccess')
     switch(action){
+      case 'deleteOrganization':
+        check(org.deleteBlock===null,'orgAccess')
+        review.confirm=command.confirm=org.name
+        review.guests=org.members.filter(m=>m.guest).length
+        break
       case 'policy':
         check(policyKeys.includes(req.key) && typeof org.policy?.[req.key]==='boolean','orgAccess')
         command.key=review.key=req.key
@@ -227,6 +245,15 @@ export async function organization(state,req,rpcFor,check,text){
   const member={organizationId,userId:cmd.userId}
   let ack,notice
   switch(cmd.action){
+    case 'deleteOrganization': {
+      check(org.deleteBlock===null && org.role==='owner' && req.confirm===cmd.confirm &&
+        req.organizationId===organizationId,'orgChanged')
+      const result=await api.remove({organizationId})
+      check(result?.ok===true && text(result.activeSpaceId),'invalid')
+      const after=await load(null,result.activeSpaceId)
+      check(!after.view.choices.some(c=>c.value===organizationId),'invalid')
+      return show(after,{deleted:true})
+    }
     case 'create': {
       const created=await api.create({name:cmd.name})
       check(text(created?.id) && created.name===cmd.name,'invalid')

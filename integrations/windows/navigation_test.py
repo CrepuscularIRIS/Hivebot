@@ -38,10 +38,10 @@ class Navigation(unittest.TestCase):
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
-            settings='hv-org-tabs hv-org-usage teamQuestions'
+            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
-            active.write_text('hv-org-tabs')
+            active.write_text('hv-org-tabs hv-org-usage teamQuestions')
             with self.assertRaisesRegex(ValueError,'organization settings'):
                 verify(install)
             active.write_text(settings)
@@ -50,7 +50,13 @@ class Navigation(unittest.TestCase):
             bridge.write_text('api.setPolicy')
             with self.assertRaisesRegex(ValueError,'desktop bridge'):
                 verify(install)
-            bridge.write_text('api.setPolicy missingTokens')
+            bridge.write_text('api.setPolicy missingTokens ./team-vault.mjs ./team-audit.mjs')
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            (src/'team-vault.mjs').write_text('expectedBotIds api.revokeSession')
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            (src/'team-audit.mjs').write_text('/rpc/audit/events')
             host = app/'node_modules/ds-bot/src/host'
             (host/'connectors').mkdir(parents=True)
             (host/'secrets.js').write_text('body.createOnly')

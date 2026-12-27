@@ -35,6 +35,8 @@
 
 复核时在仓库根目录运行 `python3 work/p10-product-polish/comparison/verify.py`。另在空临时目录复制 [contracts.cjs](../rakazo/contracts.cjs)，安装 TypeScript 5.9.3，执行 `node contracts.cjs <Rakazo-6e903f5-目录>`，按第一列与[固定接口表](../rakazo/rpc.tsv)比较。工具输出为脚本同目录的 `rpc.tsv`，勿覆盖旧表。
 
+第 15 轮补测组织删除、七个共享登录接口和审计查询与导出。[24 个组织接口](../organization/routes.tsv)都有局部证据，D15 移动端组织动态仍待验。没有新增整项通过。
+
 ## 基础 · 37 项，部分 37，待核 0
 
 **进入团队与导航（8）**　核对干净安装、侧栏三入口、搜索返回、置顶、未读状态及重启。
@@ -79,7 +81,7 @@
 
 **云账号和组织运营（14）**　当前以自备密钥、本地工作区为目标。暂缓仿制托管平台；现有隐私与审批保护继续保留。
 
-[sign-in-password](../team-asks/README.md) · [server-address](../team-asks/README.md) · **sign-in-other（待核）** · **sign-up（待核）** · **password-reset（待核）** · [invites](../team-members/README.md) · **referral（待核）** · **account（待核）** · [space-settings](../team-members/README.md) · **ai-data-sharing（待核）** · **billing（待核）** · **wallet（待核）** · [organization](../organization/README.md) · **admin（待核）**
+[sign-in-password](../team-asks/README.md) · [server-address](../team-asks/README.md) · **sign-in-other（待核）** · **sign-up（待核）** · **password-reset（待核）** · [invites](../team-members/README.md) · **referral（待核）** · **account（待核）** · [space-settings](../team-members/README.md) · **ai-data-sharing（待核）** · **billing（待核）** · **wallet（待核）** · [organization](../organization-vault/README.md) · **admin（待核）**
 
 **跨设备与对外协作（9）**　暂缓跨端账号绑定、外部渠道、深链与公开发布。已有局部实现继续保留。
 

@@ -14,9 +14,11 @@ it('Hivebot organization invitations, domains, roles, budgets and revocation',as
         const path=new URL(url).pathname
         if(path.startsWith('/api/auth/'))return Response.json({user,success:true})
         const hdr=new Headers(init.headers)
-        const scope=path.endsWith('/integrations')?inventorySpace:null
+        const audit=path==='/rpc/audit/events'
+        const scope=audit?hdr.get('x-rakazo-space-id'):path.endsWith('/integrations')?inventorySpace:null
+        if(audit && !await system.spaceMember.findFirst({where:{userId:who.id,spaceId:scope!,organizationId}}))invalid.push(path)
         if(hdr.get('x-rakazo-space-id')!==scope || hdr.get('x-rakazo-expected-user-id')!==user.id ||
-           !path.startsWith('/rpc/organizations/'))invalid.push(path)
+           (!audit && !path.startsWith('/rpc/organizations/')))invalid.push(path)
         requests.push(path)
         const {response}=await handler.handle(new Request(url,init),{prefix:'/rpc',context:{actor:{...who.actor,spaceId:scope??who.spaceId}}})
         return response!
@@ -105,11 +107,30 @@ it('Hivebot organization invitations, domains, roles, budgets and revocation',as
   expect(joined.org.manage).toBe(false)
   expect(joined.org.members.every(m=>m.usage===undefined)).toBe(true)
   expect(joined.org.policy).toBeUndefined()
+  const marker=randomUUID()
+  const sample=(actorId:string)=>({organizationId,actorType:'user',actorId,action:marker,outcome:'success',metadata:{private:'redact-me'}})
+  await system.auditEvent.createMany({data:[...Array.from({length:51},()=>sample(alice.id)),sample(bob.id)]})
+  const activity=async actor=>{
+    const page=await actor('organizations',{organizationId})
+    const head=await actor('openAudit',{ticket:page.ticket})
+    return actor('filterAudit',{ticket:head.ticket,filter:{action:marker}})
+  }
+  const individual=await activity(invitee)
+  expect(individual.audit.events.map(e=>e.actor)).toEqual([bob.id])
+  const all=await activity(owner)
+  expect(all.audit.events.length).toBe(50)
+  expect(all.audit.more).toBe(true)
+  expect(JSON.stringify(all).includes('redact-me')).toBe(false)
+  const more=await owner('moreAudit',{ticket:all.ticket,cursor:'ignored'})
+  expect(new Set(more.audit.events.map(e=>e.id)).size).toBe(52)
+  expect(more.audit.more).toBe(false)
+  console.log('PASS audit organization scope: owner 50 + 2 distinct, member 1 own, metadata projection')
   expect((await stage(invitee,'policy',{key})).error).toBe('orgAccess')
   expect(requests.filter(p=>p.endsWith('/setPolicy'))).toHaveLength(14)
   expect(requests.filter(p=>p.endsWith('/integrations'))).toHaveLength(3)
   expect((await invitee('previewOrg',{link})).error).toBe('orgGone')
   expect((await stage(invitee,'invite',{addresses:cara.actor.email})).error).toBe('orgAccess')
+  expect((await stage(owner,'deleteOrganization')).error).toBe('orgAccess')
   const target={userId:bob.id}
   const quota=await act(owner,'budget',{...target,amount:'5,25'})
   expect(quota.org.members.find(m=>m.userId===bob.id).usage.calls).toBe(0)

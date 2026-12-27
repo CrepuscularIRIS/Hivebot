@@ -1,18 +1,48 @@
 """Second act of the PostgreSQL replay. Credentials and invitations stay in memory."""
 
 
-def exercise(p, d, fixture, press, login, shot, expect):
+def exercise(p, d, fixture, press, login, shot, expect, home):
     people=d.locator('.hv-org-person')
     def select_org():
         d.get_by_label('Organization',exact=True).click()
         p.get_by_text('Orchard lab',exact=True).last.click()
         expect(d.get_by_label('Organization',exact=True)).to_contain_text('Orchard lab')
     login('owner',org=True)
+    def deletion():
+        d.locator('summary').filter(has_text='Delete organization').click()
+    deletion()
+    expect(d).to_contain_text('Keep at least one')
+    press('New organization')
+    d.get_by_label('Organization name').fill('Temporary lab')
+    press('Review')
+    press('Confirm')
+    expect(d.get_by_label('Organization',exact=True)).to_contain_text('Temporary lab')
+    deletion()
+    press('Review deletion')
+    field=d.get_by_label('Type the exact organization name')
+    field.fill('temporary lab')
+    expect(d.get_by_role('button',name='Delete permanently')).to_be_disabled()
+    shot(p,'delete-check')
+    press('Cancel')
+    expect(d.get_by_label('Organization',exact=True)).to_contain_text('Temporary lab')
+    deletion()
+    press('Review deletion')
+    field.fill('Temporary lab')
+    press('Delete permanently')
+    expect(d).to_contain_text('Organization deleted')
+    expect(d.get_by_label('Organization',exact=True)).not_to_contain_text('Temporary lab')
+    print('PASS desktop last organization protected, wrong case disabled, cancel, one empty test organization deleted, returned to owner')
     press('New organization')
     d.get_by_label('Organization name').fill('Orchard lab')
     press('Review')
     press('Confirm')
     expect(d.get_by_label('Organization',exact=True)).to_contain_text('Orchard lab')
+    import runpy
+    from pathlib import Path
+    runpy.run_path(str(Path(__file__).resolve().parents[1]/'organization-vault/desktop.py'))['exercise'](
+        p,d,press,shot,expect)
+    runpy.run_path(str(Path(__file__).resolve().parents[1]/'organization-vault/audit.py'))['exercise'](
+        p,d,press,shot,expect,home)
     press('Policies')
     press('Load summary')
     expect(d).to_contain_text('No saved connections')
@@ -67,11 +97,14 @@ def exercise(p, d, fixture, press, login, shot, expect):
     expect(people).to_have_count(2)
     expect(d.get_by_text('Make admin',exact=True)).to_have_count(0)
     expect(d.get_by_text('Monthly usage',exact=True)).to_have_count(0)
+    expect(d.get_by_text('Shared logins',exact=True)).to_have_count(0)
     shot(p,'org-member')
     press('Sign out')
     login('owner',org=True)
     select_org()
     expect(people).to_have_count(2)
+    deletion()
+    expect(d).to_contain_text('other members')
     name=d.get_by_label('Name or email')
     name.fill('  MiRA ')
     expect(people).to_have_count(1)

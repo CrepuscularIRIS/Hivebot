@@ -13,13 +13,13 @@ organizations.members.remove	移除后拒绝再次读取	postgres.txt	服务数�
 organizations.members.removeAllowedDomain	删除最后一项并读回	postgres.txt	并发域编辑
 organizations.members.setBudget	月限额按美分写入和读回	postgres.txt	实际消费限额
 organizations.members.setRole	授权、降权与旧确认失效	postgres.txt	跨窗口即时同步
-organizations.remove	待核	-	组织删除与清理
+organizations.remove	临时空组织删除一次，保护最后一个和其他正式成员	../organization-vault/postgres.txt	跨端清理与生产计费
 organizations.rename	所有者更名与读回	postgres.txt	多人同时改名
 organizations.setPolicy	七项开关逐个更改和还原	postgres.txt	策略对真实服务操作的影响
-organizations.vault.create	待核	-	组织凭据与授权流程
-organizations.vault.list	待核	-	组织凭据与授权流程
-organizations.vault.remove	待核	-	组织凭据与授权流程
-organizations.vault.revokeSession	待核	-	组织凭据与授权流程
-organizations.vault.setAgents	待核	-	组织凭据与授权流程
-organizations.vault.settings	待核	-	组织凭据与授权流程
-organizations.vault.signIn	待核	-	组织凭据与授权流程
+organizations.vault.create	添加同源站点，默认无授权	../organization-vault/postgres.txt	生产站点注册
+organizations.vault.list	写入后回读并比对	../organization-vault/postgres.txt	大规模列表
+organizations.vault.remove	删除共享登录后列表清空	../organization-vault/postgres.txt	外部站点会话清理
+organizations.vault.revokeSession	撤销后重新读取无会话	../organization-vault/postgres.txt	生产并发登录
+organizations.vault.setAgents	单个 Bot 授权、撤权、拒绝过期变更	../organization-vault/postgres.txt	实际 Bot 执行
+organizations.vault.settings	同名 Bot、未启用浏览器和角色限制	../organization-vault/postgres.txt	托管授权
+organizations.vault.signIn	原版浏览器脚本与合成表单登录	../organization-vault/postgres.txt	Docker、代理和真实身份

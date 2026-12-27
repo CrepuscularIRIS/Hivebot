@@ -78,7 +78,7 @@ def exercise(p):
     print('PASS Electron desktop real create, preview, join, rules, reopen, remove, denial and logout')
     import runpy
     organization=runpy.run_path(str(root/'organization/desktop.py'))
-    organization['exercise'](p,d,fixture,press,login,h.shot,expect)
+    organization['exercise'](p,d,fixture,press,login,h.shot,expect,home)
 
 
 with TemporaryDirectory(prefix='live-members-') as tmp, sync_playwright() as pw:

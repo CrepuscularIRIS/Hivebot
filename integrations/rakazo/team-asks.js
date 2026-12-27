@@ -135,9 +135,14 @@ function TeamDialog({onExit}){
       setData(null)
       if(result.closed && op!=='login')setEmail('')
       if(result.closed || result.error==='closed')reset()
-      if(['organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op) &&
+      if(['openAudit','moreAudit','filterAudit','exportAudit','openVault','refreshVault','reviewVault','applyVault','organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op) &&
           ['invalid','network','stale'].includes(result.error)){
-        setError(['joinOrg','applyOrg'].includes(op)?'orgUnknown':'orgRead')
+        if(op==='exportAudit'){setError('auditUnknown');return}
+        if(op==='applyOrg' && data?.review?.action==='deleteOrganization'){
+          setError('deleteUnknown')
+          return
+        }
+        setError(op==='applyVault'?'vaultUnknown':['joinOrg','applyOrg'].includes(op)?'orgUnknown':'orgRead')
         return
       }
       if(['spaces','previewInvite','joinSpace','manageSpace'].includes(op) &&
@@ -163,7 +168,7 @@ function TeamDialog({onExit}){
       setData(null)
       setMembers(false)
       setOpened(false)
-    }else if(['organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op)){
+    }else if(['openAudit','moreAudit','filterAudit','exportAudit','openVault','refreshVault','reviewVault','applyVault','organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op)){
       setData(prev=>silent && prev?.ticket===result.ticket ? {...prev,...result,notice:prev.notice} :
         {...result,pane:extra.pane})
       setOpened(true)
@@ -182,7 +187,12 @@ function TeamDialog({onExit}){
   }
   useEffect(()=>{
     if(!opened || error && !orgMode)return
-    if(members && !(orgMode ? data?.org : data?.roster))return
+    if(data?.audit){
+      const check=()=>void perform('openAudit',{ticket:data.ticket,poll:true},true)
+      window.addEventListener('focus',check)
+      return ()=>window.removeEventListener('focus',check)
+    }
+    if(members && !(orgMode ? data?.org || data?.vault : data?.roster))return
     if(board && !members){
       const update=()=>void perform('dashboard',{link,status:data?.status,botId:data?.botId},true)
       window.addEventListener('focus',update)
@@ -190,14 +200,15 @@ function TeamDialog({onExit}){
     }
     const refresh=()=>{
       if(document.visibilityState!=='visible')return
-      if(orgMode)void perform('organizations',{organizationId:data.org.organizationId},true)
+      if(data?.vault)void perform('refreshVault',{ticket:data.ticket,poll:true},true)
+      else if(orgMode)void perform('organizations',{organizationId:data.org.organizationId},true)
       else if(members)void perform('spaces',{spaceId:data.roster.spaceId,rules:!!data.rules,poll:true},true)
       else void perform('refresh',{},true)
     }
     const timer=setInterval(refresh,15000)
     window.addEventListener('focus',refresh)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
-  },[opened,error,board,link,data?.status,data?.botId,members,data?.org?.organizationId,data?.roster?.spaceId,!!data?.rules])
+  },[opened,error,board,link,data?.status,data?.botId,members,data?.vault||data?.audit?data.ticket:null,data?.org?.organizationId,data?.roster?.spaceId,!!data?.rules])
   function submit(e){
     e.preventDefault()
     if(!ready)return void perform('prepare',{origin})

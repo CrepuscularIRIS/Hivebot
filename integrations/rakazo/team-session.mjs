@@ -76,7 +76,9 @@ export function answerFor(block,request) {
 async function send(state,path,body,headers,closing=false) {
   // A preflight can finish after the user signs out. Never start its follow-up write.
   requireThat(closing || !state.abort.signal.aborted,'closed')
-  const signal = AbortSignal.timeout(closing ? 3000 : 12000)
+  const timeout=path==='/rpc/organizations/remove'?910000:
+    path==='/rpc/organizations/vault/signIn'?110000:12000
+  const signal = AbortSignal.timeout(closing?3000:timeout)
   const requestHeaders = new Headers(headers)
   requestHeaders.set('origin',state.origin)
   if (body !== undefined) requestHeaders.set('content-type','application/json')
@@ -87,6 +89,15 @@ async function send(state,path,body,headers,closing=false) {
   })
   requireThat(response.status!==401,'auth')
   if(path.startsWith('/rpc/organizations/') && !response.ok){
+    if(path.startsWith('/rpc/organizations/vault/')){
+      const status=response.status
+      await response.body?.cancel().catch(()=>{})
+      if([403,404].includes(status))throw new Issue('orgAccess')
+      if(status===409)throw new Issue('vaultChanged')
+      if(status===429)throw new Issue('vaultBusy')
+      if(status===400)throw new Issue('vaultRejected')
+      throw new Issue('network')
+    }
     const invite=path.endsWith('/preview') || path.endsWith('/accept')
     if([400,403,404,409,410,429].includes(response.status)){
       // Translate only the protocol's enumerated error codes. Never surface raw payloads.
@@ -97,7 +108,7 @@ async function send(state,path,body,headers,closing=false) {
       if(code==='INVITATION_EMAIL_MISMATCH')throw new Issue('orgEmail')
       if(code==='EMAIL_DOMAIN_NOT_ALLOWED')throw new Issue('orgDomain')
       if(code==='ALREADY_MEMBER')throw new Issue('orgExisting')
-      if(response.status===429)throw new Issue('orgRate')
+      if(response.status===429 && path.includes('/invitations/'))throw new Issue('orgRate')
       if(invite && [404,410].includes(response.status))throw new Issue('orgGone')
       throw new Issue([403,404].includes(response.status)?'orgAccess':'orgRejected')
     }
@@ -110,6 +121,10 @@ async function send(state,path,body,headers,closing=false) {
   requireThat(response.status!==403 && response.status!==404,'unavailable')
   requireThat(response.status!==409 && response.status!==410,'stale')
   requireThat(response.ok,'network')
+  if(path.startsWith('/api/audit-events/export?')){
+    requireThat(response.headers.get('content-type')?.split(';')[0]==='application/x-ndjson','invalid')
+    return new TextDecoder('utf-8',{fatal:true}).decode(await responseBytes(response,32*1024*1024))
+  }
   return new Response(await responseBytes(response,2_000_000),{headers:{'content-type':'application/json'}})
 }
 
@@ -141,6 +156,11 @@ async function close(sender,state) {
   }
   await state.jar.clearStorageData()
   return {revoked}
+}
+
+function downloadAudit(state,space,filter){
+  return send(state,'/api/audit-events/export?'+new URLSearchParams(filter),undefined,
+    withSpaceHeaders(new Headers(),space,state.user))
 }
 
 function rpcFor(state,target,paths) {
@@ -430,11 +450,11 @@ async function perform(state,req) {
     return {email:session.user.email}
   }
   requireThat(state.user,'auth')
-  if (['organizations','previewOrg','joinOrg','reviewOrg','applyOrg','orgLink'].includes(req.op)){
+  if (['openAudit','moreAudit','filterAudit','exportAudit','openVault','refreshVault','reviewVault','applyVault','organizations','previewOrg','joinOrg','reviewOrg','applyOrg','orgLink'].includes(req.op)){
     state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()
     const {organization}=await import('./team-organization.mjs')
-    return organization(state,req,rpcFor,requireThat,text)
+    return organization(state,req,rpcFor,requireThat,text,downloadAudit)
   }
   state.org=null
   if (['spaces','previewInvite','joinSpace','manageSpace'].includes(req.op)) return manageSpace(state,req)
@@ -465,7 +485,7 @@ async function perform(state,req) {
   return load(state,entry.target)
 }
 
-export async function dispatchTeam(sender,req,session) {
+export async function dispatchTeam(sender,req,session,pickAudit) {
   let state=sessions.get(sender)
   try {
     if (req?.op==='prepare') {
@@ -473,7 +493,7 @@ export async function dispatchTeam(sender,req,session) {
       const origin=serverOrigin(req.origin)
       const id=randomUUID()
       const jar=session.fromPartition('hive-team-'+id,{cache:false})
-      state={origin,id,jar,abort:new AbortController(),cards:new Map()}
+      state={origin,id,jar,pickAudit,abort:new AbortController(),cards:new Map()}
       state.clean=()=>{ void close(sender,state).catch(()=>{}) }
       state.navigate=(_event,_url,inPlace,main)=>{ if (main && !inPlace) state.clean() }
       sessions.set(sender,state)

@@ -1,0 +1,10 @@
+operation	local	proof	remaining
+organizations.remove	临时空组织删除一次，保护最后一个和其他正式成员	postgres.txt	跨端清理与生产计费
+organizations.vault.create	添加同源站点，默认无授权	postgres.txt	生产站点注册
+organizations.vault.list	写入后回读并比对	postgres.txt	大规模列表
+organizations.vault.remove	删除共享登录后列表清空	postgres.txt	外部站点会话清理
+organizations.vault.revokeSession	撤销后重新读取无会话	postgres.txt	生产并发登录
+organizations.vault.setAgents	单个 Bot 授权、撤权、拒绝过期变更	postgres.txt	实际 Bot 执行
+organizations.vault.settings	同名 Bot、未启用浏览器和角色限制	postgres.txt	托管授权
+organizations.vault.signIn	原版浏览器脚本与合成表单登录	postgres.txt	Docker、代理和真实身份
+audit.events	管理员翻页、成员仅本人、过滤和 JSONL 导出	postgres.txt	移动端 D15 与超大导出

@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 15 轮沿用 Local 3 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Rakazo ed5775f 和原机器、系统及网关。新增[组织共享登录、删除与审计](organization-vault/README.md)。独立测试为 13e476f、PostgreSQL 16.16、Chrome 156.0.8078.79 与合成站点，bdad62e 仅作[代码对照](organization-vault/upstream.txt)。24 个组织接口均有局部证据。仍需验证生产受保护浏览器、真实身份、移动端 D15 和 Windows 安装交互。
+
 2026-12-27 · 第 14 轮沿用第 13 轮全部产品基线和独立测试环境。[组织管理](organization/README.md)补入 16 个组织接口的局部证据。另查 Rakazo bdad62e 的聚焦保护，仅作上游对照。组织凭据、删除、审计、真实邮件、Computer Use 重复聚焦保护与 Windows 交互继续待验。
 
 2026-12-27 · 第 13 轮沿用 Local 3 冻结基线。新增[共享空间、邀请和权限](team-members/README.md)。兼容性对照单独使用 Rakazo 13e476f、PostgreSQL 16.16 和合成账号。产品仍构建于 ed5775f。下一步核验组织邀请、策略写入与跨端撤权。

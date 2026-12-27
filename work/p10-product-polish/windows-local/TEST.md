@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 15 轮在 Linux 对实际构建和缺失模块样本复测，新增共享登录与审计检查。Windows 实机还需在独立测试组织核对无默认授权、取消无写入、保存新 JSONL、重名不覆盖、卸载与回退。请勿上传原始导出。见[步骤与证据边界](../organization-vault/README.md)。
+
 [组织管理与安装检查](../organization/README.md)核对实际加载的设置文件和主进程模块。旧版本或文件不齐时请重跑同一来源的安装器。Windows 还需复核升级前后能否打开组织页、按角色筛选并安全注销。
 
 [空间成员](../team-members/README.md)的桌面、原生输入和 PostgreSQL 记录来自 Linux。Windows 需用两个自备账号复查邀请、重开、撤权、窄窗和退出。仅包校验、Git 换行和模拟 WSL 均不能替代实机结论。

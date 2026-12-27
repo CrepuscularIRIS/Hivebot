@@ -4,12 +4,13 @@ from playwright.sync_api import expect
 class OrganizationFixture:
     def __init__(self):
         self.sent=[]
+        self.available=False
         self.role='owner'
         self.mine=dict(userId='owner',name='Kai',email='owner@example.test',manageable=False,roleChangeable=False)
 
     def handle(self,server,body):
         path=server.path.removeprefix('/rpc/organizations/')
-        assert server.headers.get('x-rakazo-space-id')==('studio' if path=='integrations' else None)
+        assert server.headers.get('x-rakazo-space-id')==('studio' if path in ('integrations','vault/settings') else None)
         manager=self.role=='owner'
         if path=='list':
             info=dict(id='alpha',name='Orchard',defaultSpaceId='studio',spaceIds=['studio'],role=self.role,canManage=manager)
@@ -17,6 +18,10 @@ class OrganizationFixture:
                 info['policy']=dict(allowGuests=True,allowPersonalMcp=True,allowCustomApis=True,allowPersonalPlugins=True,
                                     allowPersonalModels=False,allowNeverAsk=False,allowPermanentApprovals=False)
             result=dict(activeOrganizationId='alpha',organizations=[info])
+        elif path=='vault/settings':
+            assert manager
+            result=dict(signInAvailable=self.available,agents=[dict(id='atlas-1',name='Atlas'),dict(id='atlas-2',name='Atlas')],
+                        logins=[dict(id='orchard',name='Calendar',origin='https://example.test',botIds=['atlas-1'],hasSession=True)])
         elif path=='integrations':
             assert manager
             result=[dict(kind='app',name='Calendar',connectedMembers=2,shared=0),
@@ -40,6 +45,20 @@ class OrganizationFixture:
 
     def english(self,p,d,press,shot):
         press('Organizations')
+        press('Shared logins')
+        expect(d).to_contain_text('unavailable')
+        expect(d.get_by_text('Add login',exact=True)).to_have_count(0)
+        expect(d.get_by_text('Protected sign-in',exact=True)).to_have_count(0)
+        shot(p,'vault-disabled')
+        press('Bot access')
+        expect(d.get_by_role('checkbox',name='Atlas atlas-1')).to_be_checked()
+        expect(d.get_by_role('checkbox',name='Atlas atlas-2')).not_to_be_checked()
+        press('Cancel')
+        press('Delete login')
+        expect(d).to_contain_text('permanently deletes')
+        press('Cancel')
+        press('Back to organization')
+        print('PASS vault unavailable, grant disambiguation and deletion canceled')
         d.get_by_text('Monthly usage',exact=True).click()
         expect(d).to_contain_text('Known tokens')
         expect(d).to_contain_text('Unpriced calls · 1')
@@ -77,6 +96,21 @@ class OrganizationFixture:
         press('组织管理')
         expect(d.get_by_text('成员 · 2',exact=True)).to_be_visible()
         shot(p,'org-zh')
+        self.available=True
+        press('共享登录')
+        expect(d).to_contain_text('会话已保存')
+        shot(p,'vault-zh')
+        press('撤销会话')
+        expect(d).to_contain_text('保留 Bot 授权')
+        shot(p,'vault-zh-revoke')
+        press('取消')
+        press('添加登录项')
+        expect(d.get_by_role('checkbox',name='Atlas atlas-1')).not_to_be_checked()
+        expect(d.get_by_role('checkbox',name='Atlas atlas-2')).not_to_be_checked()
+        shot(p,'vault-zh-add')
+        press('取消')
+        press('返回组织')
+        print('PASS native vault review and cancel, zero default grants, zero writes')
         press('策略')
         expect(d).to_contain_text('永久审批')
         shot(p,'org-zh-policy')

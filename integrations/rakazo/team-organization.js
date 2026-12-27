@@ -1,3 +1,5 @@
+import {Audit} from './team-audit.js'
+import {Vault} from './team-vault.js'
 import {createElement as h,useState} from 'react'
 import {SelectMenu} from './ui/controls.js'
 import {language} from './i18n.js'
@@ -32,6 +34,16 @@ const orgTitle=()=>l('Organizations','组织管理')
 
 export function orgError(code){
   return ({
+    auditSave:l('Choose a new, writable .jsonl file. Existing files cannot be replaced.','请选择可写的新 .jsonl 文件，不会覆盖已有文件。'),
+    auditInput:l('Check the filters and time range.','请核对筛选条件和时间范围。'),
+    auditUnknown:l('Check your destination and the service log before retrying the export.','请先核对目标文件和服务记录，避免重复导出。'),
+    vaultSite:l('Use HTTPS on port 443 without embedded credentials. Sign in on the saved site only.','请使用无内嵌账号的 HTTPS 网址和默认端口，仅可在已登记的网站登录。'),
+    vaultChanged:l('Login or access changed. Reload and review again.','登录项或授权已变化，请重新加载并核对。'),
+    vaultBusy:l('Sign-in already in progress. Check the session before retrying.','登录正在进行，请先核对会话再决定是否重试。'),
+    vaultInput:l('Check required fields and whether the bot list changed.','请核对必填项和 Bot 授权是否有变化。'),
+    vaultDisabled:l('Protected sign-in unavailable. Check the service settings.','受保护登录不可用，请检查服务设置。'),
+    vaultRejected:l('Request declined. Verify the site, fields and permissions.','请求被拒绝，请核对站点、输入内容与授权。'),
+    vaultUnknown:l('Result uncertain. Reload shared logins before retrying.','操作结果未确认，请重新查看共享登录项后再决定是否重试。'),
     orgAccess:l('Organization unavailable or permission denied. Check your role.','组织不可用或权限不足，请核对角色。'),
     orgLink:l('Use a /join/ invitation from this server. Space links go under Spaces & members.','请使用本服务的 /join/ 组织邀请。空间链接请在「空间成员」中打开。'),
     orgEmail:l('Sign in with the account this invitation was sent to.','请退出并使用收到邀请的邮箱登录。'),
@@ -44,6 +56,8 @@ export function orgError(code){
     orgInput:l('Review the format, limits and whether the value changed.','请核对格式、数量限制，以及新值是否与原值相同。'),
     orgRejected:l('Server declined this request. Check membership, limits and organization rules.','服务拒绝了请求，请核对成员状态、额度和组织规则。'),
     orgRead:l('Unable to check the organization. Reload to try again.','未能读取组织信息，请重新加载。'),
+    deleteUnknown:l('Deletion unconfirmed. Check the organization list and service before trying again. Closing this window may not stop deletion.',
+      '删除结果未确认。请核对组织列表及服务状态，避免重复操作。关闭窗口可能无法中止删除。'),
     orgUnknown:l('Result uncertain. Check the roster and pending invitations before retrying.','操作结果未确认。请先核对成员和待接受邀请，避免重复发送。'),
   })[code]
 }
@@ -55,15 +69,34 @@ export function Organizations({data,busy,perform,button}){
   const [filter,setFilter]=useState('all')
   const [edit,setEdit]=useState(null)
   const [hidden,hide]=useState(false)
+  const [typed,confirmName]=useState('')
   const back=(organizationId,tab=pane)=>perform('organizations',{organizationId,pane:tab})
   const stage=(action,extra={})=>perform('reviewOrg',{ticket,action,pane,...extra})
   const cancel=()=>button(l('Cancel','取消'),()=>back(data.organizationId),busy)
   const heading=(text)=>h('h3',null,text)
+  if(data?.audit)return h(Audit,{data,perform,busy,button})
+  if(data?.vault || data?.vaultReview)return h(Vault,{data,perform,busy,button})
   if(invite)return h('section',{className:'hv-space-review'},
     heading(invite.organizationName),h('p',null,l('Invited by ','邀请人 '),invite.inviterName),
     h('p',null,l('Join with the email above. This adds an organization membership, may count as a seat and may enroll you in shared spaces.',
       '将使用上方邮箱成为组织成员。加入可能占用组织席位，并自动加入该组织的共享空间。')),
     controls(cancel(),button(l('Join organization','加入组织'),()=>perform('joinOrg',{ticket}),busy,true)))
+  if(review?.action==='deleteOrganization'){
+    return h('section',{className:'hv-space-review hv-org-delete'},
+      heading(l('Delete organization','删除组织')),
+      h('strong',null,h('bdi',null,review.confirm)),
+      h('div',{className:'hv-space-email',dir:'ltr'},data.organizationId),
+      h('p',null,l('Permanently deletes this organization, all its spaces, bots, files and shared logins. This cannot be undone.',
+        '将永久删除该组织、全部空间、Bot、文件和共享登录项。此操作无法撤销。')),
+      h('div',null,l('Guests · ','访客 · '),review.guests),
+      h('p',null,l('Guests will lose access. Check subscriptions separately, including app store billing.',
+        '访客将失去访问权限。请另行核对订阅，尤其是应用商店扣费。')),
+      h('label',null,l('Type the exact organization name','输入完整组织名称'),
+        h('input',{className:'bt-input',autoComplete:'off',spellCheck:false,disabled:busy,value:typed,
+          onChange:e=>confirmName(e.target.value)})),
+      controls(cancel(),button(busy?l('Deleting…','正在删除…'):l('Delete permanently','永久删除'),
+        ()=>perform('applyOrg',{ticket,confirm:typed,organizationId:data.organizationId}),busy||typed!==review.confirm)))
+  }
   if(review){
     const detail={
       policy:l('Changes the policy across this organization. Allowing a feature can expand member access. Local Hivebot approvals stay unchanged.',
@@ -152,14 +185,16 @@ export function Organizations({data,busy,perform,button}){
       value:org.organizationId,options:choices,'aria-label':l('Organization','组织'),onChange:id=>back(id,'people')}),
       button(l('Refresh','刷新'),()=>back(org.organizationId),busy)),
     paste,
-    notice && h('div',{role:'status',className:'hv-space-review'},notice.joined?
+    notice && h('div',{role:'status',className:'hv-space-review'},notice.deleted?l('Organization deleted','组织已删除'):notice.joined?
       l('Joined organization','已加入组织'):notice.saved?l('Changes saved','变更已保存'):
         h('div',null,l('Email sent by service · ','服务已发邮件 · '),notice.sent,
           notice.manual.length>0 && h('p',null,l('Share privately using Show link · ','请点「显示链接」私下分享 · '),notice.manual.join(', ')),
           notice.failed.length>0 && h('p',null,l('Not invited · ','未能邀请 · '),notice.failed.join(', ')))),
     h('div',{className:'hv-team-controls hv-org-tabs'},tab('people',l('Members','成员')+' · '+org.members.length),
       org.manage && tab('invites',l('Invitations','邀请')+' · '+org.invitations.length),tab('domains',l('Domains','域名')),
-      org.policy && tab('policy',l('Policies','策略'))),
+      org.policy && tab('policy',l('Policies','策略')),
+      org.manage && button(l('Shared logins','共享登录'),()=>perform('openVault',{ticket}),busy),
+      button(l('Audit log','审计记录'),()=>perform('openAudit',{ticket}),busy)),
     pane==='policy' && org.policy?h('div',null,
       h('p',null,l('These rules apply to the team service. Local approvals stay unchanged.','规则仅适用于团队服务。本地审批保持不变。')),
       Object.entries(org.policy).map(([key,allowed])=>h('div',{className:'hv-space-person',key},
@@ -183,7 +218,13 @@ export function Organizations({data,busy,perform,button}){
           ]})),
       people.length?people.map(person):empty,
       controls(button(l('New organization','新建组织'),()=>setEdit({action:'create'}),busy),
-        org.role==='owner' && button(l('Rename','重命名'),()=>setEdit({action:'rename'}),busy))):
+        org.role==='owner' && button(l('Rename','重命名'),()=>setEdit({action:'rename'}),busy)),
+      org.role==='owner' && h('details',{className:'hv-org-delete'},
+        h('summary',null,l('Delete organization','删除组织')),
+        org.deleteBlock?h('p',null,org.deleteBlock==='last'?
+          l('Keep at least one organization you own.','至少保留一个你拥有的组织。'):
+          l('There are other members in this organization.','该组织仍有其他正式成员，无法删除。')):
+          controls(button(l('Review deletion','核对删除'),()=>stage('deleteOrganization'),busy)))):
     pane==='invites' && org.manage?h('div',null,
       form(l('Review','核对'),addresses=>stage('invite',{addresses}),{multi:true,placeholder:l('Up to 50 emails, separated by commas or lines','最多 50 个邮箱，用逗号或换行分隔'),max:14000}),
       heading(l('Pending invitations','待接受邀请')),

@@ -11,7 +11,7 @@ test "$(git -C "$root" rev-parse HEAD)" = 13e476fff1d6a5627660706e071ef76047dcf9
 git -C "$root" diff --quiet HEAD -- apps packages
 test ! -e "$root/.env" && test ! -e "$root/packages/db/.env" || exit 1
 kit="$app/resources/app/node_modules/ds-bot/src/host/upstream/page-kit"
-for module in team-session.mjs team-organization.mjs; do
+for module in team-session.mjs team-organization.mjs team-vault.mjs team-audit.mjs; do
   cmp "$here/../../../integrations/rakazo/$module" "$app/resources/app/src/$module"
 done
 tmp=$(mktemp -d /tmp/hive-rooms.XXXXXXXX)
@@ -55,6 +55,15 @@ if [[ ${4-} == --upstream-only ]]; then
     apps/api/src/spaces/organization-members.postgres.test.ts apps/api/src/routes/organization-vault.test.ts
   exit 0
 fi
-env -i HOME="$tmp/home" PATH="$PATH" CI=true LANG=C.UTF-8 \
+browser=()
+if [[ ${4-} == --chrome ]]; then
+  chrome=$(command -v google-chrome)
+  core=$(python3 -IB -c 'from pathlib import Path;import playwright;print(Path(playwright.__file__).parent/"driver/package/index.mjs")')
+  test -f "$core"
+  env -i HOME="$tmp/home" PATH="$PATH" "$chrome" --version
+  python3 -IB -c 'from importlib.metadata import version;print("Playwright", version("playwright"))'
+  browser=(HIVE_TEST_CHROME="$chrome" HIVE_TEST_CORE="$core")
+fi
+env -i HOME="$tmp/home" PATH="$PATH" CI=true LANG=C.UTF-8 "${browser[@]}" \
   DATABASE_URL="postgresql://fixture@localhost:55432/round13b?host=$tmp" \
   python3 -B "$here/bridge.py" "$root" "$kit" "$app" "$out"

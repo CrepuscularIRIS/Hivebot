@@ -41,3 +41,17 @@
 .hv-org-usage{font-size:12px;line-height:1.6;color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
 .hv-org-usage summary{cursor:pointer;width:fit-content;margin-top:4px;color:var(--bt-ink)}
 .hv-org-usage summary:hover{text-decoration:underline}
+.hv-vault-item{padding:12px 0;border-top:1px solid var(--bt-hover);line-height:1.6}
+.hv-vault-item>span{margin-inline-start:8px;padding:2px 7px;background:var(--bt-hover);border-radius:12px;color:var(--bt-ink-2);font-size:12px}
+.hv-vault .hv-team-controls{margin:10px 0}
+.hv-vault-field{display:grid;gap:4px;min-width:0;font-size:12px}
+.hv-vault-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:6px 12px}
+.hv-vault-agent{display:flex;align-items:center;gap:8px;padding:6px 2px;cursor:pointer}
+.hv-vault-agent small{display:block;color:var(--bt-ink-2)}
+.hv-vault-agent input[type=checkbox]{width:auto;flex:none;margin:0}
+.hv-org-delete summary{cursor:pointer;color:var(--bt-ink-2);font-size:12px;margin:12px 0 4px}
+.hv-org-delete button:last-child,.hv-org-delete h3{color:var(--bt-danger)}
+.hv-org-delete input{margin-top:6px}
+.hv-audit-event{border-top:1px solid var(--bt-hover);padding:10px 0;line-height:1.5}
+.hv-audit-event small{color:var(--bt-danger);margin-inline-start:8px}
+.hv-audit-event time{font-size:12px;color:var(--bt-ink-2)}

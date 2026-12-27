@@ -9,6 +9,8 @@ def apply(client, change):
     shutil.copy(HERE / 'team-asks.js', client)
     shutil.copy(HERE / 'team-members.js', client)
     shutil.copy(HERE / 'team-organization.js', client)
+    shutil.copy(HERE / 'team-vault.js', client)
+    shutil.copy(HERE / 'team-audit.js', client)
     with (client.parents[2] / 'app/ui/src/app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'team-asks.css').read_text())
     change(client / 'questions.js',
@@ -23,7 +25,7 @@ import { ChatLinkSettings }"""),
 
 
 def install(src, change):
-    for name in ('team-session.mjs', 'team-organization.mjs'):
+    for name in ('team-session.mjs', 'team-organization.mjs', 'team-vault.mjs', 'team-audit.mjs'):
         target = src / name
         if target.exists() or target.is_symlink():
             raise ValueError('Unexpected team session module')
@@ -34,7 +36,10 @@ def install(src, change):
     if (!displayEnv(process.env)) return { error:'disabled' }
     const { dispatchTeam } = await import('./team-session.mjs')
     assertWindow(event)
-    return dispatchTeam(event.sender, req, session)
+    return dispatchTeam(event.sender, req, session, () => askPicker(mainWindow, {
+      mode: 'save', title: tx('dialog.saveAs'), start: knownFolder('downloads'),
+      name: 'rakazo-audit-log-' + new Date().toISOString().slice(0,10) + '.jsonl',
+    }))
   })
   ipcMain.handle('hive:local',"""))
     change(src / 'preload.cjs',

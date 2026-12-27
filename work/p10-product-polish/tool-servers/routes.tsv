@@ -1,0 +1,40 @@
+公开操作	本机行为	证据	待核
+capabilities.catalogSearch	待核	-	目录搜索、分页和空结果
+capabilities.deviceFlow.begin	待核	-	设备码、授权链接和超时说明
+capabilities.deviceFlow.poll	待核	-	授权中、拒绝、过期和取消
+capabilities.install	待核	-	来源验证、安装和失败恢复
+capabilities.list	共享能力原生列表展示已保存服务	before.txt	来源筛选、安装状态、跨工作区可见性
+capabilities.pluginParts	待核	-	拆分插件组件并独立选择
+capabilities.pluginPreview	待核	-	预览组件、内容和风险
+capabilities.remove	本机 MCP 行二次确认删除	zh.txt	插件卸载、残留和跨空间影响
+capabilities.sourcePresets	待核	-	目录预设、组织源及自定义来源
+mcp.assignments.all	待核	-	跨服务和 Bot 汇总
+mcp.assignments.approve	待核	-	请求卡片的身份和明确同意
+mcp.assignments.dismiss	待核	-	拒绝卡片和重复处理
+mcp.assignments.list	按服务显示当前 Bot 保存的选择	main.txt	按 Bot 列出全部来源与请求状态
+mcp.assignments.replace	按单服务替换选择、撤销后已激活会话和重启均无工具	scope.txt	整批替换、多账号及并发写入
+mcp.defaultClients.get	待核	-	管理员默认 OAuth 客户端列表
+mcp.defaultClients.remove	待核	-	删除组织默认客户端及依赖处理
+mcp.defaultClients.save	待核	-	管理员凭据保存与轮换
+mcp.oauth.begin	待核	-	授权发起、回调绑定和取消
+mcp.oauth.complete	待核	-	回调验证、失败与过期
+mcp.oauth.disconnect	待核	-	撤销和授权状态传播
+mcp.oauth.sessionSpace	待核	-	回到正确工作区
+mcp.servers.addAccount	待核	-	多账号切换与权限隔离
+mcp.servers.agents	两位成员仅指定 Bot 收到所选工具	scope.txt	全员与白名单切换、组织继承
+mcp.servers.connect	本机 HTTP 连接失败提示与重试	zh.txt	正式 HTTPS、账号连接及授权流程
+mcp.servers.create	原生表单创建本地命令	main.txt	远端用户实填、凭据和安装提示
+mcp.servers.createForBots	待核	-	一次创建并为多位 Bot 分配
+mcp.servers.createForOrganization	待核	-	组织级来源和管理员规则
+mcp.servers.createInSpaces	待核	-	跨空间批量创建与撤销
+mcp.servers.list	重开后原生列表显示已保存的选择	main.txt	多账户健康状态、共享来源与过滤
+mcp.servers.organizationTools	待核	-	管理员组织工具上限和继承
+mcp.servers.remove	原生删除后重启仍不存在	zh.txt	撤销远程令牌和多端通知
+mcp.servers.save	本地服务和选择持久化	main.txt	跨会话去重和云端保存
+mcp.servers.spaceAccess	待核	-	空间授权与成员变动
+mcp.servers.test	DSH 协商、两页发现、关闭和故障恢复	zh.txt	远端服务、包安装和持久健康记录
+mcp.servers.tools	精确名称选择，模型请求和服务端验证实际调用	main.txt	工具级审批策略、规范化名称和动态列表
+mcp.servers.update	待核	-	编辑连接、凭据轮换及版本冲突实走
+mcpClients.disconnect	待核	-	断开外接客户端
+mcpClients.list	待核	-	展示接入客户端
+mcpConsent	待核	-	客户端同意页、拒绝与撤销

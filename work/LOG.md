@@ -3733,3 +3733,10 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/memory-review/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/memory-review/checks.txt)含 148 项 Node、7 项 Python、42 项文档检查，固定提交 88 项、20 项补查、550 RPC 及 7 个 Exact 独有操作仍在跟踪。56 项部分覆盖、32 项待核。多账户权限、外部服务与 Windows 实机尚未验收。
 
 [记忆建议审批草稿 PR #150](https://github.com/CrepuscularIRIS/Hivebot/pull/150) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/150/checks) · [实现 799f662e](https://github.com/CrepuscularIRIS/Hivebot/commit/799f662e2b99547b2507e55426f5ac6164e033e9)
+
+### 2026-12-26 · M4 · MCP 服务发现和按 Bot 授权
+
+- 从 #150 的 `6a458866` 继续。[独立安装、演示数据、回退与测试](p10-product-polish/tool-servers/README.md)。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1、模型回放和机器沿用原基线。保留旧版与用户启动器。
+- 复用 Rakazo 工具选择、DS-Bot 共享能力和 DSH 探测与执行。[英文回放](p10-product-polish/tool-servers/main.txt)发现协议协商会启动两次命令，修正界面文案。两页发现无业务调用，授权后模型只见一个工具，返回 19°C。重启保留，切回 #150 的同一团队无该工具。
+- [中文深色](p10-product-polish/tool-servers/zh.txt)列表失败、重试、断开后撤销和删除通过。首次双 Bot 回放停留在电脑页，补回聊天导航后[重跑](p10-product-polish/tool-servers/scope.txt)确认成员隔离，撤销即时生效。仅使用隔离显示、临时 HOME 和回环服务。
+- [构建](p10-product-polish/tool-servers/build.txt)通过 728 项，跳过 Windows 专用探针。[回归](p10-product-polish/tool-servers/checks.txt)通过 148 项 Node、7 项 Python 和 42 项文档测试。[39 项操作](p10-product-polish/tool-servers/routes.tsv)中 12 项有部分本机证据，27 项待核。全表 57 项部分覆盖、31 项待核。OAuth、远端、组织级审批、外接客户端和 Windows 实机仍开放。

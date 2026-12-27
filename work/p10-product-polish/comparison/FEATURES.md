@@ -114,7 +114,7 @@
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
 | connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 待核 | — |
-| tool-servers | M4 | 本地和远端 MCP、插件来源、发现、分配、审批和移除 | 待核 | — |
+| tool-servers | M4 | 本机 stdio 与回环 HTTP 发现、按 Bot 选工具、撤销与移除。远程账号、插件来源、分配卡审批、组织治理与外接客户端待核 | 部分 | ../tool-servers/README.md |
 | skills | M4 | 隔离桌面示教、检查点、试跑、编辑、撤销、移除与原生技能库。跨空间、远端设备及目录待核 | 部分 | ../teach-skills/README.md |
 | bot-templates | M4 | 四套内置模板预览、创建、技能冲突与回退。社区审核、远端空间待核 | 部分 | ../bot-templates/README.md |
 | bot-template-sharing | M5 | 分享前预览脱敏、使用、取消分享 | 待核 | — |

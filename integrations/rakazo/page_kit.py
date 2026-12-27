@@ -99,6 +99,7 @@ def stage(host, checkout):
             for filename in ('pdf.min.mjs', 'pdf.worker.min.mjs'):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
+            shutil.copy(dest / 'tool-access.mjs', client / 'upstream/tool-access.mjs')
             shutil.copy(dest / 'ticket-drag.mjs', client / 'upstream/ticket-drag.mjs')
             shutil.copy(dest / 'open-work-list.mjs', client / 'upstream/open-work-list.mjs')
             shutil.copy(dest / 'tickets.mjs', client / 'upstream/tickets.mjs')
@@ -142,6 +143,7 @@ def stage(host, checkout):
             'Skill teaching: core skills/teach-playbook and teach-recording, contracts/skills/taught-skills.\n'
             'Agent import: core agent-import, skills/agent-skill and contracts. Local parsing only.\n'
             'Bot templates: core bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
+            'Tool servers: core mcpToolAccess, humanizeToolName and appToolLabel, contracts McpToolNamesSchema.\n'
             'Memory suggestions: DB pending limit and duplicate rule, adapters prompts, core credentials and contracts bot-memory.\n'
             'Open work: adapters scratchpad-tools, scratchpad-context formatter and prompt, core open-work-list and contracts scratchpad.\n'
             'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'

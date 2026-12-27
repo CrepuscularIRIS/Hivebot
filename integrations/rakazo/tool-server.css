@@ -1,0 +1,10 @@
+.bt-connector .hv-server{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--bt-line)}
+.hv-server-content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hv-server-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hv-server-row .bt-send{width:auto;padding:0 12px}
+.hv-server-row .bt-set-hint{flex:1;min-width:130px;overflow-wrap:anywhere}
+.hv-server-tools{max-height:210px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.hv-server-tools label.bt-set-row{display:flex;justify-content:flex-start;padding:7px 0;gap:10px;cursor:pointer}
+.hv-server-tools .bt-set-copy{overflow-wrap:anywhere}
+.hv-server-tools input{width:15px;height:15px;flex:none;accent-color:var(--bt-ink)}
+.bt-connector:has(.hv-server) .bt-connector-head,.bt-connector:has([aria-expanded]) .bt-connector-actions{flex-wrap:wrap}

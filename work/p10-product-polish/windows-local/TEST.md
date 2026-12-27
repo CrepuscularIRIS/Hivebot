@@ -4,6 +4,8 @@
 
 ## 集成分支 Windows 预检 · 2026-12-27
 
+[aba4561b1 双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52138091978)通过。另从公开提交重新下载并[核对 Windows 安装源 ZIP](../recovery/rc5/download.txt)。窗口操作和[引擎恢复](../recovery/rc5/README.md)在 Linux 实测，未替代 Windows 实机。
+
 [用量筛选代码 96c05fc77 的双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52133655381)通过。Windows runner 的九个启动入口使用模拟 WSL，不能替代以下整机测试。
 
 | 系统 | 条件 | 结果 |

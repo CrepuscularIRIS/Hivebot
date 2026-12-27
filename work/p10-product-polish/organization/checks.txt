@@ -1,5 +1,5 @@
 PASS Rakazo Page Kit compile and runtime, bundled license files: 81
-  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.06752ms) # SKIP
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.093451ms) # SKIP
 ℹ tests 253
 ℹ suites 25
 ℹ pass 252
@@ -7,7 +7,7 @@ PASS Rakazo Page Kit compile and runtime, bundled license files: 81
 ℹ cancelled 0
 ℹ skipped 1
 ℹ todo 0
-ℹ duration_ms 25337.280475
+ℹ duration_ms 24070.799258
 ℹ tests 605
 ℹ suites 0
 ℹ pass 605
@@ -15,16 +15,17 @@ PASS Rakazo Page Kit compile and runtime, bundled license files: 81
 ℹ cancelled 0
 ℹ skipped 0
 ℹ todo 0
-ℹ duration_ms 21423.149833
+ℹ duration_ms 21751.351165
 PASS native driver delivery modes respect DS Bot levels
 PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
 PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
 PASS clean home and restart
 PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
 PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
-Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-D2GLJgTk.js
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-BC5-Orjd.js
 PASS exact origin, opaque preview and links, identity, changed preview, private roster, bounded inputs
 PASS domain and budget races, reviewed recipient only, 429, bad batch, ambiguous write, revocation, sign-out race
+PASS paused or foreign inventory denied, changed policy rejected, changing counters preserve review, member usage redacted
 PASS malformed and cross-origin invite rejection, preview binding, no token echo, no mail, rule projection
 PASS scoped polling, stale roster, owner and role checks, 20-link cap, revoke, ambiguous write, busy and close
 PASS origin, scope, target, secret card, read-only, pagination, stale tokens, unrelated thread, 403 and 401

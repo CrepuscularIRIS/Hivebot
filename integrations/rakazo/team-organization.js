@@ -6,6 +6,18 @@ const l=(en,zh)=>language().startsWith('zh')?zh:en
 const money=cents=>cents===null?l('No limit','不限额'):'$'+(cents/100).toFixed(2)
 const role=r=>({owner:l('Owner','所有者'),admin:l('Admin','管理员'),member:l('Member','成员'),guest:l('Guest','访客')})[r]
 const controls=(...items)=>h('div',{className:'hv-team-controls'},...items)
+function usageDetails(u){
+  if(!u)return null
+  const usd=new Intl.NumberFormat(language(),{currency:'USD',style:'currency',maximumFractionDigits:6})
+  return h('details',{className:'hv-org-usage'},
+    h('summary',null,l('Monthly usage','本月用量')),
+    h('div',null,l('Calls · ','调用 · '),u.calls,' / ',
+      u.missingTokens?l('Known tokens · ','已知 tokens · '):'Tokens · ',u.tokens.toLocaleString(language())),
+    h('div',null,l('Measured · ','实测 · '),usd.format(u.measuredUsd),l(' / Estimated · ',' / 估算 · '),usd.format(u.estimatedUsd)),
+    u.unpriced>0 && h('div',null,l('Unpriced calls · ','未计价调用 · '),u.unpriced),
+    h('div',null,l('Credits spent · ','已结算额度 · '),usd.format(u.settledUsd),
+      u.reservedUsd>0 && h('span',null,l(' / Held · ',' / 预留 · '),usd.format(u.reservedUsd))))
+}
 const policyLabel=key=>({
   allowGuests:l('Guests','访客'),
   allowPersonalMcp:l('Personal MCP servers','个人 MCP 服务'),
@@ -39,6 +51,8 @@ export function orgError(code){
 export function Organizations({data,busy,perform,button}){
   const {org,invite,ticket,choices,review,notice,link}=data||{}
   const [pane,select]=useState(data?.pane||'people')
+  const [query,search]=useState('')
+  const [filter,setFilter]=useState('all')
   const [edit,setEdit]=useState(null)
   const [hidden,hide]=useState(false)
   const back=(organizationId,tab=pane)=>perform('organizations',{organizationId,pane:tab})
@@ -106,11 +120,19 @@ export function Organizations({data,busy,perform,button}){
           value:budget?(edit.budget===null?'':(edit.budget/100).toFixed(2)):edit.action==='rename'?org.name:''}),
       controls(button(l('Cancel','取消'),()=>setEdit(null),busy)))
   }
+  const term=query.trim().toLowerCase()
+  const matches=x=>x.toLowerCase().includes(term)
+  const people=org.members.filter(m=>(filter==='all'||filter===(m.guest?'guest':m.role)) &&
+    (matches(m.email)||matches(m.name)))
+  const invitations=org.invitations.filter(i=>matches(i.email))
+  const find=label=>h('input',{type:'search',className:'bt-input',autoComplete:'off',spellCheck:false,
+    value:query,placeholder:label,'aria-label':label,onChange:e=>{hide(true);search(e.target.value)}})
+  const empty=h('p',{role:'status'},l('No matches','没有匹配项'))
   const person=m=>h('div',{className:'hv-space-person hv-org-person',key:m.userId},
     h('div',null,h('bdi',null,m.name||m.email),h('small',null,role(m.guest?'guest':m.role)),
       m.self && h('small',null,l('You','本人')),
       h('div',{className:'hv-space-email',dir:'ltr'},m.email),
-      m.budget!==undefined && h('div',{className:'hv-space-email'},l('Monthly budget · ','月度预算 · '),money(m.budget))),
+      m.budget!==undefined && h('div',{className:'hv-space-email'},l('Monthly budget · ','月度预算 · '),money(m.budget)),usageDetails(m.usage)),
     (m.editBudget||m.editable) && controls(
       m.editBudget && button(l('Budget','预算'),()=>setEdit({...m,action:'budget'}),busy),
       m.changeRole && button(m.role==='admin'?l('Make member','改为成员'):l('Make admin','设为管理员'),()=>stage('role',{userId:m.userId}),busy),
@@ -124,7 +146,7 @@ export function Organizations({data,busy,perform,button}){
     link?.index===i.index && !hidden && h('input',{className:'bt-input',value:link.url,
       readOnly:true,'aria-label':l('Private invitation','私密邀请'),onFocus:e=>e.target.select(),onClick:e=>e.target.select()}))
   const tab=(value,label)=>h('button',{className:'bt-soft bt-soft-sm',type:'button',disabled:busy,
-    'aria-pressed':pane===value,onClick:()=>{hide(true);select(value)}},label)
+    'aria-pressed':pane===value,onClick:()=>{hide(true);search('');setFilter('all');select(value)}},label)
   return h('section',{className:'hv-org'},
     controls(h(SelectMenu,{className:'hv-space-picker',variant:'compact',disabled:busy,
       value:org.organizationId,options:choices,'aria-label':l('Organization','组织'),onChange:id=>back(id,'people')}),
@@ -151,12 +173,22 @@ export function Organizations({data,busy,perform,button}){
         h('bdi',null,v.kind==='mcp'?'MCP':v.name??l('Other apps','其他应用')),
         h('div',null,l('Members · ','成员 · '),v.connectedMembers,l(' / Shared · ',' / 共享 · '),v.shared)))):
 
-    pane==='people'?h('div',null,org.members.map(person),
+    pane==='people'?h('div',null,
+      h('div',{className:'hv-team-controls hv-org-form'},
+        find(l('Name or email','姓名或邮箱')),
+        h(SelectMenu,{className:'hv-board-filter',variant:'compact',value:filter,
+          'aria-label':l('Member role','成员角色'),onChange:setFilter,options:[
+            {value:'all',label:l('Everyone','所有人')},
+            ...(org.manage?['owner','admin','member','guest']:['owner','admin','member']).map(value=>({value,label:role(value)}))
+          ]})),
+      people.length?people.map(person):empty,
       controls(button(l('New organization','新建组织'),()=>setEdit({action:'create'}),busy),
         org.role==='owner' && button(l('Rename','重命名'),()=>setEdit({action:'rename'}),busy))):
     pane==='invites' && org.manage?h('div',null,
       form(l('Review','核对'),addresses=>stage('invite',{addresses}),{multi:true,placeholder:l('Up to 50 emails, separated by commas or lines','最多 50 个邮箱，用逗号或换行分隔'),max:14000}),
-      heading(l('Pending invitations','待接受邀请')),org.invitations.map(pending)):
+      heading(l('Pending invitations','待接受邀请')),
+      org.invitations.length>0 && h('div',{className:'hv-team-controls hv-org-form'},find(l('Find email','查找邮箱'))),
+      invitations.length?invitations.map(pending):term?empty:null):
     h('div',null,h('p',null,org.domains.length?l('New members must match a listed domain exactly.','新成员邮箱域名须完全匹配。'):
       l('All email domains are allowed.','当前允许所有邮箱域名。')),
       org.domains.map(domain=>h('div',{className:'hv-space-person',key:domain},domain,

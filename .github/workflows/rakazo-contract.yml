@@ -434,6 +434,7 @@ jobs:
           mkdir "$RUNNER_TEMP/build"
           bash "$RUNNER_TEMP/kit/integrations/windows/build.sh" "$RUNNER_TEMP/build"
           python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
+          python -IB work/p10-product-polish/organization/installation.py "$RUNNER_TEMP/build/app"
           python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
       - name: Replay 20 Chief and group deliveries with a loopback model
         run: |

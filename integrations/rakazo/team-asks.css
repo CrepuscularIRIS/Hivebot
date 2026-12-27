@@ -38,3 +38,6 @@
 .hv-org-person{flex-wrap:wrap;gap:6px}
 .hv-org-person .hv-team-controls{margin:2px 0}
 .hv-org-invite input{box-sizing:border-box;width:100%;margin-top:6px}
+.hv-org-usage{font-size:12px;line-height:1.6;color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
+.hv-org-usage summary{cursor:pointer;width:fit-content;margin-top:4px;color:var(--bt-ink)}
+.hv-org-usage summary:hover{text-decoration:underline}

@@ -55,6 +55,7 @@ export async function organization(state,req,rpcFor,check,text){
       Array.isArray(row.invitations) && row.canManage===(role!=='member'),'orgAccess')
     const manage=row.canManage
     const seen=new Set()
+    const usage=new Map()
     const members=row.members.map(p=>{
       check(text(p?.userId) && !seen.has(p.userId) && text(p.email,320) && typeof p.name==='string' &&
         roles.includes(p.role) && typeof p.manageable==='boolean' && typeof p.roleChangeable==='boolean','invalid')
@@ -66,6 +67,12 @@ export async function organization(state,req,rpcFor,check,text){
       if(manage && !p.guest && p.monthlyUsage){
         const {budgetCents,editable:canEdit}=p.monthlyUsage
         check(budgetOK(budgetCents) && typeof canEdit==='boolean','invalid')
+        const stats=p.monthlyUsage
+        const counters=['calls','tokens','missingTokens','unpriced']
+        const costs=['measuredUsd','estimatedUsd','settledUsd','reservedUsd']
+        // Older servers can omit usage. Never convert partial totals to zero.
+        if(counters.every(k=>count(stats[k])) && costs.every(k=>Number.isFinite(stats[k]) && stats[k]>=0))
+          usage.set(p.userId,Object.fromEntries([...counters,...costs].map(k=>[k,stats[k]])))
         person.budget=budgetCents
         person.editBudget=canEdit && (role==='owner' || editable)
       }
@@ -93,7 +100,9 @@ export async function organization(state,req,rpcFor,check,text){
     const snapshot={org,pending,inventorySpace:manage && active?space:null}
     const ticket=same(snapshot,previous?.snapshot)?previous.ticket:randomUUID()
     const invitations=pending.map(({email,expiresAt},index)=>({email,expiresAt,index}))
-    return {snapshot,ticket,view:{org:{...org,invitations},choices,ticket}}
+    const displayed=members.map(person=>usage.has(person.userId)
+      ? {...person,usage:usage.get(person.userId)} : person)
+    return {snapshot,ticket,view:{org:{...org,members:displayed,invitations},choices,ticket}}
   }
   function show(result,notice){
     state.org={snapshot:result.snapshot,ticket:result.ticket}

@@ -25,6 +25,9 @@ class OrganizationFixture:
             assert body['json']=={'organizationId':'alpha'}
             peer=dict(userId='guest',name='Mira',email='guest@example.test',role='member',
                       manageable=manager,roleChangeable=manager)
+            if manager:
+                peer['monthlyUsage']=dict(calls=7,tokens=1650,missingTokens=2,unpriced=1,measuredUsd=0.14,estimatedUsd=0.0005,
+                                          settledUsd=0.1,reservedUsd=0.04,budgetCents=1250,editable=True)
             result=dict(members=[dict(self.mine,role=self.role),peer],allowedDomains=['example.test'],
                         canManage=manager,invitations=[])
         elif path=='invitations/createMany':
@@ -37,6 +40,11 @@ class OrganizationFixture:
 
     def english(self,p,d,press,shot):
         press('Organizations')
+        d.get_by_text('Monthly usage',exact=True).click()
+        expect(d).to_contain_text('Known tokens')
+        expect(d).to_contain_text('Unpriced calls · 1')
+        expect(d).to_contain_text('Held · $0.04')
+        shot(p,'org-usage')
         press('Policies')
         press('Load summary')
         expect(d).to_contain_text('Calendar')
@@ -60,8 +68,9 @@ class OrganizationFixture:
         press('Reload organizations')
         expect(d.get_by_text('Mira',exact=True)).to_be_visible()
         expect(d.get_by_text('Make admin',exact=True)).to_have_count(0)
+        expect(d.get_by_text('Monthly usage',exact=True)).to_have_count(0)
         assert self.sent==['invitations/createMany']
-        print('PASS organization batch review, dedup, partial failure, demotion denies write and clears stale member controls')
+        print('PASS organization usage and inventory, batch review, dedup, partial failure, demotion denies write and clears stale member controls')
 
     def chinese(self,p,d,press,shot):
         press('返回团队')

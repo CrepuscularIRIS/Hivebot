@@ -57,10 +57,27 @@ it('Hivebot organization invitations, domains, roles, budgets and revocation',as
   expect(inventorySpace).not.toBe(alice.spaceId)
   const inventory=await owner('organizations',{organizationId,ticket:made.ticket,inventory:true,space:alice.spaceId})
   expect(inventory.inventory).toEqual([])
+  // Alice's personal space must never contribute rows to the selected organization.
+  const connection=(spaceId:string,provider:string)=>system.connection.create({
+    data:{spaceId,userId:alice.id,provider,status:'connected',connectorId:randomUUID(),displayName:'Private fixture'},
+  })
+  const own=await connection(inventorySpace,'G-Cal')
+  const outside=await connection(alice.spaceId,'unknown-fixture')
+  const summary=await owner('organizations',{organizationId,ticket:inventory.ticket,inventory:true})
+  expect(summary.inventory).toEqual([{kind:'app',name:'Google Calendar',connectedMembers:1,shared:0}])
+  await system.connection.update({where:{id:own.id},data:{status:'revoked'}})
+  const revoked=await owner('organizations',{organizationId,ticket:summary.ticket,inventory:true})
+  expect(revoked.inventory).toEqual([])
+  await system.connection.deleteMany({where:{id:{in:[own.id,outside.id]}}})
   const key='allowGuests'
   const allowed=made.org.policy[key]
   expect((await act(owner,'policy',{key})).org.policy[key]).toBe(!allowed)
   expect((await act(owner,'policy',{key})).org.policy[key]).toBe(allowed)
+  for(const flag of Object.keys(made.org.policy).filter(item=>item!==key)){
+    const was=made.org.policy[flag]
+    expect((await act(owner,'policy',{key:flag})).org.policy[flag]).toBe(!was)
+    expect((await act(owner,'policy',{key:flag})).org.policy[flag]).toBe(was)
+  }
   expect((await stage(owner,'policy',{key:'toString'})).error).toBe('orgAccess')
   expect((await act(owner,'rename',{name:'Orchard Review'})).org.name).toBe('Orchard Review')
   expect((await act(owner,'allow',{domain:'@EXAMPLE.TEST'})).org.domains).toEqual(['example.test'])
@@ -86,14 +103,16 @@ it('Hivebot organization invitations, domains, roles, budgets and revocation',as
   expect(joined.error).toBeUndefined()
   expect(joined.org.organizationId).toBe(organizationId)
   expect(joined.org.manage).toBe(false)
+  expect(joined.org.members.every(m=>m.usage===undefined)).toBe(true)
   expect(joined.org.policy).toBeUndefined()
   expect((await stage(invitee,'policy',{key})).error).toBe('orgAccess')
-  expect(requests.filter(p=>p.endsWith('/setPolicy'))).toHaveLength(2)
-  expect(requests.filter(p=>p.endsWith('/integrations'))).toHaveLength(1)
+  expect(requests.filter(p=>p.endsWith('/setPolicy'))).toHaveLength(14)
+  expect(requests.filter(p=>p.endsWith('/integrations'))).toHaveLength(3)
   expect((await invitee('previewOrg',{link})).error).toBe('orgGone')
   expect((await stage(invitee,'invite',{addresses:cara.actor.email})).error).toBe('orgAccess')
   const target={userId:bob.id}
   const quota=await act(owner,'budget',{...target,amount:'5,25'})
+  expect(quota.org.members.find(m=>m.userId===bob.id).usage.calls).toBe(0)
   expect(quota.org.members.find(m=>m.userId===bob.id).budget).toBe(525)
   expect((await stage(owner,'budget',{...target,amount:'-5'})).error).toBe('orgInput')
   expect((await act(owner,'role',target)).org.members.find(m=>m.userId===bob.id).role).toBe('admin')
@@ -109,5 +128,5 @@ it('Hivebot organization invitations, domains, roles, budgets and revocation',as
   expect(requests.filter(p=>p.endsWith('/invitations/create'))).toHaveLength(1)
   expect(invalid).toHaveLength(0)
   for(const run of [owner,invitee,other])expect(await run('close')).toEqual({revoked:true})
-  console.log('PASS organization',requests.length,'RPCs, correct inventory space, policy toggle and restore, create, rename, exact domain, preview, wrong user, cancel, batch, expiry, join once, budget, demotion and removal')
+  console.log('PASS organization',requests.length,'RPCs, inventory isolation and revocation, seven policy toggles and restore, create, rename, exact domain, preview, wrong user, cancel, batch, expiry, join once, budget, demotion and removal')
 })

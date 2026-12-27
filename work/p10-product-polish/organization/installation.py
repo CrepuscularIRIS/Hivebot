@@ -1,0 +1,53 @@
+"""Exercise the recipient kit checker without modifying the build or installed profiles."""
+from pathlib import Path
+from tempfile import TemporaryDirectory
+import re
+import runpy
+import shutil
+import sys
+
+app=Path(sys.argv[1]).resolve(strict=True)
+check=runpy.run_path(str(Path(__file__).resolve().parents[3]/'integrations/windows/navigation.py'))['verify']
+entry=check(app)
+print('PASS assembled desktop and active organization settings', entry)
+
+
+def rejected(path):
+    try:
+        check(path)
+    except (ValueError,OSError):
+        return
+    raise AssertionError('accepted an incomplete build')
+
+
+with TemporaryDirectory() as tmp:
+    root=Path(tmp)
+    src=Path('resources/app')
+    ui=src/'ui/dist'
+    for folder in (ui/'assets',src/'src'):
+        (root/folder).mkdir(parents=True)
+    for name in ('launch','resources/app/node_modules'):
+        (root/name).symlink_to(app/name,target_is_directory=True)
+    for file in (app/src/'src').iterdir():
+        if file.is_file():
+            (root/src/'src'/file.name).symlink_to(file)
+    for name in ['index.html',entry]:
+        shutil.copy(app/ui/name,root/ui/name)
+    files=re.findall(rb'\./(settings-[\w-]{8}\.js)',(app/ui/entry).read_bytes())
+    settings,=set(files)
+    chunk=root/ui/'assets'/settings.decode('ascii')
+    shutil.copy(app/ui/'assets'/chunk.name,chunk)
+    check(root)
+    chunk.rename(chunk.with_name('settings-obsolete.js'))
+    rejected(root)
+    chunk.write_text('/* previous settings */')
+    rejected(root)
+    print('PASS missing or outdated settings rejected despite a complete stale bundle')
+    shutil.copy(app/ui/'assets'/chunk.name,chunk)
+    check(root)
+    module=root/src/'src/team-organization.mjs'
+    module.unlink()  # Temporary symlink only.
+    rejected(root)
+    module.write_text('export function organization() {}')
+    rejected(root)
+    print('PASS missing and outdated main-process organization bridges rejected')

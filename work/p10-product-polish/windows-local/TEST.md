@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+[组织管理与安装检查](../organization/README.md)核对实际加载的设置文件和主进程模块。旧版本或文件不齐时请重跑同一来源的安装器。Windows 还需复核升级前后能否打开组织页、按角色筛选并安全注销。
+
 [空间成员](../team-members/README.md)的桌面、原生输入和 PostgreSQL 记录来自 Linux。Windows 需用两个自备账号复查邀请、重开、撤权、窄窗和退出。仅包校验、Git 换行和模拟 WSL 均不能替代实机结论。
 
 **旧检出复核**　Windows 风格克隆从旧提交一路快进到 0e8a11283，model-probe/checks.txt 保留 CRLF，原地校验失败。全新检出和导出索引的副本都通过当轮新增的 36 项核验。现在运行 `python -B work/p10-product-polish/windows-local/checkout_eol.py` 会把 Git 暂存区的文件导出到临时目录，再检查两个入口、233 个脚本和 93 份证据。该命令不会修改工作目录。

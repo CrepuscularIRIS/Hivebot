@@ -11,7 +11,17 @@ def verify(app):
     main = (dist/entry).read_bytes()
     if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger')):
         raise ValueError('older or incompatible sidebar')
-    for file, token in [('main.mjs', b'--hive-local'), ('preload.cjs', b'hive:local'),
+    # The settings screen is a lazy chunk. Stale chunks can remain after an
+    # interrupted upgrade. Only follow the import used by the active entry.
+    # Pinned build uses an eight-character Vite hash. Exclude settings-pages-lazy.
+    settings, = set(re.findall(rb'''import\([`'"]\./(settings-[\w-]{8}\.js)[`'"]\)''', main))
+    page = (dist/'assets'/settings.decode('ascii')).read_bytes()
+    if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions')):
+        raise ValueError('incomplete organization settings')
+    for file, token in [('main.mjs', b'hive:team-questions'), ('preload.cjs', b'hive:team-questions'),
+                        ('main.mjs', b'./team-session.mjs'), ('team-session.mjs', b'./team-organization.mjs'),
+                        ('team-organization.mjs', b'api.setPolicy'), ('team-organization.mjs', b'missingTokens'),
+                        ('main.mjs', b'--hive-local'), ('preload.cjs', b'hive:local'),
                         ('hive-local.mjs', b'HIVE_CU_DISPLAY'), ('main.mjs', b'hive:revision'),
                         ('preload.cjs', b'hive:dismiss'), ('main.mjs', b'--hive-spaces'),
                         ('preload.cjs', b'hive:spaces'), ('spaces.mjs', b'spaceControls'),

@@ -31,7 +31,7 @@ const session={fromPartition(){return {
     if(mode==='revoked')return new Response('hidden',{status:403})
     if(path.endsWith('/organizations/list'))return answer({activeOrganizationId:'root',organizations:[
       {id:'root',defaultSpaceId:mode==='outside'?'s2':'s1',pausedSpaceIds:mode==='paused'?['s1']:[],
-       policy:{allowGuests:true,allowPersonalMcp:true,allowCustomApis:true,allowPersonalPlugins:true,
+       policy:{allowGuests:mode!=='policy',allowPersonalMcp:true,allowCustomApis:true,allowPersonalPlugins:true,
          allowPersonalModels:false,allowNeverAsk:false,allowPermanentApprovals:false,ignored:'hidden'},name:'Lab',role:'owner',canManage:true,spaceIds:['s1']},
       {id:'two',name:'Lab',role:'member',canManage:false,spaceIds:['s2']},
     ]})
@@ -39,7 +39,9 @@ const session={fromPartition(){return {
     if(path.endsWith('/members/list')){
       const manage=body.organizationId==='root'
       if(mode==='wait')await new Promise(r=>release=r)
-      const me={userId:user.id,email:user.email,name:'Kai',role:manage?'owner':'member',
+      const sample={calls:requests.length,tokens:7,missingTokens:1,unpriced:1,estimatedUsd:0.06,measuredUsd:0.15,
+        settledUsd:0.1,reservedUsd:0.01,budgetCents:0,editable:false,internal:'hidden'}
+      const me={monthlyUsage:sample,userId:user.id,email:user.email,name:'Kai',role:manage?'owner':'member',
         manageable:false,roleChangeable:false,image:'hidden'}
       const member={userId:'target',name:'Pat',email:'pat@example.test',role:'member',manageable:true,
         roleChangeable:true,monthlyUsage:{editable:true,budgetCents:mode==='quota'?31:0,measuredUsd:7}}
@@ -80,9 +82,12 @@ assert.equal(requests.filter(p=>p.endsWith('/integrations')).length,1)
 mode=''
 const first=await list()
 assert.ok(!JSON.stringify(first).includes(uuid) && !JSON.stringify(first).includes('hidden'))
+assert.equal(first.org.members[0].usage.tokens,7)
+assert.equal(first.org.members[1].usage,undefined)
 assert.notEqual(first.choices[0].label,first.choices[1].label)
 assert.equal((await run('orgLink',{ticket:first.ticket,index:0})).link.url,link)
 const member=await list('two')
+assert.equal(member.org.members[0].usage,undefined)
 assert.deepEqual(member.org.invitations,[])
 assert.equal((await run('orgLink',{ticket:member.ticket,index:0})).error,'orgAccess')
 assert.equal((await run('organizations',{organizationId:'unlisted'})).error,'orgAccess')
@@ -104,6 +109,15 @@ for(const amount of ['0.001','-50','21474836.48','1e2','USD','0'])
   assert.equal((await review('budget',{userId:'target',amount})).error,'orgInput')
 for(const addresses of ['a@*','not-email','',Array.from({length:51},(_,i)=>i+'@example.test').join(',')])
   assert.equal((await review('invite',{addresses})).error,'orgInput')
+for(const key of ['__proto__','allowAll','escape','constructor']){
+  assert.equal((await review('policy',{key})).error,'orgAccess')
+}
+const policy=await review('policy',{key:'allowGuests',allowed:true})
+assert.equal(policy.review.allowed,false)
+mode='policy'
+assert.equal((await apply(policy)).error,'orgChanged')
+assert.equal(writes.length,0)
+mode=''
 const pending=await review('invite',{addresses:'pat@example.test'})
 assert.deepEqual(pending.review.renew,['pat@example.test'])
 mode='domain'
@@ -147,3 +161,4 @@ assert.equal(writes.length,4)
 assert.deepEqual(bad,[])
 console.log('PASS exact origin, opaque preview and links, identity, changed preview, private roster, bounded inputs')
 console.log('PASS domain and budget races, reviewed recipient only, 429, bad batch, ambiguous write, revocation, sign-out race')
+console.log('PASS paused or foreign inventory denied, changed policy rejected, changing counters preserve review, member usage redacted')

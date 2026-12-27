@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+### 2026-12-27 · Windows Local 1
+
+[安装与配置](windows-local/START-HERE.md) · [分层证据](windows-local/TEST.md)。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Node 24.24.0、Rakazo ed5775f、Poteto c230a27。直连 OpenCode Go（DS、HY）、Kimi Coding、智谱、MiniMax。主机验证基线 Ubuntu 24.04.5 x64 / Z790 EAGLE AX，模拟凭据。新增目标 Windows 11 x64 / Ubuntu-24.04 WSL2 + WSLg，机器型号与系统构建号待独立实测登记，尚未替换 Linux 验收基线。Windows 首装 30 分钟和原生操控均未签收。
+
 ### 2026-12-27 · v0.4.15-demo.1
 
 [Windows 远程操作 Linux](demo-release/README.md) · [验证记录](demo-release/TEST.md) · [移至后续](demo-release/TODO.md)。本次发布优先基础展示。沿用 #156 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Pstack v1、Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。Linux 主机为 Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX / i9-14900K。原回放网关 litellm/ui-replay 本轮未启用，空用户资料、无模型、无密钥。另加 Windows 11 10.0.26200.9974 QEMU q35 x64 来宾作为操作端，Chrome for Testing 159.0.8154.112、OpenSSH、noVNC 1.7.0、aiohttp 3.14.5。未变更应用基座。

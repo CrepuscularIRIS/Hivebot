@@ -1,0 +1,134 @@
+# 在 Windows 11 上运行 Hivebot 本地桌面
+
+**[下载 Windows 本地试用包](../../../downloads/Hivebot-Windows-Local.zip?raw=1)** · [验证记录与真机验收表](TEST.md) · [安装脚本](../../../integrations/windows/) · [回到首页](../../../README.md)
+
+想快速看看效果？先完成第 1 步，解压后双击 `Install-Hivebot.cmd`，按回车选 **P**，打开 **电脑 → Hive Desk → 接管桌面**。要复现开发机上的分工，退出应用，再双击同一入口选 **T**。已有团队时直接双击 `Start-Hivebot.cmd`。
+
+> **适用范围**　Windows 11 x64，Ubuntu-24.04、WSL2、WSLg。本机运行与 Linux 相同的 Electron 桌面，不需要远程服务器、SSH 或安卓模拟器。这里的“一键”指准备好 WSL 后双击一个入口完成依赖安装、构建和启动。首次启用 WSL 可能需要管理员权限、重启和创建用户。本文截图来自 Linux 隔离测试，Windows 真机安装耗时、WSLg 显示和驱动仍待验收。需要直接操作 Windows 原生应用的场景尚未验证。
+
+## 1　准备 Windows 环境
+
+1. 在 Windows **设置 → 系统 → 系统信息** 确认处理器为 x64。准备稳定网络，建议给 WSL 所在磁盘预留 15 GB 可用空间。首次构建要访问 Ubuntu 软件源、GitHub 和 npm。课堂展示请提前装好。
+2. 打开 PowerShell，检查已有发行版。若 `Ubuntu-24.04` 这一行显示 `VERSION 2`，跳到第 4 步。`Stopped` 也可以。
+
+   ```powershell
+   wsl --list --verbose
+   ```
+
+3. 如果没有该发行版，**以管理员身份**打开 PowerShell，执行下面一条命令。按提示重启。第一次从开始菜单打开 **Ubuntu 24.04**，创建一个普通 Linux 用户、设置密码并保存。输入 Linux 密码时没有星号属正常现象。以后用这个 Windows 账号启动。
+
+   ```powershell
+   wsl --install -d Ubuntu-24.04
+   ```
+
+4. 回到普通 PowerShell 检查图形环境。应看到非 root 的 Linux 用户名、显示编号和 `WSLg OK`。若缺少 GUI，按微软文档更新 WSL。若只有 WSL1，先备份发行版再按文档转换，安装器不改现有发行版的版本或默认用户。
+
+   ```powershell
+   wsl -d Ubuntu-24.04 --exec bash -c 'whoami; printenv DISPLAY; test -d /mnt/wslg && echo "WSLg OK"'
+   ```
+
+参考微软的 [WSL 安装说明](https://learn.microsoft.com/zh-cn/windows/wsl/install)、[运行 Linux GUI 应用](https://learn.microsoft.com/zh-cn/windows/wsl/tutorials/gui-apps)和[基本命令](https://learn.microsoft.com/zh-cn/windows/wsl/basic-commands)。
+
+## 2　下载、校验和首次启动
+
+1. 下载上方的 `Hivebot-Windows-Local.zip`。在下载目录打开 PowerShell，执行 `Get-FileHash .\Hivebot-Windows-Local.zip -Algorithm SHA256`，与[本版校验值](SHA256SUMS)第一行对照。
+2. 右键**全部解压**到例如 `C:\Hivebot`。应直接看到 `Install-Hivebot.cmd`、`Start-Hivebot.cmd`、`integrations` 和 `downloads`。保留整个文件夹。只运行来自可信仓库的脚本，受组织策略限制时请联系管理员。
+3. 双击 **Install-Hivebot.cmd**。用 Ubuntu 密码完成 `sudo` 提示，等待 `[1/4]` 到 `[4/4]`。请保留终端窗口。步骤 3 编译时可能长时间没有新输出，可另开 PowerShell 运行 `wsl -d Ubuntu-24.04 -- bash -c 'tail -f ~/.local/share/hivebot-win/build.log'`。按 Ctrl+C 仅退出这个查看日志的窗口。
+4. 安装器在使用者机器上直接从 [DS-Bot 官方 v0.4.15](https://github.com/Fei-Craft/DS-Bot/releases/tag/v0.4.15) 取得 Linux amd64 包，校验 SHA-256 后解包到私有目录。也可以自己下载 `DS-Bot-0.4.15-linux-amd64.deb` 放在 `Install-Hivebot.cmd` 旁，**保留原文件名**。源码和依赖仍需联网。无需另装 DS-Bot Windows 版。
+5. 选择一种使用方式。应用标题和侧栏保留 **DS Bot**。看到「聊天、动态、电脑」三个入口才是这套桌面。若只看到网页看板，检查是否打开了旧版远程演示。
+
+| 输入 | 首次启动得到什么 | 下次怎么开 |
+|---|---|---|
+| **P** 或直接回车 | 独立的预览团队。可先体验看板、笔记、手动接管。可能看到 Chief 的模型配置提示，暂不发消息即可 | `Preview.cmd` 始终打开预览。尚未建正式团队时 `Start-Hivebot.cmd` 也会打开预览 |
+| **T** | 用自己的凭据创建 **Hive Lab**，Lead 为主 Bot，自动装好七个成员、五个模型、Pstack 与 continual-learning | `Start-Hivebot.cmd`。重复安装会沿用已有团队，避免重复建组 |
+
+**从 P 切换到 T**　先完全退出 DS Bot，包括托盘进程。再次运行 `Install-Hivebot.cmd`，选 T。预览里的聊天、文件和密钥不会迁入正式团队。两种方式都不加载 SuperAgent，也不会读取开发者的 `.env`。
+
+## 3　按开发机分工配置五个模型
+
+选择 T 后，依次在终端输入下列四家服务的**个人**密钥。输入不回显，逐项按回车确认。首次每家的 `#1` 必填，标有 `optional` 的可以直接回车。只有部分密钥时可先选 P。密钥不足或服务未开通时，不应把配置成功当作模型调用成功。
+
+| 输入顺序 | 密钥来源与接口 | 成员、模型与职责 |
+|---|---|---|
+| 1 | OpenCode Go，`opencode.ai/zen/go/v1`，1–2 个 | Lead 统筹、Scout 查证、Verify 复验，均用 DeepSeek V4.1 Flash。Desktop 用 Hy4.1 Flash，模型 ID 为 `hy4-flash` |
+| 2 | Kimi Coding，`api.kimi.com/coding`，1–2 个 | Plan 用 K3.1 Pro 写方案和拆解依赖 |
+| 3 | 智谱，`open.bigmodel.cn/api/anthropic`，1–3 个 | Build 1 用 GLM-5.4 实现和测试 |
+| 4 | MiniMax，`api.minimax.cn/anthropic`，1 个 | Expert 用独立的 MiniMax M4 做复杂决策和第二意见 |
+
+- DS 与 HY 共用 OpenCode Go。只填一个时 Scout 也使用这一把，填两把时 Scout 优先用第二把。M4 使用独立订阅。确认服务商、区域和模型权限后再填，发送消息、截图和首次开场可能产生费用。
+- 打开 **设置 → 模型 → Pstack · 当前项目分工**，核对名单及模型。这里按职责复用开发机规则，预建一个空项目和一个 Build 工位。开发机的其他项目、成员副本、聊天、历史记忆和授权目录均不复制。无需再创建 Hive Dev 团队。
+- 要换密钥，退出应用后双击 `Change-Keys.cmd`。回车保留，备用位输入 `-` 清除独立备用值。未单独配置 DS 备用时它随主值更新。重新打开后逐个私聊，用“只回复你的角色名”检查服务可用性，再在设置中核对实际模型。模型自述不能证明路由。
+- 密钥存放在 WSL 用户私有的 `team/.ds-bot/.credentials.yaml`，权限 `0600`，属于本地明文。不要上传文件、分享整个安装目录或把密钥发进聊天。交付时只发原始 ZIP 和本教程。
+
+## 4　逐页对照和演示
+
+### 4.1　Activity / 动态
+
+点左栏 **动态**，可看到等你处理、正在工作、任务看板和未读动态。空团队显示「暂无动态」属正常。回到聊天，打开 **Hive Lab**，发送下面这段话后立即切回动态。点正在运行的条目应回到原会话。
+
+> 请在当前项目中给出一个待办计数函数的方案，请 Plan 拆解，Build 1 实现，Verify 独立复测。0 显示空串，1 到 99 显示数字，100 以上显示 99+。请给我结果文件和测试记录。
+
+点开成员回报，核对实际执行人、文件和测试输出。短任务可能直接结束。想验证群记忆，可明确说“请记住本群的验收摘要以蓝舟开头”，重启后在同群询问约定。临时演示数据不用写入长期记忆。详见[派工与记忆实测](../dispatch/README.md)。
+
+![动态空态与侧栏入口](activity.png)
+
+### 4.2　Computer / 电脑
+
+1. 选 **电脑**。上半区是 Hive Desk、文件、终端、浏览器、操控权限。团队区可打开定时任务、记忆、技能、插件、页面、集合和日历。浏览器与记忆跟随当前选中的 Bot。
+2. 点 **Hive Desk → 接管桌面**，等左上状态由「仅查看」变成「由你操控」。在看板新建 `Release check`，依次点开始、完成。再建 `Prepare slides`，核对进度为 1/2。
+3. 在笔记里输入 `Verified via Hivebot`，导出 Markdown，点**截屏**。点**结束接管**或 Shift+Esc，关闭预览。打开 **电脑 → 文件 → Hive Desk**，核对导出文件。重启后应能找到原任务和笔记。
+4. 更换项目时点侧栏底部的团队目录选择器。选 WSL 内的项目，或在可访问时选择 Windows 目录对应的 `/mnt/c/Users/你的用户名/Projects/项目名`。只选需要的目录。团队目录、项目群工作目录和初始 Hive Desk 保存位置各自独立，改团队目录不会搬迁旧文件。
+
+![电脑入口和团队工具](computer.png)
+![手动接管 Hive Desk](desk.png)
+
+### 4.3　Computer Use / 电脑操控
+
+手动接管无需开启 Bot 操控。若需要让 Desktop 使用工具，请在一次性测试环境里完成以下步骤。
+
+1. 点 **电脑 → 操控权限**，也可以从左下角 **电脑操控** 或 **设置 → 工具 → 电脑操控** 进入。默认总开关关闭。
+2. 将无需操作的成员设为**关**。若关闭总开关时无法编辑成员，打开后先调整权限再派活。打开 **允许 Bot 使用电脑**，等提供方显示 **就绪**。没有就绪时不要继续派操作任务。
+3. Desktop 先选**仅查看**，给它发“只查看 Hive Desk，报告两张卡片的标题，不点击、不输入”。确认目标应用、模型和截图内容后再批准。需要输入时只将 Desktop 调为**前台操作**，只批准本次访问 Hive Desk。保留命令审批，避免给全员完全访问。
+4. 人工接管期间 Bot 可能暂停。若要继续，选择 **交还并恢复** 或在操控页检查暂停状态。完成演示就关闭总开关，再看左下角是否为「关」。
+
+![电脑操控默认关闭](control.png)
+![在 Linux 测试机上开启后提供方就绪](provider.png)
+
+**权限边界**　Hive Desk 使用单独的 Xvfb 画面和 bubblewrap 看板。DS-Bot 的原生 Computer Use、外层终端和浏览器另有权限，不能把整个应用当作隔离沙箱。不要授权敏感窗口。这里展示的是 Linux 图形应用和 Hive Desk，尚未验证直接操控 Windows 的资源管理器、微信或系统设置。浏览器能打开也不能证明 Computer Use 能执行操作。
+
+## 5　常见问题
+
+| 现象 | 怎么处理 |
+|---|---|
+| 找不到发行版、没有图形窗口 | 复查 `wsl -l -v`、`wsl --version` 和第 1 步，核对精确名称和版本。必要时运行 `wsl --update`。保存其他 WSL 工作后再重启 WSL |
+| `User namespaces unavailable`、`bubblewrap`、`Private Xvfb socket unavailable` | 在 Ubuntu 核对 `unshare -Ur true`、`ls -ld /tmp/.X11-unix` 和 WSLg 状态。记录首条错误，联系环境管理员。不要关闭沙箱或强改系统目录权限 |
+| 校验失败、GitHub 或 npm 下载中断 | 对照官方版本和[哈希](SHA256SUMS)，移走不匹配的本地 deb，恢复网络后再双击安装。编译日志在 `~/.local/share/hivebot-win/build.log` |
+| 看不到 Hive Lab、七人名单或动态为空 | 先确认选择 T 并打开正式团队，核对设置里的分工。动态仅展示有进展或待处理的会话 |
+| 401、403、429 或套餐用尽 | 先查失败成员对应的服务商。检查密钥、地区、订阅和模型授权，限流时等待恢复。MiniMax 额度请查看 MiniMax 订阅页。无需把 M4 的密钥填进 DS |
+| 网关不可用、断网或模型超时 | 先用 `Preview.cmd` 检查本地桌面。检查 WSL 内的 DNS 和提供商服务，恢复后先发一条短消息。重派前确认原任务是否已写文件 |
+| 提供方未就绪、只能看到浏览器 | 先结束手动接管，检查操控总开关、成员级别、提供方提示和审批。若有重试按钮，修复后再点。保留诊断信息，手动看板和自动操控分项验收 |
+| 提示已运行、建队中断 | 完全退出应用。正常失败会保留 `incomplete-*` 目录，视作含凭据处理。如果断电留下未完成的 `team` 或 `preview`，先确认无 `.hive-ready` 并将其移到私有备份，再重试 |
+
+## 6　检查、更新和安全退回
+
+所有入口都在解压目录。操作前先退出应用。数据根目录是 Ubuntu 下的 `~/.local/share/hivebot-win/`。
+
+| 入口或目录 | 用途 |
+|---|---|
+| `Doctor.cmd` | 检查显示、用户命名空间、Xvfb、bubblewrap 和版本。看到 `pstack: true` 代表程序支持 Pstack，仍需核对成员和实际回复 |
+| `team/DS Bot/Hive Lab/`、`team/DS Bot/Hive Desk/` | 正式项目和桌面文件。预览文件在 `preview/DS Bot/Hive Desk/` |
+| `team/.ds-bot/`、`team/.config/DS Bot/` | 团队状态、凭据及界面数据。更新前退出并将整个 `team` 私下备份 |
+| `Update.cmd` | 解压新版到新目录，再从新目录运行。重新构建并切换程序，保留已有团队及密钥。不会重新套用新成员模板 |
+| `Rollback.cmd` | 在当前版本和上一个成功安装的程序间切换。首次安装没有旧版。数据单独恢复，先保留现状，再将备份恢复到原路径 |
+
+要停用本版，退出后在 Ubuntu 执行下面的命令。它将本版改名保留，原有 Windows 版 DS-Bot 和其他 WSL 应用不受这一步影响。确认不再需要数据后再处理备份和下载目录。安装时加入的共享依赖、中文 locale 和 WSL 会保留。无需注销整个发行版。
+
+```bash
+cd ~/.local/share && mv -T hivebot-win "hivebot-win.backup-$(date +%Y%m%d-%H%M%S)"
+```
+
+## 7　功能来源与交接
+
+- **DS-Bot** 提供 Chief、TEAM_TOOLS、聊天、成员、工具审批和 Computer Use。**DSH** 负责模型和工具执行。
+- **Poteto Wish Coding** 提供 Pstack 团队方法、技能和项目规则。**Hivebot** 提供 Windows 启动包、建队与模型路由适配、健康检查、动态与电脑入口、独立 Hive Desk 以及 Rakazo 交互适配。完整上游来源见[构建说明](../../../integrations/windows/README.md)。
+- 请接收人在[验收表](TEST.md)填写机器型号、版本、耗时、截图、故障和署名。不要转交开发者账号、私人团队目录或带凭证日志。

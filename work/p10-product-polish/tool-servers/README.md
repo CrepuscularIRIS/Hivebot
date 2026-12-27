@@ -68,3 +68,5 @@ python -B "$p/comparison/verify.py"
 | 中文深色，HTTP 列表失败、重试、离线撤销、删除后重启 | [失败](failed.png) · [重试](retry.png) · [撤销](revoked.png) · [记录](zh.txt) |
 | Nova 收到零项，Lead 一项，撤销后同一会话及重启均零项 | [会话](removed.png) · [记录](scope.txt) |
 | 主机、隔离和回归 | [构建](build.txt) · [Pstack](bindings.txt) · [运行文件](runtime.txt) · [检查](checks.txt) · [校验和](SHA256SUMS) |
+
+[工具服务草稿 PR #151](https://github.com/CrepuscularIRIS/Hivebot/pull/151) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/151/checks) · [实现 91d95fc9](https://github.com/CrepuscularIRIS/Hivebot/commit/91d95fc9c62dff3962ef4745e4039b359c833dcc)

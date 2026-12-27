@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+### 2026-12-27 · Windows Local 3
+
+沿用 Local 1 的主机、基座、网关与 DSH，不变更上游固定提交。对照 [Rakazo 功能表](comparison/TRIAGE.md)补齐 [通知撤销、稍后提醒例外和独立版本检查](local-3/README.md)。基础 37 项已有局部证据，继续分项复验。优先核对真实 Windows 安装、通知回跳、Hive Desk 接管与恢复、Pstack 工作目录及重启后的记忆。
+
 ### 2026-12-27 · Windows Local 2
 
 沿用下列 Local 1 全部基线。[仓库安装、旧版识别、窄窗导航和角色视线](windows-local/TEST.md)分别以 Windows 模拟入口和 Linux 桌面实测记录。Windows 真机、审批操控与首次计时仍待测。按 [Rakazo 逐项对照](comparison/TRIAGE.md)建议优先验证本地 37 项，23 项候选、28 项暂缓，未变更范围或升级基座。

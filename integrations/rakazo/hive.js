@@ -33,7 +33,7 @@ export function HiveTabs({ pane, setPane, placement = 'sidebar', reveal }) {
     } else setPane(id)
   }
   return h('div', { className: 'hv-tabs', role: 'group', 'aria-label': 'Hivebot',
-    'data-hive-nav': 'local-2', 'data-placement': placement },
+    'data-hive-nav': 'local-3', 'data-placement': placement },
     tabs.map(([id, title, Icon]) => h('button', { key: id, type: 'button', title,
       'data-hive-pane': id, 'aria-pressed': reveal ? undefined : pane === id,
       onClick: () => choose(id) }, reveal ? h(Icon) : null, title)))

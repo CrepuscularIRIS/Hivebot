@@ -9,10 +9,11 @@ def verify(app):
     html = (dist/'index.html').read_text(encoding='utf-8')
     entry, = re.findall(r'<script\b[^>]*\bsrc="\.?/?(assets/index-[\w-]+\.js)"', html)
     main = (dist/entry).read_bytes()
-    if not all(token in main for token in (b'data-hive-nav', b'local-2', b'data-hive-pane')):
+    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane')):
         raise ValueError('older or incompatible sidebar')
     for file, token in [('main.mjs', b'--hive-local'), ('preload.cjs', b'hive:local'),
-                        ('hive-local.mjs', b'HIVE_CU_DISPLAY')]:
+                        ('hive-local.mjs', b'HIVE_CU_DISPLAY'), ('main.mjs', b'hive:revision'),
+                        ('preload.cjs', b'hive:dismiss'), ('release-check.mjs', b'hivebot-local')]:
         if token not in (app/'resources/app/src'/file).read_bytes():
             raise ValueError('missing local desktop bridge')
     return entry
@@ -22,5 +23,5 @@ if __name__ == '__main__':
     try:
         entry = verify(Path(sys.argv[1]))
     except (OSError, ValueError):
-        sys.exit('Local 2 navigation not detected. Use Install-Hivebot.cmd from the new ZIP.')
-    print('Hivebot Local 2 | Chats / Activity / Computer | UI bundle:', entry)
+        sys.exit('Local 3 navigation not detected. Use Install-Hivebot.cmd from the updated repository or ZIP.')
+    print('Hivebot Local 3 | Chats / Activity / Computer | UI bundle:', entry)

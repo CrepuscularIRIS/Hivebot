@@ -29,7 +29,7 @@
 
 参考微软的 [WSL 安装说明](https://learn.microsoft.com/zh-cn/windows/wsl/install)、[运行 Linux GUI 应用](https://learn.microsoft.com/zh-cn/windows/wsl/tutorials/gui-apps)和[基本命令](https://learn.microsoft.com/zh-cn/windows/wsl/basic-commands)。
 
-## 2　安装 Windows Local 2
+## 2　安装 Windows Local 3
 
 ### 已经 git clone 的用户
 
@@ -44,7 +44,7 @@ git pull --ff-only origin main
 
 **如何识别版本**　宽窗口看[左上角 Hivebot 和三个标签](wide.png)。拖窄侧栏后看[头像列的图标](rail.png)，侧栏隐藏或窗口宽度不超过 768 像素时看[底部导航](narrow.png)。英文对应 Chats、Activity、Computer。鼠标移到侧栏动态角色头像上，眼睛跟随移动。照片、静态缩略图和减少动效模式不强制跟随。
 
-若仍找不到三个入口，退出窗口，在仓库根目录执行下列检查。程序会核对当前加载的界面包和本地桌面桥接文件，正常时打印 `Hivebot Local 2 | Chats / Activity / Computer`。若没有这个标记，重新运行本目录的安装入口。若有标记，核对窗口是否从同一仓库启动，避免打开原生 DS-Bot 快捷方式。
+若仍找不到三个入口，退出窗口，在仓库根目录执行下列检查。程序会核对当前加载的界面包和本地桌面桥接文件，正常时打印 `Hivebot Local 3 | Chats / Activity / Computer`。若没有这个标记，重新运行本目录的安装入口。若有标记，核对窗口是否从同一仓库启动，避免打开原生 DS-Bot 快捷方式。
 
 ```powershell
 wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
@@ -131,6 +131,10 @@ wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
 | 提示已运行、建队中断 | 完全退出应用。正常失败会保留 `incomplete-*` 目录，视作含凭据处理。如果断电留下未完成的 `team` 或 `preview`，先确认无 `.hive-ready` 并将其移到私有备份，再重试 |
 
 ## 6　检查、更新和安全退回
+
+Local 1 或 2 用户按第 2 节重新安装一次。用「设置 → 通用 → 基础 → 测试通知」检查桌面提醒。Windows 的 WSLg 可能没有通知服务。系统报告失败时，窗口内仍可显示提示。开启「稍后提醒」不会压住待确认请求。
+
+在「设置 → 关于 DS Bot → 更新」找到 **Hivebot Local 3**，手动检查 GitHub 上的版本。失败时检查网络再点「重试」。有新版本时点「升级指南」，完全退出，按第 2 节重新拉取或解压新包再安装。DS Bot、DSH 更新与本地版分开管理。[截图与验证范围](../local-3/README.md)
 
 下表的 `.cmd` 文件在 ZIP 解压目录。Git 用户在仓库根目录用第 2 节的 `doctor` 命令，将末尾参数换成 `preview`、`keys`、`update` 或 `rollback` 执行对应操作。操作前先退出应用。数据根目录是 Ubuntu 下的 `~/.local/share/hivebot-win/`。
 

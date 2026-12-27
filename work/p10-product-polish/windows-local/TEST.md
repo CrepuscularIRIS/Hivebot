@@ -1,6 +1,10 @@
-# Windows Local 2 验证记录
+# Windows Local 3 验证记录
 
-2026-12-27 · [安装教程](START-HERE.md) · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [哈希](SHA256SUMS)
+[本版构建、桌面、通知与升级验证](../local-3/README.md) · [本版安装包哈希](SHA256SUMS) · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163)
+
+## 历史记录 · Local 2
+
+2026-12-27 · [安装教程](START-HERE.md) · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [历史哈希](https://github.com/CrepuscularIRIS/Hivebot/blob/6083cc93d/work/p10-product-polish/windows-local/SHA256SUMS)
 
 **可试用。Windows 真机交叉验收待做。** 无开发者密钥或日用团队数据随包分发。
 

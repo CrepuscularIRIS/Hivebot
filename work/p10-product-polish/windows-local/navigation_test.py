@@ -107,7 +107,7 @@ def exercise(page, output):
     print('PASS Hive Desk live frame')
 
 
-def main():
+def main(*, exercise_ui=exercise, private_display=None):
     app, output = (Path(arg).resolve() for arg in sys.argv[1:])
     output.mkdir(parents=True,exist_ok=True)
     win = Path(__file__).resolve().parents[3]/'integrations/windows'
@@ -120,7 +120,11 @@ def main():
         env = dict(HOME=str(home),PATH='/usr/bin:/bin',LANG='zh_CN.UTF-8',XDG_RUNTIME_DIR=str(runtime),
                    GSETTINGS_BACKEND='memory',NO_AT_BRIDGE='1',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',
                    PULSE_SERVER='unix:/nonexistent')
-        proc = subprocess.Popen(['xvfb-run','-a','-s','-screen 0 1540x990x24 -nolisten tcp -noreset',
+        display = ['xvfb-run','-a','-s','-screen 0 1540x990x24 -nolisten tcp -noreset']
+        if private_display:
+            env.update(private_display)
+            display = []
+        proc = subprocess.Popen([*display,
             '/bin/bash',app/'launch/start.sh','--remote-debugging-port=0'],env=env,cwd=home,start_new_session=True)
         try:
             port = shell/'DevToolsActivePort'
@@ -140,7 +144,7 @@ def main():
                 time.sleep(.2)
             if not page:
                 raise RuntimeError('No Hivebot navigation')
-            exercise(page,output)
+            exercise_ui(page,output)
         finally:
             if proc.poll() is None:
                 os.killpg(proc.pid,signal.SIGTERM)

@@ -1,0 +1,51 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Preserved Pstack, direct providers, existing Build grants: 0
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-DhgJotlg.js
+gaze left True -0.585 -0.219
+gaze right True 0.585 0.219
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+after drag: rail
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame
+PASS settings toggles and notify request 系统通知不可用，仍可在窗口内查看提醒。
+PASS check failed and retry enabled
+PASS compiled watcher with synthetic events: seed, reply, dedup, click target, privacy, resolution, mute, no replay
+PASS native banner replacement, per-chat dismissal, stale click, open once, failure and clear (fake OS)
+PASS native submission, immediate failure, asynchronous failure (fake OS)
+PASS failed build preserves active release, team and preview
+PASS retry, active bundle verification, reuse and failed update preserve rollback
+PASS rollback and restore preserve both data markers (simulated WSL)
+ℹ tests 23
+ℹ pass 23
+ℹ fail 0
+ℹ skipped 0
+System result 已请求系统通知，请核对桌面是否出现横幅。
+Native D-Bus displayed 1
+PASS real Dunst click callback closes settings for current Chief
+PASS Local 3 > DS Bot notify > Linux D-Bus > Dunst 1.9.2

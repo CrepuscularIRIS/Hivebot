@@ -1,0 +1,41 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS local team anonymous 401, authenticated state, default API and phone off
+CU left 516 135 ✅ Clicked at (516.0, 135.0) × 1 (delivery_mode=foreground).
+CU left 765 467 ✅ Clicked at (765.0, 467.0) × 1 (delivery_mode=foreground).
+CU left 1043 675 ✅ Clicked at (1043.0, 675.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window main
+CU left 626 670 ✅ Clicked at (626.0, 670.0) × 1 (delivery_mode=foreground).
+PASS private clipboard matches decoded DS Bot link
+CU left 602 756 ✅ Clicked at (602.0, 756.0) × 1 (delivery_mode=foreground).
+PASS peer reject Cancelled
+CU left 1041 605 ✅ Clicked at (1041.0, 605.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window main
+PASS peer pair Desk phone
+PASS peer reject Repeat
+PASS peer rejoin Desk phone
+CU left 1041 590 ✅ Clicked at (1041.0, 590.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window main
+PASS peer pair Travel phone
+CU left 1059 748 ✅ Clicked at (1059.0, 748.0) × 1 (delivery_mode=foreground).
+PASS peer disconnect Desk phone
+PASS peer revoked Desk phone
+PASS peer check Travel phone
+CU left 1041 590 ✅ Clicked at (1041.0, 590.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window main
+PASS peer pair Home phone
+CU left 1075 231 ✅ Clicked at (1075.0, 231.0) × 1 (delivery_mode=foreground).
+CU left 908 294 ✅ Clicked at (908.0, 294.0) × 1 (delivery_mode=foreground).
+PASS peer check Travel phone
+PASS peer check Home phone
+CU left 1075 231 ✅ Clicked at (1075.0, 231.0) × 1 (delivery_mode=foreground).
+CU left 1020 294 ✅ Clicked at (1020.0, 294.0) × 1 (delivery_mode=foreground).
+PASS peer disconnect Travel phone
+PASS peer disconnect Home phone
+PASS cancelled and confirmed disconnect, all removed, no listener
+PASS restart off, no retained pairing, no paired devices
+CU left 516 135 ✅ Clicked at (516.0, 135.0) × 1 (delivery_mode=foreground).
+CU left 516 135 ✅ Clicked at (516.0, 135.0) × 1 (delivery_mode=foreground).
+PASS #155 reopens same team, no listener or automatic pairing

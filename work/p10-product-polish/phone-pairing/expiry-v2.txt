@@ -1,0 +1,12 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 516 135 ✅ Clicked at (516.0, 135.0) × 1 (delivery_mode=foreground).
+CU left 765 385 ✅ Clicked at (765.0, 385.0) × 1 (delivery_mode=foreground).
+CU left 1043 593 ✅ Clicked at (1043.0, 593.0) × 1 (delivery_mode=foreground).
+PASS scanned rendered QR, 5 minute window expiry
+PASS peer reject Expired
+PASS elapsed real 5 minute expiry
+CU left 1075 298 ✅ Clicked at (1075.0, 298.0) × 1 (delivery_mode=foreground).
+PASS restart off, no retained pairing, no paired devices

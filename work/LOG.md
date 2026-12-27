@@ -3849,3 +3849,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 13 轮 · [空间成员](p10-product-polish/team-members/README.md)接入空间邀请、成员管理和规则只读。空 HOME 重启、中文原生点击和英文桌面通过。上游 25 例加 Hivebot 2 例通过，含 PostgreSQL 跨账号撤权。登录用替身。修复退出与写前重读竞态。上轮并行压测一次未发现窗口，根因未确认，补充不含 URL 的启动诊断。旧主题回放已切到当前 DeepSeek 主题。Windows 真机、正式签收和发布仍待办。
 
 2026-12-27 · PR #164 第 13 轮复查 · [计时](p10-product-polish/team-members/timing.txt)三遍 101、102、100 秒，模型与审批回放。7bf499e54 的[公开包和 Git 快进](p10-product-polish/team-members/public.txt)一致。本地逐目录检查发现 grok-ui、spaces 两处校验值随本轮改动失效，inbox/replay.sh 此前已不匹配。已修正并扩大 Windows 风格检出校验。补查四个合成账号下的规则可见性和语音设置隔离，策略变更由测试夹具发起。
+
+2026-12-27 · PR #164 第 14 轮 · [组织管理](p10-product-polish/organization/README.md)增加邀请、成员角色、预算、域名、策略和集成统计。522 个迁移，28/28，包括真实路由与 Electron。模拟登录、邮件和计费。中文原生点击、窄窗、空 HOME 和重启通过。上游 bdad62e 的聚焦保护另测。70 项局部、18 项待核、完整签收 0。Windows 实机与独立复核待做。

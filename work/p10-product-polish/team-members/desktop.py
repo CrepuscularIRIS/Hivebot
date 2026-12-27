@@ -15,6 +15,8 @@ from guard import verify
 
 verify()
 import replay as h
+import runpy
+organization=runpy.run_path(str(root/'organization/fixture.py'))['OrganizationFixture']()
 
 user={'id':'owner','email':'owner@example.test'}
 calls=[]
@@ -54,6 +56,8 @@ class Mock(BaseHTTPRequestHandler):
             calls.append('logout')
             return self.result(200,dict(success=True))
         assert self.command=='POST' and self.headers['x-rakazo-expected-user-id']==user['id']
+        if self.path.startswith('/rpc/organizations/'):
+            return organization.handle(self,body)
         global joined,opened
         if self.path in ['/rpc/spacePolicy/get','/rpc/spaceSettings/overrides']:
             assert self.headers['x-rakazo-space-id']=='studio'
@@ -183,6 +187,7 @@ def exercise(p):
     assert 'Mira' not in d.inner_text() and 'hidden field' not in d.inner_text()
     h.shot(p,'revoked')
     press('Back to team')
+    organization.english(p,d,press,h.shot)
     press('Sign out')
     expect(d.get_by_label('Rakazo server')).to_be_visible()
     assert calls==['members/remove','invites/create','invites/cancel']+['invites/preview']*3+[
@@ -225,12 +230,13 @@ def native_chinese(p):
     expect(d).to_contain_text('留在空间内')
     press('取消')
     assert not calls
+    organization.chinese(p,d,press,h.shot)
     p.emulate_media(reduced_motion='reduce')
     p.set_viewport_size({'width':390,'height':844})
     p.wait_for_timeout(800)
     size=d.locator('.hv-team-body').evaluate('e=>[e.clientWidth,e.scrollWidth]')
     assert size[0]==size[1] and size[1]<=390,size
-    h.shot(p,'zh-narrow')
+    h.shot(p,'org-zh-narrow')
     d.get_by_role('button',name='退出登录',exact=True).click()
     expect(d.get_by_label('Rakazo 服务地址')).to_be_visible()
     assert calls==['logout']

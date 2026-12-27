@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 14 轮沿用第 13 轮全部产品基线和独立测试环境。[组织管理](organization/README.md)补入 16 个组织接口的局部证据。另查 Rakazo bdad62e 的聚焦保护，仅作上游对照。组织凭据、删除、审计、真实邮件、Computer Use 重复聚焦保护与 Windows 交互继续待验。
+
 2026-12-27 · 第 13 轮沿用 Local 3 冻结基线。新增[共享空间、邀请和权限](team-members/README.md)。兼容性对照单独使用 Rakazo 13e476f、PostgreSQL 16.16 和合成账号。产品仍构建于 ed5775f。下一步核验组织邀请、策略写入与跨端撤权。
 
 2026-12-27 · 第 12 轮 Linux 基线不变。[网关显示和复制测试](gateway-privacy/README.md)覆盖不连接 Hive Desk 的聊天窗口，原有隔离桌面测试继续独立运行。

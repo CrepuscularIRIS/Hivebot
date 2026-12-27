@@ -1,5 +1,7 @@
 # Hivebot
 
+[组织管理与邀请](work/p10-product-polish/organization/README.md)　在 **设置 → 通用 → 打开团队待答** 登录自备 Rakazo 服务，点 **组织管理**。Hivebot 负责预览和核对，服务端处理成员、邀请、预算与策略。单机可跳过。Linux 隔离联测通过，Windows 实机待验。
+
 [恢复最小化的窗口与图形故障处理](work/p10-product-polish/desktop-recovery/README.md)　集成版双击原启动入口可唤回同一窗口。GPU 异常后，点左上角空间名查看软件渲染提示。已在 Linux 隔离桌面验证，Windows 实机待验。
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)

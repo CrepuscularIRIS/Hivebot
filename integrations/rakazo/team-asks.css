@@ -29,3 +29,12 @@
 .hv-space-review input{width:100%;box-sizing:border-box;margin-bottom:6px}
 .hv-space-review h3{margin-top:0}
 .hv-space-review .hv-team-controls{margin-bottom:0}
+.hv-org-form{flex-wrap:wrap}
+.hv-org-form :is(input,textarea){flex:1;min-width:150px}
+.hv-org-form textarea{resize:vertical;min-height:60px;font:inherit;line-height:1.5;padding:9px 12px}
+.hv-org-tabs button[aria-pressed=true]{background:var(--bt-ink);color:var(--bt-main)}
+.hv-org-tabs button:first-child:not(:only-child){margin-inline-end:0}
+.hv-org-tabs.hv-team-controls{justify-content:flex-start}
+.hv-org-person{flex-wrap:wrap;gap:6px}
+.hv-org-person .hv-team-controls{margin:2px 0}
+.hv-org-invite input{box-sizing:border-box;width:100%;margin-top:6px}

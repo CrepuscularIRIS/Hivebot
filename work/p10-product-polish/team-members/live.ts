@@ -1,5 +1,5 @@
 // Optional Electron smoke, inserted into a disposable copy of the upstream suite.
-// Only the sign-in adapter is a fixture. All space operations reach the original router.
+// Login and external services use fixtures. Space and organization RPCs use the upstream router.
 it('runs the desktop against the PostgreSQL router',async()=>{
   const {createServer}=await import('node:http')
   const {spawn}=await import('node:child_process')
@@ -40,18 +40,22 @@ it('runs the desktop against the PostgreSQL router',async()=>{
         sessions.delete(cookie)
         return reply(200,{success:true})
       }
-      if(req.method!=='POST'||!/^\/rpc\/(spaces|spacePolicy|spaceSettings)\/[a-zA-Z/]+$/.test(route) ||
+      if(req.method!=='POST'||!/^\/rpc\/(spaces|spacePolicy|spaceSettings|organizations)\/[a-zA-Z/]+$/.test(route) ||
          req.headers['x-rakazo-expected-user-id']!==who.id)return reply(403,{})
       const bound=req.headers['x-rakazo-space-id']
-      const unbound=['/rpc/spaces/list','/rpc/spaces/invites/preview','/rpc/spaces/invites/accept'].includes(route)
+      const unbound=(route.startsWith('/rpc/organizations/') && route!=='/rpc/organizations/integrations') || ['/rpc/spaces/list','/rpc/spaces/invites/preview','/rpc/spaces/invites/accept'].includes(route)
       if(unbound?bound!==undefined:typeof bound!=='string')return reply(403,{})
       const scope=String(bound??who.spaceId)
       if(!await system.spaceMember.findFirst({where:{spaceId:scope,userId:who.id}}))return reply(403,{})
+      if(route==='/rpc/organizations/integrations' &&
+        !await system.space.findFirst({where:{id:scope,organizationId:organizations.at(-1)}}))return reply(403,{})
       const {response}=await handler.handle(new Request(origin+route,{
         method:'POST',body,headers:{'content-type':'application/json'},
       }),{prefix:'/rpc',context:{actor:{...who.actor,spaceId:scope}}})
       log.push(route+' '+response!.status)
-      reply(response!.status,await response!.json())
+      const result=await response!.json()
+      if(route==='/rpc/organizations/create' && response!.ok)organizations.push(result.json.id)
+      reply(response!.status,result)
     }catch{reply(500,{})}
   })
   const root=process.env.HIVE_CASE!
@@ -71,7 +75,15 @@ it('runs the desktop against the PostgreSQL router',async()=>{
     expect(log).toContain('/rpc/spaces/members/remove 200')
     expect(log).toContain('/rpc/spaces/invites/preview 404')
     expect(await system.spaceMember.count({where:{spaceId}})).toBe(1)
-    console.log('PASS Electron + upstream RPC + PostgreSQL',log.length,'RPCs, one accept, removed guest denied, 0 sessions')
+    const orgLog=log.filter(v=>v.startsWith('/rpc/organizations/'))
+    expect(orgLog.filter(v=>v.includes('/invitations/create'))).toEqual(['/rpc/organizations/invitations/create 200'])
+    expect(orgLog.filter(v=>v.includes('/invitations/accept'))).toEqual(['/rpc/organizations/invitations/accept 200'])
+    expect(orgLog).toContain('/rpc/organizations/members/remove 200')
+    expect(orgLog).toContain('/rpc/organizations/integrations 200')
+    expect(orgLog.filter(v=>v.includes('/setPolicy'))).toEqual(Array(2).fill('/rpc/organizations/setPolicy 200'))
+    expect(orgLog).toContain('/rpc/organizations/invitations/preview 404')
+    console.log('PASS Electron organizations + PostgreSQL',orgLog.length,'RPCs, one create and accept, no mail transport, zero sessions')
+    console.log('PASS Electron + upstream RPC + PostgreSQL',log.length-orgLog.length,'RPCs, one accept, removed guest denied, 0 sessions')
   }finally{
     desktopEnv.webOrigin=webOrigin
     server.close()

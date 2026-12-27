@@ -2,6 +2,8 @@
 
 2026-12-27 · Local 3 集成分支 · [回到验收表](../comparison/FEATURES.md) · [本机团队目录](../spaces/README.md) · [空间接口逐项记录](../spaces/routes.tsv)
 
+第 14 轮在同一测试入口追加[组织管理与邀请](../organization/README.md)。以下为第 13 轮记录，空间邀请与组织邀请请分开测试。
+
 ## 两个账号试用
 
 准备一个可信的 Rakazo 测试服务、空间所有者和一个受邀账号。使用双方自己的邮箱与密码。本机聊天、群派工和 Computer Use 不需要开通此服务。请勿在演示共享屏幕时显示真实邀请链接。
@@ -32,7 +34,7 @@
 | Linux 原生输入 | CuaDriver 在隔离 Xvfb 内完成中文入口、规则、移除与取消。Playwright 填表并检查深色窄窗和减少动效，滚动与内容宽度均为 340 px | [前台点击记录](computer-use.txt) |
 | 请求防护 | 拒绝跨域、畸形、过期、过多邀请和变更的预览、名单。退出与权限重读并发时，修复前模拟服务收到第 3 次写尝试，修复后仅有预设的两次失败注入。无网络自动重发 | [负向回归](verify.mjs) · [结果](checks.txt) |
 
-联测复用了上游[测试夹具](https://github.com/elie222/rakazo/blob/13e476fff1d6a5627660706e071ef76047dcf999/apps/api/src/spaces/space-members.postgres.test.ts)的路由与事件依赖。登录和会话适配、计费、后台任务与沙箱使用测试替身。PostgreSQL 使用临时库所有者连接，未单独验收低权限数据库角色。未接触真实账号、邮件或商用服务。Windows 人工交互、独立验收、组织邀请、邮件发送、策略及设置覆盖的写入、同源以外的部署、批量成员和长名单体验待核。
+联测复用了上游[测试夹具](https://github.com/elie222/rakazo/blob/13e476fff1d6a5627660706e071ef76047dcf999/apps/api/src/spaces/space-members.postgres.test.ts)的路由与事件依赖。登录和会话适配、计费、后台任务与沙箱使用测试替身。PostgreSQL 使用临时库所有者连接，未单独验收低权限数据库角色。未接触真实账号、邮件或商用服务。Windows 人工交互、独立验收、邮件发送、策略及设置覆盖的写入、同源以外的部署、批量成员和长名单体验待核。
 
 ## 交付复查
 

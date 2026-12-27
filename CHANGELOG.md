@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- 增加[组织管理](work/p10-product-polish/organization/README.md)，可预览邀请、核对批量收件人、管理角色和月预算、查看集成统计并修改组织策略。降权后拒绝旧操作。
+
 - [共享空间](work/p10-product-polish/team-members/README.md)支持邀请预览、一次性加入、撤销、成员管理和规则查看。修复退出和权限核对并发时可能继续尝试写入的问题。
 
 - [网关错误卡](work/p10-product-polish/gateway-privacy/README.md)保留状态码和请求编号，隐藏 502、504 的上游响应原文。

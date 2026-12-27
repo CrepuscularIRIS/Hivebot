@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 def apply(client, change):
     shutil.copy(HERE / 'team-asks.js', client)
     shutil.copy(HERE / 'team-members.js', client)
+    shutil.copy(HERE / 'team-organization.js', client)
     with (client.parents[2] / 'app/ui/src/app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'team-asks.css').read_text())
     change(client / 'questions.js',
@@ -22,10 +23,11 @@ import { ChatLinkSettings }"""),
 
 
 def install(src, change):
-    target = src / 'team-session.mjs'
-    if target.exists() or target.is_symlink():
-        raise ValueError('Unexpected team session module')
-    shutil.copy(HERE / target.name, target)
+    for name in ('team-session.mjs', 'team-organization.mjs'):
+        target = src / name
+        if target.exists() or target.is_symlink():
+            raise ValueError('Unexpected team session module')
+        shutil.copy(HERE / name, target)
     change(src / 'main.mjs',
            ("  ipcMain.handle('hive:local',", """  ipcMain.handle('hive:team-questions', async (event,req) => {
     assertWindow(event)

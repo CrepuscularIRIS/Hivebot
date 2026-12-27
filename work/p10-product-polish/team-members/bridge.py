@@ -20,15 +20,16 @@ if subprocess.check_output(['git','rev-parse','HEAD'],cwd=root,text=True).strip(
 fixture = root/'apps/api/src/spaces/space-members.postgres.test.ts'
 probe = fixture.with_name('hive-roundtrip.postgres.test.ts')
 point = '  afterAll(async () => {'
-src = fixture.read_text()
+src = fixture.read_text().replace('        webOrigin,', '        invitationRecipientKey: randomUUID(),\n        webOrigin,')
 assert src.count(point) == 1
 with TemporaryDirectory(dir=root) as tmp:
     module = Path(tmp)/'team-session.mjs'
     module.write_text((here.parents[2]/'integrations/rakazo/team-session.mjs').read_text().replace(
         '../node_modules/ds-bot/src/host/upstream/page-kit/team-kit.mjs',(kit/'team-kit.mjs').as_uri()))
+    module.with_name("team-organization.mjs").write_bytes((here.parents[2]/"integrations/rakazo/team-organization.mjs").read_bytes())
     config = Path(tmp)/'config.mjs'
     config.write_text('export default {test:{testTimeout:30000}}')
-    extra=(here/'bridge.ts').read_text()
+    extra=(here/'bridge.ts').read_text()+'\n'+(here.parent/'organization/bridge.ts').read_text()
     env=dict(os.environ,VERIFY_DATABASE='true',HIVE_MODULE=str(module),NO_COLOR='1')
     if len(sys.argv)==5:
         app,output=map(lambda arg: str(Path(arg).resolve()),sys.argv[3:])

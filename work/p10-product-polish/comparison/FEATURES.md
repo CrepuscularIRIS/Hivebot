@@ -18,7 +18,7 @@
 | sign-up | M5 | 注册、重复账号、验证后首次进入 | 待核 | — |
 | password-reset | M5 | 重设链接过期提示、重设后旧会话处理 | 待核 | — |
 | onboarding | M1 | 首次进入、问卷、配置模型、创建首位成员、跳过后可继续 | 部分 | ../first-run/README.md |
-| invites | M5 | 共享空间预览、兑换、重复打开、过期与撤权已测。组织邀请与邮件待核 | 部分 | ../team-members/README.md |
+| invites | M5 | 共享空间预览、兑换、重复打开、过期与撤权已测。另测组织邀请与撤销，真实邮件待核 | 部分 | ../team-members/README.md |
 | referral | M7 | 复制推荐链接、跨账号归属、奖励只记一次 | 待核 | — |
 
 ## Chat list and Spaces
@@ -145,7 +145,7 @@
 | usage | M7 | 分成员用量、时间范围、上限与明细一致 | 部分 | ../usage-routes/README.md |
 | billing | M7 | 测试环境套餐、购买、取消、退款、回调重放不重复记账 | 待核 | — |
 | wallet | M7 | 测试钱包连接、限额拒绝、断开和账单一致 | 待核 | — |
-| organization | M7 | 组织创建、邀请、角色、预算、域、凭据和审计 | 待核 | — |
+| organization | M7 | 创建、改名、成员权限、邀请、域名、预算、策略和集成统计已联测。删除、凭据和审计待核 | 部分 | ../organization/README.md |
 | admin | M7 | 服务管理员授权、越权拒绝、配置变更与审计 | 待核 | — |
 
 ## Platform

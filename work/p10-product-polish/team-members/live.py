@@ -24,13 +24,13 @@ def exercise(p):
     rows=d.locator('.hv-space-person')
     def press(name):
         d.get_by_role('button',name=name,exact=True).click()
-    def login(who):
+    def login(who,org=False):
         d.get_by_label('Rakazo server').fill(fixture['origin'])
         press('Continue')
         d.get_by_label('Email').fill(fixture[who])
         d.get_by_label('Password').fill(fixture['password'])
         press('Sign in')
-        press('Spaces & members')
+        press('Organizations' if org else 'Spaces & members')
         expect(rows).to_have_count(1)
     def orchard():
         d.get_by_label('Team space').click()
@@ -76,6 +76,9 @@ def exercise(p):
     press('Sign out')
     expect(d.get_by_label('Rakazo server')).to_be_visible()
     print('PASS Electron desktop real create, preview, join, rules, reopen, remove, denial and logout')
+    import runpy
+    organization=runpy.run_path(str(root/'organization/desktop.py'))
+    organization['exercise'](p,d,fixture,press,login,h.shot,expect)
 
 
 with TemporaryDirectory(prefix='live-members-') as tmp, sync_playwright() as pw:

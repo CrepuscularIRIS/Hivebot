@@ -11,7 +11,9 @@ test "$(git -C "$root" rev-parse HEAD)" = 13e476fff1d6a5627660706e071ef76047dcf9
 git -C "$root" diff --quiet HEAD -- apps packages
 test ! -e "$root/.env" && test ! -e "$root/packages/db/.env" || exit 1
 kit="$app/resources/app/node_modules/ds-bot/src/host/upstream/page-kit"
-cmp "$here/../../../integrations/rakazo/team-session.mjs" "$app/resources/app/src/team-session.mjs"
+for module in team-session.mjs team-organization.mjs; do
+  cmp "$here/../../../integrations/rakazo/$module" "$app/resources/app/src/$module"
+done
 tmp=$(mktemp -d /tmp/hive-rooms.XXXXXXXX)
 cleanup() {
   if [[ -e "$tmp/data/postmaster.pid" ]]; then

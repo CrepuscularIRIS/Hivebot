@@ -86,6 +86,22 @@ async function send(state,path,body,headers,closing=false) {
     signal:closing ? signal : AbortSignal.any([state.abort.signal,signal]),
   })
   requireThat(response.status!==401,'auth')
+  if(path.startsWith('/rpc/organizations/') && !response.ok){
+    const invite=path.endsWith('/preview') || path.endsWith('/accept')
+    if([400,403,404,409,410,429].includes(response.status)){
+      // Translate only the protocol's enumerated error codes. Never surface raw payloads.
+      const bytes=await responseBytes(response,16384)
+      let code
+      try{code=JSON.parse(bytes.toString()).json?.code}catch{}
+      if(code==='EMAIL_NOT_VERIFIED')throw new Issue('orgVerify')
+      if(code==='INVITATION_EMAIL_MISMATCH')throw new Issue('orgEmail')
+      if(code==='EMAIL_DOMAIN_NOT_ALLOWED')throw new Issue('orgDomain')
+      if(code==='ALREADY_MEMBER')throw new Issue('orgExisting')
+      if(response.status===429)throw new Issue('orgRate')
+      if(invite && [404,410].includes(response.status))throw new Issue('orgGone')
+      throw new Issue([403,404].includes(response.status)?'orgAccess':'orgRejected')
+    }
+  }
   if(spacePaths.has(path)){
     if(path.endsWith('/preview') || path.endsWith('/accept'))
       requireThat(![404,410].includes(response.status),'inviteGone')
@@ -94,6 +110,10 @@ async function send(state,path,body,headers,closing=false) {
   requireThat(response.status!==403 && response.status!==404,'unavailable')
   requireThat(response.status!==409 && response.status!==410,'stale')
   requireThat(response.ok,'network')
+  return new Response(await responseBytes(response,2_000_000),{headers:{'content-type':'application/json'}})
+}
+
+async function responseBytes(response,limit){
   const reader=response.body?.getReader()
   const chunks=[]
   let size=0
@@ -101,10 +121,10 @@ async function send(state,path,body,headers,closing=false) {
     const {value,done}=await reader.read()
     if(done) break
     size+=value.byteLength
-    if(size>2_000_000) { await reader.cancel(); throw new Issue('invalid') }
+    if(size>limit) { await reader.cancel(); throw new Issue('invalid') }
     chunks.push(value)
   }
-  return new Response(Buffer.concat(chunks),{headers:{'content-type':'application/json'}})
+  return Buffer.concat(chunks)
 }
 
 async function close(sender,state) {
@@ -123,11 +143,11 @@ async function close(sender,state) {
   return {revoked}
 }
 
-function rpcFor(state,target) {
+function rpcFor(state,target,paths) {
   const link = new RPCLink({url:state.origin+'/rpc',fetch:async request=>{
     const url = new URL(request.url)
     requireThat(url.origin===state.origin && request.method==='POST' &&
-      (spacePaths.has(url.pathname) || ['/rpc/externalConversations/asks','/rpc/externalConversations/answer','/rpc/dashboard/list','/rpc/threads/replies'].includes(url.pathname)),'invalid')
+      (paths ? paths.has(url.pathname) : spacePaths.has(url.pathname) || ['/rpc/externalConversations/asks','/rpc/externalConversations/answer','/rpc/dashboard/list','/rpc/threads/replies'].includes(url.pathname)),'invalid')
     return send(state,url.pathname,await request.text(),withSpaceHeaders(request.headers,target.space,state.user))
   }})
   return createORPCClient(link)
@@ -410,6 +430,13 @@ async function perform(state,req) {
     return {email:session.user.email}
   }
   requireThat(state.user,'auth')
+  if (['organizations','previewOrg','joinOrg','reviewOrg','applyOrg','orgLink'].includes(req.op)){
+    state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {organization}=await import('./team-organization.mjs')
+    return organization(state,req,rpcFor,requireThat,text)
+  }
+  state.org=null
   if (['spaces','previewInvite','joinSpace','manageSpace'].includes(req.op)) return manageSpace(state,req)
   state.roster=state.invitation=null
   if (req.op==='exitSpaces') return {ok:true}
@@ -464,8 +491,10 @@ export async function dispatchTeam(sender,req,session) {
       return result
     } catch (error) {
       state.cards.clear()
-      state.board=state.roster=state.invitation=null
       const code=error instanceof Issue ? error.message : 'network'
+      if (req.op==='reviewOrg' && state.org && ['orgInput','orgDomain'].includes(code))
+        return {error:code,keepDraft:true}
+      state.org=state.board=state.roster=state.invitation=null
       if (req.op==='login' || code==='auth') {
         await close(sender,state)
         return {error:code,closed:true}

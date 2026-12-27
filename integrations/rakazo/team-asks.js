@@ -2,6 +2,7 @@ import {createElement as h, useEffect, useRef, useState} from 'react'
 import {language} from './i18n.js'
 import {QuestionView} from './questions.js'
 import {SettingRow,SelectMenu} from './ui/controls.js'
+import {Organizations,orgError} from './team-organization.js'
 import {Members} from './team-members.js'
 import {Dialog} from './ui/dialog.js'
 
@@ -13,7 +14,7 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 },label)
 
 function problem(code){
-  return ({
+  return orgError(code) || ({
     inviteLink:l('Paste an exact invitation link from this server.','请粘贴当前服务的完整空间邀请链接。'),
     inviteGone:l('Link invalid, expired or already used. Ask the owner for a new link.','链接无效、已过期或已被使用，请向所有者索取新链接。'),
     spaceAccess:l('Space unavailable or permission denied. Check membership and email verification.','空间不可用或权限不足，请核对成员身份和邮箱验证状态。'),
@@ -77,6 +78,7 @@ function TeamDialog({onExit}){
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
   const [members,setMembers]=useState(false)
+  const orgMode=members==='org'
   const [board,setBoard]=useState(false)
   const [link,setLink]=useState('')
   const [data,setData]=useState(null)
@@ -113,6 +115,8 @@ function TeamDialog({onExit}){
     const turn=revision.current
     if(!silent){
       setBusy(true)
+      if(op==='orgLink')setData(prev=>prev && {...prev,link:undefined})
+      if(op==='organizations' && extra.organizationId!==data?.org?.organizationId)setData(null)
       if(op==='spaces' && extra.spaceId!==data?.roster?.spaceId)setData(null)
     }
     const request=send({id:active.current,op,...extra})
@@ -127,9 +131,15 @@ function TeamDialog({onExit}){
     setBusy(false)
     if(silent && revision.current!==turn && !result.closed)return
     if(result.error){
+      if(result.keepDraft){setError(result.error);return}
       setData(null)
       if(result.closed && op!=='login')setEmail('')
       if(result.closed || result.error==='closed')reset()
+      if(['organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op) &&
+          ['invalid','network','stale'].includes(result.error)){
+        setError(['joinOrg','applyOrg'].includes(op)?'orgUnknown':'orgRead')
+        return
+      }
       if(['spaces','previewInvite','joinSpace','manageSpace'].includes(op) &&
           ['invalid','network','stale'].includes(result.error)){
         setError(['joinSpace','manageSpace'].includes(op)?'spaceUnknown':'spaceRead')
@@ -138,7 +148,7 @@ function TeamDialog({onExit}){
       setError(op==='answer' && result.error==='network'?'uncertain':result.error)
       return
     }
-    setError('')
+    if(!silent || !orgMode || data?.ticket!==result.ticket)setError('')
     if(op==='prepare'){
       active.current=result.id
       setOrigin(result.origin)
@@ -153,6 +163,10 @@ function TeamDialog({onExit}){
       setData(null)
       setMembers(false)
       setOpened(false)
+    }else if(['organizations','joinOrg','reviewOrg','applyOrg','orgLink','previewOrg'].includes(op)){
+      setData(prev=>silent && prev?.ticket===result.ticket ? {...prev,...result,notice:prev.notice} :
+        {...result,pane:extra.pane})
+      setOpened(true)
     }else if(silent && op==='spaces'){
       setData(prev=>prev?.ticket===result.ticket ? {...result,created:prev.created} : result)
     }else{
@@ -167,8 +181,8 @@ function TeamDialog({onExit}){
     }
   }
   useEffect(()=>{
-    if(!opened || error)return
-    if(members && !data?.roster)return
+    if(!opened || error && !orgMode)return
+    if(members && !(orgMode ? data?.org : data?.roster))return
     if(board && !members){
       const update=()=>void perform('dashboard',{link,status:data?.status,botId:data?.botId},true)
       window.addEventListener('focus',update)
@@ -176,13 +190,14 @@ function TeamDialog({onExit}){
     }
     const refresh=()=>{
       if(document.visibilityState!=='visible')return
-      if(members)void perform('spaces',{spaceId:data.roster.spaceId,rules:!!data.rules,poll:true},true)
+      if(orgMode)void perform('organizations',{organizationId:data.org.organizationId},true)
+      else if(members)void perform('spaces',{spaceId:data.roster.spaceId,rules:!!data.rules,poll:true},true)
       else void perform('refresh',{},true)
     }
     const timer=setInterval(refresh,15000)
     window.addEventListener('focus',refresh)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
-  },[opened,error,board,link,data?.status,data?.botId,members,data?.roster?.spaceId,!!data?.rules])
+  },[opened,error,board,link,data?.status,data?.botId,members,data?.org?.organizationId,data?.roster?.spaceId,!!data?.rules])
   function submit(e){
     e.preventDefault()
     if(!ready)return void perform('prepare',{origin})
@@ -213,6 +228,11 @@ function TeamDialog({onExit}){
         },{ref:field,placeholder:origin+(board?'/app/dashboard?space=…':'/app/c/…?space=…')}),
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
+      account && button(l('Organizations','组织管理'),()=>{
+        revision.current++
+        setOpened(false);setData(null);setError('');setLink('');setMembers('org')
+        void perform('organizations')
+      },busy),
       account && button(l('Spaces & members','空间成员'),()=>{
         revision.current++
         setOpened(false);setData(null);setError('');setLink('');setMembers(true)
@@ -225,13 +245,15 @@ function TeamDialog({onExit}){
       opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
       button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
-  const heading=members?l('Spaces & members','空间成员'):title()
+  const heading=orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
   return h(Dialog,{variant:'modal',portal:true,title:heading,label:heading,onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
     h('div',{className:'hv-team-body'},
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        orgMode?l('Organization changes affect this service. Check your account and organization before confirming.',
+          '组织变更在此服务生效。确认前请核对账号和组织。'):
         members?l('Shared on this server. Your local team folder stays private.','只管理此服务的共享空间。本机团队文件夹不会共享。'):
         board?l('Read only. Use a dashboard link from this server with its space ID. Handle approvals in Rakazo.',
           '只读查看。粘贴此服务带空间编号的工作台链接。审批请回到 Rakazo 处理。'):
@@ -243,7 +265,7 @@ function TeamDialog({onExit}){
         button(l('Sign out','退出登录'),()=>perform('close'),busy),
         button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):form,
       error && h('p',{role:'alert'},problem(error)),
-      members && h(Members,{key:data?.ticket||'empty',data,perform,busy,button}),
+      members && h(orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
       data?.items && h(Board,{data,perform,busy,link}),
       data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),

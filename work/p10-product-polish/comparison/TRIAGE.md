@@ -6,10 +6,10 @@
 |---|---:|---:|---:|---|
 | 基础 | 37 | 37 | 0 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知与版本检查已有[局部证据](../local-3/README.md)，Windows 实机待核 |
 | 扩展 | 23 | 23 | 0 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
-| 跨端与服务 | 28 | 9 | 19 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
-| 合计 | 88 | 69 | 19 | 严格按原表，完整验收通过 0 项 |
+| 跨端与服务 | 28 | 10 | 18 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
+| 合计 | 88 | 70 | 18 | 严格按原表，完整验收通过 0 项 |
 
-**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。69 项已有局部证据仍需补验，不能据此计算开发完成率。19 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。70 项已有局部证据仍需补验，不能据此计算开发完成率。18 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
 
 [两版路由复核与脚本](routes/README.md)逐项列出 D01–D20 和新增 D21–D22。D02–D06 在上游已有界面分支，原提取脚本提前截断了类型声明。这五项仍需在 Hivebot 实测。
 
@@ -20,6 +20,8 @@
 3. **电脑操控**　手动接管、Bot 获批、拒绝、前后台权限、断开恢复分别留证。WSLg 的 Hive Desk 只证明独立 Linux 画面，访问 Windows 原生窗口需单独决定范围并实测。见[工具链路](../agent-cu/README.md)。
 
 ### 对照上游源码
+
+第 14 轮以 [bdad62e](../organization/upstream.txt) 复核 13e476f，功能、路由与接口数均未变。新增的无变化画面重复聚焦保护已在上游测试，Hivebot 侧仍待核。[组织管理](../organization/README.md)覆盖 16 个接口的局部行为。
 
 第 13 轮以 [13e476f](../team-members/upstream.txt) 复核 fcdef28，88 项、22 条路由差异和 553 个接口名相同。[共享空间联测](../team-members/README.md)另测实际行为。
 
@@ -73,11 +75,11 @@
 
 [local-server](../local-server/README.md) · [connect-apps](../connect-apps/README.md) · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · [vault](../vault/README.md) · [usage](../usage-routes/README.md)
 
-## 跨端与服务 · 28 项，部分 9，待核 19
+## 跨端与服务 · 28 项，部分 10，待核 18
 
 **云账号和组织运营（14）**　当前以自备密钥、本地工作区为目标。暂缓仿制托管平台；现有隐私与审批保护继续保留。
 
-[sign-in-password](../team-asks/README.md) · [server-address](../team-asks/README.md) · **sign-in-other（待核）** · **sign-up（待核）** · **password-reset（待核）** · [invites](../team-members/README.md) · **referral（待核）** · **account（待核）** · [space-settings](../team-members/README.md) · **ai-data-sharing（待核）** · **billing（待核）** · **wallet（待核）** · **organization（待核）** · **admin（待核）**
+[sign-in-password](../team-asks/README.md) · [server-address](../team-asks/README.md) · **sign-in-other（待核）** · **sign-up（待核）** · **password-reset（待核）** · [invites](../team-members/README.md) · **referral（待核）** · **account（待核）** · [space-settings](../team-members/README.md) · **ai-data-sharing（待核）** · **billing（待核）** · **wallet（待核）** · [organization](../organization/README.md) · **admin（待核）**
 
 **跨设备与对外协作（9）**　暂缓跨端账号绑定、外部渠道、深链与公开发布。已有局部实现继续保留。
 

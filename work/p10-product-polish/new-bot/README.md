@@ -35,7 +35,7 @@ python3 -B integrations/rakazo/build.py --engine03 "$scratch/base" "$HOME/.local
 
 - Rakazo ed5775f 提供[创建对话框](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/bots/create-bot-dialog.tsx)、[外观选择](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/packages/core/src/bots/bot-look.ts)、[头像导出](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/src/pages/shell/bots/avatar-download.ts)和[长名单测试](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/apps/web/e2e/bots/new-bot-ux.spec.ts)。构建直接提取 `pickLeastUsed` 和 `avatarFileBase`。
 - DS-Bot 负责 Chief、TEAM_TOOLS、成员创建与持久化、表单、角色动画、工作文件夹、模型和审批。Hivebot 在[原界面](../../../integrations/rakazo/new_bot.py)增加校验、重复提交保护、常驻入口和目录检查，用[团队已有外观](../../../integrations/rakazo/new-bot-look.mjs)选原生角色，用[下载菜单](../../../integrations/rakazo/bot-preview.js)导出头像。自定义图片与本机代理徽标尚未逐类实测。
-- [接口表](routes.tsv)区分本地行为与远程协议。跨空间选择、模板创建、成员配额、迟到的空间列表响应、账号同步、真实模型与 Windows 桌面待验。目录修复覆盖 Electron 原生选择器的未确认路径。文件落盘过程中目录被删除或写入失败时，仍沿用 DS-Bot 的下载回退逻辑。
+- [接口表](routes.tsv)区分本地行为与远程协议。模板创建后续见[内置 Bot 模板](../bot-templates/README.md)。跨空间选择、成员配额、迟到的空间列表响应、账号同步、真实模型与 Windows 桌面待验。目录修复覆盖 Electron 原生选择器的未确认路径。文件落盘过程中目录被删除或写入失败时，仍沿用 DS-Bot 的下载回退逻辑。
 
 ## 隔离回放
 

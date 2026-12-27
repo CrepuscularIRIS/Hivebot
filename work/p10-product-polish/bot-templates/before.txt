@@ -1,0 +1,7 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Reviewed [('Morning briefing', 'morning-briefing'), ('Inbox triage', 'inbox-triage'), ('PR reviewer', 'pr-review'), ('Topic watch', 'topic-watch')]
+Observed template request before any user prompt
+BEFORE template starts a model turn at creation

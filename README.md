@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装和使用 Bot 待办](work/p10-product-polish/open-work/README.md)。右键 Bot，点「编辑 Bot → 待办事项 → +」。可以写备注、暂存、勾选完成。默认仅自己可见，开启「允许此 Bot 读取」后可在私聊中查询，模型修改需要逐次审批。请使用自己的模型服务和密钥。
+**Linux 当前试用版**　[安装与使用四套 Bot 模板](work/p10-product-polish/bot-templates/README.md)。点侧栏「＋ → 新建 Bot → Bot 模板」，可以试用晨间简报、收件箱整理、PR 审查员或话题追踪。创建前先看示例、技能和任务内容。定时任务默认暂停，外部应用需自行连接，模型密钥由使用者提供。
+
+[安装和使用 Bot 待办](work/p10-product-polish/open-work/README.md)。右键 Bot，点「编辑 Bot → 待办事项 → +」。可以写备注、暂存、勾选完成。默认仅自己可见，开启「允许此 Bot 读取」后可在私聊中查询，模型修改需要逐次审批。请使用自己的模型服务和密钥。
 
 [安装和使用文件版本](work/p10-product-polish/artifacts/README.md)。在 Bot 交付卡片上点「文件版本 → 保存当前文件」。从「动态 → 已存文件」按成员查找，打开旧版后可与最新版并排对比。恢复时会追加一版，磁盘原件保持不变。请使用自己的模型服务和密钥。
 

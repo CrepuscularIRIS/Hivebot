@@ -1,5 +1,5 @@
 rpc	本地证据范围	证据	待核
 bots.create	Chief 调用 create_bot，原生手动建成员，空白与重名拦截，故障后重试和重启	run.txt	跨空间创建、配额、旧列表响应覆盖及账号级头像
 spaces.list	待核	-	空间选择、切换空间时头像和未提交资料隔离
-bots.templates	待核	-	读取模板列表、预览与来源提示
-bots.createFromTemplate	待核	-	模板导入确认、指令与权限核对、失败恢复
+bots.templates	内置四套模板列表、来源与预览	../bot-templates/main.txt	社区模板和跨空间来源
+bots.createFromTemplate	确认模板、原生建成员、技能与暂停任务	../bot-templates/batch.txt	账号授权、社区模板和远端事务

@@ -1,0 +1,30 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Chief model requested create_bot
+Roster [('Lead', 'Chief of Staff', 'deepseek', 'whale', 'litellm/ui-replay'), ('Finch', 'QA', None, None, 'litellm/ui-replay')]
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+CU left 708 696 ✅ Clicked at (708.0, 696.0) × 1 (delivery_mode=foreground).
+Suggested ('spark', 'Violet') shuffled ('peanut', 'Yellow')
+CU left 710 307 ✅ Clicked at (710.0, 307.0) × 1 (delivery_mode=foreground).
+CU left 969 627 ✅ Clicked at (969.0, 627.0) × 1 (delivery_mode=foreground).
+CU right 794 160 ✅ Clicked at (794.0, 160.0) × 1 (delivery_mode=foreground).
+CU left 850 230 ✅ Clicked at (850.0, 230.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+PASS invalid directory and Enter do not write to previous path
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 891 662 ✅ Clicked at (891.0, 662.0) × 1 (delivery_mode=foreground).
+PASS cancelled export, staging cleared, no file
+CU right 794 160 ✅ Clicked at (794.0, 160.0) × 1 (delivery_mode=foreground).
+CU left 850 230 ✅ Clicked at (850.0, 230.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+Saved river-avatar.png PNG (512, 512)
+PASS actual native avatar PNG includes opaque and transparent pixels
+CU left 979 783 ✅ Clicked at (979.0, 783.0) × 1 (delivery_mode=foreground).
+River star green litellm/ui-replay
+PASS blank, duplicate, invalid, held Escape and Enter, one failed request, identical retry, chosen avatar, role, instructions and model
+River star green litellm/ui-replay
+PASS reopened both new bots after restart

@@ -1,0 +1,38 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH Check case open [] user
+PASS public Bot has no suggestion tool
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+DSH Check case suggest ['suggest_team_learning'] user
+DSH Check case suggest ['suggest_team_learning'] tool
+tool {"ok":true,"note":"Suggested for review. Ask the user to open Memory for this Bot."}
+DSH Check case suggest ['suggest_team_learning'] tool
+tool {"ok":true,"note":"This learning is already waiting for review. Tell the member it was suggested."}
+DSH Check case suggest ['suggest_team_learning'] tool
+tool {"ok":true,"note":"Suggested for review. Ask the user to open Memory for this Bot."}
+DSH Check case suggest ['suggest_team_learning'] tool
+tool {"ok":true,"note":"Suggested for review. Ask the user to open Memory for this Bot."}
+PASS suggestions pending, creation order, no automatic memory writes 3
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 873 221 ✅ Clicked at (873.0, 221.0) × 1 (delivery_mode=foreground).
+CU left 865 273 ✅ Clicked at (865.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 873 221 ✅ Clicked at (873.0, 221.0) × 1 (delivery_mode=foreground).
+CU left 938 273 ✅ Clicked at (938.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 814 237 ✅ Clicked at (814.0, 237.0) × 1 (delivery_mode=foreground).
+PASS edit, cancel, length limit, approve, stale decision refused, reject without write
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 938 221 ✅ Clicked at (938.0, 221.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 134 ✅ Clicked at (840.0, 134.0) × 1 (delivery_mode=foreground).
+PASS pending suggestion survived restart, original approval, only approved contents saved
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 134 ✅ Clicked at (840.0, 134.0) × 1 (delivery_mode=foreground).
+PASS #149 reads both approved notes after rollback

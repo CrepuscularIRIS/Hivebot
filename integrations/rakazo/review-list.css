@@ -1,0 +1,6 @@
+.bt-mem .hv-review-list{flex:none}
+.bt-mem .hv-review-list .bt-mem-entry{align-items:stretch;flex-direction:column;gap:7px;padding:12px 0}
+.bt-mem .hv-review-list .bt-mem-entry-text{white-space:pre-wrap}
+.bt-mem .hv-review-list .bt-input{min-height:72px;padding:8px 10px;resize:vertical;line-height:18px}
+.bt-mem .hv-review-list .bt-error{display:flex;gap:10px;align-items:center;justify-content:space-between}
+.bt-mem .hv-review-list [data-primary]{color:var(--bt-main);background:var(--bt-ink)}

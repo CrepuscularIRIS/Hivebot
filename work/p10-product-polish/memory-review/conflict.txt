@@ -1,0 +1,18 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+DSH Check case conflict ['suggest_team_learning'] user
+DSH Check case conflict ['suggest_team_learning'] tool
+tool {"ok":true,"note":"Suggested for review. Ask the user to open Memory for this Bot."}
+DSH Check case conflict ['suggest_team_learning'] tool
+tool {"ok":true,"note":"Suggested for review. Ask the user to open Memory for this Bot."}
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 873 281 ✅ Clicked at (873.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 938 273 ✅ Clicked at (938.0, 273.0) × 1 (delivery_mode=foreground).
+CU left 925 182 ✅ Clicked at (925.0, 182.0) × 1 (delivery_mode=foreground).
+CU left 814 221 ✅ Clicked at (814.0, 221.0) × 1 (delivery_mode=foreground).
+PASS long proposal requires edit, stale decision retains draft, refresh, reject, no memory written
+PASS rejections durable

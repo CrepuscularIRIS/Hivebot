@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M4 · [隐私 Bot 的记忆建议](../memory-review/README.md)**　Linux 试用版 hivebot-memory-review-v3。沿用 #149 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。在[上一轮 13 个记忆操作](../memory/routes.tsv)中补测[待审列表与决定](../memory-review/routes.tsv)，保留历史结果。56 项部分覆盖、32 项待核。多用户审批、服务商、跨端文档与 Windows 桌面仍待核。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作单列。
+
 **M4 · [记忆条目和下载](../memory/README.md)**　Linux 试用版 hivebot-memory-v3。沿用 #148 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 56 项部分覆盖、32 项待核。按[13 个记忆操作](../memory/routes.tsv)分别核对，建议审批、外部服务、文档同步与 Windows 桌面仍待核。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作单列。
 
 **M4 · [桌面示教与技能库](../teach-skills/README.md)**　Linux 试用版 hivebot-teach-skills-v2。沿用 #147 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 55 项部分覆盖、33 项待核。[19 个相关操作](../teach-skills/routes.tsv)分别追踪 10 个示教操作、5 个普通技能操作、3 个跨空间可用性操作和目录搜索。远端设备、跨空间共享、Windows 仍待核。550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作保持单列。

@@ -15,8 +15,8 @@ class Navigation(unittest.TestCase):
             src = app/'src'
             assets.mkdir(parents=True)
             src.mkdir()
-            (src/'main.mjs').write_text('--hive-local hive:revision --hive-spaces')
-            (src/'preload.cjs').write_text('hive:local hive:dismiss hive:spaces')
+            (src/'main.mjs').write_text('--hive-local hive:revision --hive-spaces hive:team-questions ./team-session.mjs')
+            (src/'preload.cjs').write_text('hive:local hive:dismiss hive:spaces hive:team-questions')
             (src/'spaces.mjs').write_text('spaceControls')
             (src/'hive_spaces.py').write_text('HIVE_SPACE_SESSION')
             (install/'launch').mkdir()
@@ -33,6 +33,24 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)  # Older Local 3 has navigation but no spaces or usage filters.
             (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls')
+            with self.assertRaises(ValueError):
+                verify(install)  # Current sidebar but no lazy settings entry.
+            (assets/'index-new.js').write_text(
+                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls '
+                'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
+            settings='hv-org-tabs hv-org-usage teamQuestions'
+            (assets/'settings-obsolete.js').write_text(settings)
+            active=assets/'settings-abc_1-23.js'
+            active.write_text('hv-org-tabs')
+            with self.assertRaisesRegex(ValueError,'organization settings'):
+                verify(install)
+            active.write_text(settings)
+            (src/'team-session.mjs').write_text('./team-organization.mjs')
+            bridge=src/'team-organization.mjs'
+            bridge.write_text('api.setPolicy')
+            with self.assertRaisesRegex(ValueError,'desktop bridge'):
+                verify(install)
+            bridge.write_text('api.setPolicy missingTokens')
             host = app/'node_modules/ds-bot/src/host'
             (host/'connectors').mkdir(parents=True)
             (host/'secrets.js').write_text('body.createOnly')
@@ -41,6 +59,10 @@ class Navigation(unittest.TestCase):
                 verify(install)
             (host/'connectors/index.js').write_text('hiveAllowed')
             self.assertEqual(verify(install),'assets/index-new.js')
+            active.unlink()
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            active.write_text(settings)
             (src/'preload.cjs').write_text('no local bridge')
             with self.assertRaises(ValueError):
                 verify(install)

@@ -35,6 +35,10 @@ Local 3 集成分支，第 14 轮，2026-12-27。DS-Bot 提供桌面、设置和
 - [新构建的安装检查](installation.txt)追踪当前主入口实际加载的设置文件。测试刻意保留完整旧文件，删除或替换生效文件，也分别移除和替换后台模块。四个场景均被识别。另测更新失败后保留原安装、重试、回退与用户数据标记。模拟 WSL，未在 Windows 实机操作。
 - 第 14 轮首次提交 c278d1638 的[公开包和旧克隆快进](public.txt)、[连续 20 轮](soak.txt)和[三遍计时](timing.txt)单独保留。该次测试早于成员筛选和用量明细补丁，ZIP 校验请使用[与本次检出对应的 SHA256SUMS](../windows-local/SHA256SUMS)。回放使用回环模型，审批由脚本执行，没有真实计费。
 
+[补丁交付检查](delivery.txt)从 GitHub 匿名下载 57174a6ab 的 ZIP，与旧克隆快进和全新检出比对。该提交的 [CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52165700983) 在 Windows 和 Ubuntu 都发现旧导航测试样本缺少按需加载的设置文件。本机可复现，现已更新样本并补测旧文件残留、当前文件缺失和后台模块不完整。修复只影响测试和证据，ZIP 字节保持一致。
+
+[上游参考套件](reference.txt)单独使用 13e476f，保持测试源码不变。只安装 API 依赖时默认测试配置找不到 testkit 的数据库依赖，使用独立 Vitest 配置。只跑 SQL 迁移时 51/52，一条席位同步并发测试失败。发现缺少 Graphile 任务队列表后调用原版 migrateJobQueue，再用空库重跑。没有启动队列工作进程、真实登录或计费。此项不计入 Hivebot 组织凭据覆盖率。
+
 ## 复跑
 
 按[共享空间复跑](../team-members/README.md#复跑)准备 APP、隔离环境和一次性上游检出。该页的两条桌面命令和 postgres.sh 现在都会执行组织用例。另运行以下命令核对主进程及归档。CI 跑本机断言和模拟英文桌面，真实 PostgreSQL 与中文原生输入单列。
@@ -44,6 +48,9 @@ p=work/p10-product-polish
 kit="$APP/resources/app/node_modules/ds-bot/src/host/upstream/page-kit"
 node "$p/organization/verify.mjs" "$kit"
 python -IB "$p/organization/installation.py" "$APP"
+python -B integrations/windows/navigation_test.py
+# src 和 out 沿用共享空间复跑中的一次性目录
+bash "$p/team-members/postgres.sh" "$src" "$APP" "$out/reference" --upstream-only
 xvfb-run -a python3 -IB "$p/local-3/upgrade.py" "$APP"
 (cd "$p/organization" && sha256sum -c SHA256SUMS)
 ```

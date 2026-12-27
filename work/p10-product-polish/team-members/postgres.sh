@@ -40,6 +40,21 @@ for file in "$root"/packages/db/prisma/migrations/*/migration.sql; do
 done
 echo "Replay: $count migrations; $(postgres --version); private Unix socket"
 mkdir "$tmp/home"
+# Separate reference run. This requires the queue schema but never starts a worker.
+if [[ ${4-} == --upstream-only ]]; then
+  test ! -e /tmp/rakazo-organization-members-test
+  printf '%s\n' 'export default {test:{testTimeout:30000}}' > "$tmp/reference.mjs"
+  isolated=(env -i HOME="$tmp/home" PATH="$PATH" CI=true LANG=C.UTF-8 NO_COLOR=1
+    VERIFY_DATABASE=true DATABASE_URL="postgresql://fixture@localhost:55432/round13b?host=$tmp")
+  cd "$root"
+  "${isolated[@]}" ./node_modules/.bin/tsx -e '
+    import {migrateJobQueue} from "./packages/adapters/src/runs/wakeups/migrate-job-queue.ts"
+    migrateJobQueue(process.env.DATABASE_URL).then(()=>console.log("Installed private Graphile schema"))
+  '
+  "${isolated[@]}" ./node_modules/.bin/vitest run --config "$tmp/reference.mjs" \
+    apps/api/src/spaces/organization-members.postgres.test.ts apps/api/src/routes/organization-vault.test.ts
+  exit 0
+fi
 env -i HOME="$tmp/home" PATH="$PATH" CI=true LANG=C.UTF-8 \
   DATABASE_URL="postgresql://fixture@localhost:55432/round13b?host=$tmp" \
   python3 -B "$here/bridge.py" "$root" "$kit" "$app" "$out"

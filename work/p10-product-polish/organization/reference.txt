@@ -1,0 +1,22 @@
+waiting for server to start.... done
+server started
+Replay: 522 migrations; postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1); private Unix socket
+Installed private Graphile schema
+
+ RUN  v5.1.2 <disposable-checkout>
+
+ ✓ apps/api/src/routes/organization-vault.test.ts (1 test) 7ms
+ ✓ apps/api/src/spaces/organization-members.postgres.test.ts (51 tests) 7903ms
+   ✓ organization members and invitations (PostgreSQL) (51)
+     ✓ backs up an invited seat when checkout commits while acceptance waits 431ms
+     ✓ enrolls only full members in the chosen Space and respects departures and opt-out 654ms
+     ✓ invites someone from outside into one Space as a guest, marked for everyone there 315ms
+     ✓ signals each member, and only them, after every change to the members 326ms
+
+ Test Files  2 passed (2)
+      Tests  52 passed (52)
+   Start at  15:22:30
+   Duration  13.22s (tests 47%, import 34%, transform 19%)
+
+waiting for server to shut down.... done
+server stopped

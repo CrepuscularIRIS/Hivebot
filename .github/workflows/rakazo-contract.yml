@@ -15,6 +15,17 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+      - run: python integrations/windows/package.py --check
+      - run: python -B integrations/windows/navigation_test.py
+      - name: Exercise Windows launchers with a mock WSL command
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\integrations\windows\windows-test.ps1
+      - name: Check local desktop scripts and recipient keys
+        if: runner.os == 'Linux'
+        run: |
+          for f in integrations/windows/*.sh; do bash -n "$f"; done
+          /usr/bin/python3 -B integrations/windows/keys_test.py
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -27,7 +38,7 @@ jobs:
           python -B portal_test.py
       - run: python work/p10-product-polish/comparison/verify.py
       - run: python integrations/rakazo/engine03_test.py
-      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs
+      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs
       - run: node --check integrations/rakazo/team-routing.js
       - run: node --check integrations/rakazo/engine03/smoke.mjs
       - run: node --check work/p10-product-polish/local/cu.mjs

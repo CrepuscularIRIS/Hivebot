@@ -3801,3 +3801,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 ## 2026-12-27 · Pstack 自主分工与持续学习
 
 [分工实走与截图](p10-product-polish/dispatch/README.md)。独立测试群两轮共 5 个阶段、6 张有回报的任务卡。修正 Hive Desk 标注附件、MiniMax 套餐错误分类和群记忆写入边界。M4 独立直连受套餐限制，Plan 在第二轮代办，Verify 复核。日用实例重启核对通过。
+
+## 2026-12-27 · Windows Local 1
+
+[PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · [启动包教程](p10-product-polish/windows-local/START-HERE.md) · [截图和证据](p10-product-polish/windows-local/TEST.md)。分离免密钥预览和自带密钥 Pstack 建队。修复长路径启动与自检锁继承。Linux 构建 728 项通过、1 项跳过，空目录重启通过。Windows CI 模拟 WSL 检查 7 个入口，Windows 真机与五模型实单仍待接收方记录。
+
+2026-12-27 · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · Windows Local 2 · 更正 Local 1 Windows 入口空跑。修正用例表，Windows runner 已执行 9 × 2 次模拟 WSL。仓库安装可升级旧界面。Linux 新构建 728 通过、跳过 1，空 HOME 重启、侧栏、底栏、抽屉、角色眼睛跟随及 Hive Desk 画面通过。真机 Windows 待验。[日志、命令和截图](p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与新增 3 个接口](p10-product-polish/comparison/TRIAGE.md)。

@@ -1,3 +1,5 @@
+> **当前桌面请从仓库根目录运行 [Install-Hivebot.cmd](../../Install-Hivebot.cmd)**。这里保留旧版 0.4.7 增强包说明，安装后没有 Hivebot 的聊天、动态和电脑导航。见[新版教程](../../work/p10-product-polish/windows-local/START-HERE.md)。
+
 # DS-Bot 0.4.7 · DSH SuperAgent 增强包（Windows）
 
 一个包 = 官方 DS-Bot 0.4.7 Windows 安装器 + DSH SuperAgent 插件 + 增强包安装器。

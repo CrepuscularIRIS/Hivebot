@@ -1,0 +1,11 @@
+Hivebot · Windows 11 x64 · WSL2 + WSLg · Local 2
+从 Local 1 升级请完全退出应用，解压新版后双击 Install-Hivebot.cmd。原有团队、密钥和预览保留。
+侧栏展开时看左上角 Hivebot。窄窗口或隐藏侧栏时看底部的「聊天 / 动态 / 电脑」。Doctor.cmd 可核对当前安装版本。
+请先完整解压到本地目录。不要在压缩包内启动。
+首次使用 WSL，在管理员 PowerShell 执行 wsl --install -d Ubuntu-24.04
+按提示重启，在 Ubuntu 创建普通用户和密码。之后在 Windows 双击 Install-Hivebot.cmd。
+安装需要网络和 Ubuntu 的 sudo 密码。会从上游获取 DS-Bot 0.4.15，编译过程见 WSL 下的 ~/.local/share/hivebot-win/build.log。
+P 或回车 = 无密钥预览。T = 使用你自己的 OpenCode Go、Kimi、智谱、MiniMax 密钥创建 Hive Lab。
+日常双击 Start-Hivebot.cmd。仅供 WSL 本地桌面试用，Windows 真机待验。保留审批。
+完整教程在 Hivebot 仓库 work/p10-product-polish/windows-local/START-HERE.md。
+不要把个人配置目录或密钥发给他人。

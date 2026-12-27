@@ -1,0 +1,40 @@
+"""Bundle tracked integration sources only. Run from the repository root."""
+from pathlib import Path
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import subprocess
+import sys
+
+win = 'integrations/windows/'
+kit = Path('downloads/Hivebot-Windows-Local.zip')
+actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'preview',
+           'Change-Keys':'keys','Doctor':'doctor','Update':'update','Rollback':'rollback'}
+
+def inputs():
+    tracked = subprocess.check_output(['git','ls-files','-z','--','integrations/rakazo',
+        win+'wish', win+'setup.sh',win+'run.sh',win+'build.sh', win+'keys.py',win+'seed.py',win+'team.mjs',win+'navigation.py',
+        win+'START-HERE.txt','LICENSE','downloads/hivebot-sand.zip']).decode().split('\0')
+    files = {}
+    for path in sorted(filter(None,tracked)):
+        if '/demo/' in path or path.endswith(('.test.mjs','_test.py')):
+            continue
+        p = Path(path)
+        if p.is_symlink() or p.suffix not in ('','.txt','.py','.sh','.yml','.mjs','.js','.jsx','.css','.json','.zip'):
+            raise ValueError(path)
+        name = p.name if p.name=='START-HERE.txt' else path
+        raw = p.read_bytes()
+        files[name] = raw if path.endswith('.zip') else raw.replace(b'\r\n',b'\n')
+    template = Path(win+'launcher.cmd.in').read_text()
+    for name,action in actions.items():
+        files[name+'.cmd'] = template.replace('@ACTION@',action).replace('\n','\r\n').encode('ascii')
+    return files
+
+if __name__=='__main__':
+    files = inputs()
+    if '--check' not in sys.argv:
+        with ZipFile(kit,'w') as z:
+            for name,raw in files.items():
+                z.writestr(ZipInfo(name),raw,compress_type=ZIP_DEFLATED,compresslevel=9)
+    with ZipFile(kit) as z:
+        if sorted(z.namelist())!=sorted(files) or any(z.read(k)!=v for k,v in files.items()):
+            raise SystemExit('Run python integrations/windows/package.py after staging the sources.')
+    print('PASS',len(files),'kit entries match tracked inputs')

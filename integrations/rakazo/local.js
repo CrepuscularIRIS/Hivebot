@@ -184,6 +184,7 @@ function Screen({actions,roster,close,sid}) {
 }
 
 export function LocalDesk({actions,roster,useSessions,shelf}) {
+  const connected = !!globalThis.dsBotApp?.localDesk
   const [open,show]=useState(false)
   const [problem,report]=useState('')
   const sid=useSessions(state=>state.ids.find(id=>state.byId[id]?.retainedBy?.mainView>0))
@@ -195,8 +196,10 @@ export function LocalDesk({actions,roster,useSessions,shelf}) {
   const settings=page=>()=>actions.openSettings(page)
   return h('div',{className:'bt-list hv-desk'},
     h('p',null,l('This computer','本地电脑')),
-    btn([h('b',{key:'name'},'Hive Desk'),h('small',{key:'caption'},l('Desktop · Board · Notes','实时桌面 · 看板 · 笔记')),h(ChevronRightIcon,{key:'go'})],
-      ()=>show(true),{className:'hv-launch'},MonitorIcon),
+    connected ? btn([h('b',{key:'name'},'Hive Desk'),h('small',{key:'caption'},l('Desktop · Board · Notes','实时桌面 · 看板 · 笔记')),h(ChevronRightIcon,{key:'go'})],
+      ()=>show(true),{className:'hv-launch'},MonitorIcon) :
+      h('small',{role:'status'},l('Hive Desk is disconnected. Open Hivebot Local with Start-Hivebot.cmd on Windows.',
+        'Hive Desk 未连接。Windows 请用本地包的 Start-Hivebot.cmd 启动。')),
     h('div',{className:'hv-links'},
       link(l('Files','文件'),FolderIcon,()=>actions.openFiles(),!actions.canOpenFiles()),
       link(l('Terminal','终端'),TerminalIcon,()=>actions.newTerminal(),!actions.canOpenTerminal()),
@@ -209,8 +212,8 @@ export function LocalDesk({actions,roster,useSessions,shelf}) {
       link(l('Skills','技能'),LayersIcon,settings('capabilities')),
       link(l('Plugins','插件'),PlugIcon,settings('plugins'))),
     h('small',null,bot?l('Browser & memory · ','浏览器与记忆 · ')+bot.name:null),
-    h(Clips,{actions,sid,readOnly:!!roster.readOnly}),
-    h(Shelf,{shelf,readOnly:!!roster.readOnly}),
+    connected ? h(Clips,{actions,sid,readOnly:!!roster.readOnly}) : null,
+    connected ? h(Shelf,{shelf,readOnly:!!roster.readOnly}) : null,
     problem?h('div',{role:'alert'},problem):null,
     open?h(Screen,{actions,roster,sid,close:()=>show(false)}):null)
 }

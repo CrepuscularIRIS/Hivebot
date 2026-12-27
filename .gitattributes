@@ -1,0 +1,4 @@
+/install.sh text eol=lf
+/integrations/windows/checkout.sh text eol=lf
+/Install-Hivebot.cmd text eol=crlf
+/Start-Hivebot.cmd text eol=crlf

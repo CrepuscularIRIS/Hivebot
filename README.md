@@ -1,5 +1,22 @@
 # Hivebot
 
+**Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
+
+**已从 GitHub 克隆仓库的用户**　Windows Local 2 需要 WSL2、Ubuntu-24.04 和 WSLg。先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
+
+```powershell
+git pull --ff-only origin main
+.\Install-Hivebot.cmd
+```
+
+拉取代码后请运行一次安装入口，才能升级已安装的旧桌面。同一 WSL 用户下已有的 Local 团队和密钥会保留。日常用 `.\Start-Hivebot.cmd`。旧课程脚本和单独的外观包不提供这套桌面。
+
+看到左上角 **Hivebot** 后，宽窗口从左侧选 **聊天 / 动态 / 电脑**，窄窗口从底部选。鼠标移到动态 Bot 头像上可以看到眼睛跟随。[界面实测](work/p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与取舍建议](work/p10-product-polish/comparison/TRIAGE.md)
+
+**使用 ZIP 的用户**　准备好 WSL2、Ubuntu-24.04 和 WSLg 后，完整解压，双击 `Install-Hivebot.cmd`。按回车选 **P** 预览「动态 → 电脑 → Hive Desk」。选 **T** 用自己的密钥自动创建 Pstack 七人团队。日常双击 `Start-Hivebot.cmd`。电脑操控默认关闭，保留审批。Windows 启动脚本已通过模拟测试，真机安装和 WSLg 操控待验。
+
+本地试用版沿用 DS-Bot 的聊天、Chief、TEAM_TOOLS 和原生操控。Hivebot 集成 Rakazo 交互、独立桌面、安装器与健康检查。Poteto Wish 提供 Pstack 方法。下方的 Hive Dev 是另一种新建团队模板，试用包选 T 后无需重复创建。
+
 **新建团队 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
 **[已有 Pstack 团队](work/p10-product-polish/live-team/README.md)**　设置 → 模型 → Pstack · 当前项目分工。保留 Lead、Plan 和现有项目成员，Desktop 使用 OpenCode Go 的 Hy4.1 Flash。电脑操控按原生审批单独开启。 [自主派工、记忆与截图验收](work/p10-product-polish/dispatch/README.md)。
 

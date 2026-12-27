@@ -22,23 +22,25 @@ def publish(path, text):
         f.write(text)
     os.replace(f.name,path)
 
-def merge(old, new, wish, out):
+def merge(old, new, wish, out, *, fresh=False):
     host = Path('resources/app/node_modules/ds-bot/src/host')
     lib = Path('resources/app/node_modules/@deepseek-ai/dsh-llm-pi-ai/lib')
     for name in ('goals.js','tasks.js','pstack-flow.mjs'):
         if (old/host/name).read_bytes() != (new/host/name).read_bytes():
             raise ValueError('Pstack mismatch: '+name)
-    direct = exact(old/lib/'direct-keys.mjs','90b1cb21799d9fb86c9fbbc6a715d13e8cd909aac488fbbc277445089de32b82')
-    exact(old/lib/'index.js','82ee4bc7fc37a1aa0e3fb452572d7e3f2fa076165700a1e0308315ae3bb223fa')
+    direct = exact((wish/'dsbot' if fresh else old/lib)/'direct-keys.mjs','90b1cb21799d9fb86c9fbbc6a715d13e8cd909aac488fbbc277445089de32b82')
+    if not fresh:
+        exact(old/lib/'index.js','82ee4bc7fc37a1aa0e3fb452572d7e3f2fa076165700a1e0308315ae3bb223fa')
     policy = exact(wish/'dsbot/build-joins.mjs','c52e6769f40adc121a841821ea67f7b863a29eae2a2ebe0a847aa91360e0e8fc')
-    grants = (old/host/'project-builds.mjs').read_text()
     prefix = policy+'\nexport const projectBuilds = rt => buildJoins(rt, '
+    grants = prefix+'[])\n' if fresh else (old/host/'project-builds.mjs').read_text()
     if not grants.startswith(prefix) or not grants.endswith(')\n'):
         raise ValueError('Unexpected Build policy')
     records = json.loads(grants[len(prefix):-2])
     if not isinstance(records,list):
         raise ValueError('Invalid grants')
-    exact(old/host/'tools.js','495eb6a18fc25235716cfa11262e5f52fe8718d58b3b09acc37b88f5f8b11cb5')
+    if not fresh:
+        exact(old/host/'tools.js','495eb6a18fc25235716cfa11262e5f52fe8718d58b3b09acc37b88f5f8b11cb5')
     tools = exact(new/host/'tools.js','cc159607bb8b7416775c3cd99c60c73b1b851b8d3f633b728aca209e782a74c6')
     for needle, edit in (
         ('  installBuiltinPacks(rt)', '  installBuiltinPacks(rt)\n  const builds = projectBuilds(rt)'),
@@ -94,7 +96,16 @@ import {expertQuota} from '../../../@deepseek-ai/dsh-llm-pi-ai/lib/m4-quota.mjs'
         if not (out/path).resolve().is_relative_to(out):
             raise ValueError('Unexpected external link')
         publish(out/path,text)
+    if fresh:
+        # The offline provisioning host creates the main Bot before naming it Lead.
+        # Defer its normal greeting to the first interactive session.
+        roster = out/host/'roster.js'
+        text = replace_once(roster.read_text(), 'if (modelRef === undefined) {\n        if (!template) bot.kickoff = greeting',
+            "if (modelRef === undefined || (main && process.env.HIVE_PROVISION === '1')) {\n        if (!template) bot.kickoff = greeting")
+        publish(roster,replace_once(text, 'async function releaseKickoff(bot) {',
+            "async function releaseKickoff(bot) {\n    if (process.env.HIVE_PROVISION === '1') return false"))
     print('Preserved Pstack, direct providers, existing Build grants:', len(records))
 
 if __name__ == '__main__':
-    merge(*(Path(s).resolve() for s in sys.argv[1:]))
+    fresh = sys.argv[1:2] == ['--fresh']
+    merge(*(Path(s).resolve() for s in sys.argv[2 if fresh else 1:]), fresh=fresh)

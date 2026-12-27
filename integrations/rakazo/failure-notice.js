@@ -17,7 +17,11 @@ export function retryAllowed(scope, code, model) {
 
 // DS-Bot's own proxy bridge can return 502 before any provider is reached.
 export function gatewayFailure(code, status) {
-  if (code !== 'SERVER' || (status !== 502 && status !== 504)) return null
+  // A gateway may send an OpenAI invalid_request_error body with a 5xx status.
+  // Preserve DSH's retry decision, but don't attribute this to the user's input.
+  if (code !== 'SERVER' && code !== 'INVALID_REQUEST') return null
+  if (status === 504) return zh() ? '等待模型网关响应超时（504）。' : 'The model gateway timed out (504).'
+  if (status !== 502) return null
   return zh() ? `模型请求未通过网关（${status}）。` : `Model request failed at the gateway (${status}).`
 }
 

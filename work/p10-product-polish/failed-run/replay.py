@@ -13,6 +13,14 @@ mode=sys.argv[3]
 prompt="Create a QA bot named Finch." if mode=="tool" else "Check release notes."
 later="Summarize the update."
 state={"code":401 if mode=="auth" else 0 if mode=="network" else 400,"calls":[]}
+gateway_cases = {
+    "timeout": (504, "server_error", "SERVER"),
+    "timeout-mixed": (504, "invalid_request_error", "INVALID_REQUEST"),
+    "bad-gateway-mixed": (502, "invalid_request_error", "INVALID_REQUEST"),
+}
+if mode in gateway_cases:
+    state["code"] = gateway_cases[mode][0]
+
 class Model(cu.Model):
     def do_POST(self):
         req=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -34,7 +42,8 @@ class Model(cu.Model):
                 self.send_header("Content-Type","application/json")
                 self.send_header("x-request-id","local-probe")
                 self.end_headers()
-                self.wfile.write(json.dumps({"error":{"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":"invalid_request_error"}}).encode())
+                kind = gateway_cases[mode][1] if mode in gateway_cases else "invalid_request_error"
+                self.wfile.write(json.dumps({"error":{"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":kind}}).encode())
                 return
         self.send_response(200)
         self.send_header("Content-Type","text/event-stream")
@@ -81,7 +90,7 @@ def test_address(action):
 
 def first(p,root):
     appearance(p,"Dark" if mode=="zh" else "Light")
-    if mode in ("zh","gateway"):chinese(p)
+    if mode in ("zh","gateway","timeout-mixed"):chinese(p)
     lead=api(p,"state",since=0)["bots"][0]["id"]
     api(p,"update-bot",id=lead,name="Lead",model=h.MODEL)
     p.wait_for_timeout(900)
@@ -137,9 +146,17 @@ def first(p,root):
             expect(p.locator(".dsb-composer textarea")).to_be_focused()
             print("PASS Chinese narrow dark 390px, reduced motion, focus")
             return
-        if mode in ("network","gateway","offline"):
-            zh=mode=="gateway"
-            if mode=="offline":
+        if mode in ("network","gateway","offline") or mode in gateway_cases:
+            zh=mode in ("gateway","timeout-mixed")
+            if mode in gateway_cases:
+                expected, _, classification = gateway_cases[mode]
+                assert failure["code"] == classification and failure["status"] == expected
+                if expected == 504:
+                    expect(card).to_contain_text("等待模型网关响应超时（504）。" if zh else "The model gateway timed out (504).")
+                else:
+                    expect(card).to_contain_text("Model request failed at the gateway (502).")
+                assert state["calls"] and set(state["calls"]) == {expected}
+            elif mode=="offline":
                 # The built-in proxy maps the unreachable upstream to HTTP 502.
                 assert failure["code"]=="SERVER" and failure["status"]==502
                 expect(card).to_contain_text("Model request failed at the gateway (502).")
@@ -149,7 +166,7 @@ def first(p,root):
             expect(card).to_contain_text("请检查网络和模型网关" if zh else "Check your network and model gateway.")
             print("Visible after seconds",round(time.monotonic()-start,2))
             h.shot(p,mode)
-            if zh:
+            if mode=="gateway":
                 assert not state["calls"]
                 recovery=original_server(address,Model)
                 local.append(recovery)
@@ -164,7 +181,7 @@ def first(p,root):
             state["code"]=200
             click(p,card.get_by_role("button",name="重试" if zh else "Retry",exact=True))
             expect(p.get_by_text("Recovered reply "+str(count+1),exact=True)).to_be_visible(timeout=16000)
-            assert state["calls"]==[0]*count+[200]
+            assert state["calls"] == [gateway_cases[mode][0] if mode in gateway_cases else 0]*count+[200]
             expect(p.locator("[data-bt-message-role=prompt]").filter(has_text=prompt)).to_have_count(1)
             h.shot(p,"recovered")
             print("PASS",mode,"failed requests received",count,"one original prompt, one recovery")
@@ -223,7 +240,7 @@ def first(p,root):
         print("PASS late retry refused, single original prompt and no fourth invocation")
 
 def again(p,root):
-    if mode in ("auth","gateway","network","offline"):
+    if mode in ("auth","gateway","network","offline") or mode in gateway_cases:
         expect(p.locator("[data-bt-message-role=prompt]").filter(has_text=prompt)).to_have_count(1)
         expect(p.locator("[data-bt-message-role=response]").filter(has_text="Recovered reply "+str(len(state["calls"])))).to_have_count(1)
         assert state["calls"].count(200)==1

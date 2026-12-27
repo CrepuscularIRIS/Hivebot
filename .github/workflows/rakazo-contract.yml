@@ -415,7 +415,7 @@ jobs:
       - name: Prepare the isolated desktop test
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y bubblewrap xvfb xauth fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo apt-get install -y bubblewrap xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
           python -m venv "$RUNNER_TEMP/soak-env"
           "$RUNNER_TEMP/soak-env/bin/python" -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
       - name: Build from the recipient ZIP and verified upstream package
@@ -451,3 +451,4 @@ jobs:
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/responses" --responses
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/share-in/desktop.py "$app" "$RUNNER_TEMP/share"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/gateway" failed-run timeout-mixed

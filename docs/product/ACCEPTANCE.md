@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[网关提示和恢复](../../work/p10-product-polish/gateway-status/README.md)在 Linux 隔离环境中复测六个场景，含中文 504、网关停服、断网和 401。Windows 仍需实机复验。
+
 AC-5 · [启动与图形恢复](../../work/p10-product-polish/desktop-recovery/README.md)已覆盖 Linux 的最小化后重开、GPU 连续退出、致命异常后一次自动恢复及草稿保留。运行中拒绝升级、回滚与密钥变更。Windows WSLg 仍待实机复测。
 
 [课堂验收表](../../work/p10-product-polish/classroom/mvp1-acceptance.md)供另一组填写第 6 节，当前尚未签收。

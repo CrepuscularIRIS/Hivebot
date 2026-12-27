@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL 502 source prompt count 1 newer 0
+failure 2 INVALID_REQUEST {'id': '8c7e4a8c-efa1-4952-b83c-bbaaea61571d', 'owner': 'session-f1543b21-5089-470e-aa03-ac987f22c2b0', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text Model request failed at the gateway (502).
+Check your network and model gateway. Retry when the connection is back.
+Retry
+Technical details
+Visible after seconds 2.09
+CU left 355 341 ✅ Clicked at (355.0, 341.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+PASS bad-gateway-mixed failed requests received 1 one original prompt, one recovery
+PASS restart retained a single reply without replay

@@ -3841,3 +3841,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 9 轮 · [启动与图形恢复](p10-product-polish/desktop-recovery/README.md)。对照 Rakazo fcdef28。Linux 隔离桌面实测最小化唤回同一进程和窗口，退出过程中重新打开，运行期间拒绝更新、回滚和换密钥。三次 GPU 进程异常仅收到两次 Electron 通知，修正后启动器自动重试一次，软件渲染生效，草稿和 Chief 跨重启保留。19 个针对性测试通过，构建 857 通过、1 跳过。Windows 安装源包 298 项一致，安装模拟 8 组通过。真实 WSLg、独立安装与签收待验。保留 67 项局部证据、21 项待核的分类。
 
 2026-12-27 · PR #164 第 10 轮 · [指定模型试连](p10-product-polish/model-probe/README.md)新增 Responses 桌面回归。两个空 HOME 分别发出 4 和 7 次回环请求。核对错误草稿、调用 ID、流截断和单次重试。[相同应用的三遍复跑](p10-product-polish/demo-local/3a37da5b0/README.md)计时 117、115、114 秒。未变更运行代码或安装包。Windows、真实模型和独立验收仍待核。
+
+2026-12-27 · PR #164 第 11 轮 · [网关超时](p10-product-polish/gateway-status/README.md)复现 HTTP 504 与错误类型冲突时误报请求被拒。修正中英文原生提示，保留原重试和审批规则，六个场景均复核恢复和重启。构建 857 项通过、1 项跳过。安装源包 298 项，模拟 Windows 换行检查 93 份证据。旧检出有历史日志仍为 CRLF，新增[临时目录核对说明](p10-product-polish/windows-local/TEST.md)。Linux 回环和隔离桌面结果不计作真实 Windows 验收。

@@ -6,8 +6,9 @@ import tempfile
 
 base = Path("work/p10-product-polish")
 launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd"]
+evidence = ("share-in", "demo-local", "demo-local/3a37da5b0", "model-probe", "desktop-recovery", "gateway-status")
 targets = [*launchers, "install.sh", "integrations/windows/*.sh", "integrations/rakazo/*.sh",
-           str(base / "*.sh"), str(base / "share-in"), str(base / "demo-local")]
+           str(base / "*.sh"), *(str(base / name) for name in evidence)]
 names = subprocess.check_output(["git", "ls-files", "-z", "--", *targets])
 with tempfile.TemporaryDirectory() as tmp:
     out = Path(tmp).resolve()
@@ -21,7 +22,7 @@ with tempfile.TemporaryDirectory() as tmp:
     for script in scripts:
         assert b"\r\n" not in script.read_bytes(), script.relative_to(out)
     count = 0
-    for case in ("share-in", "demo-local"):
+    for case in evidence:
         folder = out / base / case
         for line in (folder / "SHA256SUMS").read_text(encoding="utf8").splitlines():
             digest, filename = line.split("  ", 1)

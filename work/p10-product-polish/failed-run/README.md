@@ -72,3 +72,5 @@ done
 | 简中、暗色、390 px | 卡片不横向溢出，减少动态效果时无入场动画。收起后焦点回到输入框 | [日志](zh.txt) · [截图](narrow.png) |
 
 [构建和空 HOME 重启](build.txt)共 728 项通过、1 项 Windows 专用测试跳过。[调度测试](host.mjs)加载安装版处理程序，用内存成员表和计数器检查并发、群消息插队、忙碌、待审批和存储失败等分支。[附加回归](checks.txt) · [安装文件摘要](runtime.txt) · [证据校验](SHA256SUMS)。
+
+[失败重试草稿 PR #140](https://github.com/CrepuscularIRIS/Hivebot/pull/140) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/140/checks) · [实现 754a4236](https://github.com/CrepuscularIRIS/Hivebot/commit/754a4236d55ca3791753cd78c0b8c586e704bef1)

@@ -3771,3 +3771,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 从 #154 独立构建 Linux 试用版 hivebot-local-server-v2。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 未换。沿用本机 Host、通用设置控件和启动卡片。主窗口二次确认，停服前复核任务和审批。
 - 在临时 HOME 与嵌套 Xvfb 比较旧版及新版，用隔离模型服务测试英文浅色、中文深色、运行中拒绝、取消、释放端口、复连、重启与 #154 回退。首版冲突时缺提示和文字草稿，改为在窗口可见后提示，换端口时在同一进程和数据目录内交接文字。复测 33795 → 46769，旧端口监听者零连接。独立统计用户请求和后台模型调用。
 - 构建 728 通过，Linux 跳过 Windows 专有 1 项。另测 148 项 Node、7 项 Python 和 42 项文档校验。88 项中 58 项部分覆盖、30 项待核、0 项整体验收关闭。新增 9 组桌面对照，不计入 550 条公开 RPC。仍缺退出后常驻、连续冲突、远端切换、Windows 真机和外部验收。
+
+[本机服务草稿 PR #155](https://github.com/CrepuscularIRIS/Hivebot/pull/155) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/155/checks) · [实现 17f6e32d](https://github.com/CrepuscularIRIS/Hivebot/commit/17f6e32d74d6fa8b1dbd6c2cc59fdd2e9bb64b88)

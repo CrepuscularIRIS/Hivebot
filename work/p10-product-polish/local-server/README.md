@@ -61,3 +61,5 @@ done
 ```
 
 [上一版](before.txt) · [启停、重启和回退](main.txt) · [中文深色和运行中拒绝](busy.txt) · [端口替换](conflict.txt) · [构建和空 HOME](build.txt) · [Pstack](bindings.txt) · [运行时](runtime.txt) · [回归](checks.txt) · [校验清单](SHA256SUMS)
+
+[本机服务草稿 PR #155](https://github.com/CrepuscularIRIS/Hivebot/pull/155) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/155/checks) · [实现 17f6e32d](https://github.com/CrepuscularIRIS/Hivebot/commit/17f6e32d74d6fa8b1dbd6c2cc59fdd2e9bb64b88)

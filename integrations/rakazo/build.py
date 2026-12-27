@@ -452,6 +452,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         teach_skills.apply(source / 'ds-bot/src', change)
         import memory_notes
         memory_notes.apply(source / 'ds-bot/src', change)
+        import review_notes
+        review_notes.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript

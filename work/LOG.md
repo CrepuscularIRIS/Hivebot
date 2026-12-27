@@ -3724,3 +3724,12 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [英文浅色实走](p10-product-polish/memory/main.txt)逐字核对两份下载、二次删除、撤销、重启和回退。[中文深色](p10-product-polish/memory/zh.txt)核对增改和搜索。[双成员与群聊](p10-product-polish/memory/scope.txt)验证重启后跨分区隔离和合成密钥拒写。[回归与上游清单对照](p10-product-polish/memory/checks.txt)使用隔离桌面和本地模型替身。
 
 [记忆管理草稿 PR #149](https://github.com/CrepuscularIRIS/Hivebot/pull/149) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/149/checks) · [实现 e43886d8](https://github.com/CrepuscularIRIS/Hivebot/commit/e43886d8d53e07a3d911046d2f961f0536464fbd)
+
+### 2026-12-26 · M4 · 隐私 Bot 记忆建议审批
+
+- 从 #149 的 `b4082ce2` 继续。[独立安装、两分钟演示和回退](p10-product-polish/memory-review/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1 未变。沿用隔离桌面和脚本化回环模型。没有使用登录桌面、真实账户或外部记忆服务。
+- 复用 Rakazo 的契约、去重和限额规则，由 DSH 在隐私 Bot 的用户私聊中调用 `suggest_team_learning`。[英文流程](p10-product-polish/memory-review/main.txt)检查普通 Bot 隐藏工具、四次调用生成三条建议、改后批准、拒绝、重启后原文批准与上一版读取。[中文深色](p10-product-polish/memory-review/zh.txt)和[审批冲突](p10-product-polish/memory-review/conflict.txt)分别复测。
+- 主机成功未能证明界面可用。[首次桌面回放](p10-product-polish/memory-review/missing-list.png)发现延迟加载入口没传递隐私标记，修复后两种语言均实走通过。批准后刷新本地内容，无需为显示结果另调模型。模拟 MEMORY.md 已写、队列未写时中断，下次启动先恢复原生待处理记录。并发审批只有一次生效。
+- [构建](p10-product-polish/memory-review/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/memory-review/checks.txt)含 148 项 Node、7 项 Python、42 项文档检查，固定提交 88 项、20 项补查、550 RPC 及 7 个 Exact 独有操作仍在跟踪。56 项部分覆盖、32 项待核。多账户权限、外部服务与 Windows 实机尚未验收。
+
+[记忆建议审批草稿 PR #150](https://github.com/CrepuscularIRIS/Hivebot/pull/150) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/150/checks) · [实现 799f662e](https://github.com/CrepuscularIRIS/Hivebot/commit/799f662e2b99547b2507e55426f5ac6164e033e9)

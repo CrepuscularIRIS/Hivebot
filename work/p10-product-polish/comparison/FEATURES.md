@@ -129,7 +129,7 @@
 | preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持。已验本机链接开关与站点，账号同步待核 | 部分 | ../chat-links/README.md |
 | space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
-| memory | M4 | 查看、分区增改、搜索、删除撤销、字符预算与 Markdown 导出。建议处理、外部服务、远端文档待核 | 部分 | ../memory/README.md |
+| memory | M4 | 查看、分区增改、搜索、删除撤销、字符预算与 Markdown 导出。隐私 Bot 待审建议可编辑、批准、拒绝。多人空间、外部服务、远端文档待核 | 部分 | ../memory-review/README.md |
 | approvals | M1 | 最小权限、准确显示审批、撤权即时生效、[过期请求与重启](../chat-asks/README.md)不提权 | 部分 | ../agent-cu/README.md |
 | vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |
 | messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |

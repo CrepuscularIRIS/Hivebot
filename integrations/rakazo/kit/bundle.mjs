@@ -258,6 +258,14 @@ function choicesOf(name,expected){
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
 // Only reviewed templates, no connector catalog or remote code.
+const suggestionSource=readFileSync('packages/db/src/bots/memory-suggestions.ts','utf8')
+const reviewKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "export * from './packages/adapters/src/memory/memory-suggestions.prompt.ts'",
+  "export {looksLikeCredential} from './packages/core/src/agent-import/credentials.ts'",
+  "export {MEMORY_SUGGESTION_MAX_LENGTH,MemorySuggestionListSchema,ReviewMemorySuggestionInput} from './packages/contracts/src/bots/bot-memory.ts'",
+  extract(suggestionSource,'const SUGGESTION_SELECT =','/**\n * Pending suggestions the actor may see'),
+  'export {PENDING_SUGGESTIONS_PER_MEMBER}'
+].join('\n')},platform:'node',format:'cjs',target:'node22',outfile:file('review-notes.cjs')})
 const teachKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
   "export * from './packages/core/src/skills/teach-playbook.ts'",
   "export {DEFAULT_TEACH_RECORDING_TTL_MS} from './packages/core/src/skills/teach-recording.ts'",
@@ -350,7 +358,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,teachKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,reviewKit,teachKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

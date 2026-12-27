@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与记忆管理](work/p10-product-polish/memory/README.md)。点「电脑 → 记忆 → ⋯ → 全部记忆」。用分区旁的加号直接记录，悬停可编辑，下载按钮按分区导出 Markdown。团队记忆对所有成员可见。DS-Bot 提供原生存储、摘要、历史与撤销，Hivebot 增加桌面直接编辑、搜索和分区下载。
+**Linux 当前试用版**　[安装与记忆建议审批](work/p10-product-polish/memory-review/README.md)。隐私 Bot 在私聊中提议一条通用做法后，选中它，打开「电脑 → 记忆」核对内容。可以直接批准、编辑后批准或拒绝。批准的内容写入这个 Bot 自己的记忆。Hivebot 提供待审队列，DS-Bot 负责保存和恢复。
+
+[管理已保存的记忆](work/p10-product-polish/memory/README.md)。点「电脑 → 记忆 → ⋯ → 全部记忆」。用分区旁的加号直接记录，悬停可编辑，下载按钮按分区导出 Markdown。团队记忆对所有成员可见。DS-Bot 提供原生存储、摘要、历史与撤销，Hivebot 增加桌面直接编辑、搜索和分区下载。
 
 [示教技能](work/p10-product-polish/teach-skills/README.md)。点「电脑 → Hive Desk → 示教技能」，选择 Bot、填写目标，接管后在独立桌面演示。默认隐藏输入，点「添加快照」可保存检查点。停止后核对草稿并替换隐藏内容，再保存或试跑。试跑会使用已配置的模型，电脑操控需另行开启并审批。
 

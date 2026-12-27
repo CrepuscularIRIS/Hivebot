@@ -69,3 +69,5 @@ python -B "$p/comparison/verify.py"
 | 中文深色，忽略后重启无网络请求 | [申请](zh-pending.png) · [已忽略](dismissed.png) · [记录](zh.txt) |
 | Bot 创建的命令未允许前无法测试，重启后待审卡保留，忽略后 Nova 的目录权限仍在 | [禁用状态](needs-approval.png) · [按成员筛选](filtered.png) · [记录](scope.txt) |
 | 构建、隔离、审批状态、版本和校验 | [构建](build.txt) · [Pstack](bindings.txt) · [回归](checks.txt) · [运行文件](runtime.txt) · [校验](SHA256SUMS) |
+
+[工具审批草稿 PR #152](https://github.com/CrepuscularIRIS/Hivebot/pull/152) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/152/checks) · [实现 3517b860](https://github.com/CrepuscularIRIS/Hivebot/commit/3517b86072a758dbe5a80ae77572dc701df8d504)

@@ -3715,3 +3715,10 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/teach-skills/build.txt)728 项通过，跳过 Windows 探针，空 HOME 重启通过。[回归](p10-product-polish/teach-skills/checks.txt)覆盖隔离反例、写盘失败、权限变化、任务时限和版本冲突。多人、远端设备、聊天草稿卡、真实模型规划、Windows 桌面和签字待核。
 
 [桌面示教草稿 PR #148](https://github.com/CrepuscularIRIS/Hivebot/pull/148) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/148/checks) · [实现 69e28a38](https://github.com/CrepuscularIRIS/Hivebot/commit/69e28a38baba94072121d9aaf2b65f9529d34abf)
+
+### 2026-12-26 · M4 · DS-Bot 记忆条目与分区下载
+
+- 从 #148 的 `e9f5b9db` 继续。[本轮基线与两分钟演示](p10-product-polish/memory/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1，Linux 试用版 `hivebot-memory-v3` 独立安装。未修改用户桌面快捷键、输入法或远程连接设置。
+- 对照固定提交 ed5775f 的[13 个记忆接口](p10-product-polish/memory/routes.tsv)。DS-Bot 原生页面、记忆写队列和撤销记录继续复用，Hivebot 提供分区直编、搜索和本地下载。88 项中 56 项部分覆盖、32 项待核，建议审批、第三方记忆服务和 Windows 桌面尚未验收。
+- 首次打包发现下载模块引入文件预览，提取时又遇到原生文件同名，最终独立生成文件并在冲突时拒绝覆盖。修正测试中“重复新增应报错”的假设，核对上游 `addEntryNow` 在重复时保持原状。[空 HOME 构建](p10-product-polish/memory/build.txt)728 项通过、跳过 Windows 探针，[Pstack 三个文件一致](p10-product-polish/memory/bindings.txt)。
+- [英文浅色实走](p10-product-polish/memory/main.txt)逐字核对两份下载、二次删除、撤销、重启和回退。[中文深色](p10-product-polish/memory/zh.txt)核对增改和搜索。[双成员与群聊](p10-product-polish/memory/scope.txt)验证重启后跨分区隔离和合成密钥拒写。[回归与上游清单对照](p10-product-polish/memory/checks.txt)使用隔离桌面和本地模型替身。

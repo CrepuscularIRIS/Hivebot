@@ -33,6 +33,13 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)  # Older Local 3 has navigation but no spaces or usage filters.
             (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls')
+            host = app/'node_modules/ds-bot/src/host'
+            (host/'connectors').mkdir(parents=True)
+            (host/'secrets.js').write_text('body.createOnly')
+            (host/'connectors/index.js').write_text('legacy')
+            with self.assertRaises(ValueError):
+                verify(install)
+            (host/'connectors/index.js').write_text('hiveAllowed')
             self.assertEqual(verify(install),'assets/index-new.js')
             (src/'preload.cjs').write_text('no local bridge')
             with self.assertRaises(ValueError):

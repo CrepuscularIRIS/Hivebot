@@ -135,6 +135,8 @@ def check_routes(folder, expected):
     print(folder, "RPCs tracked", len(mapped))
 
 
+check_routes("connect-apps", {op for op in ops if op.startswith("connections.")})
+check_routes("vault", {op for op in ops if op.startswith("vault.")})
 check_routes("spaces", {op for op in ops if op.startswith("spaces.")})
 check_routes("new-bot", {'bots.create', 'spaces.list', 'bots.templates', 'bots.createFromTemplate'})
 check_routes("failed-run", {'threads.retry', 'threads.send'})

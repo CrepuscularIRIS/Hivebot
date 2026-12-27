@@ -1,0 +1,8 @@
+rpc	本地证据范围	证据	待核
+vault.activity	待核	-	逐条使用记录、脱敏、跨角色可见性与排序
+vault.bots	当前空间选择 Chief、授予和撤销	assigned.png	多空间账户级共享和拒绝
+vault.import	待核	-	批量导入的格式校验、冲突及失败恢复
+vault.list	当前空间的名称、用途和作用范围，不返回值	checks.txt	账户和空间两套列表及锁定状态
+vault.put	原生录入和替换，默认不授权，拒绝重复创建	default.png	跨端冲突与共享范围
+vault.remove	二次确认，删除后读取 Host 列表	revoke.png	跨端撤销与失败恢复
+vault.reveal	待核	-	重新验证身份后显示，未引入明文回读

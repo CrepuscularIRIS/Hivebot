@@ -113,7 +113,7 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 待核 | — |
+| connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 部分 | ../connect-apps/README.md |
 | tool-servers | M4 | 发现、审批、分配与撤销，插件目录、预览与组件管理。[文本附件](../skill-directory/README.md)已测，远程账号、群聊、组织治理与外接客户端待核 | 部分 | ../plugin-market/README.md |
 | skills | M4 | [示教与原生技能库](../teach-skills/README.md)、skills.sh 搜索与预览、安装文本附件、DSH 实读和回收。跨空间、远端设备及平台治理待核 | 部分 | ../skill-directory/README.md |
 | bot-templates | M4 | 四套内置模板预览、创建、技能冲突与回退。社区审核、远端空间待核 | 部分 | ../bot-templates/README.md |
@@ -131,7 +131,7 @@
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
 | memory | M4 | 查看、分区增改、搜索、删除撤销、字符预算与 Markdown 导出。隐私 Bot 待审建议可编辑、批准、拒绝。多人空间、外部服务、远端文档待核 | 部分 | ../memory-review/README.md |
 | approvals | M1 | 最小权限、准确显示审批、撤权即时生效、[过期请求与重启](../chat-asks/README.md)不提权 | 部分 | ../agent-cu/README.md |
-| vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |
+| vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 部分 | ../vault/README.md |
 | messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |
 | labs | M4 | 任务看板独立启停、关闭恢复原入口。账号同步、服务端策略与其他实验待核 | 部分 | ../tickets/README.md |
 | ai-data-sharing | M5 | 同意、拒绝、撤销并核对实际出站范围 | 待核 | — |

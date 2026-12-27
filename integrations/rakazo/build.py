@@ -464,6 +464,12 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import connector_patch
+        connector_patch.apply(source / "ds-bot/src/client", change)
+        connector_patch.test_cases(source / "ds-bot")
+        import vault_scope
+        vault_scope.apply(source / "ds-bot/src", change)
+        vault_scope.test_cases(source / 'ds-bot')
         import spaces_patch
         spaces_patch.apply(source / "ds-bot/src/client", change)
         import usage_routes

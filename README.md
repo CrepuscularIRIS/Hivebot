@@ -1,6 +1,6 @@
 # Hivebot
 
-**集成分支进展**　点击左上角空间名可[创建和切换本机空间](work/p10-product-polish/spaces/README.md)。新空间从空配置开始，未复制原团队密钥。[用量页可按成员、模型线路与日期联合筛选](work/p10-product-polish/usage-routes/README.md)。模拟账本演示只说明本机记录归属。正式版发布进度见[验收表](work/p10-product-polish/comparison/TRIAGE.md)。
+**集成分支进展**　点击左上角空间名可[创建和切换本机空间](work/p10-product-polish/spaces/README.md)。新空间从空配置开始，未复制原团队密钥。[用量页可按成员、模型线路与日期联合筛选](work/p10-product-polish/usage-routes/README.md)。模拟账本演示只说明本机记录归属。[新增自定义连接器](work/p10-product-polish/connect-apps/README.md)和[手动保存的工具密钥](work/p10-product-polish/vault/README.md)默认不分配给 Bot。正式版发布进度见[验收表](work/p10-product-polish/comparison/TRIAGE.md)。
 
 **Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 

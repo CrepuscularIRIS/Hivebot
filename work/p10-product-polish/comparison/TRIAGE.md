@@ -5,11 +5,11 @@
 | 实施批次 | 总计 | 有局部证据 | 待核 | 建议先验什么 |
 |---|---:|---:|---:|---|
 | 基础 | 37 | 37 | 0 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知与版本检查已有[局部证据](../local-3/README.md)，Windows 实机待核 |
-| 扩展 | 23 | 21 | 2 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
+| 扩展 | 23 | 23 | 0 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
 | 跨端与服务 | 28 | 6 | 22 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
-| 合计 | 88 | 64 | 24 | 严格按原表，完整验收通过 0 项 |
+| 合计 | 88 | 66 | 22 | 严格按原表，完整验收通过 0 项 |
 
-**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。64 项已有局部证据仍需补验，不能据此计算开发完成率。24 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。66 项已有局部证据仍需补验，不能据此计算开发完成率。22 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
 
 ### 建议优先复核的三条路径
 
@@ -55,7 +55,7 @@
 
 [notifications](../local-3/README.md) · [client-updates](../local-3/README.md)
 
-## 扩展 · 23 项，部分 21，待核 2
+## 扩展 · 23 项，部分 23，待核 0
 
 **个人效率（8）**　优先保留已有本地功能。按展示需求决定补哪些富卡片、导出、知识与生命周期边界。
 
@@ -65,9 +65,9 @@
 
 [switch-space](../spaces/README.md) · [spaces-manage](../spaces/README.md) · [routine-list](../routines/run.txt) · [routine-editor](../routines/dark.txt) · [routine-runs](../routine-runs/README.md) · [pages](../page-kit/README.md) · [artifacts](../artifacts/README.md) · [board](../tickets/README.md) · [labs](../tickets/README.md)
 
-**本地扩展与成本（6）**　保留原生凭据、插件、导入和用量入口。外部账号授权、凭据保险库和完整用量审计单独评估。
+**本地扩展与成本（6）**　保留原生凭据、插件、导入和用量入口。自定义连接器与本机密钥已有局部验证。外部账号、多空间凭据和完整用量审计待补。
 
-[local-server](../local-server/README.md) · **connect-apps（待核）** · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · **vault（待核）** · [usage](../usage-routes/README.md)
+[local-server](../local-server/README.md) · [connect-apps](../connect-apps/README.md) · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · [vault](../vault/README.md) · [usage](../usage-routes/README.md)
 
 ## 跨端与服务 · 28 项，部分 6，待核 22
 

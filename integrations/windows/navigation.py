@@ -18,6 +18,9 @@ def verify(app):
                         ('hive_spaces.py', b'HIVE_SPACE_SESSION'), ('release-check.mjs', b'hivebot-local')]:
         if token not in (app/'resources/app/src'/file).read_bytes():
             raise ValueError('missing local desktop bridge')
+    host = app/'resources/app/node_modules/ds-bot/src/host'
+    if b'body.createOnly' not in (host/'secrets.js').read_bytes() or b'hiveAllowed' not in (host/'connectors/index.js').read_bytes():
+        raise ValueError('missing credential or connector access controls')
     if b'hive_spaces.py' not in (app/'launch/start.sh').read_bytes():
         raise ValueError('missing local space launcher')
     return entry

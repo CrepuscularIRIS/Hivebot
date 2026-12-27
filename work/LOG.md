@@ -3815,3 +3815,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · 96c05fc77 双平台 CI 通过。两个 Windows 11 离线临时副本均止于测试账户密码过期，未到 WSL 或安装步骤。副本已停止，原镜像与账户未变。[预检证据](p10-product-polish/windows-local/TEST.md)。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机空间](p10-product-polish/spaces/README.md)。Linux 空 HOME 的真实 Electron 和回环模型实走切换、运行中拦截、重启、原会话与草稿恢复、归档恢复，构建 728 通过、1 跳过。补齐 13 个 spaces 接口的对应与缺口。安装器检查活动入口，旧 Local 3 缺少空间时重建。固定上游 88 项、20 条差异、550 个接口复核相符，当前 64 项部分、24 项待核。成员、邀请、删除和 Windows 真机未通过验收。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机连接器](p10-product-polish/connect-apps/README.md)与[密钥权限](p10-product-polish/vault/README.md)。修正带参数命令启动失败和已连接计数，新增自定义 MCP 和手动保存的工具密钥默认不授权，保留旧授权与原生审批。修复旧开关与同名能力冲突。真实 Linux Electron、回环测试与模拟安装分开记录。构建 857 项通过、1 项跳过。固定上游 9 个连接和 7 个密钥接口已建表。66 项局部证据、22 项待核，真实 Windows、外部账号与独立签收待验。[上一轮空间 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52136246510)双平台通过。

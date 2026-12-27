@@ -1,5 +1,7 @@
 # Hivebot
 
+**当前源码 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
+
 **v0.4.15-demo.1 · Windows 远程演示**　[从这里开始](work/p10-product-polish/demo-release/README.md) · [实测截图](work/p10-product-polish/demo-release/TEST.md) · [后续计划](work/p10-product-polish/demo-release/TODO.md)
 
 Windows 上用浏览器和 SSH 接入 Linux，打开 Hive Desk，接管桌面并完成第一张任务卡。无需安卓模拟器或模型密钥。需要 Bot 工作时请自行配置模型。DS-Bot 提供 Chief、TEAM_TOOLS 和界面主体，Hivebot 增强桌面与工具交互，Poteto Wish Coding 单独提供工程团队模板。
@@ -145,7 +147,9 @@ Windows 上用浏览器和 SSH 接入 Linux，打开 Hive Desk，接管桌面并
 
 ## 课程交付存档 · DS-Bot 0.4.7
 
-以下命令面向此前的 SuperAgent 课程包。只想换外观的用户请停在上一节。
+<details>
+<summary>历史课程包，含已停用的 SuperAgent 路线。当前版请勿执行本节安装命令。</summary>
+
 
 **给第一次来的人：Hivebot 是什么、装了能干什么。** Hivebot 是给开源桌面应用 [DS-Bot](https://github.com/Fei-Craft/DS-Bot) 配上的一套东西：一条命令把 DS-Bot 配好、接到你自己的模型网关上（安装器）；一个跟在它的助手 Chief 身后记账、不插话的插件（DSH SuperAgent）；还有几条命令告诉你装没装对、模型通不通（健康检查）。装好以后你跟 Chief 说要做什么，它把活派给 Bot、把结果报回来——建 Bot、建群、@Chief 派活、在团队工作区拿到文件，这些是 DS-Bot 本来的能力。
 
@@ -207,3 +211,5 @@ scripts/model-check.sh                               # ⑥ 没回话时用它分
 
 - 当前状态与证据：`work/integration-rebuild/STATUS-2026-11-20.md`
 - 打磨计划、验收标准与证据：`work/p10-product-polish/PLAN.md`
+
+</details>

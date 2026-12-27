@@ -1,0 +1,55 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 730 467 ✅ Clicked at (730.0, 467.0) × 1 (delivery_mode=foreground).
+Hive Dev · Team model routes
+Hive Plan · Plan & delegate
+K3.1 Pro
+opencode-go/kimi-k3.1-pro
+Hive Code · Code & test
+DeepSeek V4.1 Flash
+opencode-go/deepseek-v4.1-flash
+Hive Build · Build & integrate
+GLM 5.4
+opencode-go/glm-5.4
+Hive Desk · Computer Use
+OpenCode · HY 4.1 Flash
+opencode-go/hy4-flash
+Hive Expert · Senior advisor
+MiniMax M4
+opencode-go/minimax-m4
+Create five new Bots. Chief and approvals stay unchanged.
+Create Hive Dev
+CU left 1037 646 ✅ Clicked at (1037.0, 646.0) × 1 (delivery_mode=foreground).
+PASS five exact bindings, Kimi group admin, Chief unchanged, native Pstack notice
+PASS no setup greetings
+PASS five exact bindings, Kimi group admin, Chief unchanged, native Pstack notice
+CU left 730 467 ✅ Clicked at (730.0, 467.0) × 1 (delivery_mode=foreground).
+Restored:
+OpenCode · HY 4.1 Flash
+opencode-go/hy4-flash
+Hive Expert · Senior advisor
+MiniMax M4
+opencode-go/minimax-m4
+Hive Dev already exists.
+Create Hive Dev
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+group planning check images [] skipped 0 amber headers 0 blue headers 0
+PASS group request first reaches Kimi
+CU left 134 474 ✅ Clicked at (134.0, 474.0) × 1 (delivery_mode=foreground).
+routing check Hive Plan images [] skipped 0 amber headers 0 blue headers 0
+PASS loopback Hive Plan kimi-k3.1-pro
+CU left 134 474 ✅ Clicked at (134.0, 474.0) × 1 (delivery_mode=foreground).
+routing check Hive Code images [] skipped 0 amber headers 0 blue headers 0
+PASS loopback Hive Code deepseek-v4.1-flash
+CU left 134 474 ✅ Clicked at (134.0, 474.0) × 1 (delivery_mode=foreground).
+routing check Hive Build images [] skipped 0 amber headers 0 blue headers 0
+PASS loopback Hive Build glm-5.4
+CU left 134 474 ✅ Clicked at (134.0, 474.0) × 1 (delivery_mode=foreground).
+routing check Hive Desk images ['04fe4f61cdff'] skipped 0 amber headers 0 blue headers 0
+PASS HY received one synthetic PNG
+PASS loopback Hive Desk hy4-flash
+CU left 134 474 ✅ Clicked at (134.0, 474.0) × 1 (delivery_mode=foreground).
+routing check Hive Expert images [] skipped 0 amber headers 0 blue headers 0
+PASS loopback Hive Expert minimax-m4

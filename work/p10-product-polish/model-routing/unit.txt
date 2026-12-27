@@ -1,0 +1,14 @@
+✔ native team, Kimi admin, separate coding lanes, consultant and screen operator (1.937708ms)
+✔ missing keys, ambiguous aliases, unverified vision or unavailable override never call a model (0.985709ms)
+✔ resume a partial setup without duplicating members, refuse conflicting users (0.303672ms)
+✔ no silent routing to near matches or omitted permissions (0.215831ms)
+✔ OpenCode Go alone can serve all five roles with the published IDs (0.161915ms)
+✔ HY is scoped to the two OpenCode routes, supports a deliberate Zen choice and rejects text-only (0.177076ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.678706

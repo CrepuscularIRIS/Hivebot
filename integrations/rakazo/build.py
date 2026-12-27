@@ -450,6 +450,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         open_work.apply(source / 'ds-bot/src', change)
         import bot_templates
         bot_templates.apply(source / 'ds-bot/src', change)
+        import team_routing
+        team_routing.apply(source / "ds-bot/src", change)
         import agent_import
         agent_import.apply(source / 'ds-bot/src', change)
         import teach_skills

@@ -404,3 +404,7 @@ H-23 归在「结论下早了」：看到差异就把别人的存储算进自己
 ## 7. 2026-12-27 远程演示自查
 
 我误以为指定 Unix 套接字和关闭 IPv4 端口就能排除其他监听。首次成功启动空白演示桌面后，端口检查发现 x11vnc 仍短暂监听 IPv6 的 5900，随即终止进程。没有证据证明该窗口期间外部是否可达。发布版把 x11vnc 单独放入网络命名空间，显式禁用 IPv4、IPv6，使用访问码认证后才转发到私有套接字。复验同时检查命名空间、双栈监听表和真实 Windows 访问，详见[记录](../../work/p10-product-polish/demo-release/TEST.md)。
+
+## 8. 2026-12-27 模型显示名与调用 ID
+
+初版根据显示名将 Hy4.1 Flash 写为 hy4.1-flash，本地自建的同名回放可以通过，却无法代表 OpenCode。根据 Go、Zen 公开目录与内嵌 pi-ai 实际条目改为 opencode-go/hy4-flash 与 opencode/hy4-flash-free。重新构建并核对实际出站 ID。以后将供应商、接口 ID、视觉输入和请求记录分别验证。[目录与回放](../../work/p10-product-polish/model-routing/README.md)

@@ -1,0 +1,31 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Node 24.24.0 Pstack True model=loopback fixture rounds 20
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+Theme ZIP hivebot-sand.zip sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=4.34 hostMiB=507.9 files=1 sessions=1 tools=4 one request, reply and card
+PASS round=02 seconds=3.88 hostMiB=518.7 files=2 sessions=2 tools=8 one request, reply and card
+PASS round=03 seconds=4.27 hostMiB=522.1 files=3 sessions=3 tools=12 one request, reply and card
+PASS round=04 seconds=4.40 hostMiB=524.2 files=4 sessions=4 tools=16 one request, reply and card
+PASS round=05 seconds=4.41 hostMiB=526.5 files=5 sessions=5 tools=20 one request, reply and card
+PASS round=06 seconds=4.08 hostMiB=529.0 files=6 sessions=6 tools=24 one request, reply and card
+PASS Chief part 2 after 6 deliveries
+PASS round=07 seconds=5.80 hostMiB=534.9 files=7 sessions=7 tools=28 one request, reply and card
+PASS round=08 seconds=4.18 hostMiB=539.0 files=8 sessions=8 tools=32 one request, reply and card
+PASS round=09 seconds=4.23 hostMiB=541.4 files=9 sessions=9 tools=36 one request, reply and card
+PASS round=10 seconds=4.17 hostMiB=541.6 files=10 sessions=10 tools=40 one request, reply and card
+PASS Host replaced at round 10, history verified in 5.21s
+PASS round=11 seconds=4.57 hostMiB=511.1 files=11 sessions=11 tools=44 one request, reply and card
+PASS round=12 seconds=4.35 hostMiB=506.7 files=12 sessions=12 tools=48 one request, reply and card
+PASS round=13 seconds=4.19 hostMiB=507.6 files=13 sessions=13 tools=52 one request, reply and card
+PASS Chief part 3 after 13 deliveries
+PASS round=14 seconds=5.73 hostMiB=510.1 files=14 sessions=14 tools=56 one request, reply and card
+PASS round=15 seconds=4.27 hostMiB=514.0 files=15 sessions=15 tools=60 one request, reply and card
+PASS round=16 seconds=4.36 hostMiB=513.5 files=16 sessions=16 tools=64 one request, reply and card
+PASS round=17 seconds=6.05 hostMiB=514.7 files=17 sessions=17 tools=68 one request, reply and card
+PASS round=18 seconds=4.22 hostMiB=517.2 files=18 sessions=18 tools=72 one request, reply and card
+PASS round=19 seconds=4.21 hostMiB=515.6 files=19 sessions=19 tools=76 one request, reply and card
+PASS round=20 seconds=5.40 hostMiB=517.4 files=20 sessions=20 tools=80 one request, reply and card
+PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 140.95s
+PASS

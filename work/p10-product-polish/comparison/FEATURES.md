@@ -127,7 +127,7 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| account | M5 | 名称、密码、通行密钥、导出、自助删除前核对 | 待核 | — |
+| account | M5 | 名称、密码、其他会话、已有通行密钥、导出、自助删除前核对。注册通行密钥、导入及跨端待核 | 部分 | ../team-account/README.md |
 | preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持。已验本机链接开关与站点，账号同步待核 | 部分 | ../chat-links/README.md |
 | space-settings | M5 | 成员权限、规则与覆盖来源只读、移除后访问被拒。策略写入和跨端待核 | 部分 | ../team-members/README.md |
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |

@@ -1,6 +1,6 @@
 # Hivebot
 
-[团队账号](work/p10-product-polish/team-auth/README.md)　仅连接 Rakazo 服务时需要。在 **打开团队待答** 填地址并点 **继续**，再选 **注册或重设密码**。只使用自己的可信服务。纯本地运行可跳过。
+[团队账号](work/p10-product-polish/team-auth/README.md)　仅连接 Rakazo 服务时需要。在 **设置 → 通用 → 打开团队待答** 核对服务地址，点 **继续** 登录或注册。进入[服务端账号](work/p10-product-polish/team-account/README.md)可以改名、改密、退出其他会话和导出个人数据。纯本地使用可跳过。
 
 [分享 Bot 模板](work/p10-product-polish/template-share/README.md)　在 **设置 → 通用 → 打开团队待答** 登录自己信任的 Rakazo 服务，选择 **服务端模板**。管理员批准后，服务上的所有用户都能看到模板。只分享可公开的内容。本机 Bot 留在本机。
 

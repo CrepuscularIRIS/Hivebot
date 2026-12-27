@@ -1,0 +1,4 @@
+operation	local	proof	remaining
+me	删除前比对当前身份	postgres.txt	跨设备并发
+export.accountToken	再次确认密码、一次领取、同源无 cookie 下载、重用返回 410	postgres.txt	邮箱与最近一次 SSO 身份核对
+billing.accountDeletion	删除前读取订阅限制、确认前重读	checks.txt	真实商店订阅限制未实测

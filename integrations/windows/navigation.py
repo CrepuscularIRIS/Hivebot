@@ -16,7 +16,7 @@ def verify(app):
     # Pinned build uses an eight-character Vite hash. Exclude settings-pages-lazy.
     settings, = set(re.findall(rb'''import\([`'"]\./(settings-[\w-]{8}\.js)[`'"]\)''', main))
     page = (dist/'assets'/settings.decode('ascii')).read_bytes()
-    if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions', b'hv-vault-item', b'hv-audit-event', b'hv-template-library', b'hv-team-entry')):
+    if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions', b'hv-vault-item', b'hv-audit-event', b'hv-template-library', b'hv-team-entry', b'hv-account-panel')):
         raise ValueError('incomplete organization settings')
     for file, token in [('main.mjs', b'hive:team-questions'), ('preload.cjs', b'hive:team-questions'),
                         ('main.mjs', b'./team-session.mjs'), ('team-session.mjs', b'./team-organization.mjs'),
@@ -25,6 +25,7 @@ def verify(app):
                         ('team-organization.mjs', b'./team-audit.mjs'), ('team-audit.mjs', b'/rpc/audit/events'),
                         ('team-session.mjs', b'./team-templates.mjs'), ('team-templates.mjs', b'bots/shareTemplate'),
                         ('team-session.mjs', b'/api/auth/request-password-reset'),
+                        ('team-session.mjs', b'./team-account.mjs'), ('team-account.mjs', b'export/accountToken'),
                         ('team-vault.mjs', b'api.revokeSession'), ('main.mjs', b'--hive-local'), ('preload.cjs', b'hive:local'),
                         ('hive-local.mjs', b'HIVE_CU_DISPLAY'), ('main.mjs', b'hive:revision'),
                         ('preload.cjs', b'hive:dismiss'), ('main.mjs', b'--hive-spaces'),
@@ -32,6 +33,8 @@ def verify(app):
                         ('hive_spaces.py', b'HIVE_SPACE_SESSION'), ('release-check.mjs', b'hivebot-local')]:
         if token not in (app/'resources/app/src'/file).read_bytes():
             raise ValueError('missing local desktop bridge')
+    if not (app/"resources/app/node_modules/yauzl/index.js").is_file():
+        raise ValueError("missing account archive reader")
     host = app/'resources/app/node_modules/ds-bot/src/host'
     if b'body.createOnly' not in (host/'secrets.js').read_bytes() or b'hiveAllowed' not in (host/'connectors/index.js').read_bytes():
         raise ValueError('missing credential or connector access controls')

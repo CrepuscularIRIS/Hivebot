@@ -98,6 +98,12 @@ async function send(state,path,body,headers,closing=false) {
     if(code==='REGISTRATION_CLOSED'||code==='EMAIL_NOT_ALLOWED')throw new Issue('entryClosed')
     throw new Issue('entryRejected')
   }
+  if(!response.ok && path.startsWith('/api/auth/') && body!==undefined && !closing){
+    await response.body?.cancel().catch(()=>{})
+    if(response.status===429)throw new Issue('entryRate')
+    if(response.status===401 && path!=='/api/auth/confirm-identity')throw new Issue('auth')
+    throw new Issue(response.status>=500?'profileUnknown':'profileRejected')
+  }
   requireThat(response.status!==401,'auth')
   if(path.startsWith('/rpc/bots/') && !response.ok){
     await response.body?.cancel().catch(()=>{})
@@ -516,6 +522,14 @@ async function perform(state,req) {
     return confirmAccount(state,await login.json(),req.email,'auth')
   }
   requireThat(state.user,'auth')
+  const profile=state.profile
+  state.profile=null
+  if(req.op==='profile'){
+    state.library=state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {account}=await import('./team-account.mjs')
+    return account(state,req,profile,send,rpcFor,requireThat,text)
+  }
   const previous=state.library
   state.library=null
   if(req.op==='templates'){
@@ -582,6 +596,10 @@ export async function dispatchTeam(sender,req,session,pickAudit) {
     try {
       const result=await perform(state,req)
       requireThat(sessions.get(sender)===state,'closed')
+      if(req.op==='profile' && result.deleted){
+        state.attempted=false
+        await close(sender,state)
+      }
       return result
     } catch (error) {
       state.cards.clear()

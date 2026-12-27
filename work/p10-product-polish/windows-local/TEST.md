@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 19 轮安装检查新增账号模块、设置面板、ZIP 依赖。Linux 空 HOME 已复跑[账号操作](../team-account/README.md)。Windows 仍需分别测试 WSL 私人目录和挂载盘的保存、取消和同名保护，全程使用独立测试账号。
+
 第 18 轮检查[账号选项和服务端认证](../team-auth/README.md)。Linux 实走 26 次点击，另查重设链接过期和旧会话失效。Windows 需核对独立安装后的注册、取消、密码清空、验证后首次登录、邮件链接在默认浏览器的打开与过期提示。
 
 第 17 轮在 Linux 对 308 项安装包、设置入口和桌面分享模块进行检查。[升级及回退](../template-share/upgrade.txt)使用模拟 WSL。Windows 实机仍需核对登录、审核、筛选、创建、撤回和退出后账号隔离。

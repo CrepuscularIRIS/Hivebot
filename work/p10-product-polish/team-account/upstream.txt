@@ -1,0 +1,33 @@
+ed5775f18219387c9f31d97cae4e241a1c96ea2e
+100644 blob 9b766189879b378be3657212ee909f44f2418635	apps/api/src/account/account-export.ts
+100644 blob a02ea6f8d865fdeccbf49a11f5c27b8af29d14b1	apps/api/src/routes/account.ts
+100644 blob 295414a5ad0fce76b13a33a86b688aaf9817c1e6	apps/api/src/routes/content.ts
+100644 blob 0d447ec2fb4198efb86dfcc5e0d42bde1d7d76e6	apps/exact/logic/settings/account.ts
+100644 blob f607500fd42c59ddd6974bcc6200711a3bd5c131	apps/web/src/components/settings/AccountDataSettings.tsx
+100644 blob 4f3ee15c0d277d63ba45cdb2c6c7a69f2360b489	apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+100644 blob ae10d64a792039db5a3ac15cc4c3c808363c8317	packages/auth/src/account-security.ts
+100644 blob 497b76630a5951b22b40ea194e95b96027941d7b	packages/auth/src/identity-confirmation.ts
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob e0910817a2a5b2316dad1431388ec1a95a9281be	packages/contracts/src/account/account-export.ts
+13e476fff1d6a5627660706e071ef76047dcf999
+100644 blob 9b766189879b378be3657212ee909f44f2418635	apps/api/src/account/account-export.ts
+100644 blob 439a9d5447966238c7056a5f1ae904214c025590	apps/api/src/routes/account.ts
+100644 blob 295414a5ad0fce76b13a33a86b688aaf9817c1e6	apps/api/src/routes/content.ts
+100644 blob 0d447ec2fb4198efb86dfcc5e0d42bde1d7d76e6	apps/exact/logic/settings/account.ts
+100644 blob f607500fd42c59ddd6974bcc6200711a3bd5c131	apps/web/src/components/settings/AccountDataSettings.tsx
+100644 blob 4f3ee15c0d277d63ba45cdb2c6c7a69f2360b489	apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+100644 blob ae10d64a792039db5a3ac15cc4c3c808363c8317	packages/auth/src/account-security.ts
+100644 blob 497b76630a5951b22b40ea194e95b96027941d7b	packages/auth/src/identity-confirmation.ts
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob e0910817a2a5b2316dad1431388ec1a95a9281be	packages/contracts/src/account/account-export.ts
+5336f2abf101dd37acac78d1f824df2fb0bc203b
+100644 blob 9b766189879b378be3657212ee909f44f2418635	apps/api/src/account/account-export.ts
+100644 blob 439a9d5447966238c7056a5f1ae904214c025590	apps/api/src/routes/account.ts
+100644 blob 295414a5ad0fce76b13a33a86b688aaf9817c1e6	apps/api/src/routes/content.ts
+100644 blob 0d447ec2fb4198efb86dfcc5e0d42bde1d7d76e6	apps/exact/logic/settings/account.ts
+100644 blob f607500fd42c59ddd6974bcc6200711a3bd5c131	apps/web/src/components/settings/AccountDataSettings.tsx
+100644 blob 4f3ee15c0d277d63ba45cdb2c6c7a69f2360b489	apps/web/src/pages/settings/AccountSettingsOverlay.tsx
+100644 blob ae10d64a792039db5a3ac15cc4c3c808363c8317	packages/auth/src/account-security.ts
+100644 blob 497b76630a5951b22b40ea194e95b96027941d7b	packages/auth/src/identity-confirmation.ts
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob e0910817a2a5b2316dad1431388ec1a95a9281be	packages/contracts/src/account/account-export.ts

@@ -4,6 +4,7 @@ import {QuestionView} from './questions.js'
 import {SettingRow,SelectMenu} from './ui/controls.js'
 import {Organizations,orgError} from './team-organization.js'
 import {ServerTemplates,templateError} from './team-templates.js'
+import {ServerAccount,profileError} from './team-account.js'
 import {Members} from './team-members.js'
 import {Dialog} from './ui/dialog.js'
 
@@ -15,7 +16,7 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 },label)
 
 function problem(code){
-  return templateError(code) || orgError(code) || ({
+  return profileError(code) || templateError(code) || orgError(code) || ({
     entryRead:l('Server options unavailable or changed. Check the server and reopen account options.','服务选项不可用或已变化，请核对服务并重新打开账号选项。'),
     entryMismatch:l('Passwords do not match. Enter both again.','两次输入的密码不一致，请重新填写。'),
     entryVerify:l('Verify your email before signing in.','请先验证邮箱，再登录。'),
@@ -87,6 +88,8 @@ function TeamDialog({onExit}){
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
   const [members,setMembers]=useState(false)
+  const profileMode=members==='profile'
+  const [deleted,setDeleted]=useState(false)
   const libraryMode=members==='templates'
   const orgMode=members==='org'
   const [board,setBoard]=useState(false)
@@ -148,6 +151,11 @@ function TeamDialog({onExit}){
         setError(['network','invalid'].includes(result.error)?(op==='accountOptions'?'entryRead':'entryUnknown'):result.error)
         return
       }
+      if(op==='profile' && !result.closed){
+        setData(null)
+        setError(['network','invalid','stale'].includes(result.error)?(extra.mode==='apply'?'profileUnknown':'profileRead'):result.error)
+        return
+      }
       if(op==='templates' && !result.closed){
         setData(null)
         setError(['invalid','network','stale'].includes(result.error)?(extra.mode==='apply'?'tplUnknown':'tplRead'):result.error)
@@ -177,9 +185,14 @@ function TeamDialog({onExit}){
     }
     if(!silent || !orgMode || data?.ticket!==result.ticket)setError('')
     if(op==='prepare'){
+      setDeleted(false)
       active.current=result.id
       setOrigin(result.origin)
       setReady(true)
+    }else if(op==='profile' && result.deleted){
+      reset()
+      setEmail('')
+      setDeleted(true)
     }else if(result.options || result.notice && ['recover','register'].includes(op)){
       setEntry(result.options||{notice:result.notice})
     }else if(op==='login'||op==='register'){
@@ -301,6 +314,11 @@ function TeamDialog({onExit}){
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
       ready && !account && button(l('Register or reset password','注册或重设密码'),()=>perform('accountOptions'),busy),
+      account && button(l('Server account','服务端账号'),()=>{
+        revision.current++
+        setOpened(false);setData(null);setError('');setLink('');setMembers('profile')
+        void perform('profile',{mode:'open'})
+      },busy),
       account && button(l('Server templates','服务端模板'),()=>{
         revision.current++
         setOpened(false);setData(null);setError('');setLink('');setMembers('templates')
@@ -323,13 +341,14 @@ function TeamDialog({onExit}){
       opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
       button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
-  const heading=libraryMode?l('Server templates','服务端模板'):orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
+  const heading=profileMode?l('Server account','服务端账号'):libraryMode?l('Server templates','服务端模板'):orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
   return h(Dialog,{variant:'modal',portal:true,title:heading,label:heading,onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
     h('div',{className:'hv-team-body'},
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        profileMode?l('Changes affect this account on the server above. Closing signs you out.','操作仅针对上方服务账号。关闭窗口会退出登录。'):
         libraryMode?l('Templates and bots here belong to this server. Local bots stay on this device.',
           '这里管理服务端的模板与 Bot。本机 Bot 不会上传。'):
         orgMode?l('Organization changes affect this service. Check your account and organization before confirming.',
@@ -344,8 +363,9 @@ function TeamDialog({onExit}){
       members?h('div',{className:'hv-team-controls'},
         button(l('Sign out','退出登录'),()=>perform('close'),busy),
         button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):(options||form),
+      deleted && h('p',{role:'status'},l('Server account deleted. Local bots remain on this device.','已删除服务端账号。本机 Bot 仍保留。')),
       error && h('p',{role:'alert'},problem(error)),
-      members && h(libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
+      members && h(profileMode?ServerAccount:libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
       data?.items && h(Board,{data,perform,busy,link}),
       data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),

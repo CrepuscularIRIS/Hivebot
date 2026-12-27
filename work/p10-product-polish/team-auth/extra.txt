@@ -1,0 +1,36 @@
+auth
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 401, no raw error or premature retry, saved replacement used once
+PASS restart retained a single reply without replay
+gateway
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS loopback model gateway stopped, TCP connection refused
+PASS gateway failed requests received 0 one original prompt, one recovery
+PASS restart retained a single reply without replay
+offline
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS ENETUNREACH on a private dummy interface, gateway still listening
+PASS network restored with same listening socket
+PASS offline failed requests received 0 one original prompt, one recovery
+PASS restart retained a single reply without replay
+version
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS incompatible version stopped before profile creation, replacement manifests accepted
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS five exact bindings, Kimi group admin, Chief unchanged, native Pstack notice
+PASS no setup greetings
+PASS five exact bindings, Kimi group admin, Chief unchanged, native Pstack notice
+PASS group request first reaches Kimi
+PASS loopback Hive Plan kimi-k3.1-pro
+PASS loopback Hive Code deepseek-v4.1-flash
+PASS loopback Hive Build glm-5.4
+PASS HY received one synthetic PNG
+PASS loopback Hive Desk hy4-flash
+PASS loopback Hive Expert minimax-m4
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS unavailable HY blocked before creation

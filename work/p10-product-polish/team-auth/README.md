@@ -1,5 +1,7 @@
 # 注册和找回团队服务账号
 
+65d2d6e8f 补充记录 · [匿名下载与检出](public.txt) · [三遍演示](timing.txt) · [20 轮派工](soak.txt) · [四类故障与路由](extra.txt) · [CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52177503758)。模型与审批为本地模拟。
+
 Local 3 · 第 18 轮 · 2026-12-27 · 集成分支
 
 **本地使用可跳过。** 团队账号用于连接你指定的 Rakazo 服务，和本机模型密钥、Windows 账户分开。请先向服务管理员核对 HTTPS 地址。Hivebot 没有内置公共账号或开发者凭据。

@@ -38,14 +38,14 @@ class Navigation(unittest.TestCase):
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
-            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry'
+            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
             active.write_text('hv-org-tabs hv-org-usage teamQuestions')
             with self.assertRaisesRegex(ValueError,'organization settings'):
                 verify(install)
             active.write_text(settings)
-            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset')
+            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs')
             bridge=src/'team-organization.mjs'
             bridge.write_text('api.setPolicy')
             with self.assertRaisesRegex(ValueError,'desktop bridge'):
@@ -60,6 +60,14 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(FileNotFoundError):
                 verify(install)
             (src/'team-templates.mjs').write_text('bots/shareTemplate')
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            (src/'team-account.mjs').write_text('export/accountToken')
+            with self.assertRaisesRegex(ValueError,"archive reader"):
+                verify(install)
+            reader=app/"node_modules/yauzl/index.js"
+            reader.parent.mkdir(parents=True)
+            reader.write_text("fixture")
             host = app/'node_modules/ds-bot/src/host'
             (host/'connectors').mkdir(parents=True)
             (host/'secrets.js').write_text('body.createOnly')

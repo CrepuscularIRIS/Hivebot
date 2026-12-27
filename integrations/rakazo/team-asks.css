@@ -62,3 +62,7 @@
 .hv-tpl-content{user-select:text;white-space:pre-wrap;line-height:1.5;margin:12px 0}
 .hv-tpl-content details{padding:6px 0}
 .hv-tpl-content summary{cursor:pointer;font-weight:500}
+.hv-account-panel{overflow-wrap:anywhere}
+.hv-account-panel .hv-space-review{margin-top:8px}
+.hv-account-panel hr{border:none;border-top:1px solid var(--bt-line);margin:16px 0}
+.hv-account-panel .hv-vault-field{display:grid;gap:5px}

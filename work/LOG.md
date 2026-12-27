@@ -3781,3 +3781,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 从 #155 构建 hivebot-phone-pairing-v3，沿用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 和 Pstack v1。复用 DS-Bot 手机连接、配对身份、设置行和二维码。Hivebot 新增同网地址选择、HTTPS 反代、配对链接复制、过期提示和确认后整批移除。默认关闭，直连随应用退出关闭，不修改外部 API。
 - 移动端原版解析器、Linux 双层 Xvfb、临时 HOME、DS-Bot 协议客户端和独立网络命名空间。实测屏幕扫码、隔离私网、临时证书 HTTPS、错误输入恢复、取消、五分钟真实过期、重复扫码拒绝、重新连接、单台撤销、两台同时断开、写入失败重试、应用重启与回退 #155。已修复首次生成身份时的撤销写入分支及改正地址后残留的旧错误。18 张交付截图未检出可读二维码。
 - 构建 728 项通过，跳过 1 项 Windows 专有检查。另有 148 项 Node、7 项 Python 和 42 项文档校验通过。新增两平台回环配对回归。上游 88 项中 59 项部分覆盖、29 项待核、0 项整体验收关闭。10 组配对行为单列，不计入 550 条公开 RPC。真实手机、跨机网络、移动账户交互、设备任务、Windows 桌面和外部验收仍待补证。
+
+[手机配对草稿 PR #156](https://github.com/CrepuscularIRIS/Hivebot/pull/156) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/156/checks) · [实现 f4e64596](https://github.com/CrepuscularIRIS/Hivebot/commit/f4e645966f1450dc9fa034749e88702bdd132a00)

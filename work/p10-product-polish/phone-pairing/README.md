@@ -77,3 +77,5 @@ done
 上一个候选版本的[过期回放](expiry-v2.txt)单独保留。该版改正 HTTPS 输入后仍显示旧错误。最终版已补测错误随编辑清除，主表证据采用最终版。已查看[模拟同网连接](lan-paired.png)及[上一版回退](rollback.png)。
 
 [上一版](before.txt) · [多设备、重连、撤销和回退](main.txt) · [中文](zh.txt) · [五分钟实测](expiry.txt) · [隔离同网](lan.txt) · [本地 HTTPS](https.txt) · [构建](build.txt) · [Pstack](bindings.txt) · [运行时](runtime.txt) · [回归](checks.txt) · [校验清单](SHA256SUMS)
+
+[手机配对草稿 PR #156](https://github.com/CrepuscularIRIS/Hivebot/pull/156) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/156/checks) · [实现 f4e64596](https://github.com/CrepuscularIRIS/Hivebot/commit/f4e645966f1450dc9fa034749e88702bdd132a00)

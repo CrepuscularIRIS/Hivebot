@@ -20,6 +20,9 @@ def stage(host, checkout):
         archive = root / 'sources.tar'
         subprocess.run(['git', '-C', str(checkout), 'archive', '-o', str(archive), PIN,
                         'packages/core/src', 'packages/contracts/src', 'packages/page-kit/src',
+                        'packages/adapters/src/tasks/scratchpad-tools.ts',
+                        'packages/adapters/src/runtime/context/scratchpad-context.ts',
+                        'packages/adapters/src/runtime/context/scratchpad-context.prompt.ts',
                         'packages/adapters/src/mcp/events/event-protocol.ts',
                         'packages/adapters/src/mcp/events/event-client.ts',
                         'packages/adapters/src/mcp/mcp-request-protocol.ts',
@@ -94,6 +97,7 @@ def stage(host, checkout):
                 shutil.copy(pdf / 'build' / filename, vendor / filename)
             shutil.copy(pdf / 'LICENSE', vendor / 'LICENSE.txt')
             shutil.copy(dest / 'ticket-drag.mjs', client / 'upstream/ticket-drag.mjs')
+            shutil.copy(dest / 'open-work-list.mjs', client / 'upstream/open-work-list.mjs')
             shutil.copy(dest / 'tickets.mjs', client / 'upstream/tickets.mjs')
             shutil.copy(dest / 'tool-steps.mjs', client / 'upstream/tool-steps.mjs')
             shutil.copy(dest / 'run-retry.mjs', client / 'upstream/run-retry.mjs')
@@ -132,6 +136,7 @@ def stage(host, checkout):
             'Team questions: contracts space link, core ask-kind and askSelection, web withSpaceHeaders and oRPC client.\n'
             'Tool steps: core messages/events.ts, routine-runs.ts, web tool-activity-view.ts and ToolActivityDisclosure.tsx.\n'
             'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'
+            'Open work: adapters scratchpad-tools, scratchpad-context formatter and prompt, core open-work-list and contracts scratchpad.\n'
             'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'
             'Chat video: ArtifactFileCard useArtifactPlayback (abortable DS reads), threads/attachments.\n'
             'Image marks: contracts, adapters/media/image-markup, chat-ui hook, API render slots.\n'

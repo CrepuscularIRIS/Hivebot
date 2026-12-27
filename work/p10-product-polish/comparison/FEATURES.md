@@ -63,7 +63,7 @@
 | bot-instructions | M1 | 指令生效、冲突、20 版历史、恢复、旧会话与新会话边界 | 部分 | ../bot-instructions/README.md |
 | bot-model | M1 | Bot 独立模型实调，缺凭据时不静默换账号 | 部分 | ../chat-model/README.md |
 | bot-options | M2 | 通知、独立电脑、简报、朗读、签到、访问其他 Bot 逐项撤销 | 部分 | ../message-speech/README.md |
-| bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 待核 | — |
+| bot-knowledge | M4 | 知识、工具、说明、便笺各自保存并检查跨成员隔离 | 部分 | ../open-work/README.md |
 | bot-archive | M1 | 归档、删除前预览影响、取消操作、核对解散与保留的群 | 部分 | ../group-lifecycle/README.md |
 | archived-bots | M1 | 从归档列表恢复，历史与身份不丢 | 部分 | ../group-lifecycle/README.md |
 | bot-conversations | M1 | Bot 间会话、分派、取消与迟到结果归属 | 部分 | ../peer-chat/README.md |

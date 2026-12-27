@@ -3679,3 +3679,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/artifacts/build.txt)728 项通过、Windows 探针跳过 1 项。空 HOME 重启通过。[权限和事务](p10-product-polish/artifacts/guards.txt) · [回归](p10-product-polish/artifacts/checks.txt)含 148 Node、7 Python、42 文档与隔离检查。[Pstack 三项](p10-product-polish/artifacts/bindings.txt)与 #143 相同。实际云端权限和同步、真实模型、Windows 桌面和交叉验收待核。
 
 [文件版本库草稿 PR #144](https://github.com/CrepuscularIRIS/Hivebot/pull/144) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/144/checks) · [实现 67f9f067](https://github.com/CrepuscularIRIS/Hivebot/commit/67f9f067073fa87e356573c9c5630f0d5e68eec8)
+
+### 2026-12-26 · M4 Bot 待办、模型读取与写入审批
+
+- 从 #144 继续，[Linux 试用版 hivebot-open-work-v4](p10-product-polish/open-work/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 52 项部分覆盖、36 项待核。[4 个便笺接口](p10-product-polish/open-work/routes.tsv)逐项登记。知识库、多账号与跨端同步仍待核。
+- [连续输入与旧版重开](p10-product-polish/open-work/main.txt) · [中文窄窗](p10-product-polish/open-work/narrow.png) · [四个模型工具与审批](p10-product-polish/open-work/agent.txt)。初版手动完成后首次请求漏发标题。[记录时序](p10-product-polish/open-work/timing.txt)后改为私聊提交时跟踪输入，[复验](p10-product-polish/open-work/completed.txt)首次请求含完成标题，成功后磁盘标记已清。已授权内容仍可能存在于对话历史。
+- [构建](p10-product-polish/open-work/build.txt)728 项通过，跳过 1 项 Windows 专用探针。空 HOME 重启通过。[回归](p10-product-polish/open-work/checks.txt)含 11 个隔离反例、148 Node、7 Python、42 文档检查。[Pstack 三项](p10-product-polish/open-work/bindings.txt)与 #144 一致。20 次状态往返只测存储，真实模型、Windows 桌面和交叉验收待核。

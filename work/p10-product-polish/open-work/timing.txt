@@ -1,0 +1,7 @@
+Scratchpad completion regression, disposable HOME, synthetic model
+Before fix, first submitted message:
+DSH Check case manual {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': False, 'escaped': False, 'parked': False, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+Diagnostic build (separate staging copy), abbreviated native event order:
+start[registerOwner,ownerComposer,callerSupplied] [live,userInput,pendingUserInput,turn,since,items(status,userCompletedAt)] msg[role,turn] end[userInput,turn,reason]
+msg["ds-bot-own-memory",1]msg["bot",1]msg["runtime-context",1]msg["skill-catalog",1]msg["time-context",1]end[false,1,"completed"]msg["ds-bot-own-memory",1]msg["bot",1]msg["runtime-context",1]msg["skill-catalog",1]msg["time-context",1]end[false,1,"completed"]start[false,false,true][true,false,false,2,1798335708085,[["done",1798335707137],["parked",null]]]msg["user",2]end[true,2,"completed"]
+See completed.txt for the corrected first request and persistent acknowledgement.

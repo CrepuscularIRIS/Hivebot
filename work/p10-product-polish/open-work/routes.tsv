@@ -1,0 +1,5 @@
+公开操作	桌面实现	证据	待核
+scratchpad.list	按 Bot 取待办与暂存，支持状态过滤和已完成。展开前显示前五项，暂存排在末尾。私聊可单独启用 scratchpad_list	main.txt	跨设备刷新与私有成员账号范围
+scratchpad.create	在原生设置中输入标题与备注，按会话模式及版本提交。模型调用 scratchpad_add 需审批	agent.txt	云端空间权限与账号切换中的创建
+scratchpad.update	标题、备注和三种状态，手动编辑与模型 scratchpad_update 使用相同保存队列	checks.txt	服务器事务与多客户端的并发写入
+scratchpad.remove	桌面确认删除，模型 scratchpad_remove 拒绝后保留，另一次明确同意后删除	agent.txt	服务端同步、其他在线成员刷新

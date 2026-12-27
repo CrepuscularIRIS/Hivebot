@@ -1,0 +1,46 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 1096 447 ✅ Clicked at (1096.0, 447.0) × 1 (delivery_mode=foreground).
+CU left 730 712 ✅ Clicked at (730.0, 712.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 712 577 ✅ Clicked at (712.0, 577.0) × 1 (delivery_mode=foreground).
+DSH Check case off {'tools': [], 'title': False, 'escaped': False, 'parked': False, 'section': False, 'role': 'user', 'completed': False, 'after': False}
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1075 514 ✅ Clicked at (1075.0, 514.0) × 1 (delivery_mode=foreground).
+DSH Check case enabled {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': False, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+DSH Check case enabled {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'tool', 'completed': False, 'after': False}
+tool {"items":[{"id":"2f18a956-40a1-466f-a23d-21888f5f02fa","botId":"session-89e80292-26cb-477d-bd67-2fa4b6012129","title":"Parked item 9904","status":"parked",
+PASS opt in, live escaped open context, parked title absent until list tool
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+DSH Check case other {'tools': [], 'title': False, 'escaped': False, 'parked': False, 'section': False, 'role': 'user', 'completed': False, 'after': False}
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+DSH Check case add {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+CU left 786 611 ✅ Clicked at (786.0, 611.0) × 1 (delivery_mode=foreground).
+DSH Check case add {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+DSH Check case deny {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+CU left 696 665 ✅ Clicked at (696.0, 665.0) × 1 (delivery_mode=foreground).
+DSH Check case deny {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'tool', 'completed': False, 'after': False}
+tool {"error":"Not approved. Open work unchanged."}
+DSH Check case done {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+CU left 786 665 ✅ Clicked at (786.0, 665.0) × 1 (delivery_mode=foreground).
+DSH Check case done {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+DSH Check case delete {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+CU left 786 665 ✅ Clicked at (786.0, 665.0) × 1 (delivery_mode=foreground).
+DSH Check case delete {'tools': ['scratchpad_add', 'scratchpad_list', 'scratchpad_remove', 'scratchpad_update'], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'tool', 'completed': False, 'after': False}
+tool {"ok":true,"itemId":"d89a5096-144e-4bb2-830e-d17e9063be35","title":"Check team summary"}
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1075 514 ✅ Clicked at (1075.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+DSH Check case revoked {'tools': [], 'title': True, 'escaped': True, 'parked': True, 'section': True, 'role': 'user', 'completed': False, 'after': False}
+PASS Lead isolated, Nova add, deny delete, complete, remove, revoke. Prior messages remain in history.
+PASS restart kept 3 items with sharing off

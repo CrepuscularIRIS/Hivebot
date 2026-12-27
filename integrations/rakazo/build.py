@@ -458,6 +458,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         tool_steps.apply(source / 'ds-bot/src', change)
         import tool_access
         tool_access.apply(source / 'ds-bot/src', change)
+        import plugin_market
+        plugin_market.apply(source / 'ds-bot/src', change)
         import transcript
         transcript.apply(source / 'app/ui/src', change)
         import page_kit

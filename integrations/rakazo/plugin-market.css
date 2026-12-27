@@ -1,0 +1,10 @@
+.hv-market{font-size:13px;overflow-wrap:anywhere}
+.hv-market .bt-plg-icon{width:36px;height:36px}
+.hv-market .bt-plg-name svg{width:14px;height:14px;color:var(--bt-accent)}
+.hv-market label.bt-set-row{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;cursor:pointer}
+.hv-market input[type=checkbox]{width:15px;height:15px;flex:none;accent-color:var(--bt-ink)}
+.hv-market .bt-input{flex:1;min-width:140px}
+.hv-market-source{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.hv-market-item{margin-top:8px}
+.hv-market-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.hv-market-actions .bt-send{width:auto;padding-inline:14px}

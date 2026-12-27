@@ -3751,3 +3751,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/tool-approval/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/tool-approval/checks.txt)148 项 Node、7 项 Python 和 42 项文档检查通过。[6 项操作](p10-product-polish/tool-approval/routes.tsv)在前轮 39 项内补测。57 项部分覆盖、31 项待核。跨空间、群聊审批、正式 OAuth、外接客户端及 Windows 实机未验。
 
 [工具审批草稿 PR #152](https://github.com/CrepuscularIRIS/Hivebot/pull/152) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/152/checks) · [实现 3517b860](https://github.com/CrepuscularIRIS/Hivebot/commit/3517b86072a758dbe5a80ae77572dc701df8d504)
+
+### 2026-12-26 · Rakazo M4 插件目录与组件安装
+
+在 DS-Bot 插件页接入 Rakazo 的目录搜索、固定来源预览和技能与 MCP 组件分配。默认离线。仅按需从 GitHub 匿名读取。首次目录测试有 302 次请求超时，调整后本次 483 次请求没有失败。[两次对照和复现](p10-product-polish/plugin-market/README.md)含隔离 HOME、中英文 Computer Use、真实 DSH 读技能、冲突后重试与回退 #152。DS-Bot 原生测试 728 通过，跳过 1 个 Windows 内核用例。平台审核、附件、正式服务和 Windows 桌面仍待验。

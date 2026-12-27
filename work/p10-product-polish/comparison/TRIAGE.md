@@ -1,15 +1,15 @@
 # Rakazo 对齐清单 · 2026-12-27
 
-**目标覆盖全部 88 项。** 先完成本地版 37 项，再补扩展与跨端能力。分组只表示实施顺序。以下从[逐项台账](FEATURES.md)按使用场景重新分组，每个 ID 只出现一次。点击 ID 可看已有证据。加粗的待核项缺少对应验收记录，可能有原生实现。
+**原表 88 项，加上[新列 8 项](routes/README.md)，并集 96 项。** 先完成本地版 37 项，再补扩展与跨端能力。分组只表示实施顺序。以下从[逐项台账](FEATURES.md)按使用场景重新分组，每个 ID 只出现一次。点击 ID 可看已有证据。加粗的待核项缺少对应验收记录，可能有原生实现。
 
 | 实施批次 | 总计 | 有局部证据 | 待核 | 建议先验什么 |
 |---|---:|---:|---:|---|
 | 基础 | 37 | 37 | 0 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知与版本检查已有[局部证据](../local-3/README.md)，Windows 实机待核 |
 | 扩展 | 23 | 23 | 0 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
-| 跨端与服务 | 28 | 16 | 12 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
-| 合计 | 88 | 76 | 12 | 严格按原表，完整验收通过 0 项 |
+| 跨端与服务 | 28 | 17 | 11 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
+| 合计 | 88 | 77 | 11 | 严格按原表，完整验收通过 0 项 |
 
-**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。76 项已有局部证据仍需补验，不能据此计算开发完成率。12 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。77 项已有局部证据仍需补验，不能据此计算开发完成率。11 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
 
 [两版路由复核与脚本](routes/README.md)逐项列出 D01–D20 和新增 D21–D22。D02–D06 在上游已有界面分支，原提取脚本提前截断了类型声明。这五项仍需在 Hivebot 实测。
 
@@ -20,6 +20,8 @@
 3. **电脑操控**　手动接管、Bot 获批、拒绝、前后台权限、断开恢复分别留证。WSLg 的 Hive Desk 只证明独立 Linux 画面，访问 Windows 原生窗口需单独决定范围并实测。见[工具链路](../agent-cu/README.md)。
 
 ### 对照上游源码
+
+第 22 轮对照 [a6cd9c9](../deep-links/drift.txt)。[本机链接](../deep-links/README.md)已测冷启动、已有窗口与跨空间确认。新增 8 项列在[增量清单](routes/README.md)，4 项有局部证据，4 项待核。
 
 第 21 轮以 [7803ac6](../team-referral/drift.txt) 复核 bdad62e，接口和清单不变。[推荐归属](../team-referral/README.md)已在隔离 13e476f 服务联测，未接入真实支付。上游新增的模型检查不代表 Hivebot 已跑过同样的验证。
 
@@ -85,7 +87,7 @@
 
 [local-server](../local-server/README.md) · [connect-apps](../connect-apps/README.md) · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · [vault](../vault/README.md) · [usage](../usage-routes/README.md)
 
-## 跨端与服务 · 28 项，部分 14，待核 14
+## 跨端与服务 · 28 项，部分 17，待核 11
 
 **云账号和组织运营（14）**　当前以自备密钥、本地工作区为目标。暂缓仿制托管平台；现有隐私与审批保护继续保留。
 
@@ -93,7 +95,7 @@
 
 **跨设备与对外协作（9）**　暂缓跨端账号绑定、外部渠道、深链与公开发布。已有局部实现继续保留。
 
-[phone-server-pairing](../phone-pairing/README.md) · [team-chat-asks](../team-asks/README.md) · [page-sharing](../reply-pages/README.md) · [bot-template-sharing](../template-share/README.md) · **oauth-returns（待核）** · **messaging（待核）** · [share-in](../share-in/README.md) · **links（待核）** · **public-pages（待核）**
+[phone-server-pairing](../phone-pairing/README.md) · [team-chat-asks](../team-asks/README.md) · [page-sharing](../reply-pages/README.md) · [bot-template-sharing](../template-share/README.md) · **oauth-returns（待核）** · **messaging（待核）** · [share-in](../share-in/README.md) · [links](../deep-links/README.md) · **public-pages（待核）**
 
 **音视频（5）**　推迟通话、会议、设备适配及完整媒体体验，不影响现有文件预览。
 

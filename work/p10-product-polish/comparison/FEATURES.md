@@ -2,6 +2,8 @@
 
 [执行计划](PLAN.md) · [上游功能表](https://github.com/elie222/rakazo/blob/ed5775f18219387c9f31d97cae4e241a1c96ea2e/scripts/feature-map/feature-map.mjs) · [当前演示证据](../local/SCOPE.md)
 
+另查[第 22 轮新增的 8 个 ID](routes/README.md)。原表保留 board 和 D01–20，新增项单独记录。
+
 按上游 ID 逐项跟踪。M 为首轮归属，跨轮子项全部通过才能关闭。上游 Exact 的状态不沿用。待核表示还没有在目标 DSH 上复验，已有能力先测后补。通过时在证据栏填写本目录相对路径，附版本、正反例、截图或日志和复查记录。
 
 **跨功能复验**　[连续 20 轮桌面派工](../soak/README.md) · [网关、密钥、断网、基座不符与恢复](../faults/README.md)。仅给相应 Linux 用例补证，逐项状态仍需跨端核验。
@@ -155,7 +157,7 @@
 | notifications | M6 | 前后台消息、工作提醒、静音、点击定位、撤销 | 部分 | ../local-3/README.md |
 | keyboard-shortcuts | M1 | 快捷键帮助、焦点、Esc 层级、冲突与减少动效 | 部分 | ../keyboard/README.md |
 | share-in | M6 | 从系统、扩展分享文字与文件，预览确认后再送到指定聊天 | 部分 | ../share-in/README.md |
-| links | M6 | 深链冷启动、已有窗口、无权与失效链接 | 待核 | — |
+| links | M6 | 本机链接冷启动、已有窗口、换空间及无效目标已测。跨端登录、外部链接与系统关联待核 | 部分 | ../deep-links/README.md |
 | client-updates | M8 | 版本提示、失败重试、更新后保留数据与回退。已验[运行期升级互斥与图形恢复](../desktop-recovery/README.md)，WSLg 待验 | 部分 | ../local-3/README.md |
 | public-pages | M7 | 公开页面、匿名权限、链接失效和撤回 | 待核 | — |
 

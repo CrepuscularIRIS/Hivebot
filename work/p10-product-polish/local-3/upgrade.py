@@ -42,10 +42,10 @@ sudo(){
     # Isolate the package check from the developer's installed window manager.
     script = script.replace('-x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox','-x "$HOME/fixture-wm"')
     (kit/'setup.sh').write_text(script)
-    def run(mode,ok=True):
+    def run(mode,ok=True,stdin=""):
         env = dict(PATH='/usr/bin:/bin', HOME=folder, XAUTHORITY=os.environ['XAUTHORITY'], DISPLAY=os.environ['DISPLAY'])
         result = subprocess.run(['/bin/bash',kit/'setup.sh',mode],env=env,cwd=home,
-                                stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                                input=stdin,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         if (result.returncode==0)!=ok:
             raise RuntimeError(result.stdout[-400:])
         for profile in ['team','preview']:
@@ -75,6 +75,10 @@ sudo(){
     assert (root/'previous').resolve()==old
     report=run('doctor')
     assert 'Hivebot Local 3' in report and 'Fluxbox found' in report
+    for profile,mode in [('team','start'),('preview','preview')]:
+        assert 'WOULD-LAUNCH '+mode in run('link',stdin=f'hivebot://{profile}/app?space=main&settings=models\n')
+    assert 'Invalid local Hivebot link' in run('link',False,'https://example.invalid/\n')
+    print('PASS local link launch chooses requested profile, rejects web URL (simulated WSL)')
     print('PASS missing Fluxbox diagnosed and install repairs the dependency without replacing the application (mock apt)')
     build.write_text('exit 9\n')
     assert 'WOULD-LAUNCH' in run('install')

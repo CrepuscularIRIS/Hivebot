@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[本机链接](../../work/p10-product-polish/deep-links/README.md) · DS-Bot 提供聊天、右键菜单、设置与弹窗。Hivebot 增加链接解析、空间确认和独立启动入口。Linux 隔离桌面已复现冷启动、单窗口、归档拦截和跨空间草稿恢复。Windows WSLg、外部链接与独立验收待测。
+
 [组织推荐](../../work/p10-product-polish/team-referral/README.md) · DS-Bot 提供设置与空间选择。Hivebot 负责同源核对、复制与提交确认。推荐归属和奖励由 Rakazo 判定。Linux 临时账号及模拟结算有局部证据，真实支付、跨设备、Windows 与签收仍待核。
 
 [AI 数据共享](../../work/p10-product-polish/team-consent/README.md) · DS-Bot 提供设置和空间选择控件。Hivebot 展示接收方并复核授权。Rakazo 记录决定、判定语音权限。临时服务与 Linux 桌面有局部证据，外部投递、Windows 和独立验收待核。

@@ -10,6 +10,8 @@ const l = (en, zh) => language().startsWith('zh') ? zh : en
 function problem(code) {
   switch(code) {
     case 'duplicate': return l('That name is already in use. Check archived spaces too.', '名称已被使用，请同时检查已归档空间。')
+    case 'pendingLink': return l('Finish the pending link first.', '请先处理待确认的链接。')
+    case 'invalidLink': return l('Check the local link.', '请核对本机链接。')
     case 'name': return l('Enter a name of 1–42 characters.', '请输入 1 至 42 个字符的名称。')
     case 'busy': return l('Finish running tasks and pending requests first.', '请先结束运行中的任务并处理待审批事项。')
     case 'draft': return l('Save unfinished messages and attachments first.', '请先保存未发出的消息和附件。')
@@ -41,12 +43,17 @@ export function SpacePicker({readOnly}) {
         if (hasUnsentReloadRisk()) { setError('draft'); return }
       }
       const reply=await globalThis.dsBotApp.spaces({
-        op,id:row?.id,name:op==='archive' ? row.name : name.trim(),
+        op,id:row?.id,value:op==='offer'?name.trim():undefined,name:op==='offer'?undefined:op==='archive' ? row.name : name.trim(),
         confirmation:op==='switch' ? edit?.confirmation : undefined,
       })
       if (reply?.error) {
         if (op==='switch') setEdit(null)
         setError(reply.error)
+      } else if (reply?.queued) {
+        setOpen(false)
+        setEdit(null)
+        setName('')
+        window.dispatchEvent(new Event('hive-link-queued'))
       } else if (op==='prepare' && reply.confirmation) {
         setEdit({op:'switch',row,confirmation:reply.confirmation})
       } else if (reply?.switching) {
@@ -76,10 +83,13 @@ export function SpacePicker({readOnly}) {
         !active&&row.id!=='main' ? iconButton(l('Archive ','归档 ')+row.name,ArchiveIcon,()=>form('archive',row)) : null))
   }
   const manage=edit?.op==='create'||edit?.op==='rename'
-  const action=edit?.op==='switch' ? l('Switch space','切换空间') : edit?.op==='archive'
+  const link=edit?.op==='offer'
+  const openLink=l('Open local link','打开本机链接')
+  const action=link?openLink:edit?.op==='switch' ? l('Switch space','切换空间') : edit?.op==='archive'
     ? l('Archive space','归档空间') : edit?.op==='rename' ? l('Rename space','重命名空间') : l('New private space','新建私有空间')
   const archived=data?.rows.filter(row=>row.archived)??[]
-  const hint=edit?.op==='switch' ? l('The desktop will restart in this space. Only the selected team runs.', '桌面将重启并打开此空间。只有选中的团队会运行。')
+  const hint=link ? l('Paste a link copied from a chat on this device. Review the destination before opening.', '粘贴从本机聊天右键菜单复制的链接，确认目标后再打开。')
+    : edit?.op==='switch' ? l('The desktop will restart in this space. Only the selected team runs.', '桌面将重启并打开此空间。只有选中的团队会运行。')
     : edit?.op==='archive' ? l('The profile stays on disk. You can restore it here.', '文件和会话保留在本机，可在此处恢复。')
     : l('Each space has its own chats, model keys, permissions and Hive Desk.', '每个空间单独保存会话、模型密钥、权限和 Hive Desk。')
   return h(Fragment,null,
@@ -92,14 +102,18 @@ export function SpacePicker({readOnly}) {
         edit ? h(Fragment,null,
           button(t('Cancel'),()=>{setEdit(null);setError('')}),
           button(manage?t('Save'):action,()=>act(edit.op,edit.row),null,true)) :
-        button(action,()=>form('create'),PlusIcon)},
+        h(Fragment,null,
+          globalThis.dsBotApp?.onLocalLink ? button(openLink,()=>form('offer')) : null,
+          button(action,()=>form('create'),PlusIcon))},
       h('div',{className:'hv-spaces-content'},
         h('p',null,hint),
         !edit && globalThis.dsBotApp?.softwareGraphics ? h('p',{role:'status',className:'bt-set-hint'},
           l('Graphics recovery · This space is using software rendering after a GPU failure. A new build or kernel will retry hardware acceleration.',
             '图形恢复 · GPU 异常后，此空间已启用软件渲染。更换构建或更新系统内核后会重试硬件加速。')) : null,
         error?h('div',{role:'alert',className:'bt-error'},problem(error)):null,
-        manage ? h('input',{autoFocus:true,className:'bt-input',value:name,'aria-label':l('Space name','空间名称'),
+        manage||link ? h('input',{autoFocus:true,className:'bt-input',value:name,
+          ...(link?{placeholder:'hivebot://…',maxLength:385,autoComplete:'off',spellCheck:false}:{}),
+          'aria-label':link?openLink:l('Space name','空间名称'),
           disabled,onChange:e=>setName(e.target.value),onKeyDown:e=>{
             if(e.key==='Enter'&&!e.nativeEvent.isComposing){e.preventDefault();void act(edit.op,edit.row)}
           }}) : edit ? h('strong',null,edit.row.name) : h(Fragment,null,

@@ -78,11 +78,11 @@ export function guardGraphics(app, {now=()=>performance.now(), kernel=release(),
 }
 
 // Only the managed primary, already holding the launcher lock, owns this endpoint.
-// Connecting is the only action. The launcher never forwards arguments to Electron.
-export function listenForOpen(base, activate) {
+// Window activation takes no data. A separate socket accepts bounded local navigation only.
+export function listenForOpen(base, activate, link=false) {
   if (!base || !['team','preview'].includes(basename(base))) return
   const dir = join(dirname(base),'.hive-spaces-'+basename(base))
-  const path = join(dir,'open.sock')
+  const path = join(dir,link?'link.sock':'open.sock')
   try {
     if (Buffer.byteLength(path)>106 || !privateDirectory(dir) || (lstatSync(dir).mode & 0o077)) return
     const prior = lstatSync(path,{throwIfNoEntry:false})
@@ -90,9 +90,24 @@ export function listenForOpen(base, activate) {
       if (!prior.isSocket() || prior.uid !== process.getuid()) return
       unlinkSync(path)
     }
-    const server = createServer(socket=>{
+    const server = createServer({allowHalfOpen:true},socket=>{
       socket.on('error',()=>{})
       socket.setTimeout(1000,()=>socket.destroy())
+      if(link){
+        let input=''
+        socket.setEncoding('utf8')
+        const limit=setTimeout(()=>socket.destroy(),1500)
+        socket.once('close',()=>clearTimeout(limit))
+        socket.on('data',chunk=>{
+          if(input.length+chunk.length>384)socket.destroy()
+          else input+=chunk
+        })
+        socket.once('end',()=>{
+          if(socket.destroyed || !input)return socket.destroy()
+          try{socket.end(activate(input)?'shown':'busy')}catch{socket.destroy()}
+        })
+        return
+      }
       try { socket.end(activate() ? 'shown' : 'closing') }
       catch { socket.destroy() }
     })

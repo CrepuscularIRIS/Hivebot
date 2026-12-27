@@ -15,3 +15,4 @@ P 或回车 = 无密钥预览。T = 使用你自己的 OpenCode Go、Kimi、智�
 浏览器右键分享需另行加载解压包中的 integrations/rakazo/share-browser 目录。教程见仓库 work/p10-product-polish/share-in/README.md。
 最小化后双击同一启动入口可唤回原窗口。更新、回滚或换密钥前请先彻底退出应用。
 若桌面因 GPU 故障重开，点击左上角空间名查看软件渲染提示。自动重开最多一次。仍然退出时请先运行 Doctor.cmd。
+右键聊天复制本机链接，在左上角空间菜单点「打开本机链接」，也可双击 Open-Link.cmd 再粘贴。只在同一台电脑的同一环境中使用。

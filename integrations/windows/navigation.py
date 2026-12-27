@@ -9,7 +9,7 @@ def verify(app):
     html = (dist/'index.html').read_text(encoding='utf-8')
     entry, = re.findall(r'<script\b[^>]*\bsrc="\.?/?(assets/index-[\w-]+\.js)"', html)
     main = (dist/entry).read_bytes()
-    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger')):
+    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger', b'hv-local-link')):
         raise ValueError('older or incompatible sidebar')
     # The settings screen is a lazy chunk. Stale chunks can remain after an
     # interrupted upgrade. Only follow the import used by the active entry.
@@ -32,6 +32,8 @@ def verify(app):
                         ('hive-local.mjs', b'HIVE_CU_DISPLAY'), ('main.mjs', b'hive:revision'),
                         ('preload.cjs', b'hive:dismiss'), ('main.mjs', b'--hive-spaces'),
                         ('preload.cjs', b'hive:spaces'), ('spaces.mjs', b'spaceControls'),
+                        ('preload.cjs', b'onLocalLink'), ('main.mjs', b'hive:link'), ('desktop-links.mjs', b'inboxForLinks'),
+                        ('spaces.mjs', b'./desktop-links.mjs'), ('desktop-recovery.mjs', b'link.sock'), ('hive_spaces.py', b'--open-link'),
                         ('hive_spaces.py', b'HIVE_SPACE_SESSION'), ('release-check.mjs', b'hivebot-local')]:
         if token not in (app/'resources/app/src'/file).read_bytes():
             raise ValueError('missing local desktop bridge')

@@ -15,10 +15,12 @@ class Navigation(unittest.TestCase):
             src = app/'src'
             assets.mkdir(parents=True)
             src.mkdir()
-            (src/'main.mjs').write_text('--hive-local hive:revision --hive-spaces hive:team-questions ./team-session.mjs')
-            (src/'preload.cjs').write_text('hive:local hive:dismiss hive:spaces hive:team-questions')
-            (src/'spaces.mjs').write_text('spaceControls')
-            (src/'hive_spaces.py').write_text('HIVE_SPACE_SESSION')
+            (src/'main.mjs').write_text('--hive-local hive:link hive:revision --hive-spaces hive:team-questions ./team-session.mjs')
+            (src/'preload.cjs').write_text('hive:local onLocalLink hive:dismiss hive:spaces hive:team-questions')
+            (src/'spaces.mjs').write_text('spaceControls ./desktop-links.mjs')
+            (src/'hive_spaces.py').write_text('HIVE_SPACE_SESSION --open-link')
+            (src/'desktop-links.mjs').write_text('inboxForLinks')
+            (src/'desktop-recovery.mjs').write_text('link.sock')
             (install/'launch').mkdir()
             (install/'launch/start.sh').write_text('hive_spaces.py')
             (src/'release-check.mjs').write_text('hivebot-local')
@@ -36,7 +38,7 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)  # Current sidebar but no lazy settings entry.
             (assets/'index-new.js').write_text(
-                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls '
+                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
             settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral'
             (assets/'settings-obsolete.js').write_text(settings)

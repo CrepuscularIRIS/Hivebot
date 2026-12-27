@@ -66,6 +66,29 @@ class Launch(unittest.TestCase):
             with self.assertRaises(BlockingIOError):
                 fcntl.flock(self.waiter, fcntl.LOCK_EX | fcntl.LOCK_NB)
 
+    def test_late_link_socket_and_busy_response_are_not_replayed(self):
+        directory=self.root / ".hive-spaces-preview"
+        directory.mkdir(mode=0o700)
+        uri="hivebot://preview/app?space=main&settings=models"
+        seen=[]
+        with socket.socket(socket.AF_UNIX) as server:
+            def answer():
+                time.sleep(.08)
+                server.bind(str(directory / "link.sock"))
+                server.listen(1)
+                server.settimeout(2)
+                with server.accept()[0] as peer:
+                    seen.append(peer.recv(500))
+                    peer.sendall(b"busy")
+            responder=Thread(target=answer)
+            responder.start()
+            self.assertEqual(wake.acquire(self.waiter.fileno(),self.root,"preview",2,uri),wake.BUSY)
+            responder.join(3)
+            self.assertEqual(seen,[uri.encode()])
+            server.setblocking(False)
+            with self.assertRaises(BlockingIOError):
+                server.accept()
+
     def test_shutdown_handoff_exclusively_acquires_the_same_lock(self):
         def close():
             time.sleep(0.15)

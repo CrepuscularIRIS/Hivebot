@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 22 轮在[本机链接](../deep-links/README.md)验证冷启动、剪贴板及草稿恢复。Windows 验收时分别从 Git 和 ZIP 安装，测试关闭和已运行时的 Open-Link.cmd、原窗口复用、跨环境拒绝和回退。记录 Windows、WSL 版本、耗时与截图。cmd.exe 替身和 Linux 实测不能代签。
+
 第 21 轮检查[推荐链接](../team-referral/README.md)界面与主进程。Linux 使用独立 X 剪贴板及两个临时账号核对链接和推荐归属。Windows 仍需验证 WSLg 与系统剪贴板互通、复制权限拒绝、切换空间、取消和重新登录。
 
 第 20 轮新增共享设置入口及主进程模块自检。[Linux 回放](../team-consent/README.md)核对允许、拒绝、撤销和重置。Windows 真机需检查短窗口滚动、切换空间、取消及重启再登录后的状态。

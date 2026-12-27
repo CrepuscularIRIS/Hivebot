@@ -5,9 +5,9 @@ import subprocess
 import tempfile
 
 base = Path("work/p10-product-polish")
-launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd"]
+launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd", "Open-Link.cmd"]
 evidence = ("share-in", "demo-local", "demo-local/3a37da5b0", "model-probe", "desktop-recovery", "gateway-status",
-            "grok-ui", "inbox", "spaces", "team-members", "organization", "organization-vault", "visual-loop", "agent-cu", "template-share", "team-auth", "team-account", "team-consent", "team-referral")
+            "grok-ui", "inbox", "spaces", "team-members", "organization", "organization-vault", "visual-loop", "agent-cu", "template-share", "team-auth", "team-account", "team-consent", "team-referral", "deep-links")
 # The original theme manifest also names six inputs outside its evidence folder.
 theme_inputs = ("downloads/hivebot-sand.zip", "plugins/hivebot-motion/manifest.json",
                 "plugins/hivebot-motion/motion.mjs", "plugins/hivebot-sand/theme.json",
@@ -36,4 +36,4 @@ with tempfile.TemporaryDirectory() as tmp:
                 case == "grok-ui" and item.relative_to(out).as_posix() in theme_inputs)
             assert scoped and sha256(item.read_bytes()).hexdigest() == digest, (case, filename)
             count += 1
-    print(f"PASS core.autocrlf=true: 2 CRLF launchers, {len(scripts)} LF scripts, {count} evidence files")
+    print(f"PASS core.autocrlf=true: {len(launchers)} CRLF launchers, {len(scripts)} LF scripts, {count} evidence files")

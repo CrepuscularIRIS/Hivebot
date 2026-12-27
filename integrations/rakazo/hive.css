@@ -123,3 +123,8 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-space-open:disabled{cursor:default}
 .hv-space-row .bt-round svg,.hv-space-open svg,.hv-spaces .bt-soft svg{width:16px;height:16px}
 .hv-spaces .bt-soft:has(svg){display:inline-flex;align-items:center;gap:5px}
+
+.hv-local-link .hv-spaces-content{padding:8px 16px 0}
+.hv-link-target{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--bt-hover)}
+.hv-link-target small{font-size:12px;color:var(--bt-ink-2)}
+.hv-local-link .hv-spaces-content p{margin:10px 2px 6px}

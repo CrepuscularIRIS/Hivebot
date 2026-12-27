@@ -7,7 +7,7 @@ import sys
 
 win = 'integrations/windows/'
 kit = Path('downloads/Hivebot-Windows-Local.zip')
-actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'preview',
+actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'preview','Open-Link':'link',
            'Change-Keys':'keys','Doctor':'doctor','Update':'update','Rollback':'rollback'}
 
 def inputs():

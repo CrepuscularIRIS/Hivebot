@@ -123,7 +123,9 @@ jobs:
       - run: bash -n work/p10-product-polish/phone-pairing/lab.sh
       - run: python -m py_compile integrations/rakazo/phone_pairing.py work/p10-product-polish/phone-pairing/replay.py
       - run: node --check integrations/rakazo/local-server.js
-      - run: node --test integrations/rakazo/spaces.test.mjs
+      - run: node --test integrations/rakazo/spaces.test.mjs integrations/rakazo/desktop-links.test.mjs
+      - run: node --check integrations/rakazo/desktop-links.js
+      - run: python -m py_compile work/p10-product-polish/deep-links/desktop.py
       - if: runner.os == 'Linux'
         run: node --test integrations/rakazo/desktop-recovery.test.mjs
       - run: node --test integrations/rakazo/connector-command.test.mjs
@@ -454,7 +456,8 @@ jobs:
       - name: Prepare the isolated desktop test
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y bubblewrap xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo apt-get install -y bubblewrap locales python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo locale-gen zh_CN.UTF-8
           python -m venv "$RUNNER_TEMP/soak-env"
           "$RUNNER_TEMP/soak-env/bin/python" -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
       - name: Build from the recipient ZIP and verified upstream package
@@ -490,6 +493,7 @@ jobs:
             trap 'sudo apparmor_parser -R "$profile"' EXIT
           fi
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
+          "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/responses" --responses
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"

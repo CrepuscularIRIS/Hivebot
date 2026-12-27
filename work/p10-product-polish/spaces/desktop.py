@@ -43,12 +43,12 @@ class LocalReply(BaseHTTPRequestHandler):
 
 
 @contextmanager
-def desktop(app,base):
+def desktop(app,base,*args):
     env = dict(HOME=str(base),PATH='/usr/bin:/bin',LANG='zh_CN.UTF-8',XDG_RUNTIME_DIR=str(base.parent/'run'),
                GSETTINGS_BACKEND='memory',NO_AT_BRIDGE='1',DBUS_SESSION_BUS_ADDRESS='unix:path=/nonexistent',
                PULSE_SERVER='unix:/nonexistent')
     proc = subprocess.Popen(['xvfb-run','-a','-s','-screen 0 1540x990x24 -nolisten tcp -noreset',
-                             '/bin/bash',app/'launch/start.sh','--remote-debugging-port=0'],
+                             '/bin/bash',app/'launch/start.sh','--remote-debugging-port=0',*args],
                             env=env,cwd=base,start_new_session=True)
     try:
         yield proc
@@ -58,7 +58,7 @@ def desktop(app,base):
             proc.wait(timeout=15)
 
 
-def exercise(app,out,tmp,pw,port):
+def fixture(app,tmp,pw,port,*,multiple=False):
     base = tmp/'preview'
     root = tmp/'.hive-spaces-preview'
     index = root/'spaces.json'
@@ -89,7 +89,7 @@ def exercise(app,out,tmp,pw,port):
     (base/'DS Bot/original.txt').write_text('original')
     sessions = set()
 
-    def connect(home,label):
+    def connect(proc,home,label):
         shell = home/'.config/DS Bot'
         for _ in range(300):
             assert proc.poll() is None, 'premature exit'
@@ -127,9 +127,15 @@ def exercise(app,out,tmp,pw,port):
         assert (home/'DS Bot/Hive Desk').is_dir()
         assert read(shell/'locations.json')['dataDir']==str(home/'.ds-bot')
         state = read(home/'.ds-bot/bot/state.json')
-        assert len(state['bots'])==1
+        assert state['bots'] and (multiple or len(state['bots'])==1)
         print('PASS first paint label, profile and Hive Desk',label)
         return p,p.locator('.hv-spaces'),next(iter(state['bots'])),pid
+
+    return base, root, index, connect
+
+
+def exercise(app,out,tmp,pw,port):
+    base, root, index, connect = fixture(app,tmp,pw,port)
 
     def button(s):
         q.get_by_role('button',name=s,exact=True).click()
@@ -147,7 +153,7 @@ def exercise(app,out,tmp,pw,port):
         q.get_by_role('button',name='切换空间',exact=True).click(no_wait_after=True)
 
     with desktop(app,base) as proc:
-        p,q,first,_ = connect(base,'Hivebot')
+        p,q,first,_ = connect(proc,base,'Hivebot')
         reply = p.evaluate("""async id => (await fetch('/api/bot', {method:'POST',
             headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:'update-bot',
             payload:{id,model:'litellm/ui-replay',name:'Lead'}})})).json()""",first)
@@ -187,7 +193,7 @@ def exercise(app,out,tmp,pw,port):
         assert read(index)['active']=='main'
         print('PASS duplicate blocked, create, rename, no inherited state or credentials, cancel switch')
         switch('交叉验收')
-        p,q,second,pid = connect(other,'交叉验收')
+        p,q,second,pid = connect(proc,other,'交叉验收')
         assert first!=second and not (other/'DS Bot/original.txt').exists()
         assert 'inert-fixture' not in (other/'.ds-bot/.credentials.yaml').read_text()
         expect(p.locator('textarea')).to_have_value('')
@@ -200,11 +206,11 @@ def exercise(app,out,tmp,pw,port):
         os.kill(int(pid),signal.SIGTERM)
         proc.wait(timeout=25)
     with desktop(app,base) as proc:
-        p,q,again,_ = connect(other,'交叉验收')
+        p,q,again,_ = connect(proc,other,'交叉验收')
         assert second==again
         menu()
         switch('Hivebot')
-        p,q,original,_ = connect(base,'Hivebot')
+        p,q,original,_ = connect(proc,base,'Hivebot')
         assert first==original and (base/'DS Bot/original.txt').read_text()=='original'
         assert not (base/'DS Bot/Hive Desk/private.txt').exists()
         expect(p.locator('textarea')).to_have_value('仅初始空间保留的草稿')

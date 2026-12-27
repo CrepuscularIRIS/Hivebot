@@ -7,6 +7,9 @@ from pathlib import Path
 import re
 import secrets
 import shutil
+import socket
+import stat
+import time
 import subprocess
 import sys
 import tempfile
@@ -168,7 +171,34 @@ class Spaces:
             return state
 
 
-def run(registry,args):
+def deliver(registry,link):
+    directory=registry.root
+    if directory.stat().st_mode & 0o077:
+        raise Refused('private directory required')
+    address=directory/'link.sock'
+    until=time.monotonic()+12
+    while True:
+        try:
+            meta=address.lstat()
+            if not stat.S_ISSOCK(meta.st_mode) or meta.st_uid!=os.getuid():
+                raise Refused('unsafe link endpoint')
+            with socket.socket(socket.AF_UNIX) as client:
+                client.settimeout(2)
+                client.connect(str(address))
+                client.sendall(link.encode('ascii'))
+                client.shutdown(socket.SHUT_WR)
+                if client.recv(5,socket.MSG_WAITALL)!=b'shown':
+                    raise Refused('finish the pending link first')
+                return 0
+        except (FileNotFoundError,ConnectionRefusedError):
+            if time.monotonic()>=until:
+                raise Refused('window not ready') from None
+            time.sleep(.12)
+        except OSError:
+            raise Refused('link delivery unconfirmed') from None
+
+
+def run(registry,args,link=None):
     with lock(registry.root/'.desktop',exclusive=True):
         previous = key = registry.command({'op':'list'})['active']
         while True:
@@ -181,6 +211,10 @@ def run(registry,args):
                 home = registry.home(DEFAULT)
                 key = DEFAULT
             with tempfile.TemporaryDirectory(prefix='hive-switch-') as scratch:
+                if link:
+                    with (Path(scratch)/'incoming').open('x') as incoming:
+                        incoming.write(link)
+                    link=None
                 env = dict(os.environ,HOME=str(home),DS_BOT_SHELL_DATA=str(home/'.config/DS Bot'),
                            HIVE_SPACE_BASE=str(registry.main),HIVE_SPACE_ID=key,HIVE_SPACE_SESSION=scratch)
                 command = ['/usr/bin/xvfb-run','-a','-s','-screen 0 960x600x24 -nolisten tcp -noreset',
@@ -201,6 +235,9 @@ def run(registry,args):
                     return result
                 key = private_file(target).read_text()
                 registry.command({'op':'check','id':key})
+                pending=Path(scratch)/'continue-link'
+                if pending.exists():
+                    link=private_file(pending).read_text()
 
 
 if __name__=='__main__':
@@ -211,7 +248,20 @@ if __name__=='__main__':
         sys.exit(0)
     if sys.argv[1:2]==['run']:
         try:
-            sys.exit(run(Spaces(Path.home()),sys.argv[2:]))
+            registry=Spaces(Path.home())
+            args=sys.argv[2:]
+            link=None
+            if args[:1]==['--open-link'] or args[:2]==['--remote-debugging-port=0','--open-link']:
+                if len(args)!=(3 if args[0]=='--remote-debugging-port=0' else 2) or not re.fullmatch(r'hivebot://(team|preview)/[!-~]{1,360}',args[-1]):
+                    raise Refused('invalid local link')
+                link=args[-1]
+                args=args[:-2]
+            try:
+                sys.exit(run(registry,args,link))
+            except Refused as error:
+                if link and str(error)=='running':
+                    sys.exit(deliver(registry,link))
+                raise
         except Refused as error:
             sys.exit('Cannot start local space: '+str(error))
     try:

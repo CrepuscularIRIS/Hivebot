@@ -1,7 +1,8 @@
 import { execFile } from 'node:child_process'
 import { randomUUID } from 'node:crypto'
 import { writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { inboxForLinks } from './desktop-links.mjs'
+import { basename, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { probeServer } from './local-server.mjs'
 import { listenForOpen } from './desktop-recovery.mjs'
@@ -14,8 +15,17 @@ for (const key of ['HIVE_SPACE_ID','HIVE_SPACE_BASE','HIVE_SPACE_SESSION']) dele
 export const managedSpace = /^\/tmp\/hive-switch-[\w-]+$/.test(session || '') &&
   /^(main|[0-9a-f]{16})$/.test(id || '')
 
-export function registerSpaceOpen(app, activate) {
+const profile = managedSpace && base ? basename(base) : ''
+const links = inboxForLinks(profile)
+export function registerSpaceOpen(app, activate, notify) {
   if (!managedSpace) return
+  links.initial(session)
+  const listener = listenForOpen(base, raw=>{
+    if(!links.offer(raw,activate))return false
+    notify?.()
+    return true
+  },true)
+  if(listener)app.once('quit',()=>listener.close())
   const server = listenForOpen(base, activate)
   if (server) app.once('quit',()=>server.close())
 }
@@ -44,10 +54,13 @@ function registry(request) {
 }
 
 // The parent will only restart after Electron has drained its Host and exited cleanly.
-export function switchOnQuit(app,next) {
+export function switchOnQuit(app,next,link) {
   app.once('quit',(_event,code)=>{
     if (code !== 0) return
-    try { writeFileSync(join(session,'next'),next,{flag:'wx',mode:0o600}) }
+    try {
+      if(link)writeFileSync(join(session,'continue-link'),link,{flag:'wx',mode:0o600})
+      writeFileSync(join(session,'next'),next,{flag:'wx',mode:0o600})
+    }
     catch { console.warn('Hivebot could not queue a space switch') }
   })
   app.quit()
@@ -59,13 +72,24 @@ export function spaceControls({current,restart,mayList,read=registry,probe=probe
   return async (event,req)=>{
     // The sidebar mounts before the first frame is revealed. Its label belongs to
     // the running process even while the parent is committing the new active ID.
+    if (req?.op==='link' && mayList?.(event)) {
+      const link=links.peek()
+      if(!link)return {profile,active:id}
+      const state=await read({op:'list'})
+      return {profile,active:id,link,rows:state.rows??[]}
+    }
     if (req?.op==='list' && mayList?.(event)) {
       const state=await read({op:'list'})
       return state.error ? state : {...state,active:id}
     }
     const context=current(event)
     if (!context || busy) return {error:'unavailable'}
-    const {op,id:key,name,confirmation}=req??{}
+    const {op,id:key,name,confirmation,ticket}=req??{}
+    if (op==='offer') {
+      if(!profile || typeof req.value!=='string' || req.value.length>384)return {error:'invalidLink'}
+      return links.offer(req.value,()=>true)?{queued:true}:{error:'pendingLink'}
+    }
+    if (op==='consume')return {ok:!!links.take(ticket,req.cancel===true?undefined:id)}
     if (!['list','create','rename','archive','restore','prepare','switch'].includes(op) ||
       (key!==undefined && (typeof key!=='string' || !/^(main|[0-9a-f]{16})$/.test(key))) ||
       (name!==undefined && (typeof name!=='string' || name.length>128))) return {error:'unknown'}
@@ -76,7 +100,7 @@ export function spaceControls({current,restart,mayList,read=registry,probe=probe
       const previous=approval
       approval=undefined
       if (op==='switch' && (!same(previous,context) || previous.until<=now() ||
-          previous.key!==key || confirmation!==previous.token)) return {error:'expired'}
+          previous.key!==key || previous.ticket!==ticket || confirmation!==previous.token)) return {error:'expired'}
       if (op==='prepare' || op==='switch') {
         const state=await read({op:'check',id:key})
         if (state.error) return state
@@ -85,11 +109,14 @@ export function spaceControls({current,restart,mayList,read=registry,probe=probe
         if (!same(context,current(event))) return {error:'unavailable'}
         if (status!=='idle') return {error:status}
         if (op==='prepare') {
-          approval={...context,key,until:now()+30000,token:randomUUID()}
+          if(ticket && (links.peek()?.ticket!==ticket || links.peek()?.target.space!==key))return {error:'expired'}
+          approval={...context,key,ticket,until:now()+30000,token:randomUUID()}
           return {confirmation:approval.token}
         }
         if (previous.until<=now()) return {error:'expired'}
-        restart(key)
+        const next=ticket?links.take(ticket,key):null
+        if(ticket && !next?.value)return {error:'expired'}
+        restart(key,next?.value)
         quitting=true
         return {switching:true}
       }

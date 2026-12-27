@@ -19,4 +19,7 @@ if [[ "$1" == keys ]]; then
   "${clean[@]}" /usr/bin/python3 -IB "$app/resources/app/src/hive_spaces.py" keys
   exec "${clean[@]}" /usr/bin/python3 -I -B "$app/launch/keys.py"
 fi
+if [[ -n ${HIVE_OPEN_LINK:-} ]]; then
+  exec "${clean[@]}" /bin/bash "$app/launch/start.sh" --open-link "$HIVE_OPEN_LINK"
+fi
 exec "${clean[@]}" /bin/bash "$app/launch/start.sh"

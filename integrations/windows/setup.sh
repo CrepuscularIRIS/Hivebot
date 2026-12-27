@@ -4,6 +4,19 @@ umask 077
 export PATH=/usr/bin:/bin LANG=C.UTF-8
 die(){ echo "Hivebot: $*" >&2; exit 1; }
 mode=${1:-install}
+unset HIVE_OPEN_LINK
+if [[ "$mode" == link ]]; then
+  [[ $# -le 2 ]] || die 'Expected one local Hivebot link.'
+  if [[ $# == 2 ]]; then
+    link=$2
+  else
+    read -r -p 'Paste a local Hivebot link: ' link || die 'No link entered.'
+  fi
+  [[ ${#link} -le 384 && "$link" =~ ^hivebot://(preview|team)/app[[:graph:]]+$ ]] || die 'Invalid local Hivebot link.'
+  mode=start
+  if [[ ${BASH_REMATCH[1]} == preview ]]; then mode=preview; fi
+  export HIVE_OPEN_LINK="$link"
+fi
 case "$mode" in install|start|preview|keys|rollback|update|doctor) ;; *) die 'Unknown action';; esac
 [[ $EUID != 0 && $(uname -m) == x86_64 && -d /mnt/wslg && -n ${DISPLAY:-} ]] ||
   die 'Use a regular user in Ubuntu-24.04 on Windows 11 x64, WSL2 with GUI support.'
@@ -14,13 +27,18 @@ cd "$root"
 [[ ! -L .lock && ( ! -e .lock || -f .lock ) ]] || die 'Unsafe installation lock.'
 exec 9<>.lock
 [[ -f /proc/self/fd/9 && $(stat -Lc '%u:%h' /proc/self/fd/9) == "$EUID:1" ]] || die 'Unsafe installation lock.'
+if [[ -n ${HIVE_OPEN_LINK:-} ]]; then
+  target=team
+  if [[ "$mode" == preview ]]; then target=preview; fi
+  [[ -f "$target/.hive-ready" ]] || die 'Install and open this profile first.'
+fi
 if ! flock -n 9; then
   result=0
   python3 -IB "$kit/integrations/windows/wake.py" "$mode" || result=$?
   case "$result" in
     0) flock -n 9 || die 'Another launch won the lock.' ;;
     20) echo 'Opened the running Hivebot window.'; exit 0 ;;
-    *) die 'Close the other Hivebot profile or wait for setup or shutdown to finish.' ;;
+    *) die 'Finish pending links, close the other profile or wait for startup or shutdown to finish.' ;;
   esac
 fi
 if [[ "$mode" == start || "$mode" == preview ]]; then
@@ -142,7 +160,11 @@ if [[ "$mode" == update ]]; then
 fi
 if [[ "$rebuild" == no && "$mode" != keys ]]; then
   has_desktop_wm || echo 'Hive Desk foreground input needs Fluxbox. Run Install-Hivebot.cmd to repair it.' >&2
-  check_navigation current || echo 'Launching the previous version. Install-Hivebot.cmd upgrades it.'
+  if [[ -n ${HIVE_OPEN_LINK:-} ]]; then
+    check_navigation current || die 'Run Install-Hivebot.cmd to enable links.'
+  else
+    check_navigation current || echo 'Launching the previous version. Install-Hivebot.cmd upgrades it.'
+  fi
 fi
 if [[ "$mode" == install && ! -f team/.hive-ready ]]; then
   [[ ! -e team && ! -L team ]] || die 'Preserve the incomplete team folder before retrying.'

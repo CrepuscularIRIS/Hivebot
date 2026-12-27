@@ -21,3 +21,28 @@
 需要另验三个退出场景。上游 [GPU 保护](https://github.com/elie222/rakazo/blob/fcdef2835cbf3aa2481590c3e8e07edf5df28f21/apps/desktop/src/main/system/gpu-fallback.ts)在 15 秒内连续三次异常时记录软件渲染选择，随应用或系统版本更新失效。另有退出期间二次启动、Windows 更新器安装时机的调整。Hivebot 的安装由 WSL 脚本管理，桌面测试指定了禁用 GPU。已有 Host 崩溃恢复不能替代以上三项验证。本次未改运行版本。
 
 [第 9 轮补验](../../desktop-recovery/README.md)记录 Linux 受管启动、更新互斥与 GPU 故障，保留 Windows 实机项。
+
+## 第 22 轮增量清单
+
+[上游 a6cd9c9](https://github.com/elie222/rakazo/tree/a6cd9c99000dc097a7061678d1a0812106ad5c4b) 更新了功能表。与 7803ac6 相比，原 88 项去掉 board、新列 8 项，共 95 项。Hivebot 继续验证 [board](../../tickets/README.md)，两版并集为 **96 个 ID**。以下 8 项与路由差异有重叠。判定参照[原表](../FEATURES.md)，局部证据不能代替完整验收。
+
+| 新 ID | 路由记录 | 状态 | 证据或下一次验收 |
+|---|---|---|---|
+| calendar | D08、17 | 部分 | [月历、议程与增删改](../../collection-calendar/README.md)，待测跨端同步和权限 |
+| collections | D01、09、10、18 | 部分 | [本机列表与详情](../../collections/README.md)，待测多端并发与撤权 |
+| dashboard | D21、22 | 部分 | [工作台](../../team-board/README.md)，待测原站操作与移动端 |
+| helper-panel | D13 | 部分 | [助手侧栏](../../helper-panel/README.md)，待复核最新卡片与多端恢复 |
+| live-settings | D11 | 待核 | 实时模式、指点提问、快捷键、托盘、授权与退出 |
+| mail | D07、19 | 待核 | 空间应用开关、邮箱授权、收件与草稿，发送前需明确确认 |
+| send-feedback | D14 | 待核 | 目标服务、正文及附件预览、隐私、提交、失败与防重复 |
+| side-chat | D12 | 待核 | 同屏侧聊、目标辨认、独立草稿、关闭和重启 |
+
+上游自查的 drift 从 22 变为 0，只说明新版映射与它检查的路由一致。D02–06 仍按集成、MCP、技能、模板、导入逐一复核。D15、16 在 organization 下，D20 在 chat-organize 下。bot-template-sharing 的 Exact 声明也已更新。三项均需保留原证据并复测变更。RPC 名称仍为 553，比固定版多 dashboard.list、threads.replies、models.testCompatibleModel，逐项见[接口表](../TRIAGE.md)。同名接口的字段和副作用需要另外核对。
+
+复现时预置 Node 24 和含 TypeScript 的 NODE_PATH，在本目录运行以下命令。三个参数依次为对应提交的独立干净目录。脚本只应对可信的上游检出运行。
+
+```bash
+python3 -B dec27-exact.py "$ED5775F" "$REF7803" "$REFA6CD" | diff -u ../../deep-links/drift.txt -
+```
+
+[实测清单、定位文件和链接契约哈希](../../deep-links/drift.txt)

@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [本机链接](work/p10-product-polish/deep-links/README.md)支持从空间菜单或 Open-Link.cmd 打开指定 Bot、群聊或设置。切换空间后再次确认目标。归档或失效链接不会打开会话。
+
 - [推荐链接](work/p10-product-polish/team-referral/README.md)支持按组织查看、复制和核对同一服务的推荐码。界面分开展示提交状态和已获奖励。没有自动购买或开通试用。
 - [AI 数据共享](work/p10-product-polish/team-consent/README.md)支持按服务空间查看接收方，逐项允许、拒绝可选服务、撤销或重置。保留本机模型路由和审批。
 - [服务端账号](work/p10-product-polish/team-account/README.md)支持管理登录会话、显示名称、密码、已有通行密钥和导出 ZIP。账号删除前核对商店限制、邮箱与密码，安装器检查账号界面和归档依赖。

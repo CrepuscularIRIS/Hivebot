@@ -3877,3 +3877,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 20 轮 · [AI 数据共享](p10-product-polish/team-consent/README.md)。沿用 Local 3，对照 1ae2526。DS-Bot 检查拦下普通下拉框，改用原生 SelectMenu。缩短空说明占位后验证底部操作完整可见。临时服务的语音费用测试最初缺少租户身份，改用上游 runAsTenant 后复跑，16 次原生点击，5 次合成尝试仅明确允许后 1 次抵达内存回调。没有外部投递。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查。312 项安装包，模拟升级回退通过。75 项有局部证据，13 项待核，完整签收 0 项。
 
 2026-12-27 · PR #164 第 21 轮 · [推荐链接](p10-product-polish/team-referral/README.md)。保持 Local 3，核对 7803ac6。Linux 两次空 HOME 桌面共 17 次原生点击。独立剪贴板核对、取消、跨组织推荐一次写入、可申请时间 7 天变 14 天、未获奖励与未开通试用均通过。12 项上游奖励用例使用 BillingEmulator。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查，314 项安装包、模拟升级和回退通过。76 项有局部证据，12 项待核，完整签收 0 项。
+
+2026-12-27 · PR #164 第 22 轮 · [本机链接](p10-product-polish/deep-links/README.md)支持右键复制、粘贴、已有窗口及新空间确认，Git 与 ZIP 增加同名 Open-Link.cmd。保持 Local 3，Linux 空 HOME 跑通三次桌面启动、跨空间往返与草稿恢复，回环演示 104/100/100 秒。安装失败重试与回退仅模拟，Windows 真机待验。[上游清单](p10-product-polish/comparison/routes/README.md) 88 → 95，保留 board 后并集 96。20 轮回放、公开下载和 CI 结果按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。

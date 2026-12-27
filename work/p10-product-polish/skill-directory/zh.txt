@@ -1,0 +1,22 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+CU left 30 807 ✅ Clicked at (30.0, 807.0) × 1 (delivery_mode=foreground).
+CU left 135 677 ✅ Clicked at (135.0, 677.0) × 1 (delivery_mode=foreground).
+CU left 228 447 ✅ Clicked at (228.0, 447.0) × 1 (delivery_mode=foreground).
+CU left 758 194 ✅ Clicked at (758.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 431 244 ✅ Clicked at (431.0, 244.0) × 1 (delivery_mode=foreground).
+CU left 378 288 ✅ Clicked at (378.0, 288.0) × 1 (delivery_mode=foreground).
+PASS public react search 8 unique repositories
+CU left 375 244 ✅ Clicked at (375.0, 244.0) × 1 (delivery_mode=foreground).
+CU left 431 244 ✅ Clicked at (431.0, 244.0) × 1 (delivery_mode=foreground).
+PASS short term clears results, switching tabs disables sharing
+CU left 30 807 ✅ Clicked at (30.0, 807.0) × 1 (delivery_mode=foreground).
+CU left 135 677 ✅ Clicked at (135.0, 677.0) × 1 (delivery_mode=foreground).
+CU left 228 447 ✅ Clicked at (228.0, 447.0) × 1 (delivery_mode=foreground).
+CU left 842 194 ✅ Clicked at (842.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 431 244 ✅ Clicked at (431.0, 244.0) × 1 (delivery_mode=foreground).
+PASS opt-in reset after restart

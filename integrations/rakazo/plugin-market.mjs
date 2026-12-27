@@ -1,4 +1,5 @@
 import {randomUUID,createHash} from 'node:crypto'
+import {checkedFiles} from './skill-resources.mjs'
 import kit from './upstream/page-kit/plugin-market.cjs'
 
 const pin='ed5775f18219387c9f31d97cae4e241a1c96ea2e'
@@ -61,8 +62,13 @@ function inspect(plugin,source,fetchSource){
   const definitions=[]
   for(const skill of plugin.skills){
     const parsed=kit.parseSkillMd(skill.content)
-    if(!parsed.body||Object.keys(skill.files??{}).length){skipped.push(skill.name);continue}
-    definitions.push({kind:'skill',name:componentName(skill.name),content:parsed.body,description:skill.description})
+    if(!parsed.body){skipped.push(skill.name);continue}
+    const def={kind:'skill',name:componentName(skill.name),content:parsed.body,description:skill.description}
+    if(skill.files){
+      try{checkedFiles(skill.files)}catch{skipped.push(skill.name);continue}
+      def.hiveResources={document:skill.content,files:skill.files}
+    }
+    definitions.push(def)
   }
   for(const server of plugin.mcpServers){
     const input=serverInput(server)
@@ -74,11 +80,11 @@ function inspect(plugin,source,fetchSource){
   const meta={source,fetchSource,name:dto.name,version:dto.version,sha:dto.resolvedSha,digest:dto.digest}
   const preview={...meta,author:dto.author,license:dto.license,description:dto.description,
     skipped:skipped.map(x=>String(x??'unknown').slice(0,120)),components:definitions.map(d=>({
-      name:d.name,part:d.kind==='mcp'?'connector':'skills',description:d.kind==='skill'?d.description:d.url}))}
+      files:Object.keys(d.hiveResources?.files??{}).sort(),name:d.name,part:d.kind==='mcp'?'connector':'skills',description:d.kind==='skill'?d.description:d.url}))}
   return {definitions,meta,preview}
 }
 
-export function marketHost(rt,{library,build,commit,serialize,reconcile,read=githubText}){
+export function marketHost(rt,{library,build,commit,serialize,reconcile,read=githubText,directoryFetch=globalThis.fetch}){
   // Browse from the index and file tree. Fetch individual plugin manifests
   // during preview only, leaving the shared deadline for actual MCP configs.
   const newCatalog=()=>{
@@ -142,6 +148,16 @@ export function marketHost(rt,{library,build,commit,serialize,reconcile,read=git
       check()
       const listing=()=>({ok:true,installed:installs(items),revision:snapshot(items)})
       if(op==='list')return listing()
+      if(op==='directory'){
+        const query=typeof body.query==='string'?body.query.trim():''
+        if(online!==true||!kit.skillDirectoryQuery(query,query).eligible)fail('source')
+        const results=await kit.searchSkillDirectory({
+          query,signal:new AbortController().signal,
+          fetch:(url,opts)=>directoryFetch(url,{...opts,credentials:'omit'})
+        }).catch(()=>fail('directory'))
+        check()
+        return {ok:true,results}
+      }
       if(op==='catalog'){
         const active=catalog
         const remote=online===true?await active.market.catalog(''):{entries:[],unavailableRegistries:[],skippedEntries:0}
@@ -192,6 +208,7 @@ export function marketHost(rt,{library,build,commit,serialize,reconcile,read=git
             if(existing?.hivePackage?.source===source)continue
             if(existing)fail('conflict')
             const item=build(def)
+            if(def.hiveResources)item.hiveResources=def.hiveResources
             item.hivePackage={...plan.meta,part}
             if(item.kind==='mcp')item.hiveManaged=true
             add.push(item)

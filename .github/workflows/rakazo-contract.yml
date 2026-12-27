@@ -70,6 +70,9 @@ jobs:
       - run: node --test integrations/rakazo/ask-policy.test.mjs
       - run: bash -n work/p10-product-polish/new-bot/native.sh
       - run: node --check integrations/rakazo/teach-ui.js
+      - run: node --check work/p10-product-polish/skill-directory/verify.mjs
+      - run: node work/p10-product-polish/skill-directory/resources.mjs integrations/rakazo
+      - run: python -m py_compile work/p10-product-polish/skill-directory/replay.py
       - run: node --check integrations/rakazo/plugin-market.js
       - run: node --check integrations/rakazo/plugin-market.mjs
       - run: node --check work/p10-product-polish/plugin-market/verify.mjs
@@ -250,7 +253,8 @@ jobs:
           node work/p10-product-polish/bot-templates/verify.mjs "$out"
           cp integrations/rakazo/agent-import.mjs "$out/"
           node work/p10-product-polish/agent-import/verify.mjs "$out"
-          cp integrations/rakazo/plugin-market.mjs "$out/"
+          cp integrations/rakazo/{plugin-market,skill-resources}.mjs "$out/"
+          node work/p10-product-polish/skill-directory/verify.mjs "$out"
           node work/p10-product-polish/plugin-market/verify.mjs "$out"
           cp integrations/rakazo/{tool-access,tool-approval}.mjs "$out/"
           node work/p10-product-polish/tool-approval/verify.mjs "$out"

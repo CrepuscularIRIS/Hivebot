@@ -264,6 +264,8 @@ writeFileSync('market-core.ts',[
   "export * from './packages/core/src/primitives/async.ts'",
   "export * from './packages/core/src/primitives/records.ts'",
   "export * from './packages/core/src/skills/agent-skill.ts'",
+  "export * from './packages/core/src/primitives/client-error.ts'",
+  "export * from './packages/core/src/primitives/http-response.ts'",
   "export * from './packages/core/src/integrations/plugin-catalog.ts'"
 ].join('\n'))
 const samples=Object.fromEntries(['hello-world','mcp-server'].map(name=>{
@@ -271,13 +273,18 @@ const samples=Object.fromEntries(['hello-world','mcp-server'].map(name=>{
     ['plugin.json','mcp.json','skills/search-docs/SKILL.md']
   return [name,paths.map(path=>({path,content:readFileSync('examples/plugins/'+name+'/'+path,'utf8')}))]
 }))
-const pluginSearch=await build({...common,stdin:{loader:'ts',contents:extract(
-  readFileSync('packages/core/src/integrations/plugin-catalog.ts','utf8'),'function searchWords(', 'function brandKey(')},
+const pluginSource=readFileSync('packages/core/src/integrations/plugin-catalog.ts','utf8')
+const pluginSearch=await build({...common,stdin:{loader:'ts',contents:[
+  extract(pluginSource,'function searchWords(', 'function brandKey('),
+  extract(pluginSource,'export function skillPacks(', '/** Personal and organization skills'),
+  extract(pluginSource,'const SKILL_DIRECTORY_QUERY_MIN =', '/** The saved skills are readable')
+].join('\n')},
   platform:'browser',format:'esm',target:'es2020',outfile:file('plugin-search.mjs')})
 const market=await build({...common,alias:{...common.alias,'@rakazo/core':'./market-core.ts'},
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     "export * from './packages/adapters/src/integrations/plugin-connectors.ts'",
     "export * from './packages/adapters/src/integrations/plugin-marketplace.ts'",
+    "export {searchSkillDirectory} from './apps/api/src/integrations/skill-directory.ts'",
     "export * from './packages/core/src/integrations/plugin-catalog.ts'",
     "export {parseSkillMd} from './packages/core/src/skills/agent-skill.ts'",
     "export {readBoundedText} from './packages/adapters/src/integrations/connector-http.ts'",

@@ -1,0 +1,11 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 741 194 ✅ Clicked at (741.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 422 244 ✅ Clicked at (422.0, 244.0) × 1 (delivery_mode=foreground).
+CU left 378 288 ✅ Clicked at (378.0, 288.0) × 1 (delivery_mode=foreground).
+Could not search skills.sh.
+  - alert:
+    - text: Could not search skills.sh.
+    - button "Retry"

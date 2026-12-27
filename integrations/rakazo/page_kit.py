@@ -23,6 +23,7 @@ def stage(host, checkout):
                         'packages/i18n/locales/zh-CN/messages.po',
                         'apps/api/src/bots/hidden-turns.prompt.ts',
                         'examples/plugins',
+                        'apps/api/src/integrations/skill-directory.ts',
                         'packages/adapters/src/tools/curated-skills.prompt.ts',
                         'packages/adapters/src/tools/builtin-skills.prompt.ts',
                         'packages/adapters/src/integrations/plugin-connectors.ts',
@@ -154,6 +155,7 @@ def stage(host, checkout):
             'Skill teaching: core skills/teach-playbook and teach-recording, contracts/skills/taught-skills.\n'
             'Agent import: core agent-import, skills/agent-skill and contracts. Local parsing only.\n'
             'Bot templates: core bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
+            'Skills: API skill-directory search, core debounce and filters. Desktop opt-in only.\n'
             'Marketplace: plugin catalog, parser, marketplace, preview, skill packs and example plugin sources.\n'
             'Tool servers: API mcpConnectedPrompt, core mcpToolAccess, humanizeToolName and appToolLabel, contracts McpToolNamesSchema.\n'
             'Memory suggestions: DB pending limit and duplicate rule, adapters prompts, core credentials and contracts bot-memory.\n'

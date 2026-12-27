@@ -8,6 +8,7 @@ HERE = Path(__file__).resolve().parent
 def apply(src, change):
     host, client = src / 'host', src / 'client'
     shutil.copy(HERE / 'plugin-market.mjs', host)
+    shutil.copy(HERE / 'skill-resources.mjs', host)
     shutil.copy(HERE / 'plugin-market.js', client)
     with (src.parents[1] / 'app/ui/src/app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'plugin-market.css').read_text())
@@ -19,7 +20,13 @@ def apply(src, change):
           return ok(await rt.hiveMarket(body))
         case 'hive-mcp':"""))
     change(host / 'capabilities.js',
-           ("import { requestAccess,", """import { marketHost } from './plugin-market.mjs'
+           ("content: item.content }\n  }\n  if (item.kind === 'mcp')", "content: item.content, resources:item.hiveResources }\n  }\n  if (item.kind === 'mcp')"),
+           ("c.skills.register({ name: config.name, description: config.description, source: 'runtime', content: config.content })",
+            "registerSkill(c.skills, config, activeItem.hiveResources)"),
+           ("const libraryView = () => Object.values(library()).map(item => ({",
+            "const libraryView = () => Object.values(library()).map(({hiveResources,...item}) => ({"),
+           ("import { requestAccess,", """import { registerSkill } from './skill-resources.mjs'
+import { marketHost } from './plugin-market.mjs'
 import { requestAccess,"""),
            ("    if (previous?.hiveManaged && !ui)", """    if (previous?.hivePackage) throw new Error('Manage this item in the plugin marketplace.')
     if (previous?.hiveManaged && !ui)"""),

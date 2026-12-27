@@ -6,6 +6,7 @@ import { MonitorIcon, FolderIcon, TerminalIcon, GlobeIcon, ClockIcon, MemoryIcon
   ComputerUseIcon, PlugIcon, ImageIcon, LayersIcon, ArrowUpIcon, CloseIcon, ChevronRightIcon } from './icons.js'
 import { currentPart } from './text.js'
 import { deskKey } from './desk-keys.mjs'
+import { markedFile } from './marked-draft.mjs'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const call=async req=>{
@@ -133,9 +134,10 @@ function Screen({actions,roster,close,sid}) {
   async function ask(pos){
     mark(false)
     const result=await call({op:'save',mark:pos})
-    if(!result.path)return note(l('Screenshot failed','截屏失败'))
-    actions.draftInsert(sid,l('Look at the red circle in this local screenshot and explain what to do next: ',
-      '请查看这张本机截图中红圈标记的位置，解释接下来该怎么做。文件路径为 ')+result.path)
+    const file=markedFile(result)
+    if(!file)return note(l('Cannot attach this screenshot.','标注截图未能附加，请重新截屏。'))
+    actions.draftInsert(sid,l('Look at the red circle in the attached screenshot and explain what to do next.',
+      '请查看附件截图中红圈标记的位置，解释接下来该怎么做。'),file)
     close()
   }
   const save=async()=>{

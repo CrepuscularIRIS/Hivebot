@@ -291,8 +291,24 @@ def patch_client(client):
     # Native system dialogs may not open on Linux. Keep the in-window browser available too.
     change(client / 'folder-menu.js', ("(info?.picker === 'browse' || (!isLocalElectron && typeof actions?.folderList === 'function') || (info?.picker !== 'native' && typeof actions?.folderList === 'function'))", "typeof actions?.folderList === 'function'"))
     change(client / 'settings.js', ('app?.teamWorkspaceChanged(answer.team)', "app?.teamWorkspaceChanged(answer.team)\n      window.dispatchEvent(new Event('hive-workspace'))"))
-    for file in ('hive.js', 'rakazo.js', 'progress.mjs', 'local.js', 'shelf.mjs', 'desk-keys.mjs'):
+    for file in ('hive.js', 'rakazo.js', 'progress.mjs', 'local.js', 'shelf.mjs', 'desk-keys.mjs', 'marked-draft.mjs'):
         shutil.copy(HERE / file, client)
+    change(client / 'team-core/actions.js',
+           ('draftInsert: (sessionId, text) =>', 'draftInsert: (sessionId, text, markedImage) =>'),
+           ('draft: { sessionId: partFor(sessionId), text, token:', 'draft: { sessionId: partFor(sessionId), text, markedImage, token:'))
+    # Electron owns uploads in ComposerArea. The web draft recovery service
+    # does not manage the desktop composer's attachment list.
+    change(client.parents[2] / 'app/ui/src/composer-area.js',
+           ('h(ComposerVoice, { sessionId, inputActions,', 'h(ComposerVoice, { sessionId, addFiles, inputActions,'),
+           ('      for (const item of next) startAttachmentUpload(item)\n    }\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])',
+            '      for (const item of next) startAttachmentUpload(item)\n    }\n    return next.length\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])'))
+    change(client / 'composer.js',
+           ('function ComposerVoice({ sessionId, inputActions,', 'function ComposerVoice({ sessionId, addFiles, inputActions,'),
+           ('    actions.clearDraftInsert(draft.token)', """    actions.clearDraftInsert(draft.token)
+    if (draft.markedImage && addFiles?.([draft.markedImage]) !== 1) {
+      actions.notice?.(t('The files attached to this draft could not be put back.'), { tone: 'warn' })
+      return
+    }"""))
     change(client / 'group-settings.js',
            ('import { WorkingFolders }', 'import { FolderMenu, WorkingFolders }'),
            ('const [members, setMembers] = useState([])', '''const [members, setMembers] = useState([])

@@ -1,0 +1,29 @@
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+Rakazo incl Linux sandbox
+ℹ tests 159
+ℹ suites 0
+ℹ pass 159
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 445.585783
+Independent isolated Python test
+----------------------------------------------------------------------
+Ran 22 tests in 0.001s
+
+OK
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+DS Bot: start window: engine took 2629 ms
+DS Bot: start window: team took 867 ms
+DS Bot: start window: team window shown (focused) at ready + 461 ms

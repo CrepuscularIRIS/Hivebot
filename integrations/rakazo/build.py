@@ -438,6 +438,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_links.apply(source / 'ds-bot/src/client', change)
         import team_asks
         team_asks.apply(source / 'ds-bot/src/client', change)
+        import tickets
+        tickets.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript

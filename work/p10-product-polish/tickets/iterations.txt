@@ -1,0 +1,7 @@
+  selects: ds-bot/src/client/tickets.js: h('select') (+1)
+ValueError: Pstack binding lost during packaging: tasks.js
+✔ desktop UI files introduce zero new UI architecture carrier violations (3173.2353ms)
+PASS #142 goals.js identical
+PASS #142 tasks.js identical
+PASS #142 pstack-flow.mjs identical
+drag [['mousedown', '', 'todo', False], ['dragstart', 'hv-ticket-card', 'todo', False], ['dragend', 'hv-ticket-card', 'todo', False, 169, 500, 'none', 324.25], ['mouseup', '', 'review', False, 559, 330, None, 324.25]]

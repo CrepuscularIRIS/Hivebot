@@ -131,12 +131,33 @@ check_routes("new-bot", {'bots.create', 'spaces.list', 'bots.templates', 'bots.c
 check_routes("failed-run", {'threads.retry', 'threads.send'})
 check_routes("tool-steps", {'threads.messages', 'threads.subscribe', 'threads.codeModeActivity'})
 check_routes("team-asks", {'externalConversations.asks', 'externalConversations.answer'})
+# Exact's optional tickets transport is not in the public contracts export.
+# Count it independently until upstream supplies a public schema.
+ticket_dir = base.parent / 'tickets'
+extras = set()
+for line in (ticket_dir / 'routes.tsv').read_text().splitlines()[1:]:
+    name, behavior, proof, remaining = line.split('\t')
+    require(name not in extras and name.replace('/', '.') not in ops and behavior and remaining
+            and (ticket_dir / proof).is_file(), 'bad client ticket route ' + name)
+    extras.add(name)
+require(extras == {'tickets/' + k for k in ('list','get','create','move','update','comments','comment')},
+        'incomplete Exact ticket operations')
+exact_inventory = (ticket_dir / 'exact.tsv').read_text(encoding='utf8')
+exact = set()
+for line in exact_inventory.splitlines()[1:]:
+    path, public, count, calls = line.split('\t')
+    require(path not in exact and int(count) == len(calls.split(', ')), 'invalid Exact operation ' + path)
+    require(public == ('no' if path in extras else 'yes') and
+            (path in extras or path.replace('/', '.') in ops), 'unmapped Exact operation ' + path)
+    exact.add(path)
+require(len(exact) == 326 and extras <= exact, 'Exact path set changed')
+print('Exact client paths', len(exact), 'including additional board operations', len(extras))
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md', '../tool-steps/README.md', '../team-asks/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md', '../tool-steps/README.md', '../team-asks/README.md', '../tickets/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)
@@ -154,6 +175,10 @@ if len(sys.argv) == 2:
         return subprocess.check_output(args, cwd=checkout, text=True, encoding='utf8')
     require(upstream('git','rev-parse','HEAD').strip() == ref, 'wrong checkout')
     require(not upstream('git','status','--porcelain','--untracked-files=no'), 'modified checkout')
+    require(upstream('node', str((ticket_dir/'exact.mjs').resolve()), '.') == exact_inventory,
+            'Exact call sites changed')
+    board = upstream('git','show','HEAD:apps/exact/logic/board/board.ts')
+    require(set(re.findall(r'"(tickets/\w+)"',board)) == extras, 'Exact ticket routes changed')
     source = json.loads(upstream('node', 'scripts/feature-map/parity.mjs', '--json'))
     require(ids == [f['id'] for a in source['areas'] for f in a['features']], 'feature ids differ')
     require(drift == source['drift'], 'route drift changed')

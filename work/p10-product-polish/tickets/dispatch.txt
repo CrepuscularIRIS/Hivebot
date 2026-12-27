@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1075 583 ✅ Clicked at (1075.0, 583.0) × 1 (delivery_mode=foreground).
+CU left 66 121 ✅ Clicked at (66.0, 121.0) × 1 (delivery_mode=foreground).
+DS group task t_dc4a47eb active urgent
+DSH group_task {'action': 'update', 'status': 'review', 'progress': 'Reviewing links', 'id': 't_dc4a47eb'}
+DSH group_task {'action': 'complete', 'result': 'Launch post approved.', 'id': 't_dc4a47eb'}
+group model 2 group_task
+PASS dispatch to Nova in group, native group_task update and complete, one ID
+CU left 66 121 ✅ Clicked at (66.0, 121.0) × 1 (delivery_mode=foreground).
+CU left 1075 583 ✅ Clicked at (1075.0, 583.0) × 1 (delivery_mode=foreground).
+PASS restart, same task and Labs off

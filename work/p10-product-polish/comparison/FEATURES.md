@@ -98,7 +98,7 @@
 | pages | M3 | 创建、查找、引用、更新、交互、问答、确认运行任务、恢复读者状态、固定和删除页面 | 部分 | ../page-kit/README.md |
 | page-sharing | M5 | 分享、评论、要求修改、解决、发布、撤权立即生效 | 部分 | ../reply-pages/README.md |
 | artifacts | M3 | 从消息打开产物、比较历史、恢复旧版不覆盖新版本 | 待核 | — |
-| board | M3 | 看板与真实任务 ID 对齐，跨列、撤销、重启后状态一致 | 待核 | — |
+| board | M3 | 群任务同 ID、跨列、撤销、详情、归档与重启。独立云任务和跨端待核 | 部分 | ../tickets/README.md |
 
 ## Voice, calls and meetings
 
@@ -133,7 +133,7 @@
 | approvals | M1 | 最小权限、准确显示审批、撤权即时生效、[过期请求与重启](../chat-asks/README.md)不提权 | 部分 | ../agent-cu/README.md |
 | vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 待核 | — |
 | messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |
-| labs | M4 | 实验开关说明、独立启停、关闭后恢复原行为 | 待核 | — |
+| labs | M4 | 任务看板独立启停、关闭恢复原入口。账号同步、服务端策略与其他实验待核 | 部分 | ../tickets/README.md |
 | ai-data-sharing | M5 | 同意、拒绝、撤销并核对实际出站范围 | 待核 | — |
 
 ## Organization and billing

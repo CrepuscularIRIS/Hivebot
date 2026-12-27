@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS one Host, saved loopback port 36263 anonymous HTML and API 401, authenticated state, API and phone off
+Other model request user tools 70
+Direct draft request 1
+Other model request user tools 0
+CU left 1050 527 ✅ Clicked at (1050.0, 527.0) × 1 (delivery_mode=foreground).
+CU left 962 590 ✅ Clicked at (962.0, 590.0) × 1 (delivery_mode=foreground).
+PASS one Host, saved loopback port 36263 anonymous HTML and API 401, authenticated state, API and phone off
+PASS cancel keeps current server
+CU left 1050 527 ✅ Clicked at (1050.0, 527.0) × 1 (delivery_mode=foreground).
+CU left 1047 590 ✅ Clicked at (1047.0, 590.0) × 1 (delivery_mode=foreground).
+PASS team view destroyed, child exited, TCP port released
+CU left 118 330 ✅ Clicked at (118.0, 330.0) × 1 (delivery_mode=foreground).
+PASS one Host, saved loopback port 36263 anonymous HTML and API 401, authenticated state, API and phone off
+PASS one prompt and one reply, no repeated turn, draft retained, same port True
+PASS one Host, saved loopback port 36263 anonymous HTML and API 401, authenticated state, API and phone off
+PASS one prompt and one reply, no repeated turn, draft retained, same port True
+PASS full application restart reuses saved port
+PASS one Host, saved loopback port 36263 anonymous HTML and API 401, authenticated state, API and phone off
+PASS one prompt and one reply, no repeated turn, draft retained, same port True
+PASS #154 reopens team, history and unsent text after rollback

@@ -70,6 +70,9 @@ jobs:
       - run: node --test integrations/rakazo/ask-policy.test.mjs
       - run: bash -n work/p10-product-polish/new-bot/native.sh
       - run: node --check integrations/rakazo/teach-ui.js
+      - run: node --check integrations/rakazo/local-server.js
+      - run: node work/p10-product-polish/local-server/verify.mjs
+      - run: python -m py_compile integrations/rakazo/local_server.py work/p10-product-polish/local-server/replay.py
       - run: node --check work/p10-product-polish/skill-directory/verify.mjs
       - run: node work/p10-product-polish/skill-directory/resources.mjs integrations/rakazo
       - run: python -m py_compile work/p10-product-polish/skill-directory/replay.py

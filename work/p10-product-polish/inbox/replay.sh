@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == skill-directory ]]; then
+  if [[ ${4:-} == local-server ]]; then
+    python -uB "$here/../local-server/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == skill-directory ]]; then
     python -uB "$here/../skill-directory/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == plugin-market ]]; then
     python -uB "$here/../plugin-market/replay.py" "$app" "$out" "${@:5}"

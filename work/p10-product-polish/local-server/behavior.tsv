@@ -1,0 +1,10 @@
+上游文件及行号（apps/desktop 下）	DS-Bot 映射	本轮证据	缺口
+e2e/local-stack.spec.ts:184	内置 Host 随桌面启动，通用设置显示本机端口	running.png	未提供容器安装模式
+e2e/local-stack.spec.ts:239,318,343,359,499,518	复用自带 Node 和 Host，无 Docker 依赖	build.txt	镜像、守护进程、Compose、环境增量、地址池故障未对齐
+e2e/local-stack.spec.ts:277,433	本机启停不切换其他服务器	main.txt	外部实例切换与启动竞态未测
+e2e/local-stack.spec.ts:375	桌面重启后新 Host 复用原端口和会话	restarted.png	退出后后台常驻待补
+e2e/local-stack.spec.ts:418,460	只控制本进程的子进程，旧地址占用时另选端口	conflict.txt	跨进程持久身份校验未对齐
+e2e/local-stack.spec.ts:533	更换端口、原生提示并保存，下次启动复用	changed.png	冷启动换端口时不迁移旧源存储
+e2e/local-stack.spec.ts:565	复用启动错误页和重试按钮	checks.txt	单次冲突已测，连续抢占与端口耗尽未测
+e2e/local-stack.spec.ts:581	只暴露主窗口状态和启停指令，回环匿名请求被拒绝	main.txt	未全测远端访问隔离
+src/main/this-computer/stop-local-stack.ts:30	二次确认，检查任务和审批，停止后回到启动卡片	busy.txt	与上游退出语义有差别，停服失败恢复和多窗口待测

@@ -333,7 +333,7 @@ def restart(p, root):
     )
 
 
-def main():
+def main(*, start_desk=True):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "quiet-replay"))
     from guard import verify
 
@@ -395,6 +395,16 @@ def main():
             archive.extractall(bot / "ui-plugins")
         root = home / "workspace" / "Hive Desk"
         root.mkdir(parents=True, exist_ok=True)
+        # A chat error card needs the Electron window, not a second application
+        # inside Hive Desk. Keep both guarded X servers and omit the CU target.
+        if not start_desk:
+            print("Chat window only, no Hive Desk or CU target")
+            try:
+                h.desktop(pw, home, lambda p: exercise(p, root))
+                h.desktop(pw, home, lambda p: restart(p, root))
+            finally:
+                server.shutdown()
+            return
         style = Path(nested[1]).with_name("appearance")
         style.touch(mode=0o600, exist_ok=False)
         env = dict(

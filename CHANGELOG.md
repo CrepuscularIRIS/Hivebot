@@ -2,6 +2,7 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [网关错误卡](work/p10-product-polish/gateway-privacy/README.md)保留状态码和请求编号，隐藏 502、504 的上游响应原文。
 - 修复[错误归属](work/p10-product-polish/gateway-status/README.md)。网关超时会显示 HTTP 504 和重试提示，保留原审批规则。
 - [重复打开和图形故障恢复](work/p10-product-polish/desktop-recovery/README.md)已通过 Linux 隔离桌面测试。再次启动可唤回最小化窗口，连续 GPU 崩溃后启动器可自动尝试一次软件渲染。
 - 沿用 DS-Bot 0.4.15 与 DSH 0.3.0-rc.5。新增[空间隔离和用量筛选](work/p10-product-polish/comparison/TRIAGE.md)、[团队工作台](work/p10-product-polish/team-board/README.md)及[浏览器分享](work/p10-product-polish/share-in/README.md)。

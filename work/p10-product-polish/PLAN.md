@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 12 轮 Linux 基线不变。[网关显示和复制测试](gateway-privacy/README.md)覆盖不连接 Hive Desk 的聊天窗口，原有隔离桌面测试继续独立运行。
+
 2026-12-27 · 第 11 轮沿用 Linux 基线，补测[网关超时与响应体冲突](gateway-status/README.md)和[旧检出的换行](windows-local/TEST.md)。
 
 2026-12-27 · 第 10 轮保留 3a37da5b0 的安装源。[Responses 回归](model-probe/README.md)覆盖缺失调用 ID 和中断恢复，已在相同构建上[复跑三遍](demo-local/3a37da5b0/README.md)。

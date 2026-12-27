@@ -76,7 +76,19 @@ def patch_card(path, change):
            ("import { currentPart, isHiddenTurn }", """import { useFailureNotice, retryAllowed, connectionHint, gatewayFailure } from './failure-notice.js'
 import { currentPart, isHiddenTurn }"""),
            ("  const text = failureText(data.code,",
-            "  const text = gatewayFailure(data.code, status) ?? failureText(data.code,"),
+            """  const gateway = gatewayFailure(data.code, status)
+  const text = gateway ?? failureText(data.code,"""),
+           ("  const extractedReason = shouldShowProviderReason(",
+            "  const extractedReason = !gateway && shouldShowProviderReason("),
+           ("  if (!isAuthLikeFailure(data.code, status) && data.message)",
+            "  if (!gatewayFailure(data.code, status) && !isAuthLikeFailure(data.code, status) && data.message)"),
+           ("  const reason = failureLabelWithStatus(reply.code, reply.status, reply.text)",
+            """  const gateway = gatewayFailure(reply.code, reply.status)
+  const reason = gateway ?? failureLabelWithStatus(reply.code, reply.status, reply.text)"""),
+           ("  const extracted = shouldShowProviderReason(reply.code,",
+            "  const extracted = !gateway && shouldShowProviderReason(reply.code,"),
+           ("isAuthLikeFailure(reply.code, reply.status) ? '' : reply.text",
+            "gateway || isAuthLikeFailure(reply.code, reply.status) ? '' : reply.text"),
            ("  const provider = blocked?.provider ?? host?.provider ?? providerOf(bot, roster)",
             "  const provider = blocked?.provider ?? (host?.turn === failRow.turn ? host?.provider : undefined) ?? providerOf(bot, roster)"),
            ("  const reason = extractedReason !== '' && extractedReason !== text ? extractedReason : ''",

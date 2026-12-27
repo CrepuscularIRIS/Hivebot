@@ -8,7 +8,7 @@
 
 [团队工作台与回复链](work/p10-product-polish/team-board/README.md)　在团队待答中可选接入 Rakazo 服务，按 Bot 查看待处理和已处理卡片。工作台只读，本地使用无需注册。
 
-[指定模型测试](work/p10-product-polish/model-probe/README.md)　在设置里点已保存的 OpenAI 兼容模型旁的闪电，查看模型能否按要求返回工具调用。支持 Chat Completions 和 Responses。测试会使用你保存的凭据发出请求，服务商可能计费。遇到 502 或 504，请[检查网络和网关](work/p10-product-polish/gateway-status/README.md)，恢复后在原消息上重试。
+[指定模型测试](work/p10-product-polish/model-probe/README.md)　在设置里点已保存的 OpenAI 兼容模型旁的闪电，查看模型能否按要求返回工具调用。支持 Chat Completions 和 Responses。测试会使用你保存的凭据发出请求，服务商可能计费。遇到 502 或 504，请[检查网络和网关](work/p10-product-polish/gateway-status/README.md)，恢复后在原消息上重试。反馈问题时可查看[状态码和请求编号](work/p10-product-polish/gateway-privacy/README.md)。
 
 [两分钟演示与复跑](work/p10-product-polish/demo-local/mvp1-demo-script.md)　Linux 桌面连续三遍交付，用时 [117、115、114 秒](work/p10-product-polish/demo-local/3a37da5b0/README.md)。另有 30 秒浏览器分享讲解。可离线逐图查看，模型回复来自本机测试脚本。
 

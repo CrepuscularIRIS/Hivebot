@@ -91,7 +91,10 @@ def test_address(action):
 def first(p,root):
     appearance(p,"Dark" if mode=="zh" else "Light")
     if mode in ("zh","gateway","timeout-mixed"):chinese(p)
-    lead=api(p,"state",since=0)["bots"][0]["id"]
+    current = api(p, "state", since=0)
+    if mode in gateway_cases:
+        assert current["computer"]["enabled"] is False
+    lead=current["bots"][0]["id"]
     api(p,"update-bot",id=lead,name="Lead",model=h.MODEL)
     p.wait_for_timeout(900)
     requests=[]
@@ -156,6 +159,29 @@ def first(p,root):
                 else:
                     expect(card).to_contain_text("Model request failed at the gateway (502).")
                 assert state["calls"] and set(state["calls"]) == {expected}
+                detail = card.locator(".bt-fail-tech")
+                detail.locator("summary").click()
+                expect(detail.locator("dl")).to_contain_text(str(expected))
+                assert "PRIVATE-FIXTURE" not in card.text_content()
+                # Capture the copy payload inside this temporary renderer only.
+                # Never read or write the machine clipboard during an acceptance run.
+                copied = detail.evaluate("""async el => {
+                  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+                  let text
+                  Object.defineProperty(navigator, 'clipboard', {
+                    configurable: true, value: {writeText: async value => { text = value }}
+                  })
+                  try { el.querySelector('button.bt-fail-copy').click(); return text }
+                  finally {
+                    if (original) Object.defineProperty(navigator, 'clipboard', original)
+                    else delete navigator.clipboard
+                  }
+                }""")
+                assert f"HTTP status: {expected}" in copied and "PRIVATE-FIXTURE" not in copied
+                assert "Message:" not in copied
+                print("PASS gateway card, details and captured copy payload omit provider text, status", expected)
+                h.shot(p,"details")
+                detail.locator("summary").click()
             elif mode=="offline":
                 # The built-in proxy maps the unreachable upstream to HTTP 502.
                 assert failure["code"]=="SERVER" and failure["status"]==502
@@ -306,4 +332,4 @@ if mode in ("gateway","offline"):
             replacement.shutdown()
             replacement.server_close()
 else:
-    cu.main()
+    cu.main(start_desk=mode not in gateway_cases)

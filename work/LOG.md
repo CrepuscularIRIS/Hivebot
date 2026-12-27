@@ -3843,3 +3843,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 10 轮 · [指定模型试连](p10-product-polish/model-probe/README.md)新增 Responses 桌面回归。两个空 HOME 分别发出 4 和 7 次回环请求。核对错误草稿、调用 ID、流截断和单次重试。[相同应用的三遍复跑](p10-product-polish/demo-local/3a37da5b0/README.md)计时 117、115、114 秒。未变更运行代码或安装包。Windows、真实模型和独立验收仍待核。
 
 2026-12-27 · PR #164 第 11 轮 · [网关超时](p10-product-polish/gateway-status/README.md)复现 HTTP 504 与错误类型冲突时误报请求被拒。修正中英文原生提示，保留原重试和审批规则，六个场景均复核恢复和重启。构建 857 项通过、1 项跳过。安装源包 298 项，模拟 Windows 换行检查 93 份证据。旧检出有历史日志仍为 CRLF，新增[临时目录核对说明](p10-product-polish/windows-local/TEST.md)。Linux 回环和隔离桌面结果不计作真实 Windows 验收。
+
+2026-12-27 · PR #164 第 12 轮 · [CI 失败、复现与整改](p10-product-polish/gateway-privacy/README.md)。前一轮云端 20 轮成功，但新增聊天用例启动独立 Hive Desk 被拒，整项失败。拆开用例后，未连接 Hive Desk 的聊天窗口仍会显示上游诊断文本。修正 502 与 504 的私聊、群聊和复制数据。三项真实聊天界面回环、群聊组件对照、空 HOME、宿主恢复和 298 项安装源检查通过。未更改沙箱或应用控制权限。

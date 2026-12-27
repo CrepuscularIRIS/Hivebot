@@ -1,0 +1,20 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Chat window only, no Hive Desk or CU target
+MODEL 504 source prompt count 1 newer 0
+MODEL 504 source prompt count 1 newer 0
+MODEL 504 source prompt count 1 newer 0
+MODEL 504 source prompt count 1 newer 0
+MODEL 504 source prompt count 1 newer 0
+MODEL 504 source prompt count 1 newer 0
+failure 2 SERVER {'id': '0cad39ef-3900-4362-a6fc-5f375c2d1a6a', 'owner': 'session-896ebf5d-6f9a-43f1-ba7a-57d2812164cb', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text The model gateway timed out (504).
+Check your network and model gateway. Retry when the connection is back.
+Retry
+Technical details
+PASS gateway card, details and captured copy payload omit provider text, status 504
+Visible after seconds 18.34
+CU left 355 377 ✅ Clicked at (355.0, 377.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+PASS timeout failed requests received 6 one original prompt, one recovery
+PASS restart retained a single reply without replay

@@ -26,13 +26,19 @@
 | 验证 | 看到的结果 | 证据 |
 |---|---|---|
 | 构建和空 HOME | 两组测试分别通过 252 和 605 项，Linux 跳过一条 Windows kernel32 探针。冷启动、重启、导航、六条模拟模型路由通过 | [构建摘要](checks.txt) |
-| 原版 PostgreSQL 套件和 Hivebot 主进程 | 在私有 Unix 套接字重放 522 个迁移。上游 25 例加两条跨项目用例均通过。主进程用例 4 个合成用户、96 次 RPC，账号与空间头零错配，含组织成员添加、自动加入启停、主动退出、过期、撤销、撤权后拒绝旧操作 | [日志](postgres.txt) · [主进程测试](bridge.ts) |
+| 原版 PostgreSQL 套件和 Hivebot 主进程 | 在私有 Unix 套接字重放 522 个迁移。上游 25 例加两条跨项目用例均通过。主进程用例 4 个合成用户、111 次 RPC，账号与空间头零错配，含组织成员添加、自动加入启停、主动退出、过期、撤销、撤权后拒绝旧操作。另用测试夹具在服务端设置策略和语音覆盖，读回验证仅对应成员的指定空间生效 | [日志](postgres.txt) · [主进程测试](bridge.ts) |
 | Linux Electron → 原版 oRPC → PostgreSQL | 两个账号共 36 次 RPC。预览、加入、重开、移除、再访。只提交一次 accept，最后预览返回 404，剩余登录会话为零 | [预览](live-preview.png) · [加入](live-joined.png) · [失效](live-denied.png) · [断言](live.ts) |
 | Electron + 回环模拟服务 | 创建后按需显示、隐藏、全部撤销、切换、规则来源与撤权清空。重复打开只提交一次 | [日志](desktop.txt) · [脚本](desktop.py) |
 | Linux 原生输入 | CuaDriver 在隔离 Xvfb 内完成中文入口、规则、移除与取消。Playwright 填表并检查深色窄窗和减少动效，滚动与内容宽度均为 340 px | [前台点击记录](computer-use.txt) |
 | 请求防护 | 拒绝跨域、畸形、过期、过多邀请和变更的预览、名单。退出与权限重读并发时，修复前模拟服务收到第 3 次写尝试，修复后仅有预设的两次失败注入。无网络自动重发 | [负向回归](verify.mjs) · [结果](checks.txt) |
 
 联测复用了上游[测试夹具](https://github.com/elie222/rakazo/blob/13e476fff1d6a5627660706e071ef76047dcf999/apps/api/src/spaces/space-members.postgres.test.ts)的路由与事件依赖。登录和会话适配、计费、后台任务与沙箱使用测试替身。PostgreSQL 使用临时库所有者连接，未单独验收低权限数据库角色。未接触真实账号、邮件或商用服务。Windows 人工交互、独立验收、组织邀请、邮件发送、策略及设置覆盖的写入、同源以外的部署、批量成员和长名单体验待核。
+
+## 交付复查
+
+- [公开下载与 Git 更新](public.txt)使用 7bf499e54 的试用包。旧检出从 d88b5f889 快进，另一次从 GitHub 全新检出。两份副本与匿名下载的 ZIP 逐字节一致，299 个条目。测试环境为 Linux，Git 设为 core.autocrlf=true。文件中的 93 是该提交的检查范围。后续扩展清单校验不改变安装包。
+- [计时演示](timing.txt)在同一 Linux 构建上连续执行[演示脚本](../demo-local/mvp1-demo-script.md)，模型回复来自回环测试服务。核对[派工、恢复和审批记录](delivery.txt)。早期日志的 ZIP 指外观包 hivebot-sand.zip，此后明确打印文件名。Windows 试用包使用[单独的校验值](../windows-local/SHA256SUMS)。
+- [文件校验](SHA256SUMS)覆盖本目录脚本、记录和截图。在本目录执行 `sha256sum -c SHA256SUMS`。开发中首次启动脚本缺少模式变量，修正后又遇到旧主题不可选，已按当前默认主题修复。增加跨空间用例后，旧断言对两次个人空间规则请求仍期待共享空间编号，改为按测试选择逐次比对。
 
 ## 复跑
 

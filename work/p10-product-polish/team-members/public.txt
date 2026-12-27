@@ -1,0 +1,14 @@
+Anonymous GitHub ZIP verification, Linux x64, Git core.autocrlf=true
+https://raw.githubusercontent.com/CrepuscularIRIS/Hivebot/7bf499e54e7df345001f0d629f36c6ccd5977452/downloads/Hivebot-Windows-Local.zip
+7bf499e54e7df345001f0d629f36c6ccd5977452
+true
+6fd16c520c4f64182376e6bab788cdc6cb7f438ac05ce036bfa6fd14020c3910  downloads/Hivebot-Windows-Local.zip
+PASS 299 kit entries match tracked inputs
+PASS core.autocrlf=true: 2 CRLF launchers, 234 LF scripts, 93 evidence files
+Updating d88b5f889..7bf499e54
+Fast-forward
+7bf499e54e7df345001f0d629f36c6ccd5977452
+true
+6fd16c520c4f64182376e6bab788cdc6cb7f438ac05ce036bfa6fd14020c3910  downloads/Hivebot-Windows-Local.zip
+PASS 299 kit entries match tracked inputs
+PASS core.autocrlf=true: 2 CRLF launchers, 234 LF scripts, 93 evidence files

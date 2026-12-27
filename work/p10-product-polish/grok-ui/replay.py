@@ -349,7 +349,7 @@ def main():
     package = json.loads((APP / 'resources/app/package.json').read_text())
     assert package['version'] == '0.4.15'
     print('DS Bot', package['version'], 'DSH', package['dependencies']['@deepseek-ai/dsh'])
-    print('ZIP sha256', hashlib.sha256(ZIP.read_bytes()).hexdigest())
+    print('Theme ZIP', ZIP.name, 'sha256', hashlib.sha256(ZIP.read_bytes()).hexdigest())
     with TemporaryDirectory(prefix='sand-') as folder, sync_playwright() as pw, \
             ThreadingHTTPServer(('127.0.0.1', 0), Replay) as server:
         home = Path(folder)

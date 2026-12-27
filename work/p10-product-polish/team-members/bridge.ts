@@ -7,6 +7,7 @@ it("Hivebot round trip through the real spaces router and PostgreSQL",async()=>{
   async function client(who:Person){
     const sender=new EventEmitter()
     const user={id:who.id,email:who.actor.email}
+    let expectedRulesSpace:string|undefined
     const jar={
       clearStorageData:async()=>{},
       fetch:async(url:string,init:RequestInit)=>{
@@ -15,7 +16,7 @@ it("Hivebot round trip through the real spaces router and PostgreSQL",async()=>{
         const hdr=new Headers(init.headers)
         const scope=hdr.get('x-rakazo-space-id')
         const unscoped=['/rpc/spaces/list','/rpc/spaces/invites/preview','/rpc/spaces/invites/accept'].includes(path)
-        const expected=unscoped?null:path.startsWith('/rpc/spaces/')?JSON.parse(String(init.body)).json.spaceId:spaceId
+        const expected=unscoped?null:path.startsWith('/rpc/spaces/')?JSON.parse(String(init.body)).json.spaceId:expectedRulesSpace
         if(scope!==expected || hdr.get('x-rakazo-expected-user-id')!==user.id)mismatch.push(path)
         trace.push(path)
         const actor={...who.actor,spaceId:scope??who.spaceId}
@@ -24,7 +25,10 @@ it("Hivebot round trip through the real spaces router and PostgreSQL",async()=>{
       },
     }
     const {id}=await dispatchTeam(sender,{op:'prepare',origin:webOrigin},{fromPartition:()=>jar})
-    const run=(op:string,args={})=>dispatchTeam(sender,{id,op,...args})
+    const run=async(op:string,args:Record<string,unknown>={})=>{
+      expectedRulesSpace=op==='spaces' && args.rules ? String(args.spaceId) : undefined
+      return dispatchTeam(sender,{id,op,...args})
+    }
     expect(await run('login',{email:user.email,password:'fixture'})).toEqual({email:user.email})
     return run
   }
@@ -53,6 +57,19 @@ it("Hivebot round trip through the real spaces router and PostgreSQL",async()=>{
   expect((await guest('manageSpace',{action:'create',ticket:joined.ticket})).error).toBe('spaceAccess')
   const guestRules=await guest('spaces',{spaceId,rules:true,poll:true})
   expect(guestRules.rules).toEqual(info.rules)
+  // Seed through the service as a different user. Hivebot only reads these fields.
+  const guestActor={...bob.actor,spaceId},ownerActor={...alice.actor,spaceId}
+  const locked={model:null,membersCreateBots:false,allowedTools:[]}
+  expect((await call(guestActor,'spacePolicy/save',locked)).status).toBe(403)
+  expect((await call(ownerActor,'spacePolicy/save',locked)).status).toBe(200)
+  expect((await call(guestActor,'spaceSettings/setOverride',{setting:'voice',enabled:true})).status).toBe(200)
+  const restricted={model:null,membersCreateBots:false,toolCount:0,overrides:['voice']}
+  expect((await guest('spaces',{spaceId,rules:true,poll:true})).rules).toEqual(restricted)
+  expect((await owner('spaces',{spaceId,rules:true})).rules).toEqual({...restricted,overrides:[]})
+  expect((await guest('spaces',{spaceId:bob.spaceId,rules:true})).rules).toEqual(info.rules)
+  expect((await call(guestActor,'spaceSettings/setOverride',{setting:'voice',enabled:false})).status).toBe(200)
+  expect((await guest('spaces',{spaceId,rules:true})).rules).toEqual({...restricted,overrides:[]})
+  console.log('PASS guest policy edit denied, owner policy visible, voice override scoped by person and space, reset observed')
   const repeat=await guest('previewInvite',{link})
   expect(repeat.preview.alreadyMember).toBe(true)
   expect((await guest('joinSpace',{ticket:repeat.ticket})).roster.spaceId).toBe(spaceId)

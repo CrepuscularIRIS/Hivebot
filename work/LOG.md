@@ -3847,3 +3847,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 12 轮 · [CI 失败、复现与整改](p10-product-polish/gateway-privacy/README.md)。前一轮云端 20 轮成功，但新增聊天用例启动独立 Hive Desk 被拒，整项失败。拆开用例后，未连接 Hive Desk 的聊天窗口仍会显示上游诊断文本。修正 502 与 504 的私聊、群聊和复制数据。三项真实聊天界面回环、群聊组件对照、空 HOME、宿主恢复和 298 项安装源检查通过。未更改沙箱或应用控制权限。
 
 2026-12-27 · PR #164 第 13 轮 · [空间成员](p10-product-polish/team-members/README.md)接入空间邀请、成员管理和规则只读。空 HOME 重启、中文原生点击和英文桌面通过。上游 25 例加 Hivebot 2 例通过，含 PostgreSQL 跨账号撤权。登录用替身。修复退出与写前重读竞态。上轮并行压测一次未发现窗口，根因未确认，补充不含 URL 的启动诊断。旧主题回放已切到当前 DeepSeek 主题。Windows 真机、正式签收和发布仍待办。
+
+2026-12-27 · PR #164 第 13 轮复查 · [计时](p10-product-polish/team-members/timing.txt)三遍 101、102、100 秒，模型与审批回放。7bf499e54 的[公开包和 Git 快进](p10-product-polish/team-members/public.txt)一致。本地逐目录检查发现 grok-ui、spaces 两处校验值随本轮改动失效，inbox/replay.sh 此前已不匹配。已修正并扩大 Windows 风格检出校验。补查四个合成账号下的规则可见性和语音设置隔离，策略变更由测试夹具发起。

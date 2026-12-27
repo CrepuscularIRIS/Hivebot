@@ -6,8 +6,13 @@ import tempfile
 
 base = Path("work/p10-product-polish")
 launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd"]
-evidence = ("share-in", "demo-local", "demo-local/3a37da5b0", "model-probe", "desktop-recovery", "gateway-status")
-targets = [*launchers, "install.sh", "integrations/windows/*.sh", "integrations/rakazo/*.sh",
+evidence = ("share-in", "demo-local", "demo-local/3a37da5b0", "model-probe", "desktop-recovery", "gateway-status",
+            "grok-ui", "inbox", "spaces", "team-members")
+# The original theme manifest also names six inputs outside its evidence folder.
+theme_inputs = ("downloads/hivebot-sand.zip", "plugins/hivebot-motion/manifest.json",
+                "plugins/hivebot-motion/motion.mjs", "plugins/hivebot-sand/theme.json",
+                "plugins/hivebot-sand/theme.css", "plugins/hivebot-sand/build.py")
+targets = [*launchers, *theme_inputs, "install.sh", "integrations/windows/*.sh", "integrations/rakazo/*.sh",
            str(base / "*.sh"), *(str(base / name) for name in evidence)]
 names = subprocess.check_output(["git", "ls-files", "-z", "--", *targets])
 with tempfile.TemporaryDirectory() as tmp:
@@ -27,6 +32,8 @@ with tempfile.TemporaryDirectory() as tmp:
         for line in (folder / "SHA256SUMS").read_text(encoding="utf8").splitlines():
             digest, filename = line.split("  ", 1)
             item = (folder / filename).resolve()
-            assert folder in item.parents and sha256(item.read_bytes()).hexdigest() == digest, filename
+            scoped = folder in item.parents or (
+                case == "grok-ui" and item.relative_to(out).as_posix() in theme_inputs)
+            assert scoped and sha256(item.read_bytes()).hexdigest() == digest, (case, filename)
             count += 1
     print(f"PASS core.autocrlf=true: 2 CRLF launchers, {len(scripts)} LF scripts, {count} evidence files")

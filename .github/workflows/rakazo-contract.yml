@@ -15,6 +15,16 @@ jobs:
     timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
+      - run: python integrations/windows/package.py --check
+      - name: Exercise Windows launchers with a mock WSL command
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\integrations\windows\windows-test.ps1
+      - name: Check local desktop scripts and recipient keys
+        if: runner.os == 'Linux'
+        run: |
+          for f in integrations/windows/*.sh; do bash -n "$f"; done
+          /usr/bin/python3 -B integrations/windows/keys_test.py
       - uses: actions/setup-node@v4
         with:
           node-version: 24

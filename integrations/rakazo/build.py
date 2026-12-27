@@ -454,10 +454,10 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         memory_notes.apply(source / 'ds-bot/src', change)
         import review_notes
         review_notes.apply(source / 'ds-bot/src', change)
-        import tool_access
-        tool_access.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
+        import tool_access
+        tool_access.apply(source / 'ds-bot/src', change)
         import transcript
         transcript.apply(source / 'app/ui/src', change)
         import page_kit

@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH [] user attach True
+DSH [] user attach True
+tool Attached field to yourself. Changes apply from Lead's next message.
+assignment 0
+PASS #151 direct attach response, no assignment card

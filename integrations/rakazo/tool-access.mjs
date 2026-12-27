@@ -1,5 +1,6 @@
 // Store restricted grants separately from native full attachments. Older
 // desktops see an unattached server on downgrade.
+import {checkCard,dismissAccess} from './tool-approval.mjs'
 import {randomUUID} from 'node:crypto'
 
 const fail=()=>{throw Object.assign(Error('Refresh the server and check access.'),{code:'bot/refused'})}
@@ -41,7 +42,7 @@ export function accessMode(bot,item){
 export async function manage(rt,request,context){
   const {op,name,botId,revision}=request??{}
   const {items,configure,host,save}=context
-  if(!['probe','select'].includes(op)||typeof name!=='string'||typeof botId!=='string'||
+  if(!['probe','select','dismiss'].includes(op)||typeof name!=='string'||typeof botId!=='string'||
     !Object.hasOwn(items,name)||!Object.hasOwn(rt.state.bots,botId))fail()
   const item=items[name],bot=rt.botOf(botId)
   const lease=rt.teamWriteLease()
@@ -49,13 +50,18 @@ export async function manage(rt,request,context){
     rt.assertTeamWriteLease(lease)
     if(rt.readOnly()!=null||!bot||rt.botOf(botId)!==bot||bot.hiveArchive||items[name]!==item||
        item.kind!=='mcp'||item.updatedAt!==revision||accessMode(bot,item)!==request.mode)fail()
+    if(request.card||op==='dismiss')checkCard(rt,item,bot,request)
     rt.checkAwake(botId)
   }
   check()
+  if(op==='dismiss'){
+    await dismissAccess(rt,items,item,bot,request,context.commit,check)
+    return {ok:true}
+  }
   const old=item.hiveLimits?.[botId]??[]
   if(op==='select'){
     const names=request.tools
-    if(!Array.isArray(names)||names.length>500||names.length!==new Set(names).size)fail()
+    if(!Array.isArray(names)||(request.card&&!names.length)||names.length>500||names.length!==new Set(names).size)fail()
     const found=probes.get(item)?.get(botId)
     if(names.length&&(!item.approved||Object.values(items).some(p=>p.kind==='pack'&&p.items?.includes(name))))fail()
     for(const raw of names){

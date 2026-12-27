@@ -33,13 +33,13 @@ export function ServerTools({item,roster,actions,trigger,disabled,expanded,open}
       h(SelectMenu,{className:'bt-task-bot','aria-label':l('Bot access','Bot 权限'),value:bot.id,options:choices,onChange:pick})),
     h(Access,{key:bot.id+':'+mode(bot,item),bot,item,disabled,actions,roster}))
 }
-function Access({bot,item,disabled,actions,roster}){
+export function Access({bot,item,disabled,actions,roster,card}){
   const [result,setResult]=useState(null)
   const [busy,wait]=useState(false)
   const [draft,change]=useState()
   const [problem,report]=useState('')
   const [search,filter]=useState('')
-  const base={name:item.name,revision:item.updatedAt,botId:bot.id,mode:mode(bot,item)}
+  const base={card,name:item.name,revision:item.updatedAt,botId:bot.id,mode:mode(bot,item)}
   const existing=item.hiveLimits?.[bot.id]??[]
   const {choices,edit,toggle}=mcpToolAccess({slug:item.name,revision:item.updatedAt,organizationTools:existing},result?.tools??[],draft)
   const attach=base.mode==='always'||base.mode==='catalog'
@@ -90,7 +90,7 @@ function Access({bot,item,disabled,actions,roster}){
           hint(c.name+(!available?l(' · Saved',' · 已保存'):!available.selectable?l(' · Name cannot be matched exactly',' · 名称无法精确匹配'):''))))
     })),
     (choices.length>0||attach)&&h('div',{className:'hv-server-row'},
-      hint(l('Applies to ','仅应用于 ')+bot.name+' · '+state(bot,item)),
-      soft(edit.names.length?l('Save selection','保存选择'):l('Remove access','撤销授权'),()=>run(false),
+      hint(card?l('Continue the chat if idle.','空闲时自动继续对话。'):l('Applies to ','仅应用于 ')+bot.name+' · '+state(bot,item)),
+      soft(card?l('Connect selected tools','连接所选工具'):edit.names.length?l('Save selection','保存选择'):l('Remove access','撤销授权'),()=>run(false),
         locked||(unchanged&&!attach)||edit.names.length>500,{className:'bt-send bt-soft-sm'})))
 }

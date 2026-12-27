@@ -3742,3 +3742,12 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/tool-servers/build.txt)通过 728 项，跳过 Windows 专用探针。[回归](p10-product-polish/tool-servers/checks.txt)通过 148 项 Node、7 项 Python 和 42 项文档测试。[39 项操作](p10-product-polish/tool-servers/routes.tsv)中 12 项有部分本机证据，27 项待核。全表 57 项部分覆盖、31 项待核。OAuth、远端、组织级审批、外接客户端和 Windows 实机仍开放。
 
 [工具服务草稿 PR #151](https://github.com/CrepuscularIRIS/Hivebot/pull/151) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/151/checks) · [实现 91d95fc9](https://github.com/CrepuscularIRIS/Hivebot/commit/91d95fc9c62dff3962ef4745e4039b359c833dcc)
+
+### 2026-12-26 · M4 · MCP 会话审批和权限清单
+
+- 从 #151 的 `cb8e279e` 继续。[Linux 安装、两分钟演示与回退](p10-product-polish/tool-approval/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、固定 Rakazo、回环模型与设备基线保持一致。
+- [旧版原生调用](p10-product-polish/tool-approval/before.txt)直接挂载，现由私聊卡片接收明确选择。首次把保留的会话记录误判为执行中，导致[已连接但无后续读数](p10-product-polish/tool-approval/idle-before.png)。改为检查活动回合与排队状态，[复测](p10-product-polish/tool-approval/main.txt)仅续跑一次并只调用已授权工具，旧的忽略操作被拒绝。重启保留、撤销重开和切回 #151 已实走。
+- [中文深色](p10-product-polish/tool-approval/zh.txt)忽略并重启，未访问示例 HTTP 服务。[双 Bot](p10-product-polish/tool-approval/scope.txt)验证新命令未允许前无法测试、待审卡重启保留、权限筛选及另一成员的目录分配。全程使用独立虚拟桌面和临时配置。
+- [构建](p10-product-polish/tool-approval/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/tool-approval/checks.txt)148 项 Node、7 项 Python 和 42 项文档检查通过。[6 项操作](p10-product-polish/tool-approval/routes.tsv)在前轮 39 项内补测。57 项部分覆盖、31 项待核。跨空间、群聊审批、正式 OAuth、外接客户端及 Windows 实机未验。
+
+[工具审批草稿 PR #152](https://github.com/CrepuscularIRIS/Hivebot/pull/152) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/152/checks) · [实现 3517b860](https://github.com/CrepuscularIRIS/Hivebot/commit/3517b86072a758dbe5a80ae77572dc701df8d504)

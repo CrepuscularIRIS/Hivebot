@@ -246,6 +246,17 @@ const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/c
     extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
     extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
   ].join('\n')}})
+const steps=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('tool-steps.mjs'),
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    extract(markerSource,'export function humanizeToolName(', '/** "GMAIL_SEND_EMAIL"'),
+    extract(markerSource,'export function appendToolStep(', '/** Puts a note on the newest step'),
+    extract(readFileSync('packages/core/src/routines/routine-runs.ts','utf8'),
+      'export function formatCompactDuration(', '/** When a run is shown'),
+    extract(readFileSync('apps/web/src/lib/chat/tool-activity-view.ts','utf8'),
+      'export function toolStepCount(', 'export function renderableMessageBlocks('),
+    extract(readFileSync('apps/web/src/components/messages/ToolActivityDisclosure.tsx','utf8'),
+      'export const LIVE_TOOL_STEP_WINDOW', 'export function ToolSteps('),
+  ].join('\n')}})
 const retry=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('run-retry.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     extract(readFileSync('packages/core/src/runs/run-state.ts','utf8'),
@@ -266,7 +277,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

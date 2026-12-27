@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M1 · [查看工具步骤](../tool-steps/README.md)**　Linux 试用版 hivebot-tool-steps-v3。沿用 #140 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f。对比上游 React 折叠行为和 Linux 单聊实际工具步骤。88 项中 45 项部分覆盖、43 项待核。[接口表](../tool-steps/routes.tsv)分列本机记录、订阅和代码模式。
+
 **M1 · [失败回复与重试](../failed-run/README.md)**　Linux 试用版 hivebot-failed-run-v2。沿用 #139 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f。对照新消息后重放旧重试、错误摘要、凭据修复、重启与回退。88 项中 44 项部分覆盖、44 项待核。[接口表](../failed-run/routes.tsv)另列多端身份和事务缺口。
 
 **M1 · [创建成员与下载头像](../new-bot/README.md)**　Linux 试用版 hivebot-new-bot-v3。沿用 #138 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K 与本机 litellm/ui-replay。核对 Chief 和原生表单两条路径，复测长名单、下载目录、失败重试与回退。[接口表](../new-bot/routes.tsv)保留空间与模板缺口。

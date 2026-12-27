@@ -436,6 +436,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links
         chat_links.apply(source / 'ds-bot/src/client', change)
+        import tool_steps
+        tool_steps.apply(source / 'ds-bot/src', change)
         import transcript
         transcript.apply(source / 'app/ui/src', change)
         import page_kit

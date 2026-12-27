@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与恢复失败回复](work/p10-product-polish/failed-run/README.md)。遇到密钥错误，先在原卡片里更新自己的密钥。看到「重试」时可以原地继续。若 Bot 已经调用工具，请先核对结果，避免重复执行。
+**Linux 当前试用版**　[安装与查看工具步骤](work/p10-product-polish/tool-steps/README.md)。在「设置 → 通用」开启「显示工具步骤」，即可在单聊里查看工具名称、失败原因和用时，或预览交付的文档。默认关闭。
+
+[恢复失败回复](work/p10-product-polish/failed-run/README.md)。遇到密钥错误，先在原卡片里更新自己的密钥。看到「重试」时可以原地继续。若 Bot 已经调用工具，请先核对结果，避免重复执行。
 
 [创建 Bot](work/p10-product-polish/new-bot/README.md)。点「＋」新建成员，或直接请 Chief 帮你创建。右键预览可下载头像。新成员会优先使用团队里少见的形象和颜色。
 

@@ -1,0 +1,31 @@
+"""Recreate Windows Git line endings without changing the working copy or global config."""
+from hashlib import sha256
+from pathlib import Path
+import subprocess
+import tempfile
+
+base = Path("work/p10-product-polish")
+launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd"]
+targets = [*launchers, "install.sh", "integrations/windows/*.sh", "integrations/rakazo/*.sh",
+           str(base / "*.sh"), str(base / "share-in"), str(base / "demo-local")]
+names = subprocess.check_output(["git", "ls-files", "-z", "--", *targets])
+with tempfile.TemporaryDirectory() as tmp:
+    out = Path(tmp).resolve()
+    subprocess.run(["git", "-c", "core.autocrlf=true", "checkout-index", "--stdin", "-z",
+                    "--prefix=" + out.as_posix() + "/"], input=names, check=True)
+    for name in launchers:
+        data = (out / name).read_bytes()
+        assert b"\r\n" in data and b"\n" not in data.replace(b"\r\n", b""), name
+    scripts = list(out.rglob("*.sh"))
+    assert out / base / "quiet-replay/run.sh" in scripts
+    for script in scripts:
+        assert b"\r\n" not in script.read_bytes(), script.relative_to(out)
+    count = 0
+    for case in ("share-in", "demo-local"):
+        folder = out / base / case
+        for line in (folder / "SHA256SUMS").read_text(encoding="utf8").splitlines():
+            digest, filename = line.split("  ", 1)
+            item = (folder / filename).resolve()
+            assert folder in item.parents and sha256(item.read_bytes()).hexdigest() == digest, filename
+            count += 1
+    print(f"PASS core.autocrlf=true: 2 CRLF launchers, {len(scripts)} LF scripts, {count} evidence files")

@@ -1,0 +1,19 @@
+Linux anonymous clone from public branch, git core.autocrlf=true
+84869fcfa0fc3db3222ba6dd648c3f5eabaf3750
+## codex/hivebot-rakazo-parity...origin/codex/hivebot-rakazo-parity
+i/lf    w/crlf  attr/text eol=crlf    	Install-Hivebot.cmd
+i/lf    w/crlf  attr/                 	integrations/rakazo/share-browser/menu.js
+i/lf    w/lf    attr/text eol=lf      	integrations/windows/checkout.sh
+From https://github.com/CrepuscularIRIS/Hivebot
+ * branch            codex/hivebot-rakazo-parity -> FETCH_HEAD
+Already up to date.
+PASS 296 kit entries match tracked inputs
+e7100505a28d653f84a3e28f48b6ca9aaab70e90c1121a5c2adb69463081d41e  downloads/Hivebot-Windows-Local.zip
+No errors detected in compressed data of downloads/Hivebot-Windows-Local.zip.
+Before .gitattributes fix · WSL replay script with Windows line endings · Linux reproduction
+work/p10-product-polish/quiet-replay/run.sh: line 3: set: pipefail^M: invalid option name
+After fix · Git checkout-index core.autocrlf=true
+PASS core.autocrlf=true: 2 CRLF launchers, 233 LF scripts, 43 evidence files
+work/p10-product-polish/quiet-replay/run.sh: Bourne-Again shell script, ASCII text executable
+Install-Hivebot.cmd:                         DOS batch file, ASCII text, with CRLF line terminators
+PASS Chromium 151.0.7922.34 produced the same .hiveshare file after Windows-style checkout

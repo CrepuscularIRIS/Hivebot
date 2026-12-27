@@ -19,6 +19,7 @@ jobs:
           persist-credentials: false
       - run: python integrations/windows/package.py --check
       - run: python -B integrations/windows/navigation_test.py
+      - run: python -B work/p10-product-polish/windows-local/checkout_eol.py
       - name: Exercise Windows launchers with a mock WSL command
         if: runner.os == 'Windows'
         shell: powershell

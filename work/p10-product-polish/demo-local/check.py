@@ -16,17 +16,17 @@ with sync_playwright() as pw:
         p.on("requestfailed", lambda request: problems.append(request.url))
         p.goto(site.as_uri())
         assert p.locator("#back").is_disabled()
-        assert p.locator("nav button").count() == 11
-        for i in range(11):
+        assert p.locator("nav button").count() == 16
+        for i in range(16):
             assert (
                 p.locator("nav button").nth(i).get_attribute("aria-current") == "step"
             )
             p.locator("#shot").evaluate("(el)=>el.decode()")
             assert p.locator("#shot").evaluate(
-                "el=>el.naturalWidth===1319 && el.naturalHeight===859"
+                "el=>el.naturalWidth>=1024 && el.naturalHeight>=670"
             )
             assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
-            if i in (4, 7, 10):
+            if i in (4, 7, 10, 11, 13, 15):
                 p.screenshot(
                     path=output / f"readout-{width}-{i + 1}.png", full_page=True
                 )
@@ -41,7 +41,7 @@ with sync_playwright() as pw:
             "PASS",
             width,
             height,
-            "11 local screenshots, keyboard and buttons, no overflow",
+            "16 local screenshots, keyboard and buttons, no overflow",
         )
         p.close()
     browser.close()

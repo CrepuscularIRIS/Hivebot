@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[Windows Git 换行预检](../../work/p10-product-polish/windows-local/TEST.md)保留双击入口的 CRLF，复查 Bash 脚本和证据的原始字节。Linux 模拟检出通过，真机待验。
+
 share-in · [本地分享](../../work/p10-product-polish/share-in/README.md)使用 DS-Bot 原生草稿和附件，Hivebot 实现扩展、预览与目标选择。Linux 私有显示上核对导入、撤销、拒绝异常包、会话隔离和重启。模型为回环服务，Windows、移动端和独立验收待做。
 
 上游新增接口 · [团队工作台和回复链](../../work/p10-product-polish/team-board/README.md) 在 Linux 实测五类卡片、成员过滤、跨页及退出。使用模拟团队服务，真实账号、原站操作和 Windows 实机待核。

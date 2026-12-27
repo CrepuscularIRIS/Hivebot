@@ -16,7 +16,7 @@ PASS one visible approval when expanding, collapsing and reopening header
 PASS preview left approval pending, clicked This time
 create get_window_state 960x600 PNG
 
-(notebook.py:2): IBUS-WARNING **: 17:09:25.485: Unable to load /var/lib/dbus/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+(notebook.py:2): IBUS-WARNING **: 17:57:27.086: Unable to load /var/lib/dbus/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
 create click ✅ Clicked at (872.0, 46.0) × 1 (delivery_mode=foreground).
 create type_text Typed 9 character(s) (via X11, delivery_mode=foreground).
 create press_key Pressed key 'Return' (delivery_mode=foreground).

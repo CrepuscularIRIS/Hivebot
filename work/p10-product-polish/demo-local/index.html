@@ -20,7 +20,7 @@ p{margin:0 0 20px}aside{font-size:14px;padding:13px 0;border-top:1px solid #ddd;
 nav{gap:5px;flex-wrap:wrap;padding-top:10px}button{background:#fff;border:1px solid #d8dbd9;border-radius:9px;color:#212523;font:inherit;cursor:pointer;min-height:36px;padding:6px 14px}
 button:hover:not(:disabled){background:#f5eace;border-color:#b69c61}button:disabled{opacity:.45;cursor:default}
 button:focus-visible,a:focus-visible{outline:3px solid #5078eb;outline-offset:3px}
-nav button{flex:1;min-width:16px;padding:0;border:0;background:none;min-height:32px}
+nav button{flex:1;min-width:10px;padding:0;border:0;background:none;min-height:32px}
 nav button:before{content:"";height:6px;display:block;border-radius:6px;background:#c8ceca}
 nav button[aria-current=step]:before{background:#935800}
 footer{border-top:1px solid #ddd;padding:16px 0;flex-wrap:wrap}
@@ -54,7 +54,12 @@ const steps=[
  ['consent','先征求授权','收起并重开群头，只能出现一个待处理的授权请求。','DS-Bot 原生审批。Hivebot 将请求和独立桌面关联。'],
  ['preview','预览不会自动允许','先看只读画面。测试脚本随后点击 This time，只授权这次会话。','Hive Desk 是隔离的 Linux 桌面。未操作 Windows 原生窗口。'],
  ['delivery','拿到 Ship demo','小禾操作 Hive Desk，新建任务、导出 Markdown 并交回群里。另一名成员没有收到文件。','DSH 原生 Computer Use 驱动输入。Hivebot 提供工作桌面和交付衔接。'],
- ['reopened','重启后复查','重新打开文件，核对 Ship demo 仍在。13 次工具调用没有重复，也没有保留长期授权。','本轮由自动脚本执行。Windows 真机、真实模型和独立签收另行记录。']
+ ['reopened','重启后复查','重新打开文件，核对 Ship demo 仍在。13 次工具调用没有重复，也没有保留长期授权。','本轮由自动脚本执行。Windows 真机、真实模型和独立签收另行记录。'],
+ ['extension','把选中的段落带进团队','右键选择「分享到 Hivebot」。核对预览，移除敏感信息，保存到本地。','真实浏览器扩展，测试网页在本机生成。查询参数和片段已去掉。'],
+ ['picker','选对收件人','在侧栏点 ＋ → 分享到会话。添加浏览器下载的文件与 plan.md，移除误选的附件。','Hivebot 提供选择器。头像、会话和输入框复用 DS-Bot。'],
+ ['draft','保留原来的草稿','选 Finch。原来的 Keep this note 仍在，选中文字和网页链接追加在后面。','选择会话只放入草稿，预览和选择期间没有新增模型请求。'],
+ ['group','群和私聊分别保存','再给 Release Lab 放一条待审文字。群里没有 Finch 的附件，切回 Finch 仍能看到自己的草稿。','重启后该群和 Robin 的未发文字仍保留。附件只在页面内保存。'],
+ ['sent','核对后，手动发送','回到 Finch 按回车发送。服务记录里只有目标草稿内容，未带上已移除的文件和其他会话文字。','本次测试另用临时团队和回环模型。Windows 真机、系统分享与移动端仍待验证。']
 ]
 let pos=0
 const by=id=>document.getElementById(id)
@@ -68,7 +73,7 @@ function show(i){
  const [file,title,copy,source]=steps[pos]
  by('full').href=by('shot').src='shots/'+file+'.png'
  by('shot').alt=title
- by('chapter').textContent=(pos<5?'第一段 · 群派工':'第二段 · 电脑操控')+'　'+String(pos+1).padStart(2,'0')+' / '+steps.length
+ by('chapter').textContent=(pos<5?'第一段 · 群派工':pos<11?'第二段 · 电脑操控':'第三段 · 浏览器分享')+'　'+String(pos+1).padStart(2,'0')+' / '+steps.length
  by('title').textContent=title;by('copy').textContent=copy;by('source').textContent=source
  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',j===pos?'step':'false'))
  by('back').disabled=pos===0;by('next').textContent=pos===steps.length-1?'回到开头':'下一步 →'

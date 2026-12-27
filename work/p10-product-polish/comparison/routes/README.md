@@ -13,3 +13,9 @@
 | D21–22 | 6e903f5 新增 Web 和移动工作台。 | Hivebot 只读版在 Linux 用回环服务验证卡片和回复链。原站操作和移动端待核。 |
 
 在两个干净的 Rakazo 检出目录上分别固定到 routes.txt 内完整提交，安装 Node 24 和 Python 3。在此目录执行 `python3 audit-routes.py /path/to/ed5775f /path/to/6e903f5`，输出与 routes.txt 比较。脚本会运行两份上游 scripts/feature-map/parity.mjs，请先核对源码。
+
+## 2026-12-27 再核
+
+[fcdef28](https://github.com/elie222/rakazo/commit/fcdef2835cbf3aa2481590c3e8e07edf5df28f21) 与 6e903f5 的功能表、分享契约、移动分享入口和 553 个操作名一致。操作名相同不能保证参数、授权与计费行为一致。准备与 contracts.cjs 相同的 TypeScript 环境，执行 `bash check-dec27.sh /path/to/6e903f5 /path/to/fcdef28` 对照[实测](dec27.txt)。
+
+需要另验三个退出场景。上游 [GPU 保护](https://github.com/elie222/rakazo/blob/fcdef2835cbf3aa2481590c3e8e07edf5df28f21/apps/desktop/src/main/system/gpu-fallback.ts)在 15 秒内连续三次异常时记录软件渲染选择，随应用或系统版本更新失效。另有退出期间二次启动、Windows 更新器安装时机的调整。Hivebot 的安装由 WSL 脚本管理，桌面测试指定了禁用 GPU。已有 Host 崩溃恢复不能替代以上三项验证。本次未改运行版本。

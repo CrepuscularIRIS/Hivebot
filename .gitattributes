@@ -2,3 +2,7 @@
 /integrations/windows/checkout.sh text eol=lf
 /Install-Hivebot.cmd text eol=crlf
 /Start-Hivebot.cmd text eol=crlf
+# WSL reads these replay scripts and compares byte-level evidence directly.
+/work/p10-product-polish/** text=auto eol=lf
+/integrations/rakazo/** text=auto eol=lf
+/integrations/windows/*.sh text eol=lf

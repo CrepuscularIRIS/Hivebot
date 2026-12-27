@@ -23,9 +23,20 @@ with tempfile.TemporaryDirectory() as folder:
         (root/profile/'marker').write_text(profile)
     shutil.copy(win/'navigation.py',kit)
     script = (win/'setup.sh').read_text()
-    script = script.replace('/mnt/wslg','/tmp').replace('export PATH=', 'sudo(){ return 0; }\nexport PATH=')
+    mock_apt = """
+sudo(){
+  if [[ "$*" == "apt-get install -y fluxbox" ]]; then
+    touch "$HOME/fixture-wm"
+    chmod 700 "$HOME/fixture-wm"
+  fi
+  return 0
+}
+"""
+    script = script.replace('/mnt/wslg','/tmp').replace('export PATH=',mock_apt+'export PATH=')
     script = script.replace('/bin/bash "$root/current/launch/run.sh" "$mode"', 'echo "WOULD-LAUNCH $mode"')
-    assert 'sudo(){ return 0; }' in script and 'WOULD-LAUNCH' in script
+    assert mock_apt in script and 'WOULD-LAUNCH' in script
+    # Isolate the package check from the developer's installed window manager.
+    script = script.replace('-x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox','-x "$HOME/fixture-wm"')
     (kit/'setup.sh').write_text(script)
     def run(mode,ok=True):
         env = dict(PATH='/usr/bin:/bin', HOME=folder, XAUTHORITY=os.environ['XAUTHORITY'], DISPLAY=os.environ['DISPLAY'])
@@ -46,7 +57,13 @@ with tempfile.TemporaryDirectory() as folder:
     build.write_text('ln -s "$HOME/staged" "$1/app"\n')
     assert 'Updating the desktop' in run('install')
     assert (root/'current').resolve()==app
-    assert 'Hivebot Local 3' in run('doctor')
+    assert 'without Fluxbox' in run('doctor',False)
+    assert 'Repairing Hive Desk' in run('install')
+    assert (root/'current').resolve()==app
+    assert (root/'previous').resolve()==old
+    report=run('doctor')
+    assert 'Hivebot Local 3' in report and 'Fluxbox found' in report
+    print('PASS missing Fluxbox diagnosed and install repairs the dependency without replacing the application (mock apt)')
     build.write_text('exit 9\n')
     assert 'WOULD-LAUNCH' in run('install')
     assert 'Build failed' in run('update',False)

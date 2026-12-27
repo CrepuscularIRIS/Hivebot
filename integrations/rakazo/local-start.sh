@@ -11,6 +11,9 @@ if [[ -f "$app/resources/app/hive-engine.json" ]]; then home="$home-03"; fi
 for cmd in bwrap xvfb-run Xvfb xauth xdotool xprop; do
   command -v "$cmd" >/dev/null || { echo "Missing $cmd" >&2; exit 1; }
 done
+if [[ ! -x "$app/hive-deps/bin/fluxbox" && ! -x /usr/bin/fluxbox ]]; then
+  echo 'Hive Desk foreground input needs Fluxbox. On Ubuntu run sudo apt-get install fluxbox, then restart Hivebot.' >&2
+fi
 /usr/bin/python3 -c 'import tkinter,PIL.ImageGrab,gi; gi.require_version("Gtk","3.0"); from gi.repository import Gtk'
 test -f "$app/resources/app/src/hive-local.mjs"
 mkdir -p "$home"/{shell,workspace,.ds-bot/ui-plugins,tmp}

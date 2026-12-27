@@ -134,6 +134,8 @@ wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
 
 ## 5　常见问题
 
+**看得到 Hive Desk，点击却报 foreground_unavailable。** 退出后运行 `Doctor.cmd`。若提示缺少 Fluxbox，从同版安装目录重新运行 `Install-Hivebot.cmd` 修复。若依赖齐全，检查独立桌面上目标窗口是否仍可见且处于前台，再重新发起并审批。切勿取消焦点保护。见[实测](../group-cu/focus/README.md)。
+
 | 现象 | 怎么处理 |
 |---|---|
 | 找不到发行版、没有图形窗口 | 复查 `wsl -l -v`、`wsl --version` 和第 1 步，核对精确名称和版本。必要时运行 `wsl --update`。保存其他 WSL 工作后再重启 WSL |
@@ -155,7 +157,7 @@ Local 1 或 2 用户按第 2 节重新安装一次。用「设置 → 通用 →
 
 | 入口或目录 | 用途 |
 |---|---|
-| `Doctor.cmd` | 检查显示、用户命名空间、Xvfb、bubblewrap 和版本。看到 `pstack: true` 代表程序支持 Pstack，仍需核对成员和实际回复 |
+| `Doctor.cmd` | 检查显示、用户命名空间、Xvfb、Fluxbox、bubblewrap 和版本。看到 `pstack: true` 代表程序支持 Pstack，仍需核对成员和实际回复 |
 | `team/DS Bot/Hive Lab/`、`team/DS Bot/Hive Desk/` | 正式项目和桌面文件。预览文件在 `preview/DS Bot/Hive Desk/` |
 | `team/.ds-bot/`、`team/.config/DS Bot/` | 团队状态、凭据及界面数据。更新前退出并将整个 `team` 私下备份 |
 | `.hive-spaces-team/`、`.hive-spaces-preview/` | 新增空间及其索引。退出后连同对应主目录一起私下备份，保留原路径 |

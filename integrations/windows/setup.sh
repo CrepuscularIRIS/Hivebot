@@ -37,6 +37,9 @@ fi
 check_navigation(){
   python3 -IB "$kit/integrations/windows/navigation.py" "$1"
 }
+has_desktop_wm(){
+  [[ -x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox ]]
+}
 rebuild=no
 if [[ "$mode" == install || "$mode" == update ]]; then
   if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! check_navigation current >/dev/null 2>&1; then
@@ -51,6 +54,11 @@ if [[ "$mode" == install || "$mode" == update ]]; then
       fonts-noto-cjk locales xterm fluxbox ffmpeg nodejs npm libnss3 libgbm1 libasound2t64 \
       libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
     sudo locale-gen zh_CN.UTF-8
+  elif ! has_desktop_wm; then
+    echo 'Repairing Hive Desk foreground input. No application rebuild required.'
+    sudo apt-get update
+    sudo apt-get install -y fluxbox
+    has_desktop_wm || die 'Fluxbox unavailable after repair.'
   fi
 fi
 echo '[2/4] WSLg, private screen, namespace and sandbox checks'
@@ -63,6 +71,8 @@ xvfb-run -a 9>&- /bin/bash -c 'xdpyinfo >/dev/null && test -S "/tmp/.X11-unix/X$
 if [[ "$mode" == doctor ]]; then
   [[ -x current/launch/run.sh ]] || die 'No release yet.'
   check_navigation current
+  has_desktop_wm || die 'Hive Desk cannot confirm foreground input without Fluxbox. Run Install-Hivebot.cmd to repair it.'
+  echo 'Hive Desk: Fluxbox found (foreground input still requires approval).'
   if [[ -f team/.hive-ready ]]; then echo 'Default profile: Team'; else echo 'Default profile: Preview'; fi
   cat current/resources/app/hive-engine.json
   echo; echo 'PASS desktop prerequisites (no model requests)'
@@ -91,6 +101,7 @@ if [[ "$mode" == update ]]; then
   exit 0
 fi
 if [[ "$rebuild" == no && "$mode" != keys ]]; then
+  has_desktop_wm || echo 'Hive Desk foreground input needs Fluxbox. Run Install-Hivebot.cmd to repair it.' >&2
   check_navigation current || echo 'Launching the previous version. Install-Hivebot.cmd upgrades it.'
 fi
 if [[ "$mode" == install && ! -f team/.hive-ready ]]; then

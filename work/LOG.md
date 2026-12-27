@@ -3819,3 +3819,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机连接器](p10-product-polish/connect-apps/README.md)与[密钥权限](p10-product-polish/vault/README.md)。修正带参数命令启动失败和已连接计数，新增自定义 MCP 和手动保存的工具密钥默认不授权，保留旧授权与原生审批。修复旧开关与同名能力冲突。真实 Linux Electron、回环测试与模拟安装分开记录。构建 857 项通过、1 项跳过。固定上游 9 个连接和 7 个密钥接口已建表。66 项局部证据、22 项待核，真实 Windows、外部账号与独立签收待验。[上一轮空间 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52136246510)双平台通过。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · aba4561b1 [双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52138091978)通过，匿名重新下载的 Windows 安装包 SHA-256 一致。[Linux rc.5 恢复复验](p10-product-polish/recovery/rc5/README.md)中首次终止测试 Host 后 3.94 秒侧栏可见，冷却期再次终止走手动重试，消息、草稿和审批未丢失。只验证回环模型与真实 Linux 进程。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [群派工与前台输入](p10-product-polish/group-cu/focus/README.md)。缺少窗口管理器时，预览可见但焦点保护拒绝点击。测试副本补齐依赖后，13 次工具调用、临时审批、导出及重启无重复通过。安装器增加 Fluxbox 自检和修复，模拟 WSL 验证。未将 Linux 回环模型结果算作五模型实单或 Windows 交互。

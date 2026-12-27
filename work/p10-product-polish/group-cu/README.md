@@ -1,5 +1,7 @@
 # 群里派活、看桌面、收文件
 
+新增[前台输入、审批和重启复验](focus/README.md)，包括缺少 Fluxbox 造成的失败。
+
 Linux x64 · 2026-12-26 · [迁移清单](../comparison/FEATURES.md) · [电脑权限](../agent-cu/README.md) · [构建与版本](../rc5/README.md)
 
 DS-Bot 0.4.15，内嵌 DSH 0.3.0-rc.5，Node 24.24.0，Pstack v1，原生 Cua Driver 0.28.0。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。双 Xvfb，外层 1320×860，内层 960×600。

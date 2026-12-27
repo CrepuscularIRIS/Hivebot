@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与示教技能](work/p10-product-polish/teach-skills/README.md)。点「电脑 → Hive Desk → 示教技能」，选择 Bot、填写目标，接管后在独立桌面演示。默认隐藏输入，点「添加快照」可保存检查点。停止后核对草稿并替换隐藏内容，再保存或试跑。试跑会使用已配置的模型，电脑操控需另行开启并审批。
+**Linux 当前试用版**　[安装与记忆管理](work/p10-product-polish/memory/README.md)。点「电脑 → 记忆 → ⋯ → 全部记忆」。用分区旁的加号直接记录，悬停可编辑，下载按钮按分区导出 Markdown。团队记忆对所有成员可见。DS-Bot 提供原生存储、摘要、历史与撤销，Hivebot 增加桌面直接编辑、搜索和分区下载。
+
+[示教技能](work/p10-product-polish/teach-skills/README.md)。点「电脑 → Hive Desk → 示教技能」，选择 Bot、填写目标，接管后在独立桌面演示。默认隐藏输入，点「添加快照」可保存检查点。停止后核对草稿并替换隐藏内容，再保存或试跑。试跑会使用已配置的模型，电脑操控需另行开启并审批。
 
 [安装与导入成员](work/p10-product-polish/agent-import/README.md)。点「＋ → 新建 Bot → 导入 Bot」，选择来源，粘贴 Grok Bot 导出回复或选择文件。预览后勾选成员和内容。技能、文件和群聊需手动选择，定时任务先暂停。请先移除密钥，在 DS-Bot 中自行配置模型和连接。
 

@@ -1,0 +1,7 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS second Bot sees team only, exact group and own exports isolated
+PASS synthetic secret refused
+PASS second Bot sees team only, exact group and own exports isolated

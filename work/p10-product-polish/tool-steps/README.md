@@ -88,3 +88,5 @@ bash work/p10-product-polish/quiet-replay/run.sh python -B work/p10-product-poli
 | 中文、深色、减少动效 | 390 × 844 下内容不横向溢出，箭头无过渡，文件错误可读 | [日志](zh.txt) · [截图](narrow.png) |
 
 [构建记录](build.txt)包含空 HOME 启动、重启、728 项通过及 1 项 Windows 专用跳过。[回归记录](checks.txt)含固定提交的 88 项与 550 条 RPC 对照、2048 次相邻读取合并、跨会话和未识别错误处理、148 项 Node、7 项 Python、42 项文档与 11 组隔离反例。[安装文件摘要](runtime.txt) · [证据校验和](SHA256SUMS)。
+
+[工具步骤草稿 PR #141](https://github.com/CrepuscularIRIS/Hivebot/pull/141) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/141/checks) · [实现 8f7ec1f5](https://github.com/CrepuscularIRIS/Hivebot/commit/8f7ec1f5950031e85ae91806f725cac4db14009c)

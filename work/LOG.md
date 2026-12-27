@@ -3650,3 +3650,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [安装与回退](p10-product-polish/tool-steps/README.md)沿用 #140 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和回环模型。启用「显示工具步骤」后，使用 DS-Bot 会话记录和原文件预览。对照[上游 React 组件](p10-product-polish/tool-steps/reference.txt)与[上一版](p10-product-polish/tool-steps/before.txt)。
 - [隔离桌面实走](p10-product-polish/tool-steps/main.txt)覆盖 9 次调用、实时开合、失败读取、文件预览、关闭、重启与回退。修正了[旧进度条样式冲突](p10-product-polish/tool-steps/first-layout.png)和[问题未答却显示完成](p10-product-polish/tool-steps/early-done.png)。另验[回答一次](p10-product-polish/tool-steps/ask.txt)、[默认关闭](p10-product-polish/tool-steps/off.txt)和[中文 390px 减少动效](p10-product-polish/tool-steps/zh.txt)。
 - [构建](p10-product-polish/tool-steps/build.txt)728 项通过，1 项 Windows 专用跳过。[回归](p10-product-polish/tool-steps/checks.txt)含 148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 45 项部分覆盖、43 项待核。[远端服务和代码模式](p10-product-polish/tool-steps/routes.tsv)、真实模型、Windows 桌面与跨成员验证待做。
+
+[工具步骤草稿 PR #141](https://github.com/CrepuscularIRIS/Hivebot/pull/141) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/141/checks) · [实现 8f7ec1f5](https://github.com/CrepuscularIRIS/Hivebot/commit/8f7ec1f5950031e85ae91806f725cac4db14009c)

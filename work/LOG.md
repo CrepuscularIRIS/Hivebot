@@ -3755,3 +3755,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 ### 2026-12-26 · Rakazo M4 插件目录与组件安装
 
 在 DS-Bot 插件页接入 Rakazo 的目录搜索、固定来源预览和技能与 MCP 组件分配。默认离线。仅按需从 GitHub 匿名读取。首次目录测试有 302 次请求超时，调整后本次 483 次请求没有失败。[两次对照和复现](p10-product-polish/plugin-market/README.md)含隔离 HOME、中英文 Computer Use、真实 DSH 读技能、冲突后重试与回退 #152。DS-Bot 原生测试 728 通过，跳过 1 个 Windows 内核用例。平台审核、附件、正式服务和 Windows 桌面仍待验。
+
+[插件市场草稿 PR #153](https://github.com/CrepuscularIRIS/Hivebot/pull/153) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/153/checks) · [实现 d0f9e2a6](https://github.com/CrepuscularIRIS/Hivebot/commit/d0f9e2a6867f6ab7667d340b9c9aff6828c9ae91)

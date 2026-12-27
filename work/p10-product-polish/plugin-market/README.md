@@ -62,3 +62,5 @@ done
 需要独立联网复核时，运行 `env -i PATH="$PATH" node "$p/plugin-market/public.mjs" "$host" --catalog`。省略 `--catalog` 只预览固定示例。CI 不访问公开目录。
 
 [原版对照](before.txt) · [英文与回退](main.txt) · [中文深色](zh.txt) · [冲突与重试](conflict.txt) · [构建和空 HOME](build.txt) · [Pstack](bindings.txt) · [运行时摘要](runtime.txt) · [回归记录](checks.txt) · [校验清单](SHA256SUMS)
+
+[插件市场草稿 PR #153](https://github.com/CrepuscularIRIS/Hivebot/pull/153) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/153/checks) · [实现 d0f9e2a6](https://github.com/CrepuscularIRIS/Hivebot/commit/d0f9e2a6867f6ab7667d340b9c9aff6828c9ae91)

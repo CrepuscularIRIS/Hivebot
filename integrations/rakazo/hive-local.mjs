@@ -105,7 +105,7 @@ export async function local(sender, req) {
     })
     if(frame.error)return frame
     if(op==='frame')return {...frame,held:session.active('frame')}
-    const root=join(process.env.HOME,'workspace','Hive Desk')
+    const root=process.env.HIVE_DESK_ROOT || join(process.env.HOME,'workspace','Hive Desk')
     if(await realpath(root)!==root)return {error:'directory'}
     const name='Screen-'+randomUUID().slice(0,8)+'.png'
     await writeFile(join(root,name),Buffer.from(frame.png,'base64'),{flag:'wx',mode:0o600})
@@ -117,11 +117,18 @@ export async function local(sender, req) {
 }
 
 import { update, validShelf } from './shelf.mjs'
-import { readFile, rename } from 'node:fs/promises'
+import { lstat, readFile, rename } from 'node:fs/promises'
 let shelfQueue=Promise.resolve()
 async function shelf(req){
   const clips=req.op==='clips'
-  const file=join(process.env.HOME,clips?'saved-excerpts.json':'chat-shelf.json')
+  const configured=process.env.HIVE_SHELF_ROOT || process.env.HOME
+  // Windows temp directories can use short names. Compare actual entries, not path spellings.
+  const base=await realpath(configured)
+  if(process.platform==='win32' ? !(await lstat(configured)).isDirectory() : base!==configured)
+    throw Error('Unsafe preference directory')
+  const file=join(base,clips?'saved-excerpts.json':'chat-shelf.json')
+  const entry=await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e})
+  if(entry && !entry.isFile())throw Error('Unsafe preference file')
   const records=JSON.parse(await readFile(file,'utf8').catch(e=>{
     if(e.code==='ENOENT')return clips?'[]':'{}'
     throw e

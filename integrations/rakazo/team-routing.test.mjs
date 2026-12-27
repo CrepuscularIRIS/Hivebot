@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { routes, planTeam, createTeam, groupName } from './team-routing.mjs'
+import { routes, planTeam, createTeam, groupName, managedRoster } from './team-routing.mjs'
 
 function fixture() {
   const models = ['team-kimi/k3.1-pro', 'team-ds-scout/deepseek-v4.1-flash', 'team-ds/deepseek-v4.1-flash',
@@ -101,4 +101,14 @@ test('HY is scoped to the two OpenCode routes, supports a deliberate Zen choice 
   assert.equal(planTeam(roster).rows[3].ref,zen.ref)
   zen.input = ['text']
   assert.equal(planTeam(roster).state,'missing')
+})
+
+test('managed projects show actual roles and exclude private members and unrelated teams', () => {
+  const instructions = '[DS Bot Dev]\nExisting role'
+  const bots = ['Lead','Plan','Desktop','Other','Build'].map((name,id) => ({ id:String(id),name,instructions }))
+  bots[4].private = true
+  const room = {mode:'admin',admin:'0',members:['0','1','2','4'],notice:'[DS Bot Dev]\nPstack Flow v1 · test'}
+  assert.deepEqual(managedRoster({bots,rooms:[room]}).map(b=>b.name),['Lead','Plan','Desktop'])
+  assert.deepEqual(managedRoster({bots,rooms:[{...room,notice:'ordinary'}]}),[])
+  assert.deepEqual(managedRoster({bots,rooms:[{...room,admin:'1'}]}),[])
 })

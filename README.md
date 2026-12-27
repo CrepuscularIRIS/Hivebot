@@ -1,6 +1,8 @@
 # Hivebot
 
-**当前源码 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
+**新建团队 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
+**[已有 Pstack 团队](work/p10-product-polish/live-team/README.md)**　设置 → 模型 → Pstack · 当前项目分工。保留 Lead、Plan 和现有项目成员，Desktop 使用 OpenCode Go 的 Hy4.1 Flash。电脑操控按原生审批单独开启。
+
 
 **v0.4.15-demo.1 · Windows 远程演示**　[从这里开始](work/p10-product-polish/demo-release/README.md) · [实测截图](work/p10-product-polish/demo-release/TEST.md) · [后续计划](work/p10-product-polish/demo-release/TODO.md)
 

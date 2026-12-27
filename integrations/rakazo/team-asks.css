@@ -66,3 +66,7 @@
 .hv-account-panel .hv-space-review{margin-top:8px}
 .hv-account-panel hr{border:none;border-top:1px solid var(--bt-line);margin:16px 0}
 .hv-account-panel .hv-vault-field{display:grid;gap:5px}
+.hv-sharing .hv-policy{display:block;color:var(--bt-ink-2);font-size:12px;line-height:1.5;margin-top:4px;user-select:text}
+.hv-sharing .hv-team-controls{margin:8px 0 0}
+.hv-sharing p{margin:5px 0 6px}
+.hv-sharing h3{margin:10px 0 5px}

@@ -2,6 +2,7 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [AI 数据共享](work/p10-product-polish/team-consent/README.md)支持按服务空间查看接收方，逐项允许、拒绝可选服务、撤销或重置。保留本机模型路由和审批。
 - [服务端账号](work/p10-product-polish/team-account/README.md)支持管理登录会话、显示名称、密码、已有通行密钥和导出 ZIP。账号删除前核对商店限制、邮箱与密码，安装器检查账号界面和归档依赖。
 
 - [团队账号](work/p10-product-polish/team-auth/README.md)新增按服务配置注册、邮箱验证提示和申请重设邮件。已有账号的密码登录不依赖新接口。

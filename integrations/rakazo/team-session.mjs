@@ -524,6 +524,14 @@ async function perform(state,req) {
   requireThat(state.user,'auth')
   const profile=state.profile
   state.profile=null
+  const sharing=state.sharing
+  state.sharing=null
+  if(req.op==='sharing'){
+    state.library=state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {consent}=await import('./team-consent.mjs')
+    return consent(state,req,sharing,rpcFor,requireThat,text,navigation,teamKit)
+  }
   if(req.op==='profile'){
     state.library=state.org=state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()

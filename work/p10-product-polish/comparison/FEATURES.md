@@ -136,7 +136,7 @@
 | vault | M5 | 凭据导入、分配、吊销、脱敏审计、跨空间拒绝 | 部分 | ../vault/README.md |
 | messaging | M6 | 渠道接入、外部提问、身份绑定、重复事件去重与撤销 | 待核 | — |
 | labs | M4 | 任务看板独立启停、关闭恢复原入口。账号同步、服务端策略与其他实验待核 | 部分 | ../tickets/README.md |
-| ai-data-sharing | M5 | 同意、拒绝、撤销并核对实际出站范围 | 待核 | — |
+| ai-data-sharing | M5 | 核对空间和接收方，允许、拒绝可选服务、撤销与重置。语音权限已验，实际外发、模型和记忆待核 | 部分 | ../team-consent/README.md |
 
 ## Organization and billing
 

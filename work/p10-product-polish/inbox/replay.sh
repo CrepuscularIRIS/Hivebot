@@ -45,6 +45,8 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../tickets/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-account ]]; then
     python -uB "$here/../team-account/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-consent ]]; then
+    python -uB "$here/../team-consent/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-auth ]]; then
     python -uB "$here/../team-auth/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == template-share ]]; then

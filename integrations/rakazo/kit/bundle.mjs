@@ -370,6 +370,7 @@ const teamKit=await build({...common,format:'esm',platform:'node',target:'node22
     'export {createORPCClient} from "@orpc/client"',
     "export {parseSkillMd,extractForcedSkillName,extractRoutineSkillMentions} from './packages/core/src/skills/agent-skill.ts'",
     "export {looksLikeCredential,containsRandomToken} from './packages/core/src/agent-import/credentials.ts'",
+    "export {AiConsentStatusSchema,AI_DISCLOSURE_VERSION} from './packages/contracts/src/account/ai-consent.ts'",
     "export {BotTemplateContentSchema,BotTemplateListingSchema,BotTemplateSharingSchema,BotTemplateShareSchema,CreateBotFromTemplateInput,ReviewBotTemplateShareInput,ShareBotTemplateInput} from './packages/contracts/src/bots/bot-template.ts'",
     'export {RPCLink} from "@orpc/client/fetch"',
     "export {isSecretAskBlock,isQuestionAskBlock} from './packages/core/src/asks/ask-kind.ts'",

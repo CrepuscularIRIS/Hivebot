@@ -7,6 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     shutil.copy(HERE / 'team-asks.js', client)
+    shutil.copy(HERE / 'team-consent.js', client)
     shutil.copy(HERE / 'team-account.js', client)
     shutil.copy(HERE / 'team-members.js', client)
     shutil.copy(HERE / 'team-organization.js', client)
@@ -27,7 +28,7 @@ import { ChatLinkSettings }"""),
 
 
 def install(src, change):
-    for name in ('team-session.mjs', 'team-organization.mjs', 'team-vault.mjs', 'team-audit.mjs', 'team-templates.mjs', 'team-account.mjs'):
+    for name in ('team-session.mjs', 'team-organization.mjs', 'team-vault.mjs', 'team-audit.mjs', 'team-templates.mjs', 'team-account.mjs', 'team-consent.mjs'):
         target = src / name
         if target.exists() or target.is_symlink():
             raise ValueError('Unexpected team session module')

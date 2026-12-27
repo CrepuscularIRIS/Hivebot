@@ -3873,3 +3873,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 18 轮复核 · 65d2d6e8f [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52177503758)。[匿名下载、快进与新克隆](p10-product-polish/team-auth/public.txt)核对 308 项。三次演示 105、111、105 秒，20 轮 140.95 秒。[故障与五个模型 ID](p10-product-polish/team-auth/extra.txt)复测通过。模型与审批为脚本模拟。
 
 2026-12-27 · PR #164 第 19 轮 · [服务端账号](p10-product-polish/team-account/README.md)。保持 Local 3，核查上游 5336f2a。构建、空 HOME、重启、模拟升级回退通过。两个临时桌面 31 次原生点击，账号改名、改密、其他会话失效、通行密钥测试记录、导出与一次性链接、删除确认及保留另一账号通过。Windows 包 310 项，真机与独立复验待核。74 项有局部证据，14 项待核。
+
+2026-12-27 · PR #164 第 20 轮 · [AI 数据共享](p10-product-polish/team-consent/README.md)。沿用 Local 3，对照 1ae2526。DS-Bot 检查拦下普通下拉框，改用原生 SelectMenu。缩短空说明占位后验证底部操作完整可见。临时服务的语音费用测试最初缺少租户身份，改用上游 runAsTenant 后复跑，16 次原生点击，5 次合成尝试仅明确允许后 1 次抵达内存回调。没有外部投递。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查。312 项安装包，模拟升级回退通过。75 项有局部证据，13 项待核，完整签收 0 项。

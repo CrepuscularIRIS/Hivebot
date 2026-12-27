@@ -179,9 +179,13 @@ jobs:
       - run: python -m py_compile work/p10-product-polish/template-share/bridge.py work/p10-product-polish/template-share/desktop.py
       - run: python -m py_compile work/p10-product-polish/team-auth/desktop.py
       - run: node --check integrations/rakazo/team-account.js
+      - run: node --check integrations/rakazo/team-consent.js
       - run: node --check integrations/rakazo/team-account.mjs
+      - run: node --check integrations/rakazo/team-consent.mjs
       - run: python -m py_compile work/p10-product-polish/team-account/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-consent/desktop.py
       - run: node --check work/p10-product-polish/team-account/verify.mjs
+      - run: node --check work/p10-product-polish/team-consent/verify.mjs
       - run: node --check integrations/rakazo/team-members.js
       - run: node --check integrations/rakazo/team-vault.js
       - run: node --test integrations/rakazo/visual-loop.test.mjs
@@ -458,6 +462,7 @@ jobs:
           python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
           python -IB work/p10-product-polish/organization/installation.py "$RUNNER_TEMP/build/app"
           "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-account/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-consent/verify.mjs "$RUNNER_TEMP/build/app"
           python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
       - name: Replay 20 Chief and group deliveries with a loopback model
         run: |

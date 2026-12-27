@@ -38,14 +38,15 @@ class Navigation(unittest.TestCase):
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
-            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel'
+            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
             active.write_text('hv-org-tabs hv-org-usage teamQuestions')
             with self.assertRaisesRegex(ValueError,'organization settings'):
                 verify(install)
             active.write_text(settings)
-            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs')
+            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs')
+            (src/'team-consent.mjs').write_text('AiConsentStatusSchema')
             bridge=src/'team-organization.mjs'
             bridge.write_text('api.setPolicy')
             with self.assertRaisesRegex(ValueError,'desktop bridge'):

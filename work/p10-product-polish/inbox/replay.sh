@@ -47,6 +47,8 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../team-account/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-consent ]]; then
     python -uB "$here/../team-consent/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-feedback ]]; then
+    python -uB "$here/../team-feedback/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-referral ]]; then
     python -uB "$here/../team-referral/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-auth ]]; then

@@ -40,15 +40,16 @@ class Navigation(unittest.TestCase):
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
-            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral'
+            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
             active.write_text('hv-org-tabs hv-org-usage teamQuestions')
             with self.assertRaisesRegex(ValueError,'organization settings'):
                 verify(install)
             active.write_text(settings)
-            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs')
+            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs')
             (src/'team-referral.mjs').write_text('billing/claimReferral')
+            (src/'team-feedback.mjs').write_text('feedback/submit')
             (src/'team-consent.mjs').write_text('AiConsentStatusSchema')
             bridge=src/'team-organization.mjs'
             bridge.write_text('api.setPolicy')

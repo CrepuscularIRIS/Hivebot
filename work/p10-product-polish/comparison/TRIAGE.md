@@ -21,6 +21,8 @@
 
 ### 对照上游源码
 
+第 24 轮[反馈](../team-feedback/README.md)已在本地隔离的 Rakazo 服务落库。按 [2235b37](../team-feedback/drift.txt) 核对，新增项 6 项有局部证据、2 项待核。两版并集 96 项中 83 项有局部证据、13 项待核，完整签收 0 项。
+
 第 23 轮[侧边对话](../side-chat/README.md)补齐 D12 本机入口。按 [13f1b53](../side-chat/drift.txt) 核对，增量表 5 项有局部证据、3 项待核。合计 96 项中 82 项有局部证据、14 项待核，完整签收 0 项。
 
 第 22 轮对照 [a6cd9c9](../deep-links/drift.txt)。[本机链接](../deep-links/README.md)已测冷启动、已有窗口与跨空间确认。新增 8 项列在[增量清单](routes/README.md)，4 项有局部证据，4 项待核。

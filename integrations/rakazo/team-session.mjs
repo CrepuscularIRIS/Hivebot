@@ -105,6 +105,10 @@ async function send(state,path,body,headers,closing=false) {
     throw new Issue(response.status>=500?'profileUnknown':'profileRejected')
   }
   requireThat(response.status!==401,'auth')
+  if(path==='/rpc/feedback/submit' && !response.ok){
+    await response.body?.cancel().catch(()=>{})
+    throw new Issue(response.status===429?'feedbackLimit':[403,404].includes(response.status)?'feedbackRefused':'feedbackUnknown')
+  }
   if(path.startsWith('/rpc/bots/') && !response.ok){
     await response.body?.cancel().catch(()=>{})
     if([403,404].includes(response.status))throw new Issue('tplAccess')
@@ -528,6 +532,14 @@ async function perform(state,req) {
   state.sharing=null
   const referralState=state.referral
   state.referral=null
+  const feedbackState=state.feedback
+  state.feedback=null
+  if(req.op==='feedback'){
+    state.library=state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {feedback}=await import('./team-feedback.mjs')
+    return feedback(state,req,feedbackState,rpcFor,requireThat,text,navigation)
+  }
   if(req.op==='referral'){
     state.library=state.org=state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()

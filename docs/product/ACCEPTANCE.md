@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[发送反馈](../../work/p10-product-polish/team-feedback/README.md) · DS-Bot 提供设置与选择器，Hivebot 增加审阅、防重复和错误提示。Rakazo 处理限流与入库。Linux 隔离桌面和本机临时数据库核实一次提交，另验服务端 429 和只读副本，403 及丢包用模拟传输。托管、Windows、移动端和独立验收待核。
+
 [侧边对话](../../work/p10-product-polish/side-chat/README.md) · DS-Bot 提供侧栏、模型问答和草稿。Hivebot 绑定原消息、核对来源并防止重复创建。Linux 桌面回环验证追问、工具拒绝、面板重开、延迟响应、重启和组聊隔离。远端及真实 Windows 待测。
 
 [本机链接](../../work/p10-product-polish/deep-links/README.md) · DS-Bot 提供聊天、右键菜单、设置与弹窗。Hivebot 增加链接解析、空间确认和独立启动入口。Linux 隔离桌面已复现冷启动、单窗口、归档拦截和跨空间草稿恢复。Windows WSLg、外部链接与独立验收待测。

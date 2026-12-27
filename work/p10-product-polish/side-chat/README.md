@@ -27,3 +27,5 @@ python3 -IBu "$p/side-chat/desktop.py" "$APP" "$OUT/side-chat"
 RAKAZO_CHECK_REV=13f1b53a8489243accc96b2ad638c20457b0b483 python3 -B "$p/comparison/routes/dec27-exact.py" "$ED5775F" "$REF7803" "$REF13F1" | diff -u "$p/side-chat/drift.txt" -
 (cd "$p/side-chat" && sha256sum -c SHA256SUMS)
 ```
+
+[三遍演示](timing.txt)分别为 105、101、101 秒。[20 轮](soak.txt)耗时 135.59 秒。两者均为通用主路径回环回归。另核对[匿名下载、快进和干净检出](public.txt)。Git 使用 Linux 上的 Windows 换行设置，完整交互仍需 Windows 真机。

@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 24 轮 Windows 待验。用临时账号在获授权的隔离环境中录下[反馈核对](../team-feedback/README.md)、返回编辑和确认。核对仅一次入库，复测服务关闭、限流和断线提示，不向生产服务发测试报告。
+
 第 23 轮安装后，还需在 Windows 私聊中分别从提问和回答打开[侧边对话](../side-chat/README.md)，对照主聊天草稿、独立草稿和重启后的入口。只用临时测试数据做标签删除。
 
 第 22 轮在[本机链接](../deep-links/README.md)验证冷启动、剪贴板及草稿恢复。Windows 验收时分别从 Git 和 ZIP 安装，测试关闭和已运行时的 Open-Link.cmd、原窗口复用、跨环境拒绝和回退。记录 Windows、WSL 版本、耗时与截图。cmd.exe 替身和 Linux 实测不能代签。

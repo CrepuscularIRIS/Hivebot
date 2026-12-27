@@ -3887,3 +3887,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 22 轮收尾 · dc048800e [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52188072142)，隔离桌面链接回放通过。20 轮、80 次工具调用，换 Host 后 6.15 秒复核，重启无重放，总计 147.06 秒。匿名下载匹配，Windows Git 换行配置快进与全新检出均通过。
 
 2026-12-27 · PR #164 第 23 轮 · [侧边对话](p10-product-polish/side-chat/README.md)沿用 DS-Bot 侧边模型调用和独立草稿。核查 13f1b53，D12 新增原消息定位、请求去重和延迟响应保护。空 HOME 复测主侧草稿、拒绝工具、标签删除、组聊隔离与重启。Windows 真机和跨端数据仍待核。后续本地演示、20 轮回放及 CI 按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。
+
+2026-12-27 · PR #164 第 23 轮收尾 · 0717f8c07 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52189558978)，侧聊工具拒绝、重启和迟到响应通过。CI 20 轮 141.36 秒，换 Host 后 5.59 秒恢复。[本地 20 轮](p10-product-polish/side-chat/soak.txt)耗时 135.59 秒，[三遍](p10-product-polish/side-chat/timing.txt)分别 105、101、101 秒。[匿名下载及检出](p10-product-polish/side-chat/public.txt)匹配。
+
+2026-12-27 · PR #164 第 24 轮 · 2235b37 对照 D14 [服务端反馈](p10-product-polish/team-feedback/README.md)，复用 DS-Bot 设置与选择器。上游功能并集 96 项，83 项局部证据，13 项待核。13e476f 隔离服务、临时 PostgreSQL、模拟计费，空 HOME 核实提交与编辑。初次测试后补上失败时保留一份只读正文，触发上游 429 后正文可复制且不能直接重发。Windows 交互、生产服务和外部签收仍待核。

@@ -180,7 +180,7 @@ D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关
 | D11 | Not in the feature map: web settings:live | 实时语音控制、指点提问、快捷键与托盘 |
 | D12 | Not in the feature map: web panel:side-chat | [原消息入口、私聊独立草稿与重启](../side-chat/README.md) · 部分 |
 | D13 | Not in the feature map: web panel:helper | [本机助手侧栏](../helper-panel/README.md)、[卡片](../chat-helpers/README.md)、冷启动续聊与单独停止，跨端待核 |
-| D14 | Not in the feature map: mobile (settings)/feedback/index | 反馈 |
+| D14 | Not in the feature map: mobile (settings)/feedback/index | [核对收件服务和正文、确认、服务端落库](../team-feedback/README.md) · 部分 |
 | D15 | Not in the feature map: mobile (settings)/organization/activity | 组织动态 |
 | D16 | Not in the feature map: mobile (settings)/organization/integrations | 组织集成 |
 | D17 | Not in the feature map: mobile calendar/index | 日历 |

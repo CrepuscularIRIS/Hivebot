@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [服务端模板](work/p10-product-polish/template-share/README.md)支持核对草稿、申请上架、审核与下架、在目标空间创建暂停的副本和停止分享。修复使用列表中的空指令导致指纹不符，以及技能解析器在桌面加载失败的问题。
+
 - [Computer Use 连续操作保护](work/p10-product-polish/visual-loop/README.md)可识别重复聚焦和点击，沿用 DS-Bot 操作时间线显示拦截原因。没有增加截图请求。
 
 - [组织共享登录与审计](work/p10-product-polish/organization-vault/README.md)默认不授权 Bot。支持受保护登录、会话撤销、操作筛选和 JSONL 导出。删除组织必须核对名称，保留最后一个自有组织。安装检查可识别缺失的共享登录与审计模块。

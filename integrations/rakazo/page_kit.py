@@ -154,7 +154,7 @@ def stage(host, checkout):
             'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'
             'Skill teaching: core skills/teach-playbook and teach-recording, contracts/skills/taught-skills.\n'
             'Agent import: core agent-import, skills/agent-skill and contracts. Local parsing only.\n'
-            'Bot templates: core bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
+            'Bot templates: contracts bots/bot-template, core agent-import/credentials, skills/agent-skill, bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
             'Skills: API skill-directory search, core debounce and filters. Desktop opt-in only.\n'
             'Marketplace: plugin catalog, parser, marketplace, preview, skill packs and example plugin sources.\n'
             'Tool servers: API mcpConnectedPrompt, core mcpToolAccess, humanizeToolName and appToolLabel, contracts McpToolNamesSchema.\n'

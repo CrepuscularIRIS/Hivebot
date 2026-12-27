@@ -3861,3 +3861,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 15 轮复核 · dd0f1b6a3 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52170471423)。公开 ZIP、旧检出快进与新克隆均核对 305 项。[本机 20 轮](p10-product-polish/organization-vault/soak.txt) 156.79 秒，重启后 20 群和文档均可查。[三遍演练](p10-product-polish/organization-vault/timing.txt) 102、103、99 秒。脚本审批与回环模型。
 
 2026-12-27 · PR #164 第 16 轮 · [连续操作保护](p10-product-polish/visual-loop/README.md)。原版点击 4 次均执行。先纠正 DSH 图片和文件引用的误判，再以空 HOME、Linux 原生 X11 驱动实测点击和聚焦各拦截 1 次，改目标后可完成任务，接管有效，重启须重新批准。保护不主动截图。7 项单测通过，安装包重建为 306 项。未更换基线，Windows 真机与外组签字待核。
+
+2026-12-27 · PR #164 第 16 轮复核 · bf1d40eb1 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52172570843)。公开安装包、旧检出快进和新克隆均核对 306 项。
+
+2026-12-27 · PR #164 第 17 轮 · [服务端模板](p10-product-polish/template-share/README.md)。保留 Local 3 基线。修复列表指令为空和 YAML 加载失败，组装包空 HOME 与重启通过。临时 PostgreSQL 522 个迁移，原版 11 例和新增 2 例通过，含 Linux 三账号 46 次原生点击、撤回后副本与暂停状态检查。Windows 包 308 项，模拟升级回退通过。71 项有局部证据，17 项待核，Windows 真机与外组签字未完成。

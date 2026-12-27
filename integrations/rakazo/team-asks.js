@@ -3,6 +3,7 @@ import {language} from './i18n.js'
 import {QuestionView} from './questions.js'
 import {SettingRow,SelectMenu} from './ui/controls.js'
 import {Organizations,orgError} from './team-organization.js'
+import {ServerTemplates,templateError} from './team-templates.js'
 import {Members} from './team-members.js'
 import {Dialog} from './ui/dialog.js'
 
@@ -14,7 +15,7 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 },label)
 
 function problem(code){
-  return orgError(code) || ({
+  return templateError(code) || orgError(code) || ({
     inviteLink:l('Paste an exact invitation link from this server.','请粘贴当前服务的完整空间邀请链接。'),
     inviteGone:l('Link invalid, expired or already used. Ask the owner for a new link.','链接无效、已过期或已被使用，请向所有者索取新链接。'),
     spaceAccess:l('Space unavailable or permission denied. Check membership and email verification.','空间不可用或权限不足，请核对成员身份和邮箱验证状态。'),
@@ -78,6 +79,7 @@ function TeamDialog({onExit}){
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
   const [members,setMembers]=useState(false)
+  const libraryMode=members==='templates'
   const orgMode=members==='org'
   const [board,setBoard]=useState(false)
   const [link,setLink]=useState('')
@@ -131,6 +133,11 @@ function TeamDialog({onExit}){
     setBusy(false)
     if(silent && revision.current!==turn && !result.closed)return
     if(result.error){
+      if(op==='templates' && !result.closed){
+        setData(null)
+        setError(['invalid','network','stale'].includes(result.error)?(extra.mode==='apply'?'tplUnknown':'tplRead'):result.error)
+        return
+      }
       if(result.keepDraft){setError(result.error);return}
       setData(null)
       if(result.closed && op!=='login')setEmail('')
@@ -239,6 +246,11 @@ function TeamDialog({onExit}){
         },{ref:field,placeholder:origin+(board?'/app/dashboard?space=…':'/app/c/…?space=…')}),
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
+      account && button(l('Server templates','服务端模板'),()=>{
+        revision.current++
+        setOpened(false);setData(null);setError('');setLink('');setMembers('templates')
+        void perform('templates',{mode:'open'})
+      },busy),
       account && button(l('Organizations','组织管理'),()=>{
         revision.current++
         setOpened(false);setData(null);setError('');setLink('');setMembers('org')
@@ -256,13 +268,15 @@ function TeamDialog({onExit}){
       opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
       button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
-  const heading=orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
+  const heading=libraryMode?l('Server templates','服务端模板'):orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
   return h(Dialog,{variant:'modal',portal:true,title:heading,label:heading,onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
     h('div',{className:'hv-team-body'},
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        libraryMode?l('Templates and bots here belong to this server. Local bots stay on this device.',
+          '这里管理服务端的模板与 Bot。本机 Bot 不会上传。'):
         orgMode?l('Organization changes affect this service. Check your account and organization before confirming.',
           '组织变更在此服务生效。确认前请核对账号和组织。'):
         members?l('Shared on this server. Your local team folder stays private.','只管理此服务的共享空间。本机团队文件夹不会共享。'):
@@ -276,7 +290,7 @@ function TeamDialog({onExit}){
         button(l('Sign out','退出登录'),()=>perform('close'),busy),
         button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):form,
       error && h('p',{role:'alert'},problem(error)),
-      members && h(orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
+      members && h(libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button}),
       data?.items && h(Board,{data,perform,busy,link}),
       data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),

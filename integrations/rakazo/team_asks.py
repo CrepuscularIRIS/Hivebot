@@ -11,6 +11,7 @@ def apply(client, change):
     shutil.copy(HERE / 'team-organization.js', client)
     shutil.copy(HERE / 'team-vault.js', client)
     shutil.copy(HERE / 'team-audit.js', client)
+    shutil.copy(HERE / 'team-templates.js', client)
     with (client.parents[2] / 'app/ui/src/app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'team-asks.css').read_text())
     change(client / 'questions.js',
@@ -25,7 +26,7 @@ import { ChatLinkSettings }"""),
 
 
 def install(src, change):
-    for name in ('team-session.mjs', 'team-organization.mjs', 'team-vault.mjs', 'team-audit.mjs'):
+    for name in ('team-session.mjs', 'team-organization.mjs', 'team-vault.mjs', 'team-audit.mjs', 'team-templates.mjs'):
         target = src / name
         if target.exists() or target.is_symlink():
             raise ValueError('Unexpected team session module')

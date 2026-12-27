@@ -118,8 +118,8 @@
 | connect-apps | M5 | 连接、重连、多账号切换、工具授权、断开 | 部分 | ../connect-apps/README.md |
 | tool-servers | M4 | 发现、审批、分配与撤销，插件目录、预览与组件管理。[文本附件](../skill-directory/README.md)已测，远程账号、群聊、组织治理与外接客户端待核 | 部分 | ../plugin-market/README.md |
 | skills | M4 | [示教与原生技能库](../teach-skills/README.md)、skills.sh 搜索与预览、安装文本附件、DSH 实读和回收。跨空间、远端设备及平台治理待核 | 部分 | ../skill-directory/README.md |
-| bot-templates | M4 | 四套内置模板预览、创建、技能冲突与回退。社区审核、远端空间待核 | 部分 | ../bot-templates/README.md |
-| bot-template-sharing | M5 | 分享前预览脱敏、使用、取消分享 | 待核 | — |
+| bot-templates | M4 | 四套内置模板预览、创建、技能冲突与回退。服务端模板另见 M5，跨端同步待核 | 部分 | ../bot-templates/README.md |
+| bot-template-sharing | M5 | 服务端草稿核对、审核与下架、创建暂停副本、撤回。跨端同步、Windows 和独立复验待核 | 部分 | ../template-share/README.md |
 | agent-import | M4 | 五类来源本地预览、选择、群聊、冲突和中断重试。外部连接、完整工作区与远程恢复待核 | 部分 | ../agent-import/README.md |
 | oauth-returns | M5 | 工具与消息渠道登录返回、取消、过期、错账号拒绝 | 待核 | — |
 

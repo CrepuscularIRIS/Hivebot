@@ -1,11 +1,12 @@
 // Main process only. A card token is scoped to one window, login, space,
 // conversation and exact snapshot. The renderer cannot supply RPC paths or headers.
 import { randomUUID } from 'node:crypto'
-import {
+import * as teamKit from '../node_modules/ds-bot/src/host/upstream/page-kit/team-kit.mjs'
+const {
   RPCLink, createORPCClient, withSpaceHeaders, externalConversationAsksPath,
   PAGE_WEB_APP_SPACE_PARAM, isQuestionAskBlock, isSecretAskBlock,
   askSelection, AGENT_IMPORT_ASK_ACTION_ID,
-} from '../node_modules/ds-bot/src/host/upstream/page-kit/team-kit.mjs'
+}=teamKit
 
 const sessions = new WeakMap()
 const text = (s,n=512) => typeof s === 'string' && s.trim().length > 0 && s.length <= n && !/[\x00-\x1f\x7f]/.test(s)
@@ -88,6 +89,14 @@ async function send(state,path,body,headers,closing=false) {
     signal:closing ? signal : AbortSignal.any([state.abort.signal,signal]),
   })
   requireThat(response.status!==401,'auth')
+  if(path.startsWith('/rpc/bots/') && !response.ok){
+    await response.body?.cancel().catch(()=>{})
+    if([403,404].includes(response.status))throw new Issue('tplAccess')
+    if(response.status===409)throw new Issue('tplChanged')
+    if([400,422].includes(response.status))throw new Issue('tplRejected')
+    if(response.status===429)throw new Issue('tplLimit')
+    throw new Issue('network')
+  }
   if(path.startsWith('/rpc/organizations/') && !response.ok){
     if(path.startsWith('/rpc/organizations/vault/')){
       const status=response.status
@@ -125,7 +134,8 @@ async function send(state,path,body,headers,closing=false) {
     requireThat(response.headers.get('content-type')?.split(';')[0]==='application/x-ndjson','invalid')
     return new TextDecoder('utf-8',{fatal:true}).decode(await responseBytes(response,32*1024*1024))
   }
-  return new Response(await responseBytes(response,2_000_000),{headers:{'content-type':'application/json'}})
+  return new Response(await responseBytes(response,
+    ['/rpc/bots/templates','/rpc/bots/templateShares'].includes(path)?32*1024*1024:2_000_000),{headers:{'content-type':'application/json'}})
 }
 
 async function responseBytes(response,limit){
@@ -450,6 +460,14 @@ async function perform(state,req) {
     return {email:session.user.email}
   }
   requireThat(state.user,'auth')
+  const previous=state.library
+  state.library=null
+  if(req.op==='templates'){
+    state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {templates}=await import('./team-templates.mjs')
+    return templates(state,req,previous,rpcFor,requireThat,text,navigation,teamKit)
+  }
   if (['openAudit','moreAudit','filterAudit','exportAudit','openVault','refreshVault','reviewVault','applyVault','organizations','previewOrg','joinOrg','reviewOrg','applyOrg','orgLink'].includes(req.op)){
     state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()

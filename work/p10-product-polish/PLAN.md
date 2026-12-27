@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 17 轮沿用 Local 3 机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。对照 bdad62e，在隔离的 13e476f 测试服务复跑[模板分享与审核](template-share/README.md)。[88 项清单](comparison/TRIAGE.md)有 71 项局部证据，17 项待核，完整签收 0 项。
+
 2026-12-27 · 第 16 轮沿用 Local 3 的机器、系统、网关、DS-Bot、DSH 和 Rakazo 基线。对照 bdad62e 的[无变化画面重复操作保护](visual-loop/README.md)，Linux 隔离桌面复现旧行为，核验点击、聚焦、改目标、接管与重启。真实 Windows、其他原生驱动、缺帧场景和跨端仍待验。
 
 2026-12-27 · 第 15 轮沿用 Local 3 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Rakazo ed5775f 和原机器、系统及网关。新增[组织共享登录、删除与审计](organization-vault/README.md)。独立测试为 13e476f、PostgreSQL 16.16、Chrome 156.0.8078.79 与合成站点，bdad62e 仅作[代码对照](organization-vault/upstream.txt)。24 个组织接口均有局部证据。仍需验证生产受保护浏览器、真实身份、移动端 D15 和 Windows 安装交互。

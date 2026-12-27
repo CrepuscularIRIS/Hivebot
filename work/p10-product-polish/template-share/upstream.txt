@@ -1,0 +1,24 @@
+ed5775f18219387c9f31d97cae4e241a1c96ea2e
+100644 blob 8e07903f73cda10ee8a5acdb4f884c4a9f4b284b	apps/api/src/bots/bot-template-shares.ts
+100644 blob d15bc04eedce3c65eda1f518e3d9fdd7c7cfb612	apps/api/src/bots/bot-templates.ts
+100644 blob 5b034bb25ddecacdf0f72c6f5c4c23c1d4a130e9	apps/api/src/routes/bot-templates.ts
+100644 blob 396891286961a33a65582b974add7ad361ff2fb5	apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+100644 blob 92db9c796e431e1ee5f1a6a3c1187ff3d068cc8d	apps/web/src/pages/bot-templates/AdminBotTemplatesPage.tsx
+100644 blob eb2b91d6e69f25a43134ad4399bb31f982d54fb9	packages/contracts/src/bots/bot-template.ts
+100644 blob dbc5f4c969b11859a6ba375614db74a43cb80b24	packages/testkit/src/product/bot-templates.postgres.test.ts
+13e476fff1d6a5627660706e071ef76047dcf999
+100644 blob 920fc261586abe22d577dfaff0d7913011731ac6	apps/api/src/bots/bot-template-shares.ts
+100644 blob d15bc04eedce3c65eda1f518e3d9fdd7c7cfb612	apps/api/src/bots/bot-templates.ts
+100644 blob 5b034bb25ddecacdf0f72c6f5c4c23c1d4a130e9	apps/api/src/routes/bot-templates.ts
+100644 blob 396891286961a33a65582b974add7ad361ff2fb5	apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+100644 blob 92db9c796e431e1ee5f1a6a3c1187ff3d068cc8d	apps/web/src/pages/bot-templates/AdminBotTemplatesPage.tsx
+100644 blob eb2b91d6e69f25a43134ad4399bb31f982d54fb9	packages/contracts/src/bots/bot-template.ts
+100644 blob 4b1fa76c26d145fc013184614d7897b1ec9e54eb	packages/testkit/src/product/bot-templates.postgres.test.ts
+bdad62efd3a1289a6d20329fdf68bf9f0c49ec85
+100644 blob 920fc261586abe22d577dfaff0d7913011731ac6	apps/api/src/bots/bot-template-shares.ts
+100644 blob d15bc04eedce3c65eda1f518e3d9fdd7c7cfb612	apps/api/src/bots/bot-templates.ts
+100644 blob 5b034bb25ddecacdf0f72c6f5c4c23c1d4a130e9	apps/api/src/routes/bot-templates.ts
+100644 blob 396891286961a33a65582b974add7ad361ff2fb5	apps/web/src/components/bot-templates/share-bot-template-dialog.tsx
+100644 blob 92db9c796e431e1ee5f1a6a3c1187ff3d068cc8d	apps/web/src/pages/bot-templates/AdminBotTemplatesPage.tsx
+100644 blob eb2b91d6e69f25a43134ad4399bb31f982d54fb9	packages/contracts/src/bots/bot-template.ts
+100644 blob 4b1fa76c26d145fc013184614d7897b1ec9e54eb	packages/testkit/src/product/bot-templates.postgres.test.ts

@@ -6,10 +6,10 @@
 |---|---:|---:|---:|---|
 | 基础 | 37 | 37 | 0 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知与版本检查已有[局部证据](../local-3/README.md)，Windows 实机待核 |
 | 扩展 | 23 | 23 | 0 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
-| 跨端与服务 | 28 | 10 | 18 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
-| 合计 | 88 | 70 | 18 | 严格按原表，完整验收通过 0 项 |
+| 跨端与服务 | 28 | 11 | 17 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
+| 合计 | 88 | 71 | 17 | 严格按原表，完整验收通过 0 项 |
 
-**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。70 项已有局部证据仍需补验，不能据此计算开发完成率。18 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。71 项已有局部证据仍需补验，不能据此计算开发完成率。17 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
 
 [两版路由复核与脚本](routes/README.md)逐项列出 D01–D20 和新增 D21–D22。D02–D06 在上游已有界面分支，原提取脚本提前截断了类型声明。这五项仍需在 Hivebot 实测。
 
@@ -79,7 +79,7 @@
 
 [local-server](../local-server/README.md) · [connect-apps](../connect-apps/README.md) · [bot-templates](../bot-templates/README.md) · [agent-import](../agent-import/README.md) · [vault](../vault/README.md) · [usage](../usage-routes/README.md)
 
-## 跨端与服务 · 28 项，部分 10，待核 18
+## 跨端与服务 · 28 项，部分 11，待核 17
 
 **云账号和组织运营（14）**　当前以自备密钥、本地工作区为目标。暂缓仿制托管平台；现有隐私与审批保护继续保留。
 
@@ -87,7 +87,7 @@
 
 **跨设备与对外协作（9）**　暂缓跨端账号绑定、外部渠道、深链与公开发布。已有局部实现继续保留。
 
-[phone-server-pairing](../phone-pairing/README.md) · [team-chat-asks](../team-asks/README.md) · [page-sharing](../reply-pages/README.md) · **bot-template-sharing（待核）** · **oauth-returns（待核）** · **messaging（待核）** · [share-in](../share-in/README.md) · **links（待核）** · **public-pages（待核）**
+[phone-server-pairing](../phone-pairing/README.md) · [team-chat-asks](../team-asks/README.md) · [page-sharing](../reply-pages/README.md) · [bot-template-sharing](../template-share/README.md) · **oauth-returns（待核）** · **messaging（待核）** · [share-in](../share-in/README.md) · **links（待核）** · **public-pages（待核）**
 
 **音视频（5）**　推迟通话、会议、设备适配及完整媒体体验，不影响现有文件预览。
 

@@ -1,0 +1,17 @@
+Replay: 522 migrations; postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1); private Unix socket
+      Tests  11 passed (11)
+PASS approved listing taken down with reason, archived owner can withdraw history
+PASS draft binding, personal skill only, non-admin denied, reject, resubmit, approve, single paused copy, withdrawal blocks old preview
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Role owner
+Role reader
+Role admin
+Role reader
+Role owner
+Role reader
+PASS native clicks, cancel, submit, pending hidden, approve, filter, create once, stop sharing, copy retained
+PASS 6 email logins/session reads/sign-outs, 4 writes, one retained copy and one paused routine after withdrawal
+      Tests  2 passed | 11 skipped (13)
+server stopped
+Foreground clicks 46

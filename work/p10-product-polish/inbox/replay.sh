@@ -43,6 +43,8 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../artifacts/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == tickets ]]; then
     python -uB "$here/../tickets/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == template-share ]]; then
+    python -uB "$here/../template-share/desktop.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == team-members ]]; then
     python -uB "$here/../team-members/desktop.py" "$app" "$out" native
   elif [[ ${4:-} == team-asks ]]; then

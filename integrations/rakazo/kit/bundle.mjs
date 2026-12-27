@@ -246,6 +246,22 @@ const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/c
     extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
     extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
   ].join('\n')}})
+const teamKit=await build({...common,format:'esm',platform:'node',target:'node22',outfile:file('team-kit.mjs'),
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    'export {createORPCClient} from "@orpc/client"',
+    'export {RPCLink} from "@orpc/client/fetch"',
+    "export {isSecretAskBlock,isQuestionAskBlock} from './packages/core/src/asks/ask-kind.ts'",
+    extract(readFileSync('packages/contracts/src/artifacts/page-apps.ts','utf8'),
+      'export const PAGE_WEB_APP_SPACE_PARAM =', ';')+';',
+    extract(readFileSync('packages/contracts/src/threads/external-conversations.ts','utf8'),
+      'export function externalConversationAsksPath(', '/** A team-chat conversation'),
+    extract(readFileSync('packages/contracts/src/threads/message-blocks.ts','utf8'),
+      'export const AGENT_IMPORT_ASK_ACTION_ID =', ';')+';',
+    extract(readFileSync('apps/web/src/lib/query/rpc.ts','utf8'),
+      'export function withSpaceHeaders(', 'const responseListeners').replace('selectedSpaceId()', 'null'),
+    extract(readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
+      'export function askSelection(', 'export function toggleAskChoice('),
+  ].join('\n')}})
 const steps=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('tool-steps.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     extract(markerSource,'export function humanizeToolName(', '/** "GMAIL_SEND_EMAIL"'),
@@ -277,7 +293,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

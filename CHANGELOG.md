@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [Computer Use 连续操作保护](work/p10-product-polish/visual-loop/README.md)可识别重复聚焦和点击，沿用 DS-Bot 操作时间线显示拦截原因。没有增加截图请求。
+
 - [组织共享登录与审计](work/p10-product-polish/organization-vault/README.md)默认不授权 Bot。支持受保护登录、会话撤销、操作筛选和 JSONL 导出。删除组织必须核对名称，保留最后一个自有组织。安装检查可识别缺失的共享登录与审计模块。
 
 - 增加[组织管理](work/p10-product-polish/organization/README.md)，可预览邀请、核对批量收件人、按角色筛选、查看月用量和修改预算、查看集成统计并修改组织策略。降权后拒绝旧操作。

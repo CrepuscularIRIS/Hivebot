@@ -3857,3 +3857,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 14 轮复查 · 57174a6ab 两个适配任务均在导航测试的旧样本失败，更新样本并加入不完整设置与后台模块反例。公开 ZIP 未变。补充[独立的上游参考测试](p10-product-polish/organization/reference.txt)，在空库重放 SQL 并安装任务队列表后 52/52。未接入真实组织凭据或计费。
 
 2026-12-27 · PR #164 第 15 轮 · [组织共享登录、删除与审计](p10-product-polish/organization-vault/README.md)。Local 3 基线未变。空 HOME 构建与重启通过。修正测试 Bot 缺少必填颜色，隔离 PostgreSQL 回放 522 次迁移后 29/29。原版浏览器脚本在沙箱 Chrome 操作合成表单，撤销后移除临时登录项。桌面先取消导出再保存一次。管理员读到 50 + 2 条不同记录，成员只看到自己的 1 条。中文原生点击使用回环服务。重打 Windows Local 305 项包，模拟升级失败、重试、回退通过。生产身份、受保护容器和代理、真实 Windows、独立评审均待验。88 项仍为 70 部分、18 待核。
+
+2026-12-27 · PR #164 第 15 轮复核 · dd0f1b6a3 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52170471423)。公开 ZIP、旧检出快进与新克隆均核对 305 项。[本机 20 轮](p10-product-polish/organization-vault/soak.txt) 156.79 秒，重启后 20 群和文档均可查。[三遍演练](p10-product-polish/organization-vault/timing.txt) 102、103、99 秒。脚本审批与回环模型。
+
+2026-12-27 · PR #164 第 16 轮 · [连续操作保护](p10-product-polish/visual-loop/README.md)。原版点击 4 次均执行。先纠正 DSH 图片和文件引用的误判，再以空 HOME、Linux 原生 X11 驱动实测点击和聚焦各拦截 1 次，改目标后可完成任务，接管有效，重启须重新批准。保护不主动截图。7 项单测通过，安装包重建为 306 项。未更换基线，Windows 真机与外组签字待核。

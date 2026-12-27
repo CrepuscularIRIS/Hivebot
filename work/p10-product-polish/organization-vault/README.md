@@ -1,5 +1,7 @@
 # 组织共享登录、审计与删除
 
+第 15 轮构建 dd0f1b6a3 的补充记录 · [模拟升级和回退](upgrade.txt) · [20 轮重启后核对](soak.txt) · [三遍演练](timing.txt) · [GitHub CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52170471423)。演练使用回环模型与脚本审批。
+
 Local 3 · 2026-12-27 · 第 15 轮，集成分支。先读[组织与邀请](../organization/README.md)。DS-Bot 提供设置、控件和文件选择器，Hivebot 提供双语操作、授权核对与导出检查，Rakazo 服务保存共享会话、执行访问控制、删除和审计。单机使用无需开通服务。个人模型密钥和[本地凭据](../vault/README.md)不用填到这里。
 
 ## 先用测试组织体验

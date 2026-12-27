@@ -176,6 +176,8 @@ jobs:
       - run: node --check integrations/rakazo/team-asks.js
       - run: node --check integrations/rakazo/team-members.js
       - run: node --check integrations/rakazo/team-vault.js
+      - run: node --test integrations/rakazo/visual-loop.test.mjs
+      - run: python -m py_compile work/p10-product-polish/visual-loop/replay.py
       - run: node --check integrations/rakazo/team-audit.js
       - run: node --check integrations/rakazo/team-audit.mjs
       - run: python -m py_compile work/p10-product-polish/organization-vault/audit.py

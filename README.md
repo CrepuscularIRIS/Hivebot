@@ -1,5 +1,7 @@
 # Hivebot
 
+[电脑操作保护](work/p10-product-polish/visual-loop/README.md)　当 Bot 连续 3 次执行同一操作且每次前后画面相同，集成版会拦下第 4 次。展开聊天里的电脑操作记录查看原因，再核对目标或接管。需要有前后截图，审批权限保持不变。
+
 [共享登录和审计](work/p10-product-polish/organization-vault/README.md)　集成分支可在 **组织管理** 核对 Bot 授权，撤销共享会话并筛选、导出审计记录。网站账号和密码会发给选定的团队服务，仅在信任该服务时使用。单机使用无需配置。
 
 [组织管理与邀请](work/p10-product-polish/organization/README.md)　在 **设置 → 通用 → 打开团队待答** 登录自备 Rakazo 服务，点 **组织管理**。可筛选成员和查看本月用量。Hivebot 负责预览和核对，服务端处理成员、邀请、预算与策略。单机可跳过。Linux 隔离联测通过，Windows 实机待验。

@@ -30,6 +30,7 @@ PENDING = {}
 waiting = Event()
 proceed = Event()
 errors = []
+visual_test = None
 
 
 def decide(body):
@@ -94,6 +95,10 @@ def decide(body):
         return case, "get_window_state", target
     if case == "create":
         target = {k: args[k] for k in ("window_id", "pid")}
+        if visual_test:
+            step = visual_test.action(name, args, target, result, image)
+            if step:
+                return case, *step
         steps = {
             "get_window_state": ("click", dict(x=872, y=46)),
             "click": ("type_text", dict(text="Ship demo")),
@@ -189,7 +194,7 @@ def exercise(p, root):
         entry.press("Enter")
 
     def wait(condition):
-        for _ in range(185):
+        for _ in range(550 if visual_test else 185):
             if errors:
                 raise errors[0]
             if condition():
@@ -208,6 +213,8 @@ def exercise(p, root):
             row.locator("summary").click()
         if capture:
             row.scroll_into_view_if_needed()
+            if visual_test and capture == "timeline":
+                visual_test.timeline(p, row)
             h.shot(p, capture)
         row.get_by_role("button", name="View live desktop").click()
         p.locator(".hv-screen").wait_for()
@@ -248,6 +255,7 @@ def exercise(p, root):
     assert [k for k, _ in RESULTS["create"]] == [
         "list_windows",
         "get_window_state",
+        *(visual_test.steps if visual_test else []),
         "click",
         "type_text",
         "press_key",

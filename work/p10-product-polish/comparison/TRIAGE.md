@@ -21,7 +21,7 @@
 
 ### 对照上游源码
 
-第 14 轮以 [bdad62e](../organization/upstream.txt) 复核 13e476f，功能、路由与接口数均未变。新增的无变化画面重复聚焦保护已在上游测试，Hivebot 侧仍待核。[组织管理](../organization/README.md)覆盖 16 个接口的局部行为。
+第 14 轮以 [bdad62e](../organization/upstream.txt) 复核 13e476f，功能、路由与接口数均未变。新增的无变化画面重复聚焦保护已在上游测试，Hivebot 的实测见第 16 轮。[组织管理](../organization/README.md)覆盖 16 个接口的局部行为。
 
 第 13 轮以 [13e476f](../team-members/upstream.txt) 复核 fcdef28，88 项、22 条路由差异和 553 个接口名相同。[共享空间联测](../team-members/README.md)另测实际行为。
 
@@ -36,6 +36,8 @@
 复核时在仓库根目录运行 `python3 work/p10-product-polish/comparison/verify.py`。另在空临时目录复制 [contracts.cjs](../rakazo/contracts.cjs)，安装 TypeScript 5.9.3，执行 `node contracts.cjs <Rakazo-6e903f5-目录>`，按第一列与[固定接口表](../rakazo/rpc.tsv)比较。工具输出为脚本同目录的 `rpc.tsv`，勿覆盖旧表。
 
 第 15 轮补测组织删除、七个共享登录接口和审计查询与导出。[24 个组织接口](../organization/routes.tsv)都有局部证据，D15 移动端组织动态仍待验。没有新增整项通过。
+
+第 16 轮在 [Linux 隔离桌面](../visual-loop/README.md)复测有截图的重复点击与聚焦。Windows、无截图动作、远端交还和断线恢复待验。
 
 ## 基础 · 37 项，部分 37，待核 0
 
@@ -53,7 +55,7 @@
 
 **本地 Computer Use（2）**　确认图形驱动就绪、只读与前台、访问审批、接管交还、超时撤销和重启。独立桌面与 Windows 原生应用分开测。
 
-[computer-panel](../agent-cu/README.md) · [computer-settings](../agent-cu/README.md)
+[computer-panel](../visual-loop/README.md) · [computer-settings](../agent-cu/README.md)
 
 **插件、记忆和模型（5）**　检查接收人凭据、单模型试连、工具最小授权、技能分配、项目记忆隔离和撤权。
 

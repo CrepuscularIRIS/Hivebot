@@ -1,0 +1,43 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.127468ms) # SKIP
+ℹ tests 253
+ℹ suites 25
+ℹ pass 252
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 24052.28373
+ℹ tests 605
+ℹ suites 0
+ℹ pass 605
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 22314.555111
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-BzdlxOk3.js
+✔ click requires matching actions, target, session and unchanged frames (3.038363ms)
+✔ bring_to_front requires matching actions, target, session and unchanged frames (0.527547ms)
+✔ press_key requires matching actions, target, session and unchanged frames (0.371554ms)
+✔ activate requires matching actions, target, session and unchanged frames (0.419816ms)
+✔ scroll requires matching actions, target, session and unchanged frames (1.396057ms)
+✔ no invisible captures or assumptions from a missing, failed or stale observation (0.961221ms)
+✔ never infer three actions between observations or reuse a stale asynchronous result (0.383658ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.802053
+PASS assembled desktop and active organization settings assets/index-BzdlxOk3.js
+PASS missing or outdated settings rejected despite a complete stale bundle
+PASS missing and outdated main-process organization bridges rejected

@@ -71,6 +71,35 @@ def patch_delivery(catalog):
 
 def patch_host(host):
     patch_delivery(host / 'computer/catalog.js')
+    patch_visual(host / 'computer')
+    patch_channels(host)
+
+
+def patch_visual(computer):
+    with (computer / 'visual-loop.mjs').open('xb') as module:
+        module.write((HERE / 'visual-loop.mjs').read_bytes())
+    change(computer / 'index.js',
+           ('export function install(rt) {', """import { visualLoop } from './visual-loop.mjs'
+
+export function install(rt) {
+  const checkVisualLoop = visualLoop()"""),
+           ('      let result = await (getApp ?', """      const visual = checkVisualLoop(call, exec.arguments, [
+        botId, sessionId, botStopEpochOf(botId), botTakeoverEpochOf(botId),
+        botOffEpochOf(botId), globalOffEpoch, revokeEpochSeq,
+      ])
+      if (visual?.blocked) {
+        noteStep(botId, { time: started, callId: exec.callId, app: app?.name, action: call.method, kind: call.kind, ok: false, error: visual.blocked })
+        return { isError: true, content: [{ type: 'text', text: 'Error: ' + visual.blocked }], error: { message: visual.blocked } }
+      }
+      let result = await (getApp ?"""),
+           ('      if (shot !== undefined) {', """      if (visual) {
+        const observed = shot ?? result?.content?.find?.(part => part?.type === 'image' && part.attachment)?.attachment
+        visual.finish(payload !== null && !exec.signal?.aborted, observed)
+      }
+      if (shot !== undefined) {"""))
+
+
+def patch_channels(host):
     change(host / 'channel.js',
            ('name: body.name, avatar: body.avatar, section: body.section, sectionId: body.sectionId, ...(typeof body.admin',
             'name: body.name, avatar: body.avatar, workDir: body.workDir, section: body.section, sectionId: body.sectionId, ...(typeof body.admin'))
@@ -211,6 +240,20 @@ def patch_palette(client):
             "label: t('Always'), variant: globalThis.dsBotApp?.localDesk ? 'secondary' : 'primary'"))
     change(client / 'computer.js',
            ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("function ComputerShotThumb(", """function stoppedRepeat(message) {
+  return typeof message === 'string' && /^(Error: )?Three identical actions left the window unchanged\\./.test(message)
+}
+const stepHint = message => stoppedRepeat(message) && language().startsWith('zh')
+  ? '连续 3 次相同操作后画面未变。请检查目标或换一种操作。' : message
+const stepFailure = message => stoppedRepeat(message)
+  ? (language().startsWith('zh') ? '已拦截' : 'Stopped') : t('failed')
+
+function ComputerShotThumb("""),
+           ("title: step.error }, t('failed')", "title: stepHint(step.error) }, stepFailure(step.error)"),
+           ("title: single?.errorHint || summaryTitle", "title: stepHint(single?.errorHint) || summaryTitle"),
+           ("title: item.errorHint || item.summary", "title: stepHint(item.errorHint) || item.summary"),
+           ("className: 'bt-cstep-err' }, t('failed')", "className: 'bt-cstep-err' }, stepFailure(item.errorHint)"),
+           ("compactStepText(item.errorHint, 100)", "compactStepText(stepHint(item.errorHint), 100)"),
            ("  const canOpenComputer =", """  const canViewDesk = globalThis.dsBotApp?.localDesk && actions?.setHiveDesk && !roster?.readOnly
   const canOpenComputer ="""),
            ("    canOpenComputer ? h('div', { className: 'bt-crun-foot' },", """    canOpenComputer || canViewDesk ? h('div', { className: 'bt-crun-foot' },

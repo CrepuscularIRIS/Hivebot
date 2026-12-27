@@ -33,6 +33,9 @@ def verify(app):
     host = app/'resources/app/node_modules/ds-bot/src/host'
     if b'body.createOnly' not in (host/'secrets.js').read_bytes() or b'hiveAllowed' not in (host/'connectors/index.js').read_bytes():
         raise ValueError('missing credential or connector access controls')
+    computer = host/'computer'
+    if b'checkVisualLoop(call' not in (computer/'index.js').read_bytes() or b'bring_to_front' not in (computer/'visual-loop.mjs').read_bytes():
+        raise ValueError('missing repeated action guard')
     if b'hive_spaces.py' not in (app/'launch/start.sh').read_bytes():
         raise ValueError('missing local space launcher')
     return entry

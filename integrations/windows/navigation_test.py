@@ -64,6 +64,15 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)
             (host/'connectors/index.js').write_text('hiveAllowed')
+            (host/'computer').mkdir()
+            (host/'computer/index.js').write_text('checkVisualLoop(call')
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            guard=host/'computer/visual-loop.mjs'
+            guard.write_text('old')
+            with self.assertRaisesRegex(ValueError,'repeated action'):
+                verify(install)
+            guard.write_text('bring_to_front')
             self.assertEqual(verify(install),'assets/index-new.js')
             active.unlink()
             with self.assertRaises(FileNotFoundError):

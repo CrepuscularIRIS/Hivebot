@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[Computer Use 连续操作保护](../../work/p10-product-polish/visual-loop/README.md) · DS-Bot 提供控制和审批，DSH 执行并提供已授权画面，Hivebot 判断重复与显示原因。隔离 Linux 的真实驱动分别拦下第 4 次相同点击和聚焦，换目标后各导出 1 份。脚本模型与审批，缺帧、其他平台及真实模型待核。
+
 [组织共享登录与审计](../../work/p10-product-polish/organization-vault/README.md) · DS-Bot 提供设置和文件选择器，Hivebot 核对组织、角色、来源、授权及导出目标，Rakazo 服务管理会话和审计。Linux 联测 29/29，包含原版路由、临时空组织删除、真实 Chrome 加合成表单、分页隔离与取消导出。身份为替身。Docker、外部站点、真实 Bot 消费会话、Windows 实机和外组签字待验。
 
 [组织管理](../../work/p10-product-polish/organization/README.md) · DS-Bot 提供窗口和控件。Hivebot 负责复核、权限和绑定所选组织，Rakazo 服务执行写入。Linux 原版路由与 PostgreSQL 28/28，含双账号桌面操作。中文 Computer Use 测回环服务。另测角色筛选、管理员用量、连接撤销和安装时设置模块缺失。真实登录、收件、计费、Windows 实机和独立签收待核。

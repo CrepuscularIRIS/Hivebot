@@ -82,7 +82,7 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| computer-panel | M2 | 唤醒、停止、实时画面、接管交还、终端、文件、浏览器、恢复 | 部分 | ../agent-cu/README.md |
+| computer-panel | M2 | 唤醒、停止、实时画面、接管交还、终端、文件、浏览器、恢复和重复操作保护 | 部分 | ../visual-loop/README.md |
 | computer-settings | M2 | 私有与共享切换、设备管理、超时、宿主授权撤销 | 部分 | ../agent-cu/README.md |
 
 ## Routines

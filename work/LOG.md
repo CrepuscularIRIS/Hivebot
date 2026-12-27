@@ -3669,3 +3669,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [Exact 调用点清单](p10-product-polish/tickets/exact.tsv)覆盖 113 份源码里的 491 处直接调用。展开四处分支，共 326 个路径，319 个映射到公开契约，其余 7 个已独立登记。
 
 [群任务看板草稿 PR #143](https://github.com/CrepuscularIRIS/Hivebot/pull/143) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks) · [实现 53450b8b](https://github.com/CrepuscularIRIS/Hivebot/commit/53450b8b1ccf087b343ef5dfb80b1afe84a9b4a7)
+
+- [首轮 Windows 检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52035532798/job/160891937720)在读取中文 routes.tsv 时使用 CP1252。已为清单、校验和与源表显式指定 UTF-8，[本地关闭默认 UTF-8 的复验](p10-product-polish/tickets/encoding.txt)通过。最终结果以 [PR #143 的最新检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks)为准。

@@ -135,7 +135,7 @@ check_routes("team-asks", {'externalConversations.asks', 'externalConversations.
 # Count it independently until upstream supplies a public schema.
 ticket_dir = base.parent / 'tickets'
 extras = set()
-for line in (ticket_dir / 'routes.tsv').read_text().splitlines()[1:]:
+for line in (ticket_dir / 'routes.tsv').read_text(encoding='utf8').splitlines()[1:]:
     name, behavior, proof, remaining = line.split('\t')
     require(name not in extras and name.replace('/', '.') not in ops and behavior and remaining
             and (ticket_dir / proof).is_file(), 'bad client ticket route ' + name)
@@ -161,7 +161,7 @@ for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sideba
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)
-for line in (base/'SHA256SUMS').read_text().splitlines():
+for line in (base/'SHA256SUMS').read_text(encoding='utf8').splitlines():
     digest, name = line.split('  ', 1)
     data = (base/name).read_bytes()
     if name.endswith(('.txt', '.tsv')):
@@ -185,6 +185,6 @@ if len(sys.argv) == 2:
     with tempfile.TemporaryDirectory() as tmp:
         script = shutil.copy(rpc.parent/'contracts.cjs', tmp)
         upstream('node', script, '.')
-        actual = (Path(tmp)/'rpc.tsv').read_text()
-        require(actual.splitlines() == rpc.read_text().splitlines(), 'contracts differ')
+        actual = (Path(tmp)/'rpc.tsv').read_text(encoding='utf8')
+        require(actual.splitlines() == rpc.read_text(encoding='utf8').splitlines(), 'contracts differ')
     print('upstream feature IDs, drift, contracts match', ref)

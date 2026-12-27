@@ -1,5 +1,14 @@
 # Hivebot
 
+**v0.4.15-demo.1 · Windows 远程演示**　[从这里开始](work/p10-product-polish/demo-release/README.md) · [实测截图](work/p10-product-polish/demo-release/TEST.md) · [后续计划](work/p10-product-polish/demo-release/TODO.md)
+
+Windows 上用浏览器和 SSH 接入 Linux，打开 Hive Desk，接管桌面并完成第一张任务卡。无需安卓模拟器或模型密钥。需要 Bot 工作时请自行配置模型。DS-Bot 提供 Chief、TEAM_TOOLS 和界面主体，Hivebot 增强桌面与工具交互，Poteto Wish Coding 单独提供工程团队模板。
+
+![Hivebot 和 Poteto Wish Coding 架构](work/p10-product-polish/demo-release/architecture.png)
+
+<details>
+<summary>展开 Linux 各功能的用法、截图和版本记录</summary>
+
 **Linux 当前试用版**　[手机配对、安装与回退](work/p10-product-polish/phone-pairing/README.md)。从「设置 → 连接 → 手机 → 直连」选择可信网络或自备 HTTPS 地址，再点「开启并配对」。默认选中的「仅此电脑」用于本机测试。配对链接能授予访问权，请勿转发。DS-Bot 提供手机客户端和配对协议，Hivebot 增加地址选择、链接复制与关闭时的批量撤销。实体手机和 Windows 真机仍待验证。
 
 [本机服务演示](work/p10-product-polish/local-server/README.md)。打开「设置 → 通用 → 本机服务」可查看 DS-Bot 本机服务的地址。Hivebot 增加了停止确认和重新启动入口。停服会关闭团队窗口并暂停计划任务，等任务和审批处理完再试。使用模型时请填写自己的密钥。
@@ -115,6 +124,8 @@
 **Linux 试用**　[从 Chief 开场卡打开本机桌面](work/p10-product-polish/first-run/README.md) · DS-Bot 0.4.15，内嵌 DSH 0.3.0-rc.5。点击 Explore Hive Desk 可免密钥查看。Bot 执行任务需要使用者自己的模型。见[引擎升级与回退](work/p10-product-polish/rc5/README.md)和[Rakazo 全量迁移计划](work/p10-product-polish/comparison/PLAN.md)。下方旧演示版仍使用原引擎。
 
 **接管键盘试用**　[本机演示与复验](work/p10-product-polish/keyboard/README.md) · Ctrl+N 新建，Tab 切到日期，Shift+Esc 释放控制。
+
+</details>
 
 ## 现场展示 · Hivebot Local（Linux x64）
 

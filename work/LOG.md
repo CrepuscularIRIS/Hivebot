@@ -3783,3 +3783,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 构建 728 项通过，跳过 1 项 Windows 专有检查。另有 148 项 Node、7 项 Python 和 42 项文档校验通过。新增两平台回环配对回归。上游 88 项中 59 项部分覆盖、29 项待核、0 项整体验收关闭。10 组配对行为单列，不计入 550 条公开 RPC。真实手机、跨机网络、移动账户交互、设备任务、Windows 桌面和外部验收仍待补证。
 
 [手机配对草稿 PR #156](https://github.com/CrepuscularIRIS/Hivebot/pull/156) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/156/checks) · [实现 f4e64596](https://github.com/CrepuscularIRIS/Hivebot/commit/f4e645966f1450dc9fa034749e88702bdd132a00)
+
+## 2026-12-27 · Hivebot v0.4.15-demo.1
+
+[汇总 PR #157](https://github.com/CrepuscularIRIS/Hivebot/pull/157) 已在双平台 CI 通过后合入 main，保留 #84–156 的提交与审查历史。#29 旧版 Windows 安装器未纳入。新一轮仅增加演示入口和测试文档。
+
+[架构与三分钟演示](p10-product-polish/demo-release/README.md) · [健康与证据](p10-product-polish/demo-release/TEST.md) · [TODO](p10-product-polish/demo-release/TODO.md)。Windows 11 经 OpenSSH 使用独立 Linux 演示资料，完成空看板接管、建卡、完成、交还与重启重连。原码失效，数据一致。门户 4/4，Poteto 本地 c230a27 的宿主联测包含于 37/37。未用模型或个人密钥，未验 Windows 原生安装、全量迁移或公网。

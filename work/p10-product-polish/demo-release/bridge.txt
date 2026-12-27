@@ -1,0 +1,15 @@
+goals.js e0e1c0701547b19631b0a499bde413fffb544f9b4c9dfa47624f7c2d9eabc633
+tasks.js 6c95e0ff42693e3de08e00c6cd5d6e65e6efe7e72b332cddb90a5ff0ca4f3f22
+pstack-flow.mjs b8efccb80797b25595d32ff373df382f8e7fba184cf8f2c62fe2051d32bdcb11
+✔ empty, unfinished, cancelled or unreported cards cannot prove completion (2.174697ms)
+✔ isolate by goal, assignment, member and retry, require explicit IDs for duplicate owners (0.384352ms)
+✔ admin self work needs a card but no self delegation, ordinary groups bypass flow (0.281055ms)
+✔ 0.4.15 native board, delegation callbacks, targeted rework and two-stage delivery (163.701427ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 261.220031

@@ -1,4 +1,6 @@
-# 唯一目标 · 在 DS-Bot 中完整提供 Rakazo 功能
+# DS-Bot 的 Rakazo 迁移台账
+
+**2026-12-27 · 发布范围调整**　本次先交付[基础远程演示](../demo-release/README.md)。移动端、外网和多媒体移入[后续计划](../demo-release/TODO.md)。保留下列全量对照与历史进度，演示通过不自动关闭全量条目。
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 

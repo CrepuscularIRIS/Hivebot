@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="934" viewBox="0 0 1440 934" font-family="Noto Sans CJK SC, Microsoft YaHei, sans-serif"><title>Hivebot 与 Poteto Wish Coding 共用 DS-Bot 宿主</title>
+<rect x="0" y="0" width="1440" height="934" rx="0" fill="#f6f7f4" stroke="none"/>
+<text x="60" y="54" fill="#49616a" font-size="17" font-weight="700">HIVEBOT     /     DEMO   01                                         2026.12</text>
+<text x="60" y="118" fill="#162f3a" font-size="44" font-weight="700">一个 DS-Bot 底座，两条增强路径</text>
+<text x="1015" y="108" fill="#49616a" font-size="20" font-weight="500">DS-Bot  0.4.15    ·    DSH  0.3.0-rc.5</text>
+<rect x="60" y="157" width="1320" height="95" rx="16" fill="#fff" stroke="#d7dfdf"/>
+<text x="92" y="198" fill="#162f3a" font-size="24" font-weight="700">Windows 11</text>
+<text x="92" y="228" fill="#49616a" font-size="18" font-weight="400">浏览器 + OpenSSH</text>
+<text x="395" y="212" fill="#49616a" font-size="23" font-weight="500">→     SSH 本地端口转发     →</text>
+<text x="830" y="198" fill="#162f3a" font-size="24" font-weight="700">Linux 演示桌面</text>
+<text x="830" y="228" fill="#49616a" font-size="18" font-weight="400">回环入口  ·  访问码  ·  独立显示器  ·  单人操作</text>
+<path d="M378 253v24m-6 -4l6 8 6 -8" fill="none" stroke="#59737f" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<path d="M1063 253v24m-6 -4l6 8 6 -8" fill="none" stroke="#59737f" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<rect x="60" y="290" width="642" height="330" rx="18" fill="#e6effe" stroke="none"/>
+<text x="90" y="331" fill="#2453a3" font-size="19" font-weight="700">01    /    桌面与交互</text>
+<text x="90" y="388" fill="#162f3a" font-size="36" font-weight="700">Hivebot</text>
+<text x="90" y="429" fill="#49616a" font-size="22" font-weight="400">人在界面上能看到什么、能操作什么？</text>
+<rect x="90" y="451" width="580" height="1" rx="0" fill="#2453a3" stroke="none"/>
+<text x="90" y="492" fill="#2453a3" font-size="20" font-weight="700">界面插件</text>
+<text x="200" y="492" fill="#162f3a" font-size="20" font-weight="400">Sand 主题、Motion 动效、原生设置入口</text>
+<text x="90" y="538" fill="#2453a3" font-size="20" font-weight="700">本地适配</text>
+<text x="200" y="538" fill="#162f3a" font-size="20" font-weight="400">聊天附件、文件与产物、技能和 MCP 授权</text>
+<text x="90" y="584" fill="#2453a3" font-size="20" font-weight="700">电脑操作</text>
+<text x="200" y="584" fill="#162f3a" font-size="20" font-weight="400">Hive Desk 独立工作区、接管与审批</text>
+<path d="M380 622v31m-6 -4l6 8 6 -8" fill="none" stroke="#59737f" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<rect x="738" y="290" width="642" height="330" rx="18" fill="#dfefe8" stroke="none"/>
+<text x="768" y="331" fill="#14715b" font-size="19" font-weight="700">02    /    工程协作</text>
+<text x="768" y="388" fill="#162f3a" font-size="36" font-weight="700">Poteto Wish Coding</text>
+<text x="768" y="429" fill="#49616a" font-size="22" font-weight="400">团队如何拆解任务、验证结果、退回重做？</text>
+<rect x="768" y="451" width="580" height="1" rx="0" fill="#14715b" stroke="none"/>
+<text x="768" y="492" fill="#14715b" font-size="20" font-weight="700">团队模板</text>
+<text x="878" y="492" fill="#162f3a" font-size="20" font-weight="400">Lead、Plan、Scout、Build、Verify、Expert</text>
+<text x="768" y="538" fill="#14715b" font-size="20" font-weight="700">任务分派</text>
+<text x="878" y="538" fill="#162f3a" font-size="20" font-weight="400">项目公告启用 Pstack，阶段任务绑定工作卡</text>
+<text x="768" y="584" fill="#14715b" font-size="20" font-weight="700">证据复查</text>
+<text x="878" y="584" fill="#162f3a" font-size="20" font-weight="400">完成卡片并回报结果，重试后重新收集证据</text>
+<path d="M1058 622v31m-6 -4l6 8 6 -8" fill="none" stroke="#59737f" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"/>
+<rect x="60" y="666" width="1320" height="174" rx="18" fill="#162f3a" stroke="none"/>
+<text x="92" y="715" fill="white" font-size="30" font-weight="700">DS-Bot 原生宿主</text>
+<text x="440" y="713" fill="#e2eff3" font-size="22" font-weight="400">Chief   /   群聊与成员   /   TEAM_TOOLS   /   任务看板与会话状态</text>
+<rect x="92" y="747" width="1254" height="1" rx="0" fill="#526975" stroke="none"/>
+<text x="92" y="800" fill="white" font-size="27" font-weight="700">DSH 执行层</text>
+<text x="440" y="797" fill="#e2eff3" font-size="22" font-weight="400">模型调用   ·   工具权限与审批   ·   使用者自行配置密钥</text>
+<text x="60" y="890" fill="#162f3a" font-size="21" font-weight="700">集成边界</text>
+<text x="180" y="890" fill="#49616a" font-size="21" font-weight="400">Hivebot 构建时保留已校验的 Pstack 绑定。团队模板单独部署，普通群聊维持原有流程。</text>
+</svg>

@@ -1,0 +1,49 @@
+
+> poteto-wish-coding@2.0.0 test
+> node --test dsbot/*.test.mjs
+
+✔ only new Builds created by this project lead can join once (2.034348ms)
+✔ ordinary folder checks still apply outside a pure same-project addition (3.541934ms)
+✔ fresh project Builds inherit only the managed skill pack via Lead (0.981148ms)
+✔ additional keys require the exact endpoint, model and primary reference (0.854387ms)
+✔ in-order failover hides failed usage, then retries primary after cooldown (0.904627ms)
+✔ never replay tool calls, partial replies, invalid requests, overflow or cancellation (1.940622ms)
+✔ all keys exhausted emit one error and refuse new work during cooldown (0.268267ms)
+✔ rate budget is per key, missing credentials advance but transport errors do not (0.34084ms)
+✔ Scout and Verify prefer opposite DS slots and share per-key cooldown (0.338767ms)
+✔ empty, unfinished, cancelled or unreported cards cannot prove completion (2.11935ms)
+✔ isolate by goal, assignment, member and retry, require explicit IDs for duplicate owners (0.396251ms)
+✔ admin self work needs a card but no self delegation, ordinary groups bypass flow (0.178708ms)
+✔ 0.4.15 native board, delegation callbacks, targeted rework and two-stage delivery (141.786799ms)
+✔ personal instructions describe capabilities only, including future workers (2.523292ms)
+✔ routing can change without touching instructions or catalog (2.003981ms)
+✔ catalog covers each source rule and scenario exactly once (1.804393ms)
+✔ group notice maps current models to capabilities without a mandatory workflow (0.589275ms)
+✔ group directory determines the name and new members survive reconciliation (0.25751ms)
+✔ expert is independently switchable without overriding effort (0.861939ms)
+✔ all templates use PTC, including workers created later and the optional expert (0.169052ms)
+✔ migrate only managed workers created by the team lead (0.285568ms)
+✔ one native always pack replaces only our old catalog and stays idempotent (0.52312ms)
+✔ a managed Scout with Build instructions gets its own capability description (1.08618ms)
+✔ pstack remains available without preloading any role rules (3.966537ms)
+✔ team kit is discoverable by task without adding shipping or test bypasses (0.626252ms)
+✔ learning uses explicit group scope and avoids global writes (0.268189ms)
+✔ one general Expert, triggered by task difficulty rather than every delivery (0.920148ms)
+✔ only an Expert payment block allows degraded service and a scoped routing notice (0.324257ms)
+✔ optional design and review skills stay independent (0.2912ms)
+✔ worker reconciliation inherits missing permission without relaxing an explicit restriction (0.321989ms)
+✔ selecting an optional method does not prescribe team administration (0.189798ms)
+✔ preserve custom instructions, even when appended to a managed template (0.194365ms)
+✔ ready pair reuses a bare Build in the selected room and stays idempotent (0.885552ms)
+✔ never borrow Builds across rooms or treat a restricted Bot as a free writer (0.503987ms)
+✔ Pstack Flow links native tools on projects and leaves quick questions alone (0.354146ms)
+✔ example routes agree with the native roles and optional adapter (3.838849ms)
+✔ template files work without a separate plugin checkout (2.279256ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 242.035701

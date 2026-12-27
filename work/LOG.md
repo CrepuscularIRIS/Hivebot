@@ -3713,3 +3713,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [接管、隐藏输入、检查点、保存、试跑、移除和旧版重开](p10-product-polish/teach-skills/main.txt) · [中文放弃与交还](p10-product-polish/teach-skills/zh.txt) · [显式调用与普通提及](p10-product-polish/teach-skills/direct.txt) · [原生技能库](p10-product-polish/teach-skills/library.txt)。独立双 Xvfb，回环脚本请求实际工具。仅本次授权后 DSH 完成 6 次 CU 调用，检查真实看板和 Markdown 输出，没有永久授权。
 - 首版末帧的指纹覆盖了用户填写的验收说明，v2 改成优先使用最后一条检查点说明，并验证[未按停止即关闭后的草稿恢复](p10-product-polish/teach-skills/checkpoint.txt)。未验证断电或提交前输入恢复。
 - [构建](p10-product-polish/teach-skills/build.txt)728 项通过，跳过 Windows 探针，空 HOME 重启通过。[回归](p10-product-polish/teach-skills/checks.txt)覆盖隔离反例、写盘失败、权限变化、任务时限和版本冲突。多人、远端设备、聊天草稿卡、真实模型规划、Windows 桌面和签字待核。
+
+[桌面示教草稿 PR #148](https://github.com/CrepuscularIRIS/Hivebot/pull/148) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/148/checks) · [实现 69e28a38](https://github.com/CrepuscularIRIS/Hivebot/commit/69e28a38baba94072121d9aaf2b65f9529d34abf)

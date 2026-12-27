@@ -80,3 +80,5 @@ python -B "$p/comparison/verify.py"
 | 主机替身模拟写入失败、计时、隐私模式变化、过期编辑、恢复及手势，安装后验证手机和嵌入页禁止访问 | [测试源码](verify.mjs) · [综合回归](checks.txt) |
 
 隔离环境中的 IBus 警告来自未连接系统总线的测试桌面。未加载登录桌面的输入法或辅助功能服务。测试检查了演示用英文输入和回车，未验收桌面中文输入法。[构建](build.txt)728 项通过，Windows 专用探针跳过，空 HOME 启动及重启通过。[Pstack](bindings.txt) · [运行文件](runtime.txt) · [校验和](SHA256SUMS)。干净机器独立安装计时、连续 20 轮主流程和交叉验收仍需实测。
+
+[桌面示教草稿 PR #148](https://github.com/CrepuscularIRIS/Hivebot/pull/148) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/148/checks) · [实现 69e28a38](https://github.com/CrepuscularIRIS/Hivebot/commit/69e28a38baba94072121d9aaf2b65f9529d34abf)

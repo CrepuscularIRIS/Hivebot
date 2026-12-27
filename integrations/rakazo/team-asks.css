@@ -10,3 +10,10 @@
 .hv-team-body h3{font-size:14px;margin:15px 0 10px}
 .hv-team-card{margin:8px 0}
 .hv-team-card .bt-q{max-width:100%}
+.hv-board-filter{max-width:46%;width:auto}
+.hv-board button[aria-pressed=true]{background:var(--bt-ink);color:var(--bt-main)}
+.hv-board-item,.hv-board-msg{display:grid;gap:4px;text-align:start;overflow-wrap:anywhere;width:100%;box-sizing:border-box;padding:10px 12px;border:0;background:none;border-radius:12px;color:var(--bt-ink);font:inherit}
+.hv-board-item{cursor:pointer}
+.hv-board-item:hover,.hv-board-msg:nth-child(even){background:var(--bt-hover)}
+.hv-board small{font-size:12px;color:var(--bt-ink-2)}
+.hv-board .hv-team-controls button:first-child{margin-inline-end:0}

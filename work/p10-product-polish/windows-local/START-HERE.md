@@ -1,5 +1,7 @@
 # 在 Windows 11 上运行 Hivebot 本地桌面
 
+[可选的团队工作台](../team-board/README.md) 需要支持新接口的独立 Rakazo 服务和自己的账号。本地聊天、模型与 Computer Use 不依赖这项服务。
+
 **[下载 Windows 本地试用包](../../../downloads/Hivebot-Windows-Local.zip?raw=1)** · [验证记录与真机验收表](TEST.md) · [安装脚本](../../../integrations/windows/) · [回到首页](../../../README.md)
 
 想快速看看效果？先完成第 1 步，解压后双击 `Install-Hivebot.cmd`，按回车选 **P**，打开 **电脑 → Hive Desk → 接管桌面**。要复现开发机上的分工，退出应用，再双击同一入口选 **T**。已有团队时直接双击 `Start-Hivebot.cmd`。

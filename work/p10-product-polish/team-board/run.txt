@@ -1,0 +1,3 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS ['pending:all', 'pending:plan', 'chain', 'older', 'pending:plan', 'resolved:all', 'logout']
+PASS scoped requests, wrong origin refused, five kinds, protected content withheld, 52 ordered messages, logout

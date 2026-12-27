@@ -3829,3 +3829,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [计时演示](p10-product-polish/demo-local/mvp1-demo-script.md) 连跑三遍 104/105/118 秒，Linux 实际界面与 Computer Use，模型回环，审批由脚本操作。离线讲解页 11 张图在 1366×768 和 390×844 通过。针对 [Ubuntu runner 启动失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52142483237)，CI 为本次测试的 Electron 路径临时配置 userns，退出时卸载，保留沙箱。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [模型行工具调用验证](p10-product-polish/model-probe/README.md) 复用 DS-Bot 原生设置和 DSH，Linux 桌面四次合成请求验证凭据、错误脱敏、重启、仅回复及完整工具调用。基座回归 857 通过，1 跳过。前一提交 [CI 桌面 20 轮](p10-product-polish/soak/ci-2f4ec8459.txt) 完成，Windows 拉取仓库超时单列。新版 ZIP 287 项按源码校验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [1297dd9c8 的三项 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52144649116) 通过。新增[工作台和回复链](p10-product-polish/team-board/README.md)，基座检查发现原始下拉框不合规范，已复用 SelectMenu，复跑 857 通过、1 跳过。实际 Linux 桌面搭配模拟团队服务，验证五类卡片、两页 52 条消息和退出。工作台只读，未接入真实账户或代替审批。

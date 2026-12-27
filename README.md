@@ -1,5 +1,7 @@
 # Hivebot
 
+[团队工作台与回复链](work/p10-product-polish/team-board/README.md)　在团队待答中可选接入 Rakazo 服务，按 Bot 查看待处理和已处理卡片。工作台只读，本地使用无需注册。
+
 [指定模型测试](work/p10-product-polish/model-probe/README.md)　在设置里点已保存的 OpenAI 兼容模型旁的闪电，查看模型能否按要求返回工具调用。
 
 [两分钟演示与复跑](work/p10-product-polish/demo-local/mvp1-demo-script.md)　Linux 桌面连续三遍交付，用时 104、105、118 秒。可离线逐图查看，模型回复来自本机测试脚本。

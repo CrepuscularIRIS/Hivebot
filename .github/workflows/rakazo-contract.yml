@@ -323,6 +323,7 @@ jobs:
           node work/p10-product-polish/artifacts/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tickets/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/team-asks/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-board/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tool-steps/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/failed-run/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/new-bot/verify.mjs "$out/upstream/page-kit"
@@ -441,3 +442,4 @@ jobs:
           fi
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"

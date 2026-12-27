@@ -1,7 +1,7 @@
 import {createElement as h, useEffect, useRef, useState} from 'react'
 import {language} from './i18n.js'
 import {QuestionView} from './questions.js'
-import {SettingRow} from './ui/controls.js'
+import {SettingRow,SelectMenu} from './ui/controls.js'
 import {Dialog} from './ui/dialog.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
@@ -14,7 +14,7 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 function problem(code){
   return ({
     server:l('Enter a trusted HTTPS server address without a path.','请填写可信的 HTTPS 服务地址，不含路径。'),
-    link:l('Use a conversation link from this server with its space ID.','请粘贴当前服务的会话链接，需包含空间编号。'),
+    link:l('Use a link from this server with its space ID.','请粘贴当前服务的链接，需包含空间编号。'),
     auth:l('Sign-in failed or expired. Check the address and sign in again.','登录失败或已过期，请核对服务地址后重新登录。'),
     unavailable:l('Conversation unavailable. Check the account, space and link.','会话不可用，请核对账号、空间和链接。'),
     stale:l('That question changed. Refresh before answering.','问题已更新，请刷新后重新回答。'),
@@ -22,6 +22,42 @@ function problem(code){
     revoke:l('Signed out locally. Server sign-out was not confirmed.','本机已退出，未能确认服务器会话已注销。'),
     uncertain:l('Answer not confirmed. Refresh before sending anything else.','未确认答复结果，请先刷新核对。'),
   })[code] || l('Could not connect. Check the server and try again.','无法连接，请检查服务后重试。')
+}
+
+const kindLabel=kind=>({
+  ask:l('Question','提问'),choice:l('Choice','选择'),mcp_approval:l('Tool approval','工具审批'),
+  app_connect:l('App connection','连接应用'),tool_question:l('Tool question','工具提问'),
+})[kind]
+
+function Board({data,perform,busy,link}){
+  const {items,bots,botId,status,pendingCount,page}=data
+  const filter=(next,bot)=>perform('dashboard',{link,status:next,botId:bot})
+  const selected=items.find(item=>item.token===page?.token)
+  if(selected)return h('section',{className:'hv-board'},
+    h('div',{className:'hv-team-controls'},
+      button(l('Back to list','返回列表'),()=>filter(status,botId),busy),
+      page.more && button(l('Load older','更早消息'),()=>perform('replies',{token:selected.token,older:true}),busy)),
+    h('h3',{dir:'auto'},selected.title || kindLabel(selected.kind)),
+    h('p',null,selected.bot,' · ',l('Reply chain','回复链')),
+    !page.messages.length && h('p',{role:'status'},l('No messages available','没有可见消息')),
+    page.messages.map(m=>h('div',{className:'hv-board-msg',key:m.seq},
+      h('small',null,m.role,' · #',m.seq),
+      h('div',{dir:'auto'},m.text || l('Open the original card in Rakazo','请在 Rakazo 查看原卡片')))))
+  return h('section',{className:'hv-board'},
+    h('div',{className:'hv-team-controls'},
+      h('button',{className:'bt-soft bt-soft-sm',type:'button',disabled:busy,'aria-pressed':status==='pending',
+        onClick:()=>filter('pending')},l('Pending','待处理'),' · ',pendingCount),
+      h('button',{className:'bt-soft bt-soft-sm',type:'button',disabled:busy,'aria-pressed':status==='resolved',
+        onClick:()=>filter('resolved')},l('Resolved','已处理')),
+      h(SelectMenu,{className:'hv-board-filter',variant:'compact',disabled:busy,value:botId||'',
+        'aria-label':l('Filter by Bot','按 Bot 筛选'),onChange:value=>filter(status,value||undefined),
+        options:[{value:'',label:l('All Bots','全部 Bot')},...bots.map(b=>({value:b.id,label:b.name}))]})),
+    !items.length && h('p',{role:'status'},l('No matching cards','没有符合条件的卡片')),
+    items.map(item=>h('button',{type:'button',key:item.token,className:'hv-board-item',disabled:busy,
+        onClick:()=>perform('replies',{token:item.token})},
+      h('small',{dir:'auto'},[item.bot,item.group,kindLabel(item.kind)].filter(Boolean).join(' · ')),
+      h('span',{dir:'auto'},item.title || l('Review protected request in Rakazo','请在 Rakazo 查看受保护请求')),
+      h('small',null,l('Reply chain','回复链'),' →'))))
 }
 
 function TeamDialog({onExit}){
@@ -32,6 +68,7 @@ function TeamDialog({onExit}){
   const [origin,setOrigin]=useState('')
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
+  const [board,setBoard]=useState(false)
   const [link,setLink]=useState('')
   const [data,setData]=useState(null)
   const [error,setError]=useState('')
@@ -50,6 +87,7 @@ function TeamDialog({onExit}){
   useEffect(()=>{field.current?.focus()},[ready,account])
   function reset(){
     active.current=null
+    setBoard(false)
     setReady(false)
     setOpened(false)
     setAccount('')
@@ -94,17 +132,28 @@ function TeamDialog({onExit}){
       setEmail('')
       if(!result.revoked)setError('revoke')
     }else{
-      setData(result)
+      if(op==='replies'){
+        setData(prev=>{
+          if(!prev?.items?.some(item=>item.token===extra.token))return prev
+          const rest=extra.older && prev.page?.token===extra.token ? prev.page.messages : []
+          return {...prev,page:{token:extra.token,more:result.more,messages:[...result.messages,...rest]}}
+        })
+      }else setData(result)
       setOpened(true)
     }
   }
   useEffect(()=>{
     if(!opened || error)return
+    if(board){
+      const update=()=>void perform('dashboard',{link,status:data?.status,botId:data?.botId},true)
+      window.addEventListener('focus',update)
+      return ()=>window.removeEventListener('focus',update)
+    }
     const refresh=()=>{if(document.visibilityState==='visible')void perform('refresh',{},true)}
     const timer=setInterval(refresh,15000)
     window.addEventListener('focus',refresh)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
-  },[opened,error])
+  },[opened,error,board,link,data?.status,data?.botId])
   function submit(e){
     e.preventDefault()
     if(!ready)return void perform('prepare',{origin})
@@ -116,7 +165,7 @@ function TeamDialog({onExit}){
     }
     setOpened(false)
     setData(null)
-    void perform('open',{link})
+    void perform(board?'dashboard':'open',{link})
   }
   function input(label,value,change,options){
     return h('label',null,label,h('input',{
@@ -129,14 +178,18 @@ function TeamDialog({onExit}){
       : !account ? [
         h('div',{key:'email'},input(l('Email','邮箱'),email,setEmail,{ref:field,type:'email'})),
         h('div',{key:'pass'},input(l('Password','密码'),undefined,null,{name:'secret',type:'password'}))]
-      : input(l('Conversation link','会话链接'),link,value=>{
+      : input(board?l('Dashboard link','工作台链接'):l('Conversation link','会话链接'),link,value=>{
           revision.current++
           setData(null);setOpened(false);setLink(value);setError('')
-        },{ref:field,placeholder:origin+'/app/c/…?space=…'}),
+        },{ref:field,placeholder:origin+(board?'/app/dashboard?space=…':'/app/c/…?space=…')}),
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
-      opened && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
-      button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):account?l('Open questions','查看问题'):l('Sign in','登录'),
+      account && button(board?l('Conversation','会话'):l('Dashboard','工作台'),()=>{
+        revision.current++
+        setOpened(false);setData(null);setError('');setLink('');setBoard(!board)
+      },busy),
+      opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
+      button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
   return h(Dialog,{variant:'modal',portal:true,title:title(),label:title(),onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
@@ -144,13 +197,16 @@ function TeamDialog({onExit}){
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        board?l('Read only. Use a dashboard link from this server with its space ID. Handle approvals in Rakazo.',
+          '只读查看。粘贴此服务带空间编号的工作台链接。审批请回到 Rakazo 处理。'):
         account?l('Only the member who linked the conversation can answer. Closing signs you out.',
           '仅绑定该会话的成员可回答。关闭窗口会退出登录。'):
           l('Check the server above before entering your own Rakazo credentials. Closing signs you out.',
             '请先核对上方地址，再输入自己的 Rakazo 账号和密码。关闭窗口会退出登录。')),
       form,
       error && h('p',{role:'alert'},problem(error)),
-      data && h('section',{'aria-label':data.title},
+      data?.items && h(Board,{data,perform,busy,link}),
+      data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),
         !data.cards.length && h('p',{role:'status'},l('Nothing is waiting on you here.','当前没有待答问题。')),
         data.cards.map(card=>h('div',{key:card.token,className:'hv-team-card'},

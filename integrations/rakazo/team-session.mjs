@@ -120,15 +120,15 @@ function rpcFor(state,target) {
   const link = new RPCLink({url:state.origin+'/rpc',fetch:async request=>{
     const url = new URL(request.url)
     requireThat(url.origin===state.origin && request.method==='POST' &&
-      /^\/rpc\/externalConversations\/(asks|answer)$/.test(url.pathname),'invalid')
+      ['/rpc/externalConversations/asks','/rpc/externalConversations/answer','/rpc/dashboard/list','/rpc/threads/replies'].includes(url.pathname),'invalid')
     return send(state,url.pathname,await request.text(),withSpaceHeaders(request.headers,target.space,state.user))
   }})
-  return createORPCClient(link).externalConversations
+  return createORPCClient(link)
 }
 
 async function load(state,target) {
   const rpc=rpcFor(state,target)
-  const result=await rpc.asks({externalConversationId:target.conversation})
+  const result=await rpc.externalConversations.asks({externalConversationId:target.conversation})
   requireThat(!state.abort.signal.aborted && Array.isArray(result?.messages) && typeof result.title==='string','invalid')
   const next=new Map()
   const cards=[]
@@ -156,6 +156,74 @@ async function load(state,target) {
   return {title:result.title,cards}
 }
 
+// Read-only. Keep opaque targets and pagination in the main process. No card block,
+// connection URL, tool arguments, answer token or provider data goes to the view.
+const sequence = n => Number.isSafeInteger(n) && n>=0
+const kinds = new Set(['ask','choice','app_connect','mcp_approval','tool_question'])
+function display(value) {
+  return typeof value==='string' ? value.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,2048) : ''
+}
+
+async function dashboard(state,req){
+  state.target=null
+  state.cards.clear()
+  state.board=null
+  requireThat(text(req.link,4096) && !req.link.includes('\\'),'link')
+  let url
+  try { url=new URL(req.link) } catch { throw new Issue('link') }
+  const space=url.searchParams.get(PAGE_WEB_APP_SPACE_PARAM)
+  requireThat(url.origin===state.origin && !url.username && !url.password && !url.hash &&
+    url.pathname==='/app/dashboard' && text(space) && url.searchParams.size===1,'link')
+  const {status='pending',botId}=req
+  requireThat(['pending','resolved'].includes(status) && (botId===undefined || text(botId)),'invalid')
+  const result=await rpcFor(state,{space}).dashboard.list({status,...(botId?{botId}:{}),limit:50})
+  requireThat(Array.isArray(result?.items) && result.items.length<=50 && sequence(result.pendingCount) &&
+    Array.isArray(result.bots) && !state.abort.signal.aborted,'invalid')
+  const bots=result.bots.map(b=>{
+    requireThat(text(b?.id) && text(b.name),'invalid')
+    return {id:b.id,name:display(b.name)}
+  })
+  const targets=new Map()
+  const items=result.items.map(item=>{
+    requireThat(item?.status===status && kinds.has(item.kind) && text(item.messageId) &&
+      text(item.threadId) && text(item.botId) && (!botId || botId===item.botId) &&
+      (item.groupId===null || text(item.groupId)) && item.block?.kind===item.kind,'invalid')
+    const token=randomUUID()
+    const target=item.groupId ? {groupId:item.groupId} : {botId:item.botId}
+    targets.set(token,{target,thread:item.threadId,messageId:item.messageId})
+    const protectedAsk=item.kind==='ask' && visibleCard(item.block).kind!=='question'
+    return {token,kind:item.kind,bot:display(item.botName),group:display(item.groupName),
+      title:protectedAsk || item.kind==='app_connect' ? '' : display(item.title)}
+  })
+  state.board={space,targets}
+  return {status,botId,items,bots,pendingCount:result.pendingCount}
+}
+
+async function replies(state,req){
+  const board=state.board
+  const entry=board?.targets.get(req.token)
+  requireThat(entry,'stale')
+  const before=req.older===true ? entry.cursor : undefined
+  if(req.older===true) requireThat(sequence(before),'stale')
+  const result=await rpcFor(state,board).threads.replies({
+    ...entry.target,messageId:entry.messageId,...(before===undefined?{}:{before}),
+  })
+  requireThat(!state.abort.signal.aborted && Array.isArray(result?.messages) && result.messages.length<=50 &&
+    Array.isArray(result.runIds) && result.runIds.every(id=>text(id)),'invalid')
+  let seq=-1
+  const messages=result.messages.map(msg=>{
+    requireThat(msg?.threadId===entry.thread && sequence(msg.seq) && msg.seq>seq &&
+      (before===undefined || msg.seq<before) && Array.isArray(msg.blocks),'invalid')
+    seq=msg.seq
+    const plain=msg.blocks.filter(b=>b.kind==='text').map(b=>display(b.text)).join(' ').slice(0,4096)
+    return {seq,role:display(msg.role),text:plain}
+  })
+  const cursor=result.nextCursor
+  requireThat(cursor===null || (sequence(cursor) && messages[0]?.seq===cursor),'invalid')
+  entry.cursor=cursor
+  return {messages,more:cursor!==null,runs:new Set(result.runIds).size}
+}
+
 async function perform(state,req) {
   if (req.op==='login') {
     requireThat(!state.attempted && text(req.email,320) && typeof req.password==='string' &&
@@ -172,7 +240,10 @@ async function perform(state,req) {
     return {email:session.user.email}
   }
   requireThat(state.user,'auth')
+  if (req.op==='dashboard') return dashboard(state,req)
+  if (req.op==='replies') return replies(state,req)
   if (req.op==='open') {
+    state.board=null
     state.cards.clear()
     state.target=null
     return load(state,conversationTarget(state.origin,req.link))
@@ -187,7 +258,7 @@ async function perform(state,req) {
   requireThat([...state.cards.values()].some(c=>c.token===req.token && !c.hidden) && !state.abort.signal.aborted,'stale')
   // No automatic resend after an ambiguous write. Re-read the server first.
   state.submitted=req.token
-  const ack=await rpcFor(state,entry.target).answer({
+  const ack=await rpcFor(state,entry.target).externalConversations.answer({
     externalConversationId:entry.target.conversation,runId:entry.runId,messageId:entry.messageId,...fields,
   })
   requireThat(ack?.ok===true,'invalid')
@@ -220,6 +291,7 @@ export async function dispatchTeam(sender,req,session) {
       return result
     } catch (error) {
       state.cards.clear()
+      state.board=null
       const code=error instanceof Issue ? error.message : 'network'
       if (req.op==='login' || code==='auth') {
         await close(sender,state)

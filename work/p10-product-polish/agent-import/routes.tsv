@@ -1,0 +1,6 @@
+公开操作	本机行为	证据	待核
+bots.importPreview	五类来源解析，敏感项过滤，文件和技能默认不勾选，预览令牌仅在当前团队有效	checks.txt	完整目录、连接配置、逐条失败原因与大型归档
+bots.importCreate	中文窄屏从格式错误恢复，创建青禾，重启保留	zh.txt	多来源记忆目标及更多分步引导
+bots.importMany	三选二，成员、技能、任务、工作区文件、私有记忆和失败重试	main.txt	远端批量作业、并发设备、会话中断续传
+bots.importGroups	按导出内的明确成员标识创建双人群，不自动添加 Chief	main.txt	跨批次解析、缺失成员修复及远程冲突
+bots.importSetupState	导入来源、已挂技能、手动连接提示、暂停任务和任务入口	main.txt	远端连接就绪检测和第三方触发器

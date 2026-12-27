@@ -106,8 +106,9 @@ export function templateTasks(rt,getService,mask){
   const busy=new Set()
   const isDraft=id=>typeof id==='string'&&id.startsWith('template-')
   function rows(){
-    return Object.entries(rt.state.hiveTemplateTasks??{}).flatMap(([botId,row])=>{
-      if(!rt.state.bots[botId]?.hiveTemplate)return []
+    return Object.entries(rt.state.hiveTemplateTasks??{}).flatMap(([key,row])=>{
+      const botId=row.botId??key,bot=rt.state.bots[botId]
+      if(!bot?.hiveTemplate&&!bot?.hiveImport)return []
       const sessionId=rt.chatOf(botId)
       if(!sessionId)return []
       const task={...row,botId,sessionId,target:{kind:'session',sessionId},status:'paused',state:'paused'}
@@ -125,19 +126,20 @@ export function templateTasks(rt,getService,mask){
     const {botId}=row
     if(action==='history')return {records:[],earlierRecordsUnavailable:false,earlierRecordsPruned:false}
     const lease=rt.teamWriteLease()
-    let prior=rt.state.hiveTemplateTasks[botId]
+    const key=Object.keys(rt.state.hiveTemplateTasks).find(k=>rt.state.hiveTemplateTasks[k].id===id)
+    let prior=rt.state.hiveTemplateTasks[key]
     const check=()=>{
       rt.assertTeamWriteLease(lease)
       rt.checkAwake(botId)
-      if(rt.readOnly()!=null||rt.chatOf(botId)!==sessionId||rt.state.hiveTemplateTasks[botId]!==prior)changed()
+      if(rt.readOnly()!=null||rt.chatOf(botId)!==sessionId||rt.state.hiveTemplateTasks[key]!==prior)changed()
     }
     const bot=rt.state.bots[botId]
     const write=async (next,taskId=next?.id??null)=>{
       const commit=()=>{
-        bot.hiveTemplate={...bot.hiveTemplate,taskId}
+        if(bot.hiveTemplate)bot.hiveTemplate={...bot.hiveTemplate,taskId}
         const items={...rt.state.hiveTemplateTasks}
-        if(next)items[botId]=next
-        else delete items[botId]
+        if(next)items[key]=next
+        else delete items[key]
         rt.state.hiveTemplateTasks=items
       }
       await rt.save({required:true,syncRename:true,lease,beforeCommit:check,commit,stage(){
@@ -161,11 +163,11 @@ export function templateTasks(rt,getService,mask){
         if(typeof title!=='string'||!title.trim()||title.length>120||typeof prompt!=='string'||
           prior.title!==row.title||prior.prompt!==row.prompt)changed()
         const next=createCronScheduleRecord(id,prompt,{expression:when.expression,time_zone:when.timeZone},Date.now(),title.trim())
-        await write({...next,updatedAt:new Date(Math.max(Date.now(),Date.parse(prior.updatedAt)+1)).toISOString()})
+        await write({...next,botId,updatedAt:new Date(Math.max(Date.now(),Date.parse(prior.updatedAt)+1)).toISOString()})
         return
       }
       if(action!=='resume'||body.active!==true)changed()
-      if(!bot.capabilities?.includes(bot.hiveTemplate.skill)||rt.state.capabilities.items[bot.hiveTemplate.skill]?.kind!=='skill')
+      if(bot.hiveTemplate&&(!bot.capabilities?.includes(bot.hiveTemplate.skill)||rt.state.capabilities.items[bot.hiveTemplate.skill]?.kind!=='skill'))
         refuse('Reattach the template skill before starting this task.')
       const service=getService()
       if(!service?.edit)refuse('Turn on Scheduled tasks first.')

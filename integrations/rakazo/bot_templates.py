@@ -21,7 +21,7 @@ import { recordInstructions,"""),
            ('      const bot = state.bots[id]\n      const greeting', """      const bot = state.bots[id]
       // Publish only through saveTemplate, with its skill and paused task.
       if (template) delete state.bots[id]
-      const saveCreated = () => template ? saveTemplate(rt,bot,template) : rt.save()
+      const saveCreated = () => template?.publish ? template.publish(bot) : template ? saveTemplate(rt,bot,template) : rt.save()
       const greeting"""),
            ('        bot.kickoff = greeting\n        await rt.save()', '        if (!template) bot.kickoff = greeting\n        await saveCreated()'),
            # Rakazo template creation never starts an introductory model turn.
@@ -29,7 +29,7 @@ import { recordInstructions,"""),
             '        .then(() => template ? undefined : sendKickoff(bot, greeting))'),
            ('      await rt.save()\n      await scopeTools()', '      await saveCreated()\n      await scopeTools()'),
            ('        delete state.hiveOpenWork?.[id]\n        rt.forgetBotRequests',
-            '        delete state.hiveOpenWork?.[id]\n        delete state.hiveTemplateTasks?.[id]\n        rt.forgetBotRequests'),
+            '        delete state.hiveOpenWork?.[id]\n        for(const [key,row] of Object.entries(state.hiveTemplateTasks??{}))if((row.botId??key)===id)delete state.hiveTemplateTasks[key]\n        rt.forgetBotRequests'),
            ('  async function deleteBot(id, permit) {', """  async function deleteBot(id, permit) {
     if (rt.templateBusy?.(id)) throw Error('Wait for the task to finish saving.')"""))
     change(host / 'channel.js',
@@ -60,7 +60,7 @@ export function install(rt) {"""),
     const mask=rt.groupVaultMask(sid)
     return mask?projectSchedule(task,mask):task
   })
-  rt.templateBusy=botId=>drafts.busy.has(state.hiveTemplateTasks?.[botId]?.id)
+  rt.templateBusy=botId=>Object.entries(state.hiveTemplateTasks??{}).some(([key,row])=>(row.botId??key)===botId&&drafts.busy.has(row.id))
   const withEvents=view=>localTasks.project(process.env.DS_BOT_APP==='1'?drafts.project(view):view,entry=>{"""),
            ('  rt.hiveRoutine=routines({runtime:rt,', '  const scheduledRoutine=routines({runtime:rt,'),
            ('  const endpoints = {', """  rt.hiveRoutine=async(body,check)=>{

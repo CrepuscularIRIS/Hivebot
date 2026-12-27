@@ -80,3 +80,5 @@ python -B "$p/comparison/verify.py"
 | 故障模拟 | [主机测试](verify.mjs)用替身模拟写盘失败、并发、归档复用、定时服务拒绝、回复丢失和确认写盘失败。实际 DSH 计算两个收件箱时间 | [综合检查](checks.txt) |
 
 [构建](build.txt)728 项通过，跳过 1 项 Windows 探针，空 HOME 启动与重启通过。[Pstack 三项对比](bindings.txt) · [运行文件](runtime.txt) · [校验和](SHA256SUMS)。
+
+[内置 Bot 模板草稿 PR #146](https://github.com/CrepuscularIRIS/Hivebot/pull/146) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/146/checks) · [实现 a79069b3](https://github.com/CrepuscularIRIS/Hivebot/commit/a79069b38dbde0b1c5771a43276db5ce26b575c6)

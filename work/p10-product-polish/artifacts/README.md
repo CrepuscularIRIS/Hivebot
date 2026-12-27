@@ -73,3 +73,5 @@ python -B "$p/comparison/verify.py"
 [构建](build.txt)通过 728 项，跳过 1 项 Windows 专用探针，空 HOME 启动和重启通过。[Pstack 与 #143 对比](bindings.txt) · [回归](checks.txt) · [运行文件](runtime.txt) · [校验和](SHA256SUMS)。
 
 [安装版入口复验](guards.txt)使用内存会话替身，分别调用手机、页面和非桌面通道的五个操作，检查只读保存拒绝。首次下载测试同时匹配到聊天和保存窗口的按钮，回放脚本现限定原生下载窗口的按钮，并核对下载后的文件名与字节。
+
+[文件版本库草稿 PR #144](https://github.com/CrepuscularIRIS/Hivebot/pull/144) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/144/checks) · [实现 67f9f067](https://github.com/CrepuscularIRIS/Hivebot/commit/67f9f067073fa87e356573c9c5630f0d5e68eec8)

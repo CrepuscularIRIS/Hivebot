@@ -3677,3 +3677,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 从 #143 继续，[Linux 试用版 hivebot-artifacts-v2](p10-product-polish/artifacts/README.md)基于 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 51 项部分覆盖、37 项待核，[9 个文件接口](p10-product-polish/artifacts/routes.tsv)逐个登记本机行为和未验项。
 - 临时 HOME 内走 DS-Bot 原生交付，显式保存磁盘当前内容。[v1 和 v2 对比](p10-product-polish/artifacts/compare.png)后恢复成 v3。下载与 v1 的 56 字节一致，磁盘仍为 v2。[源文件丢失、重启、批删和回退](p10-product-polish/artifacts/main.txt)均复测。[图库跳过文档](p10-product-polish/artifacts/media.txt)及[中文窄窗](p10-product-polish/artifacts/narrow.png)另测。
 - [构建](p10-product-polish/artifacts/build.txt)728 项通过、Windows 探针跳过 1 项。空 HOME 重启通过。[权限和事务](p10-product-polish/artifacts/guards.txt) · [回归](p10-product-polish/artifacts/checks.txt)含 148 Node、7 Python、42 文档与隔离检查。[Pstack 三项](p10-product-polish/artifacts/bindings.txt)与 #143 相同。实际云端权限和同步、真实模型、Windows 桌面和交叉验收待核。
+
+[文件版本库草稿 PR #144](https://github.com/CrepuscularIRIS/Hivebot/pull/144) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/144/checks) · [实现 67f9f067](https://github.com/CrepuscularIRIS/Hivebot/commit/67f9f067073fa87e356573c9c5630f0d5e68eec8)

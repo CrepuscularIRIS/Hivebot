@@ -1,0 +1,3 @@
+operation	local	proof	remaining
+billing.status	核对组织和所有者，只读取推荐与试用天数，不随读取提交推荐码	offer.png	外部计费与跨域前端
+billing.claimReferral	同源链接、二次确认、单次写入，回读条款但不推断奖励	postgres.txt	外部支付回调、注册前跨设备传递

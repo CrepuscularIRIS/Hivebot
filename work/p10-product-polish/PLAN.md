@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 21 轮保留 Local 3 机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 7803ac6，使用 13e476f 和上游模拟器核对[推荐归属](team-referral/README.md)。[88 项清单](comparison/TRIAGE.md)有 76 项局部证据，12 项待核，完整签收 0 项。
+
 2026-12-27 · 第 20 轮保留 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f，核查 1ae2526。使用临时 13e476f 服务测试[按空间管理 AI 数据共享](team-consent/README.md)。[88 项清单](comparison/TRIAGE.md)有 75 项局部证据，13 项待核，完整签收 0 项。
 
 2026-12-27 · 第 19 轮沿用 Local 3 的机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。对照 5336f2a，使用 13e476f 临时服务验证[服务端账号](team-account/README.md)。[88 项清单](comparison/TRIAGE.md)有 74 项局部证据，14 项待核，完整签收 0 项。

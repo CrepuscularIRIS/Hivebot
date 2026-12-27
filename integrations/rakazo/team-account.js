@@ -15,7 +15,7 @@ export function profileError(code){
     profileExists:l('File already exists. Choose a different name.','文件已存在，请换一个名称。'),
   })[code]
 }
-export function ServerAccount({data,perform,busy,button,openSharing}){
+export function ServerAccount({data,perform,busy,button,openSharing,openReferral}){
   const [error,warn]=useState('')
   const a=data?.profile
   const run=(mode,extra={})=>perform('profile',{mode,ticket:data?.ticket,...extra})
@@ -90,7 +90,7 @@ export function ServerAccount({data,perform,busy,button,openSharing}){
       rename('rename',a.name),
       controls(button(l('Sessions','登录会话'),()=>open('sessions'),busy),
         button(l('Passkeys','通行密钥'),()=>open('keys'),busy),refresh()),
-      controls(button(l('AI data sharing','AI 数据共享'),openSharing,busy)),
+      controls(button(l('AI data sharing','AI 数据共享'),openSharing,busy),button(l('Referrals','推荐链接'),openReferral,busy)),
       controls(a.passwordChange && button(labels.change,()=>review('change'),busy),
         a.hasPassword && button(labels.save,()=>review('save'),busy)),
       h('hr'),controls(button(labels.erase,()=>open('delete'),busy))),

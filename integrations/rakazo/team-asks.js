@@ -4,6 +4,7 @@ import {QuestionView} from './questions.js'
 import {SettingRow,SelectMenu} from './ui/controls.js'
 import {Organizations,orgError} from './team-organization.js'
 import {ServerTemplates,templateError} from './team-templates.js'
+import {Referrals,referralError} from './team-referral.js'
 import {Sharing,sharingError} from './team-consent.js'
 import {ServerAccount,profileError} from './team-account.js'
 import {Members} from './team-members.js'
@@ -17,7 +18,7 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 },label)
 
 function problem(code){
-  return sharingError(code) || profileError(code) || templateError(code) || orgError(code) || ({
+  return referralError(code) || sharingError(code) || profileError(code) || templateError(code) || orgError(code) || ({
     entryRead:l('Server options unavailable or changed. Check the server and reopen account options.','服务选项不可用或已变化，请核对服务并重新打开账号选项。'),
     entryMismatch:l('Passwords do not match. Enter both again.','两次输入的密码不一致，请重新填写。'),
     entryVerify:l('Verify your email before signing in.','请先验证邮箱，再登录。'),
@@ -89,6 +90,7 @@ function TeamDialog({onExit}){
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
   const [members,setMembers]=useState(false)
+  const referralMode=members==='referral'
   const sharingMode=members==='sharing'
   const openPanel=op=>{
     revision.current++
@@ -156,6 +158,11 @@ function TeamDialog({onExit}){
         setEntry(null)
         if(result.closed)reset()
         setError(['network','invalid'].includes(result.error)?(op==='accountOptions'?'entryRead':'entryUnknown'):result.error)
+        return
+      }
+      if(op==='referral' && !result.closed){
+        setData(null)
+        setError(extra.mode==='apply'?'refUnknown':['refInput','refChanged'].includes(result.error)?result.error:'refRead')
         return
       }
       if(op==='sharing' && !result.closed){
@@ -351,13 +358,15 @@ function TeamDialog({onExit}){
       opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
       button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
-  const heading=sharingMode?l('AI data sharing','AI 数据共享'):profileMode?l('Server account','服务端账号'):libraryMode?l('Server templates','服务端模板'):orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
+  const heading=referralMode?l('Referrals','推荐链接'):sharingMode?l('AI data sharing','AI 数据共享'):profileMode?l('Server account','服务端账号'):libraryMode?l('Server templates','服务端模板'):orgMode?l('Organizations','组织管理'):members?l('Spaces & members','空间成员'):title()
   return h(Dialog,{variant:'modal',portal:true,title:heading,label:heading,onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
     h('div',{className:'hv-team-body'},
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        referralMode?l('A sign-up link for this organization. It does not grant space membership.',
+          '组织注册推荐链接。不会授予空间成员权限。'):
         sharingMode?l('Only applies to this server and selected space. Personal connections may be omitted. Local routing is unchanged.',
           '仅管理此服务所选空间的共享决定。个人连接可能未列出，不影响本机模型路由。'):
         profileMode?l('Changes affect this account on the server above. Closing signs you out.','操作仅针对上方服务账号。关闭窗口会退出登录。'):
@@ -377,7 +386,7 @@ function TeamDialog({onExit}){
         button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):(options||form),
       deleted && h('p',{role:'status'},l('Server account deleted. Local bots remain on this device.','已删除服务端账号。本机 Bot 仍保留。')),
       error && h('p',{role:'alert'},problem(error)),
-      members && h(sharingMode?Sharing:profileMode?ServerAccount:libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button,openSharing:()=>openPanel('sharing'),openProfile:()=>openPanel('profile')}),
+      members && h(referralMode?Referrals:sharingMode?Sharing:profileMode?ServerAccount:libraryMode?ServerTemplates:orgMode?Organizations:Members,{key:data?.ticket||'empty',data,perform,busy,button,openReferral:()=>openPanel('referral'),openSharing:()=>openPanel('sharing'),openProfile:()=>openPanel('profile')}),
       data?.items && h(Board,{data,perform,busy,link}),
       data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),

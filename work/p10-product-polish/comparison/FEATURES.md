@@ -19,7 +19,7 @@
 | password-reset | M5 | 重设申请、过期与重用拒绝、旧会话失效已测。浏览器过期提示待核 | 部分 | ../team-auth/README.md |
 | onboarding | M1 | 首次进入、问卷、配置模型、创建首位成员、跳过后可继续 | 部分 | ../first-run/README.md |
 | invites | M5 | 共享空间预览、兑换、重复打开、过期与撤权已测。另测组织邀请与撤销，真实邮件待核 | 部分 | ../team-members/README.md |
-| referral | M7 | 复制推荐链接、跨账号归属、奖励只记一次 | 待核 | — |
+| referral | M7 | 复制链接、跨账号归属、取消与确认，模拟重复结算。真实回调与跨设备待核 | 部分 | ../team-referral/README.md |
 
 ## Chat list and Spaces
 

@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 21 轮检查[推荐链接](../team-referral/README.md)界面与主进程。Linux 使用独立 X 剪贴板及两个临时账号核对链接和推荐归属。Windows 仍需验证 WSLg 与系统剪贴板互通、复制权限拒绝、切换空间、取消和重新登录。
+
 第 20 轮新增共享设置入口及主进程模块自检。[Linux 回放](../team-consent/README.md)核对允许、拒绝、撤销和重置。Windows 真机需检查短窗口滚动、切换空间、取消及重启再登录后的状态。
 
 第 19 轮安装检查新增账号模块、设置面板、ZIP 依赖。Linux 空 HOME 已复跑[账号操作](../team-account/README.md)。Windows 仍需分别测试 WSL 私人目录和挂载盘的保存、取消和同名保护，全程使用独立测试账号。

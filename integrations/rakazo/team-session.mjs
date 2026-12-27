@@ -526,6 +526,14 @@ async function perform(state,req) {
   state.profile=null
   const sharing=state.sharing
   state.sharing=null
+  const referralState=state.referral
+  state.referral=null
+  if(req.op==='referral'){
+    state.library=state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {referral}=await import('./team-referral.mjs')
+    return referral(state,req,referralState,rpcFor,requireThat,text,navigation)
+  }
   if(req.op==='sharing'){
     state.library=state.org=state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()

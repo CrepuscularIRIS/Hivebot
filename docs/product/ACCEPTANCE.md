@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[组织推荐](../../work/p10-product-polish/team-referral/README.md) · DS-Bot 提供设置与空间选择。Hivebot 负责同源核对、复制与提交确认。推荐归属和奖励由 Rakazo 判定。Linux 临时账号及模拟结算有局部证据，真实支付、跨设备、Windows 与签收仍待核。
+
 [AI 数据共享](../../work/p10-product-polish/team-consent/README.md) · DS-Bot 提供设置和空间选择控件。Hivebot 展示接收方并复核授权。Rakazo 记录决定、判定语音权限。临时服务与 Linux 桌面有局部证据，外部投递、Windows 和独立验收待核。
 
 [服务端账号](../../work/p10-product-polish/team-account/README.md) · DS-Bot 提供设置和保存窗口，Hivebot 负责确认与本地 ZIP 校验，Rakazo 服务处理账号。临时 PostgreSQL 与两次 Linux 桌面实走 31 次原生点击，取消、改名、改密、退出其他会话、导出、删除合成账号及保留另一个账号通过。通行密钥使用合成记录，Windows、实际设备注册与独立签字待核。

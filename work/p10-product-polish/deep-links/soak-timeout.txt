@@ -1,0 +1,8 @@
+Attempt 2. Clean HOME startup, before first model selection.
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Node 24.24.0 Pstack True model=loopback fixture rounds 20
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+Theme ZIP hivebot-sand.zip sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+subprocess.TimeoutExpired: Command '[PosixPath('APP/dsbot'), '--remote-debugging-port=0', '--disable-gpu', '--mute-audio', '--lang=en-US']' timed out after 4 seconds
+subprocess.TimeoutExpired: Command '[PosixPath('APP/dsbot'), '--remote-debugging-port=0', '--disable-gpu', '--mute-audio', '--lang=en-US']' timed out after 8 seconds

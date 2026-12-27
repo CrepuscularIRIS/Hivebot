@@ -492,8 +492,31 @@ jobs:
             sudo apparmor_parser -a "$profile"
             trap 'sudo apparmor_parser -R "$profile"' EXIT
           fi
+          # Use the same isolated namespace probe as setup.sh. The runner can
+          # allow dsbot while denying network namespace setup to bubblewrap.
+          (
+            probe_desk() {
+              /usr/bin/bwrap --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 /usr/bin/true
+            }
+            if ! probe_desk; then
+              [[ "${{ runner.environment }}" == github-hosted && $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]
+              [[ $(realpath /usr/bin/bwrap) == /usr/bin/bwrap && $(stat -c %u:%a /usr/bin/bwrap) == 0:755 ]]
+              dpkg-query -S /usr/bin/bwrap | grep -Fx 'bubblewrap: /usr/bin/bwrap'
+              desk_profile="$RUNNER_TEMP/hivebot-bwrap.apparmor"
+              cat > "$desk_profile" <<'EOF'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile hivebot-bwrap-ci /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          EOF
+              sudo apparmor_parser -a "$desk_profile"
+              trap 'sudo apparmor_parser -R "$desk_profile"' EXIT
+              probe_desk
+            fi
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
+          )
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
-          "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/responses" --responses
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"

@@ -3881,3 +3881,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 22 轮 · [本机链接](p10-product-polish/deep-links/README.md)支持右键复制、粘贴、已有窗口及新空间确认，Git 与 ZIP 增加同名 Open-Link.cmd。保持 Local 3，Linux 空 HOME 跑通三次桌面启动、跨空间往返与草稿恢复，回环演示 104/100/100 秒。安装失败重试与回退仅模拟，Windows 真机待验。[上游清单](p10-product-polish/comparison/routes/README.md) 88 → 95，保留 board 后并集 96。20 轮回放、公开下载和 CI 结果按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。
 
 2026-12-27 · PR #164 第 22 轮复核 · a492afb29 的 [Windows CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52186973388/job/161377515939) 在打印新增清单时遇到非 UTF-8 控制台，改为 ASCII 统计后 cp1252 复跑通过。[本地首次回放](p10-product-polish/deep-links/soak-failed.txt)完成第 19 轮后 Target crashed，未通过。增加崩溃事件诊断并保留首个错误，未修改产品二进制或验收阈值。
+
+2026-12-27 · PR #164 第 22 轮复核 · [Windows 适配器复跑通过](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52187413382/job/161378924704)。[Linux 首轮 CI](p10-product-polish/deep-links/ci-first.txt)完成 20 轮，随后隔离桌面网络命名空间被拒。仅在托管 CI 子任务中增设 bubblewrap 探针和按需的临时 AppArmor 规则。本地[第二次退出超时](p10-product-polish/deep-links/soak-timeout.txt)，[第三次](p10-product-polish/deep-links/soak.txt)完成 20 轮并重启复核，80 次工具调用无重放，158.41 秒。仍需跟踪前两次异常。

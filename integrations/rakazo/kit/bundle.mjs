@@ -257,6 +257,20 @@ function choicesOf(name,expected){
 }
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
+const workList=await build({...common,entryPoints:['packages/core/src/bots/open-work-list.ts'],
+  platform:'neutral',format:'esm',target:'es2020',outfile:file('open-work-list.mjs')})
+const workSource=readFileSync('packages/adapters/src/runtime/context/scratchpad-context.ts','utf8')
+assert.ok(workSource.includes('function formatOpenItems('))
+const workKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "export * from './packages/adapters/src/tasks/scratchpad-tools.ts'",
+  "export {CreateScratchpadItemInput} from './packages/contracts/src/bots/scratchpad.ts'",
+  "import {byteLength,truncateUtf8} from './packages/core/src/primitives/utf8.ts'",
+  "import {escapePromptData} from './packages/contracts/src/text/prompt-data.ts'",
+  "import {scratchpadCompletedNote,SCRATCHPAD_CLOSING,SCRATCHPAD_CUT_HINT,SCRATCHPAD_PREAMBLE,scratchpadMoreItemsNote,scratchpadParkedNote} from './packages/adapters/src/runtime/context/scratchpad-context.prompt.ts'",
+  extract(workSource,'const MAX_SCRATCHPAD_CONTEXT_BYTES','type ScratchpadScope'),
+  workSource.slice(workSource.indexOf('function formatOpenItems(')),
+  "export {formatOpenItems,MAX_SCRATCHPAD_CONTEXT_BYTES,scratchpadCompletedNote,escapePromptData,truncateUtf8,byteLength}"
+].join('\n')},platform:'node',format:'esm',target:'node22',outfile:file('open-work.mjs')})
 const tickets=await build({...common,format:'esm',platform:'neutral',target:'es2020',outfile:file('tickets.mjs'),
   stdin:{loader:'ts',contents:[
     'export const statuses='+choicesOf('ticketStatuses',['todo','doing','review','blocked','done','closed']),
@@ -313,7 +327,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

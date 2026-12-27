@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == artifacts ]]; then
+  if [[ ${4:-} == open-work ]]; then
+    python -uB "$here/../open-work/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == artifacts ]]; then
     python -uB "$here/../artifacts/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == tickets ]]; then
     python -uB "$here/../tickets/replay.py" "$app" "$out" "${@:5}"

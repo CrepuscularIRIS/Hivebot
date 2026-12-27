@@ -442,6 +442,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         tickets.apply(source / 'ds-bot/src', change)
         import artifacts
         artifacts.apply(source / 'ds-bot/src', change)
+        import open_work
+        open_work.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript

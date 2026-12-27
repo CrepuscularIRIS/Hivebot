@@ -1,0 +1,21 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+CU left 134 198 ✅ Clicked at (134.0, 198.0) × 1 (delivery_mode=foreground).
+CU right 134 198 ✅ Clicked at (134.0, 198.0) × 1 (delivery_mode=foreground).
+CU left 245 518 ✅ Clicked at (245.0, 518.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1053 746 ✅ Clicked at (1053.0, 746.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 724 699 ✅ Clicked at (724.0, 699.0) × 1 (delivery_mode=foreground).
+CU left 1053 746 ✅ Clicked at (1053.0, 746.0) × 1 (delivery_mode=foreground).
+CU left 712 564 ✅ Clicked at (712.0, 564.0) × 1 (delivery_mode=foreground).
+CU left 380 564 ✅ Clicked at (380.0, 564.0) × 1 (delivery_mode=foreground).
+CU left 1056 622 ✅ Clicked at (1056.0, 622.0) × 1 (delivery_mode=foreground).
+CU left 380 564 ✅ Clicked at (380.0, 564.0) × 1 (delivery_mode=foreground).
+CU left 1046 564 ✅ Clicked at (1046.0, 564.0) × 1 (delivery_mode=foreground).
+CU left 1053 746 ✅ Clicked at (1053.0, 746.0) × 1 (delivery_mode=foreground).
+PASS restart kept 2 items with sharing off

@@ -1,0 +1,25 @@
+.hv-work .bt-la-sec-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hv-work .bt-la-sec-head h3{margin:0}
+.hv-work-toggle,.hv-work-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.hv-work-toggle{border:0;background:transparent;font:inherit;color:inherit;cursor:pointer;padding:4px 0}
+.hv-work-toggle span{font-variant-numeric:tabular-nums;color:var(--bt-ink-2)}
+.hv-work-toggle svg{transition:transform .17s ease}
+.hv-work-toggle[aria-expanded=true] svg{transform:rotate(-180deg)}
+.hv-work-inner{padding:8px 14px 14px;font-size:13px;color:var(--bt-ink);line-height:1.5;overflow-wrap:anywhere}
+.hv-work-actions{justify-content:flex-end}
+.hv-work-actions .bt-send{width:auto;padding:0 16px}
+.hv-work-line{display:flex;gap:5px;align-items:flex-start;padding:7px 5px;border-radius:9px;transition:background-color .15s}
+.hv-work-line:hover,.hv-work-editor,.hv-work-confirm{background:var(--bt-hover)}
+.hv-work-editor,.hv-work-confirm{display:grid;gap:10px;margin-bottom:6px;padding:12px;border-radius:12px}
+.hv-work-editor .bt-input{min-width:0;width:100%;box-sizing:border-box;font:inherit}
+.hv-work-editor textarea.bt-input{resize:vertical;min-height:70px}
+.hv-work-line .bt-icon-btn{width:26px;height:26px}
+.hv-work-copy{min-width:0;flex:1;padding:3px 3px 0}
+.hv-work-copy details>div{white-space:pre-wrap;user-select:text;color:var(--bt-ink-2);padding:5px 0}
+.hv-work-copy summary{cursor:pointer}
+.hv-work-line[data-status=parked] .hv-work-copy,.hv-work-line[data-status=done] .hv-work-copy{color:var(--bt-ink-2)}
+.hv-work-check{display:grid;place-items:center;flex:none;width:16px;height:16px;padding:0;border-radius:5px;background:transparent;border:1px solid var(--bt-ink-3);cursor:pointer;margin:5px 2px 0;color:white}
+.hv-work-check[aria-checked=true]{border-color:var(--bt-accent);background:var(--bt-accent)}
+.hv-work-check svg{width:14px;height:14px}
+.hv-work [role=alert]{padding:8px 14px;color:var(--bt-danger);font-size:13px}
+@media(prefers-reduced-motion:reduce){.hv-work-toggle svg,.hv-work-line{transition:none}}

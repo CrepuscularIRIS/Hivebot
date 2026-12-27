@@ -2,6 +2,7 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [重复打开和图形故障恢复](work/p10-product-polish/desktop-recovery/README.md)已通过 Linux 隔离桌面测试。再次启动可唤回最小化窗口，连续 GPU 崩溃后启动器可自动尝试一次软件渲染。
 - 沿用 DS-Bot 0.4.15 与 DSH 0.3.0-rc.5。新增[空间隔离和用量筛选](work/p10-product-polish/comparison/TRIAGE.md)、[团队工作台](work/p10-product-polish/team-board/README.md)及[浏览器分享](work/p10-product-polish/share-in/README.md)。
 - 同版本更新会比较源码标识。修正 Windows Git 检出后 Bash 脚本换行问题。升级前退出并备份，按[安装与回滚](work/p10-product-polish/windows-local/START-HERE.md)核对来源。
 - [三遍演示](work/p10-product-polish/demo-local/mvp1-demo-script.md)采用测试模型。[剩余验收条件](work/p10-product-polish/classroom/mvp1-patch-list.md)包括真实双平台独立安装、五模型派工、审查与签字。

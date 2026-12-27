@@ -8,7 +8,7 @@ P0 阻止正式发布。P1 影响主要使用流程。P2 影响演示或理解�
 | P0-02 | [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 未闭环 | 补齐 Agent 意见、逐条人工裁决、修复提交、复查与分发文件许可清单 | 待审 | — |
 | P1-01 | Windows 风格检出后运行 quiet-replay/run.sh，Bash 无法识别 pipefail | ce9d518ec 固定换行，[回归](../windows-local/checkout-eol.txt) | 本地复测通过 | — |
 | P1-02 | 在 [分享用例](../share-in/README.md)中尝试跨空间收件、冷启动 | 接通系统入口、权限检查和未完成队列，补取消和恢复 | 当前为手动导入 | — |
-| P1-03 | [上游新增退出处理](../comparison/routes/README.md) | 对照二次启动、更新与连续 GPU 故障，保留当前审批 | 待核 | — |
+| P1-03 | [上游新增退出处理](../comparison/routes/README.md) | [窗口恢复与 GPU 实测](../desktop-recovery/README.md)，运行期间更新被拒绝 | Linux 局部通过，WSLg 实机待核 | — |
 | P1-04 | 按角色配置模型后缺少同版本真实端到端记录 | 自备密钥逐路测试工具，另测未知任务的 Pstack 派工、记忆作用域和恢复 | 待验 | — |
 | P2-01 | 旧文档可能让新用户误装 SuperAgent | 区分当前入口与历史章节 | 待外组复读 | — |
 

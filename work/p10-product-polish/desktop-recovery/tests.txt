@@ -1,0 +1,41 @@
+Hivebot: restarting this build will use software rendering.
+Hivebot: using software rendering after repeated GPU failures.
+Hivebot: using software rendering after repeated GPU failures.
+Hivebot: using software rendering after repeated GPU failures.
+✔ only three unexpected GPU exits within 15s arm the next boot (4.911031ms)
+✔ a fatal Chromium signal applies to the immediate recovery and following boot (1.281066ms)
+✔ corrupted or unsafe state cannot overwrite a linked file (2.836716ms)
+✔ a private per-profile socket only acknowledges an activation, and reports shutdown (9.921119ms)
+✔ never replace a non-socket or use a public activation directory (0.99154ms)
+✔ requires a trusted live frame and a known registry ID (1.809525ms)
+✔ switch reconfirms idleness and commits only once (1.476012ms)
+✔ busy, read-only, unknown or lost host invalidates the switch (0.449579ms)
+✔ confirmation bound to space, host, attempt, frame and deadline even during second probe (0.479364ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 111.528236
+test_fatal_requires_native_pid_diagnostic_and_crash_signal (__main__.Exit.test_fatal_requires_native_pid_diagnostic_and_crash_signal) ... ok
+test_busy_install_cross_profile_and_mutations_never_focus (__main__.Launch.test_busy_install_cross_profile_and_mutations_never_focus) ... ok
+test_open_is_one_way_and_never_releases_the_primary (__main__.Launch.test_open_is_one_way_and_never_releases_the_primary) ... ok
+test_public_or_linked_directory_never_connects (__main__.Launch.test_public_or_linked_directory_never_connects) ... ok
+test_shutdown_handoff_exclusively_acquires_the_same_lock (__main__.Launch.test_shutdown_handoff_exclusively_acquires_the_same_lock) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.207s
+
+OK
+test_bad_paths (__main__.Registry.test_bad_paths) ... ok
+test_names (__main__.Registry.test_names) ... ok
+test_protection (__main__.Registry.test_protection) ... ok
+test_retry_and_lock (__main__.Registry.test_retry_and_lock) ... ok
+test_revealed_before_activation (__main__.Registry.test_revealed_before_activation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.080s
+
+OK

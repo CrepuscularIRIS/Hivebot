@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+AC-5 · [启动与图形恢复](../../work/p10-product-polish/desktop-recovery/README.md)已覆盖 Linux 的最小化后重开、GPU 连续退出、致命异常后一次自动恢复及草稿保留。运行中拒绝升级、回滚与密钥变更。Windows WSLg 仍待实机复测。
+
 [课堂验收表](../../work/p10-product-polish/classroom/mvp1-acceptance.md)供另一组填写第 6 节，当前尚未签收。
 
 [Windows Git 换行预检](../../work/p10-product-polish/windows-local/TEST.md)保留双击入口的 CRLF，复查 Bash 脚本和证据的原始字节。Linux 模拟检出通过，真机待验。

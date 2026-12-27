@@ -11,8 +11,23 @@ kit=$(cd "$(dirname "$0")/../.." && pwd)
 root="$HOME/.local/share/hivebot-win"
 mkdir -p "$root/releases"
 cd "$root"
-exec 9>.lock
-flock -w 3 9 || die 'Close Hivebot or wait for setup to finish.'
+[[ ! -L .lock && ( ! -e .lock || -f .lock ) ]] || die 'Unsafe installation lock.'
+exec 9<>.lock
+[[ -f /proc/self/fd/9 && $(stat -Lc '%u:%h' /proc/self/fd/9) == "$EUID:1" ]] || die 'Unsafe installation lock.'
+if ! flock -n 9; then
+  result=0
+  python3 -IB "$kit/integrations/windows/wake.py" "$mode" || result=$?
+  case "$result" in
+    0) flock -n 9 || die 'Another launch won the lock.' ;;
+    20) echo 'Opened the running Hivebot window.'; exit 0 ;;
+    *) die 'Close the other Hivebot profile or wait for setup or shutdown to finish.' ;;
+  esac
+fi
+if [[ "$mode" == start || "$mode" == preview ]]; then
+  echo starting >/proc/self/fd/9
+else
+  echo busy >/proc/self/fd/9
+fi
 scratch=
 partial=
 cleanup(){
@@ -151,4 +166,9 @@ if [[ "$mode" == preview && ! -f preview/.hive-ready ]]; then
   partial=
 fi
 if [[ "$mode" == keys && ! -f team/.hive-ready ]]; then die 'Run Install-Hivebot.cmd and choose T first.'; fi
+if [[ "$mode" == preview ]]; then
+  echo 'desktop preview' >/proc/self/fd/9
+elif [[ "$mode" != keys ]]; then
+  echo 'desktop team' >/proc/self/fd/9
+fi
 /bin/bash "$root/current/launch/run.sh" "$mode"

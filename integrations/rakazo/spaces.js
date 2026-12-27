@@ -95,6 +95,9 @@ export function SpacePicker({readOnly}) {
         button(action,()=>form('create'),PlusIcon)},
       h('div',{className:'hv-spaces-content'},
         h('p',null,hint),
+        !edit && globalThis.dsBotApp?.softwareGraphics ? h('p',{role:'status',className:'bt-set-hint'},
+          l('Graphics recovery · This space is using software rendering after a GPU failure. A new build or kernel will retry hardware acceleration.',
+            '图形恢复 · GPU 异常后，此空间已启用软件渲染。更换构建或更新系统内核后会重试硬件加速。')) : null,
         error?h('div',{role:'alert',className:'bt-error'},problem(error)):null,
         manage ? h('input',{autoFocus:true,className:'bt-input',value:name,'aria-label':l('Space name','空间名称'),
           disabled,onChange:e=>setName(e.target.value),onKeyDown:e=>{

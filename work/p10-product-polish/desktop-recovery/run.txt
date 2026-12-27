@@ -1,0 +1,18 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Optional UI assets added: 3
+PASS managed preview, first paint, private space
+PASS repeat launch restored the same minimized window and Electron PID
+PASS update, rollback and key changes refused while open
+127.0.0.1 - - [27/Dec/2026 13:30:37] "POST /v1/chat/completions HTTP/1.1" 200 -
+GPU test child 1 terminated 0.48 s
+GPU test child 2 terminated 1.21 s
+GPU test child 3 terminated 1.94 s
+PASS private graphics fallback recorded 0.4.15
+PASS native GPU fatal error led to one automatic restart
+PASS automatic recovery GPU compositing disabled_software
+PASS draft survived three GPU faults
+PASS graphics recovery visible in native spaces dialog
+Relaunch requested while launcher is draining: True
+PASS next start used software rendering, GPU compositing disabled_software
+PASS original Chief and draft after manual relaunch
+PASS final quit stopped the managed desktop and removed the socket

@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+[启动和图形故障实测](../desktop-recovery/README.md)使用 Linux 私有显示和受管预览空间。Windows 验收另需检查最小化后再次启动、退出时立即启动、更新互斥、任务栏与 WSLg 图形恢复。
+
 [本版构建、桌面、通知与升级验证](../local-3/README.md) · [本版安装包哈希](SHA256SUMS) · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163)
 
 ## 集成分支 Windows 预检 · 2026-12-27

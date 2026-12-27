@@ -16,13 +16,23 @@ import { HiveTabs,"""),
 
 
 def install(src, change):
-    for file in ('hive_spaces.py','spaces.mjs'):
+    for file in ('hive_spaces.py','spaces.mjs','desktop-recovery.mjs'):
         shutil.copy(HERE/file,src)
     change(src/'main.mjs',
-           ("import { serverControls }", """import { managedSpace, spaceReady, spaceControls, switchOnQuit } from './spaces.mjs'
+           ("import { serverControls }", """import { guardGraphics } from './desktop-recovery.mjs'
+import { managedSpace, spaceReady, spaceControls, switchOnQuit, registerSpaceOpen } from './spaces.mjs'
 import { serverControls }"""),
+           ("const frameFile = join(app.getPath('userData')", """const hiveSoftwareGraphics = process.platform === 'linux' && process.env.DS_BOT_SHELL_DATA && guardGraphics(app)
+const frameFile = join(app.getPath('userData')"""),
+           ("  app.on('second-instance', (_event, _argv, _cwd, additionalData) => {", """  registerSpaceOpen(app, () => {
+    if (shell.isSessionEnding() || shell.isQuitting() || relaunching || stopping) return false
+    if (!startWindow.focus()) shell.open()
+    return true
+  })
+  app.on('second-instance', (_event, _argv, _cwd, additionalData) => {"""),
            ("onRevealed: () => { hiveDraftTransfer=undefined;", "onRevealed: () => { spaceReady();hiveDraftTransfer=undefined;"),
            ("...(hiveOldPort && hiveDraftTransfer ?", """...(managedSpace ? ['--hive-spaces'] : []),
+        ...(managedSpace && hiveSoftwareGraphics ? ['--hive-software-graphics'] : []),
         ...(hiveOldPort && hiveDraftTransfer ?"""),
            ("""  ipcMain.handle('hive:server',serverControls({
     current(event){""","""  function hiveActiveWindow(event){"""),
@@ -36,5 +46,6 @@ import { serverControls }"""),
     current:hiveActiveWindow,"""))
     change(src/'preload.cjs',
            ("          localDesk: request =>", """          ...(process.argv.includes('--hive-spaces') && process.isMainFrame ?
-            {spaces:request=>ipcRenderer.invoke('hive:spaces',request)}:{}),
+            {spaces:request=>ipcRenderer.invoke('hive:spaces',request),
+             softwareGraphics:process.argv.includes('--hive-software-graphics')}:{}),
           localDesk: request =>"""))

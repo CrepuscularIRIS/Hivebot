@@ -1,5 +1,7 @@
 # Hivebot
 
+[恢复最小化的窗口与图形故障处理](work/p10-product-polish/desktop-recovery/README.md)　集成版双击原启动入口可唤回同一窗口。GPU 异常后，点左上角空间名查看软件渲染提示。已在 Linux 隔离桌面验证，Windows 实机待验。
+
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
 [分享到会话](work/p10-product-polish/share-in/README.md)　在集成版侧栏点 **＋ → 分享到会话**，粘贴文字或添加文件，选择 Bot 或群聊。新内容会追加到原草稿，发送前可以核对。可选浏览器扩展支持保存选中文字和链接。

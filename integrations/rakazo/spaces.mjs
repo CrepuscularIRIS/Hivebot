@@ -4,6 +4,7 @@ import { writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { probeServer } from './local-server.mjs'
+import { listenForOpen } from './desktop-recovery.mjs'
 
 const session = process.env.HIVE_SPACE_SESSION
 const id = process.env.HIVE_SPACE_ID
@@ -12,6 +13,12 @@ const base = process.env.HIVE_SPACE_BASE
 for (const key of ['HIVE_SPACE_ID','HIVE_SPACE_BASE','HIVE_SPACE_SESSION']) delete process.env[key]
 export const managedSpace = /^\/tmp\/hive-switch-[\w-]+$/.test(session || '') &&
   /^(main|[0-9a-f]{16})$/.test(id || '')
+
+export function registerSpaceOpen(app, activate) {
+  if (!managedSpace) return
+  const server = listenForOpen(base, activate)
+  if (server) app.once('quit',()=>server.close())
+}
 
 export function spaceReady() {
   if (managedSpace) {

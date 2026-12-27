@@ -1,8 +1,10 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 9 轮沿用 Local 3 回归基线。新增[启动与图形恢复](desktop-recovery/README.md)。实测不加禁用 GPU 的启动参数，测试显示器为 Xvfb，窗口管理器为 Fluxbox。Linux 内核与 WSLg 驱动分别核验。
+
 [第 12 周交叉验收](classroom/README.md)沿用 Local 3。自测与外组判定分别记录。正式发布前仍需完成未决项。
 
-[集成版三遍复跑](demo-local/mvp1-demo-script.md)和[Windows Git 换行](windows-local/TEST.md)补测完成。上游 [fcdef28 退出与 GPU 恢复差异](comparison/routes/README.md)列为待验，固定基线不变。
+[集成版三遍复跑](demo-local/mvp1-demo-script.md)和[Windows Git 换行](windows-local/TEST.md)补测完成。上游 [fcdef28 退出与 GPU 恢复差异](comparison/routes/README.md)已补 Linux 实测，WSLg 和 Windows 更新仍待验，固定基线不变。
 
 2026-12-27 · 维持 Local 3。新增[本地分享和浏览器入口](share-in/README.md)，后续需核对系统分享、跨空间和移动端。[两版路由](comparison/routes/README.md)与[上轮三遍演示](demo-local/dc96b9bb2/README.md)分别留证。
 

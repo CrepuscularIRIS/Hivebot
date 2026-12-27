@@ -124,12 +124,23 @@ for line in (creation / "routes.tsv").read_text(encoding="utf8").splitlines()[1:
     mapped_creation.add(name)
 require(mapped_creation == creation_ops, "incomplete creation mapping")
 print("creation RPCs tracked", len(mapped_creation), "including spaces and templates")
+retry = base.parent / "failed-run"
+retry_ops = {'threads.retry', 'threads.send'}
+mapped_retry = set()
+for line in (retry / "routes.tsv").read_text(encoding="utf8").splitlines()[1:]:
+    name, local, proof, remaining = line.split("\t")
+    require(name in ops and name in retry_ops and name not in mapped_retry and local and remaining,
+            "bad bot retry mapping " + name)
+    require(proof == "-" if local == "待核" else (retry / proof).is_file(), "missing retry evidence " + name)
+    mapped_retry.add(name)
+require(mapped_retry == retry_ops, "incomplete retry mapping")
+print("retry RPCs tracked", len(mapped_retry), "including superseding user input")
 prefixes = Counter(op.partition('.')[0] for op in ops)
 domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', r[0])}
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md'):
+for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

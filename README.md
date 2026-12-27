@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与创建 Bot](work/p10-product-polish/new-bot/README.md)。点「＋」新建成员，或直接请 Chief 帮你创建。右键预览可下载头像。新成员会优先使用团队里少见的形象和颜色。
+**Linux 当前试用版**　[安装与恢复失败回复](work/p10-product-polish/failed-run/README.md)。遇到密钥错误，先在原卡片里更新自己的密钥。看到「重试」时可以原地继续。若 Bot 已经调用工具，请先核对结果，避免重复执行。
+
+[创建 Bot](work/p10-product-polish/new-bot/README.md)。点「＋」新建成员，或直接请 Chief 帮你创建。右键预览可下载头像。新成员会优先使用团队里少见的形象和颜色。
 
 [聊天提问卡](work/p10-product-polish/chat-asks/README.md)。多选题可以勾选几项再补充「其他答案」。关闭旧问题或表单的请求即使迟到，也不会关闭新卡片。应用权限仍由 DS-Bot 单独询问。
 

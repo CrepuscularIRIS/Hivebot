@@ -3797,3 +3797,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 ## 2026-12-27 · Hivebot 接入已有 Pstack 团队
 
 [分工与回退](p10-product-polish/live-team/README.md) · [脱敏验证记录](p10-product-polish/live-team/tests.txt)。Linux 上复用现有两群，8 个成员增加到 9 个，保留已有会话模型选择和 Build 授权。重启后确认宿主、隔离显示和数据目录。六条供应商路由以模拟请求验证，未调用真实厂商。Windows 原生操作待验。
+
+## 2026-12-27 · Pstack 自主分工与持续学习
+
+[分工实走与截图](p10-product-polish/dispatch/README.md)。独立测试群两轮共 5 个阶段、6 张有回报的任务卡。修正 Hive Desk 标注附件、MiniMax 套餐错误分类和群记忆写入边界。M4 独立直连受套餐限制，Plan 在第二轮代办，Verify 复核。日用实例重启核对通过。

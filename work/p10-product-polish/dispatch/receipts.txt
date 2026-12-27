@@ -1,0 +1,19 @@
+PASS stage 1 Plan, Scout
+PASS stage 2 Build 1
+PASS stage 3 Verify
+PASS cards 4 Pstack goal seconds 531
+PASS single group entry, control group negative
+usage opencode-go hy4-flash 2 147
+usage team-ds deepseek-v4.1-flash 32 39351
+usage team-ds-scout deepseek-v4.1-flash 4 3610
+usage team-glm glm-5.4 7 11219
+usage team-kimi k3.1-pro 4 4559
+usage team-m4 MiniMax-M4 1 0
+PASS stage 1 Plan
+PASS stage 2 Verify
+PASS cards 2 Pstack goal seconds 101
+PASS single group entry, control group negative
+usage opencode-go hy4-flash 2 461
+usage team-ds deepseek-v4.1-flash 25 9772
+usage team-kimi k3.1-pro 4 1221
+usage team-m4 MiniMax-M4 1 0

@@ -109,7 +109,7 @@ export async function local(sender, req) {
     if(await realpath(root)!==root)return {error:'directory'}
     const name='Screen-'+randomUUID().slice(0,8)+'.png'
     await writeFile(join(root,name),Buffer.from(frame.png,'base64'),{flag:'wx',mode:0o600})
-    return {name,path:join(root,name)}
+    return {name,path:join(root,name),...(req.mark ? {png:frame.png} : {})}
   }
   if(!held)return {error:'expired'}
   if(!['click','key','drag','scroll','text'].includes(op))return {error:'invalid'}

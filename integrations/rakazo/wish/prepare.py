@@ -49,12 +49,13 @@ def merge(old, new, wish, out):
         tools = replace_once(tools,needle,edit)
     tools = "import { projectBuilds } from './project-builds.mjs'\n"+tools
     adapter = exact(new/lib/'index.js','ed9e91ce1ee502cf9838a6ccd9dc718fe9ec46b49d99eeb3134135e14b19e83d')
-    adapter = "import {directRoute, orderedStream} from './direct-keys.mjs'\n"+adapter
+    adapter = "import {withQuota} from './m4-quota.mjs'\nimport {directRoute, orderedStream} from './direct-keys.mjs'\n"+adapter
     adapter = replace_once(adapter, 'async *streamWithSnapshot(options, snapshot) {', """async *streamWithSnapshot(options, snapshot) {
         const profile = this.profileOf(snapshot, options.provider)
         const model = this.modelOf(snapshot, options.provider, options.model)
         const pool = directRoute(options.provider, model, profile.apiKeyEnv)
-        yield* orderedStream(pool, options.signal, ref => this.teamAttempt(options, snapshot, ref))
+        const stream = orderedStream(pool, options.signal, ref => this.teamAttempt(options, snapshot, ref))
+        yield* (pool && options.provider === 'team-m4' ? withQuota(stream) : stream)
     }
     async *teamAttempt(options, snapshot, ref) {""")
     adapter = replace_once(adapter,'this.config.resolveApiKey(options.provider, profile);',
@@ -65,6 +66,20 @@ def merge(old, new, wish, out):
     direct = replace_once(direct,'  const route = Object.hasOwn',"""  if (provider === 'opencode-go' && model.id === 'hy4-flash' && model.baseUrl === ds[0] && ref === 'TEAM_DS_API_KEY')
     return directRoute('team-ds', {id:ds[1],baseUrl:ds[0]},ref)
   const route = Object.hasOwn""")
+    groups = exact(new/host/'groups.js','97fd47a1d7f8fa64a4ededec9c4ff7c29838e5bec0a7625f90aa7b54868add69')
+    groups = """import {projectNotice} from './pstack-policy.mjs'
+import {expertQuota} from '../../../@deepseek-ai/dsh-llm-pi-ai/lib/m4-quota.mjs'
+""" + replace_once(groups, "const noticeText = room.notice ?? ''",
+                   "const noticeText = projectNotice(rt, room, member, expertQuota())")
+    memory = exact(new/host/'memory.js','faafacba64330ca31362162c4a20c66837092b81e3db4c87123e15d946614902')
+    memory = "import {memoryGuard} from './pstack-policy.mjs'\n" + replace_once(memory,
+        'const denied = writeDenied(scope, caller.bot.id)',
+        'const denied = memoryGuard(rt, caller, scope) ?? writeDenied(scope, caller.bot.id)')
+    review = exact(new/host/'memory-review.js','80bca5593d7cebb03d008cba60a9456c4ad7bc9f93f8f3f6009e561e7e4dbaf7')
+    review = "import {reviewRule} from './pstack-policy.mjs'\n" + replace_once(review,
+        ' }), mask?.(request) ?? request, tag, signal, shotOptions)',
+        ' }) + reviewRule(rt, home), mask?.(request) ?? request, tag, signal, shotOptions)')
+    here = Path(__file__).parent
     if out.exists() or out.is_relative_to(new) or out.is_relative_to(old):
         raise ValueError('Use a new, independent installation directory')
     # All changed files are replaced by rename, never edited through a shared inode.
@@ -72,6 +87,9 @@ def merge(old, new, wish, out):
     shutil.copytree(new,out,symlinks=True,copy_function=os.link)
     out.chmod(0o700)
     for path, text in [(host/'tools.js',tools),(host/'project-builds.mjs',grants),
+                       (host/'groups.js',groups),(host/'memory.js',memory),(host/'memory-review.js',review),
+                       (host/'pstack-policy.mjs',(here/'pstack-policy.mjs').read_text()),
+                       (lib/'m4-quota.mjs',(here/'m4-quota.mjs').read_text()),
                        (lib/'index.js',adapter),(lib/'direct-keys.mjs',direct)]:
         if not (out/path).resolve().is_relative_to(out):
             raise ValueError('Unexpected external link')

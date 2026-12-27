@@ -1,0 +1,4 @@
+PASS pinned Rakazo Unicode search, descriptions, calendar week, today and type
+PASS scoped snapshots, dedup, restore, stale writes, archived bots/groups, read-only, lease loss, private, file race, size, atomic delete, symlink
+PASS scoped snapshots, dedup, restore, stale writes, archived bots/groups, read-only, lease loss, private, file race, size, atomic delete, symlink
+PASS installed artifact dispatcher: phone, page, non-desktop and read-only refused

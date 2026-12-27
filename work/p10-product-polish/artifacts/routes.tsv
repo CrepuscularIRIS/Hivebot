@@ -1,0 +1,10 @@
+公开操作	本机对应路径	证据	待核
+artifacts.list	已存文件按成员筛选	main.txt	指定 Bot 直接进入、权限和跨端数据
+artifacts.listSpace	当前桌面可见的成员文件，按版本组取最新并搜索	main.txt	空间权限、用户上传、分页游标和远程刷新
+artifacts.listVersions	按会话及文件名成组，历史可切换，可对比和追加还原	compare.png	上游 familyId 与跨消息、多端归并规则
+artifacts.create	显式读取 DS-Bot 交付文件当前字节并保存本地快照	checks.txt	通用上传、客户端 nonce、线程迁移拒绝与服务端创建
+artifacts.get	从聊天交付卡按会话、事件、文件序号定位本机已存副本	main.txt	跨线程授权、云附件和服务端只读策略
+artifacts.getById	从动态按版本 ID 读取，验证成员和群仍可见	checks.txt	跨设备访问控制和失效通知
+artifacts.markUp	聊天图片标注沿用已有本地副本流程	../image-markup/README.md	版本库内标注、云同步、服务端关联原图
+artifacts.remove	确认后删除一个本地文件的全部版本	media.txt	服务端单版本删除语义及其他终端失效
+artifacts.removeMany	单事务删除所选文件的全部版本，旧请求整体拒绝	main.txt	云端逐项只读拒绝清单和部分成功反馈

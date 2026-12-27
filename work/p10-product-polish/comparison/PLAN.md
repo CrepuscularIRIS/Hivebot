@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M3 · [文件版本与本地图库](../artifacts/README.md)**　Linux 试用版 hivebot-artifacts-v2。沿用 #143 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。88 项中 51 项部分覆盖、37 项待核。按[9 条 artifacts 操作](../artifacts/routes.tsv)区分本机实测与远程缺口。550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作保持单列。
+
 **M3、M4 · [群任务看板与实验开关](../tickets/README.md)**　Linux 试用版 hivebot-tickets-v4。沿用 #142 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f。88 项中 50 项部分覆盖、38 项待核。固定上游 Exact 的[七项 tickets 操作](../tickets/routes.tsv)单列，未计入 packages/contracts 的 550 条公开 RPC。服务端未随当前公开契约交付，先接本地群任务，保留独立后台工作、跨设备与云权限验收。
 
 **M1、M5 · [团队待答与会话登录](../team-asks/README.md)**　Linux 试用版 hivebot-team-asks-v2。沿用 #141 的 DS-Bot 0.4.15 e818174f、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f。团队待答显式登录独立的回环测试服务。88 项中 48 项部分覆盖、40 项待核。[读写两条 RPC](../team-asks/routes.tsv)已用测试服务走查，正式服务、平台账号和 Windows 待验。
@@ -158,7 +160,7 @@
 | 16 子代理 | 部分 | M1/M4 串并行、父会话继续、取消、迟到结果只归正确任务 |
 | 17 真实模型操控 | 待验 | M2 用接收方模型完成非浏览器任务，录制人工接管期间拒绝与交回后新帧 |
 | 18 私有电脑 | 未实现 | M2 两个私有桌面和一个显式共享桌面交叉读写、回收与重建 |
-| 19 版本 | 未实现 | M3 文件和页面比较、冲突恢复、历史可追溯 |
+| 19 版本 | 部分 | M3 [本地文件对比和追加恢复](../artifacts/README.md)已实测，继续核对页面比较、跨设备冲突和历史归属 |
 | 20 Windows 与宿主 | 待验 | M2/M8 Linux 专用显示器不证明宿主能力。分别验证显式授权、收回及 Windows 实机操作 |
 
 ## 接口归属与补查

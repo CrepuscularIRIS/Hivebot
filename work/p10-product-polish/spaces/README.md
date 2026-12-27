@@ -1,5 +1,7 @@
 # 本机空间 · Linux 桌面实测
 
+本页只记录本地空间。共享空间的邀请、成员管理和规则查看见[双账号联测](../team-members/README.md)。
+
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [验收表](../comparison/FEATURES.md)中的 switch-space、spaces-manage 均为部分验证。
 
 ## 使用与恢复

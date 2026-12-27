@@ -88,13 +88,15 @@ def desktop(pw, home, run, *, nested=None):
                                  '--mute-audio', '--lang=en-US'], cwd=home, env=env, stdout=output, stderr=output)
     browser = None
     try:
+        started = time.monotonic()
         for _ in range(200):
             match = re.search(r'DevTools listening on (ws://127.0.0.1:\d+/devtools/browser/[\w-]+)',
                               log.read_text(errors='replace'))
             if match:
                 break
             time.sleep(.1)
-        assert match, 'No isolated Electron endpoint'
+        assert match, f'No isolated Electron endpoint after {time.monotonic()-started:.1f}s, exit={proc.poll()}'
+        endpoint = time.monotonic()
         browser = pw.chromium.connect_over_cdp(match[1])
         cdp = browser.new_browser_cdp_session()
         for _ in range(300):
@@ -103,7 +105,11 @@ def desktop(pw, home, run, *, nested=None):
             if pages:
                 break
             time.sleep(.1)
-        assert pages, 'Team window missing'
+        if not pages:
+            # No window titles, URLs, logs or CDP endpoints in public CI output.
+            counts = [len(ctx.pages) for ctx in browser.contexts]
+            raise AssertionError(f'Team window missing, exit={proc.poll()}, pages per context={counts}, '
+                                 f'endpoint after {endpoint-started:.1f}s, waited {time.monotonic()-endpoint:.1f}s')
         page = pages[0]
         page.set_default_timeout(7000)
         page.locator('.bt-side').wait_for()

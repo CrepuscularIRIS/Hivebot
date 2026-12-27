@@ -18,7 +18,7 @@
 | sign-up | M5 | 注册、重复账号、验证后首次进入 | 待核 | — |
 | password-reset | M5 | 重设链接过期提示、重设后旧会话处理 | 待核 | — |
 | onboarding | M1 | 首次进入、问卷、配置模型、创建首位成员、跳过后可继续 | 部分 | ../first-run/README.md |
-| invites | M5 | 接受邀请、兑换、重复使用和过期提示 | 待核 | — |
+| invites | M5 | 共享空间预览、兑换、重复打开、过期与撤权已测。组织邀请与邮件待核 | 部分 | ../team-members/README.md |
 | referral | M7 | 复制推荐链接、跨账号归属、奖励只记一次 | 待核 | — |
 
 ## Chat list and Spaces
@@ -129,7 +129,7 @@
 |---|---|---|---|---|
 | account | M5 | 名称、密码、通行密钥、导出、自助删除前核对 | 待核 | — |
 | preferences | M1 | 主题、语言、减少动效、聊天偏好重启保持。已验本机链接开关与站点，账号同步待核 | 部分 | ../chat-links/README.md |
-| space-settings | M5 | 成员权限、覆盖规则、移除后访问被拒 | 待核 | — |
+| space-settings | M5 | 成员权限、规则与覆盖来源只读、移除后访问被拒。策略写入和跨端待核 | 部分 | ../team-members/README.md |
 | models | M1 | 仅用接收方凭据，配置、测试、切换、清除与重启 | 部分 | ../chat-model/README.md |
 | memory | M4 | 查看、分区增改、搜索、删除撤销、字符预算与 Markdown 导出。隐私 Bot 待审建议可编辑、批准、拒绝。多人空间、外部服务、远端文档待核 | 部分 | ../memory-review/README.md |
 | approvals | M1 | 最小权限、准确显示审批、撤权即时生效、[过期请求与重启](../chat-asks/README.md)不提权 | 部分 | ../agent-cu/README.md |

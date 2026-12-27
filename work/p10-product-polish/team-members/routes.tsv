@@ -1,0 +1,7 @@
+operation	local	proof	remaining
+spacePolicy.get	读取当前空间的模型、建 Bot 与工具限制，区分受限和无限制	postgres.txt	托管服务和工具明细
+spacePolicy.save	待核	-	所有者完整策略写入、并发冲突和回退
+spaceSettings.overrides	读取模型、语音、确认和凭据设置的来源，未取凭据值	postgres.txt	非空覆盖值另见模拟界面，生产账号待核
+spaceSettings.setOverride	待核	-	逐项创建和取消副本，避免误删
+spaceSettings.browser	待核	-	服务端空间的浏览器选择
+spaceSettings.setBrowser	待核	-	浏览器切换后路由生效

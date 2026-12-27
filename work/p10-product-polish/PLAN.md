@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 13 轮沿用 Local 3 冻结基线。新增[共享空间、邀请和权限](team-members/README.md)。兼容性对照单独使用 Rakazo 13e476f、PostgreSQL 16.16 和合成账号。产品仍构建于 ed5775f。下一步核验组织邀请、策略写入与跨端撤权。
+
 2026-12-27 · 第 12 轮 Linux 基线不变。[网关显示和复制测试](gateway-privacy/README.md)覆盖不连接 Hive Desk 的聊天窗口，原有隔离桌面测试继续独立运行。
 
 2026-12-27 · 第 11 轮沿用 Linux 基线，补测[网关超时与响应体冲突](gateway-status/README.md)和[旧检出的换行](windows-local/TEST.md)。

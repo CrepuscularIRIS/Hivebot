@@ -2,8 +2,8 @@
 # Use separate, trusted source trees. NODE_PATH should contain TypeScript.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
-prev=6e903f56568364c10c73b846440f2476b17683dc
-next=fcdef2835cbf3aa2481590c3e8e07edf5df28f21
+prev=${PREV:-6e903f56568364c10c73b846440f2476b17683dc}
+next=${NEXT:-fcdef2835cbf3aa2481590c3e8e07edf5df28f21}
 out=$(mktemp -d)
 trap 'rm -r -- "$out"' EXIT
 cp "$here/../../rakazo/contracts.cjs" "$out/"

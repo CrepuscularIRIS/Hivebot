@@ -7,6 +7,7 @@ HERE = Path(__file__).resolve().parent
 
 def apply(client, change):
     shutil.copy(HERE / 'team-asks.js', client)
+    shutil.copy(HERE / 'team-members.js', client)
     with (client.parents[2] / 'app/ui/src/app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'team-asks.css').read_text())
     change(client / 'questions.js',

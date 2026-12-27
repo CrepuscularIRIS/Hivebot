@@ -6,6 +6,8 @@
 
 [分享到会话](work/p10-product-polish/share-in/README.md)　在集成版侧栏点 **＋ → 分享到会话**，粘贴文字或添加文件，选择 Bot 或群聊。新内容会追加到原草稿，发送前可以核对。可选浏览器扩展支持保存选中文字和链接。
 
+[空间成员与一次性邀请](work/p10-product-polish/team-members/README.md)　在 **设置 → 通用 → 打开团队待答** 登录自备 Rakazo 服务，点 **空间成员**。Hivebot 复用 DS-Bot 控件，接入 Rakazo 的成员和权限接口。本机文件夹保持私有。Linux 已联测，Windows 真机待验。
+
 [团队工作台与回复链](work/p10-product-polish/team-board/README.md)　在团队待答中可选接入 Rakazo 服务，按 Bot 查看待处理和已处理卡片。工作台只读，本地使用无需注册。
 
 [指定模型测试](work/p10-product-polish/model-probe/README.md)　在设置里点已保存的 OpenAI 兼容模型旁的闪电，查看模型能否按要求返回工具调用。支持 Chat Completions 和 Responses。测试会使用你保存的凭据发出请求，服务商可能计费。遇到 502 或 504，请[检查网络和网关](work/p10-product-polish/gateway-status/README.md)，恢复后在原消息上重试。反馈问题时可查看[状态码和请求编号](work/p10-product-polish/gateway-privacy/README.md)。

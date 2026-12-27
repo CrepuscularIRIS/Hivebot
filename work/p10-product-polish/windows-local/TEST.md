@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+[空间成员](../team-members/README.md)的桌面、原生输入和 PostgreSQL 记录来自 Linux。Windows 需用两个自备账号复查邀请、重开、撤权、窄窗和退出。仅包校验、Git 换行和模拟 WSL 均不能替代实机结论。
+
 **旧检出复核**　Windows 风格克隆从旧提交一路快进到 0e8a11283，model-probe/checks.txt 保留 CRLF，原地校验失败。全新检出和导出索引的副本都通过当轮新增的 36 项核验。现在运行 `python -B work/p10-product-polish/windows-local/checkout_eol.py` 会把 Git 暂存区的文件导出到临时目录，再检查两个入口、233 个脚本和 93 份证据。该命令不会修改工作目录。
 
 [启动和图形故障实测](../desktop-recovery/README.md)使用 Linux 私有显示和受管预览空间。Windows 验收另需检查最小化后再次启动、退出时立即启动、更新互斥、任务栏与 WSLg 图形恢复。

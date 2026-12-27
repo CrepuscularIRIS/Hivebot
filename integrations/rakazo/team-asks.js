@@ -2,6 +2,7 @@ import {createElement as h, useEffect, useRef, useState} from 'react'
 import {language} from './i18n.js'
 import {QuestionView} from './questions.js'
 import {SettingRow,SelectMenu} from './ui/controls.js'
+import {Members} from './team-members.js'
 import {Dialog} from './ui/dialog.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
@@ -13,6 +14,13 @@ const button=(label,onClick,disabled=false,primary=false)=>h('button',{
 
 function problem(code){
   return ({
+    inviteLink:l('Paste an exact invitation link from this server.','请粘贴当前服务的完整空间邀请链接。'),
+    inviteGone:l('Link invalid, expired or already used. Ask the owner for a new link.','链接无效、已过期或已被使用，请向所有者索取新链接。'),
+    spaceAccess:l('Space unavailable or permission denied. Check membership and email verification.','空间不可用或权限不足，请核对成员身份和邮箱验证状态。'),
+    spaceChanged:l('Membership or invitation changed. Review again.','成员或邀请已变更，请重新核对。'),
+    spaceUnknown:l('Change not confirmed. Reload and check before retrying.','变更结果未确认。请先重新加载并核对，再决定是否重试。'),
+    spaceRead:l('Cannot verify the space. Reload or check the server.','暂时无法核对空间，请重新加载或检查服务。'),
+    inviteLimit:l('This space already has 20 unused links.','此空间已有 20 个未使用链接。'),
     server:l('Enter a trusted HTTPS server address without a path.','请填写可信的 HTTPS 服务地址，不含路径。'),
     link:l('Use a link from this server with its space ID.','请粘贴当前服务的链接，需包含空间编号。'),
     auth:l('Sign-in failed or expired. Check the address and sign in again.','登录失败或已过期，请核对服务地址后重新登录。'),
@@ -68,6 +76,7 @@ function TeamDialog({onExit}){
   const [origin,setOrigin]=useState('')
   const [email,setEmail]=useState('')
   const [account,setAccount]=useState('')
+  const [members,setMembers]=useState(false)
   const [board,setBoard]=useState(false)
   const [link,setLink]=useState('')
   const [data,setData]=useState(null)
@@ -87,6 +96,7 @@ function TeamDialog({onExit}){
   useEffect(()=>{field.current?.focus()},[ready,account])
   function reset(){
     active.current=null
+    setMembers(false)
     setBoard(false)
     setReady(false)
     setOpened(false)
@@ -101,7 +111,10 @@ function TeamDialog({onExit}){
       if(!mounted.current || !active.current || lock.current)return
     }
     const turn=revision.current
-    if(!silent)setBusy(true)
+    if(!silent){
+      setBusy(true)
+      if(op==='spaces' && extra.spaceId!==data?.roster?.spaceId)setData(null)
+    }
     const request=send({id:active.current,op,...extra})
     request.foreground=!silent
     lock.current=request
@@ -117,6 +130,11 @@ function TeamDialog({onExit}){
       setData(null)
       if(result.closed && op!=='login')setEmail('')
       if(result.closed || result.error==='closed')reset()
+      if(['spaces','previewInvite','joinSpace','manageSpace'].includes(op) &&
+          ['invalid','network','stale'].includes(result.error)){
+        setError(['joinSpace','manageSpace'].includes(op)?'spaceUnknown':'spaceRead')
+        return
+      }
       setError(op==='answer' && result.error==='network'?'uncertain':result.error)
       return
     }
@@ -131,6 +149,12 @@ function TeamDialog({onExit}){
       reset()
       setEmail('')
       if(!result.revoked)setError('revoke')
+    }else if(op==='exitSpaces'){
+      setData(null)
+      setMembers(false)
+      setOpened(false)
+    }else if(silent && op==='spaces'){
+      setData(prev=>prev?.ticket===result.ticket ? {...result,created:prev.created} : result)
     }else{
       if(op==='replies'){
         setData(prev=>{
@@ -144,16 +168,21 @@ function TeamDialog({onExit}){
   }
   useEffect(()=>{
     if(!opened || error)return
-    if(board){
+    if(members && !data?.roster)return
+    if(board && !members){
       const update=()=>void perform('dashboard',{link,status:data?.status,botId:data?.botId},true)
       window.addEventListener('focus',update)
       return ()=>window.removeEventListener('focus',update)
     }
-    const refresh=()=>{if(document.visibilityState==='visible')void perform('refresh',{},true)}
+    const refresh=()=>{
+      if(document.visibilityState!=='visible')return
+      if(members)void perform('spaces',{spaceId:data.roster.spaceId,rules:!!data.rules,poll:true},true)
+      else void perform('refresh',{},true)
+    }
     const timer=setInterval(refresh,15000)
     window.addEventListener('focus',refresh)
     return ()=>{clearInterval(timer);window.removeEventListener('focus',refresh)}
-  },[opened,error,board,link,data?.status,data?.botId])
+  },[opened,error,board,link,data?.status,data?.botId,members,data?.roster?.spaceId,!!data?.rules])
   function submit(e){
     e.preventDefault()
     if(!ready)return void perform('prepare',{origin})
@@ -184,6 +213,11 @@ function TeamDialog({onExit}){
         },{ref:field,placeholder:origin+(board?'/app/dashboard?space=…':'/app/c/…?space=…')}),
     h('div',{className:'hv-team-controls'},
       ready && button(account?l('Sign out','退出登录'):l('Change server','更换服务'),()=>perform('close'),busy),
+      account && button(l('Spaces & members','空间成员'),()=>{
+        revision.current++
+        setOpened(false);setData(null);setError('');setLink('');setMembers(true)
+        void perform('spaces')
+      },busy),
       account && button(board?l('Conversation','会话'):l('Dashboard','工作台'),()=>{
         revision.current++
         setOpened(false);setData(null);setError('');setLink('');setBoard(!board)
@@ -191,20 +225,25 @@ function TeamDialog({onExit}){
       opened && !board && button(l('Refresh','刷新'),()=>perform('refresh'),busy),
       button(busy?l('Checking…','核对中…'):!ready?l('Continue','继续'):board?l('Open dashboard','打开工作台'):account?l('Open questions','查看问题'):l('Sign in','登录'),
         null,busy,true)))
-  return h(Dialog,{variant:'modal',portal:true,title:title(),label:title(),onClose:onExit,
+  const heading=members?l('Spaces & members','空间成员'):title()
+  return h(Dialog,{variant:'modal',portal:true,title:heading,label:heading,onClose:onExit,
     className:'hv-team-dialog',width:'min(530px,94vw)',focusTrap:true,initialFocusRef:field},
     h('div',{className:'hv-team-body'},
       ready && h('div',{className:'hv-team-origin',dir:'ltr'},origin,account && h('div',null,account)),
       h('p',null,!ready?l('Verify the server address independently. HTTP is available only for local testing.',
         '请独立核对服务地址。仅本机回环地址可用 HTTP。'):
+        members?l('Shared on this server. Your local team folder stays private.','只管理此服务的共享空间。本机团队文件夹不会共享。'):
         board?l('Read only. Use a dashboard link from this server with its space ID. Handle approvals in Rakazo.',
           '只读查看。粘贴此服务带空间编号的工作台链接。审批请回到 Rakazo 处理。'):
         account?l('Only the member who linked the conversation can answer. Closing signs you out.',
           '仅绑定该会话的成员可回答。关闭窗口会退出登录。'):
           l('Check the server above before entering your own Rakazo credentials. Closing signs you out.',
             '请先核对上方地址，再输入自己的 Rakazo 账号和密码。关闭窗口会退出登录。')),
-      form,
+      members?h('div',{className:'hv-team-controls'},
+        button(l('Sign out','退出登录'),()=>perform('close'),busy),
+        button(l('Back to team','返回团队'),()=>perform('exitSpaces'),busy)):form,
       error && h('p',{role:'alert'},problem(error)),
+      members && h(Members,{key:data?.ticket||'empty',data,perform,busy,button}),
       data?.items && h(Board,{data,perform,busy,link}),
       data?.cards && h('section',{'aria-label':data.title},
         h('h3',{dir:'auto'},data.title),
@@ -222,7 +261,7 @@ function TeamDialog({onExit}){
 export function TeamQuestionsSetting({readOnly}){
   const [open,setOpen]=useState(false)
   return h(SettingRow,{label:title(),settingId:'hive-team-asks',
-    hint:l('Answer questions from a linked Rakazo team conversation.','回答已关联的 Rakazo 团队会话中的问题。')},
+    hint:l('Review questions, dashboard cards and space membership on Rakazo.','查看 Rakazo 团队待答、工作台卡片和空间成员。')},
     button(l('Open team questions','打开团队待答'),()=>setOpen(true),readOnly),
     open && h(TeamDialog,{onExit:()=>setOpen(false)}))
 }

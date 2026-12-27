@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [共享空间](work/p10-product-polish/team-members/README.md)支持邀请预览、一次性加入、撤销、成员管理和规则查看。修复退出和权限核对并发时可能继续尝试写入的问题。
+
 - [网关错误卡](work/p10-product-polish/gateway-privacy/README.md)保留状态码和请求编号，隐藏 502、504 的上游响应原文。
 - 修复[错误归属](work/p10-product-polish/gateway-status/README.md)。网关超时会显示 HTTP 504 和重试提示，保留原审批规则。
 - [重复打开和图形故障恢复](work/p10-product-polish/desktop-recovery/README.md)已通过 Linux 隔离桌面测试。再次启动可唤回最小化窗口，连续 GPU 崩溃后启动器可自动尝试一次软件渲染。

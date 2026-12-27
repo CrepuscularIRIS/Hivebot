@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[团队空间](../../work/p10-product-polish/team-members/README.md) · DS-Bot 提供窗口、弹窗和选择器，Hivebot 接入成员操作，Rakazo 服务执行权限校验。Linux 实测登录替身、原版 oRPC 和 PostgreSQL。27 项测试通过，含移除后旧链接失效。Windows 真机、托管登录和外组签收待核。
+
 [网关诊断信息](../../work/p10-product-polish/gateway-privacy/README.md)覆盖未连接 Hive Desk 的聊天窗口、复制内容和群聊组件。该组 CI 用例只测聊天窗口。
 
 [网关提示和恢复](../../work/p10-product-polish/gateway-status/README.md)在 Linux 隔离环境中复测六个场景，含中文 504、网关停服、断网和 401。Windows 仍需实机复验。

@@ -18,7 +18,7 @@ Linux 用脚本提供模型回复，真实运行桌面、引擎和工具。三�
 | 原生桌面适配 | [Sand 外观和动效](https://github.com/CrepuscularIRIS/Hivebot/commit/edb9c22c109178856fdb1ed54635e60e46de3e2a)复用 DS-Bot。当前集成版使用 DS-Bot 0.4.15、DSH 0.3.0-rc.5，已退出 SuperAgent 路径。 |
 | Pstack 与 Windows | [派工、记忆和配额](https://github.com/CrepuscularIRIS/Hivebot/commit/f0c7c094d0b3ee8a644ab20ed6a9c54e6165f04a)及 [WSLg 单机入口](https://github.com/CrepuscularIRIS/Hivebot/commit/b1ad9fc05a2df454dc25bcc61a04e4cb93301894)将 Poteto Wish Coding 的方法接入 Hivebot。 |
 | 可靠性 | [20 轮回归](../soak/README.md)、[故障恢复](../faults/README.md)、[计时演示](../demo-local/timing.txt)都有相应构建和测试条件。 |
-| Rakazo 对齐 | [88 项](../comparison/TRIAGE.md)中 67 项有局部证据，21 项待核，跨端完整签收 0 项。另列[路由差异和接口变化](../comparison/routes/README.md)。 |
+| Rakazo 对齐 | [88 项](../comparison/TRIAGE.md)中 69 项有局部证据，19 项待核，跨端完整签收 0 项。另列[路由差异和接口变化](../comparison/routes/README.md)。 |
 
 [84869fcfa 云端回放摘录](ci-84869fcfa.txt)记录了 20 轮 Linux 桌面交付、回环模型、模拟团队服务及分享文件导入。浏览器右键菜单另见[本机实测](../share-in/README.md)。
 

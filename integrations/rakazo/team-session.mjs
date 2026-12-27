@@ -74,6 +74,8 @@ export function answerFor(block,request) {
 }
 
 async function send(state,path,body,headers,closing=false) {
+  // A preflight can finish after the user signs out. Never start its follow-up write.
+  requireThat(closing || !state.abort.signal.aborted,'closed')
   const signal = AbortSignal.timeout(closing ? 3000 : 12000)
   const requestHeaders = new Headers(headers)
   requestHeaders.set('origin',state.origin)
@@ -84,6 +86,11 @@ async function send(state,path,body,headers,closing=false) {
     signal:closing ? signal : AbortSignal.any([state.abort.signal,signal]),
   })
   requireThat(response.status!==401,'auth')
+  if(spacePaths.has(path)){
+    if(path.endsWith('/preview') || path.endsWith('/accept'))
+      requireThat(![404,410].includes(response.status),'inviteGone')
+    requireThat(![403,404].includes(response.status),'spaceAccess')
+  }
   requireThat(response.status!==403 && response.status!==404,'unavailable')
   requireThat(response.status!==409 && response.status!==410,'stale')
   requireThat(response.ok,'network')
@@ -120,7 +127,7 @@ function rpcFor(state,target) {
   const link = new RPCLink({url:state.origin+'/rpc',fetch:async request=>{
     const url = new URL(request.url)
     requireThat(url.origin===state.origin && request.method==='POST' &&
-      ['/rpc/externalConversations/asks','/rpc/externalConversations/answer','/rpc/dashboard/list','/rpc/threads/replies'].includes(url.pathname),'invalid')
+      (spacePaths.has(url.pathname) || ['/rpc/externalConversations/asks','/rpc/externalConversations/answer','/rpc/dashboard/list','/rpc/threads/replies'].includes(url.pathname)),'invalid')
     return send(state,url.pathname,await request.text(),withSpaceHeaders(request.headers,target.space,state.user))
   }})
   return createORPCClient(link)
@@ -224,6 +231,169 @@ async function replies(state,req){
   return {messages,more:cursor!==null,runs:new Set(result.runIds).size}
 }
 
+// Invite links are bearer capabilities. Never follow the URL or carry over the
+// selected space header. Only the main process retains a pasted token.
+const spacePaths = new Set([
+  '/rpc/spacePolicy/get','/rpc/spaceSettings/overrides',
+  '/rpc/spaces/list','/rpc/spaces/members/list','/rpc/spaces/members/add',
+  '/rpc/spaces/members/remove','/rpc/spaces/members/leave','/rpc/spaces/members/setEnrollment',
+  '/rpc/spaces/invites/create','/rpc/spaces/invites/cancel',
+  '/rpc/spaces/invites/preview','/rpc/spaces/invites/accept',
+])
+function inviteToken(origin,link,code='inviteLink'){
+  const prefix=origin+'/invite/'
+  requireThat(text(link,2300) && link.startsWith(prefix) &&
+    /^[A-Za-z0-9_-]{43}$/.test(link.slice(prefix.length)),code)
+  return link.slice(prefix.length)
+}
+
+async function previewInvite(state,token){
+  const info=await rpcFor(state,{space:null}).spaces.invites.preview({token})
+  requireThat(text(info?.spaceId) && text(info.spaceName) && text(info.inviterName) &&
+    typeof info.alreadyMember==='boolean','invalid')
+  const {spaceId,spaceName,inviterName,alreadyMember}=info
+  return {spaceId,spaceName,inviterName,alreadyMember}
+}
+
+async function readRoster(state,spaceId){
+  const row=await rpcFor(state,{space:spaceId}).spaces.members.list({spaceId})
+  requireThat(text(row?.spaceName) && Array.isArray(row.members) && typeof row.canManage==='boolean','invalid')
+  const seen=new Set()
+  function person(p){
+    requireThat(text(p?.userId) && !seen.has(p.userId) && typeof p.name==='string' &&
+      p.name.length<=512 && text(p.email,320),'invalid')
+    seen.add(p.userId)
+    return {userId:p.userId,name:p.name,email:p.email}
+  }
+  const members=row.members.map(p=>{
+    requireThat(['owner','member'].includes(p?.role),'invalid')
+    return {...person(p),role:p.role,guest:p.guest===true}
+  })
+  const me=members.find(p=>p.userId===state.user)
+  requireThat(me && (me.role==='owner')===row.canManage,'spaceAccess')
+  const result={spaceId,name:row.spaceName,members,manage:row.canManage}
+  if(row.canManage){
+    requireThat(Number.isSafeInteger(row.openInvites) && row.openInvites>=0 &&
+      Array.isArray(row.addable??[]),'invalid')
+    result.open=row.openInvites
+    result.addable=(row.addable??[]).map(person)
+    if(text(row.organizationName))result.organization=row.organizationName
+    if(result.organization && typeof row.enrollOrganizationMembers==='boolean')
+      result.enroll=row.enrollOrganizationMembers
+  }
+  return result
+}
+
+async function rulesFor(state,roster){
+  const rpc=rpcFor(state,{space:roster.spaceId})
+  const policy=await rpc.spacePolicy.get()
+  requireThat(policy?.canEdit===roster.manage && typeof policy.membersCreateBots==='boolean' &&
+    (policy.model===null || text(policy.model?.provider,100) && text(policy.model.modelId,300)) &&
+    (policy.allowedTools===null || Array.isArray(policy.allowedTools) &&
+      policy.allowedTools.length<=5000 && policy.allowedTools.every(key=>text(key,240))),'invalid')
+  const overrides=await rpc.spaceSettings.overrides()
+  requireThat(Array.isArray(overrides) && overrides.every(key=>
+    ['models','voice','confirmations','credentials'].includes(key)),'invalid')
+  // No IDs, tool catalog, credentials or approval contents in this read-only summary.
+  return {model:policy.model && [policy.model.provider,policy.model.modelId],
+    membersCreateBots:policy.membersCreateBots,toolCount:policy.allowedTools?.length??null,overrides}
+}
+
+async function navigation(state){
+  const nav=await rpcFor(state,{space:null}).spaces.list({inbox:true})
+  requireThat(Array.isArray(nav?.spaces) && text(nav.current?.id),'invalid')
+  const ids=new Set()
+  const choices=nav.spaces.map(s=>{
+    requireThat(text(s?.id) && text(s.name) && !ids.has(s.id),'invalid')
+    ids.add(s.id)
+    return {value:s.id,label:s.name}
+  })
+  return {choices,active:nav.current.id}
+}
+
+async function spaces(state,spaceId,previous,showRules=false,poll=false){
+  // Poll the bound membership only. Navigation also contains conversations,
+  // so do not fetch it again on every focus or timer tick.
+  const {choices,active}=poll && previous?.roster.spaceId===spaceId ? previous : await navigation(state)
+  const selected=spaceId??active
+  requireThat(choices.some(c=>c.value===selected),'spaceAccess')
+  const roster=await readRoster(state,selected)
+  const rules=showRules ? await rulesFor(state,roster) : undefined
+  const snapshot=JSON.stringify(roster)
+  const ticket=previous?.snapshot===snapshot ? previous.ticket : randomUUID()
+  state.roster={ticket,snapshot,roster,choices}
+  return {choices,roster,ticket,rules}
+}
+
+async function manageSpace(state,req){
+  const previous=state.roster, pending=state.invitation
+  state.roster=state.invitation=state.board=state.target=null
+  state.cards.clear()
+  if(req.op==='spaces')return spaces(state,req.spaceId,previous,req.rules===true,req.poll===true)
+  if(req.op==='previewInvite'){
+    const token=inviteToken(state.origin,req.link)
+    const preview=await previewInvite(state,token)
+    const ticket=randomUUID()
+    state.invitation={ticket,token,preview}
+    return {preview,ticket}
+  }
+  if(req.op==='joinSpace'){
+    requireThat(pending && pending.ticket===req.ticket,'spaceChanged')
+    const {token,preview}=pending
+    const fresh=await previewInvite(state,token)
+    requireThat(JSON.stringify(fresh)===JSON.stringify(preview),'spaceChanged')
+    if(!fresh.alreadyMember){
+      const ack=await rpcFor(state,{space:null}).spaces.invites.accept({token})
+      requireThat(ack?.spaceId===fresh.spaceId,'invalid')
+    }
+    return spaces(state,fresh.spaceId)
+  }
+  requireThat(previous && previous.ticket===req.ticket,'spaceChanged')
+  const {spaceId}=previous.roster
+  const current=await readRoster(state,spaceId)
+  requireThat(JSON.stringify(current)===previous.snapshot,'spaceChanged')
+  const {members,invites}=rpcFor(state,{space:spaceId}).spaces
+  if(req.action==='leave'){
+    requireThat(!current.manage,'spaceAccess')
+    const ack=await members.leave({spaceId})
+    requireThat(ack?.ok===true && text(ack.activeSpaceId) && ack.activeSpaceId!==spaceId,'invalid')
+    return spaces(state,ack.activeSpaceId)
+  }
+  requireThat(current.manage,'spaceAccess')
+  let ack,created
+  switch(req.action){
+    case 'add':
+      requireThat(current.addable.some(p=>p.userId===req.userId),'spaceChanged')
+      ack=await members.add({spaceId,userId:req.userId})
+      break
+    case 'remove':
+      requireThat(current.members.some(p=>p.userId===req.userId && p.role==='member'),'spaceChanged')
+      ack=await members.remove({spaceId,userId:req.userId})
+      break
+    case 'enroll':
+      requireThat(typeof current.enroll==='boolean' && req.enabled===!current.enroll,'spaceChanged')
+      ack=await members.setEnrollment({spaceId,spaceName:current.name,enabled:req.enabled})
+      break
+    case 'cancel':
+      requireThat(current.open>0,'spaceChanged')
+      ack=await invites.cancel({spaceId})
+      break
+    case 'create': {
+      requireThat(current.open<20,'inviteLimit')
+      const result=await invites.create({spaceId})
+      inviteToken(state.origin,result?.url,'invalid')
+      requireThat(text(result.expiresAt) && Number.isFinite(Date.parse(result.expiresAt)),'invalid')
+      created={url:result.url,expiresAt:result.expiresAt}
+      break
+    }
+    default: throw new Issue('invalid')
+  }
+  requireThat(created || ack?.ok===true,'invalid')
+  const next=await spaces(state,spaceId)
+  if(created && next.roster.manage)next.created=created
+  return next
+}
+
 async function perform(state,req) {
   if (req.op==='login') {
     requireThat(!state.attempted && text(req.email,320) && typeof req.password==='string' &&
@@ -240,6 +410,9 @@ async function perform(state,req) {
     return {email:session.user.email}
   }
   requireThat(state.user,'auth')
+  if (['spaces','previewInvite','joinSpace','manageSpace'].includes(req.op)) return manageSpace(state,req)
+  state.roster=state.invitation=null
+  if (req.op==='exitSpaces') return {ok:true}
   if (req.op==='dashboard') return dashboard(state,req)
   if (req.op==='replies') return replies(state,req)
   if (req.op==='open') {
@@ -291,7 +464,7 @@ export async function dispatchTeam(sender,req,session) {
       return result
     } catch (error) {
       state.cards.clear()
-      state.board=null
+      state.board=state.roster=state.invitation=null
       const code=error instanceof Issue ? error.message : 'network'
       if (req.op==='login' || code==='auth') {
         await close(sender,state)

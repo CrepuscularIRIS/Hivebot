@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 730 467 ✅ Clicked at (730.0, 467.0) × 1 (delivery_mode=foreground).
+Hive Dev · Team model routes
+Hive Plan · Plan & delegate
+K3.1 Pro
+opencode-go/kimi-k3.1-pro
+Hive Code · Code & test
+DeepSeek V4.1 Flash
+opencode-go/deepseek-v4.1-flash
+Hive Build · Build & integrate
+GLM 5.4
+opencode-go/glm-5.4
+Hive Desk · Computer Use
+OpenCode · HY 4.1 Flash
+Select a model
+Hive Expert · Senior advisor
+MiniMax M4
+opencode-go/minimax-m4
+Set up OpenCode Go or Zen for HY 4.1 Flash with image input. Check missing models and keys.
+Create Hive Dev
+PASS unavailable HY blocked before creation

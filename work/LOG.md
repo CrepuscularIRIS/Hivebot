@@ -3789,3 +3789,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 [汇总 PR #157](https://github.com/CrepuscularIRIS/Hivebot/pull/157) 已在双平台 CI 通过后合入 main，保留 #84–156 的提交与审查历史。#29 旧版 Windows 安装器未纳入。新一轮仅增加演示入口和测试文档。
 
 [架构与三分钟演示](p10-product-polish/demo-release/README.md) · [健康与证据](p10-product-polish/demo-release/TEST.md) · [TODO](p10-product-polish/demo-release/TODO.md)。Windows 11 经 OpenSSH 使用独立 Linux 演示资料，完成空看板接管、建卡、完成、交还与重启重连。原码失效，数据一致。门户 4/4，Poteto 本地 c230a27 的宿主联测包含于 37/37。未用模型或个人密钥，未验 Windows 原生安装、全量迁移或公网。
+
+## 2026-12-27 · Hive Dev 模型分工 v1
+
+[功能与证据](p10-product-polish/model-routing/README.md)。沿用 DS-Bot 0.4.15 / DSH 0.3.0-rc.5。核对 OpenCode Go、Zen 和内嵌 pi-ai，Hy4.1 Flash 实际使用 hy4-flash 或 hy4-flash-free。DS-Bot 原生建群，Kimi 负责方案与派工，DeepSeek 和 GLM 分担代码，HY 负责电脑操作，M4 独立评估方案。主机、演示 profile 与依赖检查未发现旧 SuperAgent 运行依赖。构建 728 通过 1 跳过，路由单测 6/6。隔离桌面回放覆盖建群、重启、群首条请求、五个模型出站、图片输入及缺失 HY。未调用付费模型，未更改私人团队和凭据。

@@ -1,6 +1,6 @@
 # Bot（Hivebot）· 项目主控文件
 
-中文交流。目标：做到和 Grok Bot 同级体验，优先拼接、打磨 dsh + SuperAgent 现有能力。
+中文交流。当前产品为 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 + Hivebot 原生适配。模型分工见 `work/p10-product-polish/model-routing/README.md`。SuperAgent 已退出当前运行链，旧安装器和课程资料仅供历史复验。
 **用户主导**：需求、方案取舍、节奏由用户定。接手先读 `work/HANDOFF.md`。
 
 ## 1. 角色（2026-11-05 起，改编自 yanauto/opus-manager）

@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+[三遍计时和回退步骤](demo-local/mvp1-demo-script.md) 已归档。Linux 本地回放与 Windows 真机、真实模型和外组验收分列。
+
 ### 2026-12-27 · Rakazo 全量对齐目标
 
 以 main `0177dd25f` 为起点，沿用 Local 3 的基座、主机、网关、审批与自备密钥要求。当前工作在 `codex/hivebot-rakazo-parity` 集成，维持草稿 PR。以[功能验收表](comparison/FEATURES.md)、[最新范围](comparison/TRIAGE.md)和[接口对照](rakazo/rpc.tsv)为准。前期暂缓仅表示顺序。[用量归属](usage-routes/README.md)、[本机空间](spaces/README.md)、[连接器](connect-apps/README.md)和[密钥授权](vault/README.md)及[引擎崩溃恢复](recovery/rc5/README.md)已有 Linux 局部证据，Windows 真机与独立验收待做。

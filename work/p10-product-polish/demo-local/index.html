@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>Hivebot · 从派工到交付</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f6;color:#202322;margin:0;font:15px/1.65 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1510px;margin:auto;padding:0 clamp(14px,3vw,48px)}
+header,footer,nav,.brand{display:flex;align-items:center;gap:12px}
+header,footer{justify-content:space-between}header{padding:20px 0;border-bottom:1px solid #dddddb}
+.brand{font-weight:650;font-size:20px;letter-spacing:-.4px}
+mark{background:#ffcb57;display:grid;place-items:center;border-radius:10px;width:33px;height:33px;color:#21211c}
+.small,footer{color:#575c5b;font-size:13px}.small{font-variant-numeric:tabular-nums}
+article{display:grid;grid-template-columns:minmax(0,1fr) 280px;gap:clamp(20px,3vw,48px);align-items:center;padding:26px 0}
+figure{margin:0}img{display:block;width:100%;object-fit:contain;max-height:calc(100vh - 200px);background:white;border:1px solid #ddd;border-radius:12px}
+figcaption{font-size:12px;color:#5b6361;padding-top:9px}
+a{color:inherit;text-underline-offset:3px}h1{font-size:clamp(24px,2.1vw,36px);letter-spacing:-1px;margin:10px 0 16px;line-height:1.3}
+p{margin:0 0 20px}aside{font-size:14px;padding:13px 0;border-top:1px solid #ddd;color:#505752}
+nav{gap:5px;flex-wrap:wrap;padding-top:10px}button{background:#fff;border:1px solid #d8dbd9;border-radius:9px;color:#212523;font:inherit;cursor:pointer;min-height:36px;padding:6px 14px}
+button:hover:not(:disabled){background:#f5eace;border-color:#b69c61}button:disabled{opacity:.45;cursor:default}
+button:focus-visible,a:focus-visible{outline:3px solid #5078eb;outline-offset:3px}
+nav button{flex:1;min-width:16px;padding:0;border:0;background:none;min-height:32px}
+nav button:before{content:"";height:6px;display:block;border-radius:6px;background:#c8ceca}
+nav button[aria-current=step]:before{background:#935800}
+footer{border-top:1px solid #ddd;padding:16px 0;flex-wrap:wrap}
+#next{background:#222624;color:white;border-color:#222624}#next:hover{background:#414544}
+@media(max-width:860px){article{grid-template-columns:1fr;gap:12px;padding:16px 0}header{flex-wrap:wrap;gap:6px}img{max-height:60vh}p{margin-bottom:10px}aside{padding:8px 0}nav{padding:0}footer{padding:12px 0}}
+</style>
+<main>
+<header><div class="brand"><mark>H</mark>Hivebot</div><span class="small">Linux 桌面实测截图 · 本地模拟模型 · 2026-12-27</span></header>
+<article>
+<figure><a id="full" target="_blank" rel="noopener"><img id="shot" alt=""></a>
+<figcaption>点击截图查看原图　·　DS-Bot 0.4.15　/　DSH 0.3.0-rc.5</figcaption></figure>
+<section>
+<div aria-live="polite" aria-atomic="true">
+<div class="small" id="chapter"></div><h1 id="title"></h1><p id="copy"></p><aside id="source"></aside>
+</div>
+<nav aria-label="选择演示步骤"></nav>
+</section>
+</article>
+<footer><span>方向键切换　·　<a href="timing.txt" target="_blank" rel="noopener">查看计时记录</a></span>
+<div><button id="back">上一步</button> <button id="next">下一步 →</button></div></footer>
+</main>
+<script>
+const steps=[
+ ['chief','Chief 开场','从空团队开始，在界面选择本地回放模型，等 Chief 主动问候。','Chief 来自 DS-Bot。模型回复由测试服务提供。'],
+ ['created','一句话建成员和群','请 Chief 创建 Finch01 和 Lab01。侧栏同时出现新成员和群聊。','模型按固定脚本发出请求，DS-Bot 的 TEAM_TOOLS 实际创建了两项。'],
+ ['delivery-01','把任务交给 Finch01','在群里点名派工，只应看到一次请求、一次回复和一张文件交付卡。','DSH 实际写入 Proof01.md，Hivebot 脚本核对了内容与会话归属。'],
+ ['returned','引擎恢复后再核对','测试脚本在交付后终止临时 Host。桌面恢复后，原群、文件和消息仍在。','Hivebot 接入恢复策略，沿用 DS-Bot 的窗口与故障重试。'],
+ ['document','重新打开交付文件','退出并重开应用。点击文件卡，右侧显示 Release 01 和核对人。','文件预览来自 DS-Bot。下一段使用另一个独立测试团队。'],
+ ['pair','两位成员并发交付','两份文件都叫 brief.md。按成员打开，各自的内容和交付说明应当匹配。','测试脚本通过 DS-Bot 接口预置成员、群和不同的工作文件。'],
+ ['mentions','中文输入法点名','小禾和小禾二号共用名字前缀。组合输入后用键盘选中第二项小禾。','Hivebot 适配候选菜单和派工交互，群聊由 DS-Bot 提供。'],
+ ['consent','先征求授权','收起并重开群头，只能出现一个待处理的授权请求。','DS-Bot 原生审批。Hivebot 将请求和独立桌面关联。'],
+ ['preview','预览不会自动允许','先看只读画面。测试脚本随后点击 This time，只授权这次会话。','Hive Desk 是隔离的 Linux 桌面。未操作 Windows 原生窗口。'],
+ ['delivery','拿到 Ship demo','小禾操作 Hive Desk，新建任务、导出 Markdown 并交回群里。另一名成员没有收到文件。','DSH 原生 Computer Use 驱动输入。Hivebot 提供工作桌面和交付衔接。'],
+ ['reopened','重启后复查','重新打开文件，核对 Ship demo 仍在。13 次工具调用没有重复，也没有保留长期授权。','本轮由自动脚本执行。Windows 真机、真实模型和独立签收另行记录。']
+]
+let pos=0
+const by=id=>document.getElementById(id)
+const nav=document.querySelector('nav')
+steps.forEach((step,i)=>{
+ const b=document.createElement('button')
+ b.title=step[1]; b.setAttribute('aria-label',step[1]); b.onclick=()=>show(i); nav.append(b)
+})
+function show(i){
+ pos=Math.min(Math.max(i,0),steps.length-1)
+ const [file,title,copy,source]=steps[pos]
+ by('full').href=by('shot').src='shots/'+file+'.png'
+ by('shot').alt=title
+ by('chapter').textContent=(pos<5?'第一段 · 群派工':'第二段 · 电脑操控')+'　'+String(pos+1).padStart(2,'0')+' / '+steps.length
+ by('title').textContent=title;by('copy').textContent=copy;by('source').textContent=source
+ Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-current',j===pos?'step':'false'))
+ by('back').disabled=pos===0;by('next').textContent=pos===steps.length-1?'回到开头':'下一步 →'
+}
+by('back').onclick=()=>show(pos-1)
+by('next').onclick=()=>show((pos+1)%steps.length)
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+ if(e.key==='ArrowRight')show(pos+1)
+ if(e.key==='ArrowLeft')show(pos-1)
+})
+show(0)
+</script>
+</html>

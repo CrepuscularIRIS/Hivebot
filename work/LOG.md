@@ -3825,3 +3825,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [20 轮 Linux 空 HOME 回放](p10-product-polish/soak/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5，回环模型驱动原生建员、建群和交付。两次换段、一次 Host 异常退出、完整重开后逐群核对，20 份文件、80 次工具调用，145.68 秒。接入 PR 与 main，首次云端在切换 HOME 后导入依赖失败，改为独立 venv。补强安装后版本核验、升级拒绝和连接中断提示，版本检查 5 项、模拟 WSL 回滚通过。Windows 真机及真实模型仍待验。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [断网及安装源复验](p10-product-polish/faults/README.md)。独立网络命名空间证实代理在断网时也会返回 502，修正服务商归因，重新实测网关停、401、网络不可达、连接断开和版本不符。20 轮再次通过，143.45 秒。模拟安装实测同版本源码变化曾被漏掉，改用 ZIP 内源码摘要后，更新、失败重试、同包复用和回退通过。云端 [7a2e61b75](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52141295252) 已完成构建，但未找到 Electron 调试端点。继续用系统沙箱复验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [计时演示](p10-product-polish/demo-local/mvp1-demo-script.md) 连跑三遍 104/105/118 秒，Linux 实际界面与 Computer Use，模型回环，审批由脚本操作。离线讲解页 11 张图在 1366×768 和 390×844 通过。针对 [Ubuntu runner 启动失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52142483237)，CI 为本次测试的 Electron 路径临时配置 userns，退出时卸载，保留沙箱。

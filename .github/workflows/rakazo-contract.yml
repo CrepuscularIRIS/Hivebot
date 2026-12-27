@@ -418,15 +418,24 @@ jobs:
           bash "$RUNNER_TEMP/kit/integrations/windows/build.sh" "$RUNNER_TEMP/build"
           python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
           python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
-      - name: Locate system Chromium sandbox on the disposable runner
+      - name: Replay 20 Chief and group deliveries with a loopback model
         run: |
           app="$RUNNER_TEMP/build/app"
-          if unshare -Ur true; then echo 'User namespaces available'; fi
-          helper=/opt/google/chrome/chrome-sandbox
-          if [[ -x "$helper" && -u "$helper" && $(stat -c %u "$helper") == 0 ]]; then
-            echo 'Linking the system sandbox next to the test executable'
-            ln -s "$helper" "$app/chrome-sandbox"
-          fi
           if ldd "$app/dsbot" | grep "not found"; then exit 1; fi
-      - name: Replay 20 Chief and group deliveries with a loopback model
-        run: PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$RUNNER_TEMP/build/app" "$RUNNER_TEMP/soak" 20
+          # The hosted Ubuntu image restricts unprivileged user namespaces.
+          # Apply Ubuntu's Chrome profile pattern only to this ephemeral binary.
+          # Keep the Electron sandbox and the system-wide policy enabled.
+          if [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null) == 1 ]]; then
+            [[ "$app" =~ ^/home/runner/[A-Za-z0-9_/-]+/build/app$ && $(realpath "$app/dsbot") == "$app/dsbot" ]]
+            profile="$RUNNER_TEMP/hivebot-ci.apparmor"
+            cat > "$profile" <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile hivebot-desktop-ci "$app/dsbot" flags=(unconfined) {
+            userns,
+          }
+          EOF
+            sudo apparmor_parser -a "$profile"
+            trap 'sudo apparmor_parser -R "$profile"' EXIT
+          fi
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20

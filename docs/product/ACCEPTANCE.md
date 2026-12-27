@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+AC-8 · [计时演示](../../work/p10-product-polish/demo-local/mvp1-demo-script.md) 在 Linux 独立测试桌面连续三遍通过，模型和审批操作由脚本提供。验收方尚未签收。
+
 > **当前集成分支 · 2026-12-27**　按 [Local 3 计划](../../work/p10-product-polish/PLAN.md)与 [88 项功能验收表](../../work/p10-product-polish/comparison/FEATURES.md)复核。DS-Bot 0.4.15 + DSH 0.3.0-rc.5，未引入 SuperAgent。AC-5 有 [20 轮及异常退出](../../work/p10-product-polish/soak/README.md)、[四类故障](../../work/p10-product-polish/faults/README.md)的 Linux 测试记录。Windows 真机、真实模型、合并后 CI 和外组验收未完成。下文版本与通过项只对应历史交付。
 
 ## 历史记录 · DS-Bot 0.4.7

@@ -1,5 +1,9 @@
 # 演示脚本（DEMO-SCRIPT）
 
+[Local 3 两分钟讲解、三遍实测和回退步骤](../../work/p10-product-polish/demo-local/mvp1-demo-script.md) · DS-Bot 0.4.15 + DSH 0.3.0-rc.5 · Linux 回环模型。
+
+## 历史脚本 · DS-Bot 0.4.7
+
 > **状态：草稿**（2026-12-09 第 20 轮起草，随每轮更新）。验收项以 `work/p10-product-polish/PLAN.md` §1 为准，本文件对应 AC-8（演示）和 AC-9（文档）里的「演示脚本」一项；哪些验收过了、证据在哪，见 `docs/product/ACCEPTANCE.md`；文中 K-xxx 是 `docs/product/KNOWN-ISSUES.md` 里的编号。
 >
 > **版本行**（本套文档共用；任何一份的版本行和这里不同，以最新的为准）：

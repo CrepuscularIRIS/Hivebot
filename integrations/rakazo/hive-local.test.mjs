@@ -81,7 +81,12 @@ test('window ownership, release on navigation and isolated local preferences',as
   try {
     process.env.HIVE_SHELF_ROOT=await mkdtemp(join(dir,'daily-'))
     assert.deepEqual((await local(a,{op:'shelf'})).records,{})
-    await symlink(join(dir,'chat-shelf.json'),join(process.env.HIVE_SHELF_ROOT,'saved-excerpts.json'))
+    if(process.platform==='win32') {
+      // A junction exercises link rejection without Developer Mode or administrator rights.
+      const link=join(process.env.HIVE_SHELF_ROOT,'linked')
+      await symlink(dir,link,'junction')
+      process.env.HIVE_SHELF_ROOT=link
+    } else await symlink(join(dir,'chat-shelf.json'),join(process.env.HIVE_SHELF_ROOT,'saved-excerpts.json'))
     assert.deepEqual(await local(b,{op:'clips'}),{error:'shelf'})
   } finally {
     if(saved===undefined) delete process.env.HIVE_SHELF_ROOT

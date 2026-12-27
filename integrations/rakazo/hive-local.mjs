@@ -117,15 +117,18 @@ export async function local(sender, req) {
 }
 
 import { update, validShelf } from './shelf.mjs'
-import { readFile, rename } from 'node:fs/promises'
+import { lstat, readFile, rename } from 'node:fs/promises'
 let shelfQueue=Promise.resolve()
 async function shelf(req){
   const clips=req.op==='clips'
-  const base=process.env.HIVE_SHELF_ROOT || process.env.HOME
-  if(await realpath(base)!==base)throw Error('Unsafe preference directory')
+  const configured=process.env.HIVE_SHELF_ROOT || process.env.HOME
+  // Windows temp directories can use short names. Compare actual entries, not path spellings.
+  const base=await realpath(configured)
+  if(process.platform==='win32' ? !(await lstat(configured)).isDirectory() : base!==configured)
+    throw Error('Unsafe preference directory')
   const file=join(base,clips?'saved-excerpts.json':'chat-shelf.json')
-  if(await realpath(file).catch(e=>{if(e.code==='ENOENT')return file;throw e})!==file)
-    throw Error('Unsafe preference file')
+  const entry=await lstat(file).catch(e=>{if(e.code!=='ENOENT')throw e})
+  if(entry && !entry.isFile())throw Error('Unsafe preference file')
   const records=JSON.parse(await readFile(file,'utf8').catch(e=>{
     if(e.code==='ENOENT')return clips?'[]':'{}'
     throw e

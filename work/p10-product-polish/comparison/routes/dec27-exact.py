@@ -1,6 +1,7 @@
 """Recalculate both reference deltas. Only use trusted checkouts and NODE_PATH/TypeScript."""
 from hashlib import sha256
 import json
+import os
 from pathlib import Path
 import shutil
 from subprocess import check_output
@@ -9,7 +10,7 @@ from tempfile import TemporaryDirectory
 
 revisions = ['ed5775f18219387c9f31d97cae4e241a1c96ea2e',
              '7803ac6e14e0a456a73a641cd2bb43178ba6622c',
-             'a6cd9c99000dc097a7061678d1a0812106ad5c4b']
+             os.environ.get('RAKAZO_CHECK_REV','a6cd9c99000dc097a7061678d1a0812106ad5c4b')]
 base = Path(__file__).resolve().parents[2]
 inventory, operations, links = [], [], []
 assert len(sys.argv) == 4

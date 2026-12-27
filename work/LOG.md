@@ -3883,3 +3883,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 22 轮复核 · a492afb29 的 [Windows CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52186973388/job/161377515939) 在打印新增清单时遇到非 UTF-8 控制台，改为 ASCII 统计后 cp1252 复跑通过。[本地首次回放](p10-product-polish/deep-links/soak-failed.txt)完成第 19 轮后 Target crashed，未通过。增加崩溃事件诊断并保留首个错误，未修改产品二进制或验收阈值。
 
 2026-12-27 · PR #164 第 22 轮复核 · [Windows 适配器复跑通过](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52187413382/job/161378924704)。[Linux 首轮 CI](p10-product-polish/deep-links/ci-first.txt)完成 20 轮，随后隔离桌面网络命名空间被拒。仅在托管 CI 子任务中增设 bubblewrap 探针和按需的临时 AppArmor 规则。本地[第二次退出超时](p10-product-polish/deep-links/soak-timeout.txt)，[第三次](p10-product-polish/deep-links/soak.txt)完成 20 轮并重启复核，80 次工具调用无重放，158.41 秒。仍需跟踪前两次异常。
+
+2026-12-27 · PR #164 第 22 轮收尾 · dc048800e [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52188072142)，隔离桌面链接回放通过。20 轮、80 次工具调用，换 Host 后 6.15 秒复核，重启无重放，总计 147.06 秒。匿名下载匹配，Windows Git 换行配置快进与全新检出均通过。
+
+2026-12-27 · PR #164 第 23 轮 · [侧边对话](p10-product-polish/side-chat/README.md)沿用 DS-Bot 侧边模型调用和独立草稿。核查 13f1b53，D12 新增原消息定位、请求去重和延迟响应保护。空 HOME 复测主侧草稿、拒绝工具、标签删除、组聊隔离与重启。Windows 真机和跨端数据仍待核。后续本地演示、20 轮回放及 CI 按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。

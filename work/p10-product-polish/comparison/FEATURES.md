@@ -178,7 +178,7 @@ D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关
 | D09 | Not in the feature map: web /app/collections | [本机集合](../collections/README.md) · 部分 |
 | D10 | Not in the feature map: web /app/collections/:collectionId | [集合详情](../collections/routes.tsv) · [双向关联与本机活动](../record-links/README.md) · [跨日排期和日期跳转](../collection-calendar/README.md) · 部分 |
 | D11 | Not in the feature map: web settings:live | 实时语音控制、指点提问、快捷键与托盘 |
-| D12 | Not in the feature map: web panel:side-chat | 侧聊 |
+| D12 | Not in the feature map: web panel:side-chat | [原消息入口、私聊独立草稿与重启](../side-chat/README.md) · 部分 |
 | D13 | Not in the feature map: web panel:helper | [本机助手侧栏](../helper-panel/README.md)、[卡片](../chat-helpers/README.md)、冷启动续聊与单独停止，跨端待核 |
 | D14 | Not in the feature map: mobile (settings)/feedback/index | 反馈 |
 | D15 | Not in the feature map: mobile (settings)/organization/activity | 组织动态 |

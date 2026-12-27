@@ -1,0 +1,4 @@
+operation	local	proof	remaining
+threads.startSideChat	私聊消息新建并校验归属、角色和请求标识，迟到响应不覆盖当前聊天	checks.txt	服务端独立线程与跨端幂等
+threads.sideChats	在原消息旁按 Bot、会话分段、角色、事件序号展示入口	restart.png	远端分页、清理源消息时的联动删除
+threads.send	使用 DS-Bot 侧边对话的当前会话快照和独立追问记录，保留工具拒绝	run.txt	完整线程流、附件和移动端

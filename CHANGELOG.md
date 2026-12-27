@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- [侧边对话](work/p10-product-polish/side-chat/README.md)可以从主聊天的原消息重新打开。创建响应迟到不会覆盖新选中的 Bot。关闭右侧面板保留草稿，点击对应标签 × 删除该侧边对话。
+
 - [本机链接](work/p10-product-polish/deep-links/README.md)支持从空间菜单或 Open-Link.cmd 打开指定 Bot、群聊或设置。切换空间后再次确认目标。归档或失效链接不会打开会话。
 
 - [推荐链接](work/p10-product-polish/team-referral/README.md)支持按组织查看、复制和核对同一服务的推荐码。界面分开展示提交状态和已获奖励。没有自动购买或开通试用。

@@ -7,7 +7,7 @@ function owns(rt, item, room, sid) {
     || parts?.some(part => part.sessionId === sid)
 }
 
-async function verify(rt, room, req) {
+export async function verifyMessage(rt, room, req) {
   const seq = Number(req.messageId.split(':')[1])
   if (req.messageId.startsWith('line:')) {
     const line = room.log?.find(l=>l.seq===seq)
@@ -31,7 +31,7 @@ export async function setMessagePin(rt, req) {
         req.pinned && !owns(rt,item,room,req.sessionId)) throw Error('This chat changed. Reopen it and try again.')
   }
   check()
-  if (req.pinned && !await verify(rt,room,req)) throw Error('This message is no longer available.')
+  if (req.pinned && !await verifyMessage(rt,room,req)) throw Error('This message is no longer available.')
   let next, previous
   await rt.save({
     required:true, syncRename:true,

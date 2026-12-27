@@ -128,3 +128,9 @@ html:has(.hv-changing)::view-transition-group(root),html:has(.hv-changing)::view
 .hv-link-target{display:grid;gap:3px;padding:12px 14px;border-radius:12px;background:var(--bt-hover)}
 .hv-link-target small{font-size:12px;color:var(--bt-ink-2)}
 .hv-local-link .hv-spaces-content p{margin:10px 2px 6px}
+.hv-side-links{display:flex;flex-wrap:wrap;gap:4px;max-width:100%;align-items:center}
+.hv-side-links .hv-side-link{display:inline-flex;align-items:center;gap:5px;max-width:min(360px,100%);color:var(--bt-ink-2);font-size:12px}
+.hv-side-link span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.hv-side-link svg{height:14px;width:14px;flex:none}
+.bt-utools .hv-side-links,.hv-user-line .hv-side-links{max-width:min(30vw,210px)}
+.bt-utools .hv-side-links .hv-side-link{width:auto}

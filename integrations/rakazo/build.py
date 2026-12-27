@@ -531,6 +531,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         unread_patch.apply(source / 'ds-bot/src/client', change)
         import pages_patch
         pages_patch.apply(source / 'ds-bot/src/client', change)
+        import side_patch
+        side_patch.apply(source / "ds-bot/src/client", change)
         import routines_patch
         routines_patch.apply(source / 'ds-bot/src/client', change)
         import chat_export

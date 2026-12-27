@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 23 轮安装后，还需在 Windows 私聊中分别从提问和回答打开[侧边对话](../side-chat/README.md)，对照主聊天草稿、独立草稿和重启后的入口。只用临时测试数据做标签删除。
+
 第 22 轮在[本机链接](../deep-links/README.md)验证冷启动、剪贴板及草稿恢复。Windows 验收时分别从 Git 和 ZIP 安装，测试关闭和已运行时的 Open-Link.cmd、原窗口复用、跨环境拒绝和回退。记录 Windows、WSL 版本、耗时与截图。cmd.exe 替身和 Linux 实测不能代签。
 
 第 21 轮检查[推荐链接](../team-referral/README.md)界面与主进程。Linux 使用独立 X 剪贴板及两个临时账号核对链接和推荐归属。Windows 仍需验证 WSLg 与系统剪贴板互通、复制权限拒绝、切换空间、取消和重新登录。

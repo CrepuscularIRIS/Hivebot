@@ -38,7 +38,7 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)  # Current sidebar but no lazy settings entry.
             (assets/'index-new.js').write_text(
-                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-usage-controls '
+                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls '
                 'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
             settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral'
             (assets/'settings-obsolete.js').write_text(settings)
@@ -79,6 +79,10 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)
             (host/'connectors/index.js').write_text('hiveAllowed')
+            (host/'side.js').write_text('startAtMessage')
+            with self.assertRaises(FileNotFoundError):
+                verify(install)
+            (host/'side-origin.mjs').write_text('hiveOrigin')
             (host/'computer').mkdir()
             (host/'computer/index.js').write_text('checkVisualLoop(call')
             with self.assertRaises(FileNotFoundError):

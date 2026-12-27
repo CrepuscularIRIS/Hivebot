@@ -21,6 +21,8 @@
 
 ### 对照上游源码
 
+第 23 轮[侧边对话](../side-chat/README.md)补齐 D12 本机入口。按 [13f1b53](../side-chat/drift.txt) 核对，增量表 5 项有局部证据、3 项待核。合计 96 项中 82 项有局部证据、14 项待核，完整签收 0 项。
+
 第 22 轮对照 [a6cd9c9](../deep-links/drift.txt)。[本机链接](../deep-links/README.md)已测冷启动、已有窗口与跨空间确认。新增 8 项列在[增量清单](routes/README.md)，4 项有局部证据，4 项待核。
 
 第 21 轮以 [7803ac6](../team-referral/drift.txt) 复核 bdad62e，接口和清单不变。[推荐归属](../team-referral/README.md)已在隔离 13e476f 服务联测，未接入真实支付。上游新增的模型检查不代表 Hivebot 已跑过同样的验证。

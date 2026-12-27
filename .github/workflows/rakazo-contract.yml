@@ -125,6 +125,9 @@ jobs:
       - run: node --check integrations/rakazo/local-server.js
       - run: node --test integrations/rakazo/spaces.test.mjs integrations/rakazo/desktop-links.test.mjs
       - run: node --check integrations/rakazo/desktop-links.js
+      - run: node --check integrations/rakazo/side-receipts.js
+      - run: node --check integrations/rakazo/side-origin.mjs
+      - run: python -m py_compile work/p10-product-polish/side-chat/desktop.py
       - run: python -m py_compile work/p10-product-polish/deep-links/desktop.py
       - if: runner.os == 'Linux'
         run: node --test integrations/rakazo/desktop-recovery.test.mjs
@@ -471,6 +474,7 @@ jobs:
           "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-account/verify.mjs "$RUNNER_TEMP/build/app"
           "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-consent/verify.mjs "$RUNNER_TEMP/build/app"
           "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-referral/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/side-chat/verify.mjs "$RUNNER_TEMP/build/app"
           python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
       - name: Replay 20 Chief and group deliveries with a loopback model
         run: |
@@ -515,6 +519,7 @@ jobs:
               probe_desk
             fi
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"
           )
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"

@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 23 轮沿用第 22 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。按 13f1b53 核对[侧边对话](side-chat/README.md)，不变更运行基线。
+
 2026-12-27 · 第 22 轮沿用第 21 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。[核查 a6cd9c9](comparison/routes/README.md)仅更新对照表。保留原 88 项并跟进新增 8 项，先测[本机链接](deep-links/README.md)，再处理跨端和外部服务。
 
 2026-12-27 · 第 21 轮保留 Local 3 机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 7803ac6，使用 13e476f 和上游模拟器核对[推荐归属](team-referral/README.md)。[88 项清单](comparison/TRIAGE.md)有 76 项局部证据，12 项待核，完整签收 0 项。

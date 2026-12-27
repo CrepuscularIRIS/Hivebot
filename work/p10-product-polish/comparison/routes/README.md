@@ -35,7 +35,7 @@
 | live-settings | D11 | 待核 | 实时模式、指点提问、快捷键、托盘、授权与退出 |
 | mail | D07、19 | 待核 | 空间应用开关、邮箱授权、收件与草稿，发送前需明确确认 |
 | send-feedback | D14 | 待核 | 目标服务、正文及附件预览、隐私、提交、失败与防重复 |
-| side-chat | D12 | 待核 | 同屏侧聊、目标辨认、独立草稿、关闭和重启 |
+| side-chat | D12 | 部分 | [原消息入口、独立草稿、迟到响应、关闭和重启](../../side-chat/README.md)，跨端和源消息清除联动待验 |
 
 上游自查的 drift 从 22 变为 0，只说明新版映射与它检查的路由一致。D02–06 仍按集成、MCP、技能、模板、导入逐一复核。D15、16 在 organization 下，D20 在 chat-organize 下。bot-template-sharing 的 Exact 声明也已更新。三项均需保留原证据并复测变更。RPC 名称仍为 553，比固定版多 dashboard.list、threads.replies、models.testCompatibleModel，逐项见[接口表](../TRIAGE.md)。同名接口的字段和副作用需要另外核对。
 

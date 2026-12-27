@@ -9,7 +9,7 @@ def verify(app):
     html = (dist/'index.html').read_text(encoding='utf-8')
     entry, = re.findall(r'<script\b[^>]*\bsrc="\.?/?(assets/index-[\w-]+\.js)"', html)
     main = (dist/entry).read_bytes()
-    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger', b'hv-local-link')):
+    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger', b'hv-local-link', b'hv-side-link')):
         raise ValueError('older or incompatible sidebar')
     # The settings screen is a lazy chunk. Stale chunks can remain after an
     # interrupted upgrade. Only follow the import used by the active entry.
@@ -42,6 +42,8 @@ def verify(app):
     host = app/'resources/app/node_modules/ds-bot/src/host'
     if b'body.createOnly' not in (host/'secrets.js').read_bytes() or b'hiveAllowed' not in (host/'connectors/index.js').read_bytes():
         raise ValueError('missing credential or connector access controls')
+    if b'startAtMessage' not in (host/'side.js').read_bytes() or b'hiveOrigin' not in (host/'side-origin.mjs').read_bytes():
+        raise ValueError('missing private side chat receipts')
     computer = host/'computer'
     if b'checkVisualLoop(call' not in (computer/'index.js').read_bytes() or b'bring_to_front' not in (computer/'visual-loop.mjs').read_bytes():
         raise ValueError('missing repeated action guard')

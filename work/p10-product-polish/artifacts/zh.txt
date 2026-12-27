@@ -1,0 +1,38 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+DSH request 1 present
+CU left 838 288 ✅ Clicked at (838.0, 288.0) × 1 (delivery_mode=foreground).
+CU left 1024 416 ✅ Clicked at (1024.0, 416.0) × 1 (delivery_mode=foreground).
+CU left 838 288 ✅ Clicked at (838.0, 288.0) × 1 (delivery_mode=foreground).
+CU left 1024 291 ✅ Clicked at (1024.0, 291.0) × 1 (delivery_mode=foreground).
+CU left 316 391 ✅ Clicked at (316.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 316 460 ✅ Clicked at (316.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 521 391 ✅ Clicked at (521.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 583 391 ✅ Clicked at (583.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 842 468 ✅ Clicked at (842.0, 468.0) × 1 (delivery_mode=foreground).
+PASS native delivery, v1 and v2 side by side, restore as v3 kept disk v2
+CU left 838 354 ✅ Clicked at (838.0, 354.0) × 1 (delivery_mode=foreground).
+CU left 1024 416 ✅ Clicked at (1024.0, 416.0) × 1 (delivery_mode=foreground).
+CU left 274 343 ✅ Clicked at (274.0, 343.0) × 1 (delivery_mode=foreground).
+CU left 198 317 ✅ Clicked at (198.0, 317.0) × 1 (delivery_mode=foreground).
+CU left 312 241 ✅ Clicked at (312.0, 241.0) × 1 (delivery_mode=foreground).
+CU left 312 310 ✅ Clicked at (312.0, 310.0) × 1 (delivery_mode=foreground).
+CU left 167 281 ✅ Clicked at (167.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 167 350 ✅ Clicked at (167.0, 350.0) × 1 (delivery_mode=foreground).
+PASS two files, description search, member and today filters, list view
+CU left 134 82 ✅ Clicked at (134.0, 82.0) × 1 (delivery_mode=foreground).
+CU left 58 135 ✅ Clicked at (58.0, 135.0) × 1 (delivery_mode=foreground).
+CU left 660 517 ✅ Clicked at (660.0, 517.0) × 1 (delivery_mode=foreground).
+CU left 274 307 ✅ Clicked at (274.0, 307.0) × 1 (delivery_mode=foreground).
+CU left 1058 396 ✅ Clicked at (1058.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 660 460 ✅ Clicked at (660.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 660 523 ✅ Clicked at (660.0, 523.0) × 1 (delivery_mode=foreground).
+CU left 1028 396 ✅ Clicked at (1028.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 472 452 ✅ Clicked at (472.0, 452.0) × 1 (delivery_mode=foreground).
+CU left 1028 396 ✅ Clicked at (1028.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 828 452 ✅ Clicked at (828.0, 452.0) × 1 (delivery_mode=foreground).
+PASS restart and Activity, list preference, v3, cancel, bulk delete keeps originals

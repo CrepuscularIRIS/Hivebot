@@ -97,7 +97,7 @@
 |---|---|---|---|---|
 | pages | M3 | 创建、查找、引用、更新、交互、问答、确认运行任务、恢复读者状态、固定和删除页面 | 部分 | ../page-kit/README.md |
 | page-sharing | M5 | 分享、评论、要求修改、解决、发布、撤权立即生效 | 部分 | ../reply-pages/README.md |
-| artifacts | M3 | 从消息打开产物、比较历史、恢复旧版不覆盖新版本 | 待核 | — |
+| artifacts | M3 | 从交付卡保存文件、按成员查找、比较历史、恢复旧版为新版本。云端版本和权限待核 | 部分 | ../artifacts/README.md |
 | board | M3 | 群任务同 ID、跨列、撤销、详情、归档与重启。独立云任务和跨端待核 | 部分 | ../tickets/README.md |
 
 ## Voice, calls and meetings

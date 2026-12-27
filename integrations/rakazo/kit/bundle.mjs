@@ -230,8 +230,7 @@ const attachments=await build({...common,stdin:{resolveDir:process.cwd(),loader:
   "export {isAttachmentAudioMimeType,artifactPreviewKind} from './packages/contracts/src/threads/attachments.ts'",
   "export * from './packages/core/src/calls/speech-rate.ts'",
   "export * from './apps/web/src/lib/pages/file-preview-selection.ts'",
-  extract(attachmentSource,'const EXTENSION_MIME_TYPES:', 'const MIME_TYPE_EXTENSIONS:'),
-  extract(attachmentSource,'export function inferAttachmentMimeType(', 'export function attachmentExtensionForMimeType('),
+  extract(attachmentSource,'const EXTENSION_MIME_TYPES:', 'const OFFICE_MIME_TYPES:'),
 ].join('\n')},platform:'browser',format:'esm',target:'es2020',outfile:file('attachments.mjs')})
 const {diagramBundle}=await import('./diagram-bundle.mjs')
 const diagrams=await diagramBundle(common,file,extract)

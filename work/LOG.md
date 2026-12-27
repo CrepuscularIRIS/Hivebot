@@ -3731,3 +3731,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 复用 Rakazo 的契约、去重和限额规则，由 DSH 在隐私 Bot 的用户私聊中调用 `suggest_team_learning`。[英文流程](p10-product-polish/memory-review/main.txt)检查普通 Bot 隐藏工具、四次调用生成三条建议、改后批准、拒绝、重启后原文批准与上一版读取。[中文深色](p10-product-polish/memory-review/zh.txt)和[审批冲突](p10-product-polish/memory-review/conflict.txt)分别复测。
 - 主机成功未能证明界面可用。[首次桌面回放](p10-product-polish/memory-review/missing-list.png)发现延迟加载入口没传递隐私标记，修复后两种语言均实走通过。批准后刷新本地内容，无需为显示结果另调模型。模拟 MEMORY.md 已写、队列未写时中断，下次启动先恢复原生待处理记录。并发审批只有一次生效。
 - [构建](p10-product-polish/memory-review/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/memory-review/checks.txt)含 148 项 Node、7 项 Python、42 项文档检查，固定提交 88 项、20 项补查、550 RPC 及 7 个 Exact 独有操作仍在跟踪。56 项部分覆盖、32 项待核。多账户权限、外部服务与 Windows 实机尚未验收。
+
+[记忆建议审批草稿 PR #150](https://github.com/CrepuscularIRIS/Hivebot/pull/150) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/150/checks) · [实现 799f662e](https://github.com/CrepuscularIRIS/Hivebot/commit/799f662e2b99547b2507e55426f5ac6164e033e9)

@@ -69,3 +69,5 @@ python -B "$p/comparison/verify.py"
 第一版接入时构建发现原生新增与历史恢复两处都有相似调用，已将补丁定位到新增。第二版 DSH 调用和接口读取成功，但[真实桌面未显示列表](missing-list.png)。桌面用的延迟加载入口遗漏了隐私属性。第三版同时更新两个入口并重跑[交互脚本](replay.py)。构建 728 项通过，Windows 探针在 Linux 跳过。恢复测试在原生 MEMORY.md 写完后、队列文件更新前模拟写入权丢失，创建新主机恢复两份文件，再检查一次写入和并发审核结果。未执行真实断电或 Windows 桌面测试。
 
 安装后重跑[上一轮编辑与导出回归](notes.txt)，检查两份 Markdown 实际内容、拒绝过期编辑、历史撤销及原版读取。复现使用 `bash "$p/inbox/replay.sh" "$app" "$out/notes" memory main "$HOME/.local/opt/hivebot-teach-skills-v2"`。
+
+[记忆建议审批草稿 PR #150](https://github.com/CrepuscularIRIS/Hivebot/pull/150) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/150/checks) · [实现 799f662e](https://github.com/CrepuscularIRIS/Hivebot/commit/799f662e2b99547b2507e55426f5ac6164e033e9)

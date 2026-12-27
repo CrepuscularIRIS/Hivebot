@@ -448,6 +448,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         bot_templates.apply(source / 'ds-bot/src', change)
         import agent_import
         agent_import.apply(source / 'ds-bot/src', change)
+        import teach_skills
+        teach_skills.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript

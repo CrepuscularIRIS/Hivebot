@@ -4,7 +4,7 @@ import { createInterface } from 'node:readline'
 import { fileURLToPath } from 'node:url'
 import { writeFile, realpath } from 'node:fs/promises'
 import { join } from 'node:path'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID } from 'node:crypto'
 
 export function displayEnv(env) {
   const display=env.HIVE_CU_DISPLAY
@@ -92,6 +92,12 @@ export async function local(sender, req) {
   if(op==='release'&&owner===session)owner=null
   const held=session.active(op)
   if(op==='take'||op==='release')return {held}
+  if(op==='observe'){
+    if(!held||owner!==session)return {error:'expired'}
+    const frame=await session.pipe.send({op:'frame'})
+    if(!session.active('frame')||owner!==session||!frame.png)return {error:'expired'}
+    return {hash:createHash('sha256').update(frame.png,'base64').digest('hex')}
+  }
   if(op==='frame'||op==='save'){
     const frame=await session.pipe.send({
       op:'frame',appearance:op==='frame'?req.appearance:undefined,

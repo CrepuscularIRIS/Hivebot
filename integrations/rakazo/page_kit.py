@@ -137,6 +137,7 @@ def stage(host, checkout):
             'Team questions: contracts space link, core ask-kind and askSelection, web withSpaceHeaders and oRPC client.\n'
             'Tool steps: core messages/events.ts, routine-runs.ts, web tool-activity-view.ts and ToolActivityDisclosure.tsx.\n'
             'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'
+            'Skill teaching: core skills/teach-playbook and teach-recording, contracts/skills/taught-skills.\n'
             'Agent import: core agent-import, skills/agent-skill and contracts. Local parsing only.\n'
             'Bot templates: core bots/bot-templates and i18n zh-CN names, summaries and samples.\n'
             'Open work: adapters scratchpad-tools, scratchpad-context formatter and prompt, core open-work-list and contracts scratchpad.\n'

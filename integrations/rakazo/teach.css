@@ -1,0 +1,14 @@
+.hv-teach-panel{box-sizing:border-box;width:min(100%,620px);margin:0 auto;min-height:min(450px,60vh);padding:22px 12px 32px;overflow:auto;overflow-wrap:anywhere;user-select:text}
+.hv-teach-stack{display:flex;flex-direction:column;gap:16px;font-size:14px;line-height:1.5}
+.hv-teach-stack>strong,.hv-teach-stack .hv-t-top>strong{font-size:17px}
+.hv-teach-stack .bt-field{display:flex;flex-direction:column;gap:6px}
+.hv-teach-stack textarea{min-height:64px;resize:vertical}
+.hv-teach-copy{white-space:pre-wrap;overflow-wrap:anywhere}
+.hv-teach-bar,.hv-teach-buttons{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+.hv-teach-bar{border-radius:14px;padding:8px 12px;background:var(--bt-hover);margin:0 0 12px}
+.hv-teach-bar>strong:before{content:"";display:inline-block;width:7px;height:7px;background:var(--bt-red,currentColor);border-radius:50%;margin-inline-end:7px}
+.hv-teach-bar>.bt-input{min-width:120px;flex:1}
+.hv-teach-bar label{display:flex;gap:4px;align-items:center}
+.hv-live:has(.hv-teach-bar){width:min(960px,calc(94vw - 32px),calc((100dvh - 230px)*1.6))}
+.hv-teach-stack summary{cursor:pointer}
+@media(max-width:840px){.hv-live:has(.hv-teach-bar){width:94vw}.hv-live .hv-head{flex-wrap:wrap;padding-block:6px}}

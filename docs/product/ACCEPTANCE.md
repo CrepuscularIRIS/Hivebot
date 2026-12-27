@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+share-in · [本地分享](../../work/p10-product-polish/share-in/README.md)使用 DS-Bot 原生草稿和附件，Hivebot 实现扩展、预览与目标选择。Linux 私有显示上核对导入、撤销、拒绝异常包、会话隔离和重启。模型为回环服务，Windows、移动端和独立验收待做。
+
 上游新增接口 · [团队工作台和回复链](../../work/p10-product-polish/team-board/README.md) 在 Linux 实测五类卡片、成员过滤、跨页及退出。使用模拟团队服务，真实账号、原站操作和 Windows 实机待核。
 
 AC-8 · [计时演示](../../work/p10-product-polish/demo-local/mvp1-demo-script.md) 在 Linux 独立测试桌面连续三遍通过，模型和审批操作由脚本提供。验收方尚未签收。

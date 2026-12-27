@@ -1,0 +1,8 @@
+{
+  "manifest_version": 3,
+  "name": "Share to Hivebot",
+  "version": "1.0.0",
+  "description": "Preview selected text or a page link and save a draft for Hivebot.",
+  "permissions": ["contextMenus"],
+  "background": {"service_worker": "menu.js", "type": "module"}
+}

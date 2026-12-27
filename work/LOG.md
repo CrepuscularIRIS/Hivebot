@@ -3831,3 +3831,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [模型行工具调用验证](p10-product-polish/model-probe/README.md) 复用 DS-Bot 原生设置和 DSH，Linux 桌面四次合成请求验证凭据、错误脱敏、重启、仅回复及完整工具调用。基座回归 857 通过，1 跳过。前一提交 [CI 桌面 20 轮](p10-product-polish/soak/ci-2f4ec8459.txt) 完成，Windows 拉取仓库超时单列。新版 ZIP 287 项按源码校验。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [1297dd9c8 的三项 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52144649116) 通过。新增[工作台和回复链](p10-product-polish/team-board/README.md)，基座检查发现原始下拉框不合规范，已复用 SelectMenu，复跑 857 通过、1 跳过。实际 Linux 桌面搭配模拟团队服务，验证五类卡片、两页 52 条消息和退出。工作台只读，未接入真实账户或代替审批。
+
+2026-12-27 · PR #164 第 8 轮 · [浏览器与本地分享](p10-product-polish/share-in/README.md)。Chrome for Testing 151 在隔离显示上通过真实右键菜单导出，Linux 空 HOME 的 Electron 实际导入并选择 Finch。预览期间无额外请求，手动发送后新增一轮带工具的请求。复查误计的建 Bot 请求后改测增量。群聊草稿、重启、取消和无效包测试通过。Node 新增 7 项通过，构建 857 通过、1 跳过，Windows 包 296 项与仓库一致。保持 DS-Bot 0.4.15、DSH 0.3.0-rc.5，使用回环模型。[上轮演示](p10-product-polish/demo-local/dc96b9bb2/README.md)和[两版路由核对](p10-product-polish/comparison/routes/README.md)补入仓库。88 项中 67 项有局部证据，21 项待核，正式签收 0。系统分享、移动端、Windows 实机和独立验收仍待做。

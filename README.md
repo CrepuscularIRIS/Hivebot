@@ -1,5 +1,7 @@
 # Hivebot
 
+[分享到会话](work/p10-product-polish/share-in/README.md)　在集成版侧栏点 **＋ → 分享到会话**，粘贴文字或添加文件，选择 Bot 或群聊。新内容会追加到原草稿，发送前可以核对。可选浏览器扩展支持保存选中文字和链接。
+
 [团队工作台与回复链](work/p10-product-polish/team-board/README.md)　在团队待答中可选接入 Rakazo 服务，按 Bot 查看待处理和已处理卡片。工作台只读，本地使用无需注册。
 
 [指定模型测试](work/p10-product-polish/model-probe/README.md)　在设置里点已保存的 OpenAI 兼容模型旁的闪电，查看模型能否按要求返回工具调用。

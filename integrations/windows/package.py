@@ -19,7 +19,7 @@ def inputs():
         if '/demo/' in path or path.endswith(('.test.mjs','_test.py')):
             continue
         p = Path(path)
-        if p.is_symlink() or p.suffix not in ('','.txt','.py','.sh','.yml','.mjs','.js','.jsx','.css','.json','.zip'):
+        if p.is_symlink() or p.suffix not in ('','.txt','.py','.sh','.yml','.mjs','.js','.jsx','.html','.css','.json','.zip'):
             raise ValueError(path)
         name = p.name if p.name=='START-HERE.txt' else path
         raw = p.read_bytes()

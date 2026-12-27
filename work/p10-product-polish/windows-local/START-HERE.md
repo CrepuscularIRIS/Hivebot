@@ -1,5 +1,7 @@
 # 在 Windows 11 上运行 Hivebot 本地桌面
 
+集成分支支持[从浏览器分享到会话](../share-in/README.md)。安装后可直接在侧栏点 ＋ 添加本地文件。右键菜单需另行加载扩展。Windows 文件选择器和 Edge 的实机步骤待验证。
+
 [可选的团队工作台](../team-board/README.md) 需要支持新接口的独立 Rakazo 服务和自己的账号。本地聊天、模型与 Computer Use 不依赖这项服务。
 
 **[下载 Windows 本地试用包](../../../downloads/Hivebot-Windows-Local.zip?raw=1)** · [验证记录与真机验收表](TEST.md) · [安装脚本](../../../integrations/windows/) · [回到首页](../../../README.md)

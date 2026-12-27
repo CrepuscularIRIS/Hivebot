@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 维持 Local 3。新增[本地分享和浏览器入口](share-in/README.md)，后续需核对系统分享、跨空间和移动端。[两版路由](comparison/routes/README.md)与[上轮三遍演示](demo-local/dc96b9bb2/README.md)分别留证。
+
 [三遍计时和回退步骤](demo-local/mvp1-demo-script.md) 已归档。Linux 本地回放与 Windows 真机、真实模型和外组验收分列。
 
 ### 2026-12-27 · Rakazo 全量对齐目标

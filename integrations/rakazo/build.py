@@ -528,6 +528,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         local_server.apply(source / 'ds-bot/src', change)
         import team_asks
         team_asks.apply(source / 'ds-bot/src/client', change)
+        import incoming
+        incoming.apply(source / "ds-bot/src/client", change)
         import tickets
         tickets.apply(source / 'ds-bot/src', change)
         import artifacts

@@ -1,0 +1,9 @@
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS Host replaced at round 10, history verified in 4.64s
+PASS round=20 seconds=3.43 hostMiB=652.5 files=20 sessions=20 tools=80 one request, reply and card
+PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 116.47s
+PASS error sanitized HTTP 401: Invalid API key [REDACTED]
+PASS original credentials after restart, selected model only, tool call and reply only distinguished, four requests total
+PASS ['pending:all', 'pending:plan', 'chain', 'older', 'pending:plan', 'resolved:all', 'logout']
+PASS scoped requests, wrong origin refused, five kinds, protected content withheld, 52 ordered messages, logout
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52145540409/job/161244173895

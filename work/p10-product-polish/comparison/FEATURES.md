@@ -154,7 +154,7 @@
 |---|---|---|---|---|
 | notifications | M6 | 前后台消息、工作提醒、静音、点击定位、撤销 | 部分 | ../local-3/README.md |
 | keyboard-shortcuts | M1 | 快捷键帮助、焦点、Esc 层级、冲突与减少动效 | 部分 | ../keyboard/README.md |
-| share-in | M6 | 从系统、扩展分享文字与文件，预览确认后再送到指定聊天 | 待核 | — |
+| share-in | M6 | 从系统、扩展分享文字与文件，预览确认后再送到指定聊天 | 部分 | ../share-in/README.md |
 | links | M6 | 深链冷启动、已有窗口、无权与失效链接 | 待核 | — |
 | client-updates | M8 | 版本提示、失败重试、更新后保留数据与回退 | 部分 | ../local-3/README.md |
 | public-pages | M7 | 公开页面、匿名权限、链接失效和撤回 | 待核 | — |

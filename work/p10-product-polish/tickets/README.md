@@ -94,3 +94,5 @@ python -B "$p/comparison/verify.py"
 [开发复盘](iterations.txt)记录了原生控件检查和 Pstack 完整性检查拦下的两次错误。已改用 DS-Bot 控件，原样保留 Pstack 三个文件。上游拖动钩子在原样接入后，列顶部距边缘 6 px 的落点仍有[漏接记录](missed-drop.txt)。鼠标从标题移动到列背景时收到 dragleave，缺少 drop。一度将所有列的子控件都排除在命中范围外，结果连起点的拖动也被取消。最终仅处理列标题和当前目标列的子元素。[边缘复测](edge.txt)核对 drop 事件、群任务状态、撤销及重启。
 
 另用安装版 group_task 在内存中连续建卡 20 次，交替指定两名负责人。每次拒绝一次重复建卡、一次非负责人完成和一次过期状态修改，然后由负责人提交结果并从 JSON 重读。仅这一组逻辑跑了 20 轮，产品主路径的 20 轮端到端验收仍待执行。
+
+[群任务看板草稿 PR #143](https://github.com/CrepuscularIRIS/Hivebot/pull/143) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks) · [实现 53450b8b](https://github.com/CrepuscularIRIS/Hivebot/commit/53450b8b1ccf087b343ef5dfb80b1afe84a9b4a7)

@@ -3667,3 +3667,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [隔离桌面](p10-product-polish/tickets/main.txt)走查拖动、撤销、编辑、评论、归档恢复、重启和回退。[本地模型派发](p10-product-polish/tickets/dispatch.txt)中，Nova 的两次真实 group_task 调用均操作原卡。另测[原生取消时的冲突和跨群隔离](p10-product-polish/tickets/guard.txt)。修复[缩窗丢失弹窗](p10-product-polish/tickets/before-resize.png)，[390 px 中文深色](p10-product-polish/tickets/narrow.png)可切换任务状态。
 - [构建](p10-product-polish/tickets/build.txt)728 项通过，Windows 专用 1 项跳过。[回归](p10-product-polish/tickets/checks.txt)通过 148 Node、7 Python、42 文档、11 组隔离反例及安装版通道权限检查。[Pstack 三个文件](p10-product-polish/tickets/iterations.txt)与上一版逐字节一致。88 项里 50 项部分覆盖、38 项待核。独立后台执行、账号级实验策略、真实模型、服务端、Windows 桌面仍待验。
 - [Exact 调用点清单](p10-product-polish/tickets/exact.tsv)覆盖 113 份源码里的 491 处直接调用。展开四处分支，共 326 个路径，319 个映射到公开契约，其余 7 个已独立登记。
+
+[群任务看板草稿 PR #143](https://github.com/CrepuscularIRIS/Hivebot/pull/143) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks) · [实现 53450b8b](https://github.com/CrepuscularIRIS/Hivebot/commit/53450b8b1ccf087b343ef5dfb80b1afe84a9b4a7)

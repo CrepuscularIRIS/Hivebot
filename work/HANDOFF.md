@@ -1,3 +1,7 @@
+# Hivebot Local 3 · 集成分支交接
+
+按[开发规范](../DSH.md)、[计划](p10-product-polish/PLAN.md)和[交叉验收简报](p10-product-polish/classroom/README.md)接续。下方仅保留 2026-12-12 的交接原文，勿将其版本、密钥来源或交付状态沿用到 Local 3。
+
 # HANDOFF · p10 产品打磨（2026-12-12，Linux 阶段收尾）
 
 > **接手的人先读这一份**（约 5 分钟），再读 `work/p10-product-polish/PLAN.md` 第 6 节「现在做什么」和 `work/LOG.md` 最后 3 条。这一份替换 2026-11-18 那一版；那一版讲的是 B1 到 B29 复刻批、旧 worktree 和旧 goal，已经过时。

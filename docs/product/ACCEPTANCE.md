@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[课堂验收表](../../work/p10-product-polish/classroom/mvp1-acceptance.md)供另一组填写第 6 节，当前尚未签收。
+
 [Windows Git 换行预检](../../work/p10-product-polish/windows-local/TEST.md)保留双击入口的 CRLF，复查 Bash 脚本和证据的原始字节。Linux 模拟检出通过，真机待验。
 
 share-in · [本地分享](../../work/p10-product-polish/share-in/README.md)使用 DS-Bot 原生草稿和附件，Hivebot 实现扩展、预览与目标选择。Linux 私有显示上核对导入、撤销、拒绝异常包、会话隔离和重启。模型为回环服务，Windows、移动端和独立验收待做。

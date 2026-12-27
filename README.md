@@ -1,5 +1,7 @@
 # Hivebot
 
+[第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
+
 [分享到会话](work/p10-product-polish/share-in/README.md)　在集成版侧栏点 **＋ → 分享到会话**，粘贴文字或添加文件，选择 Bot 或群聊。新内容会追加到原草稿，发送前可以核对。可选浏览器扩展支持保存选中文字和链接。
 
 [团队工作台与回复链](work/p10-product-polish/team-board/README.md)　在团队待答中可选接入 Rakazo 服务，按 Bot 查看待处理和已处理卡片。工作台只读，本地使用无需注册。
@@ -168,7 +170,7 @@ Windows 上用浏览器和 SSH 接入 Linux，打开 Hive Desk，接管桌面并
 
 已构建的机器打开 **Hivebot Local → Computer → Hive Desk → Take control**。可直接演示本机接管、看板、笔记、终端、截屏和 Markdown 导出，无需 Rakazo 服务或 API Key。DS-Bot 提供原生团队、浏览器、电脑驱动与审批。Hivebot 新增独立桌面及交互。真实模型由接收方另行配置，Windows 桌面尚未验证。
 
-## 原生团队与 Rakazo · Linux 预览
+## 历史 Linux 预览 · 旧版 DSH 录屏
 
 [安装、试用和回退](work/p10-product-polish/rakazo/README.md) · [26 秒实录](work/p10-product-polish/rakazo/native.mp4) · [功能差距与动效清单](work/p10-product-polish/rakazo/INVENTORY.md)
 

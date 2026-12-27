@@ -34,6 +34,14 @@ for key, phase, action, state, evidence in features:
     require(state in {"待核", "部分", "缺失", "受阻", "通过"}, key)
     if state != "待核":
         require((base / evidence).is_file(), "missing evidence for " + key)
+# Keep the public summary tied to the same rows and evidence as the detailed ledger.
+triage = (base/'TRIAGE.md').read_text(encoding='utf8').split('## 基础 ·',1)[1]
+linked = re.findall(r'\[([a-z-]+)\]\(([^)]+)\)',triage)
+pending = re.findall(r'\*\*([a-z-]+)（待核）',triage)
+require(Counter(linked) == Counter((r[0],r[4]) for r in features if r[3] != '待核'), 'triage evidence mismatch')
+require(Counter(pending) == Counter(r[0] for r in features if r[3] == '待核'), 'triage pending mismatch')
+total, = [r for r in rows('TRIAGE.md') if r[0]=='合计']
+require(total[1:4] == list(map(str,(len(ids),len(linked),len(pending)))), 'triage counts mismatch')
 ops = [s.split('\t')[0] for s in rpc.read_text(encoding='utf8').splitlines()[1:]]
 require(len(set(ops)) == len(ops) == 550, "RPC count or duplicate")
 # A local check is not an upstream RPC pass. Route notes must refer to a
@@ -127,6 +135,7 @@ def check_routes(folder, expected):
     print(folder, "RPCs tracked", len(mapped))
 
 
+check_routes("spaces", {op for op in ops if op.startswith("spaces.")})
 check_routes("new-bot", {'bots.create', 'spaces.list', 'bots.templates', 'bots.createFromTemplate'})
 check_routes("failed-run", {'threads.retry', 'threads.send'})
 check_routes("tool-steps", {'threads.messages', 'threads.subscribe', 'threads.codeModeActivity'})

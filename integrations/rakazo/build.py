@@ -464,6 +464,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import spaces_patch
+        spaces_patch.apply(source / "ds-bot/src/client", change)
         import usage_routes
         usage_routes.apply(source / "ds-bot/src/client", change)
         import local_delivery
@@ -590,6 +592,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         speech_patch.install(target / 'src', change)
         team_asks.install(target / 'src', change)
         local_server.install(target / 'src', change)
+        spaces_patch.install(target / 'src', change)
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')
     for file in ('rakazo-host.mjs','hive-local.mjs','shelf.mjs','workspace.py','screen.py','notebook.py'):

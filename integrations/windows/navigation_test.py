@@ -15,8 +15,12 @@ class Navigation(unittest.TestCase):
             src = app/'src'
             assets.mkdir(parents=True)
             src.mkdir()
-            (src/'main.mjs').write_text('--hive-local hive:revision')
-            (src/'preload.cjs').write_text('hive:local hive:dismiss')
+            (src/'main.mjs').write_text('--hive-local hive:revision --hive-spaces')
+            (src/'preload.cjs').write_text('hive:local hive:dismiss hive:spaces')
+            (src/'spaces.mjs').write_text('spaceControls')
+            (src/'hive_spaces.py').write_text('HIVE_SPACE_SESSION')
+            (install/'launch').mkdir()
+            (install/'launch/start.sh').write_text('hive_spaces.py')
             (src/'release-check.mjs').write_text('hivebot-local')
             (src/'hive-local.mjs').write_text('HIVE_CU_DISPLAY')
             (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane')
@@ -26,6 +30,9 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)
             html.write_text('<script type="module" src="./assets/index-new.js"></script>')
+            with self.assertRaises(ValueError):
+                verify(install)  # Older Local 3 has navigation but no spaces or usage filters.
+            (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls')
             self.assertEqual(verify(install),'assets/index-new.js')
             (src/'preload.cjs').write_text('no local bridge')
             with self.assertRaises(ValueError):

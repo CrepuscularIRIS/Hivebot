@@ -11,4 +11,8 @@ if [[ -f /opt/google/chrome/chrome-sandbox ]]; then
   export CHROME_DEVEL_SANDBOX=/opt/google/chrome/chrome-sandbox
 fi
 cd "$HOME"
+spaces="$here/../resources/app/src/hive_spaces.py"
+if [[ -f "$spaces" && -f "$HOME/.hive-ready" && ( "${HOME##*/}" == preview || "${HOME##*/}" == team ) ]]; then
+  exec /usr/bin/python3 -IB "$spaces" run "$@"
+fi
 exec /usr/bin/xvfb-run -a -s '-screen 0 960x600x24 -nolisten tcp -noreset' /usr/bin/python3 -I -B "$here/live.py" "$@"

@@ -1,0 +1,94 @@
+Ubuntu 24.04.5 x86_64 / Node v24.24.0 / Linux Xvfb / 2026-12-27
+DS Bot 0.4.15 + DSH 0.3.0-rc.5, integration build (Local 3)
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-rY8pMiKV.js
+Registry, IPC and application entry checks
+test_bad_paths (__main__.Registry.test_bad_paths) ... ok
+test_names (__main__.Registry.test_names) ... ok
+test_protection (__main__.Registry.test_protection) ... ok
+test_retry_and_lock (__main__.Registry.test_retry_and_lock) ... ok
+test_revealed_before_activation (__main__.Registry.test_revealed_before_activation) ... ok
+
+----------------------------------------------------------------------
+Ran 5 tests in 0.089s
+
+OK
+✔ requires a trusted live frame and a known registry ID (1.719755ms)
+✔ switch reconfirms idleness and commits only once (1.407279ms)
+✔ busy, read-only, unknown or lost host invalidates the switch (0.525278ms)
+✔ confirmation bound to space, host, attempt, frame and deadline even during second probe (0.465202ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 89.409896
+test_active_entry_and_bridge (__main__.Navigation.test_active_entry_and_bridge) ... ok
+
+----------------------------------------------------------------------
+Ran 1 test in 0.002s
+
+OK
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-rY8pMiKV.js
+PASS private IPC, wrong responses ignored, timeout cleanup, idle, work, approval, read-only and unknown
+PASS no launch URL or token, cancel, TTL, host/frame/attempt changes, second check, duplicate stop and one-shot consent
+PASS malformed and oversized transfers refused, plain text fields only
+PASS native port selection, conflict notice, persisted replacement, no takeover
+Local switch via Electron + loopback SSE model
+PASS first paint label, profile and Hive Desk Hivebot
+PASS switch refused during real Host turn with loopback model
+PASS duplicate blocked, create, rename, no inherited state or credentials, cancel switch
+PASS first paint label, profile and Hive Desk 交叉验收
+PASS independent Chief session, workspace, draft, credential file and protected current/original
+PASS first paint label, profile and Hive Desk 交叉验收
+PASS first paint label, profile and Hive Desk Hivebot
+PASS restart selected space, switch back, original Chief and unsent text restored
+PASS archive and restore retains private files
+Installer simulation
+PASS failed build preserves active release, team and preview
+PASS retry, active bundle verification, reuse and failed update preserve rollback
+PASS rollback and restore preserve both data markers (simulated WSL)
+UI regression
+PASS settings toggles and notify request 系统通知不可用，仍可在窗口内查看提醒。
+PASS published revision 3
+PASS compiled watcher with synthetic events: seed, reply, dedup, click target, privacy, resolution, mute, no replay
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame
+PASS calls 9 tokens 900
+PASS calls 5 tokens 500
+PASS calls 2 tokens 200
+PASS calls 3 tokens 300
+PASS calls 0 tokens 0
+PASS calls 3 tokens 300
+PASS calls 11 tokens 1150
+PASS calls 3 tokens 300
+PASS calls 1 tokens 100
+PASS calls 0 tokens 0
+PASS calls 2 tokens 200
+PASS joint filters, duplicate models across providers, date boundaries, empty and reset
+spaces RPCs tracked 13
+features 88 drift 20 RPC 550 prefixes 74
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e

@@ -3813,3 +3813,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · Rakazo 全量对齐目标启动。基线 main 0177dd25f，集成分支 codex/hivebot-rakazo-parity。首轮[用量联合筛选](p10-product-polish/usage-routes/README.md)，DS-Bot 账本模拟输入，Linux Electron 验证同名模型不同线路、空交集、切换日期与重置。构建 728 通过、1 跳过，3 项定向测试及空 HOME 重启通过。当前 62 部分、26 待核，真实提供方账单与 Windows 独立验收未签收。全部完成后统一合并和发布。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · 96c05fc77 双平台 CI 通过。两个 Windows 11 离线临时副本均止于测试账户密码过期，未到 WSL 或安装步骤。副本已停止，原镜像与账户未变。[预检证据](p10-product-polish/windows-local/TEST.md)。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机空间](p10-product-polish/spaces/README.md)。Linux 空 HOME 的真实 Electron 和回环模型实走切换、运行中拦截、重启、原会话与草稿恢复、归档恢复，构建 728 通过、1 跳过。补齐 13 个 spaces 接口的对应与缺口。安装器检查活动入口，旧 Local 3 缺少空间时重建。固定上游 88 项、20 条差异、550 个接口复核相符，当前 64 项部分、24 项待核。成员、邀请、删除和 Windows 真机未通过验收。

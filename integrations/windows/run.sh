@@ -16,6 +16,7 @@ done
 cd "$profile"
 [[ -f .hive-ready ]] || { echo 'Run Install-Hivebot.cmd first.'; exit 1; }
 if [[ "$1" == keys ]]; then
+  "${clean[@]}" /usr/bin/python3 -IB "$app/resources/app/src/hive_spaces.py" keys
   exec "${clean[@]}" /usr/bin/python3 -I -B "$app/launch/keys.py"
 fi
 exec "${clean[@]}" /bin/bash "$app/launch/start.sh"

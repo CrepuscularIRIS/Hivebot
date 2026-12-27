@@ -26,6 +26,7 @@ jobs:
         run: |
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
+          /usr/bin/python3 -B integrations/rakazo/spaces_test.py
       - uses: actions/setup-node@v4
         with:
           node-version: 24
@@ -116,6 +117,7 @@ jobs:
       - run: bash -n work/p10-product-polish/phone-pairing/lab.sh
       - run: python -m py_compile integrations/rakazo/phone_pairing.py work/p10-product-polish/phone-pairing/replay.py
       - run: node --check integrations/rakazo/local-server.js
+      - run: node --test integrations/rakazo/spaces.test.mjs
       - run: node work/p10-product-polish/local-server/verify.mjs
       - run: python -m py_compile integrations/rakazo/local_server.py work/p10-product-polish/local-server/replay.py
       - run: node --check work/p10-product-polish/skill-directory/verify.mjs

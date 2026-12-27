@@ -5,11 +5,11 @@
 | 实施批次 | 总计 | 有局部证据 | 待核 | 建议先验什么 |
 |---|---:|---:|---:|---|
 | 基础 | 37 | 37 | 0 | 导航可达、模型接通、群派工、Computer Use 授权与恢复。系统通知与版本检查已有[局部证据](../local-3/README.md)，Windows 实机待核 |
-| 扩展 | 23 | 19 | 4 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
+| 扩展 | 23 | 21 | 2 | 工作台、计划任务、多空间、模板、成本与凭据管理 |
 | 跨端与服务 | 28 | 6 | 22 | 远端账号、计费、组织、移动端、音视频和跨端发布 |
-| 合计 | 88 | 62 | 26 | 严格按原表，完整验收通过 0 项 |
+| 合计 | 88 | 64 | 24 | 严格按原表，完整验收通过 0 项 |
 
-**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。62 项已有局部证据仍需补验，不能据此计算开发完成率。26 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
+**如何理解缺口**　原表将多端行为、失败分支、恢复和审查合在同一项。64 项已有局部证据仍需补验，不能据此计算开发完成率。24 项待核也不能直接记作缺失。Windows 真机、托管服务、用户实单和本地模拟分别记录。20 条[上游路由差异](FEATURES.md#上游清单与实际路由的差异)另列，其中日历、集合、侧聊等已有本地工作，不能再加成 20 个未做功能。
 
 ### 建议优先复核的三条路径
 
@@ -25,7 +25,7 @@
 |---|---|---|
 | [dashboard.list](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L488) | 汇总可见成员的待处理和最近已处理问题、审批 | 可复用动态和收件箱。已处理历史、可见性和点击回原会话待核 |
 | [models.testCompatibleModel](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/models/models-rpc.ts#L222) | 按凭据和模型 ID 试连 | 复用 DS-Bot 的提供方测试。确认指定模型实际收到请求、失败不保存错误配置 |
-| [threads.replies](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L159) | 按消息取回复和运行 ID，支持向前分页 | 先核对引用回复和跳转。完整分线程浏览可选 |
+| [threads.replies](https://github.com/elie222/rakazo/blob/6e903f56568364c10c73b846440f2476b17683dc/packages/contracts/src/threads/threads-rpc.ts#L159) | 按消息取回复和运行 ID，支持向前分页 | 先核对引用回复和跳转。完整分线程浏览待补 |
 
 复核时在仓库根目录运行 `python3 work/p10-product-polish/comparison/verify.py`。另在空临时目录复制 [contracts.cjs](../rakazo/contracts.cjs)，安装 TypeScript 5.9.3，执行 `node contracts.cjs <Rakazo-6e903f5-目录>`，按第一列与[固定接口表](../rakazo/rpc.tsv)比较。工具输出为脚本同目录的 `rpc.tsv`，勿覆盖旧表。
 
@@ -55,15 +55,15 @@
 
 [notifications](../local-3/README.md) · [client-updates](../local-3/README.md)
 
-## 扩展 · 23 项，部分 19，待核 4
+## 扩展 · 23 项，部分 21，待核 2
 
 **个人效率（8）**　优先保留已有本地功能。按展示需求决定补哪些富卡片、导出、知识与生命周期边界。
 
 [skip-image](../skip-image/README.md) · [rich-cards](../chat-products/README.md) · [message-pins](../message-pins/README.md) · [clear-export](../chat-export/README.md) · [bot-options](../message-speech/README.md) · [bot-knowledge](../open-work/README.md) · [bot-archive](../group-lifecycle/README.md) · [archived-bots](../group-lifecycle/README.md)
 
-**项目工作台（9）**　先用项目目录、群看板、集合和日历验证单人流程。是否需要完整空间系统另定。
+**项目工作台（9）**　先用项目目录、群看板、集合和日历验证单人流程。本地空间已可切换、归档与恢复。成员、邀请、跨组织跳转和删除待补。
 
-**switch-space（待核）** · **spaces-manage（待核）** · [routine-list](../routines/run.txt) · [routine-editor](../routines/dark.txt) · [routine-runs](../routine-runs/README.md) · [pages](../page-kit/README.md) · [artifacts](../artifacts/README.md) · [board](../tickets/README.md) · [labs](../tickets/README.md)
+[switch-space](../spaces/README.md) · [spaces-manage](../spaces/README.md) · [routine-list](../routines/run.txt) · [routine-editor](../routines/dark.txt) · [routine-runs](../routine-runs/README.md) · [pages](../page-kit/README.md) · [artifacts](../artifacts/README.md) · [board](../tickets/README.md) · [labs](../tickets/README.md)
 
 **本地扩展与成本（6）**　保留原生凭据、插件、导入和用量入口。外部账号授权、凭据保险库和完整用量审计单独评估。
 

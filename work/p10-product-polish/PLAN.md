@@ -2,7 +2,7 @@
 
 ### 2026-12-27 · Rakazo 全量对齐目标
 
-以 main `0177dd25f` 为起点，沿用 Local 3 的基座、主机、网关、审批与自备密钥要求。当前工作在 `codex/hivebot-rakazo-parity` 集成，维持草稿 PR。以[功能验收表](comparison/FEATURES.md)、[最新范围](comparison/TRIAGE.md)和[接口对照](rakazo/rpc.tsv)为准。前期暂缓仅表示顺序。首轮[用量归属](usage-routes/README.md)有局部证据。
+以 main `0177dd25f` 为起点，沿用 Local 3 的基座、主机、网关、审批与自备密钥要求。当前工作在 `codex/hivebot-rakazo-parity` 集成，维持草稿 PR。以[功能验收表](comparison/FEATURES.md)、[最新范围](comparison/TRIAGE.md)和[接口对照](rakazo/rpc.tsv)为准。前期暂缓仅表示顺序。[用量归属](usage-routes/README.md)和[本机空间](spaces/README.md)已有 Linux 局部证据，Windows 真机与独立验收待做。
 
 1. 先验证本地 37 项，继续覆盖所有 23 项扩展、28 项跨端与服务、20 条路由差异和后续上游新增接口。跟踪同一模型在不同线路上的用量、工作空间隔离、插件连接、密钥与权限、Pstack 派工、持续学习和 Computer Use。比对原版，优先复用已有功能。
 2. 按用户原验收标准先 Linux 再真实 Windows。两端各一次独立 30 分钟安装实走，验证主路径、重启和引擎崩溃恢复、20 轮稳定性、四类故障、升级回滚与卸载。保留测试命令、运行记录、截图和第三方验收结论。模拟和 CI 分列。

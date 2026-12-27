@@ -3636,3 +3636,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/new-bot/build.txt)728 项通过，跳过 1 项 Windows 专用测试。[回归](p10-product-polish/new-bot/checks.txt)含 100 组外观对照、[31 项原版选择与下载测试](p10-product-polish/new-bot/native.txt)、148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 43 项部分覆盖、45 项待核。[空间与模板](p10-product-polish/new-bot/routes.tsv)、真实模型、原生输入法和 Windows 桌面待验。
 
 [新建成员草稿 PR #139](https://github.com/CrepuscularIRIS/Hivebot/pull/139) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/139/checks) · [实现 a91fc527](https://github.com/CrepuscularIRIS/Hivebot/commit/a91fc527128294bfa6cfd2ec5d1dca9828c150a7)
+
+### 2026-12-26 · M1 · 失败回复、原地重试与过期请求
+
+- [安装、复现和回退](p10-product-polish/failed-run/README.md)沿用 #139 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和回环模型。复用 Rakazo ed5775f 重试与已读规则，接入 DS-Bot 原生卡片。
+- [上版](p10-product-polish/failed-run/before.txt)重放旧请求多发一次。[新版](p10-product-polish/failed-run/main.txt)拒绝过期请求，重启和回退记录保持一致。[跨重启重试](p10-product-polish/failed-run/resume.txt)、[虚构密钥替换](p10-product-polish/failed-run/auth.txt)、[连接中断恢复](p10-product-polish/failed-run/network.txt)、[已建成员保护](p10-product-polish/failed-run/tool.txt)与[中文窄窗](p10-product-polish/failed-run/zh.txt)均在隔离桌面实测。
+- [构建](p10-product-polish/failed-run/build.txt)728 项通过，跳过 1 项 Windows 专用测试。[回归](p10-product-polish/failed-run/checks.txt)含 148 Node、7 Python、42 文档、11 组隔离反例。88 项中 44 项部分覆盖、44 项待核。群消息插队使用内存数据验证。[多端与事务](p10-product-polish/failed-run/routes.tsv)、真实网关和 Windows 桌面待验。

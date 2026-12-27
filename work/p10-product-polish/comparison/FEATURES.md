@@ -43,7 +43,7 @@
 | asks | M1 | 单选、多选、自填、允许与拒绝、旧卡片失效和等待时继续对话。工具表单、超时与账号归属待核 | 部分 | ../chat-asks/README.md |
 | team-chat-asks | M1 | [外部团队会话](../chat-asks/routes.tsv)提问转交到正确负责人，重复答复不重跑 | 待核 | — |
 | tool-steps | M1 | 展开实际工具步骤、错误、耗时和产物入口 | 待核 | — |
-| failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 待核 | — |
+| failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 部分 | ../failed-run/README.md |
 | attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 部分 | ../skip-image/README.md |
 | pictures-files | M3 | [图片缩放标注](../image-markup/README.md)、文档预览、音频倍速、下载与失效恢复 | 部分 | ../chat-files/README.md |
 | skip-image | M3 | 图片仍可见，后续模型请求不含跳过的图片 | 部分 | ../skip-image/README.md |

@@ -430,6 +430,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_diagrams.apply(source / 'app/ui/src', change)
         import new_bot
         new_bot.apply(source / 'ds-bot/src/client', change)
+        import run_retry
+        run_retry.apply(source / 'ds-bot/src', change)
         import chat_asks
         chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links

@@ -1,0 +1,204 @@
+"""Real desktop and DSH, disposable local model. Only via inbox/replay.sh."""
+import json
+import socket
+from pathlib import Path
+import sys
+import time
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"transcript"))
+from desktop import appearance, api, checked, click, cu, expect, h, send
+
+mode=sys.argv[3]
+prompt="Create a QA bot named Finch." if mode=="tool" else "Check release notes."
+later="Summarize the update."
+state={"code":401 if mode=="auth" else 0 if mode=="network" else 400,"calls":[]}
+class Model(cu.Model):
+    def do_POST(self):
+        req=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        history=json.dumps(req["messages"],ensure_ascii=False)
+        active=req.get("tools") and prompt in history
+        create=mode=="tool" and active and not state["calls"]
+        if active:
+            code=200 if create else state["code"]
+            state["calls"].append(code)
+            print("MODEL",code,"source prompt count",history.count(prompt),"newer",history.count(later))
+            if not code:
+                self.connection.shutdown(socket.SHUT_RDWR)
+                self.connection.close()
+                return
+            if mode=="auth" and code==200:
+                state['repaired']=self.headers.get('Authorization')=='Bearer local-repair-only'
+            if code!=200:
+                self.send_response(code)
+                self.send_header("Content-Type","application/json")
+                self.send_header("x-request-id","local-probe")
+                self.end_headers()
+                self.wfile.write(json.dumps({"error":{"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":"invalid_request_error"}}).encode())
+                return
+        self.send_response(200)
+        self.send_header("Content-Type","text/event-stream")
+        self.end_headers()
+        text=("Recovered reply "+str(len(state["calls"]))) if active else "Ready."
+        delta={"role":"assistant","content":text}
+        if create:
+            args=dict(name="Finch",role="QA",instructions="Check installation notes only.")
+            delta={"role":"assistant","tool_calls":[dict(index=0,id="call_create",type="function",
+                function=dict(name="create_bot",arguments=json.dumps(args)))]}
+        for obj,reason in [(delta,None),({},"tool_calls" if create else "stop")]:
+            msg=dict(id="chatcmpl-retry",model="ui-replay",object="chat.completion.chunk",
+                created=int(time.time()),choices=[dict(index=0,delta=obj,finish_reason=reason)])
+            self.wfile.write(("data: "+json.dumps(msg)+"\n\n").encode())
+        self.wfile.write(b"data: [DONE]\n\n")
+
+def chinese(p):
+    h.prefs(p,"General")
+    row=p.locator(".bt-set-row").filter(has=p.get_by_text("Language",exact=True))
+    p.wait_for_timeout(1050)
+    click(p,row.locator(".bt-set-control button").first)
+    click(p,p.get_by_text("简体中文",exact=True).last)
+    expect(p.locator(".bt-settings-nav")).to_contain_text("通用")
+    h.close(p)
+
+def first(p,root):
+    appearance(p,"Dark" if mode=="zh" else "Light")
+    if mode=="zh":chinese(p)
+    lead=api(p,"state",since=0)["bots"][0]["id"]
+    api(p,"update-bot",id=lead,name="Lead",model=h.MODEL)
+    p.wait_for_timeout(900)
+    requests=[]
+    def observe(r):
+        if r.method=="POST" and r.url.endswith("/api/bot") and r.post_data_json.get("endpoint")=="resume":
+            requests.append(r.post_data_json["payload"])
+    p.on("request",observe)
+    send(p,prompt)
+    card=p.locator(".bt-fail").last
+    expect(card).to_be_visible(timeout=90000)
+    p.wait_for_timeout(1200)
+    bot=api(p,"state",since=0)["bots"][0]
+    failure=bot["failures"][lead]
+    print("failure",failure["turn"],failure["code"],failure.get("retryScope"),"text",card.inner_text())
+    if mode!="before":
+        assert "PRIVATE-FIXTURE" not in card.inner_text()
+        if mode=="tool":
+            assert failure["retryScope"]["retryable"] is False
+            assert sum(b["name"]=="Finch" for b in api(p,"state",since=0)["bots"])==1
+            expect(card.get_by_role("button",name="Retry",exact=True)).to_have_count(0)
+            expect(card).to_contain_text("Check the work already done")
+            h.shot(p,"tool")
+            print("PASS created Finch once, subsequent failure has review hint and no Retry")
+            return
+        if mode=="zh":
+            p.set_viewport_size({"width":390,"height":710})
+            p.emulate_media(reduced_motion="reduce")
+            p.wait_for_timeout(700)
+            assert card.evaluate("el=>getComputedStyle(el).animationName==='none' && el.scrollWidth<=el.clientWidth")
+            h.shot(p,"narrow")
+            card.get_by_role("button",name="收起错误提示").click()
+            expect(p.locator(".dsb-composer textarea")).to_be_focused()
+            print("PASS Chinese narrow dark 390px, reduced motion, focus")
+            return
+        if mode=="network":
+            h.shot(p,"network")
+            count=len(state["calls"])
+            state["code"]=200
+            click(p,card.get_by_role("button",name="Retry",exact=True))
+            expect(p.get_by_text("Recovered reply "+str(count+1),exact=True)).to_be_visible(timeout=16000)
+            print("PASS connection closed, DSH attempts",count,"and one recovery")
+            return
+        click(p,card.locator("summary"))
+        if mode=="auth":
+            assert failure["code"]=="AUTH" and "PRIVATE-FIXTURE" not in card.inner_text()
+            expect(card.get_by_role("button",name="Retry",exact=True)).to_have_count(0)
+            h.shot(p,"auth")
+            click(p,card.get_by_role("button",name="Enter the key again",exact=True))
+            h.shot(p,"repair")
+            p.locator(".bt-model-key input").first.fill("local-repair-only")
+            state["code"]=200
+            click(p,p.locator(".bt-model-key").get_by_role("button",name="Save",exact=True))
+            p.wait_for_timeout(2500)
+            if len(state["calls"])==1:
+                click(p,card.get_by_role("button",name="Retry",exact=True))
+            expect(p.get_by_text("Recovered reply 2",exact=True)).to_be_visible(timeout=15000)
+            print("credential replaced on loopback",state.get("repaired"))
+            assert state["repaired"] and state["calls"]==[401,200]
+            print("PASS 401, no raw error or premature retry, saved replacement used once")
+            return
+        expect(card.locator("details")).to_contain_text("PRIVATE-FIXTURE-DETAIL")
+        h.shot(p,"details")
+        click(p,card.locator("summary"))
+        click(p,card.get_by_role("button",name="Dismiss error"))
+        expect(p.locator(".dsb-composer textarea")).to_be_focused()
+        expect(p.locator(".bt-run-expand")).to_be_visible()
+        h.shot(p,"collapsed")
+        click(p,p.locator(".bt-run-expand"))
+        expect(card).to_be_visible()
+        print("PASS details, dismiss, composer focus and reopen")
+        if mode=="resume":return
+    h.shot(p,"error")
+    state["code"]=200
+    click(p,card.get_by_role("button",name="Retry",exact=True))
+    expect(p.get_by_text("Recovered reply 2",exact=True).last).to_be_visible(timeout=16000)
+    p.wait_for_timeout(1300)
+    print("attempts",requests)
+    h.shot(p,"retried")
+    send(p,later)
+    expect(p.get_by_text("Recovered reply 3",exact=True).last).to_be_visible(timeout=16000)
+    p.wait_for_timeout(1500)
+    replay=p.evaluate("""payload=>fetch('/api/bot',{method:'POST',
+      headers:{'content-type':'application/json'},body:JSON.stringify({endpoint:'resume',payload})}).then(r=>r.json())""",requests[0])
+    print("replay",replay)
+    p.wait_for_timeout(3900)
+    print("model calls after delayed retry",state['calls'])
+    h.shot(p,"late")
+    if mode=="before":
+        assert replay["ok"] and state["calls"]==[400,200,200,200]
+    else:
+        assert replay["error"]["code"]=="bot/stale" and state["calls"]==[400,200,200]
+        assert len([r for r in requests if r==requests[0]])==2
+        assert p.locator("[data-bt-message-role=prompt]").filter(has_text=prompt).count()==1
+        print("PASS late retry refused, single original prompt and no fourth invocation")
+
+def again(p,root):
+    if mode=="resume":
+        p.wait_for_timeout(850)
+        h.shot(p,"reopened")
+        if p.locator(".bt-run-expand").count():click(p,p.locator(".bt-run-expand"))
+        card=p.locator(".bt-fail").last
+        state["code"]=200
+        click(p,card.get_by_role("button",name="Retry",exact=True))
+        expect(p.get_by_text("Recovered reply 2",exact=True).last).to_be_visible(timeout=15000)
+        print("PASS cold retry recovered after restart")
+    if mode=="tool":
+        assert sum(b["name"]=="Finch" for b in api(p,"state",since=0)["bots"])==1
+        assert state["calls"]==[200,400]
+        print("PASS one Finch and no replay after restart")
+    if mode=="main":
+        expect(p.get_by_text("Recovered reply 3",exact=True)).to_have_count(1)
+        assert state["calls"]==[400,200,200]
+        print("PASS restart with one copy of newer reply")
+    h.shot(p,"restart")
+    assert not cu.errors,cu.errors
+def previous(p,root):
+    expect(p.get_by_text("Recovered reply 3",exact=True)).to_have_count(1)
+    assert state["calls"]==[400,200,200]
+    h.shot(p,"rollback")
+    print("PASS previous application same temporary home, no extra reply")
+
+def rollback(pw,home,run,**kwargs):
+    desktop(pw,home,run,**kwargs)
+    if h.OUT.joinpath("restart.png").is_file():
+        current=h.APP
+        assert old!=current and home.name.startswith("hive-agent-")
+        h.APP=old
+        try:
+            desktop(pw,home,lambda p:checked(previous)(p,home/"workspace/Hive Desk"),**kwargs)
+        finally:
+            h.APP=current
+
+if mode=="main" and len(sys.argv)>4:
+    old=Path(sys.argv[4]).resolve(strict=True)
+    desktop=h.desktop
+    h.desktop=rollback
+cu.Model=Model
+cu.exercise=checked(first)
+cu.restart=checked(again)
+cu.main()

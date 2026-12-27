@@ -1,0 +1,11 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL 200 source prompt count 1 newer 0
+MODEL 400 source prompt count 1 newer 0
+failure 2 INVALID_REQUEST {'id': '61725e92-21bb-430f-99ea-0a93de404a3c', 'owner': 'session-5c24c860-440f-4a19-b4b3-14025aa3b8ee', 'origin': 'user', 'retryable': False, 'paused': False, 'model': 'litellm/ui-replay'} text Local replay refused this request (400).
+Check the work already done. Send a new instruction to continue.
+Technical details
+PASS created Finch once, subsequent failure has review hint and no Retry
+PASS one Finch and no replay after restart

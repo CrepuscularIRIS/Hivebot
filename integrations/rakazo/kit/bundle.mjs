@@ -246,6 +246,14 @@ const linkPolicy=await build({...common,alias:{'@rakazo/contracts':'./packages/c
     extract(linksText,'export function normalizeMarkdownUrl(', 'export function sanitizeMarkdownUrl('),
     extract(readFileSync(chatUI+'markdown.ts','utf8'),'const httpUrlProtocols =','const imageLinkProtocols =')
   ].join('\n')}})
+const retry=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('run-retry.mjs'),
+  stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+    extract(readFileSync('packages/core/src/runs/run-state.ts','utf8'),
+      'export function canRetryRun(', 'export const BACKGROUND_HELPER_TRIGGER'),
+    extract(readFileSync('packages/core/src/runs/run-error.ts','utf8'),
+      'export function runErrorOffersRetry(', 'export function isPausedModelEndpoint('),
+    readFileSync('apps/web/src/lib/chat/run-error-storage.ts','utf8'),
+  ].join('\n')}})
 const newBot=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('new-bot.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     extract(readFileSync('packages/core/src/bots/bot-look.ts','utf8'),
@@ -258,7 +266,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

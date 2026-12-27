@@ -1,0 +1,17 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL 401 source prompt count 1 newer 0
+failure 2 AUTH {'id': '1d489119-89a2-4bd6-b30a-400bf1cfe915', 'owner': 'session-ef9c643e-ab91-46b3-9394-38c28488be4c', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text Local replay did not accept the current API key (401).
+Enter the key again
+Use a DeepSeek account instead
+Pick another model
+Technical details
+CU left 379 346 ✅ Clicked at (379.0, 346.0) × 1 (delivery_mode=foreground).
+CU left 393 313 ✅ Clicked at (393.0, 313.0) × 1 (delivery_mode=foreground).
+CU left 710 471 ✅ Clicked at (710.0, 471.0) × 1 (delivery_mode=foreground).
+CU left 355 313 ✅ Clicked at (355.0, 313.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+credential replaced on loopback True
+PASS 401, no raw error or premature retry, saved replacement used once

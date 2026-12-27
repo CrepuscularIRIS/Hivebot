@@ -258,6 +258,10 @@ function choicesOf(name,expected){
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
 // Only reviewed templates, no connector catalog or remote code.
+const importKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "export * from './packages/core/src/agent-import/index.ts'",
+  "export {parseSkillMd} from './packages/core/src/skills/agent-skill.ts'"
+].join('\n')},platform:'node',format:'cjs',target:'node22',outfile:file('agent-import.cjs')})
 const templateSource=readFileSync('packages/core/src/bots/bot-templates.ts','utf8')
 const zhCatalog=new Map()
 for(const block of readFileSync('packages/i18n/locales/zh-CN/messages.po','utf8').split('\n\n')){
@@ -341,7 +345,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,templateKit,workList,workKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

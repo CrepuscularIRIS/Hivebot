@@ -1,0 +1,9 @@
+.hv-import{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.hv-import .bt-create-section,.hv-import-list{display:flex;flex-direction:column;gap:12px;min-width:0}
+.hv-import textarea.bt-input{min-height:132px}
+.hv-import-line{display:flex;align-items:baseline;flex-wrap:wrap;gap:8px}
+.hv-import-line>details,.hv-import-line>.bt-input{min-width:0;flex:1}
+.hv-import-line>input[type=checkbox]{margin:0;cursor:pointer}
+.hv-import summary{cursor:pointer}
+.hv-import pre{font:inherit;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bt-hover);border-radius:9px;padding:10px;max-height:200px;overflow:auto}
+.hv-import .bt-create-go{align-self:flex-end}

@@ -446,6 +446,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         open_work.apply(source / 'ds-bot/src', change)
         import bot_templates
         bot_templates.apply(source / 'ds-bot/src', change)
+        import agent_import
+        agent_import.apply(source / 'ds-bot/src', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript

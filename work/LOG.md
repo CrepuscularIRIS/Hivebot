@@ -3879,3 +3879,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 21 轮 · [推荐链接](p10-product-polish/team-referral/README.md)。保持 Local 3，核对 7803ac6。Linux 两次空 HOME 桌面共 17 次原生点击。独立剪贴板核对、取消、跨组织推荐一次写入、可申请时间 7 天变 14 天、未获奖励与未开通试用均通过。12 项上游奖励用例使用 BillingEmulator。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查，314 项安装包、模拟升级和回退通过。76 项有局部证据，12 项待核，完整签收 0 项。
 
 2026-12-27 · PR #164 第 22 轮 · [本机链接](p10-product-polish/deep-links/README.md)支持右键复制、粘贴、已有窗口及新空间确认，Git 与 ZIP 增加同名 Open-Link.cmd。保持 Local 3，Linux 空 HOME 跑通三次桌面启动、跨空间往返与草稿恢复，回环演示 104/100/100 秒。安装失败重试与回退仅模拟，Windows 真机待验。[上游清单](p10-product-polish/comparison/routes/README.md) 88 → 95，保留 board 后并集 96。20 轮回放、公开下载和 CI 结果按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。
+
+2026-12-27 · PR #164 第 22 轮复核 · a492afb29 的 [Windows CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52186973388/job/161377515939) 在打印新增清单时遇到非 UTF-8 控制台，改为 ASCII 统计后 cp1252 复跑通过。[本地首次回放](p10-product-polish/deep-links/soak-failed.txt)完成第 19 轮后 Target crashed，未通过。增加崩溃事件诊断并保留首个错误，未修改产品二进制或验收阈值。

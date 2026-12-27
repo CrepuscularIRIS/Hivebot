@@ -36,3 +36,8 @@ xvfb-run -a python3 -IB "$p/local-3/upgrade.py" "$APP"
 ```
 
 [三轮计时演示](timing.txt)分别为 104、100、100 秒。回环模型，自动操作，不能折算为新用户安装时间或独立验收。
+
+## 第一次回归未通过
+
+- [首轮 Windows CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52186973388/job/161377515939) 在 cmd.exe 验证 11 个启动入口各两种退出状态后，功能统计输出中文键触发 UnicodeEncodeError。Linux 用 `PYTHONIOENCODING=cp1252 python3 -B work/p10-product-polish/comparison/verify.py` 复现。统计改为 ASCII 标签与计数，中文台账按 UTF-8 读取。
+- [首次 20 轮回放摘录](soak-failed.txt)第 10 轮换 Host 后已恢复，第 19 轮完成后 Playwright 报 Target crashed。故障截图操作也失败，未取得足以归因的原始堆栈。保留本次失败，后续监测浏览器崩溃事件并避免截图异常覆盖首次错误。复跑单独记录，不将本次算作通过。用户日用目录未参与。

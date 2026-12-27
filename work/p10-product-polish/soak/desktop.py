@@ -302,15 +302,26 @@ def restart(p, home):
 def launch(pw, home, run):
     def invoke(p):
         p.on("pageerror", lambda e: errors.append(e))
+        # Listen at the browser level because the Host recovery step replaces the page.
+        monitor = p.context.browser.new_browser_cdp_session()
+        monitor.on("Target.targetCrashed", lambda info: print(
+            "FAIL renderer crash", info.get("status"), "code", info.get("errorCode"),
+            "deliveries", len(rounds), "events", len(events), flush=True))
+        monitor.send("Target.setDiscoverTargets", {"discover": True})
         try:
             if run in (exercise, restart):
                 run(p, home)
             else:
                 run(p)
         except Exception:
-            if not p.is_closed():
-                print(p.locator("body").inner_text()[-600:])
-                h.shot(p, "failure")
+            # Preserve the first exception even when the renderer disappeared.
+            print("FAIL replay",run.__name__,"deliveries",len(rounds),"events",len(events),flush=True)
+            try:
+                if not p.is_closed():
+                    print(p.locator("body").inner_text(timeout=1500)[-600:])
+                    h.shot(p, "failure")
+            except Exception as error:
+                print("Failure snapshot unavailable:",type(error).__name__)
             raise
 
     try:

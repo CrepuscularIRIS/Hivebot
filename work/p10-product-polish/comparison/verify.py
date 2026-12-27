@@ -42,7 +42,7 @@ require(len(set(ids).union(r[0] for r in added)) == 96, 'duplicate frozen featur
 for key, routes, state, note in added:
     require(routes and note and state in {'待核','部分','缺失','受阻','通过'},key)
     require(state=='待核' or '](' in note,'missing supplemental evidence for '+key)
-print('supplemental IDs',len(added),'union',len(ids)+len(added),dict(Counter(r[2] for r in added)))
+print('supplemental IDs',len(added),'union',len(ids)+len(added),'partial',sum(r[2]=='部分' for r in added),'pending',sum(r[2]=='待核' for r in added))
 # Keep the public summary tied to the same rows and evidence as the detailed ledger.
 triage = (base/'TRIAGE.md').read_text(encoding='utf8').split('## 基础 ·',1)[1]
 linked = re.findall(r'\[([a-z-]+)\]\(([^)]+)\)',triage)

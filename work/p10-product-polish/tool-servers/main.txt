@@ -11,8 +11,8 @@ CU left 1039 581 ✅ Clicked at (1039.0, 581.0) × 1 (delivery_mode=foreground).
 PASS discovery ['start', 'server/discover', 'start', 'initialize', 'notifications/initialized', 'tools/list', 'tools/list', 'eof']
 CU left 378 658 ✅ Clicked at (378.0, 658.0) × 1 (delivery_mode=foreground).
 CU left 1042 760 ✅ Clicked at (1042.0, 760.0) × 1 (delivery_mode=foreground).
-DSH Check case allowed ['mcp__field__read_weather'] user
-DSH Check case allowed ['mcp__field__read_weather'] tool
+DSH Read the station temperature using read_weather. ['mcp__field__read_weather'] user
+DSH Read the station temperature using read_weather. ['mcp__field__read_weather'] tool
 tool Station A · 19 C
 PASS real DSH execution, only selected tool
 DSH Check case restart ['mcp__field__read_weather'] user

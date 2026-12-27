@@ -43,7 +43,7 @@ python3 -B integrations/rakazo/build.py --engine03 "$scratch/base" "$HOME/.local
 
 ## 隔离复现
 
-按[桌面依赖](../agent-cu/README.md)与[隔离说明](../quiet-replay/README.md)准备环境。双 Xvfb、临时 HOME、独立总线和禁用音频。模型是回环 SSE 回放，MCP 是 [Python 固定数据服务](demo.py)，桌面、DSH、共享能力、工具往返和持久化实际运行。脚本用主机接口准备 Bot、语言及 HTTP 服务，用桌面操作创建本地服务、授权和删除，检查模型真实收到的工具名称与服务端访问记录。
+按[桌面依赖](../agent-cu/README.md)与[隔离说明](../quiet-replay/README.md)准备环境。双 Xvfb、临时 HOME、独立总线和禁用音频。模型是回环 SSE 回放，MCP 是 [Python 固定数据服务](demo.py)，桌面、DSH、共享能力、工具往返和持久化实际运行。脚本用主机接口准备 Bot、语言及 HTTP 服务，用桌面操作创建本地服务、授权和删除，检查模型真实收到的工具名称与服务端访问记录。回放模型将服务端返回的文本原样发回，测试要求桌面消息中显示 `Station A · 19 C`。
 
 ```bash
 set -eu

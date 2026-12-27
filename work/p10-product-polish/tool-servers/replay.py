@@ -33,6 +33,7 @@ class Model(cu.Model):
             if pending and tool in names:
                 delta["tool_calls"]=[dict(index=0,id="call_"+str(time.time_ns()),type="function",
                     function=dict(name=tool,arguments=json.dumps(pending.pop(0))))]
+            elif last["role"]=="tool":delta["content"]=answers[-1]
             else:delta["content"]="Checked "+prompt
         else:delta["content"]="Ready."
         self.send_response(200)
@@ -51,11 +52,11 @@ def shot(p,name):
 def button(scope,name):return scope.get_by_role("button",name=name,exact=True).first
 def ask(p,key,values=(),deny=False):
     global prompt
-    prompt="Check case "+key
+    prompt="Read the station temperature using read_weather." if values else "Check case "+key
     pending.extend(values)
     seen.clear()
     send(p,prompt)
-    done=p.get_by_text("Checked "+prompt,exact=True).last
+    done=p.get_by_text("Station A · 19 C" if values else "Checked "+prompt,exact=True).last
     for n in range(200):
         if done.is_visible():break
         permit=p.get_by_text(l("Allow once","允许一次"),exact=True).first

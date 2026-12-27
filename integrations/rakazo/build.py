@@ -436,6 +436,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         chat_asks.apply(source / 'ds-bot/src', change)
         import chat_links
         chat_links.apply(source / 'ds-bot/src/client', change)
+        import team_asks
+        team_asks.apply(source / 'ds-bot/src/client', change)
         import tool_steps
         tool_steps.apply(source / 'ds-bot/src', change)
         import transcript
@@ -483,6 +485,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
     if engine03:
         new_bot.guard_destination(target / 'src/preload.cjs', change)
         speech_patch.install(target / 'src', change)
+        team_asks.install(target / 'src', change)
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')
     for file in ('rakazo-host.mjs','hive-local.mjs','shelf.mjs','workspace.py','screen.py','notebook.py'):

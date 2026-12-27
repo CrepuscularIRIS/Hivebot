@@ -48,6 +48,7 @@ def stage(host, checkout):
                         'apps/web/src/lib/pages/file-preview-selection.ts',
                         'apps/web/src/lib/chat/transcript-scroll.ts',
                         'apps/web/src/lib/chat/tool-activity-preference.ts',
+                        'apps/web/src/lib/query/rpc.ts',
                         'apps/web/src/lib/chat/tool-activity-view.ts',
                         'apps/web/src/components/messages/ToolActivityDisclosure.tsx',
                         'apps/web/src/lib/models/composer-model-picker-preference.ts',
@@ -122,6 +123,7 @@ def stage(host, checkout):
             'Profile: apps/web/src/lib/bots/bot-profile-patch.ts, core sliceWellFormed.\n'
             'Instructions: packages/core/src/bots/instruction-diff.ts, messages/events.ts REDACTED_MARKER, contracts bot length.\n'
             'Chat model: apps/web/src/lib/models/composer-model-picker-preference.ts normalizeComposerModelPicker.\n'
+            'Team questions: contracts space link, core ask-kind and askSelection, web withSpaceHeaders and oRPC client.\n'
             'Tool steps: core messages/events.ts, routine-runs.ts, web tool-activity-view.ts and ToolActivityDisclosure.tsx.\n'
             'Chat helpers: packages/core/src/runs/run-state.ts helperCardState + STOPPED_HELPER_RESULT, web normalizeToolActivityEnabled.\n'
             'Chat files: inferAttachmentMimeType, file-preview-selection, speech-rate, threads/attachments.\n'

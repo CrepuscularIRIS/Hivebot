@@ -8,8 +8,8 @@
 
 | ID | 轮次 | 最少核对的行为 | 状态 | 证据 |
 |---|---|---|---|---|
-| sign-in-password | M5 | 账号页密码正确进入、输错保留地址、退出清会话 | 待核 | — |
-| server-address | M5 | 选择受信服务地址，切换时旧凭据不可发往新站 | 待核 | — |
+| sign-in-password | M5 | 账号页密码正确进入、输错保留地址、退出清会话 | 部分 | ../team-asks/README.md |
+| server-address | M5 | 选择受信服务地址，切换时旧凭据不可发往新站 | 部分 | ../team-asks/README.md |
 | local-server | M5 | 本机服务启动、端口占用提示、停止与重启后复连 | 待核 | — |
 | phone-server-pairing | M5 | 设备扫码确认、过期拒绝、撤销后断开 | 待核 | — |
 | sign-in-other | M5 | 分测社交登录、通行密钥和 SSO 的成功、取消、重试 | 待核 | — |
@@ -41,7 +41,7 @@
 | send | M1 | 输入法、草稿隔离、断线重发不重复派发 | 部分 | ../send-recovery/README.md |
 | stop | M1 | 停止生成后父会话可继续，迟到片段不改结果 | 部分 | ../stop/README.md |
 | asks | M1 | 单选、多选、自填、允许与拒绝、旧卡片失效和等待时继续对话。工具表单、超时与账号归属待核 | 部分 | ../chat-asks/README.md |
-| team-chat-asks | M1 | [外部团队会话](../chat-asks/routes.tsv)提问转交到正确负责人，重复答复不重跑 | 待核 | — |
+| team-chat-asks | M1 | [外部团队会话](../team-asks/routes.tsv)提问转交到正确负责人，重复答复不重跑 | 部分 | ../team-asks/README.md |
 | tool-steps | M1 | 单聊实时步骤、错误、用时、展开与交付预览。跨端及脚本实走待验 | 部分 | ../tool-steps/README.md |
 | failed-run | M1 | 失败原因准确，修复后原地重试且可追溯 | 部分 | ../failed-run/README.md |
 | attachments | M3 | 拖放、粘贴、选择文件、取消和超限提示 | 部分 | ../skip-image/README.md |

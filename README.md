@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与查看工具步骤](work/p10-product-polish/tool-steps/README.md)。在「设置 → 通用」开启「显示工具步骤」，即可在单聊里查看工具名称、失败原因和用时，或预览交付的文档。默认关闭。
+**Linux 当前试用版**　[安装与测试团队待答](work/p10-product-polish/team-asks/README.md)。在「设置 → 通用 → 打开团队待答」核对服务地址，用自己的 Rakazo 测试账号登录并粘贴带空间编号的会话链接。关闭面板即退出。默认不连接，未部署服务可用文档中的隔离回放。真实外部团队和 Windows 桌面待验。
+
+[查看工具步骤](work/p10-product-polish/tool-steps/README.md)。在「设置 → 通用」开启「显示工具步骤」，即可在单聊里查看工具名称、失败原因和用时，或预览交付的文档。默认关闭。
 
 [恢复失败回复](work/p10-product-polish/failed-run/README.md)。遇到密钥错误，先在原卡片里更新自己的密钥。看到「重试」时可以原地继续。若 Bot 已经调用工具，请先核对结果，避免重复执行。
 

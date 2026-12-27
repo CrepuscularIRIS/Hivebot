@@ -3652,3 +3652,9 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [构建](p10-product-polish/tool-steps/build.txt)728 项通过，1 项 Windows 专用跳过。[回归](p10-product-polish/tool-steps/checks.txt)含 148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 45 项部分覆盖、43 项待核。[远端服务和代码模式](p10-product-polish/tool-steps/routes.tsv)、真实模型、Windows 桌面与跨成员验证待做。
 
 [工具步骤草稿 PR #141](https://github.com/CrepuscularIRIS/Hivebot/pull/141) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/141/checks) · [实现 8f7ec1f5](https://github.com/CrepuscularIRIS/Hivebot/commit/8f7ec1f5950031e85ae91806f725cac4db14009c)
+
+### 2026-12-26 · Rakazo M1、M5 团队待答与会话登录
+
+- [Linux 试用与回退](p10-product-polish/team-asks/README.md) hivebot-team-asks-v2，基于 #141，DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Rakazo ed5775f。独立登录使用接收方账号。默认不连接，不改系统快捷键或真实桌面设置。
+- [隔离桌面实走](p10-product-polish/team-asks/main.txt)通过多选附加文字、保留其他草稿、单选、文本、拒绝凭据请求、重启和回退。另测[账号与空间隔离](p10-product-polish/team-asks/guard.txt)、[问题变更和过期](p10-product-polish/team-asks/stale.txt)、[中文深色窄窗](p10-product-polish/team-asks/narrow.png)。清除测试注册会话后再计数，修正了早期过期用例显示负数的问题。提交前后仅替换已修改的卡片标识，避免其他问题的输入丢失。
+- [构建](p10-product-polish/team-asks/build.txt)728 项通过，Windows 专用 1 项跳过。[回归](p10-product-polish/team-asks/checks.txt)通过 148 Node、7 Python、42 文档与 11 组隔离反例。88 项里 48 项部分覆盖、40 项待核。真实 IM、部署服务、完整账号页、专用审批、跨设备及 Windows 仍待验。

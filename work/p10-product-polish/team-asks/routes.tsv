@@ -1,0 +1,3 @@
+rpc	本地证据范围	证据	待核
+externalConversations.asks	自备服务入口，真实 oRPC 调上游查询，错账号和错空间被拒	guard.txt	部署服务、真实 IM 通知、生产数据库与跨设备刷新
+externalConversations.answer	普通单选、多选附其他、文本、拒绝凭据请求和提交后重读	main.txt	运行时唤醒、并发冲突、专用审批与凭据表单

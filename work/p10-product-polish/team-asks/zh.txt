@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1027 459 ✅ Clicked at (1027.0, 459.0) × 1 (delivery_mode=foreground).
+CU left 992 566 ✅ Clicked at (992.0, 566.0) × 1 (delivery_mode=foreground).
+PASS Chinese dark, reduced motion, manual refresh preserves selection [328, 328]
+stats {'asks': 2, 'denied': 0, 'answers': 0, 'logout': 1, 'login': 1, 'expired': 0, 'sessions': 0}
+PASS signed out

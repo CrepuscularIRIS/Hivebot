@@ -10,3 +10,4 @@ P 或回车 = 无密钥预览。T = 使用你自己的 OpenCode Go、Kimi、智�
 完整教程在 Hivebot 仓库 work/p10-product-polish/windows-local/START-HERE.md。
 点击左上角空间名可新建、切换或归档本机空间。切换会重启桌面。新空间无密钥。Change-Keys 只用于最初的 T 团队，请切回后退出再用。
 不要把个人配置目录或密钥发给他人。
+若启动时提示版本不符，先退出应用，使用本版 Install-Hivebot.cmd 重装，再用 Doctor.cmd 检查。无需删除个人资料或重新输入密钥。

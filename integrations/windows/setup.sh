@@ -34,6 +34,9 @@ if [[ "$mode" == rollback ]]; then
   echo 'Application rolled back. Team data unchanged.'
   exit 0
 fi
+check_runtime(){
+  python3 -IB "$kit/integrations/rakazo/runtime_check.py" "$1" --windows
+}
 check_navigation(){
   python3 -IB "$kit/integrations/windows/navigation.py" "$1"
 }
@@ -42,7 +45,7 @@ has_desktop_wm(){
 }
 rebuild=no
 if [[ "$mode" == install || "$mode" == update ]]; then
-  if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! check_navigation current >/dev/null 2>&1; then
+  if [[ ! -x current/launch/run.sh || "$mode" == update ]] || ! check_runtime current >/dev/null 2>&1 || ! check_navigation current >/dev/null 2>&1; then
     rebuild=yes
     if [[ -x current/launch/run.sh ]]; then
       echo 'Updating the desktop. Existing team, keys and preview will be kept.'
@@ -70,6 +73,7 @@ xvfb-run -a 9>&- /bin/bash -c 'xdpyinfo >/dev/null && test -S "/tmp/.X11-unix/X$
   die 'Private Xvfb socket unavailable. Check WSLg and /tmp/.X11-unix.'
 if [[ "$mode" == doctor ]]; then
   [[ -x current/launch/run.sh ]] || die 'No release yet.'
+  check_runtime current
   check_navigation current
   has_desktop_wm || die 'Hive Desk cannot confirm foreground input without Fluxbox. Run Install-Hivebot.cmd to repair it.'
   echo 'Hive Desk: Fluxbox found (foreground input still requires approval).'
@@ -88,6 +92,7 @@ if [[ "$rebuild" == yes ]]; then
     tail -20 build.log >&2
     die 'Build failed. Fix the problem and retry. The active release was not replaced.'
   fi
+  check_runtime "$scratch/app"
   check_navigation "$scratch/app"
   release="releases/${scratch##*/}"
   mv -T "$scratch/app" "$release"
@@ -96,6 +101,7 @@ if [[ "$rebuild" == yes ]]; then
   scratch=
 fi
 [[ -x current/launch/run.sh ]] || die 'Run Install-Hivebot.cmd first.'
+if [[ "$rebuild" == no ]]; then check_runtime current; fi
 if [[ "$mode" == update ]]; then
   echo 'Updated application. Start again to use the existing profile.'
   exit 0

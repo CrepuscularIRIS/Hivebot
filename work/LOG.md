@@ -3821,3 +3821,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · aba4561b1 [双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52138091978)通过，匿名重新下载的 Windows 安装包 SHA-256 一致。[Linux rc.5 恢复复验](p10-product-polish/recovery/rc5/README.md)中首次终止测试 Host 后 3.94 秒侧栏可见，冷却期再次终止走手动重试，消息、草稿和审批未丢失。只验证回环模型与真实 Linux 进程。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [群派工与前台输入](p10-product-polish/group-cu/focus/README.md)。缺少窗口管理器时，预览可见但焦点保护拒绝点击。测试副本补齐依赖后，13 次工具调用、临时审批、导出及重启无重复通过。安装器增加 Fluxbox 自检和修复，模拟 WSL 验证。未将 Linux 回环模型结果算作五模型实单或 Windows 交互。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [20 轮 Linux 空 HOME 回放](p10-product-polish/soak/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5，回环模型驱动原生建员、建群和交付。两次换段、一次 Host 异常退出、完整重开后逐群核对，20 份文件、80 次工具调用，145.68 秒。接入 PR 与 main，首次云端在切换 HOME 后导入依赖失败，改为独立 venv。补强安装后版本核验、升级拒绝和连接中断提示，版本检查 5 项、模拟 WSL 回滚通过。Windows 真机及真实模型仍待验。

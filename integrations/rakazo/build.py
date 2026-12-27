@@ -609,6 +609,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
     launcher.mkdir()
     (launcher/'integrations/rakazo').mkdir(parents=True)
     (launcher/'downloads').mkdir()
+    shutil.copy(HERE/'runtime_check.py',launcher/'integrations/rakazo')
     shutil.copy(HERE/'local-start.sh',launcher/'integrations/rakazo')
     if engine03:
         shutil.copy(HERE/'start.sh', launcher/'integrations/rakazo')

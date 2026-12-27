@@ -29,6 +29,7 @@ jobs:
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
           /usr/bin/python3 -B integrations/rakazo/spaces_test.py
+          /usr/bin/python3 -B integrations/rakazo/runtime_check_test.py
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
@@ -407,7 +408,8 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y bubblewrap xvfb xauth fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
-          python -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
+          python -m venv "$RUNNER_TEMP/soak-env"
+          "$RUNNER_TEMP/soak-env/bin/python" -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
       - name: Build from the recipient ZIP and verified upstream package
         run: |
           python integrations/windows/package.py --check
@@ -415,5 +417,6 @@ jobs:
           mkdir "$RUNNER_TEMP/build"
           bash "$RUNNER_TEMP/kit/integrations/windows/build.sh" "$RUNNER_TEMP/build"
           python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
+          python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
       - name: Replay 20 Chief and group deliveries with a loopback model
-        run: bash work/p10-product-polish/soak/run.sh "$RUNNER_TEMP/build/app" "$RUNNER_TEMP/soak" 20
+        run: PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$RUNNER_TEMP/build/app" "$RUNNER_TEMP/soak" 20

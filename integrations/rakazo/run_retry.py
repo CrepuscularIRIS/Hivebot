@@ -73,7 +73,7 @@ export function install(rt) {
 
 def patch_card(path, change):
     change(path,
-           ("import { currentPart, isHiddenTurn }", """import { useFailureNotice, retryAllowed } from './failure-notice.js'
+           ("import { currentPart, isHiddenTurn }", """import { useFailureNotice, retryAllowed, connectionHint } from './failure-notice.js'
 import { currentPart, isHiddenTurn }"""),
            ("  const provider = blocked?.provider ?? host?.provider ?? providerOf(bot, roster)",
             "  const provider = blocked?.provider ?? (host?.turn === failRow.turn ? host?.provider : undefined) ?? providerOf(bot, roster)"),
@@ -91,6 +91,7 @@ import { currentPart, isHiddenTurn }"""),
             "  return h('div', { ref: notice.ref, className: 'bt-fail', role: 'status' },"),
            ("    repeatedCleanPart ? h('div',", """    notice.dismiss,
     notice.hint,
+    scope && retrying && !paused ? connectionHint(data.code) : null,
     repeatedCleanPart ? h('div',"""),
            (".bt-fail-head{display:flex;", """.bt-fail:has(.bt-run-dismiss){position:relative;padding-right:40px;animation:bt-veil-in .15s ease-out}
 .bt-fail>.bt-run-dismiss{position:absolute;top:6px;right:6px;width:26px;height:26px}

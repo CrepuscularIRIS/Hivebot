@@ -22,6 +22,8 @@ with tempfile.TemporaryDirectory() as folder:
         (root/profile/'.hive-ready').touch()
         (root/profile/'marker').write_text(profile)
     shutil.copy(win/'navigation.py',kit)
+    (kit.parent/'rakazo').mkdir()
+    shutil.copy(win.parent/'rakazo/runtime_check.py',kit.parent/'rakazo')
     script = (win/'setup.sh').read_text()
     mock_apt = """
 sudo(){
@@ -47,7 +49,15 @@ sudo(){
         for profile in ['team','preview']:
             assert (root/profile/'marker').read_text()==profile
         return result.stdout
+    for mode in ("doctor","start","preview","keys"):
+        result=run(mode,False)
+        assert "Required DS-Bot 0.4.15 + DSH 0.3.0-rc.5" in result and "WOULD-LAUNCH" not in result
+    print("PASS incompatible version rejected before start, preview and key entry")
     build = kit/'build.sh'
+    build.write_text('mkdir -p "$1/app/launch"; touch "$1/app/launch/run.sh"; chmod 700 "$1/app/launch/run.sh"\n')
+    assert "Required DS-Bot" in run("update",False)
+    assert (root/'current').resolve()==old and not (root/'previous').exists()
+    print("PASS invalid candidate rejected before activation")
     build.write_text('exit 8\n')
     assert 'Build failed' in run('install',False)
     assert (root/'current').resolve()==old

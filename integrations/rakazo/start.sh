@@ -4,7 +4,8 @@ set -euo pipefail
 umask 077
 app=${1:-"$HOME/.local/opt/hivebot-rakazo"}
 root="$(cd "$(dirname "$0")/../.." && pwd)"
-if [[ $# -eq 0 && -f "$root/../resources/app/hive-engine.json" ]]; then app="$root/.."; fi
+if [[ $# -eq 0 && -f "$root/../resources/app/package.json" ]]; then app="$root/.."; fi
+/usr/bin/python3 -IB "$root/integrations/rakazo/runtime_check.py" "$app"
 home="$HOME/.local/share/hivebot-rakazo"
 if [[ -f "$app/resources/app/hive-engine.json" ]]; then home="$home-03"; fi
 [[ -x "$app/dsbot" && -f "$app/resources/app/src/rakazo-host.mjs" ]] || {

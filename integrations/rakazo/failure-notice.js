@@ -15,6 +15,13 @@ export function retryAllowed(scope, code, model) {
   return runErrorOffersRetry(modelFix.has(code) && scope.model === model ? { recovery:'model' } : {})
 }
 
+export function connectionHint(code) {
+  if (code !== 'TRANSPORT' && code !== 'TIMEOUT') return null
+  return h('div', {className:'bt-fail-hint'}, zh()
+    ? '请检查网络和模型网关，连接恢复后点「重试」。'
+    : 'Check your network and model gateway. Retry when the connection is back.')
+}
+
 // Use DS-Bot's inline failure row, not a second floating message. Only remember
 // an error after the user can actually see it, including when a sheet closes.
 export function useFailureNotice(scope, current) {

@@ -1,0 +1,45 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH request 1 present
+CU left 835 288 ✅ Clicked at (835.0, 288.0) × 1 (delivery_mode=foreground).
+CU left 1015 416 ✅ Clicked at (1015.0, 416.0) × 1 (delivery_mode=foreground).
+CU left 835 288 ✅ Clicked at (835.0, 288.0) × 1 (delivery_mode=foreground).
+CU left 1015 291 ✅ Clicked at (1015.0, 291.0) × 1 (delivery_mode=foreground).
+CU left 319 391 ✅ Clicked at (319.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 318 460 ✅ Clicked at (318.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 537 391 ✅ Clicked at (537.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 641 391 ✅ Clicked at (641.0, 391.0) × 1 (delivery_mode=foreground).
+CU left 831 468 ✅ Clicked at (831.0, 468.0) × 1 (delivery_mode=foreground).
+CU left 313 486 ✅ Clicked at (313.0, 486.0) × 1 (delivery_mode=foreground).
+CU left 1028 503 ✅ Clicked at (1028.0, 503.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes release.md 56
+CU left 1015 294 ✅ Clicked at (1015.0, 294.0) × 1 (delivery_mode=foreground).
+CU left 653 251 ✅ Clicked at (653.0, 251.0) × 1 (delivery_mode=foreground).
+PASS copy feedback, missing original keeps saved text, refresh unchanged
+PASS native delivery, v1 and v2 side by side, restore as v3 kept disk v2
+CU left 835 354 ✅ Clicked at (835.0, 354.0) × 1 (delivery_mode=foreground).
+CU left 1015 416 ✅ Clicked at (1015.0, 416.0) × 1 (delivery_mode=foreground).
+CU left 269 343 ✅ Clicked at (269.0, 343.0) × 1 (delivery_mode=foreground).
+CU left 1029 345 ✅ Clicked at (1029.0, 345.0) × 1 (delivery_mode=foreground).
+CU left 637 350 ✅ Clicked at (637.0, 350.0) × 1 (delivery_mode=foreground).
+CU left 637 419 ✅ Clicked at (637.0, 419.0) × 1 (delivery_mode=foreground).
+CU left 816 350 ✅ Clicked at (816.0, 350.0) × 1 (delivery_mode=foreground).
+CU left 817 419 ✅ Clicked at (817.0, 419.0) × 1 (delivery_mode=foreground).
+PASS two files, description search, member and today filters, list view
+CU left 134 80 ✅ Clicked at (134.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 63 131 ✅ Clicked at (63.0, 131.0) × 1 (delivery_mode=foreground).
+CU left 660 517 ✅ Clicked at (660.0, 517.0) × 1 (delivery_mode=foreground).
+CU left 269 307 ✅ Clicked at (269.0, 307.0) × 1 (delivery_mode=foreground).
+CU left 1053 396 ✅ Clicked at (1053.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 660 460 ✅ Clicked at (660.0, 460.0) × 1 (delivery_mode=foreground).
+CU left 660 523 ✅ Clicked at (660.0, 523.0) × 1 (delivery_mode=foreground).
+CU left 1007 396 ✅ Clicked at (1007.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 479 462 ✅ Clicked at (479.0, 462.0) × 1 (delivery_mode=foreground).
+CU left 1007 396 ✅ Clicked at (1007.0, 396.0) × 1 (delivery_mode=foreground).
+CU left 795 462 ✅ Clicked at (795.0, 462.0) × 1 (delivery_mode=foreground).
+PASS restart and Activity, list preference, v3, cancel, bulk delete keeps originals
+PASS previous build opens same profile, chat and original intact, no library controls

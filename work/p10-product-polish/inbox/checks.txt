@@ -1,0 +1,79 @@
+2026-12-26 Ubuntu 24.04.5 x64 / build.py --engine03 v0.4.15
+✔ composer-adjacent mount surfaces stay within the closed allowlist (491.197804ms)
+✔ desktop UI files introduce zero new UI architecture carrier violations (3571.258374ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.099ms) # SKIP
+ℹ tests 210
+ℹ pass 209
+ℹ fail 0
+ℹ skipped 1
+✔ section header avoids accidental double-click rename, supports F2, and guards Escape+blur (3.146286ms)
+✔ section expand/collapse CSS avoids overshoot, padding jumps, and sticky mouse focus actions (0.434546ms)
+ℹ tests 359
+ℹ pass 359
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Same build / group-cu and stop
+PASS native glide, no list animation under reduced motion
+PASS pair Blue distinct document displayed
+PASS pair Green distinct document displayed
+PASS composed Chinese in sentence, chose second member by keyboard
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS opened Markdown opened
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS opened Markdown reopened
+PASS pair-restart Blue distinct document displayed
+PASS pair-restart Green distinct document displayed
+PASS 13 tool calls, no duplicate work on restart
+PASS ONE late chunk attempted after UI acknowledged stop
+PASS ALL late chunk attempted after UI acknowledged stop
+PASS stopped member during application permission
+PASS another request required fresh consent, denial reached the model without a window image
+PASS continued no stale output, no outstanding approval, one survivor, two new replies
+PASS restart no stale output, no outstanding approval, one survivor, two new replies
+npm dist-tags and repository checks (engine03_test uses a two-package fixture)
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 20
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.014s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 25
+ℹ suites 0
+ℹ pass 25
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 213.341708
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.59s

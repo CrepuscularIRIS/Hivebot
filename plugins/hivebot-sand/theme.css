@@ -1,0 +1,251 @@
+/* DS Bot mounts this sheet only while Hivebot Sand is selected. */
+html body {
+  --hs-motion: 1;
+  --hs-ease: cubic-bezier(.22, 1, .36, 1);
+  --hs-rim: color-mix(in srgb, var(--bt-ink) 9%, transparent);
+  --hs-hover: color-mix(in srgb, var(--bt-ink) 5%, transparent);
+  --hs-active: color-mix(in srgb, var(--bt-ink) 8%, transparent);
+  --hs-pop: 0 2px 5px #14141409, 0 8px 24px #14141412;
+  --hs-key: 0 1px 2px #14141409, 0 2px 6px #1414140a;
+  --hs-focus: #1e86fc;
+}
+html body[data-ds-dark-theme] {
+  --hs-rim: #ffffff1f;
+  --hs-pop: 0 2px 6px #0003, 0 10px 28px #0005;
+  --hs-key: 0 1px 4px #0004;
+  --hs-focus: #71aeff;
+}
+
+/* Keep the live canvas at its native resolution. Scale its slot as a unit. */
+.bt-leftcol:not([data-left=rail]) .bt-side-top {
+  height: 60px;
+  margin-right: 0;
+  gap: 5px;
+  padding-inline: 4px;
+}
+.bt-side:not(.bt-rail) .bt-side-top .bt-round {
+  box-sizing: border-box;
+  width: 36px;
+  height: 36px;
+  color: var(--bt-ink);
+  background: var(--bt-card);
+  border: 1px solid var(--hs-rim);
+  box-shadow: 0 1px 2px #14141405;
+}
+.bt-side:not(.bt-rail) .bt-side-top .bt-round:hover {
+  background: color-mix(in srgb, var(--bt-ink) 5%, var(--bt-card));
+}
+.bt-side:not(.bt-rail) .bt-side-top .bt-side-collapse {
+  order: -1;
+  border-radius: 9px;
+}
+.bt-side:not(.bt-rail) .bt-brand {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--bt-ink-2);
+  padding-inline: 4px 0;
+}
+.bt-side:not(.bt-rail) .bt-brand > span {
+  font-size: 13px !important;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.bt-side:not(.bt-rail) .bt-list { gap: 2px; padding-top: 2px; }
+.bt-side:not(.bt-rail) .bt-tile-wrap { padding: 0; }
+.bt-side:not(.bt-rail) .bt-tile {
+  flex-direction: row;
+  width: 100%;
+  min-height: 54px;
+  padding: 8px;
+  gap: 10px;
+  border-radius: 12px;
+}
+.bt-side:not(.bt-rail) .bt-tile > .bt-mark {
+  zoom: .6;
+}
+.bt-side:not(.bt-rail) .bt-tile-name {
+  font-size: calc(14px * var(--bt-fs, 1));
+  line-height: calc(20px * var(--bt-fs, 1));
+}
+.bt-side:not(.bt-rail) .bt-row { gap: 10px; }
+.bt-side:not(.bt-rail) .bt-row-body { gap: 1px; }
+.bt-side:not(.bt-rail) :is(.bt-row,.bt-tile) {
+  transition: background-color .12s ease;
+}
+.bt-side:not(.bt-rail) :is(.bt-tag,.bt-chip) {
+  padding: 1px 6px;
+  color: var(--bt-ink-2);
+  font-weight: 400;
+  font-size: calc(11px * var(--bt-fs, 1));
+  border: 0;
+  border-radius: 6px;
+  background: var(--hs-hover);
+}
+.bt-side:not(.bt-rail) .bt-row-preview { font-size: calc(12px * var(--bt-fs, 1)); line-height: calc(17px * var(--bt-fs, 1)); }
+.bt-side:not(.bt-rail) :is(.bt-row,.bt-tile):hover { background: var(--hs-hover); }
+.bt-side:not(.bt-rail) :is(.bt-row,.bt-tile)[aria-current=page] { background: var(--hs-active); }
+.bt-side:not(.bt-rail) .bt-leftcol-foot {
+  border-top: 1px solid var(--hs-rim);
+  padding-top: 12px;
+}
+.bt-side:not(.bt-rail) .bt-account .bt-you {
+  background: var(--bt-card);
+  border-color: var(--hs-rim);
+  color: var(--bt-ink);
+}
+
+/* Do not change the host's panel sizing, transcript virtualization or flat mode. */
+body[data-bt-layout=bubble] .dsb-main:not([data-classic]) {
+  --bt-chat-w: min(1040px, 100%);
+}
+body[data-bt-layout=bubble] .dsb-main:not([data-classic]) :is(.dsb-composer-wrap,.dsb-column) {
+  max-width: min(1040px, 100%);
+}
+@media (min-width: 760px) {
+  body[data-bt-layout=bubble] .dsb-main:not([data-classic]) .dsb-scroll {
+    padding-inline: 20px 13px;
+  }
+  body[data-bt-layout=bubble] .dsb-main:not([data-classic]) .dsb-composer-root {
+    padding-inline: 20px;
+    padding-bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  }
+  .dsb-main:not([data-classic]) .dsb-head { padding-top: 10px; }
+}
+.dsb-head .bt-pill {
+  gap: 8px;
+  background: var(--bt-card);
+  border-color: var(--hs-rim);
+  box-shadow: var(--hs-pop);
+  font-weight: 500;
+}
+.dsb-head .bt-pill:hover { background: color-mix(in srgb, var(--bt-ink) 3%, var(--bt-card)); }
+.dsb-head .bt-pill > .bt-mark { zoom: .84; }
+body[data-bt-layout=bubble] .dsb-chat:not([data-classic]) :is(.bt-bubble,.bt-ubody,.bt-ububble) {
+  border-radius: 19px;
+  padding: 8px 12px;
+  line-height: calc(var(--bt-content-fs, 14px) + 8px);
+}
+body[data-bt-layout=bubble] .bt-msg[data-join-top] > .bt-msg-line > .bt-bubble { border-start-start-radius: 5px; }
+body[data-bt-layout=bubble] .bt-msg[data-join-bottom] > .bt-msg-line > .bt-bubble { border-end-start-radius: 5px; }
+body[data-bt-layout=bubble] .bt-bubble .bt-md { color: var(--bt-ink) !important; }
+.dsb-chat .bt-time-sep { margin: 4px 0 8px; color: var(--bt-ink-2); }
+.dsb-chat .bt-utime { margin-inline: 8px; color: color-mix(in srgb, var(--bt-ink) 55%, transparent); }
+.dsb-chat .bt-tool { border-radius: 50%; }
+.dsb-chat :is(.bt-tools,.bt-utools) { transition: opacity .12s, visibility .12s, translate .16s var(--hs-ease); }
+.dsb-chat .bt-tool:hover { background: var(--hs-active); }
+.dsb-chat .bt-typing { gap: 8px; }
+.dsb-chat .bt-typing-text { color: var(--bt-ink-2); }
+
+/* Native send / queue / stop states and the voice controls remain separate. */
+.dsb-main:not([data-classic]) .dsb-composer[data-bt-composer] {
+  border: 1px solid var(--hs-rim) !important;
+  background: var(--bt-card) !important;
+  box-shadow: var(--hs-key) !important;
+  padding: 7px !important;
+  transition: border-color .15s, box-shadow .2s, border-radius .2s var(--hs-ease) !important;
+}
+.dsb-main:not([data-classic]) .dsb-composer[data-bt-composer]:hover {
+  border-color: color-mix(in srgb, var(--bt-ink) 16%, transparent) !important;
+}
+.dsb-main:not([data-classic]) .dsb-composer[data-bt-composer]:focus-within {
+  border-color: color-mix(in srgb, var(--bt-ink) 24%, transparent) !important;
+  box-shadow: var(--hs-pop), 0 0 0 2px color-mix(in srgb, var(--hs-focus) 9%, transparent) !important;
+}
+.dsb-composer-input textarea::placeholder { color: color-mix(in srgb, var(--bt-ink) 50%, transparent); }
+.dsb-main:not([data-classic]) .dsb-composer :is(.bt-voice,.dsb-send:not([data-blocked])) {
+  color: var(--bt-main);
+  background: var(--bt-ink);
+}
+.dsb-composer :is(.bt-mic,.bt-plus) { color: var(--bt-ink-2); background: var(--hs-hover); }
+.dsb-composer :is(.bt-mic,.bt-plus):hover { color: var(--bt-ink); background: var(--hs-active); }
+
+body .bt-menu {
+  border-radius: 16px;
+  border-color: var(--hs-rim);
+  box-shadow: var(--hs-pop);
+}
+body .bt-menu button, .bt-palette .bt-palette-row { border-radius: 10px; }
+body .bt-menu button:hover { background: var(--hs-hover); }
+.bt-settings .bt-settings-rail { background: var(--bt-sidebar); border-color: var(--hs-rim); }
+.bt-settings .bt-set-search { border-radius: 17px; }
+.bt-panel .bt-panel-view { background-color: var(--bt-main); }
+@media (min-width: 760px) {
+  .bt-ui-dialog-mask > :is(.bt-palette,.bt-settings) {
+    border-radius: 24px;
+    border-color: var(--hs-rim);
+    box-shadow: var(--hs-pop), 0 24px 80px #0002;
+  }
+}
+:is(.bt-side,.bt-menu,.dsb-composer,.bt-head,.bt-palette,.bt-settings) button:focus-visible {
+  outline: 2px solid var(--hs-focus);
+  outline-offset: -2px;
+}
+
+/* DS Bot removes data-bt-enter on animationend only for names starting with bt-row. */
+@keyframes bt-row-hive {
+  from { opacity: 0; translate: 0 12px; scale: .985; }
+  to { opacity: 1; translate: 0 0; scale: 1; }
+}
+@keyframes hs-lift {
+  from { opacity: 0; translate: 0 var(--hs-offset, 6px); scale: .98; }
+}
+@keyframes hs-enter {
+  from { opacity: 0; scale: .85; }
+}
+@keyframes hs-pane {
+  from { opacity: 0; translate: 40px 0; }
+}
+@keyframes hs-float {
+  0%, 65%, 100% { translate: 0 0; opacity: .35; }
+  30% { translate: 0 -2px; opacity: 1; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:not([data-bt-effects=off],[data-bt-motion=quiet]) {
+    & .dsb-chat [data-bt-enter=new] {
+      animation: bt-row-hive .24s var(--hs-ease) backwards;
+    }
+    & .dsb-chat [data-bt-enter=new]:is(.bt-approval,.bt-q-inline) { animation-duration: .32s; }
+    & .bt-menu:not([data-leaving]) {
+      --hs-offset: -6px;
+      animation: hs-lift .16s cubic-bezier(.16,1,.3,1) backwards;
+    }
+    & .bt-menu-up:not([data-leaving]) { --hs-offset: 6px; }
+    & .bt-ui-dialog-mask:not([data-leaving]) > :is(.bt-palette,.bt-settings) {
+      animation: hs-lift .26s var(--hs-ease) backwards;
+    }
+    & .bt-panel:not([data-leaving],[data-instant]) {
+      animation: hs-pane .26s var(--hs-ease) backwards;
+    }
+    & .bt-side .bt-unread, & .dsb-composer .dsb-send:not(:disabled) {
+      animation: hs-enter .13s var(--hs-ease) backwards;
+    }
+    & :is(.bt-row,.bt-tile,.bt-pill) > :is(.bt-mark,.bt-cluster),
+    & :is(.dsb-send,.bt-voice,.bt-plus,.bt-mic,.bt-tool,.bt-round,.bt-account) {
+      transition: scale .18s var(--hs-ease), background-color .12s, color .12s;
+    }
+    & :is(.bt-row,.bt-tile,.bt-pill):hover > :is(.bt-mark,.bt-cluster) { scale: 1.09; }
+    & :is(.dsb-send,.bt-voice,.bt-plus,.bt-mic,.bt-tool,.bt-round,.bt-account):active:not(:disabled) { scale: .94; }
+    & .dsb-composer .dsb-send:hover:not(:disabled,:active) { scale: 1.08; }
+    & .bt-msg:not(:hover,:focus-within) .bt-tools:not([data-open]) { translate: -4px 0; }
+    & .bt-typing-label::before, & .bt-typing-label::after, & .bt-typing-text::before {
+      content: "";
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--hs-focus);
+      animation: hs-float 1.4s ease-in-out infinite;
+      order: 1;
+    }
+    & .bt-typing-label::after { animation-delay: .06s; }
+    & .bt-typing-text::before { animation-delay: .12s; margin-inline-start: 3px; }
+    & .bt-typing-time { order: 2; }
+    & .bt-typing-label { gap: 3px; }
+    & .bt-typing-label > .bt-shimmer { margin-inline-end: 4px; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dsb-main:not([data-classic]) .dsb-composer[data-bt-composer],
+  .bt-side:not(.bt-rail) :is(.bt-row,.bt-tile) { transition: none !important; }
+}

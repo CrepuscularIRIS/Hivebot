@@ -1,0 +1,13 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+streaming [644, 80, 'false', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', None, '2', 'bt-astack']], '80px']
+settled [1714, 80, 'false', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack']], '80px']
+PASS all 36 streamed headings appeared once
+CU left 800 753 ✅ Clicked at (800.0, 753.0) × 1 (delivery_mode=foreground).
+return [0, -1634, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack']], '80px']
+short [0, -1764, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack'], ['prompt', 'event:33', '3', 'bt-umsg'], ['response', 'event:34', '3', 'bt-astack']], '80px']
+PASS reading position held, click reaches latest and short reply follows
+reopen [0, -1764, 'true', [['response', 'event:18', '1', 'bt-astack'], ['prompt', 'event:25', '2', 'bt-umsg'], ['response', 'event:26', '2', 'bt-astack'], ['prompt', 'event:33', '3', 'bt-umsg'], ['response', 'event:34', '3', 'bt-astack']], '80px']
+PASS restart at latest, no repeated title or reply

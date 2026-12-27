@@ -1,0 +1,11 @@
+公开操作	本机行为	证据	待核
+marketplace.catalog	离线目录和手动加载 Cursor、xAI，原版搜索与组件分类	public.txt	账号可见范围、完整标签、图标与线上条目逐个安装
+marketplace.skillDirectorySearch	待核	-	独立技能目录检索和分页
+marketplace.submissions	待核	-	组织投稿队列及权限
+marketplace.submissionCounts	待核	-	各审批状态计数
+marketplace.review	待核	-	审核、发布与通知
+capabilities.list	按来源展示当前团队已安装组件，重启后保持	restart.png	账号绑定与跨空间列表
+capabilities.install	确认摘要后保存到共享能力，显式分配后 DSH 读到原文	main.txt	带附件技能、正式远端连接与凭据
+capabilities.remove	确认移除并清除关联，保留原有内容	conflict.txt	跨设备同步和撤销外部令牌
+capabilities.pluginParts	分别勾选技能与连接器，移除其中一项不影响另一项	main.txt	平台内置工具和授权更新
+capabilities.pluginPreview	离线与固定提交 GitHub 来源预览，显示摘要和跳过项	preview.png	其他源、私有仓库和安装前风险审计

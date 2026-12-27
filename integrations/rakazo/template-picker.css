@@ -1,0 +1,19 @@
+.hv-templates{font-size:13px;line-height:1.45;color:var(--bt-ink);min-width:0}
+.hv-t-top,.hv-t-option{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.hv-t-option{color:inherit;background:transparent;font:inherit;border:0;border-radius:9px;text-align:start;padding:8px;cursor:pointer;width:100%;transition:background-color .15s}
+.hv-t-option:hover,.hv-t-option:focus-visible{background:var(--bt-hover)}
+.hv-t-option>span:first-child{flex:1}
+.hv-t-option .bt-set-hint{display:block}
+.bt-create-card .hv-t-options{padding:10px;gap:3px;margin-top:9px}
+.hv-t-options>.bt-set-hint{padding:3px 8px}
+.hv-t-top strong{flex:1;min-width:0}
+.hv-t-detail,.hv-t-summary{display:grid;gap:7px;padding:6px;overflow-wrap:anywhere}
+.hv-t-summary{gap:2px;padding:10px 0 0}
+.hv-t-detail summary{cursor:pointer}
+.hv-t-text,.hv-t-sample{white-space:pre-wrap;background:var(--bt-main);padding:10px;border-radius:10px;margin-top:4px;user-select:text}
+.hv-t-sample{white-space:normal}
+.hv-t-text{color:var(--bt-ink-2);font-size:12px}
+@media(prefers-reduced-motion:reduce){.hv-t-option{transition:none}}
+.hv-t-example{display:block;margin-top:4px;font-size:12px;color:var(--bt-ink-2);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-t-option>span:first-child{min-width:0}
+.hv-t-setup .bt-set-copy{min-width:0;overflow-wrap:anywhere}

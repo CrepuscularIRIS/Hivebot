@@ -1,0 +1,7 @@
+公开操作	本机行为	证据	待核
+mcp.assignments.all	原生共享能力面板汇总当前团队内各服务的 Bot、整项模式和已选工具	grants.png	多空间、用户隔离、组织权限以及创建时间排序
+mcp.assignments.list	按 Bot 筛选，展示目录权限、直接授权与未分配状态	scope.txt	远端授权同步、权限来源详情和组织继承
+mcp.assignments.approve	私聊请求确认所选工具，保存授权，空闲时回到原对话继续一次，撤销后重新开放	main.txt	群聊、跨账号校验、正式 OAuth 和持久化任务投递
+mcp.assignments.dismiss	仅结束请求，重启保持，过期决定不能撤销已生效的连接	zh.txt	空间内跨端通知、多成员同时决定
+mcp.assignments.replace	单服务替换所选工具和撤销时同步更新卡片	main.txt	跨服务整批替换与并发版本冲突
+mcp.servers.agents	当前 Bot 的申请独立处理，保留其他 Bot 的目录权限	scope.txt	一次选择多个成员、全员模式及组织策略

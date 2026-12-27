@@ -1,0 +1,2 @@
+directions {'items': ['rtl', 'rtl', 'ltr', 'ltr', 'ltr'], 'quotes': [['3px', '0px'], ['3px', '0px']], 'code': [['rtl', 'ltr'], ['rtl', 'ltr']], 'prose': ['ltr', 'rtl', 'ltr', 'rtl', 'rtl', 'ltr']}
+renderer diagnostic Executing inline script violates the following Content Security Policy directive 'script-src 'self''. Either the 'unsafe

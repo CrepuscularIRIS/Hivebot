@@ -1,0 +1,97 @@
+2026-12-26 Ubuntu 24.04.5 x64 / build.py --engine03 v0.4.15
+✔ desktop UI files introduce zero new UI architecture carrier violations (2719.030656ms)
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.048817ms) # SKIP
+ℹ tests 210
+ℹ pass 209
+ℹ fail 0
+ℹ skipped 1
+✔ Hivebot global drag preserves sections, hidden slots, persisted ranks and rollback (43.135148ms)
+✔ Hivebot group drops enforce member snapshot, privacy, same permission and durable append (41.609376ms)
+✔ Hivebot ordinary drag persists positions, rejects stale revisions and restores activity order (41.580899ms)
+ℹ tests 362
+ℹ pass 362
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Same build / sidebar, inbox and approval
+PASS global pins stay visible outside a collapsed section and an empty section Atlas Nova
+PASS native CU drag between pins from different sections Nova Atlas
+PASS visible insertion line, Escape clears the drag without moving rows
+PASS Alt+Down, Alt+Up and no reassignment on pinned drop over a section
+PASS Ctrl+2/3/4 matches displayed order and skips the folded row
+PASS restart preserved order, fold, shortcut and both origins, unpin returned Nova to Design
+PASS unpinned drag into an empty section and back to Unassigned
+PASS pinned above recent chats, following Chief
+PASS 3 hours from click, reading early kept the deadline, no activity leak
+PASS group snoozed, local archive persisted
+PASS searching a snoozed name opens the chat without clearing its wake time
+PASS corrupt file did not get overwritten, last good list restored, Retry reloaded it
+PASS restart, restore archive and unsnooze group independently
+PASS Ctrl+2 skips held chats and opens the first visible row after Chief
+PASS expired chat returned pinned, wake marker persisted until opened, observed ms after deadline 233
+PASS cross-chat Chinese search highlighted original turn, draft preserved
+PASS marked unread, one activity row, open to clear
+PASS native section create, Chinese rename, collapse and expand
+PASS snoozed while permission pending, no Activity row, native inbox 1 to 0, denial reached DSH and snooze persisted
+PASS no approval replay after restart, explicit unsnooze restored River
+Node 24 roster model
+✔ manual drag keeps held slots, survives activity and can roll back or reset (2.811357ms)
+✔ new peers, moved endpoints and hidden or pinned sources invalidate an old gesture (4.380701ms)
+✔ room, folder, permission, identity and consent remain tied to the confirmation (0.502952ms)
+✔ drop precedence handles group membership, invalid targets and crossing sections (0.239392ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 73.175
+PASS localDesk embedded [ 'Recent', 'Pinned' ] desktop [ 'Pinned', 'Recent' ]
+PASS localDesk 128 pin / fold combinations with orphan and unassigned chats
+PASS rakazo embedded [ 'Recent', 'Pinned' ] desktop [ 'Pinned', 'Recent' ]
+PASS rakazo 128 pin / fold combinations with orphan and unassigned chats
+PASS 50 pinned before/after cases including self drops and adjacent no-ops
+Repository checks / npm tags / fixed upstream
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+inbox RPCs traced 20
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.021s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 33
+ℹ suites 0
+ℹ pass 33
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 224.049385
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.28s

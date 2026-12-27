@@ -1,0 +1,3 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Rakazo React + Base UI 1440 live 8 / 6 visible, manual choice retained, closed on completion, 12s, keyboard, note
+PASS Rakazo React + Base UI 390 live 8 / 6 visible, manual choice retained, closed on completion, 12s, keyboard, note

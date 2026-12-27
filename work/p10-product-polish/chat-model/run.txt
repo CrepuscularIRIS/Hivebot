@@ -1,0 +1,49 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+Baseline images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Baseline [('ui-replay', None)]
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+CU left 1179 797 ✅ Clicked at (1179.0, 797.0) × 1 (delivery_mode=foreground).
+CU left 1100 755 ✅ Clicked at (1100.0, 755.0) × 1 (delivery_mode=foreground).
+CU left 463 360 ✅ Clicked at (463.0, 360.0) × 1 (delivery_mode=foreground).
+CU left 830 717 ✅ Clicked at (830.0, 717.0) × 1 (delivery_mode=foreground).
+CU left 1080 210 ✅ Clicked at (1080.0, 210.0) × 1 (delivery_mode=foreground).
+PASS native provider editor, saved local fixture and Test OK
+CU left 1179 797 ✅ Clicked at (1179.0, 797.0) × 1 (delivery_mode=foreground).
+CU left 1100 714 ✅ Clicked at (1100.0, 714.0) × 1 (delivery_mode=foreground).
+Local credential images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Local credential [('ui-locked', None)]
+PASS missing route hidden, manage providers, simulated key, search, dispatch
+CU left 1178 797 ✅ Clicked at (1178.0, 797.0) × 1 (delivery_mode=foreground).
+CU left 1100 714 ✅ Clicked at (1100.0, 714.0) × 1 (delivery_mode=foreground).
+CU left 1146 797 ✅ Clicked at (1146.0, 797.0) × 1 (delivery_mode=foreground).
+Use high images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Use high [('ui-alternate', 'high')]
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+Other bot images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Other bot [('ui-replay', None)]
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS off by default, native switch, DM selection, effort, room exclusion, other Bot
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Same home on previous build images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Same home on previous build [('ui-alternate', 'high')]
+PASS #127 uses saved Bot and effort without the composer picker
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Restored images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Restored [('ui-alternate', 'high')]
+CU left 1152 797 ✅ Clicked at (1152.0, 797.0) × 1 (delivery_mode=foreground).
+CU left 1100 646 ✅ Clicked at (1100.0, 646.0) × 1 (delivery_mode=foreground).
+CU left 463 353 ✅ Clicked at (463.0, 353.0) × 1 (delivery_mode=foreground).
+CU left 1058 318 ✅ Clicked at (1058.0, 318.0) × 1 (delivery_mode=foreground).
+CU left 830 717 ✅ Clicked at (830.0, 717.0) × 1 (delivery_mode=foreground).
+CU left 1179 797 ✅ Clicked at (1179.0, 797.0) × 1 (delivery_mode=foreground).
+PASS temporary key state survived restart, clear removes route, current Bot unchanged
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+Reset images [] skipped 0 amber headers 0 blue headers 0
+Loopback received Reset [('ui-replay', None)]
+PASS cold restart, change model clears level, off retains DM, no renderer errors
+PASS each tool-capable request used the expected synthetic credential

@@ -1,0 +1,10 @@
+PASS changing membership invalidated delete, refreshed preview kept both groups
+Removed 1 group(s). Check the remaining items and refresh the preview.
+AssertionError: Locator expected to have count '0'
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
++ actual - expected
+
++ undefined
+- Symbol(test)
+    rt.deleteBot = async (id) => {
+      const result = await originalDelete(id)

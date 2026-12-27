@@ -1,0 +1,5 @@
+rpc	本地证据范围	证据	待核
+threads.answer	按当前会话和卡片 ID 关闭或回答，单选、多选、其他答案和迟到回放	run.txt	账号归属、审批 effect ID、登录卡和跨端并发
+threads.answerToolQuestion	DS-Bot show_view 表单仅验证旧关闭请求与重复关闭，未实现 MCP elicitation 的字段协议	run.txt	运行中工具表单字段、取消、服务端校验与过期通知
+externalConversations.asks	待核	-	第三方团队会话负责人、登录及可见性
+externalConversations.answer	待核	-	第三方团队会话的回答、重复提交和归属校验

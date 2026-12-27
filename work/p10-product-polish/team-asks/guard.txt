@@ -1,0 +1,13 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1024 520 ✅ Clicked at (1024.0, 520.0) × 1 (delivery_mode=foreground).
+stats {'asks': 0, 'denied': 0, 'answers': 0, 'logout': 0, 'login': 0, 'expired': 0, 'sessions': 0}
+stats {'asks': 0, 'denied': 1, 'answers': 0, 'logout': 1, 'login': 2, 'expired': 0, 'sessions': 1}
+stats {'asks': 0, 'denied': 2, 'answers': 0, 'logout': 3, 'login': 3, 'expired': 0, 'sessions': 0}
+PASS wrong password, other user, foreign host, wrong space and close
+stats {'asks': 0, 'denied': 2, 'answers': 0, 'logout': 3, 'login': 3, 'expired': 0, 'sessions': 0}
+CU left 1024 520 ✅ Clicked at (1024.0, 520.0) × 1 (delivery_mode=foreground).
+stats {'asks': 0, 'denied': 2, 'answers': 0, 'logout': 3, 'login': 3, 'expired': 0, 'sessions': 0}
+PASS restart without stored account or connection

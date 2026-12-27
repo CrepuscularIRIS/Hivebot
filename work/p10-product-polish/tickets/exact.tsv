@@ -1,0 +1,327 @@
+operation	public contract	uses	apps/exact/logic
+agentSkills/create	yes	1	knowledge/skills.ts:130
+agentSkills/get	yes	1	knowledge/skills.ts:110
+agentSkills/list	yes	1	knowledge/skills.ts:40
+agentSkills/remove	yes	1	knowledge/skills.ts:140
+agentSkills/update	yes	1	knowledge/skills.ts:128
+aiConsent/allow	yes	1	settings/general.ts:240
+aiConsent/revoke	yes	1	settings/general.ts:245
+aiConsent/status	yes	6	pages/page-actions.ts:81, settings/general.ts:205, thread/dictation.ts:15, thread/read-aloud.ts:197, thread/read-aloud.ts:205, thread/voice-call.ts:291
+apiKeys/create	yes	1	settings/api-keys.ts:53
+apiKeys/list	yes	1	settings/api-keys.ts:24
+apiKeys/revoke	yes	2	settings/api-keys.ts:57, settings/api-keys.ts:84
+apiKeys/settingsPage	yes	1	settings/api-keys.ts:92
+approvalRules/effective	yes	3	apps/tool-permissions.ts:91, apps/tool-permissions.ts:123, settings/approvals.ts:113
+approvalRules/list	yes	1	settings/approvals.ts:114
+approvalRules/remove	yes	2	apps/tool-permissions.ts:133, settings/approvals.ts:206
+approvalRules/set	yes	3	apps/tool-permissions.ts:134, settings/approvals.ts:183, settings/approvals.ts:195
+artifacts/create	yes	1	thread/attachments.ts:437
+artifacts/get	yes	3	thread/attachments.ts:96, thread/attachments.ts:218, thread/mcp-app-frames.ts:150
+artifacts/getById	yes	1	files/artifacts.ts:134
+artifacts/listSpace	yes	1	files/artifacts.ts:76
+artifacts/listVersions	yes	1	files/artifacts.ts:266
+artifacts/remove	yes	1	files/artifacts.ts:302
+audit/events	yes	1	organizations/activity.ts:43
+autoReview/get	yes	1	settings/approvals.ts:112
+autoReview/set	yes	1	settings/approvals.ts:167
+availability/chooseForSpace	yes	1	spaces/spaces.ts:191
+availability/items	yes	2	spaces/spaces.ts:171, spaces/spaces.ts:190
+availability/set	yes	1	apps/owned.ts:200
+billing/changeTier	yes	1	billing/billing.ts:336
+billing/checkout	yes	1	billing/billing.ts:380
+billing/computerUsage	yes	1	billing/billing.ts:275
+billing/endTrial	yes	1	billing/billing.ts:342
+billing/portal	yes	1	billing/billing.ts:378
+billing/purchaseCredits	yes	1	billing/billing.ts:381
+billing/redeemCreditCode	yes	1	invites/invites.ts:136
+billing/refresh	yes	2	billing/billing.ts:364, onboarding/onboarding.ts:46
+billing/renewTrial	yes	1	billing/billing.ts:348
+billing/selectFunding	yes	2	billing/billing.ts:303, onboarding/onboarding.ts:45
+billing/setMonthlyCredits	yes	1	billing/billing.ts:318
+billing/status	yes	4	billing/billing.ts:272, billing/billing.ts:294, billing/referral.ts:23, onboarding/onboarding.ts:46
+billing/switchToYearly	yes	1	billing/billing.ts:334
+botAvatars/createDesigner	yes	1	bots/avatar.ts:203
+botAvatars/generation	yes	1	bots/avatar.ts:186
+botSections/create	yes	1	inbox/organize.ts:207
+botSections/remove	yes	1	inbox/organize.ts:223
+botSections/update	yes	1	inbox/organize.ts:217
+bots/archive	yes	2	bots/bot-settings.ts:136, inbox/organize.ts:201
+bots/claimEmailAddress	yes	1	bots/bot-settings.ts:216
+bots/create	yes	1	bots/new-bot.ts:25
+bots/createFromTemplate	yes	1	templates/templates.ts:70
+bots/duplicate	yes	1	inbox/organize.ts:232
+bots/emailAddress	yes	2	bots/bot-settings.ts:207, routines/routine-inbound.ts:94
+bots/emailAddresses	yes	1	vault/vault.ts:198
+bots/ensureWebhookSecret	yes	2	routines/routine-inbound.ts:228, routines/routines.ts:327
+bots/get	yes	4	bots/bot-model.ts:23, bots/bot-settings.ts:83, routines/routine-inbound.ts:92, thread/read-aloud.ts:137
+bots/importCreate	yes	1	bots/agent-import.ts:853
+bots/importMany	yes	1	bots/agent-import.ts:892
+bots/importPreview	yes	1	bots/agent-import.ts:443
+bots/importSetupState	yes	1	thread/thread.ts:212
+bots/list	yes	6	apps/mcp-servers.ts:179, groups/groups.ts:27, groups/groups.ts:35, settings/messaging-rooms.ts:38, spaces/bot-export.ts:19, vault/vault.ts:281
+bots/listArchived	yes	2	inbox/archived.ts:23, vault/vault.ts:283
+bots/remove	yes	2	bots/bot-settings.ts:141, inbox/organize.ts:248
+bots/removePreview	yes	1	inbox/organize.ts:257
+bots/reorder	yes	1	inbox/organize.ts:172
+bots/restore	yes	1	inbox/archived.ts:61
+bots/restoreInstructions	yes	2	bots/bot-settings.ts:198, thread/card-actions.ts:104
+bots/revealWebhookSecret	yes	2	routines/routine-inbound.ts:132, routines/routine-inbound.ts:229
+bots/rotateWebhookSecret	yes	1	routines/routine-inbound.ts:226
+bots/setComputer	yes	1	bots/bot-settings.ts:149
+bots/templates	yes	1	templates/templates.ts:25
+bots/update	yes	11	bots/avatar.ts:227, bots/bot-model.ts:65, bots/bot-model.ts:71, bots/bot-settings.ts:122, bots/bot-settings.ts:158, bots/bot-settings.ts:163, bots/bot-settings.ts:173, bots/bot-settings.ts:193, inbox/organize.ts:70, inbox/organize.ts:182, thread/card-actions.ts:111
+capabilities/catalogSearch	yes	1	apps/plugins.ts:295
+capabilities/install	yes	2	apps/owned.ts:243, apps/plugins.ts:273
+capabilities/list	yes	5	apps/owned.ts:117, apps/owned.ts:180, apps/plugins.ts:122, apps/plugins.ts:220, knowledge/skills.ts:56
+capabilities/pluginParts	yes	1	apps/plugins.ts:263
+capabilities/pluginPreview	yes	2	apps/plugins.ts:230, apps/plugins.ts:272
+capabilities/remove	yes	1	apps/owned.ts:213
+capabilities/sourcePresets	yes	2	apps/owned.ts:118, apps/owned.ts:226
+cloudComputers/size/get	yes	1	computers/computers.ts:65
+cloudComputers/size/set	yes	1	computers/computers.ts:79
+computer/boot	yes	1	panel/panel.ts:191
+computer/heartbeat	yes	1	panel/panel.ts:176
+computer/preview	yes	2	panel/panel.ts:65, thread/thread.ts:574
+computer/recover	yes	1	panel/panel.ts:109
+computer/release	yes	2	panel/panel.ts:169, thread/card-actions.ts:83
+computer/reset	yes	1	panel/panel.ts:112
+computer/screenUrl	yes	1	panel/panel.ts:124
+computer/status	yes	2	panel/panel.ts:61, panel/panel.ts:96
+computer/stop	yes	1	panel/panel.ts:196
+computer/takeover	yes	1	panel/panel.ts:152
+computer/updates	yes	1	panel/panel.ts:81
+computerProvider/account/get	yes	1	computers/provider.ts:52
+computerProvider/account/signIn/begin	yes	1	computers/provider.ts:91
+computerProvider/account/update	yes	1	computers/provider.ts:69
+connections/begin	yes	2	apps/apps.ts:135, thread/card-actions.ts:190
+connections/beginForOrganization	yes	1	apps/apps.ts:137
+connections/catalog	yes	2	apps/apps.ts:34, templates/templates.ts:30
+connections/complete	yes	3	apps/apps.ts:148, apps/apps.ts:160, thread/card-actions.ts:245
+connections/list	yes	2	apps/apps.ts:35, templates/templates.ts:33
+connections/reconnectOrganization	yes	2	apps/apps.ts:139, thread/card-actions.ts:189
+connections/rename	yes	1	apps/apps.ts:181
+connections/revoke	yes	1	apps/apps.ts:174
+connections/tools	yes	1	apps/tool-permissions.ts:38
+export/accountPage	yes	1	settings/account.ts:117
+export/accountToken	yes	1	settings/account-export.ts:20
+export/bot	yes	1	bots/bot-settings.ts:225
+externalConversations/answer	yes	2	thread/conversation-requests.ts:113, thread/conversation-requests.ts:131
+externalConversations/asks	yes	1	thread/conversation-requests.ts:89
+externalConversations/updatePolicy	yes	1	settings/messaging-rooms.ts:90
+groups/archive	yes	1	inbox/organize.ts:200
+groups/create	yes	1	groups/groups.ts:59
+groups/duplicate	yes	1	inbox/organize.ts:231
+groups/list	yes	2	groups/groups.ts:34, spaces/bot-export.ts:20
+groups/listArchived	yes	1	inbox/archived.ts:24
+groups/remove	yes	2	groups/groups.ts:83, inbox/organize.ts:247
+groups/restore	yes	1	inbox/archived.ts:60
+groups/update	yes	3	groups/groups.ts:74, inbox/organize.ts:69, inbox/organize.ts:184
+health	yes	1	settings/settings.ts:23
+marketplace/catalog	yes	2	apps/plugins.ts:120, knowledge/skills.ts:55
+mcp/assignments/all	yes	2	apps/mcp-servers.ts:180, apps/mcp-servers.ts:252
+mcp/assignments/approve	yes	1	thread/card-actions.ts:134
+mcp/assignments/dismiss	yes	1	thread/card-actions.ts:135
+mcp/oauth/begin	yes	2	apps/mcp-sign-in.ts:98, thread/card-actions.ts:201
+mcp/oauth/complete	yes	1	apps/mcp-sign-in.ts:164
+mcp/oauth/disconnect	yes	1	apps/mcp-servers.ts:283
+mcp/servers/agents	yes	1	apps/mcp-servers.ts:268
+mcp/servers/connect	yes	2	apps/mcp-sign-in.ts:120, thread/card-actions.ts:167
+mcp/servers/create	yes	2	apps/mcp-servers.ts:241, apps/owned.ts:232
+mcp/servers/createForBots	yes	1	apps/mcp-servers.ts:240
+mcp/servers/createForOrganization	yes	1	apps/mcp-servers.ts:238
+mcp/servers/list	yes	6	apps/mcp-servers.ts:140, apps/mcp-servers.ts:178, apps/mcp-servers.ts:291, apps/owned.ts:116, apps/plugins.ts:221, thread/card-actions.ts:235
+mcp/servers/remove	yes	1	apps/mcp-servers.ts:278
+mcp/servers/save	yes	1	apps/mcp-servers.ts:265
+mcp/servers/test	yes	1	apps/mcp-servers.ts:273
+mcp/servers/tools	yes	1	apps/tool-permissions.ts:48
+mcp/servers/update	yes	1	apps/mcp-servers.ts:267
+mcpClients/disconnect	yes	1	settings/account.ts:243
+mcpClients/list	yes	1	settings/account.ts:233
+me	yes	25	apps/owned.ts:119, auth/session.ts:127, auth/session.ts:416, auth/session.ts:507, auth/session.ts:705, board/board.ts:49, bots/bot-model.ts:24, bots/new-bot.ts:15, files/artifacts.ts:190, meetings/meetings.ts:22, models/connection.ts:107, models/models.ts:363, onboarding/onboarding.ts:32, routines/routine-inbound.ts:93, routines/routine-inbound.ts:108, routines/routines.ts:267, settings/account-export.ts:30, settings/account-identity.ts:30, settings/account.ts:268, settings/api-keys.ts:70, settings/general.ts:163, settings/general.ts:197, thread/voice-call.ts:118, thread/voice-call.ts:186, thread/voice-call.ts:287
+meetingCalendar/begin	yes	1	meetings/calendar-sign-in.ts:34
+meetingCalendar/complete	yes	1	meetings/calendar-sign-in.ts:80
+meetingCalendar/disconnect	yes	1	meetings/calendar-sign-in.ts:94
+meetingCalendar/removeSeries	yes	1	meetings/calendar.ts:69
+meetingCalendar/select	yes	1	meetings/calendar.ts:71
+meetingCalendar/skip	yes	1	meetings/calendar.ts:67
+meetingCalendar/status	yes	1	meetings/calendar.ts:21
+meetingCalendar/upcoming	yes	1	meetings/calendar.ts:28
+meetings/deleteTranscript	yes	1	meetings/meetings.ts:88
+meetings/join	yes	1	meetings/meetings.ts:63
+meetings/leave	yes	1	meetings/meetings.ts:71
+meetings/list	yes	1	meetings/meetings.ts:25
+meetings/shareTranscript	yes	1	meetings/meetings.ts:86
+meetings/transcript	yes	1	meetings/meetings.ts:73
+memory/budget	yes	1	knowledge/memory.ts:53
+memory/connectProvider	yes	1	knowledge/memory-provider.ts:107
+memory/disconnectProvider	yes	1	knowledge/memory-provider.ts:86
+memory/list	yes	1	knowledge/memory.ts:27
+memory/providerConfig	yes	1	knowledge/memory-provider.ts:56
+memory/providers	yes	1	knowledge/memory-provider.ts:19
+memory/remove	yes	1	knowledge/memory.ts:102
+memory/setDefaultScope	yes	1	knowledge/memory-provider.ts:92
+memory/update	yes	1	knowledge/memory.ts:76
+memory/updateProvider	yes	1	knowledge/memory-provider.ts:114
+messaging/channels/leave	yes	1	settings/messaging.ts:177
+messaging/channels/list	yes	1	settings/messaging.ts:22
+messaging/channels/respond	yes	1	settings/messaging.ts:165
+messaging/connections/list	yes	1	settings/messaging.ts:23
+messaging/connections/respond	yes	1	settings/messaging.ts:168
+messaging/connections/revoke	yes	1	settings/messaging.ts:180
+messaging/identities/unlink	yes	1	settings/messaging.ts:171
+messaging/installations/list	yes	1	settings/messaging.ts:21
+messaging/installations/remove	yes	1	settings/messaging.ts:174
+messaging/installations/start	yes	1	settings/messaging.ts:152
+messaging/link/start	yes	1	settings/messaging.ts:141
+messaging/status	yes	3	apps/apps.ts:124, routines/routine-inbound.ts:95, settings/messaging.ts:20
+models/beginOAuth	yes	1	models/connection.ts:541
+models/cancelOAuth	yes	1	models/connection.ts:213
+models/completeOAuth	yes	1	models/connection.ts:577
+models/connect	yes	1	models/connection.ts:516
+models/credentials	yes	8	bots/bot-model.ts:26, models/connection.ts:109, models/model-options.ts:41, models/models.ts:339, models/models.ts:365, models/models.ts:448, routines/routine-inbound.ts:165, usage/usage.ts:59
+models/disconnect	yes	1	models/models.ts:565
+models/disconnectPreview	yes	1	models/models.ts:543
+models/finishOAuth	yes	1	models/connection.ts:207
+models/forRole	yes	1	models/models.ts:125
+models/list	yes	8	bots/bot-model.ts:25, models/connection.ts:108, models/model-options.ts:42, models/models.ts:364, models/models.ts:539, organizations/model-connections.ts:21, routines/routine-inbound.ts:164, usage/usage.ts:56
+models/media	yes	2	models/models.ts:303, usage/usage.ts:57
+models/organizationConnections/available	yes	2	models/models.ts:108, organizations/model-connections.ts:20
+models/organizationConnections/create	yes	1	organizations/model-connections.ts:49
+models/organizationConnections/remove	yes	1	organizations/model-connections.ts:63
+models/organizationConnections/select	yes	1	models/models.ts:440
+models/probeOpenAiCompatible	yes	1	models/connection.ts:410
+models/rename	yes	1	models/models.ts:529
+models/replaceFallback	yes	1	models/models.ts:460
+models/role	yes	1	models/models.ts:124
+models/saveModelSettings	yes	1	models/model-options.ts:111
+models/setMedia	yes	1	models/models.ts:511
+models/setRole	yes	1	models/models.ts:504
+models/submitOAuthCode	yes	1	models/connection.ts:575
+notifications/declineIncomingCall	yes	1	thread/voice-call.ts:421
+notifications/registerCallPush	yes	1	thread/system-calls.ts:15
+onboarding/appConnected	yes	1	thread/card-actions.ts:265
+onboarding/choose	yes	1	thread/thread.ts:597
+onboarding/dismissFocus	yes	1	thread/card-actions.ts:140
+onboarding/firstBot	yes	1	onboarding/onboarding.ts:81
+onboarding/signupSurvey	yes	1	onboarding/onboarding.ts:65
+organizations/create	yes	1	organizations/organizations.ts:145
+organizations/invitations/accept	yes	1	invites/invites.ts:118
+organizations/invitations/cancel	yes	1	organizations/organizations.ts:135
+organizations/invitations/create	yes	1	organizations/organizations.ts:114
+organizations/invitations/preview	yes	1	invites/invites.ts:96
+organizations/list	yes	6	apps/apps.ts:41, apps/plugins.ts:61, knowledge/skills.ts:121, organizations/activity.ts:20, organizations/organizations.ts:55, organizations/organizations.ts:87
+organizations/members/list	yes	1	organizations/organizations.ts:58
+organizations/members/remove	yes	1	organizations/organizations.ts:130
+organizations/members/setRole	yes	1	organizations/organizations.ts:125
+organizations/remove	yes	1	organizations/organizations.ts:140
+organizations/rename	yes	1	organizations/organizations.ts:109
+organizations/vault/create	yes	1	organizations/shared-logins.ts:31
+organizations/vault/remove	yes	1	organizations/shared-logins.ts:76
+organizations/vault/revokeSession	yes	1	organizations/shared-logins.ts:76
+organizations/vault/setAgents	yes	1	organizations/shared-logins.ts:43
+organizations/vault/settings	yes	1	organizations/shared-logins.ts:20
+organizations/vault/signIn	yes	1	organizations/shared-logins.ts:56
+pageReviews/askRevision	yes	1	pages/page-view.ts:331
+pageReviews/comment	yes	1	pages/page-view.ts:320
+pageReviews/comments	yes	1	pages/page-view.ts:283
+pageReviews/draft	yes	1	pages/page-view.ts:250
+pageReviews/get	yes	2	pages/page-view.ts:233, pages/page-view.ts:282
+pageReviews/grant	yes	1	pages/pages.ts:133
+pageReviews/grants	yes	1	pages/pages.ts:104
+pageReviews/image	yes	1	pages/page-view.ts:36
+pageReviews/list	yes	1	pages/pages.ts:143
+pageReviews/publish	yes	1	pages/page-view.ts:340
+pageReviews/resolve	yes	1	pages/page-view.ts:326
+pageReviews/revoke	yes	1	pages/pages.ts:138
+pageReviews/saveState	yes	1	pages/page-view.ts:217
+pages/get	yes	4	pages/page-previews.ts:122, pages/page-view.ts:172, pages/pages.ts:78, pages/pages.ts:85
+pages/list	yes	2	commands/commands.ts:10, pages/pages.ts:51
+pages/pin	yes	1	pages/pages.ts:57
+pages/remove	yes	1	pages/pages.ts:69
+pages/rename	yes	1	pages/pages.ts:62
+pages/setVisibility	yes	1	pages/pages.ts:125
+paymentWallet/connect	yes	1	billing/wallet.ts:51
+paymentWallet/disconnect	yes	1	billing/wallet.ts:51
+paymentWallet/status	yes	2	billing/wallet.ts:40, billing/wallet.ts:51
+preferences/update	yes	1	settings/general.ts:112
+routines/create	yes	1	routines/routines.ts:337
+routines/history	yes	1	routines/routine-runs.ts:40
+routines/list	yes	2	routines/routine-edit.ts:193, routines/routines.ts:252
+routines/mcpEventServers	yes	1	routines/routine-mcp-events.ts:62
+routines/mcpEventTypes	yes	1	routines/routine-mcp-events.ts:66
+routines/remove	yes	1	routines/routines.ts:368
+routines/stopRun	yes	1	routines/routines.ts:258
+routines/testRun	yes	1	routines/routines.ts:373
+routines/update	yes	2	routines/routines.ts:330, routines/routines.ts:363
+runs/list	yes	2	inbox/activity.ts:76, inbox/activity.ts:77
+scratchpad/create	yes	1	knowledge/open-work.ts:24
+scratchpad/list	yes	1	knowledge/open-work.ts:8
+scratchpad/remove	yes	1	knowledge/open-work.ts:25
+scratchpad/update	yes	1	knowledge/open-work.ts:27
+search/query	yes	1	inbox/search.ts:50
+spaceSettings/overrides	yes	5	models/models.ts:101, models/models.ts:359, settings/voice.ts:31, spaces/spaces.ts:69, vault/vault.ts:58
+spaceSettings/setOverride	yes	1	spaces/spaces.ts:117
+spaces/create	yes	1	spaces/spaces.ts:170
+spaces/invites/accept	yes	1	invites/invites.ts:92
+spaces/invites/cancel	yes	1	spaces/spaces.ts:147
+spaces/invites/create	yes	2	spaces/spaces.ts:135, spaces/spaces.ts:141
+spaces/invites/preview	yes	1	invites/invites.ts:76
+spaces/list	yes	10	apps/owned.ts:181, apps/plugins.ts:77, inbox/inbox.ts:225, inbox/inbox.ts:230, inbox/organize.ts:76, settings/messaging-rooms.ts:19, settings/messaging.ts:36, spaces/spaces.ts:77, thread/mentions.ts:36, vault/vault.ts:259
+spaces/members/add	yes	2	spaces/spaces.ts:133, spaces/spaces.ts:152
+spaces/members/leave	yes	1	spaces/spaces.ts:161
+spaces/members/list	yes	3	knowledge/memory-provider.ts:60, spaces/spaces.ts:78, spaces/spaces.ts:129
+spaces/members/remove	yes	1	spaces/spaces.ts:157
+spaces/remove	yes	1	spaces/spaces.ts:164
+spaces/rename	yes	1	spaces/spaces.ts:110
+spendingLimit/get	yes	1	settings/approvals.ts:210
+spendingLimit/payments	yes	1	settings/approvals.ts:215
+spendingLimit/set	yes	2	settings/approvals.ts:238, settings/approvals.ts:245
+threads/answer	yes	4	thread/card-actions.ts:93, thread/thread.ts:606, thread/thread.ts:617, thread/voice-call.ts:524
+threads/answerCall	yes	1	thread/voice-call.ts:328
+threads/answerToolQuestion	yes	1	thread/thread.ts:599
+threads/clear	yes	2	bots/bot-settings.ts:234, inbox/organize.ts:242
+threads/confirmCallAnswer	yes	1	thread/voice-call.ts:377
+threads/endCall	yes	2	thread/voice-call.ts:137, thread/voice-call.ts:384
+threads/followUp	yes	1	thread/voice-call.ts:531
+threads/get	yes	1	thread/thread.ts:125
+threads/markRead	yes	2	inbox/organize.ts:125, thread/thread.ts:554
+threads/markUnread	yes	1	inbox/organize.ts:125
+threads/messages	yes	4	thread/peer-chat.ts:76, thread/thread.ts:443, thread/thread.ts:459, thread/thread.ts:487
+threads/pins	yes	1	thread/message-pins.ts:7
+threads/react	yes	1	thread/thread.ts:523
+threads/releaseCallAnswer	yes	2	thread/voice-call.ts:356, thread/voice-call.ts:366
+threads/retry	yes	1	thread/thread.ts:658
+threads/send	yes	2	thread/thread.ts:398, thread/voice-call.ts:532
+threads/setPin	yes	1	thread/message-pins.ts:12
+threads/skipImage	yes	1	thread/thread.ts:540
+threads/snooze	yes	1	inbox/organize.ts:134
+threads/stop	yes	1	thread/thread.ts:559
+threads/stopHelper	yes	1	thread/card-actions.ts:121
+tickets/comment	no	1	board/board.ts:128
+tickets/comments	no	1	board/board.ts:67
+tickets/create	no	1	board/board.ts:98
+tickets/get	no	1	board/board.ts:66
+tickets/list	no	1	board/board.ts:56
+tickets/move	no	1	board/board.ts:117
+tickets/update	no	4	board/board.ts:109, board/board.ts:114, board/board.ts:116, board/board.ts:122
+trustedLinkSites/list	yes	1	settings/account.ts:219
+trustedLinkSites/remove	yes	1	settings/account.ts:228
+usage/breakdown	yes	1	usage/usage.ts:95
+usage/limits	yes	1	usage/usage.ts:27
+vault/activity	yes	1	vault/vault.ts:322
+vault/bots	yes	1	vault/vault.ts:47
+vault/import	yes	1	vault/vault-import.ts:108
+vault/list	yes	3	vault/vault-import.ts:72, vault/vault-import.ts:95, vault/vault.ts:189
+vault/put	yes	1	vault/vault.ts:384
+vault/remove	yes	1	vault/vault.ts:397
+vault/reveal	yes	1	vault/vault.ts:136
+voice/catalog	yes	1	settings/voice.ts:43
+voice/connect	yes	1	settings/voice.ts:159
+voice/credentials	yes	1	settings/voice.ts:44
+voice/disconnect	yes	1	settings/voice.ts:181
+voice/models	yes	1	settings/voice.ts:124
+voice/prepare	yes	1	thread/read-aloud.ts:212
+voice/setSpeechModel	yes	1	settings/voice.ts:198
+voice/setVoice	yes	2	settings/voice.ts:185, settings/voice.ts:189
+voice/status	yes	4	bots/bot-settings.ts:183, settings/voice.ts:45, thread/dictation.ts:30, thread/voice-call.ts:290
+voice/voices	yes	2	bots/bot-settings.ts:182, settings/voice.ts:109

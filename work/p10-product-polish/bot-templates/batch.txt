@@ -1,0 +1,13 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Reviewed [('Morning briefing', 'morning-briefing'), ('Inbox triage', 'inbox-triage'), ('PR reviewer', 'pr-review'), ('Topic watch', 'topic-watch')]
+Rejected {'ok': False, 'error': {'code': 'bot/refused', 'message': 'The template or its setup changed. Reopen and check it before continuing.', 'deta
+Rejected {'ok': False, 'error': {'code': 'bot/refused', 'message': 'The template or its setup changed. Reopen and check it before continuing.', 'deta
+Rejected {'ok': False, 'error': {'code': 'bot/refused', 'message': 'The template or its setup changed. Reopen and check it before continuing.', 'deta
+PASS stale version, skill conflict and unknown id rejected, renamed skill, fixed instructions, duplicate retries, four paused tasks
+PASS paused template edit, previous version refused
+PASS no introductory DSH request for a newly created template member
+PASS no introductory DSH request for a newly created template member
+PASS all four templates survive restart

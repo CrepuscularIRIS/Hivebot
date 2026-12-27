@@ -1,0 +1,62 @@
+DS Bot: start window: engine took 3762 ms
+DS Bot: start window: team took 1879 ms
+DS Bot: start window: team window shown (behind) at ready + 790 ms
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+212,70 ✅ Clicked at (212.0, 70.0) × 1 (delivery_mode=foreground).
+105,176 ✅ Clicked at (105.0, 176.0) × 1 (delivery_mode=foreground).
+PASS ready (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1043,94 ✅ Clicked at (1043.0, 94.0) × 1 (delivery_mode=foreground).
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+650,370 ✅ Clicked at (650.0, 370.0) × 1 (delivery_mode=foreground).
+key:d Pressed key 'd' (delivery_mode=foreground).
+key:r Pressed key 'r' (delivery_mode=foreground).
+key:a Pressed key 'a' (delivery_mode=foreground).
+key:f Pressed key 'f' (delivery_mode=foreground).
+key:t Pressed key 't' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Tab Pressed key 'Tab' (delivery_mode=foreground).
+shift Tab Pressed key 'Tab' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:End Pressed key 'End' (delivery_mode=foreground).
+key:s Pressed key 's' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+ctrl n Pressed key 'n' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:c Pressed key 'c' (delivery_mode=foreground).
+key:h Pressed key 'h' (delivery_mode=foreground).
+key:e Pressed key 'e' (delivery_mode=foreground).
+key:c Pressed key 'c' (delivery_mode=foreground).
+key:k Pressed key 'k' (delivery_mode=foreground).
+key:Tab Pressed key 'Tab' (delivery_mode=foreground).
+key:2 Pressed key '2' (delivery_mode=foreground).
+key:0 Pressed key '0' (delivery_mode=foreground).
+key:2 Pressed key '2' (delivery_mode=foreground).
+key:7 Pressed key '7' (delivery_mode=foreground).
+key:minus Pressed key 'minus' (delivery_mode=foreground).
+key:0 Pressed key '0' (delivery_mode=foreground).
+key:1 Pressed key '1' (delivery_mode=foreground).
+key:minus Pressed key 'minus' (delivery_mode=foreground).
+key:0 Pressed key '0' (delivery_mode=foreground).
+key:5 Pressed key '5' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Tab Pressed key 'Tab' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+shift Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+PASS only the dated task persisted [{'title': 'check', 'date': '2027-01-05', 'state': 0}]
+PASS focus draft [960, 0, 0]
+PASS focus tab [0, 960, 0]
+PASS focus reverse [960, 0, 0]
+PASS focus warning [960, 0, 0]
+PASS focus new [960, 0, 0]
+PASS focus due [0, 960, 0]
+PASS focus save [0, 0, 541]
+PASS unsaved warning, inner dismissal, dated task, release and locked click

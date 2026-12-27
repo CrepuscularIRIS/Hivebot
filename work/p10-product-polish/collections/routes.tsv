@@ -1,0 +1,11 @@
+rpc	local	evidence	remaining
+collections.archive	本机归档恢复、旧授权失效、系统日历禁止归档	../collection-calendar/storage.txt	跨账号和远端通知
+collections.create	原版默认字段、可选状态与附加日期字段	run.txt	通用字段配置、图标、成员范围与创建者身份
+collections.get	本机按 ID 打开列表、重启后从置顶恢复	run.txt	可见空间与远端集合元数据
+collections.list	本机按名称查找、置顶排序与归档筛选	run.txt	跨端同步、上次打开的集合与成员隔离
+collections.records.activities	本机详情最近 10 次操作、存储查询上限 100 条	../record-links/run.txt	成员权限、跨端活动来源与远端事件
+collections.records.archive	删除和撤销恢复	run.txt	远端授权与异步冲突
+collections.records.list	本机投影、分页、检索、排序、视图及跨日展示	../collection-calendar/storage.txt	通用记录接口和远端归档过滤
+collections.records.relations	本机双向关联、跳转、归档过滤和重启恢复	../record-links/run.txt	跨账号隔离、外部数据源及多端同步
+collections.records.save	表单增改、关联去重、详情冲突检查、独立日程列	../collection-calendar/storage.txt	键匹配、远端事件派发和跨端冲突
+collections.update	改名、增删关联字段、作废陈旧访问范围	../record-links/run.txt	通用字段和视图编辑、图标和远端同步

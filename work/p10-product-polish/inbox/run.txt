@@ -1,0 +1,29 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU right 134 306 ✅ Clicked at (134.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 265 328 ✅ Clicked at (265.0, 328.0) × 1 (delivery_mode=foreground).
+PASS pinned above recent chats, following Chief
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 280 ✅ Clicked at (265.0, 280.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 280 ✅ Clicked at (265.0, 280.0) × 1 (delivery_mode=foreground).
+CU left 525 402 ✅ Clicked at (525.0, 402.0) × 1 (delivery_mode=foreground).
+PASS 3 hours from click, reading early kept the deadline, no activity leak
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 280 ✅ Clicked at (265.0, 280.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 312 ✅ Clicked at (265.0, 312.0) × 1 (delivery_mode=foreground).
+PASS group snoozed, local archive persisted
+PASS searching a snoozed name opens the chat without clearing its wake time
+PASS corrupt file did not get overwritten, last good list restored, Retry reloaded it
+PASS restart, restore archive and unsnooze group independently
+PASS Ctrl+2 skips held chats and opens the first visible row after Chief
+PASS expired chat returned pinned, wake marker persisted until opened, observed ms after deadline 516
+CU left 660 298 ✅ Clicked at (660.0, 298.0) × 1 (delivery_mode=foreground).
+PASS cross-chat Chinese search highlighted original turn, draft preserved
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 344 ✅ Clicked at (265.0, 344.0) × 1 (delivery_mode=foreground).
+PASS marked unread, one activity row, open to clear
+CU right 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 265 304 ✅ Clicked at (265.0, 304.0) × 1 (delivery_mode=foreground).
+PASS native section create, Chinese rename, collapse and expand

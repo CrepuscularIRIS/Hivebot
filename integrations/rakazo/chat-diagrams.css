@@ -1,0 +1,21 @@
+.hv-diagram-measure{position:fixed;left:-5000px;top:0;width:1440px;height:900px;visibility:hidden;pointer-events:none;border:none}
+.hv-diagram,.hv-diagram-box{min-width:0;max-width:100%}
+.hv-diagram-box{border:1px solid var(--bt-line);background:var(--bt-main);border-radius:10px;overflow:hidden}
+.hv-diagram-bar{display:flex;align-items:center;gap:2px;color:var(--bt-ink-2);padding:4px 6px}
+.hv-diagram-bar [role=status]{flex:1;font-size:12px;padding-inline:6px;user-select:none}
+.hv-diagram-box figure{margin:0;padding:8px 14px 16px;max-width:100%;overflow:auto;overscroll-behavior-x:contain;direction:ltr;unicode-bidi:isolate}
+.hv-diagram-box figure:focus-visible{outline:2px solid var(--bt-accent);outline-offset:-3px}
+.md_markdown .hv-diagram-box figure img{display:block;margin:0 auto;height:auto;max-width:max(100%,calc(var(--hv-graphic-width) * .8));border-radius:0}
+.hv-diagram-box label{display:block;padding:8px;color:var(--bt-ink);font-size:13px}
+.hv-diagram-box textarea{display:block;width:100%;color:inherit;background:var(--bt-main)}
+.md_markdown.bt-md .md-code pre{direction:ltr;unicode-bidi:isolate}
+.md_markdown.bt-md .md-code[data-prose] :is(pre,code){font-family:inherit;font-size:inherit;line-height:inherit;text-align:start}
+.md_markdown.bt-md .md-code[data-prose] pre{unicode-bidi:plaintext}
+.md_markdown.bt-md .md-code[data-prose] code{white-space:inherit;unicode-bidi:normal}
+.md_markdown.bt-md :is(h1,h2,h3,h4,h5,h6,p,li,blockquote){text-align:start}
+.md_markdown.bt-md :is(li,blockquote):has(>[data-flow=rtl],>[data-direction-source=quote]>[data-flow=rtl]){direction:rtl}
+.md_markdown.bt-md :is(li,blockquote):has(>[data-flow=ltr],>[data-direction-source=quote]>[data-flow=ltr]){direction:ltr}
+.md_markdown.bt-md blockquote{border-left:none;border-inline-start:3px solid var(--bt-line-2);border-radius:0;border-start-end-radius:8px;border-end-end-radius:8px}
+.md_markdown.bt-md :is(ul,ol):not(.contains-task-list){padding-inline:0}
+.md_markdown.bt-md :is(ul,ol):not(.contains-task-list)>li{margin-inline-start:1.45em}
+.md_markdown.bt-md :is(.dsb-math-inline,.dsb-math-block,:not(pre)>code){direction:ltr;unicode-bidi:isolate}

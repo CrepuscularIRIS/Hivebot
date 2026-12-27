@@ -1,0 +1,17 @@
+DS Bot: start window: engine took 2121 ms
+DS Bot: start window: team took 869 ms
+DS Bot: start window: team window shown (behind) at ready + 784 ms
+PASS first (Explore Hive Desk)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+508,242 ✅ Clicked at (508.0, 242.0) × 1 (delivery_mode=foreground).
+PASS opened (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+PASS locked (view only)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+PASS back (Explore Hive Desk)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+505,199 ✅ Clicked at (505.0, 199.0) × 1 (delivery_mode=foreground).
+PASS settings (Providers|Add a provider)
+PASS Chief → view-only desktop → back → original provider settings

@@ -1,0 +1,4 @@
+PASS local view only, no bot/model/permission change, original settings still open
+PASS small view only, no bot/model/permission change, original settings still open
+PASS no local action in connector mode
+PASS

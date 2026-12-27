@@ -1,0 +1,3 @@
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH verified: 381 packages at 0.3.0-rc.5

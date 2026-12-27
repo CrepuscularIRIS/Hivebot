@@ -1,0 +1,37 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+PASS second title and notes survive pending create
+CU left 730 712 ✅ Clicked at (730.0, 712.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 712 577 ✅ Clicked at (712.0, 577.0) × 1 (delivery_mode=foreground).
+CU left 380 577 ✅ Clicked at (380.0, 577.0) × 1 (delivery_mode=foreground).
+CU left 1045 636 ✅ Clicked at (1045.0, 636.0) × 1 (delivery_mode=foreground).
+CU left 380 577 ✅ Clicked at (380.0, 577.0) × 1 (delivery_mode=foreground).
+CU left 1046 577 ✅ Clicked at (1046.0, 577.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 1096 447 ✅ Clicked at (1096.0, 447.0) × 1 (delivery_mode=foreground).
+CU left 1051 759 ✅ Clicked at (1051.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 1062 447 ✅ Clicked at (1062.0, 447.0) × 1 (delivery_mode=foreground).
+CU left 982 452 ✅ Clicked at (982.0, 452.0) × 1 (delivery_mode=foreground).
+CU left 1056 522 ✅ Clicked at (1056.0, 522.0) × 1 (delivery_mode=foreground).
+CU left 1053 418 ✅ Clicked at (1053.0, 418.0) × 1 (delivery_mode=foreground).
+CU left 1077 464 ✅ Clicked at (1077.0, 464.0) × 1 (delivery_mode=foreground).
+CU left 988 260 ✅ Clicked at (988.0, 260.0) × 1 (delivery_mode=foreground).
+CU left 1077 464 ✅ Clicked at (1077.0, 464.0) × 1 (delivery_mode=foreground).
+CU left 1054 260 ✅ Clicked at (1054.0, 260.0) × 1 (delivery_mode=foreground).
+CU left 401 451 ✅ Clicked at (401.0, 451.0) × 1 (delivery_mode=foreground).
+PASS add, notes, park, complete, reopen, edit, stale draft kept, 5 + 2 order, delete cancel and confirm, fold
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1096 451 ✅ Clicked at (1096.0, 451.0) × 1 (delivery_mode=foreground).
+PASS restart folded with six items, add unfolds
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+PASS #144 reopens same profile, no Open work entry, instructions available

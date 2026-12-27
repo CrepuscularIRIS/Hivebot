@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH request 1 list_bots
+DSH request 2 job_list
+DSH request 3 read
+DSH request 4 read
+DSH request 5 list_bot_models
+DSH request 6 list_bots
+DSH request 7 read
+DSH request 8 job_list
+DSH request 9 present
+PASS only delivery and answer, no extra disclosure

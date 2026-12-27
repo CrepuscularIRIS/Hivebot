@@ -1,0 +1,18 @@
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.056249ms) # SKIP
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ tests 476
+ℹ pass 476
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5

@@ -1,0 +1,8 @@
+PASS Rakazo sender, role, already skipped and file exclusion, exact upstream marker
+PASS wrong owner, missing image, foreign part, file, assistant, external sender and mid-read owner change refused
+PASS idempotence, offloaded image, sibling photo, duplicate bytes on later turn, original untouched
+PASS group scopes, old relay identity, OCR and path removed, two copies in one relay distinguished
+PASS Rakazo sender, role, already skipped and file exclusion, exact upstream marker
+PASS wrong owner, missing image, foreign part, file, assistant, external sender and mid-read owner change refused
+PASS idempotence, offloaded image, sibling photo, duplicate bytes on later turn, original untouched
+PASS group scopes, old relay identity, OCR and path removed, two copies in one relay distinguished

@@ -1,0 +1,27 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH [] user attach True
+DSH [] tool attach True
+tool MCP request d5d0e19c-c8fd-40aa-8654-940f51993f18. Wait for the user to review the card. No access granted yet. Do not retry.
+assignment 1
+PASS pending, no service traffic or tools
+CU left 749 374 ✅ Clicked at (749.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 741 412 ✅ Clicked at (741.0, 412.0) × 1 (delivery_mode=foreground).
+CU left 326 489 ✅ Clicked at (326.0, 489.0) × 1 (delivery_mode=foreground).
+CU left 722 591 ✅ Clicked at (722.0, 591.0) × 1 (delivery_mode=foreground).
+DSH ['mcp__field__read_weather'] user attach True
+PASS follow-up ['mcp__field__read_weather']
+DSH ['mcp__field__read_weather'] tool attach True
+tool Station A · 19 C
+PASS stale dismissal refused, access preserved
+PASS one callback and one permitted call only
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 72 441 ✅ Clicked at (72.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 730 252 ✅ Clicked at (730.0, 252.0) × 1 (delivery_mode=foreground).
+CU left 926 582 ✅ Clicked at (926.0, 582.0) × 1 (delivery_mode=foreground).
+CU left 378 771 ✅ Clicked at (378.0, 771.0) × 1 (delivery_mode=foreground).
+CU left 1038 467 ✅ Clicked at (1038.0, 467.0) × 1 (delivery_mode=foreground).
+PASS restart, assignment summary, revoke reopens card
+PASS #151 opens same team after revoke

@@ -1,0 +1,29 @@
+First build, desktop toggle
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+CU left 391 359 ✅ Clicked at (391.0, 359.0) × 1 (delivery_mode=foreground).
+CU left 391 272 ✅ Clicked at (391.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 392 272 ✅ Clicked at (392.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 709 468 ✅ Clicked at (709.0, 468.0) × 1 (delivery_mode=foreground).
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+AssertionError: Locator expected to have attribute 'false'
+Actual value: true
+  - waiting for get_by_role("switch", name="Show tool steps", exact=True)
+First build, dark toggle
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+AssertionError: Locator expected to have attribute 'true'
+Actual value: false
+  - waiting for get_by_role("switch", name="Show tool steps", exact=True)
+Second build, question already posted
+Done
+1 tool
+277ms
+Which checks?
+A
+Install
+B
+Restart
+AssertionError: Locator expected to have count '1'
+Actual value: 0
+Call log:
+  - Expect "to_have_count" with timeout 5000ms
+  - waiting for locator(".hv-tool-steps").locator("[data-state=running]")

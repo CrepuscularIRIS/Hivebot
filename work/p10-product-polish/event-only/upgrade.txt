@@ -1,0 +1,61 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Local MCP server/discover
+Local MCP tools/list
+Local plugin mcp:build-events {'servers': [{'id': 'mcp:build-events', 'name': 'Build events'}]}
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 625 672 ✅ Clicked at (625.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 599 740 ✅ Clicked at (599.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 849 442 ✅ Clicked at (849.0, 442.0) × 1 (delivery_mode=foreground).
+CU left 849 511 ✅ Clicked at (849.0, 511.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+CU left 849 462 ✅ Clicked at (849.0, 462.0) × 1 (delivery_mode=foreground).
+CU left 849 531 ✅ Clicked at (849.0, 531.0) × 1 (delivery_mode=foreground).
+CU left 660 484 ✅ Clicked at (660.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 845 659 ✅ Clicked at (845.0, 659.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS activated plugin, typed field updates JSON, initial cursor does not replay history
+CU left 852 567 ✅ Clicked at (852.0, 567.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 852 567 ✅ Clicked at (852.0, 567.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 852 571 ✅ Clicked at (852.0, 571.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 852 571 ✅ Clicked at (852.0, 571.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS 401, 503, recovery, filter and duplicate event, DSH source observation, secret absent
+CU left 880 272 ✅ Clicked at (880.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 733 740 ✅ Clicked at (733.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 625 672 ✅ Clicked at (625.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 617 740 ✅ Clicked at (617.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 852 567 ✅ Clicked at (852.0, 567.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP tools/list
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 676 567 ✅ Clicked at (676.0, 567.0) × 1 (delivery_mode=foreground).
+CU left 838 502 ✅ Clicked at (838.0, 502.0) × 1 (delivery_mode=foreground).
+PASS upgraded #114 task retained schedule and receipt, removed legacy link without resend
+Local MCP server/discover
+Local MCP events/list
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS created a separate event-only task and paused it before rollback
+PASS #114 rollback sees only the regular timer, unchanged next date and original receipt
+PASS re-upgrade retained paused watcher, previous removal and one original receipt

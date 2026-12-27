@@ -1,0 +1,9 @@
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+32db2b6ead25b08072280133336952218d0be2ed87d752a58ab83d14084c4f9d  resources/app/node_modules/ds-bot/src/host/channel.js
+efb437890fe8174de14fc1cb593d8e5c588c0ce814bc502bf65e5f4879e4531c  resources/app/src/main.mjs
+e04c2df405b77fa2cc2479f454f5fb94d86946f8fface4d26a41b277a0c77cdb  resources/app/src/preload.cjs
+4e7fecf39227832989c03e13b9941c2afa6c8989624b6a3e45dfaf0eba2c4de7  resources/app/src/speech-local.mjs
+574316ab81eab3f3d2c4ce332ffdd13ff7d60269d39ed928f9aaadbf8b39f6a7  resources/app/ui/dist/index.html
+dffec533799fe43cf7e13b9c027f2796e177caaefca94eea28601fb46d751427  resources/app/ui/dist/assets/index-omjo3taI.js
+3e4a947ff4649ebf85a50f0e562c1e1410102c1675f9daa75a96481feaef249e  resources/app/ui/dist/assets/index-BJYqeoQC.css
+34191438b1e0f8f5aac5d4fdc5df574762b6fbb3c7a219a8c6f14feceb1bd076  hive-deps/bin/espeak-ng

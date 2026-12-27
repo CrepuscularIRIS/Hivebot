@@ -1,0 +1,37 @@
+PASS format 0ms as 0ms
+PASS format 850ms as 850ms
+PASS format 999ms as 999ms
+PASS format 1000ms as 1s
+PASS format 4200ms as 4.2s
+PASS format 12000ms as 12s
+PASS format 19179ms as 19s
+PASS format 60000ms as 1m 00s
+PASS format 65000ms as 1m 05s
+PASS format 103000ms as 1m 43s
+PASS omits unusable durations
+PASS says how late a scheduled run started in its largest whole unit
+PASS dates a run by its start, else by when it was queued
+PASS asks for a short first page, then fuller older pages
+PASS 14 original cases from ed5775f, four helpers. Excludes web date rendering and page merging.
+PASS synthetic 27 receipts, 5 + 20 + 2, newest first, no duplicate, expired cursor rejected, duration and late threshold, no prompt or reply leak
+PASS daily, Sunday, one-off, group ownership, no prompts, upper bound exclusive, paused and script filtering, 186 days, 200 tasks and 500 dates
+PASS America/New_York 2027-03-14 02:30, Rakazo moved to 03:00, DSH skipped the gap, Hivebot follows the executing engine
+PASS DSH 0.3.0-rc.5 resolver, weekday and stepped cron across months, Sunday zero, high-frequency suppression, daily interval
+✔ routine history: only the exact current run stops, explicit confirmation and lease required, queue retained (4.866798ms)
+✔ routine history: never interrupt another target, newer prompt, merged batch or idle agent (1.722894ms)
+✔ routine history: terminal outcomes and sanitized failures are separate from delivery (0.878787ms)
+✔ routine history: a schedule change notice and clock are context, a second real reminder disables stop (0.344504ms)
+✔ routine history: recheck the live session after reading the receipt even when the cached turn still matches (0.238447ms)
+✔ routine history: late threshold only for recurring timer ticks, not manual sends (0.372774ms)
+✔ routines: current target and lease required, no arbitrary target or protected prompt replacement (2.102889ms)
+✔ routines: duplicate confirmed requests, competing run, DSH admission floor and stale edit (1.677743ms)
+✔ routines: receipt history omits stored prompts, cannot locate a different delivery or past session (0.358966ms)
+✔ routines: jump to last visible reply in the same turn only, never to a later prompt or hidden exchange (0.272191ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 71.541782

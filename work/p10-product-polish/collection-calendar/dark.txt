@@ -1,0 +1,39 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 72 539 ✅ Clicked at (72.0, 539.0) × 1 (delivery_mode=foreground).
+CU left 836 192 ✅ Clicked at (836.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 790 192 ✅ Clicked at (790.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 736 192 ✅ Clicked at (736.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 1049 192 ✅ Clicked at (1049.0, 192.0) × 1 (delivery_mode=foreground).
+CU left 870 591 ✅ Clicked at (870.0, 591.0) × 1 (delivery_mode=foreground).
+CU left 870 613 ✅ Clicked at (870.0, 613.0) × 1 (delivery_mode=foreground).
+PASS six weeks, navigation, invalid time rejected, timed window covers two days with exclusive midnight
+CU left 1036 477 ✅ Clicked at (1036.0, 477.0) × 1 (delivery_mode=foreground).
+CU left 773 495 ✅ Clicked at (773.0, 495.0) × 1 (delivery_mode=foreground).
+CU left 417 298 ✅ Clicked at (417.0, 298.0) × 1 (delivery_mode=foreground).
+CU left 865 591 ✅ Clicked at (865.0, 591.0) × 1 (delivery_mode=foreground).
+CU left 957 189 ✅ Clicked at (957.0, 189.0) × 1 (delivery_mode=foreground).
+CU left 836 312 ✅ Clicked at (836.0, 312.0) × 1 (delivery_mode=foreground).
+CU left 790 345 ✅ Clicked at (790.0, 345.0) × 1 (delivery_mode=foreground).
+PASS all-day edit with inclusive last day, two-week agenda, seven-day navigation
+CU left 72 539 ✅ Clicked at (72.0, 539.0) × 1 (delivery_mode=foreground).
+CU left 1036 477 ✅ Clicked at (1036.0, 477.0) × 1 (delivery_mode=foreground).
+CU left 863 495 ✅ Clicked at (863.0, 495.0) × 1 (delivery_mode=foreground).
+CU left 436 513 ✅ Clicked at (436.0, 513.0) × 1 (delivery_mode=foreground).
+CU left 863 495 ✅ Clicked at (863.0, 495.0) × 1 (delivery_mode=foreground).
+CU left 856 513 ✅ Clicked at (856.0, 513.0) × 1 (delivery_mode=foreground).
+PASS restart, cancel then confirm deletion, original system list has zero active items
+CU left 1085 145 ✅ Clicked at (1085.0, 145.0) × 1 (delivery_mode=foreground).
+CU left 196 490 ✅ Clicked at (196.0, 490.0) × 1 (delivery_mode=foreground).
+CU left 500 410 ✅ Clicked at (500.0, 410.0) × 1 (delivery_mode=foreground).
+CU left 514 640 ✅ Clicked at (514.0, 640.0) × 1 (delivery_mode=foreground).
+CU left 1036 478 ✅ Clicked at (1036.0, 478.0) × 1 (delivery_mode=foreground).
+CU left 683 274 ✅ Clicked at (683.0, 274.0) × 1 (delivery_mode=foreground).
+CU left 865 511 ✅ Clicked at (865.0, 511.0) × 1 (delivery_mode=foreground).
+CU left 463 242 ✅ Clicked at (463.0, 242.0) × 1 (delivery_mode=foreground).
+CU left 1085 144 ✅ Clicked at (1085.0, 144.0) × 1 (delivery_mode=foreground).
+CU left 72 539 ✅ Clicked at (72.0, 539.0) × 1 (delivery_mode=foreground).
+CU left 1036 478 ✅ Clicked at (1036.0, 478.0) × 1 (delivery_mode=foreground).
+PASS list date fallback, open record from month, set time, global calendar returns to the source record

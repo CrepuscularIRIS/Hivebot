@@ -1,0 +1,80 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Local MCP server/discover
+Local MCP tools/list
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 1066 613 ✅ Clicked at (1066.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 1024 600 ✅ Clicked at (1024.0, 600.0) × 1 (delivery_mode=foreground).
+CU left 1044 724 ✅ Clicked at (1044.0, 724.0) × 1 (delivery_mode=foreground).
+CU left 880 334 ✅ Clicked at (880.0, 334.0) × 1 (delivery_mode=foreground).
+PASS closing the chooser preserved draft, no task or timer saved
+CU left 1044 724 ✅ Clicked at (1044.0, 724.0) × 1 (delivery_mode=foreground).
+CU left 849 442 ✅ Clicked at (849.0, 442.0) × 1 (delivery_mode=foreground).
+CU left 849 511 ✅ Clicked at (849.0, 511.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+CU left 849 462 ✅ Clicked at (849.0, 462.0) × 1 (delivery_mode=foreground).
+CU left 849 531 ✅ Clicked at (849.0, 531.0) × 1 (delivery_mode=foreground).
+CU left 660 493 ✅ Clicked at (660.0, 493.0) × 1 (delivery_mode=foreground).
+CU left 845 650 ✅ Clicked at (845.0, 650.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS event task only, no scheduled occurrence, no old delivery
+CU left 1052 672 ✅ Clicked at (1052.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1052 672 ✅ Clicked at (1052.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 617 740 ✅ Clicked at (617.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 852 567 ✅ Clicked at (852.0, 567.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS pause denies checks, resume honors payload filter
+Waiting for automatic check without pressing Check now
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 880 272 ✅ Clicked at (880.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 733 740 ✅ Clicked at (733.0, 740.0) × 1 (delivery_mode=foreground).
+PASS DSH completed exactly one chat turn, filtered and redacted event data, visible receipt
+CU left 1052 722 ✅ Clicked at (1052.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 72 392 ✅ Clicked at (72.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 666 672 ✅ Clicked at (666.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 617 740 ✅ Clicked at (617.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 852 567 ✅ Clicked at (852.0, 567.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP tools/list
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+PASS cold restart kept event configuration and delivery history without resending
+CU left 880 272 ✅ Clicked at (880.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 409 740 ✅ Clicked at (409.0, 740.0) × 1 (delivery_mode=foreground).
+CU left 1042 749 ✅ Clicked at (1042.0, 749.0) × 1 (delivery_mode=foreground).
+CU left 617 722 ✅ Clicked at (617.0, 722.0) × 1 (delivery_mode=foreground).
+CU left 770 571 ✅ Clicked at (770.0, 571.0) × 1 (delivery_mode=foreground).
+CU left 849 442 ✅ Clicked at (849.0, 442.0) × 1 (delivery_mode=foreground).
+CU left 849 511 ✅ Clicked at (849.0, 511.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+CU left 849 462 ✅ Clicked at (849.0, 462.0) × 1 (delivery_mode=foreground).
+CU left 849 531 ✅ Clicked at (849.0, 531.0) × 1 (delivery_mode=foreground).
+CU left 845 583 ✅ Clicked at (845.0, 583.0) × 1 (delivery_mode=foreground).
+Local MCP server/discover
+Local MCP events/list
+Local MCP events/poll
+CU left 880 272 ✅ Clicked at (880.0, 272.0) × 1 (delivery_mode=foreground).
+CU left 1088 654 ✅ Clicked at (1088.0, 654.0) × 1 (delivery_mode=foreground).
+CU left 1078 654 ✅ Clicked at (1078.0, 654.0) × 1 (delivery_mode=foreground).
+PASS edit required review, reconfiguration preserved receipt, deleted with stock confirmation
+CU left 1066 613 ✅ Clicked at (1066.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 1050 765 ✅ Clicked at (1050.0, 765.0) × 1 (delivery_mode=foreground).
+CU left 626 672 ✅ Clicked at (626.0, 672.0) × 1 (delivery_mode=foreground).
+PASS separate daily schedule keeps time, no mixed trigger offered or accepted
+CU left 1088 672 ✅ Clicked at (1088.0, 672.0) × 1 (delivery_mode=foreground).
+CU left 1078 672 ✅ Clicked at (1078.0, 672.0) × 1 (delivery_mode=foreground).

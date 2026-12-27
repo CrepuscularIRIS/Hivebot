@@ -1,0 +1,11 @@
+上游路径和行号	行为	Hivebot / DS-Bot 证据	未覆盖
+apps/desktop/src/main/this-computer/phone-access.ts:12-31	初始关闭，手动选直连不会自动联网	main.txt	已有用户配置升级与多平台差异
+apps/desktop/src/main/this-computer/phone-access.ts:104-148	同网选择指定私网 IPv4，仅在该接口启动 DirectHostLink	lan.txt	无真实热点和实体手机
+packages/contracts/src/clients/phone-pairing.ts:55-76	HTTPS 源地址校验，转到 WSS，私有 TLS 代理实连	https.txt	公网代理配置与移动网络
+apps/web/src/components/computers/PhonePairingSettings.tsx:310-339	配对二维码与复制链接，关闭后不可复用	code.png	手机系统剪贴板与深链接跳转
+apps/mobile/app/pair.tsx:83-120,197-224	DS-Bot 手机输入解析与链接握手	checks.txt	手机系统确认页面、取消和辅助功能
+apps/mobile/lib/auth/phone-pairing.ts:43-76	已有身份可重连，新设备需有效的一次性配对码	main.txt	Rakazo Expo 账号会话交换与凭据保存
+packages/auth/src/phone-pairing.ts:15,151	五分钟实时时限，失效后拒绝使用	expiry.txt	跨机器时钟漂移与后台唤醒
+apps/web/src/lib/auth/phone-pairing.ts:16-56	列出多台设备，单独移除一台，保留其他已连接设备	two.png	逐台展示来源 IP、列表加载失败和重试
+apps/web/src/components/computers/PhonePairingSettings.tsx:73-81	关闭前核对设备，确认后撤销所有手机和浏览器	confirm.png	实体浏览器和手机混合在线
+packages/auth/src/phone-pairing.ts:250-298	撤销时清除活动邀请和内存授权，写失败可重试	checks.txt	突然断电、Windows 磁盘语义

@@ -1,0 +1,3 @@
+hivebot-chat-asks-v2 e04c2df405b77fa2cc2479f454f5fb94d86946f8fface4d26a41b277a0c77cdb  resources/app/src/preload.cjs
+hivebot-new-bot e04c2df405b77fa2cc2479f454f5fb94d86946f8fface4d26a41b277a0c77cdb  resources/app/src/preload.cjs
+hivebot-new-bot-v3 c9ad626e55bd304a72932364a76d5a5eac89d84d2b4a4d5a056a29541789bb41  resources/app/src/preload.cjs

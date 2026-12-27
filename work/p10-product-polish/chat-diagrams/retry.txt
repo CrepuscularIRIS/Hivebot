@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 362 401 ✅ Clicked at (362.0, 401.0) × 1 (delivery_mode=foreground).
+PASS flowchart in place, decoded SVG contains all four labels
+PASS requests for local measuring frame 2 no remote HTTP(S) requests observed
+PASS cold reopen, no duplicate reply or diagram

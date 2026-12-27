@@ -3238,3 +3238,548 @@ T26 A 段施工+回执完成（feat/T26 bacf173e），reviewer 审查中；修�
 **这一笔（PR #83）只做补记和小处。** 补记 PR #82 的合并和合并后的回测（证据 m40）、改上面两条；产品代码、安装器、教程、插件都没动，入库的验收清单没有重跑。合并后回测的驱动 `post-merge-82.sh` 输出的抬头照抄写着「一个提交」（实际三个），原件不改，在 m40 第 2 节和 PR #82 的评论里注明；合并之后没先取回合并提交就跑驱动那一下记 H-316。这一笔自己的合并前整遍和合并后的回测写在 PR 正文和评论里，不再为它单开一轮文档。之后停下等用户：要拍板的 11 条（阶段报告第 7 节）和主工作区暂存区里另一个会话的文件怎么处理。
 
 **这一笔头一个提交的只读审查（review48-1，在 6e0e441a 上，新请的一位）。** 结论 `work/p10-product-polish/evidence/m40-merge-82-2026-12-12/reviews/review48-1.md`（151 行，sha256 前 16 位 0b291cc6270a9265；任务书 20 行）：通过；阻塞 0 条、不阻塞 7 条。它核过：29 份入库的文件和原件逐字节相同，merge.txt 和 git 一致，README 的每个读数都回到原件找到了，六个文档的新文字逐行读过，四个文档守卫 42 passed，`verify-r48.sh` 在它的检出里 PASS，敏感内容 0 命中。七条不阻塞，都在第二个提交里处置（m40 的 4b 节）：这里把 `patch-m39.py` 写成「m39 的」、把 PR #82 的核对脚本说成「这一笔的」；m40 的 README 没写前两遍归属的依据；H-316 的「为什么错」写反；交接第 1 节的现状描述有五行没跟上；同步原件之后在 `7bdfd468` 上跑它自己的核对脚本会红，README 没写（作者实跑确认）。记 H-318、H-319。
+
+## 2026-12-26 · DS-Bot 原生团队窗口外观 1.0.0
+
+[需求](p10-product-polish/grok-ui/BRIEF.md) · [安装、参数来源与复验](p10-product-polish/grok-ui/README.md) · [录像](p10-product-polish/grok-ui/preview.mp4) · [回归读数](p10-product-polish/grok-ui/result.txt)
+
+用户确认已迁至原生团队。按桌面快捷方式核对当前宿主为 DS-Bot 0.4.15、内嵌 DSH 0.2.2-rc.5，使用独立主题和可选动效插件。未更换引擎或修改日用 profile。对照 Grok Bot Linux x64 stable 1.15.1 的样式参数。原 0.4.7 课程包及其验收口径单独保留。
+
+第一次依据宿主 CSS 预留的进入标记实现，实测普通会话没有该标记。改用可选 Motion 观察消息行。空 HOME 私聊回放又测到一轮三次动画，加入同轮同角色去重。最终 Linux 隔离回放退出码 0，审批后 Active，私聊和重启后群聊各录得一发一收两次 240 ms 入场，草稿、还原、减少动态效果和窄窗检查通过。先前测试夹具的 Xvfb 认证、窗口等待和奇数尺寸视频编码问题已在复跑前修复。只用本机固定回答，不含真实模型、Windows 或原版同屏像素验收。独立审查、人工裁决待补。
+
+### 2026-12-26 · Rakazo 首轮原生适配 · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
+
+先核对四组动效和 550 条 Rakazo RPC，再在 DS-Bot 0.4.15 副本中接入任务、动态和电脑状态。修复建群丢弃 workDir，增加应用内目录浏览。Linux 空 HOME 回放通过，Pstack 测试 37/37，桌面驱动独立 Tk 点击回调通过。Rakazo 使用回环夹具。Windows 首次检出被归档文件名阻塞，21 个路径改名后对象不变，Windows 与 Ubuntu 的契约 CI 复验通过。新版 DSH 前端能编译，桌面认证未启动，保留 0.2.2-rc.5。待真实账号、Windows 桌面、全量迁移和人工复审。[记录与回滚](p10-product-polish/rakazo/README.md) · [录像](p10-product-polish/rakazo/native.mp4) · [升级试验](p10-product-polish/rakazo/DSH.md)
+
+### 2026-12-26 · [Hivebot Local / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+在 #85 基础上沿用 0.4.15 和 DSH 0.2.2-rc.5。独立 Linux 入口隐藏远程接入，新增专用桌面、接管与交还、指点提问草稿、任务、笔记、日历、收藏和收纳。修复终端被遮挡及中文键入丢字。空 HOME 真实 CU 回放连续三次通过，另测归档重启恢复。Ubuntu 和 Windows 的接口 CI 通过，Windows 桌面、真实模型操控和一 Bot 一桌面尚未验收。[录像](p10-product-polish/local/desktop.mp4) · [证据](p10-product-polish/local/RESULTS.md) · [剩余场景](p10-product-polish/local/SCOPE.md)
+
+### 2026-12-26 · [Hive Desk 外观适配 / PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+保留原设备、模型权限和数据路径。电脑入口和工具栏接入 DS-Bot 外观变量，内层 GTK 3 改用 Sand 明暗色阶，跟随中英文与减弱动效。修复窄窗口接管误关侧栏及键盘焦点。Linux 已安装副本空 HOME 回归通过，另测 680 × 730 抽屉和 8 种外观组合。[中文实录](p10-product-polish/local/style/preview.mp4) · [回归与限制](p10-product-polish/local/style/README.md)
+
+### 2026-12-26 · Rakazo 全量迁移任务与 DSH M0 预检 · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+目标统一为 Rakazo 全量功能、DS-Bot 原生界面、npm latest DSH。按上游 ed5775f 重新生成 13 类 88 项功能 ID、20 处路由差异、74 个前缀的 550 条 RPC，并加入 CI 核对。原本机 20 个场景仍有 10 个未闭环。两套空 HOME 的 CU 实测新增首屏、检索、Esc、Tab 四个观察。Grok Bot 1.15.1 仅到登录等待。DSH 0.3.0-rc.4 独立启动和重启验证 401 → 303 → 200。未更换 DS-Bot 内嵌引擎，未做真模型、Windows 桌面和交叉签字。[计划](p10-product-polish/comparison/PLAN.md) · [上游功能表](p10-product-polish/comparison/FEATURES.md) · [实测](p10-product-polish/comparison/RUN.md) · [回归](p10-product-polish/comparison/evidence/tests.txt)
+
+### 2026-12-26 · M0 · DS-Bot 0.4.15 内嵌 DSH 0.3.0-rc.4
+
+以 49b9d8fe 为起点单开 codex/rakazo-dsh03。保留原版，用固定的上游 #3955 变更迁移 Linux 宿主、官方授权与工具注册。初装 Pstack 36/37，定位到重建依赖覆盖任务绑定。按固定摘要保留输入已有的三个流转文件后 37/37。宿主测试 167 通过、1 个 Windows 专用项跳过，工具及审批 226 通过。实际安装空 HOME CU 与重启通过，原桌面复跑通过。团队和 Rakazo 仅跑回环，未计真模型或 Windows 实机。未发布二进制、密钥及个人项目授权。[安装与记录](p10-product-polish/engine03/README.md) · [录像](p10-product-polish/engine03/desktop.mp4) · [重试](p10-product-polish/engine03/guard.txt)
+
+### 2026-12-26 · M0 · 运行中的 DSH 宿主退出
+
+从 fba36a75 单独构建 codex/rakazo-recovery。两次空 HOME 对照，SIGKILL 后从手动重试改为首次自动恢复，2.7 秒出现新团队侧栏。60 秒内再次退出保留原生 Try again。回环请求未增加，草稿与对话保留，插件待审批未变。工具执行中断与真模型仍待测。见[结果与回退](p10-product-polish/recovery/README.md)。
+
+### 2026-12-26 · M1 · DS-Bot 搜索与本机动作
+
+承接[异常退出恢复 #88](https://github.com/CrepuscularIRIS/Hivebot/pull/88)，建立 codex/rakazo-palette。本机命令新增 7 项，保留原生样式、键帽和审批。第一次接入了通用浮层，实际桌面仍找不到 Hive Desk。改为接入 Electron 使用的延迟加载入口。空 HOME 的 CU 已验证搜索、只读桌面、操控设置和终端。回环模型窗口另验 Ctrl+1、中文别名与草稿、深色小窗。上游页面与设置等动作尚未覆盖，command-menu 记为部分。见[复验、截图与回退](p10-product-polish/palette/README.md)。
+
+### 2026-12-26 · rc.5 独立引擎升级
+
+继[命令面板 #89](https://github.com/CrepuscularIRIS/Hivebot/pull/89)从 eb614d90 分出 codex/rakazo-rc5。npm latest 改为 0.3.0-rc.5，清除旧锁冲突，核实 383 个锁定版本与 381 个实际安装包，未改默认入口。首次及重启授权检查通过，真实 SIGKILL 3.63 秒重新出现侧栏，真实 CU 复验新版与 rc.4。见[构建、截图与回退](p10-product-polish/rc5/README.md)。
+
+### 2026-12-26 · 接管键盘与原生窗口复验
+
+继[独立升级 #90](https://github.com/CrepuscularIRIS/Hivebot/pull/90)从 354abab6 分出 codex/rakazo-keyboard。在同一 DSH rc.5 上以真实 CU 复现并修复 E03、E04。核验焦点、取消二次确认、仅一条带日期任务落盘、释放后恢复只读。原生窗口另验群目录、受保护目录拒绝、重启和模拟任务追问。[实测与回退](p10-product-polish/keyboard/README.md)记录范围和限制。
+
+### 2026-12-26 · E01 · 未配置模型时的本机体验
+
+从[键盘修复 #91](https://github.com/CrepuscularIRIS/Hivebot/pull/91) e6cba8b5 分出 codex/rakazo-first-run。Chief 开场卡新增本机只读入口。真实 CU 验证首屏、返回模型设置、命令面板与键盘操作。Playwright 验证宽窄窗口、重启与连接器不显示本机入口。首次窄窗检查误用了折叠侧栏，现核对添加提供商按钮。见[证据与回退](p10-product-polish/first-run/README.md)。无新人计时或真实模型结论。
+
+### 2026-12-26 · M1 / M2 · 聊天中的应用审批、桌面操作与接管
+
+从[首屏 #92](https://github.com/CrepuscularIRIS/Hivebot/pull/92) aab8a4db 分出 codex/rakazo-agent-cu。沿用 rc.5 和 Pstack，在 DS-Bot 原生操作时间线上加入实时入口。主机识别驱动的前台输入模式，审批卡显示 Hive Desk，并在本机优先显示本次许可。回环应答器只生成模型请求。Lead 越级被拒、拒批无图，Scout 批准后实际建一项任务并导出一份，用户接管后迟到快捷键被拒。归还后重新读窗，重启宿主后重新审批。首屏和键盘双屏 CU 均通过。[脚本、截图、构建、健康读数及回退](p10-product-polish/agent-cu/README.md)。桌面仅 Linux 实测。接收方模型自主执行、群任务归属和远程设备仍待核。
+
+### 2026-12-26 · M1 · 群聊点名、电脑审批与文件交付
+
+从[聊天电脑操作 #93](https://github.com/CrepuscularIRIS/Hivebot/pull/93) 5981a38a 分出 codex/rakazo-group-cu。沿用 rc.5 和 Pstack。直接对照固定 Rakazo 的 13 组候选与 11 组光标位置。修复中文句中点名、同一群审批重复显示和历史提示时态。Linux 空 HOME 实测两人同时接单、分别提交同名文件，另一群单人获批操作独立桌面并交回实际导出文件。重启后 3 份文件可读，13 次工具调用未重放。[本轮证据与回退](p10-product-polish/group-cu/README.md)。模型由脚本应答，未验接收方模型、真实输入法、Windows 桌面和远程服务。
+
+### 2026-12-26 · M1 · 群内停止与审批撤销
+
+从[群内点名 #94](https://github.com/CrepuscularIRIS/Hivebot/pull/94) 58da1305 分出 codex/rakazo-stop。对照 Rakazo 的停止范围，复用 DS-Bot 原生停止操作。脚本服务在用户停止后尝试写出三段过期内容，Linux 群聊和重启后均未显示。取消审批后重试仍需授权，拒绝后无窗口图交给模型，两个成员均可继续工作。构建加入两组上游持久化测试。[流程、截图和回退](p10-product-polish/stop/README.md)。后台助手、远程和 Windows 桌面待验。
+
+### 2026-12-26 · M1 · 会话稍后提醒与收件箱
+
+从[停止与恢复 #95](https://github.com/CrepuscularIRIS/Hivebot/pull/95) dfec1793 分出 codex/rakazo-inbox。沿用 rc.5 和 Pstack。普通 Bot 和群的右键菜单接入稍后提醒与本机归档。收件箱保留审批，修复空动态误报已处理和无关的连接器表单仍加载。三时区直接对照上游 84 个时间样例，另留跨分组置顶顺序差异。[操作、脚本、桌面证据、接口范围与回退](p10-product-polish/inbox/README.md)。只验 Linux，远程同步、真实模型和 Windows 桌面待验。
+
+### 2026-12-26 · M1 · 跨分组置顶
+
+从[会话管理 #96](https://github.com/CrepuscularIRIS/Hivebot/pull/96) 985dcb30 分出 codex/rakazo-sidebar。npm latest 仍是 DSH 0.3.0-rc.5。沿用 DS-Bot 0.4.15 和 Pstack v1。上游函数对照每个桌面入口 128 组置顶与折叠组合，另查 50 组前后插入。Linux 真窗口复现拖动后未收到 drop，改为跟踪侧栏内部指针。前台拖动、Esc 取消、Alt 调序、Ctrl 数字、空组移入移出、重启与恢复原组均已复验。审批拒绝与稍后提醒复跑通过。[截图、失败记录、重放和回退](p10-product-polish/sidebar/README.md)。普通行手动排序、拖动入群、跨端同步和 Windows 桌面仍待验。14 项部分验证，74 项待核。
+
+[侧栏草稿 PR #97](https://github.com/CrepuscularIRIS/Hivebot/pull/97) · 实现 811afc38 · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/51936611133)通过。真实窗口证据限 Linux，未完成 Windows 安装或外组签收。
+
+### 2026-12-26 · M1 · 普通会话排序和拖动入群
+
+基于[全局置顶 #97](https://github.com/CrepuscularIRIS/Hivebot/pull/97) 2a610334，分支 codex/rakazo-roster。DSH latest 仍为 0.3.0-rc.5，DS-Bot 和 Pstack 沿用本轮基线。对照 Rakazo 72 组 Bot 目标、72 组群目标及 100 组前后移动。Linux 空 HOME 实跑同组拖放、恢复按活动排序、确认与取消、私密拒绝、成员并发变化和重启。修正冲突弹窗人数滞后。第 10 人成功加入，第 11 人拖入被拒，原生设置移除成员后重启核对。DS-Bot 原生群上限仍为 12。[复现、证据与回退](p10-product-polish/roster/README.md)。审批和置顶复验通过。尚未接通远端空间或验收 Windows 桌面。
+
+[拖动入群草稿 PR #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) · 实现 545a458a · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/98/checks)。两平台契约检查与外组桌面验收分开记录。
+
+### 2026-12-26 · M1 · 私聊与群聊消息置顶
+
+从[排序与拖动入群 #98](https://github.com/CrepuscularIRIS/Hivebot/pull/98) 23d7a5d0 分出 codex/rakazo-message-pins。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次在插件渲染器接按钮，Linux 桌面没有出现。改接实际私聊与群聊入口后，前台 CU 验证重复正文精确定位、独立计数、取消、重启、表情、复制粘贴、引用回复。审批拒绝后重开未重放。上游可见文本 27 次操作对照使用内存替身。应用 209 通过、Windows 专项跳过 1，DS 365 通过。以[复现、截图与回退](p10-product-polish/message-pins/README.md)为准。原表 88 项中部分验证 16 项、待核 72 项，远端、长历史、页面和 Windows 桌面未签收。
+
+[置顶消息草稿 PR #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) · 实现 9877b31d · [Ubuntu / Windows 契约检查](https://github.com/CrepuscularIRIS/Hivebot/pull/99/checks)。人工裁决和交叉验收待签。
+
+### 2026-12-26 · M1 / M2 · 选段引用与回复朗读
+
+从[置顶消息 #99](https://github.com/CrepuscularIRIS/Hivebot/pull/99) 985ec493 分出 codex/rakazo-message-speech。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 与 Pstack v1 保持不变。执行 Rakazo 原码对照 384 组快捷键和 29 条相同的朗读样例。另有 1 条表格跨行停顿差异。复用 DS-Bot 选段、菜单与播放器，自动朗读默认关，仅本机且分 Bot 保存。Linux 隔离桌面浅色和深色实测选段、停止、重启不重读、收藏取回与删除，另验中文群聊两段播放结束、缺少合成程序转到设置、置顶和审批回归。修复页面拦截本机音频、群聊缺成员时引用异常，限制并发保留原测试超时，关窗前等回环模型响应结束。应用 252 通过、Windows 专项跳过 1，DS 435 通过。见[复现、试用与回退](p10-product-polish/message-speech/README.md)。88 项中部分验证 17、待核 71。真实通话、远端、音质、Windows 桌面和外组验收待核。
+
+[消息朗读草稿 PR #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/100/checks) · [实现 2e19b3ea](https://github.com/CrepuscularIRIS/Hivebot/commit/2e19b3ea6838759f41ad9648f4fccc64a45122e4)
+
+### 2026-12-26 · M1 · 从指定消息标为未读
+
+基于[选段与朗读 #100](https://github.com/CrepuscularIRIS/Hivebot/pull/100) 992341c6，分支 codex/rakazo-unread-from。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。Rakazo 的分隔线源码对照私聊与群聊各 768 种组合。首次构建因生成代码多余括号与重复导入停止。修正后补齐测试窗口管理器，完成桌面回放。实测发现手动已读还需推进后台回复的已读位置，接入 DS-Bot 原有轮次记录。最终构建应用 252 通过、Windows 专项跳过 1，DS 465 通过。Linux 浅色、深色、动态列表、审批四条空 HOME 回放通过。相同提问定位到第二条后的回复，重启恢复群聊 line:2 和私聊 event:43，已拒绝的电脑请求未重放。见[试用、回放与回退](p10-product-polish/unread-from/README.md)。仍需验证多端、长历史和 Windows 实机。原表 17 项部分验证，71 项待核。
+
+[逐条未读草稿 PR #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/101/checks) · [实现 fa0dee46](https://github.com/CrepuscularIRIS/Hivebot/commit/fa0dee46d61387af0a7aa032302e3aae65a47876)
+
+### 2026-12-26 · M3 / M5 · 回复转私有页面与本机分享
+
+基于[逐条未读 #101](https://github.com/CrepuscularIRIS/Hivebot/pull/101) 9aff280d，分支 codex/rakazo-reply-pages。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。首次构建因原生 select 未过 DS-Bot 架构检查，改用 SelectMenu。Rakazo 标题对照发现表情按 UTF-16 长度被重复计数，修正后 13 个样例一致。早期群聊回放关窗时中断后台响应，另一次弹窗动画期间点击未命中。增加响应完成检查、等待控件稳定和关窗断言后重跑。应用 252 通过、Windows 专项跳过 1，DS 466 通过，迁移单测 50 通过，文档测试 42 通过。四次 Linux 隔离桌面实走覆盖浅色私聊、深色群聊、逐条未读和审批拒绝。验证取消、三条数据的柱图、撤权 404、换链、编辑撤权、重启、还原 v1 为 v3、保留 v2、删除和中文全局检索。见[复现、试用与回退](p10-product-polish/reply-pages/README.md)。页面相关 30 条接口中 7 条有部分本机证据，未覆盖远端授权、多人审阅和 Windows 实机。上游 88 项中 19 项部分验证，69 项待核。
+
+[私有页面草稿 PR #102](https://github.com/CrepuscularIRIS/Hivebot/pull/102) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/102/checks) · [实现 8a646da3](https://github.com/CrepuscularIRIS/Hivebot/commit/8a646da3fd4ae0f94ab453b9a0d82645b81fd846)
+
+### 2026-12-26 · M3 · Bot 会话页面、引用和混合置顶
+
+基于[私有页面 #102](https://github.com/CrepuscularIRIS/Hivebot/pull/102) a750d9ae，分支 codex/rakazo-chat-pages。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。接入 save_page，限定当前私聊和当前群的本地页面，个人快照保持隔离。复用 Rakazo 的页面引用函数，记录修改和上游许可。189 个查询筛选组合一致。18 个身份组合有 4 个访问范围更窄，仍待核对跨会话权限。首次构建因未读补丁匹配不到导入停止，修正后重跑。首次私聊回放误用带职位标记的行名，群聊未找到本轮多段上下文中的用户请求，修正测试定位。截图发现置顶摘要和已发送引用出现内部 ID，修复后在两种主题复跑，模型收到 ID，界面只显示标题。五个临时 HOME 实走通过，含私聊、群聊、私有副本、置顶和审批。应用 252 通过，Windows 专项跳过 1，DS 467 通过，适配测试 56 通过，文档测试 42 通过。用两个安装目录和同一临时库验证升级、回退、再升级。旧版不能区分会话页面与独立副本。见[用法、风险、证据和回退](p10-product-polish/chat-pages/README.md)。页面相关 RPC 有 8/30 条部分本机证据。总表仍为 19 项部分验证、69 项待核。真实网关、Windows 实机、远程和跨用户授权未完成。
+
+[会话页面草稿 PR #103](https://github.com/CrepuscularIRIS/Hivebot/pull/103) · [Ubuntu / Windows 自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/103/checks) · [实现 4d5624c2](https://github.com/CrepuscularIRIS/Hivebot/commit/4d5624c27f9b072402a45c2ed5b68b45cab69763)
+
+### 2026-12-26 · Linux 桌面回放隔离
+
+在 #103 的运行时上收紧 agent-cu、group-cu、stop 和 inbox 测试入口，检查两台 Xvfb 的归属并隔离设置、会话服务与音频。11 组错误配置全部拒绝。空 HOME 会话页面回放通过，含重启、引用和删除。适配测试 56 通过，文档 42 通过。未更改安装包、用户权限和功能计数。见[复现步骤、截图、限制和回退](p10-product-polish/quiet-replay/README.md)。
+
+[桌面回放隔离草稿 PR #104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/104/checks) · [实现 65c63007](https://github.com/CrepuscularIRIS/Hivebot/commit/65c63007a2cb82b9ed6bc3441c36a959c92be62c)
+
+### 2026-12-26 · M3 · 当前会话页面问答和旧卡片跳转
+
+基于 [#104](https://github.com/CrepuscularIRIS/Hivebot/pull/104) c24f3207，分支 codex/rakazo-page-ask。DS-Bot 0.4.15，npm latest 仍为 DSH 0.3.0-rc.5，保留 Pstack v1。支持 Rakazo 上游样例的固定 askBot 按钮，逐次核对授权、页面版本、私聊或群聊及作者，沿用原生消息队列和可见回复。后续回复再次发出同页面时，旧卡片可定位新卡片。群聊首轮派发先于成员完成而误报无结果，现核对群和成员活动状态并等记录落盘。修正了用户消息角色选择和共享测试输入框作用域。1001 个 emoji 在上游服务端和页面端的校验不同，本版遵循页面端。
+
+六次独立 HOME 的 Linux 桌面回放通过，覆盖私聊、群聊、停止等待、引用置顶、私有副本与分享、审批拒绝。另用临时库验证升级、回退、再升级。应用 252 通过、1 项 Windows 原生探测跳过，DS 468 通过，适配 65 通过，文档 42 通过。见[实走记录与限制](p10-product-polish/page-ask/README.md)。页面接口 9/30 条有部分本机证据，88 项仍为 19 项部分、69 项待核。未开放任意脚本，完整交互页面、账号授权、跨设备重试、真实网关和 Windows 桌面待做。
+
+[页面问答草稿 PR #105](https://github.com/CrepuscularIRIS/Hivebot/pull/105) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/105/checks) · [实现 b7089534](https://github.com/CrepuscularIRIS/Hivebot/commit/b7089534c0d756c89673f0f9de58027c12d5fa1f)
+
+### 2026-12-26 · M3 · Rakazo Page Kit 与 DS-Bot 本机读者状态
+
+从 ed5775f 构建校验器、运行时和双层查看器。保留静态问答与普通回复快照。动态页面可切换报表、保存表单、逐次确认后问答、复制和追加引用草稿。独立下载生成的产物与本地 Git 构建一致。上游 105 组状态合并与淘汰规则一致，79 个组件仅确认语法。修正演示 Metrics 参数和原生引号断言，保留关窗时 /api/bot 连接拒绝记录。
+
+[安装、截图、回放和回退](p10-product-polish/page-kit/README.md)包含五组空 HOME 的静音隔离 Linux 测试。应用 252 通过、1 项 Windows 探测跳过，DS 469 通过，适配 65 通过，文档 42 通过。npm latest 仍为 DSH 0.3.0-rc.5。页面接口 10/30 条有部分本机证据，88 项仍为 19 项部分、69 项待核。集合、实时数据源、多人授权、真实网关和 Windows 桌面待做。
+
+[动态页面草稿 PR #106](https://github.com/CrepuscularIRIS/Hivebot/pull/106) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/106/checks) · [实现 ff8a0597](https://github.com/CrepuscularIRIS/Hivebot/commit/ff8a0597fcecead6f8bbe64dfb581daf8cac300b)
+
+### 2026-12-26 · M3 · 本机集合和页面读写
+
+复用 Rakazo ed5775f 的默认字段、校验、RecordTable、RecordBoard、RecordForm 和 MonthView，接入 DS-Bot 电脑入口、主题、对话框、侧栏和本机存储。页面按声明和一次授权读写，断开、归档和改版使旧授权失效。D09 / D10 有部分证据，D18 移动端待做。[集合台账](p10-product-polish/collections/routes.tsv) 8/10 条、[页面台账](p10-product-polish/reply-pages/routes.tsv) 13/30 条有本机部分证据。88 项产品定义仍为 19 项部分、69 项待核。
+
+[安装、对照、截图和回退](p10-product-polish/collections/README.md)包含两次独立 HOME 的静音 Linux 集合实走和一次群聊动态页面回归。首次拖到列边缘未生效，改拖列标题后浅色与深色实走均验证落盘，边缘命中仍待改善。原版查看器同模板拖动通过，30 组原版字段投影一致。第二个宿主客户端写入后已打开页面刷新。临时库验证 103 条记录分页、权限、回滚和再升级。应用 252 通过、1 项 Windows 探测跳过，DS 470 通过，适配 65 通过，文档 42 通过。npm latest 仍为 DSH 0.3.0-rc.5。关系、活动、跨日时段、远程权限、关窗时连接日志、Windows 实机与独立验收未关闭。
+
+[本机集合草稿 PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/107/checks) · [实现 0fa1cd17](https://github.com/CrepuscularIRIS/Hivebot/commit/0fa1cd1707b51787a034cf66349dde758ac11913)
+
+同轮复查上游 packages/db/src/artifacts/collection-reads.ts 后，[分页修正 41e91925](https://github.com/CrepuscularIRIS/Hivebot/commit/41e919257c8d218f5a64d181a101584f743c7406) 将每批 100 条和单 ID 改为 500 条和创建时间加 ID。原版 501 条同时间夹具、安装版 503 条写入跨页去重、限流及升级回退通过。重建为 hivebot-collections-v2，重新走通浅色桌面全流程。[复验记录](p10-product-polish/collections/README.md)与 [PR #107](https://github.com/CrepuscularIRIS/Hivebot/pull/107) 保留初版和修正版的证据边界。
+
+### 2026-12-26 · M3 · 集合记录关联、详情与本机活动
+
+[安装、演示、证据与回退](p10-product-polish/record-links/README.md) · [接口缺口](p10-product-polish/collections/routes.tsv)。继续使用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 和 Rakazo ed5775f。增加原生关联菜单和详情，在固定集合模板中复用原版记录选择器。页面和 Bot 不获得反向链接或活动数据。双向查询和活动投影用原函数加模拟 Prisma 行对照 SQLite，仅记录本机实际操作。
+
+隔离显示、空 HOME、静音 Linux 实走浅色与深色的关联、跳转、改名、取消删除、重启和确认解除。另回归集合建表、看板拖放、授权、撤销、归档和恢复。临时库从 #107 升级、回退修改标题、再升级，关联保留且授权失效。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 471 通过，适配 65 通过，文档 42 通过。集合 10/10、页面 13/30 有部分本机证据。550 条 RPC 清单一致。跨成员权限、远端来源、跨端同步、Windows 桌面和独立复查待验。
+
+[记录关联草稿 PR #108](https://github.com/CrepuscularIRIS/Hivebot/pull/108) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/108/checks) · [实现 205dba02](https://github.com/CrepuscularIRIS/Hivebot/commit/205dba0255a3be9b257ca83f7b54ea4bd36aaebb)
+
+### 2026-12-26 · M3 / M4 · 工作区日历、两周议程与集合排期
+
+[安装演示和回退](p10-product-polish/collection-calendar/README.md) · [四条日历接口](p10-product-polish/collection-calendar/routes.tsv)。保持 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 和 Rakazo ed5775f。复用上游本地日期算法、输入约束和系统集合字段，沿用 DS-Bot 原生菜单、对话框、主题和控件。普通集合记录用独立时间列，未排期时仅在所属集合日历显示日期。系统日程支持新建、编辑、状态筛选和确认删除。页面不接收日程时间，远端和 Bot 不能调用桌面日历。
+
+Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启、取消删除和来源记录往返，回归看板及双向关联。上游集合月历组件在隔离 Chromium 中用模拟外围控件运行，五条显示三条与余量。Hivebot 实测点余量可看全五条。原版查询函数以模拟 Prisma 行和本机库对照，附四个时区边界和 #108 往返回退。应用 252 通过、1 项 Windows 原生探针跳过，DS-Bot 472 通过，适配 65 通过，文档 42 通过。550 条 RPC 清单核对一致。D08、D10 和四条日历接口均为部分覆盖。例行任务、会议、预订、额外来源、远端权限、跨端事件、Windows 实机与独立审查待补。
+
+[工作区日历草稿 PR #109](https://github.com/CrepuscularIRIS/Hivebot/pull/109) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/109/checks) · [实现 ae95ca94](https://github.com/CrepuscularIRIS/Hivebot/commit/ae95ca944e0ed2770ec1b752d6cb86e1a8db63bc)
+
+### 2026-12-26 · M4 定时任务与投递记录
+
+- [安装、演示、回退与实测](p10-product-polish/routines/README.md) · [接口对照](p10-product-polish/routines/routes.tsv)。复用 DS-Bot 0.4.15 的任务表单与 DSH 0.3.0-rc.5 调度服务，npm latest 未变，保留 Pstack v1。新增时区和 Cron 编辑、立即运行确认、私聊回复定位与日历联动。修正纽约春季时钟跳变时多列一次的问题。
+- 隔离 Linux 空 HOME、临时 Xvfb 和本机回放模型。浅深色均实走编辑、取消、确认、定位、暂停、重启与删除。新旧版本往返 4 次启动，一次性任务真实到点、投递一次、旧版暂停周计划后新版仍保留。构建测试 473 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 69 通过、文档 42 通过。
+- 固定上游 ed5775f 的 550 条 RPC、88 个功能、20 项差异已再对照。6/11 条任务接口有部分证据，功能表共 22 项部分、66 项待核。运行停止、事件、页面触发、远端及 Windows 桌面等未验收。未使用个人密钥，未操作登录桌面。
+
+[定时任务草稿 PR #110](https://github.com/CrepuscularIRIS/Hivebot/pull/110) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/110/checks) · [实现 0234e30a](https://github.com/CrepuscularIRIS/Hivebot/commit/0234e30a308ca0890466bcb11c8db7904dd65660)
+
+### 2026-12-26 · M4 执行历史、单轮停止与离线补跑
+
+- [安装、演示、回退和证据](p10-product-polish/routine-runs/README.md) · [接口对照](p10-product-polish/routines/routes.tsv)。基线 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 未变。DSH 持久化事件关联投递编号。停止前同步核对当前私聊独立回合，保留下一轮输入。首轮 401 错误被误判为合并处理，已按 DS-Bot 变更通知分类修复。
+- Linux 空 HOME、私有 Xvfb、仅本机模型模拟。浅深色均验证中断 HTTP 请求、继续原会话、重启后拒绝旧请求和从 401 进入模型设置。首轮关闭后错过每日任务，重开补跑一次，回退暂停、再次升级无重复。另验 Cron、私聊回复定位、日历、恢复与删除。独立构建的 34 项指纹一致。构建测试 473 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 75 通过、文档 42 通过。
+- 任务 7/11 条接口有部分证据，功能表仍为 22 项部分、66 项待核。群聊与共享回合、子任务级联、页面触发、事件源、提及、跨端和 Windows 桌面仍待验收。
+
+[任务执行历史草稿 PR #111](https://github.com/CrepuscularIRIS/Hivebot/pull/111) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/111/checks) · [实现 b3ca77ce](https://github.com/CrepuscularIRIS/Hivebot/commit/b3ca77ce7c03aeefd4767f05b3b2f8a095e1d74f)
+
+### 2026-12-26 · M3 / M4 从动态页面运行任务
+
+- [安装、演示、回退和证据](p10-product-polish/page-routines/README.md) · [页面](p10-product-polish/reply-pages/routes.tsv) · [调度](p10-product-polish/routines/routes.tsv)。基线 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。私聊页面可用原生菜单添加同一 Bot 的任务。桌面显示真实目标、任务名与脱敏指令，取消、过期或任务变化均阻止投递。先记请求编号再调用 DSH，状态不确定时须核对历史。
+- Linux 空 HOME、双 Xvfb、无登录总线和音频、仅本机回放模型。原版确认逻辑在 Chromium 独立执行。实测深色断线、浅色损坏 JSON 均在投递后重试一次，重启仍仅一次投递。首轮计数误含侧栏预览，已限定为回复气泡并独立核对 DSH 投递和模型调用。群聊问答、引用保留草稿、旧版编辑回退通过。构建 474 通过，桌面 252 通过、Windows 专项 1 跳过，适配层 80 通过、文档 42 通过。
+- 任务 8/11 和页面 14/30 条接口有部分证据，88 项功能中 22 项部分、66 项待核。未覆盖群聊触发、跨设备授权、调度瞬间并发修改和 Windows 桌面。交付方凭据未接入。
+
+[页面运行任务草稿 PR #112](https://github.com/CrepuscularIRIS/Hivebot/pull/112) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/112/checks) · [实现 57bc2d20](https://github.com/CrepuscularIRIS/Hivebot/commit/57bc2d203ad5c80d6ae8c09eaeded891434df7f4)
+
+### 2026-12-26 · M1 / M4 在聊天框提及任务
+
+- [安装、两分钟演示、实测与回退](p10-product-polish/routine-mentions/README.md) · [任务接口](p10-product-polish/routines/routes.tsv)。沿用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1。用 ed5775f 的候选逻辑及发送计划核对同名、纯任务、附正文、仅附文件。首版违反输入框常驻区域限制，已改用原生弹窗和临时提示，未改上游门禁。
+- Linux 空 HOME 双 Xvfb、本地回放模型。深色双任务各一次，浅色正文和文件均在丢回执后重试，原会话各保留一条，重启无重复。群聊组合输入测试初次在 DS-Bot 50 ms 保护期内按 Tab，补拍中间态后实测中文成员、任务变更拦截、重启保留草稿。另修正回放中 Chief 选择器、消息角色与空请求体处理。动态页面旧路径、SQLite 回退读取通过。构建 474 通过，桌面 252 通过、1 项 Windows 专测跳过，适配层 85 通过，文档 42 通过。
+- routines.listForMentions 和 threads.sendWithRoutines 有本机部分证据。调度与消息分步发送，中途失败保留已投递记录，无法跨服务原子提交。任务接口 9/11 部分，尚缺 MCP 事件服务器和类型。全量仍为 88 项中 22 项部分、66 项待核，Windows 桌面与外部验收未完成。
+
+[聊天框任务提及草稿 PR #113](https://github.com/CrepuscularIRIS/Hivebot/pull/113) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/113/checks) · [实现 6ba02cca](https://github.com/CrepuscularIRIS/Hivebot/commit/6ba02ccae491a1c801e973d046fca6e0ff915311)
+
+### 2026-12-26 · M4 MCP 事件触发
+
+- [安装、五分钟演示、实测和回退](p10-product-polish/routine-events/README.md) · [任务接口](p10-product-polish/routines/routes.tsv)。DS-Bot 0.4.15，npm latest DSH 0.3.0-rc.5，Pstack v1。沿用 DS-Bot 的插件授权和任务界面、Rakazo 的事件协议和筛选逻辑。只在用户启用后检查，匹配时向 DSH 私聊任务额外投递，保留定时计划。
+- 首版发现插件冷启动未挂载时误报权限不足、高级筛选框过高。新版按已有授权加载，收窄表单。回放服务补齐工具缓存字段，原生插件保存断言改为校验字段清空。空 HOME 隔离 Linux 桌面上，浅色从原生设置添加服务，503 恢复后自动投递，深色手动检查。两轮均核对 401、503、过滤、重复、冷启动、按 Bot 撤权、移除触发。#113 的双任务提及与重启复测通过。未使用日常桌面、音频或真实模型凭据。
+- DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 88、文档 42 通过。routines.mcpEventServers 和 routines.mcpEventTypes 补充本机证据，任务 11/11 条均为部分覆盖。整体 88 项中 22 部分、66 待核，550 条 RPC 清单与固定提交相符。独立事件任务、外部 OAuth、组织权限、并发提交、Windows 桌面实测仍待核。
+
+[MCP 事件触发草稿 PR #114](https://github.com/CrepuscularIRIS/Hivebot/pull/114) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/114/checks) · [实现 792e9f4e](https://github.com/CrepuscularIRIS/Hivebot/commit/792e9f4e2d8f6814d6b9740c746bbadd7bf188bf)
+
+### 2026-12-26 · M4 独立事件任务
+
+- [安装、演示、两种主题截图与回退](p10-product-polish/event-only/README.md)。本轮直接执行 Rakazo ed5775f 的 CreateRoutineInput，五种输入与原版编辑器均表明定时和变化监听互斥。纠正 #114 中新任务可叠加两者的做法，兼容已保存的组合，移除后不能新建组合。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 与 Pstack v1 不变。用 DSH 的原生消息格式、会话和持久化确认，独立任务不创建定时器。
+- 初次接入时，远程创建普通定时任务后的列表曾包含一条本机事件任务。修正为只在桌面请求返回时附加，主机对照从 1 条降为 0 条。远程暂停和删除拒绝。空 HOME 隔离桌面四次切换 #114 → 新版 → #114 → 新版，保持原时间、回执、移除与暂停状态，未重复投递。测试期间修改回放入口使一次浅色回放在收尾时重新进入，输出目录保护正确拒绝。使用新的空目录独立复跑，证据只收完整成功的运行。
+- 不扩大已验收数量。11 条任务接口仍为部分覆盖，整体 88 项内 22 部分、66 待核，550 条 RPC 与固定提交对齐。文件、命令等其他监听源、多人权限、Windows 桌面和外部模型仍需验证。
+- 最终构建浅色后台与深色手动触发通过。两轮均从原生表单新建，核对取消、暂停、同编号事件仅一次回复、回执定位、重启、改名重新确认、删除、普通定时任务保持独立。双任务提及重启回归通过。DS-Bot 474 + 252 通过，跳过 Windows kernel32 实机项 1 条，Node 92、文档 42 通过。
+
+[独立事件任务草稿 PR #115](https://github.com/CrepuscularIRIS/Hivebot/pull/115) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/115/checks) · [实现 2ceef668](https://github.com/CrepuscularIRIS/Hivebot/commit/2ceef66815b602ccad9dc9d9d8b3d4f679d17cf2)
+
+### 2026-12-26 · M4 监听文件变化
+
+- [安装、演示、实测与回退](p10-product-polish/file-watch/README.md)。保留 DS-Bot 0.4.15 原生任务表单、私聊和审批，DSH 按 npm latest 复核仍为 0.3.0-rc.5，Pstack v1 未变。与 Rakazo ed5775f 的 FILES_SCRIPT 对照，首轮、无变化、三种增删改和缺失判定相符。新增六种监听来源清单，文件和 MCP 有部分证据，其余四种待迁移。
+- 首版实测发现变化摘要已生成但写回投递次数时误用间隔变量，界面显示 0 和误导提示。[修复前后对照](p10-product-polish/file-watch/delivery-fix.txt)。空 HOME 隔离桌面复验深色手动、浅色真实五分钟自动检查，均只投递一次。重启保留回执、改选、暂停、删除通过。旧 MCP 事件与每日任务重跑通过。使用本机回放模型，未触碰登录桌面的快捷键、音频或输入法。
+- 暂停后在 #115 宿主打开同一测试库再切回，回执保留，无额外调用。自动检查覆盖过期确认、替换工作目录、路径越界、远程拒绝、两千个文件阈值与未知回执停发。宿主 474、桌面 252 通过，Linux 跳过 1 项 Windows 原生检查。另有 96 个 Node、5+2 个 Python、42 个文档测试通过。
+- 550 条 RPC、88 项和 20 处路由差异与固定提交一致。88 项中 22 部分、66 待核。Windows 桌面、真实模型、上游完整错误暂停策略及无变化系统消息仍待验。
+
+[文件变化监听草稿 PR #116](https://github.com/CrepuscularIRIS/Hivebot/pull/116) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/116/checks) · [实现 b177a7ef](https://github.com/CrepuscularIRIS/Hivebot/commit/b177a7ef8d4152799fed0928431e5829709964c1)
+
+### 2026-12-26 · M4 公开 HTTPS 变化与商品补货
+
+- [安装、隔离演示、故障处理与回退](p10-product-polish/web-watch/README.md)。延续 DS-Bot 0.4.15 和 Pstack v1。npm latest 再核为 DSH 0.3.0-rc.5，0.4.0-rc.1 属于 next。本轮保留引擎不变。复用 Rakazo ed5775f 读取器、库存与网络规则，固定 undici 8.14.1、tldts 7.6.9。安装包通过上游 49 项解析和库存判定测试。
+- 空 HOME、双 Xvfb、本机回放模型和无外网路由的测试站点。首次启动测试时隔离环境残留额外权限，bubblewrap 拒绝运行。改为在启动 Xvfb 前撤销测试网络的配置权限，未修改登录桌面、系统证书或宿主机网络配置。三次独立桌面实走确认核对不发请求，JSON 选择字段在真实 5 分钟后仅投递一次，其他规格补货不触发，503 保留任务，302 拒绝跳转并暂停，重新授权后重启不重发。
+- 文件和 MCP 事件桌面回归通过。暂停网页监听后用 #116 宿主打开测试库并切回，历史保留。宿主 474 与桌面 252 通过，Linux 跳过 1 项 Windows 特有检查。另有 100 项 Node、5+2 项 Python 与 42 项文档检查通过。
+- [六种来源](p10-product-polish/file-watch/sources.tsv)有四种部分覆盖。命令输出、只读工具、跨端权限、平台服务、实际公网与 Windows 桌面仍待验。原始 550 条 RPC、88 项功能、20 处路由差异已核对，22 项部分覆盖、66 项待核，未新增整项通过。
+
+[网页与补货监听草稿 PR #117](https://github.com/CrepuscularIRIS/Hivebot/pull/117) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/117/checks) · [实现 7d088aee](https://github.com/CrepuscularIRIS/Hivebot/commit/7d088aeec4d87cb07da518455b43c2be50fc0dfa)
+
+### 2026-12-26 · M4 命令输出与只读工具监听
+
+- [安装、演示、实测与回退](p10-product-polish/source-watch/README.md)。保留 DS-Bot 0.4.15、Pstack v1，npm latest 复核为 DSH 0.3.0-rc.5。使用 Rakazo ed5775f 的变化比较、条件、相对日期与工具拒绝规则。DS-Bot 沿用原生任务表单、会话策略和工具执行流程。Linux 隔离命令只读挂载工作目录，不继承个人环境或外网。工具需已获当前 Bot 授权并明确声明只读。安装版上游测试 39 通过。
+- 空 HOME 与独立 Xvfb 上用 CuaDriver、Playwright、真实桌面和 DSH、本机回放模型验证。首次五分钟自动触发仅投递一次，但模拟命令失败后列表仍显示旧状态。关闭详情时刷新原生列表，重新构建后复跑手动和完整自动流程，列表恢复按钮与宿主暂停状态一致。另验深色工具、商品补货、MCP 事件和文件监听。暂停后回退到 #117 宿主保留回执，无额外执行。
+- 宿主 474 与桌面 252 通过，跳过 1 项 Windows 特有检查。另有 104 项 Node、5+2 项 Python 与 42 项文档检查通过。550 条 RPC、88 项功能和 20 项路由差异与固定上游一致。[六种监听来源](p10-product-polish/file-watch/sources.tsv)均有部分 Linux 证据，仍为 22 项功能部分覆盖、66 项待核。跨端授权、平台服务、真实模型、Windows 桌面和独立验收待完成。
+
+[命令与工具输出监听草稿 PR #118](https://github.com/CrepuscularIRIS/Hivebot/pull/118) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/118/checks) · [实现 b2ab21b8](https://github.com/CrepuscularIRIS/Hivebot/commit/b2ab21b82fdfec658e8e209c54dd2c60710c0297)
+
+### 2026-12-26 · M3 从 DS-Bot 侧栏导出聊天记录
+
+- [安装、两分钟演示、文件样例与回退](p10-product-polish/chat-export/README.md)。沿用 DS-Bot 0.4.15、Pstack v1 和 DSH 0.3.0-rc.5（本次 npm latest）。从 Rakazo ed5775f 构建文件名与 Markdown 渲染器，DS-Bot 提供侧栏菜单、可见消息分页、保存和取消。只接受本机桌面请求，导出不调用模型。上游格式测试 7 项通过，未运行 Prisma 服务测试。
+- 双 Xvfb 空 HOME、Electron、CuaDriver、Playwright、现场 DSH 和本机回放模型。起初自动化浏览器重定向了下载，保存框也可能从主目录打开。测试交回 Electron 默认下载并选定临时目录，三轮核对文件落盘、私聊与群聊分离、取消不覆盖和重启后一致。其中两轮带中文附件，文件仅列名称。第三轮实测切回 #118 后两段对话和原文件仍在，再升级后导出私聊逐字节一致。
+- 分页与越权反例通过。宿主 475 和客户端 252 项通过，Linux 跳过 1 项 Windows 专属检查。另有 Node 104、Python 5+2、文档 42 项通过。固定上游 550 RPC、88 个功能和 20 项路由差异复核一致。23 项部分覆盖、65 项待核。清空会话、完整特殊卡片、远端、真实服务和 Windows 桌面未验。
+
+[私聊与群聊导出草稿 PR #119](https://github.com/CrepuscularIRIS/Hivebot/pull/119) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/119/checks) · [实现 2c764ec2](https://github.com/CrepuscularIRIS/Hivebot/commit/2c764ec22b479929d9834b73856f5a5f0251dbb1)
+
+### 2026-12-26 · M3 在后续对话跳过已发送的图片
+
+- [安装、演示、运行证据与安全回退](p10-product-polish/skip-image/README.md)。基于 #119，沿用 DS-Bot 0.4.15、Pstack v1 和 DSH 0.3.0-rc.5（npm latest）。从 Rakazo ed5775f 构建筛选与跳过标记。DS-Bot 私聊和群聊保留原图，Hivebot 在发送模型请求前按消息与附件过滤。旧版无法执行跳过，回退时不要继续在真实历史上发消息或运行自动任务。
+- 隔离检查拒绝 11 种异常配置。空 HOME、双 Xvfb、CuaDriver 和 Playwright 实走，本地模拟模型收到的图片从两张变成一张，重启、同图重发与升级前已有消息分别核对。真实 PNG 保存后字节一致，粘贴和拖放使用合成事件。#119 关闭预览后焦点丢失，延迟卸载仍未解决。跟踪显示弹窗先拿到焦点，最终在打开时记录缩略图并在关闭后恢复。首次接入漏了无事件参数的调用，修正后原版上传和重试用例通过。
+- Linux 宿主 476 项、客户端 252 项通过，跳过 1 项 Windows 特有检查。另有 Node 106 项、Python 5+2 项、文档 42 项通过。固定提交 550 RPC、88 项功能与 20 项差异核对。26 项部分覆盖、62 项待核。外部网关、跨端、来源缺失的旧群聊、附件上限与 Windows 桌面待验。
+
+[跳过已发送图片草稿 PR #120](https://github.com/CrepuscularIRIS/Hivebot/pull/120) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/120/checks) · [实现 6658b0d5](https://github.com/CrepuscularIRIS/Hivebot/commit/6658b0d5e9ae1a783c2ab084651da4fad92f08c0)
+
+### 2026-12-26 · M3 相册、缩放与发送标注副本
+
+- [安装、两分钟演示、故障复现和回退](p10-product-polish/image-markup/README.md)。叠在 #120 上，保持 DS-Bot 0.4.15、Pstack v1、DSH 0.3.0-rc.5（npm latest）。复用 Rakazo ed5775f 的编辑状态、标记约束、原尺寸绘制与渲染并发控制。用 DS-Bot 自带的 sharp 0.35.5 执行上游 7 个绘制测试，全部通过。与 Rakazo 声明的 0.35.6 差异已记入 PLAN。
+- 第一次隔离回放只有私聊进入相册，群聊另走 MemoChatRows。补齐后两条路径均核对了四图折叠、重启顺序、动效及减少动画、画笔、框选、键盘标点、撤销、字数和数量上限。主机接受后模拟丢响应，重试复用请求与附件，只生成一份副本。英文提示改为未确认送达。旧版能打开副本，重新加载可恢复临时丢失的原图。空 HOME、双 Xvfb、真实 Electron 与 CuaDriver、Playwright、本机 litellm/ui-replay。未操作登录桌面。
+- Linux 宿主 476 项与客户端 252 项通过，1 项 Windows 专属检查跳过。Node 110 项、Python 5+2 项、文档 42 项通过。550 条 RPC、88 项功能、20 项路由差异与固定上游核对。pictures-files 仍为部分覆盖，26 项部分、62 项待核。完整文件库、回复原消息路由、跨设备、外部网关与 Windows 桌面仍待验。
+
+[相册和标注草稿 PR #121](https://github.com/CrepuscularIRIS/Hivebot/pull/121) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/121/checks) · [实现 f3a01cdd](https://github.com/CrepuscularIRIS/Hivebot/commit/f3a01cdd2aa42a86ff533270edf63b5dd331bab3)
+
+### 2026-12-26 · M3 聊天内播放 MP4
+
+- [安装、截图、复测、回退](p10-product-polish/inline-video/README.md) · [逐项进度](p10-product-polish/comparison/FEATURES.md)。#121 上新增 hivebot-inline-video-v2，沿用 DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。临时 HOME、双 Xvfb、无音频服务、回环模拟模型。
+- 从 Rakazo 固定提交 ed5775f 复用播放生命周期与附件类型判断。首轮在消息入库前读文件导致误报，修正为正式入库后加载。私聊与群聊首帧、播放、暂停、定位、切走暂停、群聊全屏、下载逐字节核对、缺失重试、损坏文件、分块、重启和回退 #121 已实测。工作区交付的 MP4 经 DSH present，点击后才读。旧相册与标注回归通过。
+- [构建](p10-product-polish/inline-video/build.txt)通过 728，Linux 跳过 Windows 专项 1。[本地检查](p10-product-polish/inline-video/checks.txt)涵盖 Node 113、Python 7、文档 42 及 11 个隔离拒绝用例。27 项部分覆盖、61 项待核。上游原件走 HTTP，不改 550 RPC 分母。Windows 安装版、跨端、真实网关和更多编码仍待验证。
+
+[聊天内播放草稿 PR #122](https://github.com/CrepuscularIRIS/Hivebot/pull/122) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/122/checks) · [实现 00fff8f9](https://github.com/CrepuscularIRIS/Hivebot/commit/00fff8f91b9ba1923ac7edfc10f4de97491e5056)
+
+### 2026-12-26 · M3 聊天文档、音频与原件下载
+
+- [试用安装与验收](p10-product-polish/chat-files/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。hivebot-chat-files-v4 在 #122 基础上沿用 DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1 和接收方自备密钥。桌面测试使用独立 HOME、双 Xvfb、无声夹具和本地模拟模型。未操作登录桌面。
+- 采用 Rakazo ed5775f 类型推断、正文选择、播放与倍速逻辑。私聊验证 Markdown 源文复制、焦点、WAV 失败重试、切走暂停与重启保留倍速。群聊验证静态和主动开启的隔离 HTML、双页 PDF 翻页与原件下载。DSH present 预览读取最新版，自动图片请求由 2 降至 0。验证无效编码、损坏 PDF、未知格式、MP4 回归以及退回 #122，两条附件可见、未重发。
+- 初次 PDF 只有阅读器外框。改用随包锁定的 PDF.js 6.5.438 和 DS-Bot 缩放控件，像素测试核对两页内容。[早期失败](p10-product-polish/chat-files/initial-failures.txt)和[最终日志](p10-product-polish/chat-files/group.txt)可比较。PDF 搜索、打印、全部字体和编码、真实音频和 Windows 安装版仍待验。
+- [构建](p10-product-polish/chat-files/build.txt)通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-files/checks.txt)含 Node 114、Python 7、文档 42、隔离拒绝 11。本轮属于既有 pictures-files 的扩展，仍为 27 项部分覆盖、61 项待核。未增加上游 RPC 完成数。
+
+[文档预览与音频草稿 PR #123](https://github.com/CrepuscularIRIS/Hivebot/pull/123) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/123/checks) · [实现 04eb454a](https://github.com/CrepuscularIRIS/Hivebot/commit/04eb454a9f6e9c9cd0e538a56f4e438947752ba6)
+
+## 2026-12-26 · Rakazo M3 · 聊天图表
+
+- [安装、演示、回退和验收记录](p10-product-polish/chat-charts/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。Linux hivebot-chat-charts-v2 基于 #123，DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。沿用本地会话权限，凭据由试用者提供。
+- 使用 DSH render_plot 工具和 Rakazo ed5775f 绘图模块。私聊、深色群聊实测提示、展开、原始数据、重启。失败时重试，回退到 #123 可读原文。隔离桌面使用模拟网关。[上游图表文档与适配文档](p10-product-polish/chat-charts/reference.txt)在同一浏览器的 20 个示例逐图相同。
+- [构建](p10-product-polish/chat-charts/build.txt)修正工具注册问题后通过 728 项，Linux 跳过 Windows 内核专项 1 项。[回归](p10-product-polish/chat-charts/checks.txt)含 Node 116、Python 7、文档 42、隔离拒绝 11。88 项中 28 项部分覆盖、60 项待核。未实现工具自动发图、PNG 落盘和替换，未验 Windows 安装版和真实模型。
+
+[聊天图表草稿 PR #124](https://github.com/CrepuscularIRIS/Hivebot/pull/124) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/124/checks) · [实现 2e003bdf](https://github.com/CrepuscularIRIS/Hivebot/commit/2e003bdfb54fc2aa947407431011a4acd17f1dcb)
+
+## 2026-12-26 · Rakazo M3 · 商品卡片与购物车
+
+- [安装、演示、回退和证据](p10-product-polish/chat-products/README.md) · [计划](p10-product-polish/comparison/PLAN.md)。Linux hivebot-chat-products-v3 基于 #124，DS-Bot 0.4.15、DSH latest 0.3.0-rc.5、Pstack v1。无开发者密钥，照片默认不请求。
+- Rakazo ed5775f 商品定义和购买文本接入 DS-Bot 输入框，私聊、群聊、订单、酒店、补货及编辑四组隔离桌面回放通过。结算追加草稿，未发消息或下单。上游网络读取器的限长函数导出路径已纠正，模拟 GET 与真实校验逻辑覆盖内网拒绝和图片超限。
+- [构建](p10-product-polish/chat-products/build.txt)通过 728 项，Linux 跳过 Windows 专项 1 项。[回归](p10-product-polish/chat-products/checks.txt)含 Node 117、Python 7、文档 42、隔离拒绝 11、[图表复验](p10-product-polish/chat-products/charts.txt)。新增 3 条购物车本地对应记录，88 项中仍有 28 项部分覆盖、60 项待核。未验跨端同步、真实图片服务、生产网关与 Windows 安装版。
+
+[商品与购物车草稿 PR #125](https://github.com/CrepuscularIRIS/Hivebot/pull/125) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/125/checks) · [实现 d2af84b5](https://github.com/CrepuscularIRIS/Hivebot/commit/d2af84b5d2d8ae437638a2478ce2e58946d1e5d3)
+
+## 2026-12-26 · Rakazo M3 · 私聊助手卡片
+
+- [验收与回退](p10-product-polish/chat-helpers/README.md)沿用 #125 的 Linux 基线。npm latest 仍为 0.3.0-rc.5。复用 Rakazo helperCardState、DS-Bot 子会话查看器与停止接口。33 条收件箱路由有本机映射，含 threads.stopHelper。550 条 RPC、88 项和 20 条补查均与 ed5775f 对齐。28 项部分覆盖，60 项待核。
+- [构建](p10-product-polish/chat-helpers/build.txt)通过 728 项，跳过 Windows kernel32 探测。[检查](p10-product-polish/chat-helpers/checks.txt)含 117 项 Node、7 项 Python、42 项文档、11 组隔离拒绝和单独停止测试。双 Xvfb 静音临时 HOME，未接入登录桌面。
+- [对照](p10-product-polish/chat-helpers/baseline.txt)与[回放](p10-product-polish/chat-helpers/run.txt)核对模拟的进度、拒绝、重试、中止与回退。测试改用 Chief 专属入口和独立 Zstandard 标头帧。[重启实走](p10-product-polish/chat-helpers/saved.txt)通过真实 DSH 读取合成记录并打开查看器。[群聊商品](p10-product-polish/chat-helpers/group.txt)通过。真实模型中断、远程、独立侧栏、Windows 桌面和人工复查待验。
+
+[助手卡片草稿 PR #126](https://github.com/CrepuscularIRIS/Hivebot/pull/126) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/126/checks) · [实现 f93f5023](https://github.com/CrepuscularIRIS/Hivebot/commit/f93f5023d21531b25cfa21293bfcc7298a1ab719)
+
+## 2026-12-26 · Rakazo M3 · 助手侧栏、续聊与中止
+
+- [试用、安装和回退](p10-product-polish/helper-panel/README.md)沿用 #126 基线。固定 Rakazo ed5775f，DSH latest 0.3.0-rc.5。D13 接入 DS-Bot 原生侧栏和文件定位。工具活动按上游默认收起。88 项中 28 项部分覆盖、60 项待核，550 个 RPC 仍需按行为逐项验收。
+- 发现 #126 的子会话输入误走普通聊天。改用 DSH 专用续聊接口，验证归属与可继续模式并按需恢复原主会话。保留 DS-Bot 请求串行化、重试与持久化确认。[隔离桌面回放](p10-product-polish/helper-panel/live.txt)用合成历史、真实 DSH 与本地模拟流式模型，定位测试文件，重发同一请求，单独中断连接后继续主聊天，重启后核对中止状态与单条输入。
+- [对照](p10-product-polish/helper-panel/panel.txt)使用模拟事件验证侧栏、切换、拒绝、关闭、跨会话隔离、回退与重新升级。[构建](p10-product-polish/helper-panel/build.txt)通过 728 项、跳过 Windows 专项 1 项。[检查](p10-product-polish/helper-panel/checks.txt)通过 120 项 Node、7 项 Python、42 项文档与 11 组回放隔离拒绝。未验外部模型自主派工、嵌套助手、跨端与 Windows 桌面。
+
+[助手侧栏草稿 PR #127](https://github.com/CrepuscularIRIS/Hivebot/pull/127) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/127/checks) · [实现 cebebb19](https://github.com/CrepuscularIRIS/Hivebot/commit/cebebb19714e54a6d7ad6c33a595d00913d616d8)
+
+## 2026-12-26 · M1 私聊模型、思考强度与凭据
+
+- [Linux 试用和回退](p10-product-polish/chat-model/README.md)沿用 #127 的 DS-Bot 0.4.15、内嵌 DSH latest 0.3.0-rc.5、Rakazo ed5775f 与 Pstack v1。输入框选择默认关闭，复用原生菜单和服务商设置。上游按 Bot 保存，修正原来按单会话隔离的验收假设。
+- [隔离桌面实测](p10-product-polish/chat-model/run.txt)验证服务商无密钥时隐藏，界面保存、测试、选择、移除，7 次聊天请求的模型、思考值和模拟凭据，群聊不显示，另一 Bot 保持原选择，同一目录回退 #127 再启动。调试中关闭开关有一次未生效，两遍后续实走通过，继续观察。[助手回归](p10-product-polish/chat-model/helper.txt)覆盖中断和重启。
+- [构建](p10-product-polish/chat-model/build.txt)通过 728 项，跳过 Windows 专用探测。[检查](p10-product-polish/chat-model/checks.txt)通过 Node 122、Python 7、文档 42 及隔离检查。88 项中 31 项部分、57 项待核。未连接真实服务商，未验证 Windows 桌面、远端权限或跨端同步。
+
+[聊天模型草稿 PR #128](https://github.com/CrepuscularIRIS/Hivebot/pull/128) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/128/checks) · [实现 e2864f53](https://github.com/CrepuscularIRIS/Hivebot/commit/e2864f536d8126c80b2f45653cc51a0a15d46fae)
+
+## 2026-12-26 · M1 Bot 资料与指令历史
+
+- [试用、操作和回退](p10-product-polish/bot-instructions/README.md)沿用 #128 的基线。固定 Rakazo ed5775f、DS-Bot 0.4.15、内嵌 DSH latest 0.3.0-rc.5。保留原生头像、标签和名称，独立简介复用上游更新函数。指令支持最近 20 版、差异与全文、过期保护、恢复与撤销。
+- [隔离桌面](p10-product-polish/bot-instructions/run.txt)核对资料、上传并移除合成照片、旧草稿冲突、回退 #128、重启及新分段。22 次真实服务写入保留 20 版，淘汰和其他 Bot 的版本均被拒绝。纠正仅看首条系统消息的误判，按 DSH 的最新身份替换提示核对模拟网关请求。发送前断言标题，防止点到侧栏另一项。[模型回归](p10-product-polish/bot-instructions/model.txt)按脚本指定的 #127 回退版通过。
+- [构建](p10-product-polish/bot-instructions/build.txt)通过 728 项，跳过 Windows 专用探测。[检查](p10-product-polish/bot-instructions/checks.txt)通过 Node 125、Python 7、文档 42，含安装版路由拒绝测试。88 项中 33 项部分、55 项待核，未证明真实模型遵从度、邮箱服务、跨端或 Windows 桌面。
+
+[资料与指令历史草稿 PR #129](https://github.com/CrepuscularIRIS/Hivebot/pull/129) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/129/checks) · [实现 42e0eac6](https://github.com/CrepuscularIRIS/Hivebot/commit/42e0eac6d33f906b783ae008c6f067f063b9c068)
+
+### 2026-12-26 · M1 · Bot 归档、恢复、删除影响预览
+
+- 延续 #129 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和固定硬件。npm latest 复核一致。区分本机收起和停用 Bot。移除按原版保留群，未引入共享记忆或销毁选项。[安装与回退](p10-product-polish/bot-lifecycle/README.md)
+- [空 HOME 双隔离桌面](p10-product-polish/bot-lifecycle/run.txt)验证取消、暂停个人计划、输入拦截、重启后选择性恢复、保留历史、[预览过期拒绝](p10-product-polish/bot-lifecycle/changed.png)、删除临时管理员、保群和同 HOME 回退。[原有收件箱复测](p10-product-polish/bot-lifecycle/inbox.txt)通过。未操作登录桌面。
+- [构建](p10-product-polish/bot-lifecycle/build.txt)修正了首轮原生输入框容器检查失败，728 通过、Windows 专用探测跳过 1 项。[回归](p10-product-polish/bot-lifecycle/checks.txt)含 129 Node、7 Python、42 文档与 11 个隔离反例。固定 550 RPC、88 项行为、20 项补查，34 项部分覆盖，54 项待核。服务端、平台资源、后台任务、群运行和 Windows 桌面待验，未做交叉签收。
+
+[归档与恢复草稿 PR #130](https://github.com/CrepuscularIRIS/Hivebot/pull/130) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/130/checks) · [实现 700d97cf](https://github.com/CrepuscularIRIS/Hivebot/commit/700d97cfb18fc3f0ad46b6b6599357b950f25d69)
+
+### 2026-12-26 · M1 · 群聊副本、统一归档与删除影响
+
+- 继承 #130 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和机器基线，npm latest 核对一致。[安装与回退](p10-product-polish/group-lifecycle/README.md) · [群 RPC 映射](p10-product-polish/inbox/routes.tsv)。加入上游原版的副本命名、成员准入和删 Bot 时的群解散规则。保留本机收起操作。
+- [Linux 临时 HOME 和双层 Xvfb](p10-product-polish/group-lifecycle/run.txt)实测副本、独立删除、统一归档区、重启恢复成员与群计划、发送拦截、过期预览拒绝、双人群解散与三人群保留、退回 #130。[首轮故障](p10-product-polish/group-lifecycle/before.txt)为浏览器包装函数遗漏内部确认标记，已独立复现并修复。多群清理依次执行，中途失败须核对剩余项目，已删除群不能靠重试或降级复原。
+- [构建](p10-product-polish/group-lifecycle/build.txt)728 通过，Windows 专用探测跳过 1 项。[检查](p10-product-polish/group-lifecycle/checks.txt)含 15 种上游成员组合、135 Node、7 Python、42 文档及 11 个隔离反例。88 项行为中 35 项部分覆盖、53 项待核。550 RPC 清单不变，群 10 条均有对照。服务端事务、云资源、跨端和 Windows 实机待核，未代签验收。
+
+[群聊生命周期草稿 PR #131](https://github.com/CrepuscularIRIS/Hivebot/pull/131) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/131/checks) · [实现 763d8a4c](https://github.com/CrepuscularIRIS/Hivebot/commit/763d8a4cfec6ef568b4c7309edbf447259245525)
+
+### 2026-12-26 · M1 · Bot 间会话、任务归属与历史重试
+
+- 沿用 #131 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和机器基线。npm latest 核对一致。[安装与回退](p10-product-polish/peer-chat/README.md) · [接口映射](p10-product-polish/inbox/routes.tsv)
+- [Linux 隔离桌面](p10-product-polish/peer-chat/run.txt)用回环模型经真实 DSH 验证委派、追问、答复、取消、迟到结果、只读商品和图表、静默留言、重启后保存副本及 #131 读取。修复 [503 提示随正文滚出视口](p10-product-polish/peer-chat/initial-error.png)，[复测](p10-product-polish/peer-chat/retry.png)核对视口和重试。原群聊[购物车回放](p10-product-polish/peer-chat/products.txt)通过。
+- [构建](p10-product-polish/peer-chat/build.txt)728 项通过，Windows 专用探测跳过 1 项。[检查](p10-product-polish/peer-chat/checks.txt)含 91 条三页合成记录、手机与页面拒绝、11 种桌面隔离反例、139 Node、7 Python、42 文档检查。88 项中 36 项部分覆盖、52 项待核。完整线程与通用附件、跨端授权、真实模型及 Windows 桌面仍待验。
+
+[Bot 间会话草稿 PR #132](https://github.com/CrepuscularIRIS/Hivebot/pull/132) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/132/checks) · [实现 17e3805e](https://github.com/CrepuscularIRIS/Hivebot/commit/17e3805e3d82ad79c2501228c483a788b492480f)
+
+### 2026-12-26 · M1 · 长回复阅读、翻页与重连
+
+- [Linux 试用、复现与回退](p10-product-polish/transcript/README.md)沿用 #132 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。接入固定版 Rakazo 的回复定位、可见行和时间分隔函数。
+- [旧版](p10-product-polish/transcript/before.txt)生成结束后回复顶部位于 −1,634 px。[新版](p10-product-polish/transcript/run.txt)保持 80 px。[会话流重连](p10-product-polish/transcript/reconnect.txt)期间手动位置不变，36 个编号各一份。[界面模拟分页](p10-product-polish/transcript/history.txt)含跨午夜、15 分钟边界、503、加载期间新消息和返回最新。补齐后 37 条有序，第 19 条位置保持 283 px。另验[私聊与群聊置顶跳转](p10-product-polish/transcript/pins.txt)。回放适配首次设置引导，未改产品引导。
+- [构建](p10-product-polish/transcript/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/transcript/checks.txt)含 139 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 38 项部分覆盖、50 项待核。跨段真实长历史、跨端、实际断网和 Windows 桌面仍待验。
+
+[长回复与翻页草稿 PR #133](https://github.com/CrepuscularIRIS/Hivebot/pull/133) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/133/checks) · [实现 87beb05f](https://github.com/CrepuscularIRIS/Hivebot/commit/87beb05f9f74740813ebc106700c32b8aecd747b)
+
+### 2026-12-26 · M1 / M4 · 发送恢复和任务回执
+
+- [Linux 试用、对照与回退](p10-product-polish/send-recovery/README.md)沿用 #133 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。保留 DS-Bot 发送卡、附件、请求号和文字草稿，按会话恢复任务选择。重新执行仍需确认。
+- [旧版](p10-product-polish/send-recovery/before.txt)重开丢失回执入口。[本版](p10-product-polish/send-recovery/run.txt)核对原请求不触发执行，回退复开仍各一份。[弹窗重试](p10-product-polish/send-recovery/retry.txt)两个同名任务各一次。另验取消、任务被改、普通消息和同元数据附件。修正执行前拒绝时误报投递待确认。
+- [构建](p10-product-polish/send-recovery/build.txt)728 项通过，跳过 1 项 Windows 专用探测。[检查](p10-product-polish/send-recovery/checks.txt)含 145 Node、7 Python、42 文档检查和 11 种隔离反例。88 项中 39 项部分覆盖、49 项待核。真实断网、系统输入法、多窗口并发、跨端、真实模型与 Windows 桌面待验。
+
+[发送恢复草稿 PR #134](https://github.com/CrepuscularIRIS/Hivebot/pull/134) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/134/checks) · [实现 76ad406d](https://github.com/CrepuscularIRIS/Hivebot/commit/76ad406d58e7ccd48f42993621ea7ff051547bcb)
+
+### 2026-12-26 · M1 · 聊天表格和 Markdown
+
+- [Linux 试用、复现与回退](p10-product-polish/chat-tables/README.md)沿用 #134 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、机器与回环模型。npm latest 核对一致。采用 Rakazo ed5775f 原版表格辅助函数，DS-Bot 提供富文本、文件与链接处理、弹窗和下载窗口。
+- [旧版](p10-product-polish/chat-tables/before.txt)可查看表格。[本版](p10-product-polish/chat-tables/run.txt)验证排序、表头链接、行内代码、真实剪贴板、取消与保存 CSV、重启和同一临时团队回退。[原版样例](p10-product-polish/chat-tables/fixture.txt)核对 12 行、宽表第 12 列与剪贴板拒绝。修正[首次构建和焦点问题](p10-product-polish/chat-tables/initial.txt)，复验[流式新增行](p10-product-polish/chat-tables/stream.txt)、[深色窄窗](p10-product-polish/chat-tables/dark.txt)和[切换中文](p10-product-polish/chat-tables/zh.txt)。
+- [构建](p10-product-polish/chat-tables/build.txt)728 项通过，跳过 Windows 专用探测 1 项。[检查](p10-product-polish/chat-tables/checks.txt)含 145 Node、7 Python、42 文档检查和 11 组隔离反例。88 项中 40 项部分覆盖、48 项待核。Markdown 仍缺链接确认、嵌套场景与图示等验证，跨端、真实模型及 Windows 桌面待验。
+
+[聊天表格草稿 PR #135](https://github.com/CrepuscularIRIS/Hivebot/pull/135) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/135/checks) · [实现 6b3bfcc3](https://github.com/CrepuscularIRIS/Hivebot/commit/6b3bfcc36330f3629af22a5d425d0d8b7664988a)
+
+### 2026-12-26 · M1 · 聊天图示与多语言段落
+
+- [试用、复现及回退](p10-product-polish/chat-diagrams/README.md)沿用 #135 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。采用 Rakazo ed5775f 的 Mermaid 渲染与段落规则，使用 DS-Bot 主题、代码块、剪贴板及本地预览服务。
+- [首次问题](p10-product-polish/chat-diagrams/initial.txt)涉及脚本限制与双向文字样式。[流程图](p10-product-polish/chat-diagrams/run.txt)实测复制、主题、重启与 #135 回退。[流式闭合](p10-product-polish/chat-diagrams/stream.txt)、[首次加载失败后重试](p10-product-polish/chat-diagrams/retry.txt)、[时序图、无效语法与窄窗](p10-product-polish/chat-diagrams/gallery.txt)、[多语言段落](p10-product-polish/chat-diagrams/prose.txt)和[表格](p10-product-polish/chat-diagrams/tables.txt)通过隔离 Linux 桌面回放。
+- [构建](p10-product-polish/chat-diagrams/build.txt)728 项通过、1 项 Windows 专用跳过。[检查](p10-product-polish/chat-diagrams/checks.txt)包含 145 Node、7 Python、42 文档和 11 组隔离反例。88 项中 40 项部分覆盖、48 项待核。链接确认、复杂嵌套、其他图种、真实模型与 Windows 桌面待验。
+
+[聊天图示草稿 PR #136](https://github.com/CrepuscularIRIS/Hivebot/pull/136) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/136/checks) · [实现 7adac683](https://github.com/CrepuscularIRIS/Hivebot/commit/7adac683bcf03b8faaae1d233d3e1c80acd64961)
+
+### 2026-12-26 · M1 · 聊天链接与信任站点
+
+- [Linux 试用与回退](p10-product-polish/chat-links/README.md)沿用 #136 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。按 Rakazo ed5775f 保留默认直接打开，复用上游站点判断和 DS-Bot 的设置、弹窗与浏览器。
+- [上一版](p10-product-polish/chat-links/before.txt)、[首次问题](p10-product-polish/chat-links/initial.txt)、[点击、嵌套表格、重启、撤销、写入失败和回退](p10-product-polish/chat-links/run.txt)、[中文深色窄窗](p10-product-polish/chat-links/zh.txt)和[Electron 交接与本地预览](p10-product-polish/chat-links/native.txt)均有记录。系统浏览器调用止于临时副本中的记录器。
+- [构建](p10-product-polish/chat-links/build.txt)728 项通过、1 项 Windows 专用跳过。[附加检查](p10-product-polish/chat-links/checks.txt)含 145 Node、7 Python、42 文档和 11 组隔离反例。[路由表](p10-product-polish/chat-links/routes.tsv)记录 3 条 trustedLinkSites 操作与 preferences.update 的一个字段。88 项中 41 项部分覆盖、47 项待核。账号同步、外站加载、真实模型、Windows 桌面待验。
+
+[链接确认草稿 PR #137](https://github.com/CrepuscularIRIS/Hivebot/pull/137) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/137/checks) · [实现 e3c4d8de](https://github.com/CrepuscularIRIS/Hivebot/commit/e3c4d8def0683f27b289caae61d53384d363f229)
+
+### 2026-12-26 · M1 · 问题卡、多选与迟到的关闭请求
+
+- [Linux 试用与回退](p10-product-polish/chat-asks/README.md)沿用 #137 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器与本机回放模型。复用 Rakazo ed5775f 的答案选择逻辑和 DS-Bot 原生问题卡，允许自填时提供「其他答案」。
+- [旧版](p10-product-polish/chat-asks/before.txt)能误关下一张问题卡或表单。[本版](p10-product-polish/chat-asks/run.txt)核对卡片编号并保留新卡。[单选及并发](p10-product-polish/chat-asks/typed.txt)、[待答重启](p10-product-polish/chat-asks/resume.txt)、[中文窄窗与模拟组词](p10-product-polish/chat-asks/zh.txt)、[独立电脑审批与接管](p10-product-polish/chat-asks/approval.txt)均使用临时 HOME 和隔离桌面。旧客户端缺失编号时需在新版桌面关闭。
+- [构建](p10-product-polish/chat-asks/build.txt)728 项通过、1 项 Windows 专用跳过。[回归](p10-product-polish/chat-asks/checks.txt)含 148 Node、7 Python、42 文档和 11 组隔离反例。88 项中 42 项部分覆盖、46 项待核。[接口表](p10-product-polish/chat-asks/routes.tsv)区分本地问题与表单、外部团队会话和 MCP 工具字段。跨端、真实模型、系统输入法及 Windows 桌面待验。
+
+[提问卡草稿 PR #138](https://github.com/CrepuscularIRIS/Hivebot/pull/138) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/138/checks) · [实现 0783ad54](https://github.com/CrepuscularIRIS/Hivebot/commit/0783ad54fa38aafdfcbf90e75c328430a549ed54)
+
+### 2026-12-26 · M1 · Chief 与手工建 Bot、头像下载和目录保护
+
+- [安装教程和回退](p10-product-polish/new-bot/README.md)沿用 #138 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和本机回放模型。Rakazo ed5775f 的外观分配与导出命名接到 DS-Bot 原生成员表单。
+- [空白误建](p10-product-polish/new-bot/before.txt)、[长名单对照](p10-product-polish/new-bot/oldlist.txt)和[无效路径误写](p10-product-polish/new-bot/oldpath.txt)有复现。隔离桌面完成[两条创建路径、错误恢复、导出、重启与回退](p10-product-polish/new-bot/run.txt)、[13 人名单](p10-product-polish/new-bot/long.txt)和[中文窄窗](p10-product-polish/new-bot/zh.txt)。修复了键盘打开头像菜单时焦点滚动导致的意外关闭。
+- [构建](p10-product-polish/new-bot/build.txt)728 项通过，跳过 1 项 Windows 专用测试。[回归](p10-product-polish/new-bot/checks.txt)含 100 组外观对照、[31 项原版选择与下载测试](p10-product-polish/new-bot/native.txt)、148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 43 项部分覆盖、45 项待核。[空间与模板](p10-product-polish/new-bot/routes.tsv)、真实模型、原生输入法和 Windows 桌面待验。
+
+[新建成员草稿 PR #139](https://github.com/CrepuscularIRIS/Hivebot/pull/139) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/139/checks) · [实现 a91fc527](https://github.com/CrepuscularIRIS/Hivebot/commit/a91fc527128294bfa6cfd2ec5d1dca9828c150a7)
+
+### 2026-12-26 · M1 · 失败回复、原地重试与过期请求
+
+- [安装、复现和回退](p10-product-polish/failed-run/README.md)沿用 #139 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和回环模型。复用 Rakazo ed5775f 重试与已读规则，接入 DS-Bot 原生卡片。
+- [上版](p10-product-polish/failed-run/before.txt)重放旧请求多发一次。[新版](p10-product-polish/failed-run/main.txt)拒绝过期请求，重启和回退记录保持一致。[跨重启重试](p10-product-polish/failed-run/resume.txt)、[虚构密钥替换](p10-product-polish/failed-run/auth.txt)、[连接中断恢复](p10-product-polish/failed-run/network.txt)、[已建成员保护](p10-product-polish/failed-run/tool.txt)与[中文窄窗](p10-product-polish/failed-run/zh.txt)均在隔离桌面实测。
+- [构建](p10-product-polish/failed-run/build.txt)728 项通过，跳过 1 项 Windows 专用测试。[回归](p10-product-polish/failed-run/checks.txt)含 148 Node、7 Python、42 文档、11 组隔离反例。88 项中 44 项部分覆盖、44 项待核。群消息插队使用内存数据验证。[多端与事务](p10-product-polish/failed-run/routes.tsv)、真实网关和 Windows 桌面待验。
+
+[失败重试草稿 PR #140](https://github.com/CrepuscularIRIS/Hivebot/pull/140) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/140/checks) · [实现 754a4236](https://github.com/CrepuscularIRIS/Hivebot/commit/754a4236d55ca3791753cd78c0b8c586e704bef1)
+
+### 2026-12-26 · M1 · 单聊工具步骤、耗时和等待回答
+
+- [安装与回退](p10-product-polish/tool-steps/README.md)沿用 #140 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、机器和回环模型。启用「显示工具步骤」后，使用 DS-Bot 会话记录和原文件预览。对照[上游 React 组件](p10-product-polish/tool-steps/reference.txt)与[上一版](p10-product-polish/tool-steps/before.txt)。
+- [隔离桌面实走](p10-product-polish/tool-steps/main.txt)覆盖 9 次调用、实时开合、失败读取、文件预览、关闭、重启与回退。修正了[旧进度条样式冲突](p10-product-polish/tool-steps/first-layout.png)和[问题未答却显示完成](p10-product-polish/tool-steps/early-done.png)。另验[回答一次](p10-product-polish/tool-steps/ask.txt)、[默认关闭](p10-product-polish/tool-steps/off.txt)和[中文 390px 减少动效](p10-product-polish/tool-steps/zh.txt)。
+- [构建](p10-product-polish/tool-steps/build.txt)728 项通过，1 项 Windows 专用跳过。[回归](p10-product-polish/tool-steps/checks.txt)含 148 Node、7 Python、42 文档与 11 组隔离反例。88 项中 45 项部分覆盖、43 项待核。[远端服务和代码模式](p10-product-polish/tool-steps/routes.tsv)、真实模型、Windows 桌面与跨成员验证待做。
+
+[工具步骤草稿 PR #141](https://github.com/CrepuscularIRIS/Hivebot/pull/141) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/141/checks) · [实现 8f7ec1f5](https://github.com/CrepuscularIRIS/Hivebot/commit/8f7ec1f5950031e85ae91806f725cac4db14009c)
+
+### 2026-12-26 · Rakazo M1、M5 团队待答与会话登录
+
+- [Linux 试用与回退](p10-product-polish/team-asks/README.md) hivebot-team-asks-v2，基于 #141，DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Rakazo ed5775f。独立登录使用接收方账号。默认不连接，不改系统快捷键或真实桌面设置。
+- [隔离桌面实走](p10-product-polish/team-asks/main.txt)通过多选附加文字、保留其他草稿、单选、文本、拒绝凭据请求、重启和回退。另测[账号与空间隔离](p10-product-polish/team-asks/guard.txt)、[问题变更和过期](p10-product-polish/team-asks/stale.txt)、[中文深色窄窗](p10-product-polish/team-asks/narrow.png)。清除测试注册会话后再计数，修正了早期过期用例显示负数的问题。提交前后仅替换已修改的卡片标识，避免其他问题的输入丢失。
+- [构建](p10-product-polish/team-asks/build.txt)728 项通过，Windows 专用 1 项跳过。[回归](p10-product-polish/team-asks/checks.txt)通过 148 Node、7 Python、42 文档与 11 组隔离反例。88 项里 48 项部分覆盖、40 项待核。真实 IM、部署服务、完整账号页、专用审批、跨设备及 Windows 仍待验。
+
+[团队待答草稿 PR #142](https://github.com/CrepuscularIRIS/Hivebot/pull/142) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/142/checks) · [实现 5982bbc5](https://github.com/CrepuscularIRIS/Hivebot/commit/5982bbc58a0b2630f4aeacd3a072c2353e0a1611)
+
+### 2026-12-26 · Rakazo M3、M4 群任务看板
+
+- [使用、回放与回退](p10-product-polish/tickets/README.md) hivebot-tickets-v4，沿用 #142 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1 和 Rakazo ed5775f。使用上游 Exact 提交逻辑和拖放钩子，复用 DS-Bot 原生任务及 UI 控件。任务看板实验开关默认关闭。上游 [7 个 tickets 操作](p10-product-polish/tickets/routes.tsv)与公开的 550 条 RPC 分开校验。
+- [隔离桌面](p10-product-polish/tickets/main.txt)走查拖动、撤销、编辑、评论、归档恢复、重启和回退。[本地模型派发](p10-product-polish/tickets/dispatch.txt)中，Nova 的两次真实 group_task 调用均操作原卡。另测[原生取消时的冲突和跨群隔离](p10-product-polish/tickets/guard.txt)。修复[缩窗丢失弹窗](p10-product-polish/tickets/before-resize.png)，[390 px 中文深色](p10-product-polish/tickets/narrow.png)可切换任务状态。
+- [构建](p10-product-polish/tickets/build.txt)728 项通过，Windows 专用 1 项跳过。[回归](p10-product-polish/tickets/checks.txt)通过 148 Node、7 Python、42 文档、11 组隔离反例及安装版通道权限检查。[Pstack 三个文件](p10-product-polish/tickets/iterations.txt)与上一版逐字节一致。88 项里 50 项部分覆盖、38 项待核。独立后台执行、账号级实验策略、真实模型、服务端、Windows 桌面仍待验。
+- [Exact 调用点清单](p10-product-polish/tickets/exact.tsv)覆盖 113 份源码里的 491 处直接调用。展开四处分支，共 326 个路径，319 个映射到公开契约，其余 7 个已独立登记。
+
+[群任务看板草稿 PR #143](https://github.com/CrepuscularIRIS/Hivebot/pull/143) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks) · [实现 53450b8b](https://github.com/CrepuscularIRIS/Hivebot/commit/53450b8b1ccf087b343ef5dfb80b1afe84a9b4a7)
+
+- [首轮 Windows 检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52035532798/job/160891937720)在读取中文 routes.tsv 时使用 CP1252。已为清单、校验和与源表显式指定 UTF-8，[本地关闭默认 UTF-8 的复验](p10-product-polish/tickets/encoding.txt)通过。最终结果以 [PR #143 的最新检查](https://github.com/CrepuscularIRIS/Hivebot/pull/143/checks)为准。
+
+### 2026-12-26 · M3 文件版本与图库
+
+- 从 #143 继续，[Linux 试用版 hivebot-artifacts-v2](p10-product-polish/artifacts/README.md)基于 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 51 项部分覆盖、37 项待核，[9 个文件接口](p10-product-polish/artifacts/routes.tsv)逐个登记本机行为和未验项。
+- 临时 HOME 内走 DS-Bot 原生交付，显式保存磁盘当前内容。[v1 和 v2 对比](p10-product-polish/artifacts/compare.png)后恢复成 v3。下载与 v1 的 56 字节一致，磁盘仍为 v2。[源文件丢失、重启、批删和回退](p10-product-polish/artifacts/main.txt)均复测。[图库跳过文档](p10-product-polish/artifacts/media.txt)及[中文窄窗](p10-product-polish/artifacts/narrow.png)另测。
+- [构建](p10-product-polish/artifacts/build.txt)728 项通过、Windows 探针跳过 1 项。空 HOME 重启通过。[权限和事务](p10-product-polish/artifacts/guards.txt) · [回归](p10-product-polish/artifacts/checks.txt)含 148 Node、7 Python、42 文档与隔离检查。[Pstack 三项](p10-product-polish/artifacts/bindings.txt)与 #143 相同。实际云端权限和同步、真实模型、Windows 桌面和交叉验收待核。
+
+[文件版本库草稿 PR #144](https://github.com/CrepuscularIRIS/Hivebot/pull/144) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/144/checks) · [实现 67f9f067](https://github.com/CrepuscularIRIS/Hivebot/commit/67f9f067073fa87e356573c9c5630f0d5e68eec8)
+
+### 2026-12-26 · M4 Bot 待办、模型读取与写入审批
+
+- 从 #144 继续，[Linux 试用版 hivebot-open-work-v4](p10-product-polish/open-work/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 52 项部分覆盖、36 项待核。[4 个便笺接口](p10-product-polish/open-work/routes.tsv)逐项登记。知识库、多账号与跨端同步仍待核。
+- [连续输入与旧版重开](p10-product-polish/open-work/main.txt) · [中文窄窗](p10-product-polish/open-work/narrow.png) · [四个模型工具与审批](p10-product-polish/open-work/agent.txt)。初版手动完成后首次请求漏发标题。[记录时序](p10-product-polish/open-work/timing.txt)后改为私聊提交时跟踪输入，[复验](p10-product-polish/open-work/completed.txt)首次请求含完成标题，成功后磁盘标记已清。已授权内容仍可能存在于对话历史。
+- [构建](p10-product-polish/open-work/build.txt)728 项通过，跳过 1 项 Windows 专用探针。空 HOME 重启通过。[回归](p10-product-polish/open-work/checks.txt)含 11 个隔离反例、148 Node、7 Python、42 文档检查。[Pstack 三项](p10-product-polish/open-work/bindings.txt)与 #144 一致。20 次状态往返只测存储，真实模型、Windows 桌面和交叉验收待核。
+
+[Bot 待办草稿 PR #145](https://github.com/CrepuscularIRIS/Hivebot/pull/145) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/145/checks) · [实现 5210525f](https://github.com/CrepuscularIRIS/Hivebot/commit/5210525f3ffd96e315469518dd9d30033f3d658f)
+
+### 2026-12-26 · M4 内置 Bot 模板、技能与暂停计划
+
+- 从 #145 继续，[Linux 试用版 hivebot-bot-templates-v3](p10-product-polish/bot-templates/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1、Rakazo ed5775f。88 项中 53 项部分覆盖、35 项待核。[模板与导入设置的 8 个操作](p10-product-polish/bot-templates/routes.tsv)中三项有本机证据，共享与审核五项待核。
+- [预览与真实技能调用](p10-product-polish/bot-templates/main.txt) · [四模板、过期拦截、同名与重启](p10-product-polish/bot-templates/batch.txt) · [中文窄窗](p10-product-polish/bot-templates/narrow.png) · [Chief 与原生表单回归](p10-product-polish/bot-templates/plain.txt)。DSH 的创建函数会直接启动任务，本版先原子保存暂停计划，点恢复时才交接给 DSH。首次试跑发现设置清单在首屏以下，移到[成员资料上方](p10-product-polish/bot-templates/created.png)，显示当前任务状态。交接后再暂停并用 #145 重开通过。
+- [构建](p10-product-polish/bot-templates/build.txt)728 项通过，跳过 1 项 Windows 专用探针。空 HOME 重启通过。[回归](p10-product-polish/bot-templates/checks.txt)含 11 个隔离反例、148 Node、7 Python、42 文档检查。[Pstack 三项](p10-product-polish/bot-templates/bindings.txt)与 #145 相同。上游远端双端、外部连接、真实模型、Windows 桌面与独立交叉验收待核。
+
+- 复查上游 API 发现模板明确不主动问候。[v2 复现](p10-product-polish/bot-templates/before.txt)确认新建模板成员会调用模型。v3 跳过模板的即时与延期问候，普通创建流程保持不变。
+
+[内置 Bot 模板草稿 PR #146](https://github.com/CrepuscularIRIS/Hivebot/pull/146) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/146/checks) · [首版实现 a79069b3](https://github.com/CrepuscularIRIS/Hivebot/commit/a79069b38dbde0b1c5771a43276db5ce26b575c6)
+
+### 2026-12-26 · M4 从其他助手导入 Bot
+
+- 从 #146 继续，[Linux 试用版 hivebot-agent-import-v3](p10-product-polish/agent-import/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1 和 Rakazo ed5775f。88 项中 54 项部分覆盖、34 项待核。[五个导入操作](p10-product-polish/agent-import/routes.tsv)仍有远端和平台服务缺口。
+- 原版解析器接入原生创建和设置页。[Grok Bot 三选二、明确群聊、私有记忆、文件、技能、重启、手动启停和回退](p10-product-polish/agent-import/main.txt) · [Rakazo 文件双时段](p10-product-polish/agent-import/file.png) · [中文窄屏错误恢复](p10-product-polish/agent-import/zh.txt)。所有点击在隔离桌面完成。用户模型凭据未参与，回环模型请求实际加载技能。
+- 第一版自检拦下普通下拉框，换为 DS-Bot SelectMenu。复验发现多时段标题相同，v3 在预览标题附时间和时区。文件、技能和群聊须显式勾选，任务默认暂停。保留原版审批，未更改默认启动方式。
+- [构建](p10-product-polish/agent-import/build.txt)728 项通过，跳过 Windows 原生探针，空 HOME 重启通过。[综合回归](p10-product-polish/agent-import/checks.txt)含五类来源、写盘失败、并发重试、手机和嵌入页拦截。[回退](p10-product-polish/agent-import/rollback.png)验证上一版打开成员、群聊及已接管的原生计划。跨空间恢复、真实外部服务、Windows 和独立签字待核。
+
+[成员导入草稿 PR #147](https://github.com/CrepuscularIRIS/Hivebot/pull/147) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/147/checks) · [实现 6aacac1c](https://github.com/CrepuscularIRIS/Hivebot/commit/6aacac1c816714f980cbaced30ee1891a841d463)
+
+### 2026-12-26 · M4 桌面示教、试跑与共享技能库
+
+- 接续 #147。[Linux 试用版 hivebot-teach-skills-v2](p10-product-polish/teach-skills/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1 和 Rakazo ed5775f。88 项中 55 项部分覆盖，33 项待核。[19 个操作](p10-product-polish/teach-skills/routes.tsv)区分本机示教、原生技能库、跨空间和目录。
+- [接管、隐藏输入、检查点、保存、试跑、移除和旧版重开](p10-product-polish/teach-skills/main.txt) · [中文放弃与交还](p10-product-polish/teach-skills/zh.txt) · [显式调用与普通提及](p10-product-polish/teach-skills/direct.txt) · [原生技能库](p10-product-polish/teach-skills/library.txt)。独立双 Xvfb，回环脚本请求实际工具。仅本次授权后 DSH 完成 6 次 CU 调用，检查真实看板和 Markdown 输出，没有永久授权。
+- 首版末帧的指纹覆盖了用户填写的验收说明，v2 改成优先使用最后一条检查点说明，并验证[未按停止即关闭后的草稿恢复](p10-product-polish/teach-skills/checkpoint.txt)。未验证断电或提交前输入恢复。
+- [构建](p10-product-polish/teach-skills/build.txt)728 项通过，跳过 Windows 探针，空 HOME 重启通过。[回归](p10-product-polish/teach-skills/checks.txt)覆盖隔离反例、写盘失败、权限变化、任务时限和版本冲突。多人、远端设备、聊天草稿卡、真实模型规划、Windows 桌面和签字待核。
+
+[桌面示教草稿 PR #148](https://github.com/CrepuscularIRIS/Hivebot/pull/148) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/148/checks) · [实现 69e28a38](https://github.com/CrepuscularIRIS/Hivebot/commit/69e28a38baba94072121d9aaf2b65f9529d34abf)
+
+### 2026-12-26 · M4 · DS-Bot 记忆条目与分区下载
+
+- 从 #148 的 `e9f5b9db` 继续。[本轮基线与两分钟演示](p10-product-polish/memory/README.md)沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1，Linux 试用版 `hivebot-memory-v3` 独立安装。未修改用户桌面快捷键、输入法或远程连接设置。
+- 对照固定提交 ed5775f 的[13 个记忆接口](p10-product-polish/memory/routes.tsv)。DS-Bot 原生页面、记忆写队列和撤销记录继续复用，Hivebot 提供分区直编、搜索和本地下载。88 项中 56 项部分覆盖、32 项待核，建议审批、第三方记忆服务和 Windows 桌面尚未验收。
+- 首次打包发现下载模块引入文件预览，提取时又遇到原生文件同名，最终独立生成文件并在冲突时拒绝覆盖。修正测试中“重复新增应报错”的假设，核对上游 `addEntryNow` 在重复时保持原状。[空 HOME 构建](p10-product-polish/memory/build.txt)728 项通过、跳过 Windows 探针，[Pstack 三个文件一致](p10-product-polish/memory/bindings.txt)。
+- [英文浅色实走](p10-product-polish/memory/main.txt)逐字核对两份下载、二次删除、撤销、重启和回退。[中文深色](p10-product-polish/memory/zh.txt)核对增改和搜索。[双成员与群聊](p10-product-polish/memory/scope.txt)验证重启后跨分区隔离和合成密钥拒写。[回归与上游清单对照](p10-product-polish/memory/checks.txt)使用隔离桌面和本地模型替身。
+
+[记忆管理草稿 PR #149](https://github.com/CrepuscularIRIS/Hivebot/pull/149) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/149/checks) · [实现 e43886d8](https://github.com/CrepuscularIRIS/Hivebot/commit/e43886d8d53e07a3d911046d2f961f0536464fbd)
+
+### 2026-12-26 · M4 · 隐私 Bot 记忆建议审批
+
+- 从 #149 的 `b4082ce2` 继续。[独立安装、两分钟演示和回退](p10-product-polish/memory-review/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5（npm latest）、Pstack v1 未变。沿用隔离桌面和脚本化回环模型。没有使用登录桌面、真实账户或外部记忆服务。
+- 复用 Rakazo 的契约、去重和限额规则，由 DSH 在隐私 Bot 的用户私聊中调用 `suggest_team_learning`。[英文流程](p10-product-polish/memory-review/main.txt)检查普通 Bot 隐藏工具、四次调用生成三条建议、改后批准、拒绝、重启后原文批准与上一版读取。[中文深色](p10-product-polish/memory-review/zh.txt)和[审批冲突](p10-product-polish/memory-review/conflict.txt)分别复测。
+- 主机成功未能证明界面可用。[首次桌面回放](p10-product-polish/memory-review/missing-list.png)发现延迟加载入口没传递隐私标记，修复后两种语言均实走通过。批准后刷新本地内容，无需为显示结果另调模型。模拟 MEMORY.md 已写、队列未写时中断，下次启动先恢复原生待处理记录。并发审批只有一次生效。
+- [构建](p10-product-polish/memory-review/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/memory-review/checks.txt)含 148 项 Node、7 项 Python、42 项文档检查，固定提交 88 项、20 项补查、550 RPC 及 7 个 Exact 独有操作仍在跟踪。56 项部分覆盖、32 项待核。多账户权限、外部服务与 Windows 实机尚未验收。
+
+[记忆建议审批草稿 PR #150](https://github.com/CrepuscularIRIS/Hivebot/pull/150) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/150/checks) · [实现 799f662e](https://github.com/CrepuscularIRIS/Hivebot/commit/799f662e2b99547b2507e55426f5ac6164e033e9)
+
+### 2026-12-26 · M4 · MCP 服务发现和按 Bot 授权
+
+- 从 #150 的 `6a458866` 继续。[独立安装、演示数据、回退与测试](p10-product-polish/tool-servers/README.md)。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1、模型回放和机器沿用原基线。保留旧版与用户启动器。
+- 复用 Rakazo 工具选择、DS-Bot 共享能力和 DSH 探测与执行。[英文回放](p10-product-polish/tool-servers/main.txt)发现协议协商会启动两次命令，修正界面文案。两页发现无业务调用，授权后模型只见一个工具，返回 19°C。初版截图只有确认语，补测回放模型原样转发工具结果，[聊天窗口](p10-product-polish/tool-servers/called.png)可见站点读数。重启保留，切回 #150 的同一团队无该工具。
+- [中文深色](p10-product-polish/tool-servers/zh.txt)列表失败、重试、断开后撤销和删除通过。首次双 Bot 回放停留在电脑页，补回聊天导航后[重跑](p10-product-polish/tool-servers/scope.txt)确认成员隔离，撤销即时生效。仅使用隔离显示、临时 HOME 和回环服务。
+- [构建](p10-product-polish/tool-servers/build.txt)通过 728 项，跳过 Windows 专用探针。[回归](p10-product-polish/tool-servers/checks.txt)通过 148 项 Node、7 项 Python 和 42 项文档测试。[39 项操作](p10-product-polish/tool-servers/routes.tsv)中 12 项有部分本机证据，27 项待核。全表 57 项部分覆盖、31 项待核。OAuth、远端、组织级审批、外接客户端和 Windows 实机仍开放。
+
+[工具服务草稿 PR #151](https://github.com/CrepuscularIRIS/Hivebot/pull/151) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/151/checks) · [实现 91d95fc9](https://github.com/CrepuscularIRIS/Hivebot/commit/91d95fc9c62dff3962ef4745e4039b359c833dcc)
+
+### 2026-12-26 · M4 · MCP 会话审批和权限清单
+
+- 从 #151 的 `cb8e279e` 继续。[Linux 安装、两分钟演示与回退](p10-product-polish/tool-approval/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、固定 Rakazo、回环模型与设备基线保持一致。
+- [旧版原生调用](p10-product-polish/tool-approval/before.txt)直接挂载，现由私聊卡片接收明确选择。首次把保留的会话记录误判为执行中，导致[已连接但无后续读数](p10-product-polish/tool-approval/idle-before.png)。改为检查活动回合与排队状态，[复测](p10-product-polish/tool-approval/main.txt)仅续跑一次并只调用已授权工具，旧的忽略操作被拒绝。重启保留、撤销重开和切回 #151 已实走。
+- [中文深色](p10-product-polish/tool-approval/zh.txt)忽略并重启，未访问示例 HTTP 服务。[双 Bot](p10-product-polish/tool-approval/scope.txt)验证新命令未允许前无法测试、待审卡重启保留、权限筛选及另一成员的目录分配。全程使用独立虚拟桌面和临时配置。
+- [构建](p10-product-polish/tool-approval/build.txt)728 项通过，跳过 Windows 专用探针。[回归](p10-product-polish/tool-approval/checks.txt)148 项 Node、7 项 Python 和 42 项文档检查通过。[6 项操作](p10-product-polish/tool-approval/routes.tsv)在前轮 39 项内补测。57 项部分覆盖、31 项待核。跨空间、群聊审批、正式 OAuth、外接客户端及 Windows 实机未验。
+
+[工具审批草稿 PR #152](https://github.com/CrepuscularIRIS/Hivebot/pull/152) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/152/checks) · [实现 3517b860](https://github.com/CrepuscularIRIS/Hivebot/commit/3517b86072a758dbe5a80ae77572dc701df8d504)
+
+### 2026-12-26 · Rakazo M4 插件目录与组件安装
+
+在 DS-Bot 插件页接入 Rakazo 的目录搜索、固定来源预览和技能与 MCP 组件分配。默认离线。仅按需从 GitHub 匿名读取。首次目录测试有 302 次请求超时，调整后本次 483 次请求没有失败。[两次对照和复现](p10-product-polish/plugin-market/README.md)含隔离 HOME、中英文 Computer Use、真实 DSH 读技能、冲突后重试与回退 #152。DS-Bot 原生测试 728 通过，跳过 1 个 Windows 内核用例。平台审核、附件、正式服务和 Windows 桌面仍待验。
+
+[插件市场草稿 PR #153](https://github.com/CrepuscularIRIS/Hivebot/pull/153) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/153/checks) · [实现 d0f9e2a6](https://github.com/CrepuscularIRIS/Hivebot/commit/d0f9e2a6867f6ab7667d340b9c9aff6828c9ae91)
+
+### 2026-12-26 · Rakazo M4 技能搜索与文本资源
+
+在 DS-Bot「插件市场 → 技能」接入 Rakazo 的 skills.sh 搜索、仓库去重、技能包筛选与文本附件。默认关闭远端查询。实际查询 react 返回 8 个仓库，另一次服务未返回可用结果，界面提示重试。重新实走从结果预览 9 个技能并展开附件，未安装该包。仅在隔离 HOME 安装固定提交的 ui-design。DSH 两次实读 references/components.md，重启、删除与回退 #153 通过。原生测试 728 项通过，跳过 1 个 Windows 专测。[记录、截图和复现](p10-product-polish/skill-directory/README.md)。Windows 桌面、远端同步、平台审核、强杀清理仍待验。
+
+[技能目录草稿 PR #154](https://github.com/CrepuscularIRIS/Hivebot/pull/154) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/154/checks) · [实现 449f4640](https://github.com/CrepuscularIRIS/Hivebot/commit/449f4640810d05be5344547370c8ff71e82c3c0d)
+
+### 2026-12-26 · M5 本机服务启停与端口恢复
+
+[安装、演示和回退](p10-product-polish/local-server/README.md) · [行为对照](p10-product-polish/local-server/behavior.tsv) · [回归](p10-product-polish/local-server/checks.txt)
+
+- 从 #154 独立构建 Linux 试用版 hivebot-local-server-v2。DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5、Pstack v1 未换。沿用本机 Host、通用设置控件和启动卡片。主窗口二次确认，停服前复核任务和审批。
+- 在临时 HOME 与嵌套 Xvfb 比较旧版及新版，用隔离模型服务测试英文浅色、中文深色、运行中拒绝、取消、释放端口、复连、重启与 #154 回退。首版冲突时缺提示和文字草稿，改为在窗口可见后提示，换端口时在同一进程和数据目录内交接文字。复测 33795 → 46769，旧端口监听者零连接。独立统计用户请求和后台模型调用。
+- 构建 728 通过，Linux 跳过 Windows 专有 1 项。另测 148 项 Node、7 项 Python 和 42 项文档校验。88 项中 58 项部分覆盖、30 项待核、0 项整体验收关闭。新增 9 组桌面对照，不计入 550 条公开 RPC。仍缺退出后常驻、连续冲突、远端切换、Windows 真机和外部验收。
+
+[本机服务草稿 PR #155](https://github.com/CrepuscularIRIS/Hivebot/pull/155) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/155/checks) · [实现 17f6e32d](https://github.com/CrepuscularIRIS/Hivebot/commit/17f6e32d74d6fa8b1dbd6c2cc59fdd2e9bb64b88)
+
+### 2026-12-27 · M5 电脑与手机配对
+
+[安装、演示与回退](p10-product-polish/phone-pairing/README.md) · [上游行为对照](p10-product-polish/phone-pairing/behavior.tsv) · [复测记录](p10-product-polish/phone-pairing/checks.txt)
+
+- 从 #155 构建 hivebot-phone-pairing-v3，沿用 DS-Bot 0.4.15、npm latest DSH 0.3.0-rc.5 和 Pstack v1。复用 DS-Bot 手机连接、配对身份、设置行和二维码。Hivebot 新增同网地址选择、HTTPS 反代、配对链接复制、过期提示和确认后整批移除。默认关闭，直连随应用退出关闭，不修改外部 API。
+- 移动端原版解析器、Linux 双层 Xvfb、临时 HOME、DS-Bot 协议客户端和独立网络命名空间。实测屏幕扫码、隔离私网、临时证书 HTTPS、错误输入恢复、取消、五分钟真实过期、重复扫码拒绝、重新连接、单台撤销、两台同时断开、写入失败重试、应用重启与回退 #155。已修复首次生成身份时的撤销写入分支及改正地址后残留的旧错误。18 张交付截图未检出可读二维码。
+- 构建 728 项通过，跳过 1 项 Windows 专有检查。另有 148 项 Node、7 项 Python 和 42 项文档校验通过。新增两平台回环配对回归。上游 88 项中 59 项部分覆盖、29 项待核、0 项整体验收关闭。10 组配对行为单列，不计入 550 条公开 RPC。真实手机、跨机网络、移动账户交互、设备任务、Windows 桌面和外部验收仍待补证。
+
+[手机配对草稿 PR #156](https://github.com/CrepuscularIRIS/Hivebot/pull/156) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/156/checks) · [实现 f4e64596](https://github.com/CrepuscularIRIS/Hivebot/commit/f4e645966f1450dc9fa034749e88702bdd132a00)

@@ -1,0 +1,10 @@
+
+added 35 packages in 18s
+
+ RUN  v5.1.2 <temporary>
+
+
+ Test Files  2 passed (2)
+      Tests  39 passed (39)
+   Start at  12:08:42
+   Duration  1.79s (transform 66%, import 30%, tests 4%, worker 1%)

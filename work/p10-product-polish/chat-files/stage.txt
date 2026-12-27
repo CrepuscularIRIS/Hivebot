@@ -1,0 +1,8 @@
+
+added 85 packages in 2s
+PASS Rakazo Page Kit compile and runtime, bundled license files: 39
+PASS original PDF.js 6.5.438 module, worker and license
+PASS attachment MIME, previews, playback rate, shared updates and cleanup
+PASS actual validation, blocked import, no activation in reply snapshots, no public share or direct shell access
+PASS new version retained reader state, old version read-only, bot cannot access values, concurrent merge and lease checks
+PASS restart, 100 key and 64 KiB limits with oldest untouched eviction, deletion cascade

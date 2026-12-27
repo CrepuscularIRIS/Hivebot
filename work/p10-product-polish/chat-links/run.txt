@@ -1,0 +1,32 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 390 282 ✅ Clicked at (390.0, 282.0) × 1 (delivery_mode=foreground).
+PASS direct by default, exact URL, unsafe scheme is plain text
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+CU left 390 282 ✅ Clicked at (390.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 557 457 ✅ Clicked at (557.0, 457.0) × 1 (delivery_mode=foreground).
+CU left 837 457 ✅ Clicked at (837.0, 457.0) × 1 (delivery_mode=foreground).
+PASS Cancel, focus return, Enter, Escape, middle click and Open once
+CU left 390 282 ✅ Clicked at (390.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 700 457 ✅ Clicked at (700.0, 457.0) × 1 (delivery_mode=foreground).
+CU left 462 282 ✅ Clicked at (462.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 636 321 ✅ Clicked at (636.0, 321.0) × 1 (delivery_mode=foreground).
+CU left 144 422 ✅ Clicked at (144.0, 422.0) × 1 (delivery_mode=foreground).
+PASS expanded table, Escape returns focus to header link, second Escape closes table
+CU left 355 356 ✅ Clicked at (355.0, 356.0) × 1 (delivery_mode=foreground).
+CU left 697 457 ✅ Clicked at (697.0, 457.0) × 1 (delivery_mode=foreground).
+CU left 341 394 ✅ Clicked at (341.0, 394.0) × 1 (delivery_mode=foreground).
+PASS subdomains share approval, table links and separate shared-host tenants
+CU left 534 433 ✅ Clicked at (534.0, 433.0) × 1 (delivery_mode=foreground).
+CU left 390 282 ✅ Clicked at (390.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 1059 658 ✅ Clicked at (1059.0, 658.0) × 1 (delivery_mode=foreground).
+CU left 462 282 ✅ Clicked at (462.0, 282.0) × 1 (delivery_mode=foreground).
+PASS restart preserved toggle and sorted sites, removal restores confirmation
+CU left 462 282 ✅ Clicked at (462.0, 282.0) × 1 (delivery_mode=foreground).
+CU left 700 457 ✅ Clicked at (700.0, 457.0) × 1 (delivery_mode=foreground).
+CU left 462 282 ✅ Clicked at (462.0, 282.0) × 1 (delivery_mode=foreground).
+PASS failed save opens once with notice and asks next time
+CU left 499 282 ✅ Clicked at (499.0, 282.0) × 1 (delivery_mode=foreground).
+PASS #136 reopened same profile and message with old direct navigation

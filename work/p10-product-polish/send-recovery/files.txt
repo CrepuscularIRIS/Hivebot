@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+upload [['same.txt', 5, 1234567890000], ['same.txt', 5, 1234567890000]] 2 2
+PASS distinct equal metadata, first and other bytes verified, edited retry used both original staged IDs once
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS only the edited prompt after restart

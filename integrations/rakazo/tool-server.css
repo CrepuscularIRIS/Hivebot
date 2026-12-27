@@ -1,0 +1,16 @@
+.bt-connector .hv-server{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding-top:12px;border-top:.5px solid var(--bt-line)}
+.hv-server-content{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
+.hv-server-row{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.hv-server-row .bt-send{width:auto;padding:0 12px}
+.hv-server-row .bt-set-hint{flex:1;min-width:130px;overflow-wrap:anywhere}
+.hv-server-tools{max-height:210px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.hv-server-tools label.bt-set-row{display:flex;justify-content:flex-start;padding:7px 0;gap:10px;cursor:pointer}
+.hv-server-tools .bt-set-copy{overflow-wrap:anywhere}
+.hv-server-tools input{width:15px;height:15px;flex:none;accent-color:var(--bt-ink)}
+.bt-connector:has(.hv-server) .bt-connector-head,.bt-connector:has([aria-expanded]) .bt-connector-actions{flex-wrap:wrap}
+.hv-approval.bt-set-card{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;padding:14px;max-width:480px;margin:10px 0;overflow-wrap:anywhere;font-size:13px}
+.hv-approval.bt-set-hint{margin-block:8px}
+.hv-approval [role=status]{color:var(--bt-ink)}
+.hv-grants.bt-set-card{display:block;margin-block:8px;padding:12px 16px;font-size:13px;overflow-wrap:anywhere}
+.hv-grants summary{cursor:pointer;color:var(--bt-ink);font-weight:500}
+.hv-grants .bt-set-row{padding-inline:0}

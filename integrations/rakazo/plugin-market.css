@@ -1,0 +1,22 @@
+.hv-market{font-size:13px;overflow-wrap:anywhere}
+.hv-market .bt-plg-icon{width:36px;height:36px}
+.hv-market .bt-plg-name svg{width:14px;height:14px;color:var(--bt-accent)}
+.hv-market label.bt-set-row{display:flex;gap:10px;align-items:flex-start;justify-content:flex-start;cursor:pointer}
+.hv-market input[type=checkbox]{width:15px;height:15px;flex:none;accent-color:var(--bt-ink)}
+.hv-market .bt-input{flex:1;min-width:140px}
+.hv-market-source{display:grid;gap:4px;font-variant-numeric:tabular-nums}
+.hv-market-item{margin-top:8px}
+.hv-market-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px}
+.hv-market-actions .bt-send{width:auto;padding-inline:14px}
+.hv-market .hv-directory{padding-block:6px}
+.hv-directory-error{display:flex;gap:10px;align-items:center;color:var(--bt-muted)}
+.hv-results .bt-plg-grid{margin-top:10px}
+.hv-components .bt-set-copy{min-width:0;width:100%}
+.hv-components label{display:flex;gap:10px;align-items:center;cursor:pointer}
+.hv-components .hv-market-item{margin-inline-start:25px}
+.hv-market-item summary{cursor:pointer;padding-block:2px}
+.hv-market-item summary:hover{color:var(--bt-accent)}
+.hv-market-item summary .bt-tag{margin-inline-start:8px}
+.hv-market-item[open] .bt-set-hint{margin-top:5px}
+.hv-files{font-size:12px;color:var(--bt-muted);padding-inline-start:17px;margin:5px 0;max-height:145px;overflow:auto}
+.hv-files li{padding-block:2px;overflow-wrap:anywhere}

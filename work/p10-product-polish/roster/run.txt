@@ -1,0 +1,21 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 306 Dragged (left) to pid 821035 from (134, 306) to (134, 229) in 840ms / 28 steps (delivery_m
+PASS manual drag without sections ['Launch', 'Secret', 'River', 'Atlas', 'Nova'] -> ['Launch', 'River', 'Secret', 'Atlas', 'Nova']
+PASS ordinary Alt+Down / Up and Ctrl+number
+PASS private and existing member drops refused
+PASS group destination, folder and cancel
+CU left 134 418 Dragged (left) to pid 821035 from (134, 418) to (134, 173) in 840ms / 28 steps (delivery_m
+CU left 716 505 ✅ Clicked at (716.0, 505.0) × 1 (delivery_mode=foreground).
+PASS stale membership could not overwrite concurrent addition
+CU left 134 418 Dragged (left) to pid 821035 from (134, 418) to (134, 173) in 840ms / 28 steps (delivery_m
+CU left 808 491 ✅ Clicked at (808.0, 491.0) × 1 (delivery_mode=foreground).
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 450 ✅ Clicked at (265.0, 450.0) × 1 (delivery_mode=foreground).
+PASS real CU join, four members visible in native settings, no admin or permission change
+PASS restart kept manual position and exact membership
+CU right 134 418 ✅ Clicked at (134.0, 418.0) × 1 (delivery_mode=foreground).
+CU left 265 404 ✅ Clicked at (265.0, 404.0) × 1 (delivery_mode=foreground).
+PASS reset clears saved ranks and returns to activity order ['Launch', 'Secret', 'River', 'Atlas', 'Nova']
+CU left 138 289 Dragged (left) to pid 829501 from (138, 289) to (138, 211) in 840ms / 28 steps (delivery_m
+PASS named section reorders without ranking unrelated rows

@@ -1,0 +1,3 @@
+PASS old -> new: legacy v2 intact, agent cannot read it, both pin targets saved
+PASS new -> old: both titles and sidebar pins readable, v1 intact; old UI lacks chat visibility labels
+PASS old -> new again: original chat binding restored, both standalone pages hidden from the bot

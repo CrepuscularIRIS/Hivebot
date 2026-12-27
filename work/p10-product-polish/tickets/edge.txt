@@ -1,0 +1,12 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1075 583 ✅ Clicked at (1075.0, 583.0) × 1 (delivery_mode=foreground).
+CU left 66 121 ✅ Clicked at (66.0, 121.0) × 1 (delivery_mode=foreground).
+DS group task t_545a20c4 active urgent
+CU left 155 506 Dragged (left) to pid 1530759 from (155, 506) to (559, 330) in 840ms / 28 steps (delivery_
+drag [['mousedown', '', 'todo', False], ['dragstart', 'hv-ticket-card', 'todo', False], ['dragover', '', 'todo', False], ['dragleave', '', 'todo', False, 184, 493, 'none', 324.25], ['dragleave', 'hv-ticket-title', 'todo', False, 198, 487, 'none', 324.25], ['dragover', '', 'todo', False], ['dragleave', '', 'todo', False, 242, 468, 'none', 324.25], ['dragleave', 'hv-ticket-card', 'todo', False, 256, 462, 'none', 324.25], ['dragleave', 'hv-ticket-lanes', None, False, 270, 456, 'none', 324.25], ['dragover', '', 'doing', True], ['dragleave', '', 'doing', False, 458, 374, 'none', 324.25], ['dragleave', 'hv-ticket-lanes', None, False, 472, 368, 'none', 324.25], ['dragover', '', 'review', True], ['dragover', '', 'review', True, 516, 349, 'move', 324.25], ['dragover', '', 'review', True, 530, 343, 'move', 324.25], ['dragover', '', 'review', True, 545, 336, 'move', 324.25], ['dragover', '', 'review', True, 559, 330, 'move', 324.25], ['drop', '', 'review', True, 559, 330, 'move', 304.5], ['dragend', 'hv-ticket-card', 'todo', False, 559, 330, 'move', 304.5]]
+PASS real drag and undo with original group task ID
+PASS drop six pixels inside top edge
+PASS pending after restart

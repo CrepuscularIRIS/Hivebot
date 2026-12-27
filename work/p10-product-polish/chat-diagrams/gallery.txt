@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS sequence title, invalid source and following code intact
+narrow layout [1317, 1054, 330, 1082, 0]
+PASS 390 px viewport, horizontal scrolling confined to wide diagram
+PASS requests for local measuring frame 1 no remote HTTP(S) requests observed
+PASS cold reopen, no duplicate reply or diagram

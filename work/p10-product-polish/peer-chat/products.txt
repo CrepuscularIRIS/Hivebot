@@ -1,0 +1,23 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS DSH show_products returned 2 products
+Compare the two desk accessories. images [] skipped 0 amber headers 0 blue headers 0
+Compare the two desk accessories. images [] skipped 0 amber headers 0 blue headers 0
+CU left 811 285 ✅ Clicked at (811.0, 285.0) × 1 (delivery_mode=foreground).
+CU left 487 437 ✅ Clicked at (487.0, 437.0) × 1 (delivery_mode=foreground).
+PASS photo consent, dedupe and navigation with intercepted PNG fixtures
+CU left 447 613 ✅ Clicked at (447.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 726 613 ✅ Clicked at (726.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 835 30 ✅ Clicked at (835.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 847 522 ✅ Clicked at (847.0, 522.0) × 1 (delivery_mode=foreground).
+PASS no checkout without explicit group recipient
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+PASS cart isolated by chat, no model action
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 835 30 ✅ Clicked at (835.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 847 522 ✅ Clicked at (847.0, 522.0) × 1 (delivery_mode=foreground).
+PASS restart, draft appended, only acknowledged items cleared, no auto-send Launch

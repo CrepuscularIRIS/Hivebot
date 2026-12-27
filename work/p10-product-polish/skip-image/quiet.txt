@@ -1,0 +1,2 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 11 invalid configurations rejected without sending input

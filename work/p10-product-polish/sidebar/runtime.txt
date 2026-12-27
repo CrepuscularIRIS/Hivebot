@@ -1,0 +1,6 @@
+4f867180cf7a8d2bf08ace9e2159cf80ee966dbfecd91c74d01bbd087fc762d9  resources/app/hive-engine.json
+0b989b9e71d26b11285ba76cda766a2afdb593fbe03928175050de17119a1762  resources/app/src/shelf.mjs
+924814819f1832a2ec8e85bc984e0f9893994b102454a25f74d112c8b73f6c02  resources/app/node_modules/ds-bot/src/host/roster.js
+99c48f667eb8267d77b82c3f774c8dec3769ceeec2aa1ffdd745f4da6ceed787  resources/app/ui/dist/index.html
+de34854798728a5daac2aec90288aae6855cefdc83ed92f9e1661d6746048676  resources/app/ui/dist/assets/index-C54-oqL9.js
+f29ab748d4fa18d46ed764897962a44f0ca6cf34588163d076dfd3ba3ceefd8d  resources/app/ui/dist/assets/index-DyWw9z25.css

@@ -1,0 +1,22 @@
+✔ palette respects local profile, read-only mode and desktop capabilities (2.50917ms)
+✔ only unmodified Ctrl or Command + 1–9 targets an existing filtered bot (0.46604ms)
+✔ only distinct authenticated local displays are selected (1.530302ms)
+✔ no action in a regular desktop session (0.274544ms)
+✔ passive frames cannot refresh a lease. Input refreshes it, release is immediate (0.318798ms)
+✔ snooze expires, archive persists, pending requests override both (0.716843ms)
+✔ window ownership, release on navigation and isolated local preferences (285.175308ms)
+✔ startup, stopped, configuration errors and manual operations keep native failure flow (0.811193ms)
+✔ one restart per minute even after a manual retry, independently per app (0.164059ms)
+✔ origins only, HTTP permitted on loopback only (1.053137ms)
+✔ task events, ID changes, no callback secrets or extra inputs (39.463221ms)
+✔ no arbitrary routes, redirects, unlisted bots or cross-window calls (12.327247ms)
+✔ key removed on reconnect failure, reload, disconnect and close (11.24342ms)
+✔ board flags paused and blocked work, excludes history and preserves source order (0.335876ms)
+ℹ tests 14
+ℹ suites 0
+ℹ pass 14
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 353.442523

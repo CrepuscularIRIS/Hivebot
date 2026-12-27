@@ -1,0 +1,13 @@
+PASS original ed5775f query functions with fixture rows vs SQLite, both directions, hidden target filtering in reference, activity projection, sort and limit contract
+Scope: simulated Prisma, no remote server, no validation of multi-member ACL or upstream event producers
+PASS installed Collections -> Record Links -> Collections -> Record Links, no invented activity, old text edit and new links intact, both grants expired
+PASS two-way links, title projection, retries, self filtering, duplicate targets, wrong parent and rollback of scalar + edge + event
+PASS custom pages need both declarations, selected fields, writable grant and exact action; no managed controls, reverse links, activities or bot access
+PASS record edit conflict, confirmed delete, restored links, list archive hides data and invalidates both grants, restart preserves links
+PASS newest 100 ordered activities, field removal confirmation, both records retained, no dangling SQLite foreign keys
+PASS upstream default fields, invalid dates, required fields, status labels, retry deduplication and list isolation
+PASS explicit consent, no privilege escalation, narrow field reads and writes, delete/restore, disconnect, stale frame and bot rejection
+PASS lease rollback, 120 write limit, concurrent writes, 503 distinct records across cursor boundary, pin and restart, rename, archive/restore without reviving old grants
+PASS actual validation, blocked import, no activation in reply snapshots, no public share or direct shell access
+PASS new version retained reader state, old version read-only, bot cannot access values, concurrent merge and lease checks
+PASS restart, 100 key and 64 KiB limits with oldest untouched eviction, deletion cascade

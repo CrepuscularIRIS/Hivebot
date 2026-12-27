@@ -1,0 +1,19 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS composition and keyCode 229 did not submit
+send 1 True 0
+CU left 82 185 ✅ Clicked at (82.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 803 297 ✅ Clicked at (803.0, 297.0) × 1 (delivery_mode=foreground).
+send 2 False 0
+PASS 503 retry same request ID, one prompt, independent draft unchanged
+send 3 True 0
+CU left 82 185 ✅ Clicked at (82.0, 185.0) × 1 (delivery_mode=foreground).
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS lost accepted response during chat switch, cleared recovered text with no redispatch
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 82 185 ✅ Clicked at (82.0, 185.0) × 1 (delivery_mode=foreground).
+PASS cold reopen kept exactly two sent messages and the other draft

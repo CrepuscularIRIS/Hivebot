@@ -1,0 +1,21 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS identical bar 773abc9f5626
+PASS identical horizontal bar 029a7ecfe601
+PASS identical stacked bar 15857ef1dc28
+PASS identical grouped bar 04ddb23b0288
+PASS identical normalized bar 954e6772bc68
+PASS identical histogram 6cc7685387f5
+PASS identical scatter b2d1b813594e
+PASS identical scatter with trend 2a826360ad70
+PASS identical bubble afdbf7d42927
+PASS identical line 262ee96af018
+PASS identical multi line 0f07deb14930
+PASS identical area d6f54b8d7062
+PASS identical stacked area cb42596910f4
+PASS identical heatmap d7a41d1f4f2a
+PASS identical box plot 99a49b1c761c
+PASS identical strip plot 2e093a5b2219
+PASS identical waffle a0383acec602
+PASS identical small multiples 62d8195613ca
+PASS identical moving average 64dd52c58455
+PASS identical annotated cffba64ecdd6

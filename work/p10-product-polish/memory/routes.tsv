@@ -1,0 +1,14 @@
+公开操作	本机行为	证据	待核
+memory.budget	原生分区已用字符和上限、条目长度限制	notes.png	Rakazo 文档上限、每轮索引选择、总提示预算
+memory.connectProvider	待核	-	自备凭据接入和授权边界
+memory.disconnectProvider	待核	-	解绑、未完成投递和第三方留存提示
+memory.exportMarkdown	每个分区单独下载可见有效条目，按主题分段	main.txt	多文档原文、成员私有资料、归档和跨端
+memory.list	已有条目和主题搜索，成员和团队分区	notes.png	远端文档列表与修订号
+memory.providerConfig	待核	-	账户与空间配置分离
+memory.providers	待核	-	服务商清单、读写能力与参数
+memory.remove	二次确认、原生历史与撤销	main.txt	整份文档删除和外部留存
+memory.reviewSuggestion	待核	-	逐项批准或拒绝、重复提交冲突
+memory.setDefaultScope	待核	-	默认共享范围与隔离切换
+memory.suggestions	待核	-	候选列表与来源、已处理状态
+memory.update	直接增改、精确匹配旧值、冲突拒写	main.txt	文档级并发修订、跨端同步
+memory.updateProvider	待核	-	地址变更重新授权、只读限制与重试

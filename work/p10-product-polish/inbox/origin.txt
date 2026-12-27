@@ -1,0 +1,4 @@
+PASS America/New_York 28 presets + day labels, wake states and next deadline
+PASS Asia/Shanghai 28 presets + day labels, wake states and next deadline
+PASS UTC 28 presets + day labels, wake states and next deadline
+ORDER Rakazo [ 'Pinned', 'Recent' ] DS-Bot v0.4.15 [ 'Recent', 'Pinned' ]

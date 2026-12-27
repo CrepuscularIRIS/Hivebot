@@ -1,0 +1,4 @@
+DIFF 1001 emoji: Zod accepts, upstream Page Kit and Hivebot reject >2000 UTF-16 units
+PASS original Page Kit fixture, 10 schema cases and 20000 character answer limit
+PASS upstream pageReply and nonce prefix for 5 DM requests
+REFERENCE later reply supersedes the earlier card even when version unchanged; compare desktop replay

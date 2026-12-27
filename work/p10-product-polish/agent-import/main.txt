@@ -1,0 +1,28 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+CU left 971 86 ✅ Clicked at (971.0, 86.0) × 1 (delivery_mode=foreground).
+CU left 964 429 ✅ Clicked at (964.0, 429.0) × 1 (delivery_mode=foreground).
+CU left 604 330 ✅ Clicked at (604.0, 330.0) × 1 (delivery_mode=foreground).
+CU left 604 364 ✅ Clicked at (604.0, 364.0) × 1 (delivery_mode=foreground).
+CU left 586 706 ✅ Clicked at (586.0, 706.0) × 1 (delivery_mode=foreground).
+CU left 604 615 ✅ Clicked at (604.0, 615.0) × 1 (delivery_mode=foreground).
+CU left 810 266 ✅ Clicked at (810.0, 266.0) × 1 (delivery_mode=foreground).
+CU left 970 786 ✅ Clicked at (970.0, 786.0) × 1 (delivery_mode=foreground).
+PASS Ada and Ben, exact group, private memory, document, skill and one paused task. Finch excluded.
+PASS no introductory DSH request for a newly created imported member
+CU left 976 147 ✅ Clicked at (976.0, 147.0) × 1 (delivery_mode=foreground).
+DSH instructions True catalog True
+DSH skill content True
+PASS explicit DSH invocation with imported instructions, skill name and content
+PASS Ada and Ben, exact group, private memory, document, skill and one paused task. Finch excluded.
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1046 406 ✅ Clicked at (1046.0, 406.0) × 1 (delivery_mode=foreground).
+CU left 1052 714 ✅ Clicked at (1052.0, 714.0) × 1 (delivery_mode=foreground).
+CU left 1052 714 ✅ Clicked at (1052.0, 714.0) × 1 (delivery_mode=foreground).
+PASS setup and explicit DSH resume then pause
+PASS previous desktop reopens roster, group and suspended native DSH schedule.

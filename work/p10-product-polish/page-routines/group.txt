@@ -1,0 +1,38 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+DSH save_page create OK
+DSH save_page list OK
+DSH save_page read OK
+DSH save_page edit OK
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+PASS DSH tool roundtrip and linked v2 card Launch
+CU left 424 319 ✅ Clicked at (424.0, 319.0) × 1 (delivery_mode=foreground).
+PASS opaque nested viewer, no access to parent document, Electron or Node
+CU left 386 379 ✅ Clicked at (386.0, 379.0) × 1 (delivery_mode=foreground).
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+PASS no user gesture cannot initiate a question
+CU left 376 613 ✅ Clicked at (376.0, 613.0) × 1 (delivery_mode=foreground).
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+CU left 879 535 ✅ Clicked at (879.0, 535.0) × 1 (delivery_mode=foreground).
+PASS consent cancellation rejected the page promise without sending
+CU left 376 613 ✅ Clicked at (376.0, 613.0) × 1 (delivery_mode=foreground).
+CU left 961 535 ✅ Clicked at (961.0, 535.0) × 1 (delivery_mode=foreground).
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+CU left 1010 120 ✅ Clicked at (1010.0, 120.0) × 1 (delivery_mode=foreground).
+PASS dynamic askBot callback received one answer, reader note stayed off the model path
+Request ended fetch ['', 'api', 'bot'] net::ERR_ABORTED
+Request ended fetch ['', 'api', 'bot'] net::ERR_CONNECTION_REFUSED
+Renderer console Failed to load resource: net::ERR_CONNECTION_REFUSED
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 424 285 ✅ Clicked at (424.0, 285.0) × 1 (delivery_mode=foreground).
+PASS restart restored only usePageState fields, no replay of in-memory answer
+CU left 701 651 ✅ Clicked at (701.0, 651.0) × 1 (delivery_mode=foreground).
+PASS explicit clipboard copy in isolated Xvfb only
+CU left 1010 120 ✅ Clicked at (1010.0, 120.0) × 1 (delivery_mode=foreground).
+CU left 424 285 ✅ Clicked at (424.0, 285.0) × 1 (delivery_mode=foreground).
+CU left 356 651 ✅ Clicked at (356.0, 651.0) × 1 (delivery_mode=foreground).
+PASS quoted page in original chat, existing draft preserved, no automatic send

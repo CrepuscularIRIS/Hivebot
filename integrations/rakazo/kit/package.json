@@ -1,0 +1,26 @@
+{
+  "name": "hivebot-page-kit-build",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "@observablehq/plot": "0.6.19",
+    "@orpc/client": "1.17.4",
+    "@orpc/contract": "1.17.4",
+    "croner": "10.0.1",
+    "esbuild": "0.28.2",
+    "eventsource-parser": "3.1.1",
+    "fflate": "0.8.3",
+    "json5": "2.2.3",
+    "lucide-react": "1.70.0",
+    "mermaid": "11.17.2",
+    "pdfjs-dist": "6.5.438",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "sucrase": "3.35.1",
+    "tldts": "7.6.9",
+    "tldts-core": "7.6.9",
+    "undici": "8.14.1",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
+  }
+}

@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH save_page create OK
+DSH save_page list OK
+DSH save_page read OK
+DSH save_page edit OK
+PASS DSH tool roundtrip and linked v2 card Launch
+CU left 446 319 ✅ Clicked at (446.0, 319.0) × 1 (delivery_mode=foreground).
+CU left 443 484 ✅ Clicked at (443.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 811 545 ✅ Clicked at (811.0, 545.0) × 1 (delivery_mode=foreground).
+PASS preview identified chat and question, cancel before dispatch
+CU left 443 484 ✅ Clicked at (443.0, 484.0) × 1 (delivery_mode=foreground).
+CU left 893 545 ✅ Clicked at (893.0, 545.0) × 1 (delivery_mode=foreground).
+PASS DSH read the referenced page after consent
+CU left 407 507 ✅ Clicked at (407.0, 507.0) × 1 (delivery_mode=foreground).
+CU left 940 270 ✅ Clicked at (940.0, 270.0) × 1 (delivery_mode=foreground).
+CU left 450 309 ✅ Clicked at (450.0, 309.0) × 1 (delivery_mode=foreground).
+PASS one user question, matched reply, old card points to newest Launch
+CU left 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 446 498 ✅ Clicked at (446.0, 498.0) × 1 (delivery_mode=foreground).
+CU left 940 270 ✅ Clicked at (940.0, 270.0) × 1 (delivery_mode=foreground).
+PASS restart restored cards without persisting page answer or resending

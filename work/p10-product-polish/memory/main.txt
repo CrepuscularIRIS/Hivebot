@@ -1,0 +1,43 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 134 ✅ Clicked at (840.0, 134.0) × 1 (delivery_mode=foreground).
+CU left 958 240 ✅ Clicked at (958.0, 240.0) × 1 (delivery_mode=foreground).
+CU left 882 320 ✅ Clicked at (882.0, 320.0) × 1 (delivery_mode=foreground).
+CU left 958 240 ✅ Clicked at (958.0, 240.0) × 1 (delivery_mode=foreground).
+CU left 946 320 ✅ Clicked at (946.0, 320.0) × 1 (delivery_mode=foreground).
+CU left 958 357 ✅ Clicked at (958.0, 357.0) × 1 (delivery_mode=foreground).
+CU left 946 437 ✅ Clicked at (946.0, 437.0) × 1 (delivery_mode=foreground).
+CU left 840 286 ✅ Clicked at (840.0, 286.0) × 1 (delivery_mode=foreground).
+CU left 946 320 ✅ Clicked at (946.0, 320.0) × 1 (delivery_mode=foreground).
+PASS cancel, length limit, add private and shared, edit exactly one entry
+PASS stale text, wrong scope and invalid target refused, duplicate add idempotent
+CU left 930 240 ✅ Clicked at (930.0, 240.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS native download with exact scope and content memory-own.md
+CU left 930 357 ✅ Clicked at (930.0, 357.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS native download with exact scope and content memory-team.md
+CU left 954 403 ✅ Clicked at (954.0, 403.0) × 1 (delivery_mode=foreground).
+CU left 936 403 ✅ Clicked at (936.0, 403.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 166 ✅ Clicked at (840.0, 166.0) × 1 (delivery_mode=foreground).
+CU left 948 170 ✅ Clicked at (948.0, 170.0) × 1 (delivery_mode=foreground).
+CU left 944 170 ✅ Clicked at (944.0, 170.0) × 1 (delivery_mode=foreground).
+PASS confirmed delete and undo, no model calls for local operations
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 134 ✅ Clicked at (840.0, 134.0) × 1 (delivery_mode=foreground).
+PASS native entries persisted after restart
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 196 392 ✅ Clicked at (196.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 930 90 ✅ Clicked at (930.0, 90.0) × 1 (delivery_mode=foreground).
+CU left 840 134 ✅ Clicked at (840.0, 134.0) × 1 (delivery_mode=foreground).
+PASS previous desktop reads both scopes

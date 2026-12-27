@@ -1,0 +1,59 @@
+DS Bot: start window: engine took 2397 ms
+DS Bot: start window: team took 864 ms
+DS Bot: start window: team window shown (behind) at ready + 784 ms
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:h Pressed key 'h' (delivery_mode=foreground).
+key:i Pressed key 'i' (delivery_mode=foreground).
+key:v Pressed key 'v' (delivery_mode=foreground).
+key:e Pressed key 'e' (delivery_mode=foreground).
+key:space Pressed key 'space' (delivery_mode=foreground).
+key:d Pressed key 'd' (delivery_mode=foreground).
+key:e Pressed key 'e' (delivery_mode=foreground).
+key:s Pressed key 's' (delivery_mode=foreground).
+key:k Pressed key 'k' (delivery_mode=foreground).
+PASS match (view only)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS opened (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+PASS locked (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:c Pressed key 'c' (delivery_mode=foreground).
+key:o Pressed key 'o' (delivery_mode=foreground).
+key:m Pressed key 'm' (delivery_mode=foreground).
+key:p Pressed key 'p' (delivery_mode=foreground).
+key:u Pressed key 'u' (delivery_mode=foreground).
+key:t Pressed key 't' (delivery_mode=foreground).
+key:e Pressed key 'e' (delivery_mode=foreground).
+key:r Pressed key 'r' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Down Pressed key 'Down' (delivery_mode=foreground).
+PASS choose (Computer control)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS control (Let Bots use the computer)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+152,24 ✅ Clicked at (152.0, 24.0) × 1 (delivery_mode=foreground).
+PASS empty (Search Bots|New chat)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:s Pressed key 's' (delivery_mode=foreground).
+key:h Pressed key 'h' (delivery_mode=foreground).
+key:e Pressed key 'e' (delivery_mode=foreground).
+key:l Pressed key 'l' (delivery_mode=foreground).
+key:l Pressed key 'l' (delivery_mode=foreground).
+PASS alias (New terminal)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Return Pressed key 'Return' (delivery_mode=foreground).
+PASS terminal (workspace #1)
+PASS visible landmarks. Inspect screenshots for selection and read-only state.

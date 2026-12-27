@@ -1,0 +1,20 @@
+DS Bot: start window: engine took 3188 ms
+DS Bot: start window: team took 1506 ms
+DS Bot: start window: team window shown (behind) at ready + 822 ms
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+212,70 ✅ Clicked at (212.0, 70.0) × 1 (delivery_mode=foreground).
+105,176 ✅ Clicked at (105.0, 176.0) × 1 (delivery_mode=foreground).
+PASS ready (Dedicated Linux desktop)
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+1043,94 ✅ Clicked at (1043.0, 94.0) × 1 (delivery_mode=foreground).
+1050,173 ✅ Clicked at (1050.0, 173.0) × 1 (delivery_mode=foreground).
+650,370 ✅ Clicked at (650.0, 370.0) × 1 (delivery_mode=foreground).
+key:d Pressed key 'd' (delivery_mode=foreground).
+key:r Pressed key 'r' (delivery_mode=foreground).
+key:a Pressed key 'a' (delivery_mode=foreground).
+key:f Pressed key 'f' (delivery_mode=foreground).
+key:t Pressed key 't' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Tab Pressed key 'Tab' (delivery_mode=foreground).
+Target Chief — DS Bot { height: 839, width: 1320, x: 0, y: 0 }
+key:Escape Pressed key 'Escape' (delivery_mode=foreground).

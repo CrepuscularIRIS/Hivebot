@@ -1,0 +1,5 @@
+Initial local build
+Remote timer create response, local rows: 1
+Final local build
+Remote timer create response, local rows: 0
+PASS local event task hidden from remote list, create and enable responses, remote pause and delete refused

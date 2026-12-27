@@ -1,0 +1,48 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+DSH request 1 list_bots
+DSH request 2 job_list
+DSH request 3 read
+DSH request 4 read
+DSH request 5 list_bot_models
+DSH request 6 list_bots
+DSH request 7 read
+DSH request 8 job_list
+DSH request 9 present
+live ['Working…\n9 tools\n1 failed\n+2 earlier steps\nRead file\n×2\n23ms\nList models\n67ms\nList bots\n3ms\nRead file\nFile not found\n5ms\nList jobs\n7ms\nPresent files\n8ms\nrelease.md']
+CU left 391 269 ✅ Clicked at (391.0, 269.0) × 1 (delivery_mode=foreground).
+CU left 391 269 ✅ Clicked at (391.0, 269.0) × 1 (delivery_mode=foreground).
+PASS live 6 visible, 2 earlier groups, manual collapse and expand
+CU left 392 269 ✅ Clicked at (392.0, 269.0) × 1 (delivery_mode=foreground).
+settled Done
+9 tools
+1 failed
+6.8s
+List bots
+15ms
+List jobs
+4ms
+Read file
+×2
+23ms
+List models
+67ms
+List bots
+3ms
+Read file
+File not found
+5ms
+List jobs
+7ms
+Present files
+8ms
+release.md
+CU left 590 491 ✅ Clicked at (590.0, 491.0) × 1 (delivery_mode=foreground).
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+CU left 1075 520 ✅ Clicked at (1075.0, 520.0) × 1 (delivery_mode=foreground).
+PASS 9 tools, 8 groups, failed read, preview, toggle off preserves reply and delivery, re-enable
+PASS restart with preference, keyboard expansion and history
+PASS rollback to previous desktop, single reply and original delivery

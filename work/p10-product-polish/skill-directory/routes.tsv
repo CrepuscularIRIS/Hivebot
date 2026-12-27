@@ -1,0 +1,6 @@
+公开操作	本机行为	证据	待核
+marketplace.skillDirectorySearch	主动开启后按上游规则查询 skills.sh，去重、重试与限制，切换分类关闭	zh.txt	多人账号、移动端和真实服务异常
+capabilities.pluginPreview	搜索结果进入指定仓库，技能页仅展示技能，展开查看文本文件	browse.txt	私有仓库、复杂 Git 子模块和超大技能包
+capabilities.install	确认后保存原文和文本附件，单独分配后 DSH 实际读取	main.txt	远端计算机同步和可执行权限
+capabilities.list	查看已安装技能及来源，重启后重新加载	installed.png	多空间视角和逐成员权限
+capabilities.remove	移除后清理本机临时技能目录与库条目	main.txt	强制断电后的残留与分布式撤销

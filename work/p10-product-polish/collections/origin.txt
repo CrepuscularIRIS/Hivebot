@@ -1,0 +1,5 @@
+PASS upstream createdId on a real create with local as the viewer
+PASS original shownFields and shownRecord across 30 field masks and access modes
+PASS stock pageOf on 501 fixture rows and afterCursor, 500 rows per page, timestamp + id tie-break and stock cursor accepted
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS stock viewer with same template, test host and data, table -> board -> one gesture-backed update status done

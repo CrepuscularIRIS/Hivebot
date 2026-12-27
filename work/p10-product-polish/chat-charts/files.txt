@@ -1,0 +1,33 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 330 ✅ Clicked at (134.0, 330.0) × 1 (delivery_mode=foreground).
+Review preview.md images [] skipped 0 amber headers 0 blue headers 0
+CU left 776 223 ✅ Clicked at (776.0, 223.0) × 1 (delivery_mode=foreground).
+CU left 1040 76 ✅ Clicked at (1040.0, 76.0) × 1 (delivery_mode=foreground).
+PASS loading, heading, initial focus, Tab loop, selection confined to body, copy feedback
+CU left 1074 76 ✅ Clicked at (1074.0, 76.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes preview.md 86
+PASS one read, Esc, focus return and exact Markdown pasted in private composer
+CU left 991 216 ✅ Clicked at (991.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 991 216 ✅ Clicked at (991.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 1234 216 ✅ Clicked at (1234.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 1226 216 ✅ Clicked at (1226.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 1229 216 ✅ Clicked at (1229.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 1234 216 ✅ Clicked at (1234.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 1234 216 ✅ Clicked at (1234.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 134 250 ✅ Clicked at (134.0, 250.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 1273 216 ✅ Clicked at (1273.0, 216.0) × 1 (delivery_mode=foreground).
+CU left 976 246 ✅ Clicked at (976.0, 246.0) × 1 (delivery_mode=foreground).
+CU left 968 662 ✅ Clicked at (968.0, 662.0) × 1 (delivery_mode=foreground).
+PASS original name and bytes clip.wav 240044
+PASS audio retry, progress, 1/1.25/1.5/2/1/1.25 speed, pause on leave
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 776 223 ✅ Clicked at (776.0, 223.0) × 1 (delivery_mode=foreground).
+CU left 732 446 ✅ Clicked at (732.0, 446.0) × 1 (delivery_mode=foreground).
+CU left 1108 76 ✅ Clicked at (1108.0, 76.0) × 1 (delivery_mode=foreground).
+PASS saved rate, no autoplay, document retry after restart

@@ -1,0 +1,27 @@
+.hv-table-card,.hv-table{max-width:100%;min-width:0}
+.hv-table{border:1px solid var(--bt-line);border-radius:10px;overflow:hidden}
+.hv-table-tools{display:flex;align-items:center;padding:3px 6px;gap:2px;background:var(--bt-main);color:var(--bt-ink-2)}
+.hv-table-tools [role=status]{flex:1;min-width:0;padding-inline:6px;font-size:12px;overflow-wrap:anywhere}
+.hv-table-tools button{flex:none}
+.hv-table .md-table-wrap{max-height:min(46vh,420px);border:0;border-radius:0;overscroll-behavior:contain}
+.hv-table .md-table-wrap:focus-visible{outline-offset:-2px}
+.md_markdown .hv-table :is(th,td),.md_markdown .hv-table :is(th,td) :is(code,a){
+  white-space:normal;overflow-wrap:anywhere;max-width:min(48vw,640px)}
+.md_markdown .hv-table thead th{position:sticky;top:0;z-index:1;vertical-align:middle;
+  background:color-mix(in srgb,var(--bt-ink) 5%,var(--bt-main));box-shadow:0 1px var(--bt-line)}
+.md_markdown .hv-table :is(th,td){border-right:0;border-inline-end:1px solid var(--bt-line)}
+.md_markdown .hv-table :is(th,td):last-child{border-inline-end:none}
+.hv-table-sort{display:inline-flex;align-items:center;gap:5px;max-width:100%;border:0;
+  font:inherit;color:inherit;background:none;cursor:pointer;padding:2px;vertical-align:middle;text-align:inherit}
+.hv-table-sort[data-short]{max-width:none;white-space:nowrap;overflow-wrap:normal}
+.hv-table-sort span{display:inline-grid;color:var(--bt-ink-2);flex:none}
+.hv-table-sort span svg+svg{margin-top:-6px}
+.hv-table-sort:hover,.hv-table-sort:focus-visible,.hv-table th[aria-sort] button{color:var(--bt-accent)}
+.hv-table-sort svg{flex:none;width:13px;height:13px}
+.hv-table-fallback{display:block;padding:8px;color:var(--bt-ink);font-size:13px}
+.hv-table-fallback textarea{display:block;width:100%;color:inherit;background:var(--bt-main)}
+.hv-table-dialog .hv-table .md-table-wrap{max-height:calc(88vh - 116px)}
+.hv-table-dialog .md_markdown{margin:0;min-width:0;color:var(--bt-ink);font-size:15px}
+.hv-table-dialog .hv-table{border:none}
+.hv-table-dialog .hv-table-tools{padding:8px}
+.hv-table-dialog .hv-table-fallback textarea{max-height:54px}

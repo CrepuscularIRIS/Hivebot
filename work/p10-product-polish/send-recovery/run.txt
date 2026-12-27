@@ -1,0 +1,17 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 510 742 ✅ Clicked at (510.0, 742.0) × 1 (delivery_mode=foreground).
+CU left 793 487 ✅ Clicked at (793.0, 487.0) × 1 (delivery_mode=foreground).
+PASS one DSH receipt despite lost response, original message unsent and still in composer
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 1119 759 ✅ Clicked at (1119.0, 759.0) × 1 (delivery_mode=foreground).
+PASS status query used original request ID without a run or confirmation
+CU left 1231 759 ✅ Clicked at (1231.0, 759.0) × 1 (delivery_mode=foreground).
+CU left 82 185 ✅ Clicked at (82.0, 185.0) × 1 (delivery_mode=foreground).
+PASS recovered and checked one receipt, message sent separately, no repeated task
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 82 185 ✅ Clicked at (82.0, 185.0) × 1 (delivery_mode=foreground).
+PASS #133 reopened the same temporary profile with one task and one message

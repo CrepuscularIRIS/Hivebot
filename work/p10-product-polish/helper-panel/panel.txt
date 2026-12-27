@@ -1,0 +1,39 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Can I mention sandbox-3 or stopped without triggering controls? images [] skipped 0 amber headers 0 blue headers 0
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 1006 187 ✅ Clicked at (1006.0, 187.0) × 1 (delivery_mode=foreground).
+PASS DS side app, shared report, activity hidden by default
+CU left 555 395 ✅ Clicked at (555.0, 395.0) × 1 (delivery_mode=foreground).
+CU left 536 441 ✅ Clicked at (536.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 789 441 ✅ Clicked at (789.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 789 441 ✅ Clicked at (789.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 555 441 ✅ Clicked at (555.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 827 349 ✅ Clicked at (827.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 1292 78 ✅ Clicked at (1292.0, 78.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS select, switch, stopped, inline, close by button and card, no other DM content
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 574 349 ✅ Clicked at (574.0, 349.0) × 1 (delivery_mode=foreground).
+PASS #126 rollback retains DM, inline disclosure and no new panel
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+PASS activity preference after restart and rollback
+CU left 555 395 ✅ Clicked at (555.0, 395.0) × 1 (delivery_mode=foreground).
+CU left 555 441 ✅ Clicked at (555.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 555 441 ✅ Clicked at (555.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 827 349 ✅ Clicked at (827.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 1292 78 ✅ Clicked at (1292.0, 78.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 82 138 ✅ Clicked at (82.0, 138.0) × 1 (delivery_mode=foreground).
+PASS select, switch, stopped, inline, close by button and card, no other DM content

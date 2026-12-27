@@ -1,0 +1,6 @@
+{
+  "id": "hivebot-motion",
+  "name": "Hivebot Motion",
+  "version": "1.0.0",
+  "entry": "motion.mjs"
+}

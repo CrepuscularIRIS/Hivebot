@@ -1,0 +1,6 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS one Host, saved loopback port 37837 anonymous HTML and API 401, authenticated state, API and phone off
+PASS #154 has no server controls

@@ -1,0 +1,111 @@
+2026-12-26 Linux x64 / build.py --engine03 v0.4.15
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.052606ms) # SKIP
+ℹ tests 210
+ℹ pass 209
+ℹ fail 0
+ℹ skipped 1
+✔ PR #3128 R34 P1-1: completed handoff takeover on superseded room part does not confirm replacement pre-step failure (727.256804ms)
+✔ PR #3128 R34 P1-2a: durable suffix Q waits behind partially deliverable D while remaining target receipt is unreadable (652.023793ms)
+✔ PR #3128 R34 P1-2b: cold unreadable or non-persisted room session blocks newer durable Q and preserves original FIFO order after heal (1111.294626ms)
+✔ PR #3128 R34 P2: stop-room-work while DSH llm.prepareCall awaits aborts before user/message is written (263.0036ms)
+✔ PR #3128 R35 P1-1: same-ID retry of durable suffix Q during in-flight partial head D never overtakes D(Third) for disjoint or shared targets (1145.296055ms)
+✔ PR #3128 R35 P1-2: cold room read success with rebuild ledger append EIO blocks newer durable Q across direct and automatic retries (731.616424ms)
+✔ PR #3128 R35 P1-3: mixed cancel EIO (A) and durable cancel (B) in one claimed batch excludes B from transcript/LLM while preserving A and post-stop FIFO order (546.701168ms)
+✔ PR #3128 R36 P1-1: concurrent cold recovery while first native D rebuild append is still unpersisted in memory never supersedes or lets Q overtake D (582.189749ms)
+✔ PR #3128 R36 P1-2: mixed cancel aborts old turn before restore flush so B never enters user/message or LLM even when old turn resumes first or flush returns false (818.84899ms)
+✔ PR #3128 R37 P1-1: fresh Web send Q during cold native D rebuild append stays blocked behind unpersisted D and executes strictly D then Q after heal (646.661506ms)
+✔ PR #3128 R37 P1-2: mixed cancel aborts old turn before cancel-write retry so durably cancelled B cannot enter transcript or LLM during A retry wait (559.39285ms)
+✔ PR #3128 R38 P1-1: fresh Web send Q and external Bot post cannot join or overtake an active cold-reconstructed opener D while D deliver is paused (566.911263ms)
+✔ PR #3128 R38 P1-2: cold restart after pre-stop abort while cancel write is unpersisted recovers uncancelled A (preserving refs/order) and excludes durably cancelled B (974.797961ms)
+✔ PR #3128 R38 P2: fresh post-stop message C arriving during full-cancel-failure retry is never aborted or parked (202.883402ms)
+✔ PR #3128 R39 P1-1: fresh Web or native prompt C arriving during cancelRoomQueues resolveAgent after old turn exits is never cancelled or dropped (890.539597ms)
+✔ PR #3128 R39 P1-2: if restored A fails on second claim before user/message, second cold restart does not falsely confirm A from stale stop-abort (291.803647ms)
+✔ PR #3128 R40 P1-1: cold room stop awaiting readSessionEvidence preserves subsequently confirmed Web & native prompts while still cancelling pre-stop cold pending input (766.419508ms)
+✔ PR #3128 R40 P1-2: stop second scan preserves waiting members of a brand-new post-stop everyone round (253.267086ms)
+✔ PR #3128 R41 P1-1: cold room stop awaiting readSessionEvidence blocks unpaused pre-stop A across queue and steer claims while preserving post-stop C (846.266036ms)
+✔ PR #3128 R41 P1-2: old round stop resuming member resolveAgent after old turn exits never cancels brand-new post-stop round member turn (342.374229ms)
+✔ PR #3128 R42 P1-1: cold cancel failing twice consecutively fails stop explicitly and never writes a late tombstone after A lands in user/message (814.92712ms)
+✔ PR #3128 R42 P1-2: old stop resuming member resolveAgent after new round and turn already ended never kills background job from new round (403.589928ms)
+✔ PR #3128 R42 P1-3: late-completing stop-room-work never re-parks an active group goal already woken by a post-stop Web send (369.994585ms)
+✔ PR #3128 R43 P1-1: late-completing stop-room-work preserves a post-stop goal check nudge already queued in room inbox so admin receives it once (355.885271ms)
+✔ PR #3128 R43 P1-2: old stop resuming after newer round closes pre-stop direct secret card A while keeping post-stop direct secret card C actionable on live and cold disk (360.094732ms)
+✔ PR #3128 R43 P2-1: old stop resuming after newer round clears queued real tool-jobs notice for pre-stop job A while preserving post-stop job C notice (443.411532ms)
+✔ PR #3128 R44 P1: pre-stop goal-control resume paused across rt.save() never borrows post-stop stopGen or wakes admin after stop succeeds (337.466734ms)
+✔ PR #3128 R45 P1 (durable-immediate-cut): stop-room-work flushes cancelled room goal resume before ACK so immediate cold restart + goal reactivation cannot revive it, and fails explicitly if flush returns false (409.209394ms)
+✔ PR #3128 R45 P1 (flush-returns-false): stop-room-work flushes cancelled room goal resume before ACK so immediate cold restart + goal reactivation cannot revive it, and fails explicitly if flush returns false (156.066757ms)
+✔ PR #3128 R46 P1-1 (eio-retry): stop retry after JSONL EIO or false flush and overlapping stop during hung room flush wait for durable inbox removal before ACK (489.345815ms)
+✔ PR #3128 R46 P1-1 (false-retry): stop retry after JSONL EIO or false flush and overlapping stop during hung room flush wait for durable inbox removal before ACK (441.918566ms)
+✔ PR #3128 R46 P1-1 (overlap-hang): stop retry after JSONL EIO or false flush and overlapping stop during hung room flush wait for durable inbox removal before ACK (664.225409ms)
+✔ PR #3128 R46 P1-2 (state-eio-retry): goal park durability tracks unconfirmed state.json saves across stop retry, overlapping stop, direct member stop, and post-stop user wake (376.645327ms)
+✔ PR #3128 R46 P1-2 (state-overlap-hang): goal park durability tracks unconfirmed state.json saves across stop retry, overlapping stop, direct member stop, and post-stop user wake (541.081244ms)
+✔ PR #3128 R46 P1-2 (direct-member-eio-retry): goal park durability tracks unconfirmed state.json saves across stop retry, overlapping stop, direct member stop, and post-stop user wake (348.976573ms)
+✔ PR #3128 R46 P1-2 (late-stop-never-reparks): goal park durability tracks unconfirmed state.json saves across stop retry, overlapping stop, direct member stop, and post-stop user wake (345.030974ms)
+✔ PR #3128 R47 P1 (room-stop-hang): active member native cancel marks inbox dirty so room/member stop, retry, and overlap flush cleared tool-jobs notices before ACK (537.848415ms)
+✔ PR #3128 R47 P1 (member-stop-hang): active member native cancel marks inbox dirty so room/member stop, retry, and overlap flush cleared tool-jobs notices before ACK (481.857837ms)
+✔ PR #3128 R47 P1 (room-stop-eio-retry): active member native cancel marks inbox dirty so room/member stop, retry, and overlap flush cleared tool-jobs notices before ACK (353.751001ms)
+✔ PR #3128 R47 P1 (member-stop-overlap): active member native cancel marks inbox dirty so room/member stop, retry, and overlap flush cleared tool-jobs notices before ACK (637.588878ms)
+✔ PR #3128 R47 P2: synchronous throws from sessions.flush and rt.save preserve original error without TDZ ReferenceError and recover on retry (1.653129ms)
+✔ PR #3128 R48 P1-1: whole-agent stopAgent freezes turn identities, cancels all sessions before waiting on flushes, preserves post-stop queued input, and isolates flush EIO across sessions (132.207107ms)
+✔ PR #3128 R48 P1-2 (overlap-hang): repeated stop-chat when only a subagent is running waits for hung subagent flush and retries failed subagent EIO before returning (305.918085ms)
+✔ PR #3128 R48 P1-2 (eio-retry): repeated stop-chat when only a subagent is running waits for hung subagent flush and retries failed subagent EIO before returning (125.895769ms)
+✔ PR #3128 R49 P1: old stop-chat waiting on old subagent flush never deletes a post-stop new subagent settlement notice in parent inbox (244.105042ms)
+✔ PR #3128 R50 P2-1: stopSubagents synchronously removes pre-stop subagent-settled notices from parent inbox BEFORE child JSONL flush so a post-stop DM turn never claims them (181.893722ms)
+ℹ tests 281
+ℹ pass 281
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Previous preview vs rebuild / group-cu/runtime.txt
+resources/app/src/notebook.py: OK
+resources/app/src/workspace.py: OK
+resources/app/src/hive-local.mjs: OK
+resources/app/src/screen.py: OK
+resources/app/node_modules/ds-bot/src/host/computer/catalog.js: OK
+resources/app/hive-engine.json: OK
+resources/app/ui/dist/index.html: OK
+resources/app/ui/dist/assets/index-CWN7nxBa.js: OK
+resources/app/ui/dist/assets/member-status-BCbAQFBr.js: OK
+resources/app/ui/dist/assets/composer-menus-CQhUO1Yz.js: OK
+090806053cb54c561172b0e8399c01e6145cb548797eba5f404328445081a9f4  resources/app/node_modules/ds-bot/src/host/groups.js
+npm dist-tags and repository checks (engine03_test uses a two-package fixture)
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.067s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.226537
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 4.46s

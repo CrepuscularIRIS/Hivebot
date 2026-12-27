@@ -1,0 +1,3 @@
+公开操作	本机行为	证据	待核
+memory.suggestions	隐私 Bot 的 DSH 私聊提议、去重、限额、独立队列、重启保留	main.txt	多账户发起人与审核人权限、远端推送和多端同步
+memory.reviewSuggestion	编辑后批准、原文批准、拒绝、并发冲突、失败恢复	main.txt	多人审核锁、跨空间成员隔离、文档上限与长条目

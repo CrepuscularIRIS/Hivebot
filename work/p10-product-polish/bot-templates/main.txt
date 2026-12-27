@@ -1,0 +1,35 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+Reviewed [('Morning briefing', 'morning-briefing'), ('Inbox triage', 'inbox-triage'), ('PR reviewer', 'pr-review'), ('Topic watch', 'topic-watch')]
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+CU left 631 86 ✅ Clicked at (631.0, 86.0) × 1 (delivery_mode=foreground).
+CU left 794 183 ✅ Clicked at (794.0, 183.0) × 1 (delivery_mode=foreground).
+CU left 794 270 ✅ Clicked at (794.0, 270.0) × 1 (delivery_mode=foreground).
+CU left 950 140 ✅ Clicked at (950.0, 140.0) × 1 (delivery_mode=foreground).
+CU left 979 783 ✅ Clicked at (979.0, 783.0) × 1 (delivery_mode=foreground).
+PASS Dawn + skill + paused 30 7 * * 1-5
+PASS no introductory DSH request for a newly created template member
+DSH instructions True catalog True
+DSH skill content True
+PASS native DSH catalog, instructions and full skill result
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+CU left 631 86 ✅ Clicked at (631.0, 86.0) × 1 (delivery_mode=foreground).
+CU left 794 183 ✅ Clicked at (794.0, 183.0) × 1 (delivery_mode=foreground).
+CU left 970 140 ✅ Clicked at (970.0, 140.0) × 1 (delivery_mode=foreground).
+PASS Dawn + skill + paused 30 7 * * 1-5
+PASS Open reuses existing bot and paused task
+PASS no introductory DSH request for a newly created template member
+PASS Dawn + skill + paused 30 7 * * 1-5
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 514 ✅ Clicked at (265.0, 514.0) × 1 (delivery_mode=foreground).
+CU left 1046 406 ✅ Clicked at (1046.0, 406.0) × 1 (delivery_mode=foreground).
+CU left 1052 714 ✅ Clicked at (1052.0, 714.0) × 1 (delivery_mode=foreground).
+CU left 1052 714 ✅ Clicked at (1052.0, 714.0) × 1 (delivery_mode=foreground).
+PASS intentional resume hands off exactly once to live DSH, paused again
+CU left 233 30 ✅ Clicked at (233.0, 30.0) × 1 (delivery_mode=foreground).
+CU left 603 77 ✅ Clicked at (603.0, 77.0) × 1 (delivery_mode=foreground).
+PASS #145 opens team and native paused task without template picker

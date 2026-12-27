@@ -1,0 +1,31 @@
+✔ palette respects local profile, read-only mode and desktop capabilities (1.95898ms)
+✔ only unmodified Ctrl or Command + 1–9 targets an existing filtered bot (0.318256ms)
+✔ move in the guest only while held and focused (1.25424ms)
+✔ explicit exit, annotation dismissal, and reserved shortcuts stay with host (0.226968ms)
+✔ only distinct authenticated local displays are selected (1.621779ms)
+✔ no action in a regular desktop session (0.312323ms)
+✔ passive frames cannot refresh a lease. Input refreshes it, release is immediate (0.261098ms)
+✔ snooze expires, archive persists, pending requests override both (0.631637ms)
+✔ window ownership, release on navigation and isolated local preferences (21.633008ms)
+✔ startup, stopped, configuration errors and manual operations keep native failure flow (0.798564ms)
+✔ one restart per minute even after a manual retry, independently per app (0.170761ms)
+✔ origins only, HTTP permitted on loopback only (1.022929ms)
+✔ task events, ID changes, no callback secrets or extra inputs (35.183574ms)
+✔ no arbitrary routes, redirects, unlisted bots or cross-window calls (8.364513ms)
+✔ key removed on reconnect failure, reload, disconnect and close (10.979232ms)
+✔ board flags paused and blocked work, excludes history and preserves source order (0.304938ms)
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 161.707391
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save

@@ -1,0 +1,173 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 11 invalid configurations rejected without sending input
+PASS local search, pinned curated skill, opt-in GitHub, failed catalog retry, origin restrictions
+PASS expiry, team change, stale library, digest, forged parts, version, conflict, rollback and retry
+PASS partial change, pack and Bot references, failed delete rollback and confirmed removal
+PASS installed dispatcher denies phone and embedded page
+PASS actual call identity, conversation, user turn, stale decision, duplicate copies, disk rollback
+PASS connected vs dismissed, reopen after removal, busy chat skip, bound follow-up and no replay after revoke
+PASS desktop probe guards, bounded listing, redaction, token expiry, Bot scope, stale revision and pack refusal
+PASS change during probe, failed close, offline revoke and previously registered handle blocked
+PASS Rakazo offline selection and removal
+PASS installed dispatcher denies phone and embedded page
+PASS pinned proposal limits, duplicate at capacity, edited approval, reject, failed write, stale decision, secret and caller isolation
+PASS installed dispatcher denies phone and embedded page
+PASS native writer serializes parallel proposals and reviews, interruption after MEMORY.md recovered both files on next host
+PASS scoped current Markdown, literal text, secret refusal, exact revision, ambiguous and masked entries refused
+PASS strict scope, whitelisted payloads, locked group, disabled memory, asleep, read-only and lost lease
+PASS installed memory channel denies phones and embedded pages
+PASS ordered gestures, input protection, checkpoint restore, failed final save, idempotent stop and safe test
+PASS explicit saved invocation, no substring or cross-bot match, stale revision, privacy scope, undo and remove
+PASS snapshot discard, idle timeout and absolute 10 minute expiry independent of fresh input
+PASS installed channel denies phones and embedded pages
+PASS five sources, Markdown and archive parsing, malformed and oversized input refused
+PASS explicit groups, secrets, traversal, opt-in files, stale and forged selection, disk rollback and retry
+PASS ZIP and repeated preview, name and skill conflicts, change after commit rejected
+PASS two paused tasks, edit and remove only the target
+PASS desktop prompt, phone and embedded page denied for all import actions
+PASS four pinned templates and Chinese translations, stale preview, skill collision, disk rollback, concurrent create, archive/reuse
+PASS DSH evaluates combined inbox schedule at 08:00 and 15:00 on Monday
+PASS paused ownership, invalid cron, stale edit, explicit start, DSH rejection, lost reply and failed acknowledgement without duplicate, delete
+PASS installed desktop lists templates, phone and embedded page cannot list or create
+PASS pinned Rakazo open-work preview and parked tail
+PASS user completion survives cancelled turn, acknowledged only after success, reopening clears stale notice
+PASS revocation during pending approval prevents late write
+PASS schema, storage rollback, stale edits, ownership, group exclusion, approvals, four tools, escaped 4096-byte prompt, 20 status/JSON cycles, private switch, archive, read-only, revocation
+PASS user completion survives cancelled turn, acknowledged only after success, reopening clears stale notice
+PASS revocation during pending approval prevents late write
+PASS schema, storage rollback, stale edits, ownership, group exclusion, approvals, four tools, escaped 4096-byte prompt, 20 status/JSON cycles, private switch, archive, read-only, revocation
+PASS installed dispatcher desktop list, read-only, phone, embedded page and non-desktop controls
+PASS pinned Rakazo Unicode search, descriptions, calendar week, today and type
+PASS scoped snapshots, dedup, restore, stale writes, archived bots/groups, read-only, lease loss, private, file race, size, atomic delete, symlink
+PASS scoped snapshots, dedup, restore, stale writes, archived bots/groups, read-only, lease loss, private, file race, size, atomic delete, symlink
+PASS installed artifact dispatcher: phone, page, non-desktop and read-only refused
+PASS staged save rollback, native change during commit, missing result, duplicate admission, read-only and group ownership
+PASS pinned Exact boardSources with local transport, legacy archive, labels, comments, seven client operations [
+  'tickets/list',
+  'tickets/get',
+  'tickets/comments',
+  'tickets/create',
+  'tickets/move',
+  'tickets/update',
+  'tickets/comment'
+]
+PASS Pstack assignment, title and status guards, no second wakeup
+PASS installed DS-Bot channel rejects phone, page, read-only and non-desktop requests
+PASS 20 adapter rounds with installed group_task and in-memory JSON reload, alternating owner, stale edits and duplicate delivery refused
+PASS trusted origin and space link, label mapping, protected requests, secret decline, invalid choices
+PASS isolated session, header scope, concurrent submit, redaction, ambiguous write, stale token and navigation cleanup
+PASS pinned activity opt-in, 6 live rows, durations, 2048 repeated reads, no argument or response content
+PASS pending, open, settled, failed, stopped and unknown turns, duplicate IDs, code children, delivery and session separation
+PASS open card versus closed turn, stale form and different session
+PASS unrecognized error redaction, partial history with unavailable timings, truncated turn and text-only message
+PASS Rakazo canRetryRun, recovery vs retry, seen history 100 entries, unrelated preferences and unavailable storage
+PASS installed dispatcher: only current local failure, owner, session, busy, read-only, question, form, stale and non-user cases
+PASS two concurrent calls one delivery and receipt, duplicate refused, group sequence before and during delivery, retry after storage failure
+PASS pinned Rakazo picker and avatar file names, 100 rosters, exhausted palette, photo exclusion and shuffle
+PASS pinned Rakazo selection and toggle, empty other, mixed choices, wrong IDs, stale labels and disallowed text
+PASS installed dispatcher, read-only, cross-session and delayed requests refused, one queued reply and one closed view
+PASS trustedLinkSites list, trust, remove, sorted, duplicate, shared suffix and profile isolation
+PASS exact destination, HTTP(S) sites only, IDN, IPv4/IPv6, corrupt and unavailable storage
+PASS Rakazo 12-row fixture, sort cycle, switch, schema and streamed row keys
+PASS duplicate titles and rows, RTL, text alternatives, numeric, natural and blank ordering
+PASS spreadsheet quoting, formula protection in headers and rows, TSV single-line cells
+PASS chart catalog 20 examples, nested + mark limits, CSP, inert embedded data, offline viewer
+PASS actual validation, blocked import, no activation in reply snapshots, no public share or direct shell access
+PASS new version retained reader state, old version read-only, bot cannot access values, concurrent merge and lease checks
+PASS restart, 100 key and 64 KiB limits with oldest untouched eviction, deletion cascade
+PASS actual opening/closing markers, quote offsets, prose vs ASCII drawing and mixed directions
+PASS pinned SVG sizing, title and strict config for both modes
+PASS opaque loopback frame only, host/path/destination checks, immutable script and file hashes, notices
+PASS original Rakazo composer matching, duplicate titles and schedules [ 'Every Monday at 9:00 AM (Lead)', 'Every Monday at 9:00 AM (Nova)' ]
+PASS pinned send plan: chip only, repeated chip plus text, attachment only
+PASS previous version reopens profile after mention batch
+PASS two bots in one batch, concurrent duplicate and cold replay, real SQLite, recording scheduler
+PASS pinned local midnight, 15 minutes, just below threshold and invalid time
+PASS existing, prepended, live, committed and later responses with native top padding
+PASS simultaneous prepend and append, partial native adjustment, identity scoped to session, consumed anchor and virtual fallback
+PASS upstream peerConversations and loadPeerHistory with DS-Bot shaped records, newest peer first, private preview suppressed, 91 in order across three pages
+PASS upstream abort and page deadline reject stalled reads
+PASS installed peer-history dispatcher rejects phone and page requests for all three reads
+PASS pinned Rakazo group rule, 15 active/archive combinations, private member, duplicate names and DS-Bot length
+PASS installed browser wrapper preserves private permit and cleans up only after successful deletion
+PASS installed lifecycle channel: desktop allowed, phone, page, non-desktop, read-only and duplicate registration refused
+PASS installed dispatcher: phone, page, non-desktop, read-only rejected; desktop reached service
+PASS instruction route reserved against duplicate registration
+PASS pinned upstream profile patches, surrogate boundary, limits, replacement and redacted line diff
+PASS Rakazo composer model picker defaults off and requires explicit on
+PASS pinned Rakazo activity preference: off unless explicitly on
+PASS installed DS stopSubagent with service doubles: child only; parent, wrong claim, missing and orphan refused
+PASS upstream helper card, direct scope, latest turn, activity, output, stop vs failure, no private blocks
+PASS pinned egress check with stub DNS and GET, no credentials, private resolution and oversized body refused
+PASS pinned HTTPS, photo filtering, order, stock, hotel, prompt quoting, product limits
+PASS Chinese purchase, booking and restock draft text, ordered item not purchasable
+PASS 14 days, 50 items, visible source, cart isolation, stale selection, pending question and one group recipient
+PASS review makes no network calls, exact target, cadence, consent and expiry
+PASS DNS with private answer refused, 408/429/503 retry, redirects restricted, shared tenants separated, JSON and 1 MB limits
+PASS tracked JSON ignores unrelated updates, 503 retry preserves baseline, one receipt, paused silence, restart quiet
+PASS invalid JSON paused, confirmed stock reconfiguration, third unknown paused, unavailable to unknown to available fires once
+PASS second restock re-armed, uncertain delivery halted both checks, no raw body in storage
+PASS chart catalog 20 examples, nested + mark limits, CSP, inert embedded data, offline viewer
+PASS original PDF.js 6.5.438 module, worker and license
+PASS attachment MIME, previews, playback rate, shared updates and cleanup
+PASS pinned attachment contract, MP4 only, playback export
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.4.0-rc.1",
+  "alpha": "0.4.0-alpha.3"
+}
+113 TypeScript sources, 326 entries, 491 direct calls, 4 branched
+inbox RPCs traced 46 including group RPCs 10
+page RPCs traced 30
+collection RPCs traced 10
+calendar RPCs traced 4
+routine RPCs traced 11
+chat link RPCs traced 4 including one preference field
+question RPCs tracked 4 including external conversations
+new-bot RPCs tracked 4
+failed-run RPCs tracked 2
+tool-steps RPCs tracked 3
+plugin-market RPCs tracked 10
+tool-approval RPCs tracked 6
+tool-servers RPCs tracked 39
+memory-review RPCs tracked 2
+memory RPCs tracked 13
+teach-skills RPCs tracked 19
+agent-import RPCs tracked 5
+bot-templates RPCs tracked 8
+open-work RPCs tracked 4
+artifacts RPCs tracked 9
+team-asks RPCs tracked 2
+Exact client paths 326 including additional board operations 7
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.020s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 148
+ℹ suites 0
+ℹ pass 148
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 443.418452
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.47s

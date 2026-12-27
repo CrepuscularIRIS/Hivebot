@@ -1,0 +1,39 @@
+"""Bind a separate, opt-in Rakazo session only to the DS-Bot main window."""
+from pathlib import Path
+import shutil
+
+HERE = Path(__file__).resolve().parent
+
+
+def apply(client, change):
+    shutil.copy(HERE / 'team-asks.js', client)
+    with (client.parents[2] / 'app/ui/src/app.css').open('a') as styles:
+        styles.write('\n' + (HERE / 'team-asks.css').read_text())
+    change(client / 'questions.js',
+           ("function QuestionView({", "export function QuestionView({"),
+           ("      { key: 'skip', label: t('Skip'), variant: 'secondary', disabled: busy, onClick: onDismiss },",
+            "      ...(onDismiss ? [{ key: 'skip', label: t('Skip'), variant: 'secondary', disabled: busy, onClick: onDismiss }] : []),"))
+    change(client / 'settings.js',
+           ("import { ChatLinkSettings }", """import { TeamQuestionsSetting } from './team-asks.js'
+import { ChatLinkSettings }"""),
+           ("      globalThis.dsBotApp?.localDesk ? h(ChatLinkSettings,", """      globalThis.dsBotApp?.teamQuestions ? h(TeamQuestionsSetting, { readOnly }) : null,
+      globalThis.dsBotApp?.localDesk ? h(ChatLinkSettings,"""))
+
+
+def install(src, change):
+    target = src / 'team-session.mjs'
+    if target.exists() or target.is_symlink():
+        raise ValueError('Unexpected team session module')
+    shutil.copy(HERE / target.name, target)
+    change(src / 'main.mjs',
+           ("  ipcMain.handle('hive:local',", """  ipcMain.handle('hive:team-questions', async (event,req) => {
+    assertWindow(event)
+    if (!displayEnv(process.env)) return { error:'disabled' }
+    const { dispatchTeam } = await import('./team-session.mjs')
+    assertWindow(event)
+    return dispatchTeam(event.sender, req, session)
+  })
+  ipcMain.handle('hive:local',"""))
+    change(src / 'preload.cjs',
+           ("? { localDesk: request =>", """? { teamQuestions: req => ipcRenderer.invoke('hive:team-questions',req),
+          localDesk: request =>"""))

@@ -1,0 +1,74 @@
+2026-12-26 Ubuntu 24.04.5 x64 Z790 EAGLE AX / i9-14900K
+DS-Bot 0.4.15 + DSH 0.3.0-rc.5 / Node 24.24.0 / @trycua/cua-driver 0.28.0
+build.py --engine03: host then tool test totals and production checks
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.065038ms) # SKIP
+ℹ tests 168
+ℹ pass 167
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 226
+ℹ pass 226
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Loopback output before trimming trailing blank lines
+babc4d45f580ffcfb168e1c17a9ef5b782da634266eea61930d5ebbc586d5c6a  result.md
+Real native CU on outer display — first-run and keyboard
+PASS first (Explore Hive Desk)
+PASS opened (Dedicated Linux desktop)
+PASS locked (view only)
+PASS back (Explore Hive Desk)
+PASS settings (Providers|Add a provider)
+PASS Chief → view-only desktop → back → original provider settings
+PASS ready (Dedicated Linux desktop)
+PASS only the dated task persisted [{'title': 'check', 'date': '2027-01-05', 'state': 0}]
+PASS focus draft [960, 0, 0]
+PASS focus tab [0, 960, 0]
+PASS focus reverse [960, 0, 0]
+PASS focus warning [960, 0, 0]
+PASS focus new [960, 0, 0]
+PASS focus due [0, 960, 0]
+PASS focus save [0, 0, 541]
+PASS unsaved warning, inner dismissal, dated task, release and locked click
+npm dist-tags, ledger, engine03_test.py (incl. synthetic 2-package fixture), node test, local_test.py, check_appearance.py, docs
+{
+  "latest": "0.3.0-rc.5",
+  "next": "0.3.0-rc.5",
+  "alpha": "0.4.0-alpha.2"
+}
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e
+.....
+----------------------------------------------------------------------
+Ran 5 tests in 0.021s
+
+OK
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+DSH verified: 2 packages at 0.3.0-rc.5
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-cua-macos
+DSH omitted from Linux production: node_modules/@deepseek-ai/dsh-agent-loop-testkit
+Pstack v1: preserved verified flow, goals and task bindings only
+ℹ tests 16
+ℹ suites 0
+ℹ pass 16
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 222.181957
+..
+----------------------------------------------------------------------
+Ran 2 tests in 0.000s
+
+OK
+PASS 8 theme, language and motion combinations × board / notes / calendar and editor
+PASS editor tab order, draft guard, invalid date, cancel, save
+..........................................                               [100%]
+42 passed in 2.82s

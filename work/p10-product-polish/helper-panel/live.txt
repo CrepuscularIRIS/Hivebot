@@ -1,0 +1,26 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+Can I mention sandbox-3 or stopped without triggering controls? images [] skipped 0 amber headers 0 blue headers 0
+PASS real host refuses unknown child. Plain DM text gives no controls.
+Seeded isolated copy of completed test conversation as a child while app closed
+Seeded one local file and its delivery event in the offline fixture
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 555 349 ✅ Clicked at (555.0, 349.0) × 1 (delivery_mode=foreground).
+CU left 1109 239 ✅ Clicked at (1109.0, 239.0) × 1 (delivery_mode=foreground).
+PASS saved deliverable located in the matching child transcript
+Local model received continuation
+PASS same request retry acknowledged in the child
+CU left 324 81 ✅ Clicked at (324.0, 81.0) × 1 (delivery_mode=foreground).
+CU left 536 392 ✅ Clicked at (536.0, 392.0) × 1 (delivery_mode=foreground).
+CU left 789 392 ✅ Clicked at (789.0, 392.0) × 1 (delivery_mode=foreground).
+Loopback streaming connection closed before completion
+CU left 555 407 ✅ Clicked at (555.0, 407.0) × 1 (delivery_mode=foreground).
+Continue parent after cancellation images [] skipped 0 amber headers 0 blue headers 0
+PASS real child stream interrupted via parent control, aborted confirmed and parent continues
+CU left 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 555 537 ✅ Clicked at (555.0, 537.0) × 1 (delivery_mode=foreground).
+CU left 996 187 ✅ Clicked at (996.0, 187.0) × 1 (delivery_mode=foreground).
+PASS cold restart keeps stopped, parent follow-up and exactly one child input

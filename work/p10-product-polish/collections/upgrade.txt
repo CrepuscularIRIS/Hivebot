@@ -1,0 +1,1 @@
+PASS installed Page Kit -> Collections -> Page Kit -> Collections, previous page editable, records intact, old grant rejected

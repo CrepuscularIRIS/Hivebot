@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+CU left 439 281 ✅ Clicked at (439.0, 281.0) × 1 (delivery_mode=foreground).
+PASS short numeric header on one line with active sort
+PASS asc, desc, reset, asc, desc, blank last, linked headers and code remain attached
+CU left 1037 245 ✅ Clicked at (1037.0, 245.0) × 1 (delivery_mode=foreground).
+PASS actual private X clipboard TSV in displayed order
+CU left 1067 245 ✅ Clicked at (1067.0, 245.0) × 1 (delivery_mode=foreground).
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 1320}
+focus after Escape <button type="button" class="bt-icon-btn" title="Expand table" aria-label="Expand table"><svg width="15" heigh
+PASS Escape returns focus to native expand control
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 620}
+layout {'cell': 0, 'wrap': 0, 'whiteSpace': 'normal', 'chat': 0, 'viewport': 620}
+focus after backdrop <button type="button" class="bt-icon-btn" title="Expand table" aria-label="Expand table"><svg width="15" heigh
+PASS narrow dark backdrop dismissal restores focus
+PASS second table RTL, code fence and math
+PASS restart restored original order, two tables and one result

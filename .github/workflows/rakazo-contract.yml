@@ -1,0 +1,372 @@
+name: Hivebot Rakazo contract
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  adapter:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: python work/p10-product-polish/comparison/verify.py
+      - run: python integrations/rakazo/engine03_test.py
+      - run: node --check integrations/rakazo/engine03/smoke.mjs
+      - run: node --check work/p10-product-polish/local/cu.mjs
+      - run: node --check work/p10-product-polish/group-cu/compare.mjs
+      - run: node --check work/p10-product-polish/inbox/action.mjs
+      - run: node --check work/p10-product-polish/inbox/compare.mjs
+      - run: node --check integrations/rakazo/hive-inbox.js
+      - run: node --test integrations/rakazo/inbox.test.mjs
+      - run: node --test integrations/rakazo/sidebar-groups.test.mjs
+      - run: node --test integrations/rakazo/roster.test.mjs
+      - run: node --test integrations/rakazo/message-pins.test.mjs
+      - run: node --test integrations/rakazo/pages.test.mjs integrations/rakazo/chat-pages.test.mjs
+      - run: node --test integrations/rakazo/page-ask.test.mjs
+      - run: node --check integrations/rakazo/kit/bundle.mjs
+      - run: node --check integrations/rakazo/page-kit.mjs
+      - run: node --check integrations/rakazo/collections.mjs
+      - run: node --check integrations/rakazo/collection-calendar.mjs
+      - run: node --test integrations/rakazo/routines.test.mjs integrations/rakazo/routine-runs.test.mjs
+      - run: node --check work/p10-product-polish/routine-runs/verify.mjs
+      - run: node --check work/p10-product-polish/routine-runs/compare.mjs
+      - run: python -m py_compile work/p10-product-polish/routine-runs/replay.py work/p10-product-polish/routine-runs/missed.py
+      - run: node --check integrations/rakazo/routine-ui.js
+      - run: node --check work/p10-product-polish/routines/verify.mjs
+      - run: node --check work/p10-product-polish/routines/compare.mjs
+      - run: python -m py_compile integrations/rakazo/routines_patch.py work/p10-product-polish/routines/replay.py work/p10-product-polish/routines/upgrade.py
+      - run: node --check integrations/rakazo/calendar-ui.js
+      - run: node --check work/p10-product-polish/collection-calendar/compare.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/verify.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/upgrade.mjs
+      - run: node --check work/p10-product-polish/collection-calendar/reference.mjs
+      - run: python -m py_compile work/p10-product-polish/collection-calendar/replay.py work/p10-product-polish/collection-calendar/reference.py
+      - run: node --check integrations/rakazo/record-links.mjs
+      - run: node --check integrations/rakazo/record-details.js
+      - run: node --check work/p10-product-polish/record-links/verify.mjs
+      - run: node --check work/p10-product-polish/record-links/compare.mjs
+      - run: node --check work/p10-product-polish/record-links/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/record-links/replay.py
+      - run: node --check integrations/rakazo/collections-ui.js
+      - run: node --check work/p10-product-polish/collections/verify.mjs
+      - run: node --check work/p10-product-polish/collections/compare.mjs
+      - run: node --check work/p10-product-polish/collections/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/collections/replay.py work/p10-product-polish/collections/reference.py
+      - run: node --check integrations/rakazo/lifecycle-dialog.js
+      - run: node --check integrations/rakazo/lifecycle-state.mjs
+      - run: python -m py_compile integrations/rakazo/transcript.py work/p10-product-polish/transcript/desktop.py work/p10-product-polish/transcript/scrollback.py
+      - run: node --check integrations/rakazo/transcript.mjs
+      - run: node --check integrations/rakazo/chat-tables.js
+      - run: node --check integrations/rakazo/chat-diagrams.js
+      - run: node --test integrations/rakazo/ask-policy.test.mjs
+      - run: bash -n work/p10-product-polish/new-bot/native.sh
+      - run: node --check integrations/rakazo/teach-ui.js
+      - run: node --check integrations/rakazo/phone-access.js
+      - run: node work/p10-product-polish/phone-pairing/verify.mjs
+      - name: Check out pinned DS-Bot phone modules
+        uses: actions/checkout@v4
+        with:
+          repository: Fei-Craft/DS-Bot
+          ref: e818174f1d48b06150989ee21239c2ed5bf05e66
+          path: .phone-base
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /ds-bot/package.json
+            /ds-bot/link.js
+            /ds-bot/src/client/phone-page.js
+            /ds-bot/src/host/remote.js
+            /ds-bot/src/host/phone*.js
+            /ds-bot/src/host/files.js
+            /ds-bot/src/shared/*.js
+            /mobile/src/team/pair-input.ts
+      - name: Pair and revoke a DS-Bot phone peer over loopback
+        run: python -X utf8 -B work/p10-product-polish/phone-pairing/host_test.py .phone-base
+      - run: node --check work/p10-product-polish/phone-pairing/peer.mjs
+      - run: node --check work/p10-product-polish/phone-pairing/proxy.mjs
+      - run: bash -n work/p10-product-polish/phone-pairing/lab.sh
+      - run: python -m py_compile integrations/rakazo/phone_pairing.py work/p10-product-polish/phone-pairing/replay.py
+      - run: node --check integrations/rakazo/local-server.js
+      - run: node work/p10-product-polish/local-server/verify.mjs
+      - run: python -m py_compile integrations/rakazo/local_server.py work/p10-product-polish/local-server/replay.py
+      - run: node --check work/p10-product-polish/skill-directory/verify.mjs
+      - run: node work/p10-product-polish/skill-directory/resources.mjs integrations/rakazo
+      - run: python -m py_compile work/p10-product-polish/skill-directory/replay.py
+      - run: node --check integrations/rakazo/plugin-market.js
+      - run: node --check integrations/rakazo/plugin-market.mjs
+      - run: node --check work/p10-product-polish/plugin-market/verify.mjs
+      - run: node --check work/p10-product-polish/plugin-market/public.mjs
+      - run: python -m py_compile integrations/rakazo/plugin_market.py work/p10-product-polish/plugin-market/replay.py
+      - run: node --check integrations/rakazo/tool-approval.js
+      - run: node work/p10-product-polish/tool-approval/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/tool-approval/replay.py
+      - run: node --check integrations/rakazo/tool-server.js
+      - run: node work/p10-product-polish/tool-servers/verify.mjs
+      - run: python -m py_compile integrations/rakazo/tool_access.py work/p10-product-polish/tool-servers/demo.py work/p10-product-polish/tool-servers/replay.py
+      - run: node --check integrations/rakazo/review-list.js
+      - run: node --check integrations/rakazo/review-notes.mjs
+      - run: node --check work/p10-product-polish/memory-review/verify.mjs
+      - run: python -m py_compile integrations/rakazo/review_notes.py work/p10-product-polish/memory-review/replay.py
+      - run: node --check integrations/rakazo/memory-tools.js
+      - run: node work/p10-product-polish/memory/verify.mjs
+      - run: python -m py_compile integrations/rakazo/memory_notes.py work/p10-product-polish/memory/replay.py
+      - run: node --check integrations/rakazo/teach-skills.mjs
+      - run: python -m py_compile integrations/rakazo/teach_skills.py work/p10-product-polish/teach-skills/replay.py
+      - run: node --check work/p10-product-polish/teach-skills/verify.mjs
+      - run: node --check integrations/rakazo/import-picker.js
+      - run: node --check integrations/rakazo/agent-import.mjs
+      - run: python -m py_compile integrations/rakazo/agent_import.py work/p10-product-polish/agent-import/replay.py
+      - run: node --check integrations/rakazo/template-picker.js
+      - run: node --check integrations/rakazo/bot-templates.mjs
+      - run: node --check work/p10-product-polish/bot-templates/verify.mjs
+      - run: python -m py_compile integrations/rakazo/bot_templates.py work/p10-product-polish/bot-templates/replay.py
+      - run: node --check integrations/rakazo/open-work.js
+      - run: node --check integrations/rakazo/open-work.mjs
+      - run: node --check work/p10-product-polish/open-work/verify.mjs
+      - run: python -m py_compile integrations/rakazo/open_work.py work/p10-product-polish/open-work/replay.py
+      - run: node --check integrations/rakazo/artifacts.js
+      - run: node --check integrations/rakazo/artifact-store.mjs
+      - run: node work/p10-product-polish/artifacts/verify.mjs --store
+      - run: python -m py_compile integrations/rakazo/artifacts.py work/p10-product-polish/artifacts/replay.py
+      - run: node --check integrations/rakazo/tickets.js
+      - run: node --check integrations/rakazo/ticket-store.mjs
+      - run: node --check work/p10-product-polish/tickets/verify.mjs
+      - run: node --check work/p10-product-polish/tickets/exact.mjs
+      - run: python -m py_compile integrations/rakazo/tickets.py work/p10-product-polish/tickets/replay.py
+      - run: node --check integrations/rakazo/team-asks.js
+      - run: node --check integrations/rakazo/team-session.mjs
+      - run: node --check work/p10-product-polish/team-asks/verify.mjs
+      - run: node --check work/p10-product-polish/team-asks/server.mjs
+      - run: python -m py_compile integrations/rakazo/team_asks.py work/p10-product-polish/team-asks/replay.py
+      - run: node --check integrations/rakazo/tool-steps.js
+      - run: node --check integrations/rakazo/tool-trace.mjs
+      - run: node --check work/p10-product-polish/tool-steps/verify.mjs
+      - run: node --check work/p10-product-polish/tool-steps/reference.mjs
+      - run: python -m py_compile integrations/rakazo/tool_steps.py work/p10-product-polish/tool-steps/replay.py work/p10-product-polish/tool-steps/reference.py
+      - run: node --check integrations/rakazo/run-retry.mjs
+      - run: node --check integrations/rakazo/failure-notice.js
+      - run: node --check work/p10-product-polish/failed-run/verify.mjs
+      - run: node --check work/p10-product-polish/failed-run/host.mjs
+      - run: python -m py_compile integrations/rakazo/run_retry.py work/p10-product-polish/failed-run/replay.py
+      - run: node --check integrations/rakazo/bot-preview.js
+      - run: node --check integrations/rakazo/new-bot-look.mjs
+      - run: node --check work/p10-product-polish/new-bot/verify.mjs
+      - run: python -m py_compile integrations/rakazo/new_bot.py work/p10-product-polish/new-bot/replay.py
+      - run: node --check integrations/rakazo/ask-choices.js
+      - run: node --check work/p10-product-polish/chat-asks/host.mjs
+      - run: node --check work/p10-product-polish/chat-asks/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_asks.py work/p10-product-polish/chat-asks/replay.py work/p10-product-polish/chat-asks/approvals.py
+      - run: node --check integrations/rakazo/chat-links.js
+      - run: node --check integrations/rakazo/link-policy.mjs
+      - run: node --check work/p10-product-polish/chat-links/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_links.py work/p10-product-polish/chat-links/replay.py
+      - run: node --check integrations/rakazo/kit/diagram-bundle.mjs
+      - run: node --check work/p10-product-polish/chat-diagrams/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_diagrams.py work/p10-product-polish/chat-diagrams/replay.py
+      - run: node --check work/p10-product-polish/chat-tables/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_tables.py work/p10-product-polish/chat-tables/desktop.py
+      - run: node --test integrations/rakazo/peer-history.test.mjs
+      - run: node --check integrations/rakazo/peer-chat.js
+      - run: python -m py_compile integrations/rakazo/peer_chat.py work/p10-product-polish/peer-chat/desktop.py
+      - run: node --test integrations/rakazo/bot-lifecycle.test.mjs
+      - run: node --check integrations/rakazo/group-rules.mjs
+      - run: python -m py_compile work/p10-product-polish/group-lifecycle/desktop.py
+      - run: python -m py_compile integrations/rakazo/lifecycle.py work/p10-product-polish/bot-lifecycle/desktop.py
+      - run: node --check integrations/rakazo/instruction-editor.js
+      - run: node --test integrations/rakazo/instruction-history.test.mjs
+      - run: python -m py_compile integrations/rakazo/instructions.py work/p10-product-polish/bot-instructions/desktop.py
+      - run: node --check integrations/rakazo/chat-model.js
+      - run: node --test integrations/rakazo/model-controls.test.mjs
+      - run: python -m py_compile integrations/rakazo/chat_model.py work/p10-product-polish/chat-model/desktop.py
+      - run: node --check integrations/rakazo/chat-helpers.js
+      - run: node --test integrations/rakazo/helper-delivery.test.mjs
+      - run: python -m py_compile work/p10-product-polish/helper-panel/exercise.py work/p10-product-polish/helper-panel/panel.py
+      - run: node --check work/p10-product-polish/chat-helpers/frames.js
+      - run: python -m py_compile integrations/rakazo/chat_helpers.py work/p10-product-polish/chat-helpers/desktop.py
+      - run: node --check integrations/rakazo/chat-products.js
+      - run: node --test integrations/rakazo/chat-products.test.mjs
+      - run: python -m py_compile work/p10-product-polish/chat-products/desktop.py
+      - run: node --check work/p10-product-polish/chat-products/verify.mjs
+      - run: node --check integrations/rakazo/chat-charts.js
+      - run: node --test integrations/rakazo/chat-plot.test.mjs
+      - run: python -m py_compile integrations/rakazo/chat_charts.py work/p10-product-polish/chat-charts/desktop.py work/p10-product-polish/chat-charts/reference.py
+      - run: node --check work/p10-product-polish/chat-charts/verify.mjs
+      - run: node --check integrations/rakazo/chat-files.js
+      - run: node --check integrations/rakazo/chat-pdf.js
+      - run: node --check integrations/rakazo/chat-file-content.js
+      - run: node --check integrations/rakazo/chat-rate.mjs
+      - run: python -m py_compile work/p10-product-polish/chat-files/desktop.py
+      - run: node --check work/p10-product-polish/chat-files/verify.mjs
+      - run: node --check integrations/rakazo/inline-video.js
+      - run: node --test integrations/rakazo/video-bytes.test.mjs
+      - run: python -m py_compile integrations/rakazo/inline_video.py work/p10-product-polish/inline-video/desktop.py
+      - run: node --check integrations/rakazo/image-gallery.js
+      - run: node --check integrations/rakazo/image-editor.js
+      - run: node --test integrations/rakazo/image-markup.test.mjs
+      - run: node --check work/p10-product-polish/image-markup/verify.mjs
+      - run: python -m py_compile integrations/rakazo/image_markup.py work/p10-product-polish/image-markup/desktop.py work/p10-product-polish/image-markup/reference.py
+      - run: node --check integrations/rakazo/skip-image.mjs
+      - run: node --test integrations/rakazo/skip-image.test.mjs
+      - run: node --check integrations/rakazo/skip-image-ui.js
+      - run: node --check work/p10-product-polish/skip-image/verify.mjs
+      - run: python -m py_compile integrations/rakazo/skip_image.py work/p10-product-polish/skip-image/images_check.py work/p10-product-polish/skip-image/attachments.py
+      - run: node --check integrations/rakazo/chat-export-ui.js
+      - run: node --check integrations/rakazo/chat-export.mjs
+      - run: node --check work/p10-product-polish/chat-export/verify.mjs
+      - run: python -m py_compile integrations/rakazo/chat_export.py work/p10-product-polish/chat-export/replay.py work/p10-product-polish/chat-export/reference.py
+      - run: node --check integrations/rakazo/source-watch-ui.js
+      - run: node --check integrations/rakazo/source-watch.mjs
+      - run: node --test integrations/rakazo/source-watch.test.mjs
+      - run: node --check work/p10-product-polish/source-watch/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/source-watch/replay.py work/p10-product-polish/source-watch/reference.py
+      - run: node --check integrations/rakazo/web-watch-ui.js
+      - run: node --check integrations/rakazo/web-watch.mjs
+      - run: node --test integrations/rakazo/web-watch.test.mjs
+      - run: node --check work/p10-product-polish/web-watch/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/web-watch/replay.py work/p10-product-polish/web-watch/reference.py
+      - run: bash -n work/p10-product-polish/web-watch/replay.sh
+      - run: node --check integrations/rakazo/file-watch-ui.js
+      - run: node --check integrations/rakazo/file-watch.mjs
+      - run: node --check work/p10-product-polish/file-watch/verify.mjs
+      - run: node --check work/p10-product-polish/file-watch/reference.mjs
+      - run: python -m py_compile work/p10-product-polish/file-watch/replay.py
+      - run: node --test integrations/rakazo/event-source.test.mjs integrations/rakazo/event-only.test.mjs integrations/rakazo/file-watch.test.mjs
+      - run: python -m py_compile work/p10-product-polish/event-only/check.py work/p10-product-polish/event-only/reference.py work/p10-product-polish/event-only/upgrade.py
+      - run: node --check work/p10-product-polish/event-only/verify.mjs
+      - run: node --check work/p10-product-polish/event-only/boundary.mjs
+      - run: node --check integrations/rakazo/routine-events.mjs
+      - run: node --check integrations/rakazo/routine-event-ui.js
+      - run: node --check integrations/rakazo/kit/event-bundle.mjs
+      - run: node --check work/p10-product-polish/routine-events/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/routine-events/replay.py work/p10-product-polish/routine-events/demo.py
+      - run: node --test integrations/rakazo/routine-mentions.test.mjs integrations/rakazo/task-draft.test.mjs
+      - run: python -m py_compile work/p10-product-polish/send-recovery/compose.py work/p10-product-polish/send-recovery/files.py
+      - run: node --check integrations/rakazo/routine-chips.js
+      - run: node --check work/p10-product-polish/routine-mentions/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/routine-mentions/replay.py
+      - run: node --test integrations/rakazo/page-routines.test.mjs
+      - run: node --check work/p10-product-polish/page-routines/verify.mjs
+      - run: node --check work/p10-product-polish/page-routines/reference.mjs
+      - run: python -m py_compile work/p10-product-polish/page-routines/replay.py work/p10-product-polish/page-routines/reference.py
+      - run: node --check work/p10-product-polish/page-kit/compare.mjs
+      - run: node --check work/p10-product-polish/page-kit/upgrade.mjs
+      - run: python -m py_compile integrations/rakazo/page_kit.py work/p10-product-polish/page-kit/replay.py
+      - if: runner.os == 'Linux'
+        name: Build pinned Rakazo viewer and check local state
+        run: |
+          root=$(mktemp -d)
+          out="$root/ds-bot/src/host"
+          mkdir -p "$out" "$root/ds-bot/src/client/upstream"
+          PYTHONPATH=integrations/rakazo python3 -B -c 'import page_kit as kit, sys; kit.stage(kit.Path(sys.argv[1]), None)' "$out"
+          node work/p10-product-polish/page-kit/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/routine-events/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/event-only/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/file-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/web-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/transcript/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-tables/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-diagrams/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-links/verify.mjs "$out/upstream/page-kit"
+          npm install --prefix "$root" --ignore-scripts --no-fund --no-audit --save-exact @deepseek-ai/dsh-schedule@0.3.0-rc.5
+          cp integrations/rakazo/bot-templates.mjs "$out/"
+          node work/p10-product-polish/bot-templates/verify.mjs "$out"
+          cp integrations/rakazo/agent-import.mjs "$out/"
+          node work/p10-product-polish/agent-import/verify.mjs "$out"
+          cp integrations/rakazo/{plugin-market,skill-resources}.mjs "$out/"
+          node work/p10-product-polish/skill-directory/verify.mjs "$out"
+          node work/p10-product-polish/plugin-market/verify.mjs "$out"
+          cp integrations/rakazo/{tool-access,tool-approval}.mjs "$out/"
+          node work/p10-product-polish/tool-approval/verify.mjs "$out"
+          node work/p10-product-polish/tool-servers/verify.mjs "$out"
+          cp integrations/rakazo/review-notes.mjs "$out/"
+          node work/p10-product-polish/memory-review/verify.mjs "$out"
+          cp integrations/rakazo/teach-skills.mjs "$out/"
+          node work/p10-product-polish/teach-skills/verify.mjs "$out"
+          node work/p10-product-polish/open-work/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/artifacts/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/tickets/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-asks/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/tool-steps/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/failed-run/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/new-bot/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-asks/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/peer-chat/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/group-lifecycle/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/bot-instructions/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-model/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/helper-panel/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-helpers/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-products/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-charts/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-files/verify.mjs "$out/upstream/page-kit" "$root/app/ui/public/vendor/pdfjs-6.5.438"
+          node work/p10-product-polish/inline-video/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/image-markup/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/skip-image/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/chat-export/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/source-watch/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/routine-mentions/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/page-routines/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/collections/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/record-links/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/collection-calendar/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/routines/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/routine-runs/verify.mjs "$out/upstream/page-kit"
+      - run: node --check work/p10-product-polish/page-ask/compare.mjs
+      - run: node --check work/p10-product-polish/page-ask/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/page-ask/replay.py
+      - run: node --check work/p10-product-polish/chat-pages/compare.mjs
+      - run: node --check work/p10-product-polish/chat-pages/upgrade.mjs
+      - run: python -m py_compile work/p10-product-polish/chat-pages/replay.py
+      - run: node --check integrations/rakazo/pages-ui.js
+      - run: node --check integrations/rakazo/pages-host.check.js
+      - run: node --check integrations/rakazo/page-source.mjs
+      - run: node --check work/p10-product-polish/reply-pages/compare.mjs
+      - run: python -m py_compile integrations/rakazo/pages_patch.py work/p10-product-polish/reply-pages/replay.py
+      - run: node --test integrations/rakazo/unread-from.test.mjs
+      - run: node --check integrations/rakazo/unread-ui.js
+      - run: node --check integrations/rakazo/unread-store.check.js
+      - run: node --check work/p10-product-polish/unread-from/compare.mjs
+      - run: python -m py_compile integrations/rakazo/unread_patch.py work/p10-product-polish/unread-from/replay.py
+      - run: node --test integrations/rakazo/speech.test.mjs
+      - run: node --check integrations/rakazo/speech-ui.js
+      - run: node --check integrations/rakazo/speech-local.mjs
+      - run: node --check work/p10-product-polish/message-speech/compare.mjs
+      - run: python -m py_compile integrations/rakazo/speech_patch.py work/p10-product-polish/message-speech/replay.py
+      - run: node --check integrations/rakazo/message-pin-ui.js
+      - run: node --check integrations/rakazo/message-pins-host.mjs
+      - run: node --check work/p10-product-polish/message-pins/compare.mjs
+      - run: python -m py_compile integrations/rakazo/message_pins.py work/p10-product-polish/message-pins/replay.py
+      - run: node --check integrations/rakazo/roster-client.js
+      - run: node --check integrations/rakazo/roster-host.mjs
+      - run: node --check work/p10-product-polish/roster/compare.mjs
+      - run: python -m py_compile integrations/rakazo/roster_patch.py work/p10-product-polish/roster/replay.py
+      - run: node --check integrations/rakazo/sidebar-pointer.mjs
+      - run: node --check work/p10-product-polish/sidebar/compare.mjs
+      - run: python -m py_compile integrations/rakazo/sidebar.py work/p10-product-polish/sidebar/replay.py
+      - run: python -m py_compile work/p10-product-polish/inbox/inbox.py
+      - if: runner.os == 'Linux'
+        run: bash -n work/p10-product-polish/inbox/replay.sh
+      - run: node --check work/p10-product-polish/keyboard/chord.mjs
+      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs
+      - run: node --check integrations/rakazo/local.js
+      - run: node --check integrations/rakazo/hive.js
+      - run: node --check integrations/rakazo/rakazo.js
+      - run: python -m py_compile work/p10-product-polish/stop/stop.py work/p10-product-polish/group-cu/group.py work/p10-product-polish/agent-cu/agent.py integrations/rakazo/build.py work/p10-product-polish/recovery/recover.py work/p10-product-polish/palette/check.py work/p10-product-polish/keyboard/views.py work/p10-product-polish/first-run/check.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
+      - if: runner.os == 'Linux'
+        run: bash -n integrations/rakazo/start.sh && bash -n integrations/rakazo/local-start.sh && bash -n work/p10-product-polish/local/replay.sh && bash -n work/p10-product-polish/palette/cu.sh && bash -n work/p10-product-polish/keyboard/cu.sh && bash -n work/p10-product-polish/first-run/cu.sh && bash -n work/p10-product-polish/agent-cu/replay.sh && bash -n work/p10-product-polish/group-cu/replay.sh && bash -n work/p10-product-polish/group-cu/compare.sh && bash -n work/p10-product-polish/stop/replay.sh
+      - if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y python3-tk python3-pil python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fonts-noto-cjk
+          bash work/p10-product-polish/quiet-replay/test.sh
+          /usr/bin/python3 integrations/rakazo/local_test.py
+          xvfb-run -a /usr/bin/python3 integrations/rakazo/check_appearance.py

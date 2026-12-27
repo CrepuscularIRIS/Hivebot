@@ -1,0 +1,23 @@
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS speech off by default
+CU left 315 249 ✅ Clicked at (315.0, 249.0) × 1 (delivery_mode=foreground).
+PASS real drag selection -> Ctrl+L exact quote, remove, no stale shortcut, save excerpt
+CU left 1170 306 ✅ Clicked at (1170.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 1212 408 ✅ Clicked at (1212.0, 408.0) × 1 (delivery_mode=foreground).
+CU left 1118 306 ✅ Clicked at (1118.0, 306.0) × 1 (delivery_mode=foreground).
+manual [['playing', 0, 1.783946], ['stop', 1.335616, 1.783946], ['pause', 1.33563, 1.783946]]
+CU left 1170 306 ✅ Clicked at (1170.0, 306.0) × 1 (delivery_mode=foreground).
+CU left 1212 408 ✅ Clicked at (1212.0, 408.0) × 1 (delivery_mode=foreground).
+PASS manual stop and chat switch stopped playback
+CU right 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 271 450 ✅ Clicked at (271.0, 450.0) × 1 (delivery_mode=foreground).
+CU left 843 30 ✅ Clicked at (843.0, 30.0) × 1 (delivery_mode=foreground).
+PASS enabled for Nova, old replies silent, new settled reply read and stopped
+PASS all loopback responses finished before exit 5
+CU right 140 194 ✅ Clicked at (140.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 271 450 ✅ Clicked at (271.0, 450.0) × 1 (delivery_mode=foreground).
+CU left 44 612 ✅ Clicked at (44.0, 612.0) × 1 (delivery_mode=foreground).
+CU left 110 612 ✅ Clicked at (110.0, 612.0) × 1 (delivery_mode=foreground).
+PASS restart no replay, per-Bot setting persisted, disabled new read, excerpt recovered, drafted and removed
+PASS all loopback responses finished before exit 7

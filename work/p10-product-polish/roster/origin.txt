@@ -1,0 +1,3 @@
+PASS 72 bot targets including self, same/cross section, mixed pins
+PASS 72 group targets, pinned / ordinary, duplicate and 2/8/9/10/11/12 members, limit 10
+PASS 100 ordinary before/after moves including no-ops, named section and unassigned

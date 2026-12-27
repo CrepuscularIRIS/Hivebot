@@ -1,0 +1,7 @@
+      1 Public GitHub true [ 'api.github.com', 'raw.githubusercontent.com' ] ed5775f18219387c9f31d97cae4e241a1c96ea2e
+      1 PASS pinned public repository preview, no installation
+    302 read failed TimeoutError The operation was aborted due to timeout
+      1 Cursor entries 291 unavailable false
+      1 xAI entries 31 unavailable false
+      1 Skipped upstream entries 222
+      1 PASS opt-in public catalogs, no installation

@@ -1,0 +1,409 @@
+product	file	keyframes	durations (ms/s tokens)	transition	animate()	spring	viewTransition	reducedMotion
+DS-Bot	app/scripts/start-assets.mjs			0	0	17	0	0
+DS-Bot	app/src/chatgpt-signin.mjs			2	0	0	0	0
+DS-Bot	app/src/computer-cursor.mjs	ripple	.4s,.5s	1	0	0	0	0
+DS-Bot	app/src/page-card.css		.12s,.15s,.16s,.22s,.2s,190ms,290ms,420ms,430ms,560ms	13	0	21	0	1
+DS-Bot	app/src/start-window.mjs			2	0	0	0	0
+DS-Bot	app/src/start/start.css	bt-catch,bt-arc,bt-ring-pulse,bt-riffle,bt-carry,bt-turn,bt-pulse,bt-mate,bt-shimmer,bt-veil,bt-enter-first,bt-enter-later,bt-ring-draw,bt-wake,bt-flick-in,bt-ripple-scale,bt-ripple-fade,bt-seek,bt-scan,bt-bob,bt-blink,bt-ponder,bt-squint,bt-dash,bt-tail-beat,bt-tail-dash	.06s,.07s,.12s,.16s,.18s,.22s,.275s,.2s,.36s,.3s,.42s,.4s,.55s,.56s,.5s,0s,1.1s,1.35s,1.5s,1.6s,1.8s,190ms,1s,2.2s,2.4s,2.667s,2.6s,2.7s,290ms,420ms,430ms,4s,560ms	29	0	25	0	1
+DS-Bot	app/src/start/start.js			0	0	9	0	1
+DS-Bot	app/src/start/whale.js			0	8	31	0	1
+DS-Bot	app/test/helpers/fake-electron.mjs			0	0	0	0	1
+DS-Bot	app/ui/src/app.css	dsb-pending-dim,dsb-send-spin,dsb-hero-fish-swim	.08s,.09s,.12s,.14s,.15s,.16s,.18s,.1s,.24s,.26s,.32s,.7s,1.3s,1.4s,1.6s,260ms,80ms	68	0	0	0	5
+DS-Bot	app/ui/src/chat-transcript.js			0	0	0	0	2
+DS-Bot	app/ui/src/classic-sidebar.js			0	0	0	0	1
+DS-Bot	app/ui/src/composer-classic.css		.12s,.16s,.1s,.24s,.2s	12	0	0	0	1
+DS-Bot	app/ui/src/composer-rails.js			0	0	1	0	0
+DS-Bot	app/ui/src/message-parity.css	dsb-ft-reveal	.14s,.16s,.18s,.22s,1.8s	6	0	0	0	1
+DS-Bot	app/ui/src/overlays-lazy.js		200ms,300ms	0	0	0	0	2
+DS-Bot	app/ui/src/primitives.js		1.6s	1	0	0	0	0
+DS-Bot	cloud-auth/src/oauth-pages.js	dsb-float,dsb-poke,dsb-blink,md-ripple	120ms,140ms,160ms,180ms,220ms,240ms,480ms,5.2s,560ms	14	0	0	0	4
+DS-Bot	ds-bot/assets/deep-view-rich.js		10.5s,11s,12s,13s,141s,168s,1s,2.4s,2.5s,26s,277.2s,2s,33s,39s,3s,422s,467s,6.5s,64s,66.8s,7.5s,75.5s,7s,96s	186	0	3	0	8
+DS-Bot	ds-bot/client.js	bt-q-ride,bt-mem-pop,bt-create-pop,bt-sheet-in,bt-sheet-out,bt-foot-in,bt-foot-out,bt-pane-in,bt-pile-in,bt-dialog-rise,bt-dialog-sink,bt-back-in,bt-page-in,bt-page-out,bt-vt-out,bt-vt-from,bt-vt-to,bt-main-confirm,bt-main-check-pop,bt-plg-spin,bt-plg-pop,bt-plg-shine,bt-plg-done,bt-la-spin,bt-la-skel,bt-voice-breathe,bt-voice-speak,bt-fade,bt-blur-in,bt-react-pop,bt-palette-in,bt-pop-drop,bt-pop-lift,bt-pop-out,bt-veil-in,bt-check-pop,bt-rise,bt-mem-line,bt-mem-skel,bt-mem-spin,bt-tip-in,bt-tip-in-down,bt-tip-out,bt-message-jump-fade,bt-typing-in,bt-typing-out,bt-typing-label,bt-shimmer,bt-row-in,bt-row-after,bt-fade-in,bt-fade-out,bt-icon-swap,bt-mic-pulse,bt-rec-blink,bt-tobottom-in,bt-news-in,bt-news-in-up,bt-q-in,bt-q-submit-in,bt-expand-in,bt-expand-out,bt-summary-in,bt-dock-out,dsb-tool-pulse,dvui-card-in,dvui-pop,dvui-pulse-ring,dvui-breathe,dvui-shimmer,dvui-chart-draw,dvui-flow-node-in,dvui-flow-beam,dvui-flow-dash,dashdraw,maplibregl-spin,maplibregl-user-location-dot-pulse,bt-secret-in,bt-secret-pop,bt-secret-settle,bt-model-spin,bt-swatch-pop,bt-update-in,bt-cloud-drop,bt-update-pop,bt-agent-pulse,bt-agent-row-in,bt-sec-pile-in,bt-toast-in,bt-star-pop,bt-star-count-in,bt-app-pop,bt-app-shine,bt-app-done,bt-im-breathe,bt-im-sheen,bt-pv-turn,bt-pv-rise,bt-pv-sink,bt-us-in,bt-us-grow,bt-us-fill,bt-us-pop,bt-us-drop,bt-us-fade,bt-us-cell,bt-us-ring,bt-us-pulse,bt-us-shine,bt-spin,bt-learning-in,bt-sapp-fade,bt-ib-fade,bt-ib-enter,bt-ib-ok-shift,bt-ib-gleam,bt-ib-gleam-rim,bt-strip-in,bt-ptab-label,bt-panel-view-in,bt-browser-load,bt-bcard-in,bt-import-pulse,bt-import-pop,bt-import-spin,bt-opening-in,bt-annotation-in,bt-annotation-veil,bt-annotation-out	.01s,.03s,.04s,.05s,.06s,.07s,.08s,.09s,.104s,.12s,.13s,.14s,.15s,.16s,.18s,.1s,.212s,.22s,.24s,.25s,.26s,.28s,.2s,.32s,.34s,.36s,.38s,.3s,.45s,.4s,.54s,.5s,.6s,.799s,.7s,.85s,.874s,.8s,.9s,0.01ms,0.5s,0s,1.1s,1.2s,1.3s,1.4s,1.53s,1.6s,1.71s,1.89s,1.8s,10s,11.68s,120ms,140ms,14ms,160ms,1s,2.2s,2.4s,2.67s,2.738s,2.85s,2.8s,2.93s,200ms,20ms,240ms,25ms,280ms,2s,3.295s,30ms,35ms,4.55s,40ms,45ms,50ms,6.82s,600ms,60ms,70ms,7ms,8.5s,80ms,9.2s,9.3s,90ms	409	12	505	31	120
+DS-Bot	ds-bot/scripts/style-debt.mjs			0	0	6	0	0
+DS-Bot	ds-bot/src/client/about.js	bt-star-pop,bt-star-count-in	.12s,.15s,.2s	3	0	5	0	1
+DS-Bot	ds-bot/src/client/activity-row.js			0	1	0	0	4
+DS-Bot	ds-bot/src/client/agent-cards.js		.12s,.7s,2s	1	0	0	0	1
+DS-Bot	ds-bot/src/client/appearance-page.js	bt-swatch-pop	.12s,.14s,.16s,.18s,.22s,.24s	7	0	0	0	1
+DS-Bot	ds-bot/src/client/appearance.js			0	0	0	0	1
+DS-Bot	ds-bot/src/client/avatar/clips.js			0	0	1	0	0
+DS-Bot	ds-bot/src/client/avatar/engine.js			0	0	34	0	0
+DS-Bot	ds-bot/src/client/avatar/live.js			0	0	0	0	4
+DS-Bot	ds-bot/src/client/bot-models-page.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/bot-settings.js		.14s,.18s,.2s	4	0	7	0	1
+DS-Bot	ds-bot/src/client/browser-pane.js	bt-strip-in,bt-ptab-label,bt-panel-view-in,bt-browser-load,bt-bcard-in,bt-import-pulse,bt-import-pop,bt-import-spin	.12s,.14s,.15s,.18s,.1s,.22s,.24s,.3s,.85s,1.1s,1.4s	31	3	32	0	6
+DS-Bot	ds-bot/src/client/browser-preview.js		40ms	1	0	0	0	0
+DS-Bot	ds-bot/src/client/canvas-app.js			0	0	0	0	2
+DS-Bot	ds-bot/src/client/changes-card.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/chat-room.js			2	0	1	0	0
+DS-Bot	ds-bot/src/client/chatgpt-settings.js			1	0	0	0	0
+DS-Bot	ds-bot/src/client/computer.js		.12s,.14s	4	0	0	0	0
+DS-Bot	ds-bot/src/client/connectors-page.js	bt-app-pop,bt-app-shine,bt-app-done	.12s,.14s,.4s,.5s,.6s,.9s	7	0	0	0	1
+DS-Bot	ds-bot/src/client/connectors.js		.12s,.2s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/effects.js			1	0	0	0	6
+DS-Bot	ds-bot/src/client/feedback.js	bt-toast-in	.12s,.18s,.2s	3	0	3	0	1
+DS-Bot	ds-bot/src/client/folder-menu.js		.14s	0	0	0	0	1
+DS-Bot	ds-bot/src/client/goal.js		.12s,.14s,.18s,.22s	9	0	14	0	1
+DS-Bot	ds-bot/src/client/group-settings.js		.12s,.16s,.22s,.2s,.3s,.4s	1	0	0	0	2
+DS-Bot	ds-bot/src/client/header.js			0	0	1	0	0
+DS-Bot	ds-bot/src/client/im-page.js	bt-im-breathe,bt-im-sheen	.22s,.6s,1.4s	1	0	0	0	1
+DS-Bot	ds-bot/src/client/inbox.js	bt-ib-fade,bt-ib-enter,bt-ib-ok-shift,bt-ib-gleam,bt-ib-gleam-rim	.12s,.14s,.16s,.18s,.22s,.24s,.26s,.2s,.54s	16	0	25	0	5
+DS-Bot	ds-bot/src/client/learning-card.js	bt-learning-in	.12s	2	0	0	0	1
+DS-Bot	ds-bot/src/client/locales/de.js			0	0	1	0	0
+DS-Bot	ds-bot/src/client/mark-flight.js			0	0	2	0	0
+DS-Bot	ds-bot/src/client/member-status.js		.12s,.18s	5	0	4	0	1
+DS-Bot	ds-bot/src/client/model-editor.js	bt-pv-turn	.12s,.22s,.9s	5	1	3	0	3
+DS-Bot	ds-bot/src/client/model-menu.js	bt-model-spin	.12s,.7s,120ms,2s,60ms	12	0	19	0	1
+DS-Bot	ds-bot/src/client/motion.js		1ms	0	3	72	0	6
+DS-Bot	ds-bot/src/client/opening.js	bt-opening-in	.12s	0	0	0	0	0
+DS-Bot	ds-bot/src/client/overlays.js			0	0	0	0	2
+DS-Bot	ds-bot/src/client/page-transition.js			3	0	0	2	2
+DS-Bot	ds-bot/src/client/permission-picker.js		.12s	2	0	0	0	0
+DS-Bot	ds-bot/src/client/privacy-page.js		.16s	0	0	3	0	0
+DS-Bot	ds-bot/src/client/providers-page.js	bt-pv-rise,bt-pv-sink	.12s,.14s,.16s,.22s	6	0	8	0	3
+DS-Bot	ds-bot/src/client/questions.js			1	1	7	0	4
+DS-Bot	ds-bot/src/client/reader-app.js			0	0	0	0	2
+DS-Bot	ds-bot/src/client/reading.js			0	0	0	0	2
+DS-Bot	ds-bot/src/client/retry-editor.js		.22s	0	0	0	0	1
+DS-Bot	ds-bot/src/client/schedules.js		.12s,.14s,.2s,.4s	2	0	0	0	3
+DS-Bot	ds-bot/src/client/secret-card.js	bt-secret-in,bt-secret-pop,bt-secret-settle	.12s,.16s,.22s,.2s,.32s	5	0	9	0	3
+DS-Bot	ds-bot/src/client/session-recovery-card.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/settings-palette.js			1	0	0	0	0
+DS-Bot	ds-bot/src/client/settings-shell.js	bt-spin	1s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/settings-tour.js			0	0	1	0	0
+DS-Bot	ds-bot/src/client/settings.js			3	0	0	0	3
+DS-Bot	ds-bot/src/client/shortcuts-page.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/side-app-styles.js	bt-sapp-fade	.12s,140ms	3	0	6	0	1
+DS-Bot	ds-bot/src/client/side-chat.js		.12s,.14s,.18s,.22s	0	0	0	0	1
+DS-Bot	ds-bot/src/client/sidebar.js	bt-update-in,bt-cloud-drop,bt-update-pop,bt-agent-pulse,bt-agent-row-in,bt-sec-pile-in	.12s,.14s,.16s,.18s,.1s,.24s,1.1s,1.4s,300ms,30ms	22	3	77	0	11
+DS-Bot	ds-bot/src/client/styles-dsh.js		.12s,.15s,.16s	8	0	14	0	2
+DS-Bot	ds-bot/src/client/styles.js	bt-q-ride,bt-mem-pop,bt-create-pop,bt-sheet-in,bt-sheet-out,bt-foot-in,bt-foot-out,bt-pane-in,bt-pile-in,bt-dialog-rise,bt-dialog-sink,bt-back-in,bt-page-in,bt-page-out,bt-vt-out,bt-vt-from,bt-vt-to,bt-main-confirm,bt-main-check-pop,bt-plg-spin,bt-plg-pop,bt-plg-shine,bt-plg-done,bt-la-spin,bt-la-skel,bt-voice-breathe,bt-voice-speak,bt-fade,bt-blur-in,bt-react-pop,bt-palette-in,bt-pop-drop,bt-pop-lift,bt-pop-out,bt-veil-in,bt-check-pop,bt-rise,bt-mem-line,bt-mem-skel,bt-mem-spin,bt-tip-in,bt-tip-in-down,bt-tip-out,bt-message-jump-fade,bt-typing-in,bt-typing-out,bt-typing-label,bt-shimmer,bt-row-in,bt-row-after,bt-fade-in,bt-fade-out,bt-icon-swap,bt-mic-pulse,bt-rec-blink,bt-tobottom-in,bt-news-in,bt-news-in-up	.01s,.03s,.04s,.05s,.06s,.08s,.09s,.12s,.13s,.14s,.15s,.16s,.18s,.1s,.22s,.24s,.25s,.26s,.28s,.2s,.32s,.34s,.36s,.38s,.3s,.45s,.4s,.5s,.6s,.7s,.8s,.9s,0s,1.1s,1.2s,1.3s,1.4s,1.6s,1.8s,2.2s,20ms,25ms,40ms,50ms,60ms,70ms,80ms,90ms	152	0	197	29	31
+DS-Bot	ds-bot/src/client/task-board.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/text-annotation.js	bt-annotation-in,bt-annotation-veil,bt-annotation-out	.12s,.14s,.16s	4	0	5	0	4
+DS-Bot	ds-bot/src/client/theme-css.js	is,and		0	0	0	0	0
+DS-Bot	ds-bot/src/client/ui/controls.js		.12s	1	0	0	0	0
+DS-Bot	ds-bot/src/client/ui/deep-view-blocks.js		.12s	5	0	0	0	0
+DS-Bot	ds-bot/src/client/ui/deep-view.js	bt-q-in,bt-q-submit-in,bt-expand-in,bt-expand-out,bt-summary-in,bt-dock-out,dsb-tool-pulse	.07s,.09s,.12s,.14s,.15s,.16s,.18s,.2s,1.3s	9	0	17	0	1
+DS-Bot	ds-bot/src/client/ui/dialog.js		.12s,.16s,.18s	3	0	7	0	1
+DS-Bot	ds-bot/src/client/ui/index.js			0	0	13	0	1
+DS-Bot	ds-bot/src/client/ui/island.js		.12s,.22s,.2s	6	0	11	0	3
+DS-Bot	ds-bot/src/client/ui/popover.js			0	0	3	0	0
+DS-Bot	ds-bot/src/client/ui/slider.js			4	0	10	0	1
+DS-Bot	ds-bot/src/client/usage-page.js	bt-us-in,bt-us-grow,bt-us-fill,bt-us-pop,bt-us-drop,bt-us-fade,bt-us-cell,bt-us-ring,bt-us-pulse,bt-us-shine	.12s,.14s,.15s,.16s,.18s,.1s,.22s,.2s,.45s,.4s,.5s,.6s,.7s,.8s,1.4s,120ms,140ms,14ms,1s,35ms,45ms,7ms,90ms	15	0	0	0	4
+DS-Bot	ds-bot/src/client/user-message.js		.12s	2	0	0	0	0
+DS-Bot	ds-bot/src/client/widget-cell.js			0	0	0	0	2
+DS-Bot	ds-bot/src/deep-view/react/canvas/design-system.js		0.01ms,160ms	2	0	0	0	1
+DS-Bot	ds-bot/src/deep-view/react/canvas/theme-bridge.js			1	0	0	0	0
+DS-Bot	ds-bot/src/deep-view/react/flow.jsx		2.4s	0	0	0	0	9
+DS-Bot	ds-bot/src/deep-view/react/map-worker.generated.js		168s,1s,2s,3s,96s	88	0	1	0	0
+DS-Bot	ds-bot/src/deep-view/react/math-styles.js		.2s	3	0	0	0	0
+DS-Bot	ds-bot/src/deep-view/react/rich-styles.js	dvui-flow-node-in,dvui-flow-beam,dvui-flow-dash	.8s,2.4s,2.8s	4	0	0	0	1
+DS-Bot	ds-bot/src/deep-view/react/theme-styles.js		160ms,240ms,600ms	0	0	1	0	0
+DS-Bot	ds-bot/src/deep-view/react/vendor-css.generated.js	dashdraw,maplibregl-spin,maplibregl-user-location-dot-pulse	.05s,.2s,0.5s,1.89s,1s,2s	3	0	0	0	1
+DS-Bot	ds-bot/src/deep-view/react/view-styles.js	dvui-card-in,dvui-pop,dvui-pulse-ring,dvui-breathe,dvui-shimmer,dvui-chart-draw	.15s,0s,1.4s,1.6s,1.8s,120ms,160ms,2.8s,200ms,240ms,280ms,40ms,80ms	18	0	6	0	2
+DS-Bot	ds-bot/src/deep-view/react/widget.jsx			0	0	0	0	1
+DS-Bot	ds-bot/src/deep-view/styles.js		.12s	4	0	0	0	0
+DS-Bot	ds-bot/src/host/api/index.js			6	0	0	0	0
+DS-Bot	ds-bot/src/host/computer/index.js			1	0	0	0	0
+DS-Bot	ds-bot/src/host/ledger.js			1	0	0	0	0
+DS-Bot	ds-bot/src/host/oauth-callback-page.js	dsb-float,dsb-poke,dsb-blink	220ms,240ms,5.2s,560ms	2	0	0	0	2
+DS-Bot	ds-bot/src/host/phone.js			1	0	0	0	0
+DS-Bot	ds-bot/src/host/plugins/index.js			2	0	0	0	0
+DS-Bot	ds-bot/src/host/providers.js			1	0	0	0	0
+DS-Bot	ds-bot/src/shared/motion-springs.js			0	0	6	0	0
+DS-Bot	mobile/src/nav/Drawer.tsx			0	0	2	0	2
+DS-Bot	mobile/src/screens/Chat.tsx			0	0	0	0	5
+DS-Bot	mobile/src/screens/chat/action-row.tsx			0	0	0	0	2
+DS-Bot	mobile/src/team/app-update-store.ts			1	0	0	0	0
+DS-Bot	mobile/src/team/mark-state.ts			1	0	0	0	0
+DS-Bot	mobile/src/ui/avatar/clock.ts			0	0	0	0	2
+DS-Bot	mobile/src/ui/avatar/host.ts			0	0	0	0	1
+DS-Bot	mobile/src/ui/tokens-core.ts			0	0	17	0	0
+DS-Bot	mobile/src/ui/tokens.ts			0	0	1	0	0
+Tobs	.agents/skills/answer-me-with-html/scripts/am.mjs	am-outline-in	.12s,.14s,.15s,0.15s,4s,92s	7	0	1	0	2
+Tobs	.agents/skills/promo-pv/kit/motion.js		0s	1	0	4	0	0
+Tobs	.agents/skills/statechart/scripts/chart-to-tla.mjs			1	0	0	0	0
+Tobs	.agents/skills/statechart/scripts/lib.mjs			4	0	0	0	0
+Tobs	.agents/skills/statechart/scripts/statechart-help.mjs			5	0	0	0	0
+Tobs	.agents/skills/statechart/scripts/tlc-to-chart.mjs			1	0	0	0	0
+Tobs	apps/docs/src/components/coss/badge.tsx			1	0	0	0	0
+Tobs	apps/docs/src/components/coss/button.tsx			1	0	0	0	0
+Tobs	apps/docs/src/components/coss/group.tsx			1	0	0	0	0
+Tobs	apps/docs/src/components/landing/Landing.tsx			4	0	0	0	0
+Tobs	apps/docs/src/components/ui/button/variants.ts			1	0	0	0	0
+Tobs	apps/docs/src/components/ui/search/search.client.ts			1	0	0	0	0
+Tobs	apps/docs/src/components/ui/tabs/tabs.client.ts			1	0	0	0	0
+Tobs	apps/docs/src/components/ui/toc/mobile-toc.client.ts			0	0	0	0	3
+Tobs	apps/docs/src/styles/globals.css	nb-content-out,nb-content-in	0.01ms,0.15s,0.2s,100ms	12	0	0	8	4
+Tobs	apps/docs/src/styles/mermaid.css	nb-mermaid-shimmer,mermaid-dialog-in,mermaid-dialog-out,mermaid-backdrop-in,mermaid-backdrop-out	0.15s,1.4s,150ms	2	0	0	0	1
+Tobs	apps/docs/src/styles/prose.css		0.15s,0.2s	3	0	0	0	0
+Tobs	apps/mobile/app/_layout.tsx			0	0	0	0	8
+Tobs	apps/mobile/src/features/sessions/session-drawer-state.ts			0	0	2	0	0
+Tobs	apps/mobile/src/features/sessions/session-drawer-surface.tsx			0	0	0	0	3
+Tobs	apps/mobile/src/features/sessions/session-drawer.ios.tsx			0	0	6	0	0
+Tobs	apps/mobile/src/ui/bot-avatar.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/browser-stage.tsx			0	0	8	0	0
+Tobs	apps/mobile/src/ui/chat/call-bubble.tsx			0	0	5	0	3
+Tobs	apps/mobile/src/ui/chat/channel-viewport.ts			0	0	0	0	5
+Tobs	apps/mobile/src/ui/chat/chat-timeline-chrome.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/composer.tsx			0	0	2	0	0
+Tobs	apps/mobile/src/ui/chat/computer-click-ripple.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/computer-controls.tsx			0	0	2	0	0
+Tobs	apps/mobile/src/ui/chat/conversation-pages.ios.tsx			0	0	0	0	3
+Tobs	apps/mobile/src/ui/chat/delivery-stack.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/follow-latest.ts			0	0	0	0	4
+Tobs	apps/mobile/src/ui/chat/history-chrome.ts			0	0	0	0	3
+Tobs	apps/mobile/src/ui/chat/image-viewer.tsx			0	0	9	0	0
+Tobs	apps/mobile/src/ui/chat/message-bubble.tsx			0	0	3	0	2
+Tobs	apps/mobile/src/ui/chat/message-popover.tsx			0	0	3	0	0
+Tobs	apps/mobile/src/ui/chat/message-reaction-group.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/morph-title.android.tsx			0	0	0	0	4
+Tobs	apps/mobile/src/ui/chat/pop-in.tsx			0	0	5	0	2
+Tobs	apps/mobile/src/ui/chat/profile-presentation.ts			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/profile-shell.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/pull-to-compose.ts			0	0	2	0	0
+Tobs	apps/mobile/src/ui/chat/reply-swipe.tsx			0	0	2	0	0
+Tobs	apps/mobile/src/ui/chat/row-status-glyph.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/chat/session-title-menu.ios.tsx			0	0	0	0	5
+Tobs	apps/mobile/src/ui/chat/speaker-row.tsx			0	0	3	0	3
+Tobs	apps/mobile/src/ui/chat/voice-progress.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/design/motion-springs.ts			0	0	18	0	0
+Tobs	apps/mobile/src/ui/design/motion.android.ts			0	0	4	0	0
+Tobs	apps/mobile/src/ui/design/motion.ts			0	0	4	0	0
+Tobs	apps/mobile/src/ui/design/tokens.ts			0	0	9	0	0
+Tobs	apps/mobile/src/ui/floating-exit.tsx			0	0	1	0	0
+Tobs	apps/mobile/src/ui/primitives/device-alert-banner.tsx			0	0	2	0	3
+Tobs	apps/mobile/src/ui/primitives/fading-text.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/primitives/icon-tabs.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/primitives/material-icon-button.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/primitives/stream-reveal.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/primitives/stream-surface.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/primitives/stream-surface.ios.tsx			0	0	4	0	0
+Tobs	apps/mobile/src/ui/primitives/swipe-row.tsx			0	0	2	0	2
+Tobs	apps/mobile/src/ui/primitives/tab-order-list.tsx			0	0	3	0	3
+Tobs	apps/mobile/src/ui/primitives/undo-bar.tsx			0	0	8	0	0
+Tobs	apps/mobile/src/ui/primitives/use-system-reduced-motion.ts			0	0	0	0	5
+Tobs	apps/mobile/src/ui/shell/activity-feed.tsx			0	0	8	0	0
+Tobs	apps/mobile/src/ui/shell/chats-search-bar.android.tsx			0	0	0	0	2
+Tobs	apps/mobile/src/ui/shell/creation-flow-owner.tsx			0	0	0	0	4
+Tobs	apps/mobile/src/ui/shell/navigation-icon.android.tsx			0	0	2	0	0
+Tobs	apps/mobile/src/ui/shell/swipe-open.tsx			0	0	2	0	0
+Tobs	apps/mobile/src/ui/shell/tab-chrome.ts			0	0	0	0	4
+Tobs	apps/mobile/test/reanimated-shim.ts			1	0	1	0	1
+Tobs	apps/presentations/slides/botharness-intro/index.tsx	bh-rise,bh-fade	0.06s,0.12s,0.14s,0.18s,0.22s,0.24s,0.26s,0.2s,0.45s,0.55s	1	0	0	0	1
+Tobs	packages/browser/lib/client.js	bc-spin,bhx18re5ia-B	0s,1.1s,120ms	7	0	0	0	1
+Tobs	packages/browser/src/viewer-local-page.ts	rippleAnim	.35s	0	0	0	0	0
+Tobs	packages/client/src/client/activity-inbox-styles.ts	bh-activity-exit	180ms,1ms	0	0	0	0	0
+Tobs	packages/client/src/client/avatar-follow.ts			0	1	0	0	0
+Tobs	packages/client/src/client/avatar-speech.tsx			0	1	0	0	0
+Tobs	packages/client/src/client/bot-mode-sidebar.tsx		0s,160ms	0	0	0	0	1
+Tobs	packages/client/src/client/call-styles.ts	bh-call-flash	700ms	0	0	0	0	0
+Tobs	packages/client/src/client/channel-dock-styles.ts		0.1s,0.3s	2	0	0	0	0
+Tobs	packages/client/src/client/channel-dock/subpanel-column.tsx			0	0	0	0	1
+Tobs	packages/client/src/client/diagnostic-log.ts			0	0	0	0	2
+Tobs	packages/client/src/client/ds/dialog.tsx		0s	0	0	0	0	1
+Tobs	packages/client/src/client/ds/group-heading.tsx		150ms	2	0	0	0	0
+Tobs	packages/client/src/client/ds/hover-card.tsx		0s	0	0	0	0	1
+Tobs	packages/client/src/client/ds/menu.tsx		0s	0	0	0	0	1
+Tobs	packages/client/src/client/ds/panel-header.tsx		150ms	1	0	0	0	0
+Tobs	packages/client/src/client/ds/toast.tsx		0s	0	0	0	0	1
+Tobs	packages/client/src/client/ds/tooltip.tsx		0s	0	0	0	0	1
+Tobs	packages/client/src/client/ds/work-row.tsx		1.6s	0	0	0	0	1
+Tobs	packages/client/src/client/features/activity/activity-panel-styles.ts		120ms	1	0	0	0	0
+Tobs	packages/client/src/client/features/appearance/window-companion-view.tsx			0	1	0	0	8
+Tobs	packages/client/src/client/features/channels/composer-input-layout.ts			1	0	0	0	0
+Tobs	packages/client/src/client/features/channels/conversation-composer-styles.ts		160ms,180ms	2	0	0	0	0
+Tobs	packages/client/src/client/features/channels/message-timeline-styles.ts		150ms,180ms,200ms,220ms,300ms,800ms	1	0	0	0	0
+Tobs	packages/client/src/client/features/channels/sidebar-settings-styles.ts	bh-model-mode-enter	150ms,180ms	1	0	0	0	0
+Tobs	packages/client/src/client/features/channels/styles.ts			2	0	0	0	0
+Tobs	packages/client/src/client/features/channels/timeline-styles.ts	bh-header-working-enter,bh-fade-in,bh-fade-out,bh-bubble-enter,bh-avatar-enter,bh-badge-in,bh-badge-out		0	0	0	0	0
+Tobs	packages/client/src/client/features/marketplace/catalog-styles.ts	bh-market-review-pulse	1.2s,120ms	1	0	0	0	0
+Tobs	packages/client/src/client/features/memory/conversation-memory-styles.ts		150ms	1	0	0	0	0
+Tobs	packages/client/src/client/features/personabots/profile-locale.ts			0	0	3	0	0
+Tobs	packages/client/src/client/features/personabots/styles.ts			1	0	0	0	0
+Tobs	packages/client/src/client/features/release/release-notice-styles.ts		150ms	1	0	0	0	0
+Tobs	packages/client/src/client/flip-list.ts			0	1	0	0	0
+Tobs	packages/client/src/client/illustrated-avatar.tsx			0	4	2	0	0
+Tobs	packages/client/src/client/internal-tour-styles.ts	animate-fade-in	.2s	2	0	0	0	1
+Tobs	packages/client/src/client/internal-tour.ts			0	0	0	0	1
+Tobs	packages/client/src/client/line-morph.ts			0	0	5	0	0
+Tobs	packages/client/src/client/memory-file-tree.tsx		150ms	1	0	0	0	0
+Tobs	packages/client/src/client/motion-preference.ts			0	0	0	0	1
+Tobs	packages/client/src/client/remote-viewer/index.tsx	bc-spin	1.1s	0	0	0	0	0
+Tobs	packages/client/src/client/send-fly.ts			0	1	0	0	5
+Tobs	packages/client/src/client/shared-styles.ts	bh-skeleton-pulse		0	0	0	0	0
+Tobs	packages/client/src/client/shell-and-roster-styles.ts	bh-onboarding-pulse	0s,1.6s,120ms,150ms,180ms,240ms	11	0	0	0	0
+Tobs	packages/client/src/client/voice-ripple-styles.ts	bh-voice-pulse	1.6s,60ms	2	0	0	0	0
+Tobs	packages/client/src/client/window-companion-styles.ts	bh-companion-pop,bh-companion-caret	0s,140ms,150ms,1s,220ms,70ms	6	0	0	0	0
+Tobs	packages/client/src/client/workspace-styles.ts		120ms,160ms,220ms	4	0	0	0	0
+Tobs	packages/client/vendor/dsh-ui-theme-022-rc2/lib/client.js		.1s,.2s,.3s	5	0	0	0	0
+Tobs	packages/computer/lib/client.js	bc-spin,bhx18re5ia-B	0s,1.1s,120ms,200ms	7	0	0	0	1
+Tobs	packages/computer/src/local-video-owner.ts			6	0	0	0	0
+Tobs	packages/core/src/channels/genui-dom-mirror.ts			1	0	0	0	0
+Tobs	packages/core/src/devices/lan.ts			6	0	0	0	0
+Tobs	packages/core/src/devices/relationships.ts			3	0	0	0	0
+Tobs	packages/core/src/devices/routes.ts			4	0	0	0	0
+Tobs	packages/core/src/diagnostics/log-health.ts			1	0	0	0	0
+Tobs	packages/core/src/messaging/reception-history.ts			6	0	0	0	0
+Tobs	packages/vrm-companion/src/client/index.tsx	vrm-speech-in,vrm-dot,vrm-fade-in	.15s,.22s,.3s,1.2s	1	0	0	0	2
+Tobs	packages/vrm-companion/src/client/motion.ts			7	0	0	0	0
+Tobs	packages/vrm-companion/src/client/stage.ts		.35s	1	0	4	0	1
+Tobs	prototype/dot-matrix/dotmatrix.js	a,dm-		0	0	0	0	1
+Tobs	scripts/check-ui-rules.mjs			0	0	0	0	2
+Tobs	scripts/ci-plan.mjs			1	0	0	0	0
+Tobs	scripts/e2e-group-motion-matrix.mjs			0	0	0	0	5
+Tobs	scripts/e2e-mobile-chat-resume.mjs			0	0	2	0	0
+Tobs	scripts/e2e-panel-workspace.mjs			0	0	0	0	2
+Tobs	scripts/e2e-safe-tool-activity.mjs			0	0	0	0	2
+Tobs	scripts/e2e-vrm-companion.mjs			0	0	0	0	2
+Tobs	scripts/eval-orchestrator-delegation.mjs			0	0	1	0	0
+Tobs	scripts/perf-timeline-activity.mjs	perf-bob	.6s	0	0	0	0	0
+Tobs	scripts/ui-rule-styles.mjs			1	0	0	0	6
+Rakazo	apps/api/src/auth/security-audit.ts			1	0	0	0	0
+Rakazo	apps/desktop/src/main/point-ask/point-ask.ts			0	0	0	0	2
+Rakazo	apps/desktop/src/main/point-ask/point-controller.ts			0	0	0	0	2
+Rakazo	apps/desktop/src/main/this-computer/stop-local-stack.ts			1	0	0	0	0
+Rakazo	apps/desktop/src/point-overlay-renderer/point-overlay.css		0ms,300ms,90ms	4	0	0	0	1
+Rakazo	apps/desktop/src/setup-renderer/setup.css		400ms	2	0	0	0	1
+Rakazo	apps/mobile/app/_layout.tsx			0	0	1	0	0
+Rakazo	apps/mobile/app/computer.tsx			1	0	0	0	0
+Rakazo	apps/mobile/components/bots/activity-dots.tsx			0	0	0	0	6
+Rakazo	apps/mobile/components/bots/activity-mark.tsx			0	0	1	0	8
+Rakazo	apps/mobile/components/bots/bot-avatar.tsx			0	0	0	0	4
+Rakazo	apps/mobile/components/bots/logo-avatar.tsx			0	0	0	0	2
+Rakazo	apps/mobile/components/calls/CallCard.tsx			0	0	0	0	2
+Rakazo	apps/mobile/components/calls/floating-call.ios.tsx			0	0	1	0	3
+Rakazo	apps/mobile/components/thread/message-row.tsx			0	0	0	0	4
+Rakazo	apps/mobile/components/thread/special-message-card.tsx			0	0	0	0	6
+Rakazo	apps/mobile/components/ui/shimmer-text.tsx			0	0	0	0	4
+Rakazo	apps/mobile/lib/bots/avatar-animation.test-support.tsx			0	0	0	0	1
+Rakazo	apps/mobile/lib/bots/avatar-life.tsx			0	0	2	0	0
+Rakazo	apps/mobile/lib/calendar/calendar-event-draft.ts			0	0	1	0	0
+Rakazo	apps/mobile/lib/inbox/inbox-reads.ts			2	0	0	0	0
+Rakazo	apps/mobile/lib/models/model-picker-selection.ts			1	0	0	0	0
+Rakazo	apps/mobile/lib/thread/scroll/thread-list-scroll.ts			0	0	0	0	4
+Rakazo	apps/web/e2e/fixtures/gallery.tsx			0	0	1	0	0
+Rakazo	apps/web/src/components/account/OnboardingChecklist.tsx			2	0	0	0	0
+Rakazo	apps/web/src/components/account/SignupSurvey.tsx			5	0	0	0	0
+Rakazo	apps/web/src/components/ai/CollaborationMarker.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/ai/beautiful-ui.css	bui-shimmer-text,bui-pixel-on,bui-pop-in,bui-fade-up		0	0	0	0	0
+Rakazo	apps/web/src/components/bot-templates/bot-templates-dialog.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/call/VoiceChatCard.tsx			2	0	0	0	0
+Rakazo	apps/web/src/components/header-fade.css			1	0	0	0	0
+Rakazo	apps/web/src/components/messages/ArtifactFileCard.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/messages/AskCard.tsx			6	0	0	0	0
+Rakazo	apps/web/src/components/messages/MessageHoverMetadata.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/messages/ToolActivityDisclosure.tsx			4	0	0	0	0
+Rakazo	apps/web/src/components/pages/PageCard.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/pages/PageDrawing.tsx			2	0	0	0	0
+Rakazo	apps/web/src/components/pages/PageReviewComments.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/pages/PageView.tsx		260ms	2	0	0	0	0
+Rakazo	apps/web/src/components/phone-calls/PhoneCallCard.tsx			2	0	0	0	0
+Rakazo	apps/web/src/components/views/board-view.tsx			2	0	0	0	0
+Rakazo	apps/web/src/components/views/calendar-view.tsx			1	0	0	0	0
+Rakazo	apps/web/src/components/views/list-view.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/NotFound.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/Shell.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/onboarding/model-step.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/settings/SettingsOverlay.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/bots/agent-import-plan.tsx			6	0	0	0	0
+Rakazo	apps/web/src/pages/shell/bots/avatar-studio-popover.tsx			4	0	0	0	0
+Rakazo	apps/web/src/pages/shell/bots/bot-panel.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/bots/bot-picker.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/chat-model-picker.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/handoff-row.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/image-gallery.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/message-cards.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/message-hover-actions.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/products-block.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/chat/transcript.tsx			2	1	0	0	8
+Rakazo	apps/web/src/pages/shell/composer/composer-parts.tsx			3	0	0	0	0
+Rakazo	apps/web/src/pages/shell/composer/composer.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/composer/hold-to-talk.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/composer/use-composer-layout.ts			1	2	0	0	1
+Rakazo	apps/web/src/pages/shell/computers/computer-panel.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/point-ask/point-ask-layout.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/point-ask/point-ask.css	point-panel-open,point-bounce,point-shimmer,point-dot	0.2s,0.4s,1.2s,2.4s,300ms,900ms	0	0	0	0	2
+Rakazo	apps/web/src/pages/shell/resizable-side-panel.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/point-ask-demo.css	point-move,point-select,point-question	5s	0	0	0	0	1
+Rakazo	apps/web/src/pages/shell/sidebar/shell-sidebar.tsx			4	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-footer.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-layout.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-pins.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-roster.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-shelf.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/sidebar/sidebar-space.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/shell/space-switch.ts			2	0	0	2	3
+Rakazo	apps/web/src/pages/shell/use-space-switch.ts			1	0	0	1	0
+Rakazo	apps/web/src/pages/space/ActivityList.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/space/Calendar.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/space/KnowledgeSection.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/space/Mail.tsx			2	0	0	0	0
+Rakazo	apps/web/src/pages/space/ScratchpadSection.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/space/collection-dialogs.tsx			1	0	0	0	0
+Rakazo	apps/web/src/pages/space/mail/MailThreadList.tsx			2	0	0	0	0
+Rakazo	apps/web/src/styles.css	rk-space-out,rk-space-in,rkPulse,rk-reaction-bump	0s,120ms,220ms,60ms	11	0	0	11	0
+Rakazo	apps/www/src/i18n/home.ts			0	0	2	0	0
+Rakazo	apps/www/src/styles/global.css	logo-marquee,pulse	0.01ms,0.18s,0.22s,1.2s,120ms,150ms,160ms,180ms,2.4s,40s	30	0	0	0	3
+Rakazo	packages/adapters/src/computers/computer-lifecycle.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/computers/sandbox/exec-computer.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/phone-calls/phone-call-service.ts			3	0	0	0	0
+Rakazo	packages/adapters/src/providers/computer/boat/boat-lifecycle.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/runs/assembly/run-context.ts			2	0	0	0	0
+Rakazo	packages/adapters/src/runs/wakeups/run-wakeup.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/runtime/pi/models/pi-oauth.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/runtime/pi/pi-runtime.ts			1	0	0	0	0
+Rakazo	packages/adapters/src/runtime/pi/tools/pi-runtime-computer-mode.ts			2	0	0	0	0
+Rakazo	packages/chat-ui/src/markdown-table.css		120ms	1	0	0	0	0
+Rakazo	packages/chat-ui/src/markdown.web.css	rkMarkdownCursor	0.12s,1s	1	0	0	0	0
+Rakazo	packages/contracts/src/models/voice-live.ts			1	0	0	0	0
+Rakazo	packages/core/src/avatars/avatar-life.ts			0	0	1	0	2
+Rakazo	packages/core/src/avatars/illustrated-avatar.ts	lift,blink,breath	2.5s,3s	0	0	0	0	1
+Rakazo	packages/core/src/calls/call-session.ts			6	0	0	0	0
+Rakazo	packages/core/src/node/desktop-runtime.ts			1	0	0	0	0
+Rakazo	packages/core/src/runs/run-state.ts			1	0	0	0	0
+Rakazo	packages/db/src/computers/computer-runs.ts			5	0	0	0	0
+Rakazo	packages/page-kit/src/kit/controls.tsx		.14s,.1s	6	0	0	0	1
+Rakazo	packages/page-kit/src/kit/dataviz-styles.ts	rk-draw	.14s,.7s	1	0	0	0	1
+Rakazo	packages/page-kit/src/kit/media-styles.ts	rk-fade	.14s,.18s,.2s,.3s	6	0	0	0	1
+Rakazo	packages/page-kit/src/kit/media.tsx			0	0	0	0	2
+Rakazo	packages/page-kit/src/kit/styles.ts		.14s,.1s	6	0	0	0	1
+Rakazo	packages/page-kit/src/kit/text.tsx		.14s,.24s,.2s	9	0	0	0	5
+Rakazo	packages/testkit/src/evals/suites/memory-long/memory-long-fixtures.ts			0	0	4	0	0
+Rakazo	packages/testkit/src/evals/suites/memory.ts			0	0	1	0	0
+Rakazo	packages/testkit/src/evals/suites/tool-choice-cases.ts			0	0	1	0	0
+Rakazo	packages/testkit/src/page-browser-bench/tasks.ts		2s	0	0	2	0	0
+Rakazo	packages/testkit/src/performance/desktop-performance.ts			1	0	0	0	0
+Rakazo	packages/testkit/src/screenshots/ios-screenshot-seed.ts			0	0	1	0	0
+Rakazo	packages/ui-web/src/bot-avatar-activity.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/bot-avatar.tsx			0	0	0	0	7
+Rakazo	packages/ui-web/src/components/ui/badge.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/bot-shape-preview.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/button.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/checkbox.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/code-block.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/collapsible.tsx		150ms	2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/disclosure.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/input-group.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/input-otp.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/input.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/progress.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/scroll-area.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/select.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/sheet.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/sidebar.tsx			10	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/stepper.tsx			8	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/switch.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/table.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/tabs.tsx			2	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/textarea.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/components/ui/toggle.tsx			1	0	0	0	0
+Rakazo	packages/ui-web/src/hooks/use-avatar-gaze.ts			2	0	0	0	0
+Rakazo	packages/ui-web/src/hooks/use-avatar-motion-visibility.ts			0	0	0	0	10
+Rakazo	packages/ui-web/src/hooks/use-logo-avatar-layers.ts			1	0	0	0	0
+Rakazo	packages/ui-web/src/logo-avatar.css	logo-avatar-blink-three,logo-avatar-blink-four,logo-avatar-breathe,logo-avatar-read,logo-avatar-write,logo-avatar-write-body,logo-avatar-think,logo-avatar-think-lids,logo-avatar-computer,logo-avatar-read-lids,logo-avatar-page-line,logo-avatar-type-left,logo-avatar-type-right,logo-avatar-pointer,logo-avatar-select,logo-avatar-layer-in,logo-avatar-layer-out	180ms	4	0	0	0	3
+Rakazo	packages/ui-web/src/logo-avatar.tsx			0	0	0	0	3
+Rakazo	packages/ui-web/src/shadcn.css	accordion-down,accordion-up,scroll-fade-reveal-t,scroll-fade-reveal-b,scroll-fade-reveal-s,scroll-fade-reveal-e,tw-shimmer,text-shimmer	1.5s,1ms,2s	0	0	0	0	2
+Rakazo	packages/ui-web/src/styles.css	caret-blink,rakazo-avatar-spin,rakazo-avatar-breathe,rakazo-mascot-float,rakazo-mascot-stretch,rakazo-mascot-sway,rakazo-mascot-turn,rakazo-mascot-squash,rakazo-mascot-pulse,rakazo-mascot-ring,rakazo-mascot-eyes-loop-0,rakazo-mascot-eyes-loop-1,rakazo-mascot-eyes-loop-2,rakazo-mascot-eyes-loop-3	1.1s,1.25s,1.2s,1.35s,1.4s,1.6s,1.8s,150ms,180ms,2.1s,2.4s,3.2s,6.1s,6.6s,7.2s,7.8s	10	0	0	0	3
+Grok Bot	dist/renderer/assets/desktop-mount-panel-jyPt_ElA.css	sand-ukbnlb-B,sand-w2c1lr-B,sand-12ma0l5-B,sand-1xwuzud-B	.12s,.14s,.16s,.22s,.24s,.2s,.32s,.36s,.9s,0s,1s,50ms,90ms	22	0	0	0	4
+Grok Bot	dist/renderer/assets/index-B0UZneY8.css	ui-f4slbi-B,ui-1fny1my-B,ui-enc7yv-B,ui-1jobrev-B,ui-147arsm-B,ui-g2jgno-B,ui-z8duxp-B,ui-etzqjq-B,ui-zlch56-B,ui-13kz0yu-B,ui-fjgjd5-B,ui-12lsp81-B,ui-17qceat-B,ui-1jn504y-B,ui-364wdz-B,ui-sshkjk-B,ui-w2c1lr-B,ui-1uvc5f5-B,ui-ba1olu-B,ui-1u6t7kc-B,ui-1un21bs-B,ui-xyr9zh-B,ui-1vmpo8v-B,ui-16dd3bt-B,ui-14ob7dc-B,ui-18re5ia-B,ui-173awqc-B,ui-1yi8y4s-B,ui-1681bmk-B,ui-18obijt-B,ui-dvofgy-B,ui-cqmojk-B,ui-1cj6qem-B,ui-1fwv1gf-B,ui-1kfb3go-B,ui-1lgszu9-B,ui-1uknk9t-B,ui-9dx7cf-B,ui-gcq4cg-B,ui-ugfnoq-B,ui-1ci7j24-B,ui-1wc8ddo-B,ui-17fe05u-B,ui-1hshd39-B,ui-14pwc4w-B,ui-1j3rbwo-B,ui-16nwce-B,ui-1md0cy6-B,ui-bh8efz-B,ui-1ulpqlm-B,ui-17grcni-B,ui-nxcaz9-B,ui-z38a3v-B,ui-18or1hr-B,sand-1vz5l1d-B,sand-16tah1w-B,sand-1ozwp7x-B,sand-10k9n34-B,sand-1kba1ax-B,sand-1i4k03n-B,sand-1fny1my-B,sand-1ofn8cw-B,sand-zzcn73-B,sand-u6cpii-B,sand-1ahqf5c-B,sand-gmdwa7-B,sand-o5ygpa-B,sand-v4zxwh-B,sand-1mf3uwn-B,sand-r6vku5-B,sand-1msqdug-B,sand-pa290e-B,sand-1n8urz4-B,sand-rk560n-B,sand-69b90y-B,sand-1ktdye4-B,sand-etzqjq-B,sand-sof9mh-B,sand-1renimv-B,sand-1v01xhf-B,sand-1tmrjwl-B,sand-ukbnlb-B,sand-1jn504y-B,sand-1mi9bte-B,sand-1roi1zs-B,sand-1s5sjji-B,sand-hl2snv-B,sand-mbmak-B,sand-w2c1lr-B,sand-t08viv-B,sand-1ml5ke1-B,sand-1cva32-B,sand-is4ffh-B,sand-196fsjt-B,sand-1ungah-B,sand-1uvc5f5-B,sand-pdy5wm-B,sand-1prvx64-B,sand-18gwwlv-B,sand-mj95pu-B,sand-11gzimh-B,sand-a7y9ml-B,sand-6fenen-B,sand-1hp4ccy-B,sand-1wotjc5-B,sand-1i4kmoi-B,sand-19crrvl-B,sand-12ma0l5-B,sand-ful9mi-B,sand-14y3t1f-B,sand-1p3jh78-B,sand-1t8mpq7-B,sand-2is9k8-B,sand-12uhc3t-B,sand-11os9fz-B,sand-14ob7dc-B,sand-18re5ia-B,sand-18yzjzb-B,sand-1e1mb2v-B,sand-2t3rfm-B,sand-dl97go-B,sand-ekv6nw-B,sand-tru6e3-B,sand-173awqc-B,sand-k8pbt6-B,sand-15lbet6-B,sand-17hk15m-B,sand-swn4au-B,sand-13k04ah-B,sand-1r7q2a0-B,sand-1vmvd8h-B,sand-e9sfsr-B,sand-i9a8ls-B,sand-krgsfx-B,sand-rngkwq-B,sand-rz1w37-B,sand-uve8n3-B,sand-12vywve-B,sand-11nrck8-B,sand-173r1rn-B,sand-185gv9n-B,sand-1g93cxr-B,sand-1ixh1oh-B,sand-1jv2f9s-B,sand-1ltul5c-B,sand-1quxwob-B,sand-1xy63tl-B,sand-1ym4n1p-B,sand-1yobqx4-B,sand-4vlot4-B,sand-aj6w25-B,sand-iekrje-B,sand-nirehn-B,sand-onf249-B,sand-lbo9vm-B,sand-1dm3rym-B,sand-cqmojk-B,sand-117yj9g-B,sand-168qp9p-B,sand-1im2lgs-B,sand-ef87bi-B,sand-finfha-B,sand-m8u80m-B,sand-ztsfw0-B,sand-1bzi508-B,sand-1kjvg8k-B,sand-1lgszu9-B,sand-gcq4cg-B,sand-hw0koq-B,sand-jeqzys-B,sand-x1hx13-B,sand-uu6d9n-B,sand-yseblf-B,sand-1qgfjs3-B,sand-1qxssdl-B,sand-2u9j2r-B,sand-xp5zao-B,sand-6nj1zq-B,sand-1125je4-B,sand-1g358jn-B,sand-1jfz6ef-B,sand-1ol1ct9-B,sand-1sci5e5-B,sand-g13v50-B,sand-9wdec0-B,sand-79stbl-B,sand-139vul-B,sand-1wc8ddo-B,sand-a3n0u-B,sand-twfdbq-B,sand-kgj0l5-B,sand-zuio00-B,sand-1xwuzud-B,sand-1mnhy8s-B,sand-1biy220-B,sand-s9bt5e-B,sand-1b4pc0m-B,sand-qrxkdf-B,sand-1chioth-B,sand-1ouvkgo-B,sand-1d3ojud-B,sand-104c5bk-B,sand-10cei6v-B,sand-1m9yt3f-B,sand-ckyc89-B,sand-1098us9-B,sand-31zqhw-B,sand-13n5nbw-B,sand-1rziq7h-B,sand-1p5i1sq-B,sand-hyntne-B,sand-1dth2ep-B,sand-od1efq-B,sand-1724jg8-B,sand-18i4fvi-B,sand-10na8cg-B,sand-1m23z4y-B,sand-1ajgydi-B,sand-12yt1w3-B,sand-1qj3u5f-B,sand-1525ea2-B,sand-1rqlz9z-B,sand-2sr6s3-B,sand-uxjohs-B,sand-1cgazit-B,sand-16tlg38-B,sand-4xwndu-B,sand-11mlbbd-B,sand-18b1hnq-B,sand-181xojf-B,sand-10d40rh-B,sand-anchor-flash	.01ms,.11s,.125s,.12s,.13s,.14s,.15s,.16s,.18s,.1s,.22s,.24s,.25s,.26s,.28s,.2s,.32s,.34s,.36s,.375s,.38s,.3s,.42s,.44s,.45s,.4s,.53s,.56s,.5s,.625s,.6s,.75s,.7s,.875s,.9s,0s,1.06s,1.07s,1.1s,1.2s,1.4s,1.5s,1.6s,1.9s,11s,14s,1600ms,1ms,1s,2.2s,2.4s,2.5s,2s,50ms,6.9s,60ms,800ms,80ms,90ms	440	0	1	0	63
+Grok Bot	dist/renderer/assets/spotlight-element-pick-overlay-Cq-bfTFL.css	sand-ukbnlb-B,sand-w2c1lr-B,sand-12ma0l5-B,sand-1xwuzud-B	.12s,.14s,.16s,.18s,.22s,.24s,.2s,.32s,.36s,.9s,0s,1s,50ms,90ms	22	0	0	0	4

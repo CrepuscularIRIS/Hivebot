@@ -1,0 +1,25 @@
+PASS upstream helper projects one-off @once routines within [from, to)
+PASS upstream helper projects daily and weekly routines and respects endsAt
+PASS upstream helper excludes inactive, event-triggered, and high-frequency routines
+PASS upstream helper allows combined crons on disjoint days
+PASS upstream helper counts a day interval from the next run instead of restarting each month
+PASS upstream helper shows a run in the hour skipped by a clock change when the routine runs
+Scope: pinned Rakazo date helper, not the final DSH calendar or any remote credentials
+PASS daily, Sunday, one-off, group ownership, no prompts, upper bound exclusive, paused and script filtering, 186 days, 200 tasks and 500 dates
+PASS America/New_York 2027-03-14 02:30, Rakazo moved to 03:00, DSH skipped the gap, Hivebot follows the executing engine
+PASS DSH 0.3.0-rc.5 resolver, weekday and stepped cron across months, Sunday zero, high-frequency suppression, daily interval
+PASS 186-day contract, overlap and midnight boundaries, status filter, sort, system collection, partial edits, stale revision and confirmed soft delete
+PASS due-only fallback, transaction rollback, no duplicate, time kept out of pages, original-list edits only, archive/restore and clear
+PASS 500-entry cap and foreign keys
+✔ routines: current target and lease required, no arbitrary target or protected prompt replacement (1.857253ms)
+✔ routines: duplicate confirmed requests, competing run, DSH admission floor and stale edit (5.323614ms)
+✔ routines: receipt history omits stored prompts, cannot locate a different delivery or past session (0.528245ms)
+✔ routines: jump to last visible reply in the same turn only, never to a later prompt or hidden exchange (0.380734ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 70.511584

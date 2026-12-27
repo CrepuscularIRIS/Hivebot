@@ -1,6 +1,44 @@
 # PLAN · p10-product-polish
 
+### 2026-12-26 · 当前唯一目标
+
+[Rakazo 全量迁移至 DS-Bot](comparison/PLAN.md) · [88 项行为表与路由补查](comparison/FEATURES.md) · [实测](comparison/RUN.md)。采用 DS-Bot 原生风格，含远程和平台能力。以下旧目标、SuperAgent 判据和本地限定仅供历史复查。
+
+**当前 Linux 试用入口**　[手机直连与配对](phone-pairing/README.md) · [本机服务启停与端口恢复](local-server/README.md) · [技能搜索与参考文件](skill-directory/README.md) · [插件目录与组件安装](plugin-market/README.md) · [私聊审批和权限汇总](tool-approval/README.md) · [发现服务与按 Bot 授权](tool-servers/README.md) · [隐私 Bot 记忆建议审批](memory-review/README.md) · [记忆条目与分区下载](memory/README.md) · [桌面示教与技能库](teach-skills/README.md) · [成员导入](agent-import/README.md) · [内置 Bot 模板](bot-templates/README.md) · [Bot 待办与模型审批](open-work/README.md) · [已存文件、版本对比与恢复](artifacts/README.md) · [群任务看板](tickets/README.md) · [团队待答与独立登录](team-asks/README.md) · [查看工具步骤](tool-steps/README.md) · [失败回复与重试](failed-run/README.md) · [创建成员与下载头像](new-bot/README.md) · [提问卡与审批](chat-asks/README.md) · [链接确认与信任站点](chat-links/README.md) · [Mermaid 图示与多语言排版](chat-diagrams/README.md) · [聊天表格排序、复制与导出](chat-tables/README.md) · [发送恢复与回执核对](send-recovery/README.md) · [长回复、重连与历史定位](transcript/README.md) · [Bot 间会话、历史与取消](peer-chat/README.md) · [群聊副本、归档、恢复与删除影响](group-lifecycle/README.md) · [#130 单 Bot 归档记录](bot-lifecycle/README.md) · [Bot 资料、指令历史和回退](bot-instructions/README.md) · [私聊模型与思考强度](chat-model/README.md) · [助手侧栏和续聊](helper-panel/README.md) · [助手卡片](chat-helpers/README.md) · [商品卡片与购物车](chat-products/README.md) · [聊天图表](chat-charts/README.md) · [文档与音频附件](chat-files/README.md) · [聊天内播放 MP4](inline-video/README.md) · [相册、缩放与图片标注](image-markup/README.md) · [跳过已发图片](skip-image/README.md) · [私聊与群聊导出](chat-export/README.md) · [命令与只读工具](source-watch/README.md) · [网页与商品补货](web-watch/README.md) · [文件变化](file-watch/README.md) · [只按事件运行](event-only/README.md) · [旧版触发器兼容](routine-events/README.md) · [聊天框提及任务](routine-mentions/README.md) · [页面确认运行任务](page-routines/README.md) · [执行历史与停止本轮](routine-runs/README.md) · [定时任务、投递与回复定位](routines/README.md) · [工作区日历、议程与任务排期](collection-calendar/README.md) · [记录关联、详情与活动](record-links/README.md) · [集合、看板与页面授权](collections/README.md) · [动态页面与读者状态](page-kit/README.md) · [页面问答与旧卡片跳转](page-ask/README.md) · [会话页面、引用和双位置置顶](chat-pages/README.md) · [私有页面与本机链接](reply-pages/README.md) · [从消息标为未读](unread-from/README.md) · [选段与朗读](message-speech/README.md) · [消息置顶与原文定位](message-pins/README.md) · [普通会话排序与拖动入群](roster/README.md) · [跨分组置顶、拖放和键盘顺序](sidebar/README.md) · [会话管理、稍后提醒和搜索](inbox/README.md)。hivebot-page-routines-v2 采用同一 DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Pstack v1。测试用本机 litellm/ui-replay，试用时接收方自备模型。[hivebot-routine-runs-v2](routine-runs/README.md) 保留供回退。
+
+**停止操作**　[群内停止、审批撤销与重启复验](stop/README.md)沿用同一 Linux 试用版。
+
+**当前试验基线**　[rc.5 独立升级](rc5/README.md) · DS-Bot 0.4.15 e818174f，内嵌 DSH 0.3.0-rc.5，Node 24.24.0、Cordis 4.2.1、CU 0.28.0、Pstack v1。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。独立 HOME，桌面测试无网关，群聊恢复使用本机 litellm/ui-replay。前版 rc.4 供回退。
+
+**M1 试用**　[原生搜索直达本机桌面与工具](palette/README.md) · [宿主恢复 PR #88](https://github.com/CrepuscularIRIS/Hivebot/pull/88)。沿用 M0 试验基线，暂未切换默认版本。
+
+**M0 试验基线**　[独立构建与回退](engine03/README.md) · [异常退出恢复](recovery/README.md)。DS-Bot 0.4.15 e818174f，按上游 #3955 的 7b471ddb 和 beb216a1 适配，内嵌 DSH 0.3.0-rc.4、Node 24.24.0、Cordis 4.2.1、CU 0.28.0。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。空 HOME 本机 CU 不配置网关，团队与服务回放使用本机 litellm/ui-replay 和 Rakazo 测试服务。原 0.2.2-rc.5 演示副本保留。
+
 > 长程 goal：goal-c519bdf0-6e5a-48a1-a2d6-facfcc7fc3b4（上限 457 轮；2026-12-11 换会话时重建——上一个 goal-9405d918-bdf7-454a-9201-799ef69a2f36 用掉了 43 轮，两个合起来还是 500 轮）。每轮开工先读 §6「现在做什么」和 work/LOG.md 最后 3 条；收尾更新这两处。需求原话见 BRIEF.md，完成标准原文见附录 A。
+
+### 2026-12-26 · Hivebot Local · [PR #86](https://github.com/CrepuscularIRIS/Hivebot/pull/86)
+
+外观复验沿用本节基线。独立桌面增加 GTK 3、PyGObject 和 Adwaita 图标，外层另测 680 × 730。见 [界面适配记录](local/style/README.md)。
+
+锁定 DS-Bot 0.4.15（e818174f1d48b06150989ee21239c2ed5bf05e66）、内嵌 DSH 0.2.2-rc.5、@trycua/cua-driver 0.28.0、Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，i9-14900K。沿用 Pstack 输入。与上一轮的差异为 CU 演示不配置网关或 Key，外层 Xvfb 1320 × 860、内层 960 × 600。成员及旧 UI 回归仍用回环 litellm/ui-replay。没有切换日用基座。[复验记录](local/RESULTS.md)
+
+### 2026-12-26 · Rakazo 第一轮原生适配
+
+沿用下表的机器、系统和模型网关，Ubuntu 24.04.5 x64，Gigabyte Z790 EAGLE AX，Xvfb 1320 × 860，回环 litellm/ui-replay。锁定 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66 和 DSH 0.2.2-rc.5。桌面以现有 Pstack 副本为输入，模板 c230a27f3505abf58652b5007e407fdeb2914feb。Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e，远端契约用独立回环 HTTP / SSE 回放。Node 24.21.0，npm 11.16.0。[范围和实测](rakazo/README.md) · [升级隔离试验](rakazo/DSH.md) · [PR #85](https://github.com/CrepuscularIRIS/Hivebot/pull/85)
+
+后续依序验收真实任务落盘和自有测试账号、电脑接管与归还、Pstack 长流程与重复恢复、Windows 干净安装。云电脑、跨端共享和外部连接按[接口清单](rakazo/rpc.tsv)分批实现，逐项提供权限与失败恢复证据。DSH 新版在独立升级轮解决桌面认证和工具执行接口兼容问题。
+
+### 2026-12-26 · 独立桌面外观 1.0.0
+
+按用户当前桌面单独验证，课程版的安装、模型与验收记录仍使用下表原基线。[需求](grok-ui/BRIEF.md) · [安装与复验](grok-ui/README.md)
+
+| 项目 | 本轮基线 |
+|---|---|
+| 桌面 | 本机已有 DS-Bot 0.4.15 Linux x64，内嵌 DSH 0.2.2-rc.5。主界面 CSS 与 JS 摘要见复验记录。无 SuperAgent 依赖 |
+| 系统和机器 | Ubuntu 24.04 x64，Gigabyte Z790 EAGLE AX，Xvfb 1320 × 860。复验禁用 GPU |
+| 模型网关 | 本机隔离的 HTTP 回放服务，仅监听 127.0.0.1 随机端口，litellm/ui-replay。无真实推理 |
+| 视觉对照 | Grok Bot Linux x64 stable 1.15.1，提交 09441e5c0e28313d0bb280cd4c7a2658e9d1916b |
+| 范围 | Hivebot Sand 主题和另行审批的 Hivebot Motion。侧栏、团队气泡视图、输入区、搜索和详情。暂不认定全界面逐帧一致或 Windows 实测通过 |
 
 ## 0. 基线对象（改任何一项都要单独留证；改了之后旧证据作废）
 
@@ -73,6 +111,13 @@
 | 更新说明 | docs-public/RELEASE-NOTES.md | 已有，持续更新 |
 
 ## 6. 现在做什么
+
+- [x] 核对上游功能表、路由偏差与 550 条 RPC，登记[分轮计划](comparison/PLAN.md)。
+- [x] M0 Linux 独立副本完成内嵌启动、授权、注册表、审批与工具测试、Pstack 保留、CU 和切回旧版复测。
+- [ ] M0 继续用接收方模型验证真实工具、审批拒绝与恢复、引擎崩溃恢复，再推进 M1–M8。以下为之前的分轮状态。
+
+- [x] Local · 本机独立桌面、接管和产物 [CU 回放](local/README.md)。
+- [ ] Local · [剩余场景](local/SCOPE.md) 优先查真实模型操控和归还后的屏幕状态，再做每 Bot 独立桌面与 Windows。
 
 - [x] M0：实机走查（0.3.8）报告入库 evidence/product-audit-2026-12-08/REPORT.md。仍然有效的发现：F04 权限显示与实际不符、F03 装好了但进程没带 key 时零提示、F07 插件页描述写错了用途、F08 插件在主路径里零存在感（没出卡片，ticket 为 0）、F09 浏览器模式没文档。F01 更新框：换到 0.4.7 时没有，但上游 2026-12-08 发布 0.4.8 后同样每次启动都弹（KNOWN-ISSUES K-026）。
 - [x] M0：基座差异评估入库 evidence/base-eval-2026-12-08/report.md，新基线定为 DS-Bot 0.4.7。

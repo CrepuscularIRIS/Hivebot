@@ -1,0 +1,4 @@
+PASS original sandbox shell and attribution, validator recognizes 79 component tags (syntax only)
+PASS original reader state merge and eviction parity 105 cases; same installed PageState schema
+PASS demo declares ask, no other abilities
+PASS independent fetch and installed kit artifacts identical

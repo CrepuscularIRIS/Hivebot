@@ -1,0 +1,12 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+deny list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+CU right 134 194 ✅ Clicked at (134.0, 194.0) × 1 (delivery_mode=foreground).
+CU left 265 280 ✅ Clicked at (265.0, 280.0) × 1 (delivery_mode=foreground).
+CU left 134 157 ✅ Clicked at (134.0, 157.0) × 1 (delivery_mode=foreground).
+CU left 814 207 ✅ Clicked at (814.0, 207.0) × 1 (delivery_mode=foreground).
+deny get_window_state Error: The user did not allow River to use Hive Desk.
+PASS snoozed while permission pending, no Activity row, native inbox 1 to 0, denial reached DSH and snooze persisted
+PASS no approval replay after restart, explicit unsnooze restored River

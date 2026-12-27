@@ -1,0 +1,15 @@
+.bt-mem .hv-note-search{display:flex;align-items:center;gap:8px;color:var(--bt-ink-3);margin-bottom:20px}
+.bt-mem .hv-note-search input{font-size:14px;color:var(--bt-ink)}
+.bt-mem .hv-note-search:focus-within{border-color:var(--bt-ink-3)}
+.bt-mem .bt-mem-section-head{align-items:center;flex-wrap:wrap;row-gap:2px}
+.bt-mem .bt-mem-section-head h3{overflow-wrap:anywhere;min-width:0}
+.bt-mem .hv-note-tools,.bt-mem .hv-note-actions{display:flex;align-items:center}
+.bt-mem .hv-note-tools .bt-icon-btn{width:28px;height:28px}
+.bt-mem .hv-note-tools .bt-icon-btn:disabled{opacity:.32;cursor:default}
+.bt-mem .hv-note-tools svg,.bt-mem .hv-note-search svg{width:16px;height:16px}
+.bt-mem .hv-note-form{margin:8px 0 14px;display:grid;gap:8px}
+.bt-mem .hv-note-actions{gap:8px;flex-wrap:wrap;color:var(--bt-ink-3);font-size:12px;font-variant-numeric:tabular-nums}
+.bt-mem .hv-note-actions span:first-child{margin-right:auto}
+.bt-mem .hv-note-actions [data-over]{color:var(--bt-danger)}
+.bt-mem .hv-note-actions button[type=submit]{background:var(--bt-ink);color:var(--bt-main)}
+.bt-mem .hv-note-actions button:disabled{opacity:.45}

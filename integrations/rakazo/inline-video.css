@@ -1,0 +1,12 @@
+.hv-clip{width:448px;max-width:100%;min-width:0;font-size:12px;line-height:1.5;color:var(--bt-ink-2)}
+.hv-clip-screen{position:relative;display:grid;place-items:center;overflow:hidden;aspect-ratio:16/9;background:var(--bt-active);border-radius:16px;isolation:isolate}
+.hv-clip-screen video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#101113}
+.hv-clip-screen video[aria-hidden]{pointer-events:none}
+.hv-clip-screen button.bt-soft{position:relative;display:grid;place-items:center;color:var(--bt-ink);background:var(--bt-card);width:32px;height:32px;padding:0;border-radius:50%;box-shadow:var(--bt-glass-shadow)}
+.hv-clip-screen>button.bt-soft{width:44px;height:44px}
+.hv-clip-screen button.bt-soft:hover{color:var(--bt-ink);filter:brightness(.94)}
+.hv-clip-tools{position:absolute;top:8px;inset-inline-end:8px;display:flex;gap:6px}
+.hv-clip-caption{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
+.hv-clip [role=alert]{color:var(--bt-danger)}
+@media(hover:hover) and (pointer:fine){.hv-clip-screen:not(:hover):not(:focus-within) .hv-clip-tools{opacity:0;pointer-events:none}}
+@media(prefers-reduced-motion:no-preference){.hv-clip-tools{transition:opacity .15s ease}}

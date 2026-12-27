@@ -1,0 +1,16 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL 400 source prompt count 1 newer 0
+failure {'session-eb245e89-8f83-44b2-ab32-d6f9f4515d23': {'turn': 2, 'code': 'INVALID_REQUEST', 'message': '400: {"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":"invalid_request_error"}', 'status': 400, 'requestId': 'local-probe', 'consecutive': 1, 'provider': 'litellm', 'at': 1798328865105}} blocked None text Local replay refused this request (400).
+Fixture request rejected. PRIVATE-FIXTURE-DETAIL
+Retry
+Technical details
+CU left 355 352 ✅ Clicked at (355.0, 352.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+attempts [{'botId': 'session-eb245e89-8f83-44b2-ab32-d6f9f4515d23', 'sessionId': 'session-eb245e89-8f83-44b2-ab32-d6f9f4515d23'}]
+MODEL 200 source prompt count 1 newer 1
+replay {'ok': True, 'value': True}
+MODEL 200 source prompt count 1 newer 1
+model calls after delayed retry [400, 200, 200, 200]

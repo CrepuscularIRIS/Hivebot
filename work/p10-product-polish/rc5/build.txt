@@ -1,0 +1,24 @@
+added 1210 packages in 37s
+✓ built in 5.46s
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.082273ms) # SKIP
+ℹ tests 168
+ℹ suites 25
+ℹ pass 167
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 24504.823336
+ℹ tests 226
+ℹ suites 0
+ℹ pass 226
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6208.965964
+added 754 packages in 16s
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only

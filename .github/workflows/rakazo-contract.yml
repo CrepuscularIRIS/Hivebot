@@ -14,7 +14,9 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 6
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - run: python integrations/windows/package.py --check
       - run: python -B integrations/windows/navigation_test.py
       - name: Exercise Windows launchers with a mock WSL command
@@ -27,9 +29,10 @@ jobs:
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
           /usr/bin/python3 -B integrations/rakazo/spaces_test.py
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Check the SSH demo portal with a private test socket
         if: runner.os == 'Linux'
         working-directory: integrations/rakazo/demo
@@ -94,7 +97,7 @@ jobs:
       - run: node --check integrations/rakazo/phone-access.js
       - run: node work/p10-product-polish/phone-pairing/verify.mjs
       - name: Check out pinned DS-Bot phone modules
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Fei-Craft/DS-Bot
           ref: e818174f1d48b06150989ee21239c2ed5bf05e66
@@ -393,3 +396,24 @@ jobs:
           bash work/p10-product-polish/quiet-replay/test.sh
           /usr/bin/python3 integrations/rakazo/local_test.py
           xvfb-run -a /usr/bin/python3 integrations/rakazo/check_appearance.py
+  desktop-soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare the isolated desktop test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap xvfb xauth fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          python -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
+      - name: Build from the recipient ZIP and verified upstream package
+        run: |
+          python integrations/windows/package.py --check
+          python -IB -m zipfile -e downloads/Hivebot-Windows-Local.zip "$RUNNER_TEMP/kit"
+          mkdir "$RUNNER_TEMP/build"
+          bash "$RUNNER_TEMP/kit/integrations/windows/build.sh" "$RUNNER_TEMP/build"
+          python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
+      - name: Replay 20 Chief and group deliveries with a loopback model
+        run: bash work/p10-product-polish/soak/run.sh "$RUNNER_TEMP/build/app" "$RUNNER_TEMP/soak" 20

@@ -9,6 +9,21 @@ def apply(src, change):
     host, client = src / 'host', src / 'client'
     shutil.copy(HERE / 'tool-access.mjs', host)
     shutil.copy(HERE / 'tool-server.js', client)
+    shutil.copy(HERE / 'tool-approval.mjs', host)
+    shutil.copy(HERE / 'tool-approval.js', client)
+    change(host / 'tools.js',
+           ('const result = await rt.changeCapabilityAttachment(endpoint, args, self)',
+            """const result = await rt.changeCapabilityAttachment(endpoint, args, self, exec)
+          if (result.message) return result.message"""))
+    change(src.parents[1] / 'app/ui/src/session-chat.js',
+           ('import { ToolSteps,', """import { ToolApproval, approvalId } from '../../../ds-bot/src/client/tool-approval.js'
+import { ToolSteps,"""),
+           ('const hasBotToolInTree = block => classifyToolTree(block) > 0',
+            'const hasBotToolInTree = block => classifyToolTree(block) > 0 || !!approvalId(block)'),
+           ("        case 'tool': return h(SessionToolRow,", """        case 'tool':
+          if (!classic && globalThis.dsBotApp?.localDesk && approvalId(row.block))
+            return h(ToolApproval,{block:row.block,sessionId,useRoster:resolvedUseRoster,actions,readOnly})
+          return h(SessionToolRow,"""))
     with (src.parents[1] / 'app/ui/src/app.css').open('a') as out:
         out.write('\n' + (HERE / 'tool-server.css').read_text())
     change(host / 'channel.js',
@@ -20,7 +35,9 @@ def apply(src, change):
         case 'capability-save':"""))
     path = host / 'capabilities.js'
     change(path,
-           ("import { createMcpClientLoader }","""import { activeNames, limited, manage, registerTool } from './tool-access.mjs'
+           ("import { createMcpClientLoader }","""import { requestAccess,paintAccess,resumeAccess } from './tool-approval.mjs'
+import { mcpConnectedPrompt } from './upstream/page-kit/connected.mjs'
+import { activeNames, limited, manage, registerTool } from './tool-access.mjs'
 import { createMcpClientLoader }"""),
            ("  const builtinOnly = name =>", """  const activeCaps = bot => activeNames(bot,state.capabilities?.items??{})
   const builtinOnly = name =>"""),
@@ -36,13 +53,32 @@ import { createMcpClientLoader }"""),
            ("    if (!ui) editCheck(item, botId, 'delete')", """    if (item.hiveManaged && !ui) throw new Error('Only the user can delete a restricted tool server.')
     if (!ui) editCheck(item, botId, 'delete')"""),
            ("      if (nextOwned.length > 0) item.ownedSecrets = nextOwned", """      if (nextOwned.length > 0) item.ownedSecrets = nextOwned
+      if (previous?.hiveCards && canonicalJson(mountSpecFor(item)) === canonicalJson(mountSpecFor(previous)))
+        item.hiveCards = previous.hiveCards
       if (previous?.hiveLimits && canonicalJson(mountSpecFor(item)) !== canonicalJson(mountSpecFor(previous))) {
         throw new Error('Revoke selected tools before changing this server connection.')
       }"""),
-           ("    const result = await applyAttachment(target,", """    if (endpoint === 'attach' && (item.hiveManaged || item.items?.some(child=>own(library(),child)?.hiveManaged))) {
+           ("{ name, bot: targetRef, mode }, callerId) => serializeMutation", "{ name, bot: targetRef, mode }, callerId, exec) => serializeMutation"),
+           ("    const result = await applyAttachment(target,", """    if (endpoint === 'attach' && process.env.DS_BOT_APP==='1' && exec) {
+      if(item.kind==='mcp'){
+        if(target!==caller || mode==='catalog') throw new Error('Ask the user to choose this Bot or catalog mode in Shared capabilities.')
+        return requestAccess(rt,ensureLibrary(),item,target,exec,commitMutation)
+      }
+      if(item.items?.some(child=>own(library(),child)?.kind==='mcp')) throw new Error('Ask the user to enable this pack in Shared capabilities.')
+    }
+    if (endpoint === 'attach' && (item.hiveManaged || item.items?.some(child=>own(library(),child)?.hiveManaged))) {
       throw new Error('Ask the user to grant this server in Shared capabilities.')
     }
     const result = await applyAttachment(target,"""),
+           ("    const wasEmpty = beforeCapabilities.length === 0", """    const libraryItems=state.capabilities?.items
+    const oldServer=libraryItems?.[name]
+    const changedServer=oldServer?.hiveCards ? {...oldServer,updatedAt:Math.max(Date.now(),oldServer.updatedAt+1)} : null
+    if(changedServer)paintAccess(changedServer,bot.id,attached,false)
+    const wasEmpty = beforeCapabilities.length === 0"""),
+           ("          bot.packs = nextPacks", """          bot.packs = nextPacks
+          if(changedServer)libraryItems[name]=changedServer"""),
+           ("          if (bot.capabilities === nextCapabilities) {", """          if(changedServer && libraryItems[name]===changedServer)libraryItems[name]=oldServer
+          if (bot.capabilities === nextCapabilities) {"""),
            ("    const hadCapabilities = Object.hasOwn(bot, 'capabilities')", """    if (limited(own(library(),name),bot.id)) throw new Error('Manage selected tools in Shared capabilities.')
     const hadCapabilities = Object.hasOwn(bot, 'capabilities')"""),
            ("    const desired = bot ? expandCapabilityNames(bot.capabilities, library())", "    const desired = bot ? expandCapabilityNames(activeCaps(bot), library())"),
@@ -65,7 +101,7 @@ import { createMcpClientLoader }"""),
               guarded=>register(()=>tools.register(guarded)))"""),
            ("    capabilityLibraryView: libraryView,", """    hiveMcp(body){
       const run=()=>manage(rt,body,{
-        items:ensureLibrary(),
+        items:ensureLibrary(),commit:commitMutation,
         async host(){
           const plugin=await loadMcpPlugin()
           return ctx.get('mcpClientHost')??new plugin.McpClientHost(ctx)
@@ -81,6 +117,7 @@ import { createMcpClientLoader }"""),
           if(names.length)limits[bot.id]=names
           else delete limits[bot.id]
           const updated={...item,hiveManaged:true,updatedAt:Math.max(Date.now(),item.updatedAt+1)}
+          paintAccess(updated,bot.id,names.length>0,!!body.card)
           if(Object.keys(limits).length)updated.hiveLimits=limits
           else delete updated.hiveLimits
           const before=bot.capabilities,packs=bot.packs
@@ -104,12 +141,19 @@ import { createMcpClientLoader }"""),
           void scheduleReconcile()
         }
       })
-      return body?.op==='probe'?run():serializeMutation(run)
+      if(body?.op==='probe')return run()
+      return serializeMutation(run).then(async result=>{
+        if(body.op==='select'&&body.card) result.resumed=await resumeAccess(rt,ensureLibrary(),body,mcpConnectedPrompt)
+        return result
+      })
     },
     capabilityLibraryView: libraryView,"""))
     change(client / 'capability-settings.js',
-           ("import { PlusIcon }", """import { ServerTools,restricted } from './tool-server.js'
+           ("import { PlusIcon }", """import { Assignments } from './tool-approval.js'
+import { ServerTools,restricted } from './tool-server.js'
 import { PlusIcon }"""),
+           ("    draft && !readOnly ? h(CapabilityForm,", """    h(Assignments,{roster,items}),
+    draft && !readOnly ? h(CapabilityForm,"""),
            ('function CapabilityRow({ item, onEdit,','function CapabilityRow({ item, roster, actions, onEdit,'),
            ("  const detail = item.kind === 'pack'", """  const [expanded,open]=useState(false)
   const detail = item.kind === 'pack'"""),

@@ -1,0 +1,23 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+DSH [] user attach True
+DSH [] tool attach True
+tool Saved field. Bots with it attached use the change from their next message. The user must allow this MCP server in DS Bot settings before it can work.
+DSH [] tool attach True
+tool MCP request 2c516049-a9e9-424a-9071-11ee75cd32ae. Wait for the user to review the card. No access granted yet. Do not retry.
+assignment 1
+PASS pending, no service traffic or tools
+CU left 749 374 ✅ Clicked at (749.0, 374.0) × 1 (delivery_mode=foreground).
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 72 441 ✅ Clicked at (72.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 841 460 ✅ Clicked at (841.0, 460.0) × 1 (delivery_mode=foreground).
+PASS Bot-created server pending, execution blocked until native approval
+CU left 212 80 ✅ Clicked at (212.0, 80.0) × 1 (delivery_mode=foreground).
+CU left 72 441 ✅ Clicked at (72.0, 441.0) × 1 (delivery_mode=foreground).
+CU left 730 252 ✅ Clicked at (730.0, 252.0) × 1 (delivery_mode=foreground).
+CU left 604 290 ✅ Clicked at (604.0, 290.0) × 1 (delivery_mode=foreground).
+CU left 604 365 ✅ Clicked at (604.0, 365.0) × 1 (delivery_mode=foreground).
+CU left 349 374 ✅ Clicked at (349.0, 374.0) × 1 (delivery_mode=foreground).
+PASS pending survives restart, catalog filter, dismissal leaves other Bot intact

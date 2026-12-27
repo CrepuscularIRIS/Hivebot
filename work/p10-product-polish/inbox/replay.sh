@@ -13,7 +13,9 @@ if [[ ${3:-} == inside ]]; then
   trap 'kill "$wm" 2>/dev/null || true; wait "$wm" || true; rm -r -- "$tmp"' EXIT
   sleep .7
   kill -0 "$wm"
-  if [[ ${4:-} == tool-servers ]]; then
+  if [[ ${4:-} == tool-approval ]]; then
+    python -uB "$here/../tool-approval/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == tool-servers ]]; then
     python -uB "$here/../tool-servers/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == memory-review ]]; then
     python -uB "$here/../memory-review/replay.py" "$app" "$out" "${@:5}"

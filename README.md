@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与两分钟演示](work/p10-product-polish/tool-servers/README.md)。在「设置 → 工具 → 能力」添加可信的 MCP 服务，打开「工具与权限」，选定 Bot 后点「测试连接」。勾选要用的工具并保存。服务离线也能撤销授权。DS-Bot 提供共享能力和连接配置，DSH 负责列出与调用工具，Hivebot 将 Rakazo 的工具选择逻辑接入桌面。模型和服务凭据由使用者自行填写。
+**Linux 当前试用版**　[安装与私聊审批演示](work/p10-product-polish/tool-approval/README.md)。Bot 申请使用 MCP 服务时，在聊天卡片点「查看工具」，测试可信服务并勾选需要的工具。连接后，空闲的 Bot 会继续原任务。「暂不连接」只结束申请。点「设置 → 工具 → 能力 → 按 Bot 查看工具权限」核对各成员权限。DS-Bot 提供会话与共享能力，Hivebot 将 Rakazo 的授权流程接入 DSH，保留原生的命令批准。
+
+[服务配置与离线撤销](work/p10-product-polish/tool-servers/README.md)。在「设置 → 工具 → 能力」添加可信的 MCP 服务，打开「工具与权限」，选定 Bot 后点「测试连接」。勾选要用的工具并保存。服务离线也能撤销授权。DS-Bot 提供共享能力和连接配置，DSH 负责列出与调用工具，Hivebot 将 Rakazo 的工具选择逻辑接入桌面。模型和服务凭据由使用者自行填写。
 
 [记忆建议审批](work/p10-product-polish/memory-review/README.md)。隐私 Bot 在私聊中提议一条通用做法后，选中它，打开「电脑 → 记忆」核对内容。可以直接批准、编辑后批准或拒绝。批准的内容写入这个 Bot 自己的记忆。Hivebot 提供待审队列，DS-Bot 负责保存和恢复。
 

@@ -2,6 +2,8 @@
 
 2026-12-26 启动 · [逐项验收表](FEATURES.md) · [本轮实测与复现](RUN.md) · [原始接口及文件行号](../rakazo/rpc.tsv) · [总计划](../PLAN.md)
 
+**M4 · [私聊审批与分配汇总](../tool-approval/README.md)**　Linux 试用版 hivebot-tool-approval-v2。沿用 #151 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。本轮对[已有 39 项](../tool-servers/routes.tsv)补查[6 项](../tool-approval/routes.tsv)，保留旧版证据。总表仍为 57 项部分覆盖、31 项待核、0 项整体验收关闭。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作分别追踪。群聊、正式远端、跨空间授权与 Windows 桌面待验。
+
 **M4 · [按 Bot 授权工具](../tool-servers/README.md)**　Linux 试用版 hivebot-tool-servers-v2。沿用 #150 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。[39 项操作](../tool-servers/routes.tsv)跟踪共享能力、MCP 服务、组织、授权和外接客户端。57 项部分覆盖、31 项待核，尚未关闭任何整项。正式远端、跨空间、OAuth 和 Windows 桌面待核。保留 550 条公开 RPC、20 个补查项与 7 个 Exact 独有操作。
 
 **M4 · [隐私 Bot 的记忆建议](../memory-review/README.md)**　Linux 试用版 hivebot-memory-review-v3。沿用 #149 的 DS-Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66、DSH 0.3.0-rc.5（npm latest）、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、回环 litellm/ui-replay 和 Rakazo ed5775f18219387c9f31d97cae4e241a1c96ea2e。在[上一轮 13 个记忆操作](../memory/routes.tsv)中补测[待审列表与决定](../memory-review/routes.tsv)，保留历史结果。56 项部分覆盖、32 项待核。多用户审批、服务商、跨端文档与 Windows 桌面仍待核。550 条公开 RPC、20 个补查项和 7 个 Exact 独有操作单列。

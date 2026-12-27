@@ -25,3 +25,5 @@ PATH="$out/env/bin:$PATH" bash "$p/run.sh" "$app" "$out/soak" 20
 ```
 
 [CI](../../../.github/workflows/rakazo-contract.yml) 在 PR 和推送到 main 时从收件人的 ZIP 构建 Linux 应用并运行同一脚本。首次[构建成功但导入 psutil 失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52140490920)，因默认用户级安装在临时 HOME 下不可见。后续使用专用虚拟环境。Windows 启动器测试、Windows 真机、真实模型和外组验收单列。
+
+[2f4ec8459 的 Ubuntu 24.04 云端桌面任务](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52143477889/job/161237615128) 通过。[逐轮读数摘录](ci-2f4ec8459.txt) 显示 122.16 秒完成 20 轮，Host 在第 10 轮重启，4.73 秒后通过历史检查。CI 在临时测试机上为本次构建的 dsbot 路径配置 userns，结束卸载。未关闭 Electron 沙箱。该次 Windows 任务在拉取代码时达到 6 分钟上限，未执行适配测试，后续超时调为 15 分钟。

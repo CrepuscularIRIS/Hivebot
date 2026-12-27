@@ -4,6 +4,8 @@ AC-8 · [计时演示](../../work/p10-product-polish/demo-local/mvp1-demo-script
 
 > **当前集成分支 · 2026-12-27**　按 [Local 3 计划](../../work/p10-product-polish/PLAN.md)与 [88 项功能验收表](../../work/p10-product-polish/comparison/FEATURES.md)复核。DS-Bot 0.4.15 + DSH 0.3.0-rc.5，未引入 SuperAgent。AC-5 有 [20 轮及异常退出](../../work/p10-product-polish/soak/README.md)、[四类故障](../../work/p10-product-polish/faults/README.md)的 Linux 测试记录。Windows 真机、真实模型、合并后 CI 和外组验收未完成。下文版本与通过项只对应历史交付。
 
+模型配置 · [指定模型测试](../../work/p10-product-polish/model-probe/README.md) 有 Linux 界面与回环请求证据，区分连接、文字回复和工具调用。Windows 真机及五模型实单待验。
+
 ## 历史记录 · DS-Bot 0.4.7
 
 > **状态：草稿**（2026-12-08 第 13 轮起草，随每轮更新）。验收项的定义以 `work/p10-product-polish/PLAN.md` §1 为准；规格见 `docs/product/SPEC.md`；已知缺陷见 `docs/product/KNOWN-ISSUES.md`。

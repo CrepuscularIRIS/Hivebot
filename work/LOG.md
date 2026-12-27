@@ -3827,3 +3827,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [断网及安装源复验](p10-product-polish/faults/README.md)。独立网络命名空间证实代理在断网时也会返回 502，修正服务商归因，重新实测网关停、401、网络不可达、连接断开和版本不符。20 轮再次通过，143.45 秒。模拟安装实测同版本源码变化曾被漏掉，改用 ZIP 内源码摘要后，更新、失败重试、同包复用和回退通过。云端 [7a2e61b75](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52141295252) 已完成构建，但未找到 Electron 调试端点。继续用系统沙箱复验。
 
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [计时演示](p10-product-polish/demo-local/mvp1-demo-script.md) 连跑三遍 104/105/118 秒，Linux 实际界面与 Computer Use，模型回环，审批由脚本操作。离线讲解页 11 张图在 1366×768 和 390×844 通过。针对 [Ubuntu runner 启动失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52142483237)，CI 为本次测试的 Electron 路径临时配置 userns，退出时卸载，保留沙箱。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [模型行工具调用验证](p10-product-polish/model-probe/README.md) 复用 DS-Bot 原生设置和 DSH，Linux 桌面四次合成请求验证凭据、错误脱敏、重启、仅回复及完整工具调用。基座回归 857 通过，1 跳过。前一提交 [CI 桌面 20 轮](p10-product-polish/soak/ci-2f4ec8459.txt) 完成，Windows 拉取仓库超时单列。新版 ZIP 287 项按源码校验。

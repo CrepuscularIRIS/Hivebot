@@ -12,7 +12,7 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -213,6 +213,7 @@ jobs:
       - run: python -m py_compile integrations/rakazo/instructions.py work/p10-product-polish/bot-instructions/desktop.py
       - run: node --check integrations/rakazo/chat-model.js
       - run: node --test integrations/rakazo/model-controls.test.mjs
+      - run: node --test integrations/rakazo/agent-probe.test.mjs
       - run: python -m py_compile integrations/rakazo/chat_model.py work/p10-product-polish/chat-model/desktop.py
       - run: node --check integrations/rakazo/chat-helpers.js
       - run: node --test integrations/rakazo/helper-delivery.test.mjs
@@ -439,3 +440,4 @@ jobs:
             trap 'sudo apparmor_parser -R "$profile"' EXIT
           fi
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"

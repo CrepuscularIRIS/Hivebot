@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Fresh isolated team
+Probe received ('/v1/chat/completions', 'probe-first', 'original', ())
+Probe received ('/v1/chat/completions', 'probe-second', 'rejected', ())
+PASS error sanitized HTTP 401: Invalid API key [REDACTED]
+Probe received ('/v1/chat/completions', 'probe-second', 'original', ('noop',))
+Probe received ('/v1/chat/completions', 'probe-first', 'original', ('noop',))
+PASS original credentials after restart, selected model only, tool call and reply only distinguished, four requests total

@@ -464,6 +464,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import agent_probe
+        agent_probe.client(source / "ds-bot/src/client", change)
         import connector_patch
         connector_patch.apply(source / "ds-bot/src/client", change)
         connector_patch.test_cases(source / "ds-bot")
@@ -567,6 +569,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
             raise SystemExit('Refusing to follow a link outside the copy')
     if engine03:
         patch_recovery(target / 'src')
+        agent_probe.host(target / "node_modules/ds-bot/src/host", change)
     patch_host(target / 'node_modules/ds-bot/src/host')
     change(target/'src/main.mjs',
            ('function newHost() {', 'import { displayEnv, local as hiveLocal } from "./hive-local.mjs"\nfunction newHost() {'),

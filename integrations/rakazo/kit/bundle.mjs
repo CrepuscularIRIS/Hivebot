@@ -258,6 +258,12 @@ function choicesOf(name,expected){
 const ticketDrag=await build({...common,format:'esm',platform:'browser',target:'es2020',
   outfile:file('ticket-drag.mjs'),external:['react'],entryPoints:['packages/ui-web/src/hooks/use-column-drag.ts']})
 // Only reviewed templates, no connector catalog or remote code.
+const grants=readFileSync('packages/core/src/integrations/mcp-server-update.ts','utf8')
+const toolAccess=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
+  "import {McpToolNamesSchema} from './packages/contracts/src/integrations/mcp.ts'",
+  extract(markerSource,'export function humanizeToolName(', '/** Reverses humanizeToolName'),
+  grants.slice(grants.indexOf('export type McpToolDraft ='))
+].join('\n')},platform:'neutral',format:'esm',target:'es2020',outfile:file('tool-access.mjs')})
 const suggestionSource=readFileSync('packages/db/src/bots/memory-suggestions.ts','utf8')
 const reviewKit=await build({...common,stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
   "export * from './packages/adapters/src/memory/memory-suggestions.prompt.ts'",
@@ -358,7 +364,7 @@ const choices=await build({...common,format:'esm',platform:'browser',target:'es2
     readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
     'export function askSelection(', 'export function selectedAskActionLabel(')}})
 const licenses=new Map()
-for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,reviewKit,teachKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
+for(const result of [browser,managed,host,web,edit,render,playback,attachments,chart,helper,history,scroll,tables,diagrams,linkPolicy,choices,newBot,retry,steps,teamKit,toolAccess,reviewKit,teachKit,importKit,templateKit,workList,workKit,tickets,ticketDrag]){
   for(const {inputs} of Object.values(result.metafile.outputs))for(const path of Object.keys(inputs)){
     if(!path.startsWith('node_modules/'))continue
     const folder=path.match(/^node_modules\/(?:@[^/]+\/)?[^/]+/)[0]

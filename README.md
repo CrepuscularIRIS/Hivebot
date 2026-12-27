@@ -1,6 +1,8 @@
 # Hivebot
 
-**Linux 当前试用版**　[安装与记忆建议审批](work/p10-product-polish/memory-review/README.md)。隐私 Bot 在私聊中提议一条通用做法后，选中它，打开「电脑 → 记忆」核对内容。可以直接批准、编辑后批准或拒绝。批准的内容写入这个 Bot 自己的记忆。Hivebot 提供待审队列，DS-Bot 负责保存和恢复。
+**Linux 当前试用版**　[安装与两分钟演示](work/p10-product-polish/tool-servers/README.md)。在「设置 → 工具 → 能力」添加可信的 MCP 服务，打开「工具与权限」，选定 Bot 后点「测试连接」。勾选要用的工具并保存。服务离线也能撤销授权。DS-Bot 提供共享能力和连接配置，DSH 负责列出与调用工具，Hivebot 将 Rakazo 的工具选择逻辑接入桌面。模型和服务凭据由使用者自行填写。
+
+[记忆建议审批](work/p10-product-polish/memory-review/README.md)。隐私 Bot 在私聊中提议一条通用做法后，选中它，打开「电脑 → 记忆」核对内容。可以直接批准、编辑后批准或拒绝。批准的内容写入这个 Bot 自己的记忆。Hivebot 提供待审队列，DS-Bot 负责保存和恢复。
 
 [管理已保存的记忆](work/p10-product-polish/memory/README.md)。点「电脑 → 记忆 → ⋯ → 全部记忆」。用分区旁的加号直接记录，悬停可编辑，下载按钮按分区导出 Markdown。团队记忆对所有成员可见。DS-Bot 提供原生存储、摘要、历史与撤销，Hivebot 增加桌面直接编辑、搜索和分区下载。
 

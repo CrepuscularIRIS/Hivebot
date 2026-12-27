@@ -3761,3 +3761,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 ### 2026-12-26 · Rakazo M4 技能搜索与文本资源
 
 在 DS-Bot「插件市场 → 技能」接入 Rakazo 的 skills.sh 搜索、仓库去重、技能包筛选与文本附件。默认关闭远端查询。实际查询 react 返回 8 个仓库，另一次服务未返回可用结果，界面提示重试。重新实走从结果预览 9 个技能并展开附件，未安装该包。仅在隔离 HOME 安装固定提交的 ui-design。DSH 两次实读 references/components.md，重启、删除与回退 #153 通过。原生测试 728 项通过，跳过 1 个 Windows 专测。[记录、截图和复现](p10-product-polish/skill-directory/README.md)。Windows 桌面、远端同步、平台审核、强杀清理仍待验。
+
+[技能目录草稿 PR #154](https://github.com/CrepuscularIRIS/Hivebot/pull/154) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/154/checks) · [实现 449f4640](https://github.com/CrepuscularIRIS/Hivebot/commit/449f4640810d05be5344547370c8ff71e82c3c0d)

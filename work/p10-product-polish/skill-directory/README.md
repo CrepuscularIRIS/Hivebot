@@ -68,3 +68,5 @@ done
 ```
 
 [原版对照](before.txt) · [真实搜索](zh.txt) · [结果预览](browse.txt) · [安装、读文件与回退](main.txt) · [构建和空 HOME](build.txt) · [Pstack](bindings.txt) · [运行时](runtime.txt) · [回归](checks.txt) · [校验清单](SHA256SUMS)
+
+[技能目录草稿 PR #154](https://github.com/CrepuscularIRIS/Hivebot/pull/154) · [自动检查](https://github.com/CrepuscularIRIS/Hivebot/pull/154/checks) · [实现 449f4640](https://github.com/CrepuscularIRIS/Hivebot/commit/449f4640810d05be5344547370c8ff71e82c3c0d)

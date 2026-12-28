@@ -3,6 +3,7 @@ from pathlib import Path
 import json, re, subprocess, sys, time
 sys.path.insert(0,str(Path(__file__).parent))
 from team_smoke import Team, Fixture, execute, api
+from playwright.sync_api import expect
 from native import save, collect_keys
 from pstack import provision
 
@@ -17,6 +18,7 @@ class Routes(Fixture):
         assert auth=='local-'+owner
         if model not in scenario.seen:print('STUB',model,flush=True)
         scenario.seen.add(model)
+        if owner=='plan':time.sleep(2)
         result=scenario.reply(req)
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
@@ -97,12 +99,28 @@ class Project(Team):
         entry=p.locator('.dsb-composer textarea')
         entry.fill('PSTACK-TEST   Plan, implement and review the local fixture.')
         entry.press('Enter')
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=activity]').click()
+        jobs=p.locator('.hv-jobs')
+        jobs.locator('[data-status=running]').first.wait_for(timeout=25000)
+        p.screenshot(path=output/'running.png')
         for _ in range(300):
             if len(self.ack)==5 and len(self.seen)==5:break
             p.wait_for_timeout(200)
         assert self.ack==self.sent and len(self.ack)==5 and len(self.seen)==5, (self.ack,self.seen)
         p.wait_for_timeout(2000)
         p.screenshot(path=output/'project.png')
+        done=jobs.locator('[data-status=done]')
+        expect(done).to_have_count(5,timeout=20000)
+        p.emulate_media(reduced_motion='reduce')
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
+        p.locator('.bt-row').filter(has_text='Desktop').filter(has_not_text='Hive Lab').first.click()
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=activity]').click()
+        expect(done).to_have_count(5)
+        assert done.first.evaluate('el => getComputedStyle(el).animationName')=='none'
+        print('PASS reduced motion disables activity row animation',flush=True)
+        done.locator('.bt-delegation-link').first.click()
+        expect(entry).to_have_attribute('placeholder','Message Hive Lab')
+        print('PASS live delegation, five completed rows and result link',flush=True)
         print('PASS five local model routes via real Pstack delegation tools',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,

@@ -3928,3 +3928,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-28 · #168 · Pstack 与记忆
 [七人项目回放](p10-product-polish/windows-native/GOAL.md#pstack-七人项目)。Linux 隔离 Electron 使用本地协议替身执行 PTC 派工，五次回执、五路模型、重启群记忆检查通过。早期运行时放在 /tmp 导致 bwrap 内不可见，调整测试摆放位置后复验，未放宽权限。Windows 托管机另通过首版三栏、成员电脑、语音入口和默认关闭检查。
+
+### 2026-12-28 · #168 · 动态与群任务看板
+[截图与结果](p10-product-polish/windows-native/GOAL.md#动态与看板)。复用本地看板、DS Bot 群任务账本与派工组件。修复 Windows 缺少归档扩展时的保存错误和侧栏跳转丢失锚点。默认建卡不发消息。Linux 隔离桌面实测，Windows 待复验。

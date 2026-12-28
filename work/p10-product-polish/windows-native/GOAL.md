@@ -16,13 +16,13 @@
 | P1-01 | 每个成员有独立工作画面和浏览器 | 待做 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | 待做 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 待做 |
-| P1-04 | Dashboard 创建、分配、更新、回到会话 | 待做 |
+| P1-04 | Dashboard 创建、分配、更新、回到会话 | 隔离桌面通过，Windows 待验 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | 待做 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 待做 |
-| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 待做 |
+| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，独立子代理待验 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 待做 |
 | P1-09 | 会议日历、转写、总结与删除 | 待做 |
-| P1-10 | 通知定位、动效和减少动态效果 | 待做 |
+| P1-10 | 通知定位、动效和减少动态效果 | 原生通知单测与减少动效回放通过，系统通知待验 |
 
 ## 成员电脑
 
@@ -41,3 +41,9 @@
 [运行记录](pstack/isolated.txt) · [群聊回执](pstack/project.png)。固定版 DS Bot、配套 DSH、实际 Host API 和本地 OpenAI / Anthropic 协议测试服务。G 初始化独立团队，保留成员工作区限制，关闭电脑操控。测试模拟 Lead 决策，实际执行 PTC 的 delegate_work，逐一收到 Plan、Build 1、Desktop、Expert、Verify 的派工回执，检查五个模型和四个凭据归属。人工明确写入的群记忆在私聊查不到，重启引擎后群内可读。未验证云端模型的自主决策、真实配额或自动记忆提炼。
 
 Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复到 node_modules/ds-bot/src/host 后执行 pstack.stage(app,node,change)。程序目录应位于 /tmp 以外，否则工作区沙箱会隐藏运行时。按成员电脑步骤运行 project_smoke.py，去掉 --window-fixture。Windows 托管机在安装完 ZIP 后执行 python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots。fixture 在新建目录将全部六个服务地址换成 loopback，只传测试占位值。可另运行 node --test integrations/rakazo/pstack-policy.test.mjs 检查写入范围与非项目群兼容。
+
+## 动态与看板
+
+- Windows Server 2025，第一版 [成员电脑](desktop/windows-member.png) 和 [操控权限](desktop/windows-control.png)，详见 [CI 摘录](desktop/windows.txt)。后续功能分开验证。
+- Linux 双 Xvfb 和独立团队按上节方法回放 project_smoke.py 和 board_smoke.py。[运行中](activity/running.png) · [五个回执与跳转](activity/project.png) · [群任务看板](activity/board.png) · [结果](activity/replay.txt)。验证了实际工具回执、从其他私聊跳回结果群、减少动效、指定负责人、拖动、过期写入拒绝、评论及群聊导航。模拟模型没有验证自主判断。没有向真实用户发消息。
+- [上游单测摘录](activity/upstream.txt)。在 0.4.15 的 app 下分别执行 node --test test/notifications.test.mjs 和 node --test test/bot-browser.test.mjs。临时副本的 ds-bot 使用 app/node_modules 解析依赖，运行 node --test test/voice.test.js test/speech.test.js test/speech-playback.test.js test/bot-browsers.test.js。共 83 项，使用模拟接口验证事件、语音处理和浏览器分区，无真实系统通知和麦克风。

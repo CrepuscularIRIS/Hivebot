@@ -31,3 +31,14 @@
 .hv-ring button{flex:1}
 .hv-ring button[data-call=answer]{background:var(--bt-accent);color:white}
 @media(prefers-reduced-motion:no-preference){.hv-ring{animation:hv-ring-in .24s ease-out}@keyframes hv-ring-in{from{transform:translateY(-12px);opacity:0}}}
+
+.hv-jobs{padding:0 6px 10px;min-width:0}
+.hv-jobs .bt-delegations{margin:0;padding:0;border:0}
+.hv-jobs .bt-delegation{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;padding:7px 9px}
+.hv-jobs .bt-delegation-meta{justify-content:space-between;margin-inline-start:30px}
+.hv-jobs .bt-delegation-meta:empty{display:none}
+.hv-jobs .bt-delegation-status{margin-inline-start:auto}
+@media (prefers-reduced-motion:no-preference){
+  body:not([data-bt-motion=quiet]):not([data-bt-effects=off]) .hv-jobs .bt-delegation{animation:hv-appear .16s ease-out}
+  @keyframes hv-appear{from{opacity:.35;transform:translateY(-3px)}}
+}

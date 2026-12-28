@@ -10,6 +10,8 @@ from build import REV, change, patch_client
 def apply(source):
     client = source/'ds-bot/src/client'
     patch_client(client)
+    import board
+    board.frontend(client, source/"app/ui/src", change)
     change(client/'sidebar.js',
            ("globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName)",
             "h('strong', { 'data-hive-native': 'windows' }, 'Hivebot')"),

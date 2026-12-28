@@ -13,6 +13,8 @@ def stage(app,node,change):
     host=app/'node_modules/ds-bot/src/host'
     if not host.resolve().is_relative_to(app.parent.resolve()):
         raise ValueError('Unexpected DS Bot source path')
+    import board
+    board.backend(host,change)
     bridge=app/'hive'
     bridge.mkdir()
     for name in (*ASSETS,'enable-flow.mjs','pstack-flow.mjs','host.mjs'):

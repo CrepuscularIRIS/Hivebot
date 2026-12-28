@@ -26,6 +26,7 @@ def collect(data, prompt=getpass):
     if refs.get('TEAM_DS_API_KEY_2') == previous_ds:
         refs.pop('TEAM_DS_API_KEY_2', None)
     print('Enter your own keys (hidden). Enter keeps a saved key. Ctrl+C cancels.')
+    owners = {}
     for name, (label, count) in SLOTS.items():
         for slot in range(1,count+1):
             key = f'TEAM_{name}_API_KEY' + (f'_{slot}' if slot > 1 else '')
@@ -39,6 +40,14 @@ def collect(data, prompt=getpass):
                 refs[key] = val
             elif slot == 1 and not refs.get(key):
                 raise SystemExit('Missing '+label+'. Nothing saved.')
+            saved = refs.get(key)
+            if saved:
+                # Validate retained and optional slots too, including during rotation.
+                if not isinstance(saved, str):
+                    raise SystemExit('Invalid saved key for '+label+'. Nothing saved.')
+                previous = owners.setdefault(saved, label)
+                if previous != label:
+                    raise SystemExit(f'{previous} and {label} cannot share a key. Nothing saved.')
     if not refs.get('TEAM_DS_API_KEY_2'):
         refs['TEAM_DS_API_KEY_2'] = refs['TEAM_DS_API_KEY']
     with NamedTemporaryFile(dir=data,mode='w',delete=False) as out:

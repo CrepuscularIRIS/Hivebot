@@ -20,6 +20,10 @@ jobs:
       - run: python integrations/windows/package.py --check
       - run: python -B integrations/windows/navigation_test.py
       - run: python -B work/p10-product-polish/windows-local/checkout_eol.py
+      - name: Capture a synthetic native window and reject stale handles
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: .\integrations\windows\window-test.ps1
       - name: Exercise Windows launchers with a mock WSL command
         if: runner.os == 'Windows'
         shell: powershell
@@ -29,6 +33,7 @@ jobs:
         run: |
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
+          /usr/bin/python3 -B integrations/windows/checkout_test.py
           /usr/bin/python3 -B integrations/rakazo/spaces_test.py
           /usr/bin/python3 -B integrations/rakazo/workspace_test.py
           /usr/bin/python3 -B integrations/windows/wake_test.py

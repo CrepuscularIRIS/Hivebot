@@ -5,7 +5,7 @@ import subprocess
 import tempfile
 
 base = Path("work/p10-product-polish")
-launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd", "Open-Link.cmd"]
+launchers = ["Install-Hivebot.cmd", "Start-Hivebot.cmd", "Open-Link.cmd", "Window-Hivebot.cmd"]
 evidence = ("share-in", "demo-local", "demo-local/3a37da5b0", "model-probe", "desktop-recovery", "gateway-status",
             "grok-ui", "inbox", "spaces", "team-members", "organization", "organization-vault", "visual-loop", "agent-cu", "template-share", "team-auth", "team-account", "team-consent", "team-referral", "deep-links", "side-chat", "team-feedback", "live-settings", "team-mail", "dictation", "mail-review", "local-4")
 # The original theme manifest also names six inputs outside its evidence folder.

@@ -1,0 +1,30 @@
+PASS 329 kit entries match tracked inputs
+e8e5ab0946308a025bb5fa9fd80c69d0a8d45e4e06a05080ae77360edf45da19  downloads/Hivebot-Windows-Local.zip
+a029ff1005f756e515fbcf70711d68dd5c0a2cb86f3b76b6eda4a7cf5d33aa7a
+PASS good kit forwarded, mismatched kit rejected before execution
+Ran 4 tests in 0.010s
+OK
+Hivebot Local 4 | Chats / Activity / Computer | UI bundle: assets/index-Bqphs4w5.js
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+✔ provider label comes from ledger and catalog, not a brand guessed from model (0.1751ms)
+ℹ tests 24
+ℹ suites 0
+ℹ pass 24
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 103.927431
+supplemental IDs 8 union 96 partial 8 pending 0
+inbox RPCs traced 46 including group RPCs 10
+page RPCs traced 30
+✔ synthetic delivery accepts only non-blank strings (0.673461ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 55.383831

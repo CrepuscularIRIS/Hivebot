@@ -1,0 +1,4 @@
+2026-12-28T02:15:01.8057880Z Microsoft Windows Server 2025
+2026-12-28T02:15:47.3543758Z PASS Win32 PrintWindow and marker 300x300
+2026-12-28T02:15:47.4567179Z PASS wrong owner and closed handle refused
+2026-12-28T02:15:55.7482014Z PASS 11 Windows launchers x 2 statuses. Mock WSL only.

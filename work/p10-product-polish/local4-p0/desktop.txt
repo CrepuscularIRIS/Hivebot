@@ -1,0 +1,37 @@
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS incompatible version rejected before start, preview and key entry
+PASS invalid candidate rejected before activation
+PASS failed build preserves active release, team and preview
+PASS missing Pstack Node rejected before activation
+PASS Doctor ran Node v24.24.0 in the isolated namespace
+PASS local link launch chooses requested profile, rejects web URL (simulated WSL)
+PASS missing Fluxbox diagnosed and install repairs the dependency without replacing the application (mock apt)
+PASS retry, active bundle verification, reuse and failed update preserve rollback
+PASS rollback and restore preserve both data markers (simulated WSL)
+PASS same UI, changed source, failed automatic update kept previous build
+PASS changed source rebuilt once, same source reused, rollback starts old build, invalid marker rejected
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS managed preview, first paint, private space
+PASS repeat launch restored the same minimized window and Electron PID
+PASS update, rollback and key changes refused while open
+PASS private graphics fallback recorded 0.4.15
+PASS native GPU fatal error led to one automatic restart
+PASS automatic recovery GPU compositing disabled_software
+PASS draft survived three GPU faults
+PASS graphics recovery visible in native spaces dialog
+PASS next start used software rendering, GPU compositing disabled_software
+PASS original Chief and draft after manual relaunch
+PASS final quit stopped the managed desktop and removed the socket

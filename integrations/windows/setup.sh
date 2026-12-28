@@ -73,6 +73,19 @@ check_runtime(){
 check_navigation(){
   python3 -IB "$kit/integrations/windows/navigation.py" "$1"
 }
+check_pstack_node(){
+  # DSH's private /dev hides executables staged in /dev/shm. A successful
+  # /usr/bin/true test alone cannot tell us whether run_code can start Node.
+  local binary version
+  binary=$(realpath -e "$1/resources/primary-runtime/dependencies/node/bin/node") ||
+    die 'Pstack Node missing. Reinstall the full kit.'
+  version=$(bwrap --unshare-all --clearenv --ro-bind /usr /usr --symlink usr/lib /lib \
+    --symlink usr/lib64 /lib64 --ro-bind "$binary" "$binary" --dev /dev --proc /proc \
+    --chdir / "$binary" --version) ||
+    die 'Pstack Node cannot start inside the sandbox. Use a normal Ubuntu home, outside /dev. Keep approvals enabled.'
+  [[ "$version" == v24.24.0 ]] || die 'Pstack Node mismatch. Reinstall the full kit.'
+  echo "Pstack sandbox: Node $version"
+}
 has_desktop_wm(){
   [[ -x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox ]]
 }
@@ -120,6 +133,7 @@ if [[ "$mode" == doctor ]]; then
   [[ -x current/launch/run.sh ]] || die 'No release yet.'
   check_runtime current
   check_navigation current
+  check_pstack_node current
   if same_source; then
     echo "Source matches kit: $(cut -c1-12 "$identity")"
   else
@@ -144,6 +158,7 @@ if [[ "$rebuild" == yes ]]; then
   fi
   check_runtime "$scratch/app"
   check_navigation "$scratch/app"
+  check_pstack_node "$scratch/app"
   release="releases/${scratch##*/}"
   mv -T "$scratch/app" "$release"
   cp --no-clobber "$identity" "$release.sha256"

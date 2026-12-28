@@ -65,6 +65,20 @@ sudo(){
     assert (root/'current').resolve()==old
     assert not (root/'previous').exists()
     print('PASS failed build preserves active release, team and preview')
+    # A valid manifest must not activate a release with a missing sandbox runtime.
+    candidate = home/'candidate'
+    candidate.mkdir()
+    for item in app.iterdir():
+        if item.name != 'resources':
+            (candidate/item.name).symlink_to(item)
+    (candidate/'resources').mkdir()
+    for item in (app/'resources').iterdir():
+        if item.name != 'primary-runtime':
+            (candidate/'resources'/item.name).symlink_to(item)
+    build.write_text('ln -s "$HOME/candidate" "$1/app"\n')
+    assert 'Pstack Node missing' in run('install',False)
+    assert (root/'current').resolve()==old and not (root/'previous').exists()
+    print('PASS missing Pstack Node rejected before activation')
     (home/'staged').symlink_to(app)
     build.write_text('ln -s "$HOME/staged" "$1/app"\n')
     assert 'Updating the desktop' in run('install')
@@ -74,6 +88,8 @@ sudo(){
     assert (root/'current').resolve()==app
     assert (root/'previous').resolve()==old
     report=run('doctor')
+    assert 'Pstack sandbox: Node v24.24.0' in report
+    print('PASS Doctor ran Node v24.24.0 in the isolated namespace')
     assert 'Hivebot Local 4' in report and 'Fluxbox found' in report
     for profile,mode in [('team','start'),('preview','preview')]:
         assert 'WOULD-LAUNCH '+mode in run('link',stdin=f'hivebot://{profile}/app?space=main&settings=models\n')

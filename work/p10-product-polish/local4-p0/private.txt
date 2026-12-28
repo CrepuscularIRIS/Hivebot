@@ -1,0 +1,5 @@
+PASS Scout team-ds-scout/deepseek-v4.1-flash HIVE_OK calls/output/zero-output-rows 1 47 0
+PASS Plan team-kimi/k3.1-pro HIVE_OK calls/output/zero-output-rows 1 50 0
+PASS Build 1 team-glm/glm-5.4 HIVE_OK calls/output/zero-output-rows 1 64 0
+PASS Expert team-m4/MiniMax-M4 HIVE_OK calls/output/zero-output-rows 1 34 0
+PASS Desktop opencode-go/hy4-flash HIVE_OK calls/output/zero-output-rows 2 67 1

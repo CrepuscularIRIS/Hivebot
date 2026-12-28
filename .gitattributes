@@ -13,3 +13,4 @@
 /plugins/hivebot-sand/theme.json text eol=lf
 /plugins/hivebot-sand/theme.css text eol=lf
 /plugins/hivebot-sand/build.py text eol=lf
+/Window-Hivebot.cmd text eol=crlf

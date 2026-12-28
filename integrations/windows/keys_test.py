@@ -26,6 +26,19 @@ class Keys(unittest.TestCase):
         self.assertEqual(refs['TEAM_M4_API_KEY'], 'fake-d')
         self.assertEqual(len(refs),5)
 
+    def test_cross_provider_copy_rejected_before_write(self):
+        with self.assertRaisesRegex(SystemExit,'OpenCode Go.*MiniMax') as error:
+            self.fill('fake-secret','','k','','g','','','fake-secret')
+        self.assertNotIn('fake-secret', str(error.exception))
+        self.assertFalse(self.file.exists())
+        self.fill('d','d','k','','g','','spare','m')
+        original = self.file.read_bytes()
+        with self.assertRaisesRegex(SystemExit,'Kimi.*GLM'):
+            self.fill('','','','spare','','','')
+        self.assertEqual(self.file.read_bytes(), original)
+        self.fill('','','','new','','','','')
+        self.assertEqual(yaml.safe_load(self.file.read_text())['refs']['TEAM_KIMI_API_KEY_2'],'new')
+
     def test_existing_profile(self):
         self.file.write_text('version: 1\nrecords: {test: {id: fixture}}\nrefs: {OTHER: safe}\n')
         self.fill('d','d2','k','k2','g','g2','g3','m')

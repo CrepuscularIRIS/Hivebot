@@ -1,0 +1,12 @@
+PASS explicit session permission records workspace-write/ask 9
+PASS stage 1 Plan bound card and result
+PASS stage 1 Expert bound card and result
+PASS stage 2 Build 1 bound card and result
+PASS stage 3 Verify bound card and result
+PASS stage 4 Lead bound card and result
+PASS request to final Lead reply seconds 420
+PASS single request, cards 5 seconds 345
+group turn team-ds/deepseek-v4.1-flash 19 17052
+group turn team-glm/glm-5.4 3 7654
+group turn team-kimi/k3.1-pro 3 1680
+group turn team-m4/MiniMax-M4 3 926

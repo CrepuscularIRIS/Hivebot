@@ -12,6 +12,8 @@ class Routes(Fixture):
         req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         scenario=self.server.scenario
         model=req['model']
+        if len(req.get('messages',[]))==1 and '"Hi"' in json.dumps(req['messages']):
+            scenario.probes.append(model)
         owner={'deepseek-v4.1-flash':'go','hy4-flash':'go','MiniMax-M4':'expert',
                'glm-5.4':'build','k3.1-pro':'plan'}[model]
         auth=self.headers.get('Authorization','').removeprefix('Bearer ') or self.headers.get('x-api-key','')
@@ -59,6 +61,7 @@ class Project(Team):
     preference='Always use metric units in future release reports.'
     reviewed=False
     def prepare(self,home,env):
+        self.probes=[]
         self.seen=set()
         self.sent=set()
         self.ack=set()
@@ -137,6 +140,18 @@ class Project(Team):
         else:raise AssertionError('Automatic memory not found')
         assert self.preference not in json.dumps(api(p,'memory-view',botId=s['mainBotId']))
         print('PASS automatic group preference saved, absent from private memory',flush=True)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        p.get_by_text('Test five models',exact=True).click(timeout=6000)
+        pane=p.locator('.hv-check-list')
+        expect(pane.locator('[data-route]')).to_have_count(5)
+        expect(pane.get_by_text('http://127.0.0.1:'+str(self.port),exact=True)).to_have_count(5)
+        assert not self.probes
+        pane.get_by_text('Send five tests',exact=True).click()
+        expect(pane.locator('[data-outcome=ok]')).to_have_count(5,timeout=20000)
+        assert pane.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
+        assert len(self.probes)==5 and set(self.probes)==self.seen
+        p.screenshot(path=output/'model-check.png')
+        print('PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
             input="""import {withBot} from './hive/host.mjs'

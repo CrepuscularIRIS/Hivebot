@@ -1,0 +1,4 @@
+4df6ce25a https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52346726662/job/161903639516
+2026-12-28T17:23:37.2533755Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-28T17:23:39.9291077Z PASS native CUA capture of the test window
+2026-12-28T17:23:39.9505481Z PASS native CUA background click confirmed by the target window

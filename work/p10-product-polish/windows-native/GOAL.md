@@ -77,3 +77,9 @@ python -IB integrations/windows-native/native_test.py
 ## Windows CI 诊断
 
 [前一轮失败摘录](calls/uipi.txt)。c3271869f 的安装、DSH 自检、拒绝和看板通过。目标窗以高完整性启动，普通权限 DSH 的后台点击被 Windows UIPI 拒绝。保留权限边界，托管机仅将专用 WinForms 测试窗降至 Medium，驱动和应用保持原样。夹具启动脚本 fixture-standard.ps1 不进 ZIP。目录页已显示所选目录，两个严格路径字符串检查未通过。改以实际文件身份和 Windows 规范路径核对，分开报告项目失败原因。
+
+## 附加验证
+
+- [Windows 普通权限测试窗口](calls/standard.txt)显示目标以 Medium 启动，独立驱动取得截图并收到点击回执。完整的 DS Bot 审批链路另记。
+- [操作回放](activity/native-regression.txt)涵盖空 home 八个独立场景。接管期间和关闭总开关后再次调用窗口工具，确认无法取得画面。选择成员同步切换到其聊天，团队工作区的打开文件按钮切换至群，文件树出现仅在群目录存在的标记。两个成员浏览器都拒绝读取系统剪贴板、摄像头和麦克风的权限查询，未读取真实剪贴板。
+- [五模型检测界面](pstack/model-check.png) · [协议回放](pstack/probe.txt)。收到用户确认后通过 DS Bot 的 provider-test 检测五条已配置路线。project_smoke.py 中的 HTTP 服务只监听 127.0.0.1，确认五种模型各收到一次 Hi，未使用云端服务。19 项 Node 测试包含改址、取消与限流回执。

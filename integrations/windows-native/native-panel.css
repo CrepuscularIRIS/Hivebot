@@ -72,7 +72,7 @@
 }
 .hv-paper .hv-paper-actions .bt-input {flex:1; min-width:140px}
 .hv-paper textarea.bt-input {resize:vertical; height:26vh; min-height:110px; line-height:1.55}
-.hv-paper-row {display:flex; align-items:baseline; text-align:left; width:100%; gap:12px;
+.hv-paper-row {box-sizing:border-box;display:flex; align-items:baseline; text-align:left; width:100%; gap:12px;
   padding:10px; background:transparent; border:none; border-radius:8px; color:inherit; cursor:pointer}
 .hv-paper-row:hover,.hv-minutes {background:color-mix(in srgb,currentColor 6%,transparent)}
 .hv-paper-row strong {flex:1; overflow-wrap:anywhere}
@@ -80,3 +80,8 @@
 .hv-paper-actions input[type=checkbox] {vertical-align:middle; margin-right:6px}
 .hv-minutes {padding:12px; border-radius:8px; overflow-wrap:anywhere}
 .hv-paper [role=alert] {color:var(--danger,#c64539)}
+.hv-check {margin:0 0 8px}
+.hv-check-list .hv-paper-row{cursor:default; flex-wrap:wrap}
+.hv-check-list [role=status]{flex-shrink:0; font-size:13px; font-variant-numeric:tabular-nums}
+.hv-check-list .hv-paper-row small{font-weight:400}
+.hv-check-list [data-outcome=failed] span{color:var(--bt-danger)}

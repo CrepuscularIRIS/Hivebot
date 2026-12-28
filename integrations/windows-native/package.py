@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT/'downloads/Hivebot-Windows-Native.zip'
 inputs = ['LICENSE','Hivebot-Native.cmd','integrations/windows-native/START-HERE.txt']
-inputs += ['integrations/windows-native/'+n for n in ('native.py','driver-smoke.mjs','window-fixture.ps1','point.mjs','point-ui.js','board.py','board-values.mjs','native-board.js','cu-check.mjs','project.mjs','pstack.py','renderer.py','models.cjs','native-view.mjs','native-panel.js','native-calls.js','call-state.mjs','native-panel.css')]
+inputs += ['integrations/windows-native/'+n for n in ('native.py','driver-smoke.mjs','window-fixture.ps1','point.mjs','point-ui.js','route-check-ui.js','route-check.mjs','board.py','board-values.mjs','native-board.js','cu-check.mjs','project.mjs','pstack.py','renderer.py','models.cjs','native-view.mjs','native-panel.js','native-calls.js','call-state.mjs','native-panel.css')]
 inputs += ['integrations/rakazo/'+n for n in (
     'build.py','tickets.js','tickets.css','ticket-store.mjs','hover-gaze.mjs','hive.js','rakazo.js','progress.mjs','local.js',
     'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css')]

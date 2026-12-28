@@ -1,0 +1,43 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS no window access during takeover
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS group workspace opens the matching chat and folder
+PASS Team folder assigned and revoked, member folders unchanged
+PASS clipboard read, camera and microphone permission denied for both member origins
+PASS concurrent member browsers retained separate local storage on one test origin
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS new question rings once, decline leaves card unanswered
+PASS answer, end, history, no automatic message or approval
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+PASS opt-in meeting dictation appended mock transcript from a second WAV
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS board create, assignment, drag and stale write rejection
+PASS comments persisted and navigation returned to the correct group
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS selected display, cancelled picker, marked crop, reselection, unsent draft with control off
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS window picker cancel, live red to blue, stop ends video track
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off, no Linux desktop button

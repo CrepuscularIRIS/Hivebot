@@ -88,6 +88,10 @@ function Folders({bot,roster,actions}) {
     h(WorkingFolders,{key:owner.id,workDir:owner.workDir,extraDirs:owner.extraDirs,group:!!group,
       multiple:!!group||bot.private!==true,compact:true,wide:true,actions,run,disabled:!!roster.readOnly,
       onChange:patch=>run(group?actions.updateRoom(group.id,patch):actions.updateBot(bot.id,patch))}),
+    button(l('Open files · ','打开文件 · ')+owner.name,()=>{
+      actions.openSession(owner.id)
+      actions.openFiles()
+    },{disabled:!actions.canOpenFiles?.(),'data-hive-files':owner.id}),
     group&&group.workDir&&button(l('Stop sharing folder','停止共享目录'),
       ()=>run(actions.updateRoom(group.id,{workDir:'',extraDirs:[]})),{disabled:!!roster.readOnly}),
     error&&h('small',{role:'alert'},error))

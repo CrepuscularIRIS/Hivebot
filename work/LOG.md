@@ -3948,3 +3948,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Windows 故障定位
 - [托管机实测](p10-product-polish/windows-native/calls/uipi.txt)证实 Windows 拒绝普通权限驱动向管理员窗口投递消息。补充用户处置和内置插件设置入口。CI 的独立测试窗口自降为普通完整性，不改程序、驱动和系统策略。团队目录改核对文件身份，建队逐项报告。看板在该机通过，目录和建队需复验。
+
+2026-12-28 · PR #168 · 成员工作区与真实检测入口
+- 原生成员切换跟随会话，从团队目录打开文件验证实际目录标记。接管与关闭后再请求窗口被拒。加入明确确认后才使用 DS Bot 供应商探针的五模型测试。DS Bot 原生操作记录增加 UIPI 说明。
+- [八场景回放](p10-product-polish/windows-native/activity/native-regression.txt)、[Pstack 五路本地探针](p10-product-polish/windows-native/pstack/probe.txt)、[Windows 标准窗口点击](p10-product-polish/windows-native/calls/standard.txt)。本地未测试真实模型计费和 Windows 11 物理桌面。

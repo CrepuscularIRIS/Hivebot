@@ -40,6 +40,8 @@ class Workspace(Team):
         self.grants=set()
         self.folder=home/'workspace/Shared test'
         self.folder.mkdir()
+        (self.folder/'group-check.txt').write_text('Only in the group folder')
+        (self.folder.parent/'team-home.txt').write_text('Default workspace')
         super().prepare(home,env)
 
     def reply(self,req):return None
@@ -48,12 +50,15 @@ class Workspace(Team):
         p.on('pageerror',lambda e:print('UI error',str(e)[:110]))
         def state():return api(p,'state',since=0)
         lead=state()['mainBotId']
+        api(p,'update-bot',id=lead,model='litellm/ui-replay')
         other=api(p,'create-bot',name='Tester',role='Workspace',model='litellm/ui-replay')['id']
         room=api(p,'create-room',members=[lead,other],name='Project',admin=lead,greet=False)['id']
         def group():return next(r for r in state()['rooms'] if r['id']==room)
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
         pick=p.get_by_label('Choose a Bot',exact=True)
         pick.select_option(other)
+        entry=p.locator('.dsb-composer textarea')
+        expect(entry).to_have_attribute('placeholder','Message Tester')
         p.locator('[data-hive-open=computer]').click()
         panel=p.locator('[data-hive-panel]')
         expect(panel).to_have_attribute('data-hive-panel',other)
@@ -75,6 +80,14 @@ class Workspace(Team):
         revoke=panel.get_by_text('Stop sharing folder')
         expect(revoke).to_be_visible()
         p.screenshot(path=output/'shared.png')
+        panel.locator('[data-hive-files]').click()
+        expect(entry).to_have_attribute('placeholder','Message Project')
+        expect(p.get_by_text('group-check.txt',exact=True).first).to_be_visible(timeout=10000)
+        print('PASS group workspace opens the matching chat and folder',flush=True)
+        if pick.input_value()!=other:pick.select_option(other)
+        p.locator('[data-hive-open=computer]').click()
+        panel.locator('summary').first.click()
+        panel.get_by_label('Folder scope').select_option(room)
         revoke.click()
         expect(revoke).to_have_count(0)
         assert not group().get('workDir') and not group().get('extraDirs')
@@ -91,6 +104,7 @@ class Workspace(Team):
             raise AssertionError((tab,self.checked))
         visit('Tester')
         pick.select_option(lead)
+        expect(entry).to_have_attribute('placeholder','Message Chief')
         p.locator('.hv-links').first.get_by_text('Browser',exact=True).click()
         visit('Lead')
         self.checked.clear()

@@ -44,7 +44,7 @@ import { app, desktopCapturer, BrowserWindow,"""),
     change(client / 'local.js',
            ("import { useMemo }", "import { MemberComputer } from './native-panel.js'\nimport { useMemo }"),
            ("    h('div',{className:'hv-links'},\n      link(l('Files'",
-            """    h(MemberComputer,{key:sid,bot,roster,actions,choose:id=>pickMember({id,sid})}),
+            """    h(MemberComputer,{key:sid,bot,roster,actions,choose:id=>{pickMember({id,sid});actions.openSession(id)}}),
     h('div',{className:'hv-links'},
       link(l('Files'"""))
     change(client/'local.js',
@@ -52,7 +52,7 @@ import { app, desktopCapturer, BrowserWindow,"""),
             """  const [member,pickMember]=useState(null)
   const bot=(member && member.sid===sid && roster.byId[member.id]) ||
     roster.bots.find(b=>currentPart(b)===sid) || roster.byId[roster.mainBotId]"""),
-           ("    h('div',{className:'hv-links'},\n      link(l('Files'", """    h('small',null,l('Files and terminal use the open chat','文件与终端使用当前聊天的工作区')),
+           ("    h('div',{className:'hv-links'},\n      link(l('Files'", """    h('small',null,l('Files and terminal · ','文件与终端 · ')+(roster.roomsById?.[sid]?.name??roster.bots.find(b=>currentPart(b)===sid)?.name??l('Open chat','当前会话'))),
     h('div',{className:'hv-links'},
       link(l('Files'"""))
     # Make the Computer tab discoverable even before activation. Preview is
@@ -64,7 +64,7 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("bot && activeTab === 'computer' ? h(ComputerView, { bot, actions, hooks: { useComputer } }) : null,",
             """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions },
         h(ComputerView, { bot, actions, hooks: { useComputer } })) : null,"""))
-    for name in ['point-ui.js','point.mjs']:
+    for name in ['point-ui.js','point.mjs','route-check.mjs','route-check-ui.js']:
         shutil.copy(here/name,client)
     shutil.copy(here/'point.mjs',shell)
     change(shell/'main.mjs',
@@ -84,3 +84,17 @@ import { ComposerPlus, ComposerVoice }"""),
     pages.frontend(client,change)
     import plugins
     plugins.frontend(client,change)
+    change(client/'computer.js',
+           ("import { t } from './i18n.js'", """import { language, t } from './i18n.js'
+const integrityHint = error => /\\bUIPI\\b/i.test(String(error ?? ''))
+  ? (language().startsWith('zh')
+      ? 'Windows 拒绝操作高权限窗口。请人工接管或改用普通权限的测试窗口，勿提权或重复点击。'
+      : 'Windows blocked access to an elevated window. Take over or use a standard window. Do not elevate or repeat the click.')
+  : ''"""),
+           ("title: step.error }, t('failed')", "title: step.error }, integrityHint(step.error) || t('failed')"),
+           ("  return first ? compactStepText(first, 140) : ''",
+            "  return integrityHint(first) || (first ? compactStepText(first, 140) : '')"))
+    change(client/'local.js',
+           ("import { Library }","import { ModelCheck } from './route-check-ui.js'\nimport { Library }"),
+           ("    !roster.readOnly&&h(Library,{actions,roster}),",
+            "    !roster.readOnly&&h(Library,{actions,roster}),\n    h(ModelCheck,{roster,actions}),"))

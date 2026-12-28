@@ -20,6 +20,8 @@ class Control(Team):
         self.completed=[]
         self.seen_images=0
         self.clicked=False
+        self.suppressed=set()
+        self.probe=''
 
     def reply(self,req):
         if not req.get('tools') or not self.sequence:return None
@@ -30,6 +32,22 @@ class Control(Team):
         content=last.get('content')
         if last.get('role')=='user' and isinstance(content,list) and any(x.get('type')=='image_url' for x in content):
             self.seen_images+=1
+        if self.probe:
+            available={t['function']['name'] for t in req['tools']}
+            name='cua_driver_native__get_window_state'
+            report=next((m for m in reversed(req['messages']) if m.get('role')=='tool'),{})
+            if self.sequence[0]=='probe' and name in available:
+                self.sequence.pop(0)
+                return name,dict(self.target,include_screenshot=True)
+            reason=str(report.get('content','')).lower()
+            if name not in available or ('user is operating' in reason or 'hand it back' in reason
+                                     or 'turned off' in reason or 'disabled' in reason):
+                self.suppressed.add(self.probe)
+            else:
+                print('Unexpected control response while blocked',self.probe,flush=True)
+            self.sequence.clear()
+            self.completed.append(self.prompt)
+            return None
         if self.clicked and self.sequence==['done']:
             report=next((m for m in reversed(req['messages']) if m.get('role')=='tool'),{})
             value=report.get('content')
@@ -83,6 +101,17 @@ class Control(Team):
             assert self.prompt in self.completed, self.sequence
             p.locator('.bt-typing').first.wait_for(state='hidden',timeout=12000)
             p.wait_for_timeout(550)
+        def blocked(stage):
+            self.probe=stage
+            self.prompt='Inspect the test window while '+stage+'.'
+            self.sequence=['probe','done']
+            before=self.seen_images
+            entry=p.locator('.dsb-composer textarea')
+            entry.fill(self.prompt)
+            entry.press('Enter')
+            wait()
+            assert stage in self.suppressed and before==self.seen_images
+            print('PASS no window access during '+stage,flush=True)
         send('Inspect the fixture for a denial.')
         deny=p.get_by_text('Deny',exact=True).first
         expect(deny).to_be_visible(timeout=18000)
@@ -120,12 +149,15 @@ class Control(Team):
         back=panel.get_by_text('Hand back',exact=True)
         expect(back).to_be_visible()
         p.screenshot(path=output/'takeover.png')
+        blocked('takeover')
         back.click()
         expect(take).to_be_visible()
         panel.get_by_text('Permissions',exact=True).click()
         toggle.click()
         expect(btn).to_contain_text('Off')
         assert not state()['computer']['enabled']
+        p.keyboard.press('Escape')
+        blocked('global revocation')
         print('PASS selected Bot takeover, handback and global revocation',flush=True)
 
 def main():
@@ -172,6 +204,9 @@ win.mainloop()"""]
         child.wait(timeout=6)
         if manager:
             manager.terminate()
-            manager.wait(timeout=5)
+            try:manager.wait(timeout=5)
+            except subprocess.TimeoutExpired:
+                manager.kill()
+                manager.wait(timeout=5)
 
 if __name__=='__main__':main()

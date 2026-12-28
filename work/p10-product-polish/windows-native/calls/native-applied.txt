@@ -1,0 +1,35 @@
+4df6ce25a https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52346726662/job/161903638953
+2026-12-28T17:42:38.8893409Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T17:44:14.1497120Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T17:44:22.4711072Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T17:44:40.6291037Z Hivebot Native: Test window did not confirm a click. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.
+2026-12-28T17:44:59.3967528Z PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+2026-12-28T17:45:02.1135690Z PASS opt-in meeting dictation appended mock transcript from a second WAV
+2026-12-28T17:45:14.1032547Z PASS native tab chats
+2026-12-28T17:45:14.9425708Z PASS native tab activity
+2026-12-28T17:45:15.7756265Z PASS native tab local
+2026-12-28T17:45:16.5247437Z PASS selected Bot drawer while controls remain disabled
+2026-12-28T17:45:17.7575847Z PASS native voice panel open and end, microphone denied
+2026-12-28T17:45:19.0157204Z PASS original Computer Use permissions, default off, no Linux desktop button
+2026-12-28T17:45:34.4113583Z PASS new question rings once, decline leaves card unanswered
+2026-12-28T17:45:37.2362036Z PASS answer, end, history, no automatic message or approval
+2026-12-28T17:45:39.5676998Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-28T17:45:59.2075097Z PASS tool reported user denial
+2026-12-28T17:46:00.0100940Z PASS denial produced no screenshot and no click
+2026-12-28T17:46:01.8470184Z Fixture click reply: "Error: Access is denied. (0x80070005)"
+2026-12-28T17:46:09.4768888Z AssertionError: No action confirmed by the test window. Do not retry automatically.
+2026-12-28T17:46:25.2590605Z PASS Team folder assigned and revoked, member folders unchanged
+2026-12-28T17:46:42.3991370Z playwright._impl._errors.TimeoutError: Locator.select_option: Timeout 15000ms exceeded.
+2026-12-28T17:46:58.2870950Z PASS board create, assignment, drag and stale write rejection
+2026-12-28T17:46:58.9085872Z PASS comments persisted and navigation returned to the correct group
+2026-12-28T17:47:13.7214249Z PASS native page revisions, conflict, restore, read-only link and revoke
+2026-12-28T17:47:15.4237219Z PASS meeting calendar, transcript text, local summary, consent off and deletion
+2026-12-28T17:47:17.7560021Z PASS DSH save_page, chat binding and human revision
+2026-12-28T17:47:31.4530817Z PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+2026-12-28T17:47:52.9822498Z PASS explicit project memory isolated from Lead private chat
+2026-12-28T17:48:01.1935421Z PASS reduced motion disables activity row animation
+2026-12-28T17:48:01.3205018Z PASS live delegation, five completed rows and result link
+2026-12-28T17:48:01.3217004Z PASS five local model routes via real Pstack delegation tools
+2026-12-28T17:48:01.7249035Z PASS Pstack continual-learning rule on actual automatic review request
+2026-12-28T17:48:01.8940878Z PASS automatic group preference saved, absent from private memory
+2026-12-28T17:48:10.0702161Z PASS restarted DS Bot host retained team and group memory

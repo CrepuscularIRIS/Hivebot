@@ -1,5 +1,6 @@
-# Only this disposable fixture voluntarily drops from the hosted runner's
-# elevated integrity level. Never change the desktop, driver or DS Bot.
+# Lower the disposable test process before creating any child window. Never
+# change desktop policy, app code, the CUA driver, or any other process.
+param([switch]$Replay)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:HIVE_TEST_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted test only' }
 $groups = whoami.exe /groups /fo csv /nh
@@ -36,5 +37,10 @@ public static class StandardWindowFixture {
     [StandardWindowFixture]::LowerSelf()
 }
 if (-not ((whoami.exe /groups /fo csv /nh) -match 'S-1-16-8192\b')) { throw 'Expected standard integrity for the fixture.' }
+if ($Replay) {
+    [Console]::Error.WriteLine('PASS test harness at Medium before spawning app and fixture')
+    & python -X utf8 -IB "$PSScriptRoot\control_smoke.py" native-shots
+    exit $LASTEXITCODE
+}
 [Console]::Error.WriteLine('PASS dedicated WinForms fixture running at Medium integrity')
 & "$PSScriptRoot\window-fixture.ps1"

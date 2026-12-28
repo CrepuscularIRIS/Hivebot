@@ -84,6 +84,12 @@ class Workspace(Team):
         expect(entry).to_have_attribute('placeholder','Message Project')
         expect(p.get_by_text('group-check.txt',exact=True).first).to_be_visible(timeout=10000)
         print('PASS group workspace opens the matching chat and folder',flush=True)
+        def reveal():
+            # Opening the right pane folds the sidebar at compact widths.
+            rail=p.locator('.hv-tabs[data-placement=rail] [data-hive-pane=local]')
+            if rail.is_visible():rail.click()
+            expect(pick).to_be_visible()
+        reveal()
         if pick.input_value()!=other:pick.select_option(other)
         p.locator('[data-hive-open=computer]').click()
         panel.locator('summary').first.click()
@@ -103,6 +109,7 @@ class Workspace(Team):
                 p.wait_for_timeout(150)
             raise AssertionError((tab,self.checked))
         visit('Tester')
+        reveal()
         pick.select_option(lead)
         expect(entry).to_have_attribute('placeholder','Message Chief')
         p.locator('.hv-links').first.get_by_text('Browser',exact=True).click()

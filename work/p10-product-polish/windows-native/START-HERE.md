@@ -1,8 +1,8 @@
-# 将已有 DS Bot 团队接入 Hivebot 原生 Windows 桌面
+# Hivebot 原生 Windows 一键安装、电脑操控与团队接入
 
 **本轮预览**　在「电脑」选择成员，点「进入电脑」。可以从右侧预览一个自选窗口，或点「操控权限」检查驱动与授权。预览不会将画面发送给 Bot。选择「语音通话」进入原生语音聊天。请看[验证范围](GOAL.md)。
 
-适用 Windows x64，原生 DS Bot 0.4.15 已配好团队和模型，想保留原来的数据并使用聊天、动态、电脑三栏。也可在空白预览里先看界面。无需 WSL、Ubuntu、Docker 或管理员权限。
+适用 Windows x64。可先空白预览，用 G 新建 Hive Lab，或用 T 接回 DS Bot 0.4.15 团队。[验收核对单](WIN11-CHECK.md)可随包交付。无需 WSL、Ubuntu、Docker 或管理员权限。
 
 [下载原生安装套件](../../../downloads/Hivebot-Windows-Native.zip?raw=1) · [实测与限制](README.md) · [上游 Windows 支持说明](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/README.zh.md)
 
@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `edd6cf30da611f06f0ec1685c00d754f2e484234048f2c8eee47f60b92ff2e69`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `ff0c0676659ccec08290f4f6a71b5df6f09b93f4215f90d71a208f08caa87039`。
 
 ## 1　先安装并预览
 
@@ -76,7 +76,7 @@
 
 1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
 2. 等到 **Ready**，再选 **D**。应出现 `PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only`。这一步使用同一 Electron 加载实验插件和驱动并读取工具清单，不截屏、不移动鼠标、不调用模型。即使没有团队也能检查。后续模型 CHECK 与 CU 检查分开判断。
-   - **可选验证 C**。在隔离的测试账户下退出应用，重新双击入口按 **C**。回车取消，输入 **TEST** 才会开始。程序调用当前构建的 Electron 和 CUA 驱动，在本机打开独立的 WinForms 测试窗，仅读取该测试窗并向它发送一次后台点击。不要手动点击测试窗。看到 `PASS CU test window confirmed one background click` 说明测试窗收到事件。无需模型、不会替 Bot 授权。若系统阻止运行 PowerShell 测试脚本，请保留安全策略。
+   - **可选验证 C**。在隔离的测试账户下退出应用，重新双击入口按 **C**。回车取消，输入 **TEST** 才会开始。程序调用当前构建附带的 Node 和 CUA 驱动，在本机打开独立的 WinForms 测试窗，仅读取该测试窗并向它发送一次后台点击。不要手动点击测试窗。看到 `PASS CU test window confirmed one background click` 说明测试窗收到事件。无需模型、不会替 Bot 授权。若系统阻止运行 PowerShell 测试脚本，请保留安全策略。
 3. 选 **S** 进入团队，打开 **电脑 → 选择成员 → 进入电脑 → 操控权限**，也可以从设置进入电脑操控。检查已有授权，先关掉暂时不用的成员。仅在隔离测试账户中开启总开关，确认驱动显示 **Ready / 就绪**，测试成员选 **后台 / Background**。窗口预览和内置浏览器都不能证明电脑操控已启用。
 4. 在没有私人窗口的测试桌面上打开空白记事本，仅用自己的支持工具和识图的模型。发给测试成员「用电脑工具只查看空白记事本，先告诉我窗口标题，不要输入或保存」。只在卡片目标正确时点 **仅本次 / This time**。再请它「仅在刚才的空白记事本输入 HIVE-TEST，不保存」，检查窗口中实际文字。取图结果可能发给该成员使用的模型服务商。未弹出预期审批时先停止并检查已有授权。
 5. 在成员电脑页接管、交还，再关闭总开关，检查未留下永久授权。丢弃测试文档。若先试了拒绝，请保留该决定，换新测试会话复测。
@@ -127,4 +127,10 @@
 
 如果操作记录出现 **UIPI / High integrity / Medium integrity**，目标窗口的权限比当前 Bot 高，Windows 会[限制跨权限窗口消息](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew)。先停止操作。保留现有窗口和未保存文件，在普通用户权限下另开一个空白测试程序，重新选择正确的窗口并单次授权。不要以管理员身份启动 Hivebot，不要关闭 UAC。需要管理员权限的步骤请人工接管。若目标没有确认结果，先重新观察，切勿自动重复点击。
 
+### 成员和群目录
+
 切换电脑栏的成员时，主聊天随之切换。文件和终端的上方标出当前工作会话。要看团队目录，在「进入电脑 → 工作文件夹」选群，再点「打开文件」，核对群名与目录后操作。文件夹共享不提供系统桌面隔离。
+
+### 连续派工和自动记忆
+
+开着自动复核时，等群内所有成员空闲后再检查群记忆。Pstack 项目群首次复核会从过滤后的群记录取最近约 120 行，并覆盖最后一条用户消息，可能增加首次复核的模型用量。自动复核只提取模型判定值得长期保留的内容。重要约定可直接在群记忆中添加并核对。关闭自动复核后不会因安装本补丁自动开启。

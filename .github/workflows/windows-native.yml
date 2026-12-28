@@ -41,6 +41,9 @@ jobs:
           npm install --ignore-scripts --no-fund --no-audit --no-save '@trycua/cua-driver@0.28.0'
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           node driver-smoke.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location $env:GITHUB_WORKSPACE
+          python -X utf8 -IB -c "import sys, shutil; from pathlib import Path; sys.path.insert(0,'integrations/windows-native'); import native; native.run_fixture(Path(sys.argv[1]),shutil.which('node'))" $probe.FullName
   native:
     runs-on: windows-latest
     timeout-minutes: 40
@@ -91,7 +94,7 @@ jobs:
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
-        run: python -X utf8 -IB integrations/windows-native/control_smoke.py native-shots
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
       - name: Verify group folder revocation and per-member browser partitions
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/workspace_smoke.py native-shots

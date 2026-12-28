@@ -3952,3 +3952,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · 成员工作区与真实检测入口
 - 原生成员切换跟随会话，从团队目录打开文件验证实际目录标记。接管与关闭后再请求窗口被拒。加入明确确认后才使用 DS Bot 供应商探针的五模型测试。DS Bot 原生操作记录增加 UIPI 说明。
 - [八场景回放](p10-product-polish/windows-native/activity/native-regression.txt)、[Pstack 五路本地探针](p10-product-polish/windows-native/pstack/probe.txt)、[Windows 标准窗口点击](p10-product-polish/windows-native/calls/standard.txt)。本地未测试真实模型计费和 Windows 11 物理桌面。
+
+2026-12-28 · PR #168 · Windows CU 与连续派工复验
+- C 使用安装版 Node，D 沿用 Electron 只读检查。CI 在普通权限下新建测试进程，补充诊断阶段和窄窗口下的成员栏操作。补齐 [Windows 11 接收表](p10-product-polish/windows-native/WIN11-CHECK.md)及 Windows 托管机截图。
+- [空团队 20 次、同团队 20 轮、连续发送复现和修复](p10-product-polish/windows-native/GOAL.md#Windows-端到端验证与连续派工)。Pstack 项目群首次自动复核扩大历史覆盖，连续派工后保留群内首轮偏好。Linux 双 Xvfb 与协议替身通过，19 项 Node 和 7 项 Python 通过，宿主与客户端选测 791 通过，1 项平台跳过。

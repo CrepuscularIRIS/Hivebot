@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 · Windows Native 预览 · PR #168
+
+- [安装套件与排障](work/p10-product-polish/windows-native/START-HERE.md)加入 DSH 实验版 CU 的加载检查和可选测试窗口。保留基座与默认审批。先退出，使用新套件按 I 安装，D 检查加载，C 确认后台点击，R 回到前一程序构建。
+- 成员电脑可预览所选窗口、打开成员或团队文件夹并处理接管。G 可新建独立 Pstack 团队，在线五模型测试须确认，费用由接收方账号承担。
+- 加入会话文档、群任务看板、指点提问、应用内来电、会议摘录与可选插件补丁更新。[验收清单](work/p10-product-polish/windows-native/WIN11-CHECK.md)分别核对 [已测范围与剩余限制](work/p10-product-polish/windows-native/GOAL.md)。保留 WSL2 版与原生版各自的入口。
+
 ## 2026-12-27 · Windows Native 独立试用
 
 - [原生安装入口](work/p10-product-polish/windows-native/START-HERE.md)支持空白预览和显式接入已有 Windows DS Bot 0.4.15 团队。保留原版程序和 WSL2 入口。

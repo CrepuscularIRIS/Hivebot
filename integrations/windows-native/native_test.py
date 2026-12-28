@@ -113,6 +113,8 @@ class Native(TestCase):
             proc.return_value.stdout=b'PASS native CUA background click confirmed by the target window'
             native.test_window(self.root)
             self.assertEqual(proc.call_args.kwargs['env']['HIVE_TEST_ENVIRONMENT'],'interactive-fixture')
+            self.assertEqual(proc.call_args.args[0][0],self.root/"build/runtime/primary-runtime/dependencies/node/bin/node.exe")
+            self.assertNotIn("ELECTRON_RUN_AS_NODE",proc.call_args.kwargs["env"])
 
     def test_failed_install_keeps_current(self):
         native.save(self.root/'builds.json',dict(current='build-old'))

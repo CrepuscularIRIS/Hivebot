@@ -15,9 +15,9 @@
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | 群目录选择与撤销回放通过，独立系统桌面待做 |
-| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 双成员并发浏览器隔离通过，系统剪贴板待验 |
-| P1-04 | Dashboard 创建、分配、更新、回到会话 | 隔离桌面通过，Windows 待验 |
-| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)通过，Windows 待验 |
+| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 浏览器分区、剪贴板读取权限检查通过，系统桌面共用 |
+| P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
+| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 隔离单屏和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，子代理状态有宿主单测 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 原生市场与授权、停用插件补丁更新和失败回退有单测，外部插件待验 |
@@ -83,3 +83,12 @@ python -IB integrations/windows-native/native_test.py
 - [Windows 普通权限测试窗口](calls/standard.txt)显示目标以 Medium 启动，独立驱动取得截图并收到点击回执。完整的 DS Bot 审批链路另记。
 - [操作回放](activity/native-regression.txt)涵盖空 home 八个独立场景。接管期间和关闭总开关后再次调用窗口工具，确认无法取得画面。选择成员同步切换到其聊天，团队工作区的打开文件按钮切换至群，文件树出现仅在群目录存在的标记。两个成员浏览器都拒绝读取系统剪贴板、摄像头和麦克风的权限查询，未读取真实剪贴板。
 - [五模型检测界面](pstack/model-check.png) · [协议回放](pstack/probe.txt)。收到用户确认后通过 DS Bot 的 provider-test 检测五条已配置路线。project_smoke.py 中的 HTTP 服务只监听 127.0.0.1，确认五种模型各收到一次 Hi，未使用云端服务。19 项 Node 测试包含改址、取消与限流回执。
+
+## Windows 端到端验证与连续派工
+
+[4df6ce25a 托管机日志](calls/native-applied.txt) · [群内五路派工](activity/windows-project.png) · [群任务](activity/windows-board.png) · [目录](activity/windows-shared.png) · [语音](calls/windows-speech.png) · [文档](pages/windows-page.png) · [会议](pages/windows-meeting.png)。Windows Server 2025 上 Pstack 建队、模拟模型、记忆和重启、看板、文档、合成音频与模拟语音识别通过。该轮独立 C 检查未收到点击、授权后目标访问被拒，窄屏展开浏览器后成员选择器折叠，故整轮失败。改用随安装版提供的 Node 运行 C，D 继续使用实际 Electron。测试进程在创建窗口前降至普通完整性，目录测试主动展开折叠栏。
+
+- [20 份空团队](pstack/fresh20.txt)。4035dce74 套件解压打补丁，Linux 双 Xvfb 按上文步骤顺序执行 20 次 project_smoke.py。每个临时团队均为 7 人，五个真实 delegate_work 回执，五个本机模拟服务探针结果，一次宿主重启及记忆回读。
+- [同一团队 20 轮](pstack/continuous.txt)。将 project_smoke.py 换为 [same-team.py](same-team.py)，沿用 quiet-replay 启动器及相同两个入参。首轮确认自动复核已写入，再轮流分配给五个成员。20 个不同的 resultSeq，每轮检查成员和群记忆，末尾重启验证。此处使用合成服务，不是 Windows 11 真人验收。
+- [另一次快速连续发送](pstack/burst.txt)收回 20 条结果，未等到首轮偏好进入群记忆。该次测试服务只提交一次偏好，不会在复核中断后再次提议，不能从 20 条结果推断自动学习成功。
+- [复现](pstack/burst-recheck.txt)与[修复后复验](pstack/burst-fixed.txt)。同一脚本加 `--burst`，首轮不等待写入。未修复时服务允许再次提议，仍未见该偏好。0.4.15 的 memory-review.js 在群内首个游标尚未写入时默认取末尾 6 行并覆盖最近一条用户消息。仅对受管 Pstack 项目群扩大到 120 行，原有外部消息过滤、敏感信息遮盖、禁用期间界线及请求预算均保留。修复后 20 轮快速连发收齐不同结果，空闲后一次复核，偏好进入群记忆，私聊不可见，重启后保留。模型仍为协议替身。

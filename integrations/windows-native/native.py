@@ -39,7 +39,9 @@ CU = {
 
 
 def probe_env():
-    keep = {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','COMSPEC'}
+    keep = {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','COMSPEC',
+            'PROGRAMDATA','PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMW6432',
+            'COMMONPROGRAMFILES','PROCESSOR_ARCHITECTURE','NUMBER_OF_PROCESSORS','OS'}
     env = {k:v for k,v in os.environ.items() if k.upper() in keep}
     env.update(ELECTRON_RUN_AS_NODE='1', DSH_TELEMETRY_DISABLED='1')
     return env
@@ -52,16 +54,23 @@ def test_window(app):
     if input('Type TEST to continue, or Enter to cancel: ').strip()!='TEST':
         print('Cancelled.')
         return
+    run_fixture(app,app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe')
+
+
+def run_fixture(app,node):
     env=probe_env()
+    env.pop('ELECTRON_RUN_AS_NODE',None)
     env['HIVE_TEST_ENVIRONMENT']='interactive-fixture'
     env['HIVE_TEST_CHILD']=str(HERE/'window-fixture.ps1')
     try:
-        result=subprocess.run([app/EXE,'--input-type=module','-'],cwd=app,env=env,
+        result=subprocess.run([node,'--input-type=module','-'],cwd=app,env=env,
             input=(HERE/'driver-smoke.mjs').read_bytes(),capture_output=True,timeout=55)
     except subprocess.TimeoutExpired:
         raise ValueError('Test timed out. Close only the Hivebot driver fixture if it is still open.') from None
     if result.returncode or b'PASS native CUA background click confirmed by the target window' not in result.stdout.splitlines():
-        raise ValueError('Test window did not confirm a click. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.')
+        progress=next((line.decode('ascii') for line in reversed(result.stdout.splitlines())
+                       if line in (b'CU_STEP launch', b'CU_STEP ready', b'CU_STEP capture', b'CU_STEP delivery', b'CU_STEP receipt')), 'CU_STEP runtime')
+        raise ValueError('Test window did not confirm a click. '+progress+'. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.')
     print('PASS CU test window confirmed one background click. Bot consent and model use are separate.')
 
 

@@ -40,7 +40,17 @@ def stage(app,node,change):
         "const noticeText = projectNotice(rt, room, member, false)"))
     change(host/'memory.js',('const denied = writeDenied(scope, caller.bot.id)',
         'const denied = memoryGuard(rt, caller, scope) ?? writeDenied(scope, caller.bot.id)'))
-    change(host/'memory-review.js',(' }), mask?.(request) ?? request, tag, signal, shotOptions)',
+    # The first idle review normally sees only six lines. A burst of
+    # delegations can bury the first owner request before the first idle.
+    # Widen only the managed group's already filtered log. Preserve the
+    # cursor, blocked-through boundary, prompt budget and all redactions.
+    change(host/'memory-review.js',
+        ('log.length - REVIEW_FIRST_LINES, lastUser',
+         'log.length - firstLines, lastUser'),
+        ('    let start = since === undefined ? Math.max(0, Math.min(log.length - firstLines,',
+         '''    const firstLines = since === undefined && reviewRule(rt, groupScope(room.id)) ? 120 : REVIEW_FIRST_LINES
+    let start = since === undefined ? Math.max(0, Math.min(log.length - firstLines,'''),
+        (' }), mask?.(request) ?? request, tag, signal, shotOptions)',
         ' }) + reviewRule(rt, home), mask?.(request) ?? request, tag, signal, shotOptions)'))
     for name,hook in [('groups','projectNotice'),('memory','memoryGuard'),('memory-review','reviewRule')]:
         file=host/(name+'.js')

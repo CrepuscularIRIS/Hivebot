@@ -464,8 +464,16 @@ jobs:
       - name: Prepare the isolated desktop test
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y bubblewrap locales python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo apt-get install -y bubblewrap locales python3-pil python3-tk python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
           sudo locale-gen zh_CN.UTF-8
+          # screen.py uses the system interpreter, not the Playwright virtual environment.
+          xvfb-run -a -s '-screen 0 960x600x24 -nolisten tcp' /usr/bin/python3 -I -c '
+          import os, tkinter
+          from PIL import ImageGrab, ImageDraw
+          image = ImageGrab.grab(xdisplay=os.environ["DISPLAY"])
+          assert image.size == (960, 600)
+          print("PASS isolated display capture", image.size)
+          '
           python -m venv "$RUNNER_TEMP/soak-env"
           "$RUNNER_TEMP/soak-env/bin/python" -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
       - name: Build from the recipient ZIP and verified upstream package

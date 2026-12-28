@@ -37,3 +37,5 @@ RAKAZO_CHECK_REV=068c0ea6a893c9a682d3dc212be9bfd7d3ded772 python3 -B "$p/compari
 [三遍计时](timing.txt)与[首次稳定性记录](soak-failed.txt)分开保留。第 14 次交付后渲染进程被终止，原因未定。移出旧构建后，使用同一构建和超时设置[重跑 20 轮](soak.txt)，137.19 秒完成，重启核对 80 次工具调用无重放。[系统计数](pressure.txt)只覆盖重跑期间。
 
 [首次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52193379387) 的 Linux 作业通过了 20 轮，随后启动指点提问时[隔离桌面不可用](ci-first.txt)。将该步骤移到现有临时探针退出之前，保留原来的权限范围与清理逻辑。[匿名获取记录](public.txt)覆盖 Linux 上的压缩包、快进和新检出。外层任务在输出最后一项后以 143 退出，单独检查两棵工作树均干净，仍需复跑。
+
+[第二次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52195232387) 可打开窗口，但[未出现首帧](ci-second.txt)。桌面作业没有显式安装 screen.py 所用的系统 Pillow，子进程错误未保留，无法从旧日志断定唯一原因。将 Pillow 与 Tk 依赖对齐安装器，并在独立 Xvfb 验证系统 Python 可读取 960 × 600 图像。原测试和超时保留。[匿名获取复测](public-recheck.txt)两种检出均干净，进程正常退出。

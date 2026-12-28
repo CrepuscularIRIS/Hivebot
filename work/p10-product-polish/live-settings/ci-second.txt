@@ -1,0 +1,5 @@
+2026-12-28T00:34:01.2385199Z PASS private Xvfb pair, temporary HOME, no login bus or audio server
+2026-12-28T00:34:01.2605174Z PASS private Xvfb pair, temporary HOME, no login bus or audio server
+2026-12-28T00:34:20.2904576Z AssertionError: Locator expected to be visible
+2026-12-28T00:34:20.2906087Z   - waiting for locator(".hv-screen")
+2026-12-28T00:34:20.2918373Z   - text: Waiting for the isolated display…

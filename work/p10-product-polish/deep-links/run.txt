@@ -1,0 +1,8 @@
+PASS first paint label, profile and Hive Desk Hivebot
+PASS cold start, selected Models, single pending ticket, no link on Electron argv
+PASS copied local Bot URL read from private X clipboard and opened in original process
+PASS warm private socket opens group in original process
+PASS paste and cancel, local archive, missing Bot, unknown space, wrong profile and extra query rejected
+PASS first paint label, profile and Hive Desk 发布复盘
+PASS first paint label, profile and Hive Desk Hivebot
+PASS switch cancelled then confirmed twice, separate Chief, original draft restored, no prompt submitted

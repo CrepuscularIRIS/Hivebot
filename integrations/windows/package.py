@@ -1,4 +1,5 @@
 """Bundle tracked integration sources only. Run from the repository root."""
+from hashlib import sha256
 from pathlib import Path
 from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 import subprocess
@@ -6,19 +7,19 @@ import sys
 
 win = 'integrations/windows/'
 kit = Path('downloads/Hivebot-Windows-Local.zip')
-actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'preview',
+actions = {'Install-Hivebot':'install','Start-Hivebot':'start','Preview':'preview','Open-Link':'link',
            'Change-Keys':'keys','Doctor':'doctor','Update':'update','Rollback':'rollback'}
 
 def inputs():
     tracked = subprocess.check_output(['git','ls-files','-z','--','integrations/rakazo',
-        win+'wish', win+'setup.sh',win+'run.sh',win+'build.sh', win+'keys.py',win+'seed.py',win+'team.mjs',win+'navigation.py',
+        win+'wish', win+'setup.sh',win+'wake.py',win+'run.sh',win+'build.sh', win+'keys.py',win+'seed.py',win+'team.mjs',win+'navigation.py',
         win+'START-HERE.txt','LICENSE','downloads/hivebot-sand.zip']).decode().split('\0')
     files = {}
     for path in sorted(filter(None,tracked)):
         if '/demo/' in path or path.endswith(('.test.mjs','_test.py')):
             continue
         p = Path(path)
-        if p.is_symlink() or p.suffix not in ('','.txt','.py','.sh','.yml','.mjs','.js','.jsx','.css','.json','.zip'):
+        if p.is_symlink() or p.suffix not in ('','.txt','.py','.sh','.yml','.mjs','.js','.jsx','.html','.css','.json','.zip'):
             raise ValueError(path)
         name = p.name if p.name=='START-HERE.txt' else path
         raw = p.read_bytes()
@@ -26,6 +27,14 @@ def inputs():
     template = Path(win+'launcher.cmd.in').read_text()
     for name,action in actions.items():
         files[name+'.cmd'] = template.replace('@ACTION@',action).replace('\n','\r\n').encode('ascii')
+    # A change detector for builds with the same navigation and runtime versions.
+    # Hash normalized kit inputs rather than the checkout's CRLFs or commit ID.
+    digest = sha256()
+    for name, data in sorted(files.items()):
+        if name == 'START-HERE.txt':
+            continue
+        digest.update(name.encode('utf-8') + b'\0' + sha256(data).digest())
+    files[win+'SOURCE.sha256'] = (digest.hexdigest()+'\n').encode('ascii')
     return files
 
 if __name__=='__main__':

@@ -34,6 +34,23 @@ for key, phase, action, state, evidence in features:
     require(state in {"待核", "部分", "缺失", "受阻", "通过"}, key)
     if state != "待核":
         require((base / evidence).is_file(), "missing evidence for " + key)
+added = [r for r in rows('routes/README.md') if re.fullmatch('[a-z][a-z-]*',r[0])]
+require({r[0] for r in added} == {'calendar','collections','dashboard','helper-panel',
+        'live-settings','mail','send-feedback','side-chat'} and len(added) == 8,
+        'missing or duplicate supplemental IDs')
+require(len(set(ids).union(r[0] for r in added)) == 96, 'duplicate frozen feature')
+for key, routes, state, note in added:
+    require(routes and note and state in {'待核','部分','缺失','受阻','通过'},key)
+    require(state=='待核' or '](' in note,'missing supplemental evidence for '+key)
+print('supplemental IDs',len(added),'union',len(ids)+len(added),'partial',sum(r[2]=='部分' for r in added),'pending',sum(r[2]=='待核' for r in added))
+# Keep the public summary tied to the same rows and evidence as the detailed ledger.
+triage = (base/'TRIAGE.md').read_text(encoding='utf8').split('## 基础 ·',1)[1]
+linked = re.findall(r'\[([a-z-]+)\]\(([^)]+)\)',triage)
+pending = re.findall(r'\*\*([a-z-]+)（待核）',triage)
+require(Counter(linked) == Counter((r[0],r[4]) for r in features if r[3] != '待核'), 'triage evidence mismatch')
+require(Counter(pending) == Counter(r[0] for r in features if r[3] == '待核'), 'triage pending mismatch')
+total, = [r for r in rows('TRIAGE.md') if r[0]=='合计']
+require(total[1:4] == list(map(str,(len(ids),len(linked),len(pending)))), 'triage counts mismatch')
 ops = [s.split('\t')[0] for s in rpc.read_text(encoding='utf8').splitlines()[1:]]
 require(len(set(ops)) == len(ops) == 550, "RPC count or duplicate")
 # A local check is not an upstream RPC pass. Route notes must refer to a
@@ -127,6 +144,21 @@ def check_routes(folder, expected):
     print(folder, "RPCs tracked", len(mapped))
 
 
+check_routes("connect-apps", {op for op in ops if op.startswith("connections.")})
+check_routes("vault", {op for op in ops if op.startswith("vault.")})
+check_routes("organization", {op for op in ops if op.startswith("organizations.")})
+check_routes("organization-vault", {op for op in ops if op.startswith("organizations.vault.")} |
+             {"organizations.remove", "audit.events"})
+check_routes("side-chat", {"threads.sideChats","threads.startSideChat","threads.send"})
+check_routes("team-mail", {op for op in ops if op.startswith("mail.")})
+check_routes("team-feedback", {"feedback.submit"})
+check_routes("team-referral", {"billing.status","billing.claimReferral"})
+check_routes("team-consent", {op for op in ops if op.startswith("aiConsent.")})
+check_routes("team-account", {"me","export.accountToken","billing.accountDeletion"})
+check_routes("template-share", {"bots.templates", "bots.createFromTemplate", "bots.templateSharing",
+    "bots.shareTemplate", "bots.unshareTemplate", "bots.templateShares", "bots.reviewTemplateShare"})
+check_routes("team-members", {op for op in ops if op.startswith(("spacePolicy.", "spaceSettings."))})
+check_routes("spaces", {op for op in ops if op.startswith("spaces.")})
 check_routes("new-bot", {'bots.create', 'spaces.list', 'bots.templates', 'bots.createFromTemplate'})
 check_routes("failed-run", {'threads.retry', 'threads.send'})
 check_routes("tool-steps", {'threads.messages', 'threads.subscribe', 'threads.codeModeActivity'})
@@ -191,7 +223,7 @@ domains = {r[0]: r[2].split() for r in rows('PLAN.md') if re.fullmatch('[A-L]', 
 mapped = [k for names in domains.values() for k in names]
 require(len(domains) == 12 and len(mapped) == len(set(mapped)) == 74
         and set(mapped) == set(prefixes), 'incomplete or duplicate RPC assignment')
-for doc in ('PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md', '../tool-steps/README.md', '../team-asks/README.md', '../tickets/README.md', '../artifacts/README.md', '../open-work/README.md', '../bot-templates/README.md', '../agent-import/README.md', '../teach-skills/README.md', '../memory/README.md', '../memory-review/README.md', '../tool-servers/README.md', '../tool-approval/README.md', '../plugin-market/README.md', '../skill-directory/README.md', '../local-server/README.md', '../phone-pairing/README.md'):
+for doc in ('routes/README.md', '../deep-links/README.md', '../side-chat/README.md', '../team-feedback/README.md', '../team-mail/README.md', '../dictation/README.md', '../mail-review/README.md', '../local-4/README.md', '../live-settings/README.md', 'PLAN.md', 'FEATURES.md', 'RUN.md', '../inbox/README.md', '../sidebar/README.md', '../roster/README.md', '../message-pins/README.md', '../message-speech/README.md', '../unread-from/README.md', '../reply-pages/README.md', '../chat-pages/README.md', '../page-ask/README.md', '../page-kit/README.md', '../collections/README.md', '../record-links/README.md', '../collection-calendar/README.md', '../routines/README.md', '../routine-runs/README.md', '../page-routines/README.md', '../routine-mentions/README.md', '../routine-events/README.md', '../event-only/README.md', '../file-watch/README.md', '../web-watch/README.md', '../source-watch/README.md', '../chat-export/README.md', '../skip-image/README.md', '../image-markup/README.md', '../inline-video/README.md', '../chat-files/README.md', '../chat-charts/README.md', '../chat-products/README.md', '../chat-helpers/README.md', '../helper-panel/README.md', '../chat-model/README.md', '../bot-instructions/README.md', '../bot-lifecycle/README.md', '../group-lifecycle/README.md', '../peer-chat/README.md', '../transcript/README.md', '../send-recovery/README.md', '../chat-tables/README.md', '../chat-diagrams/README.md', '../chat-links/README.md', '../chat-asks/README.md', '../new-bot/README.md', '../failed-run/README.md', '../tool-steps/README.md', '../organization/README.md', '../organization-vault/README.md', '../visual-loop/README.md', '../template-share/README.md', '../team-auth/README.md', '../team-account/README.md', '../team-consent/README.md', '../team-referral/README.md', '../team-members/README.md', '../team-asks/README.md', '../tickets/README.md', '../artifacts/README.md', '../open-work/README.md', '../bot-templates/README.md', '../agent-import/README.md', '../teach-skills/README.md', '../memory/README.md', '../memory-review/README.md', '../tool-servers/README.md', '../tool-approval/README.md', '../plugin-market/README.md', '../skill-directory/README.md', '../local-server/README.md', '../phone-pairing/README.md'):
     for link in re.findall(r'\]\(([^)]+)\)', (base / doc).read_text(encoding='utf8')):
         if not link.startswith('https://'):
             require(((base / doc).parent / link.split('#')[0]).exists(), 'broken link ' + link)

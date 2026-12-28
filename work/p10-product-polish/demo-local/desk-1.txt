@@ -1,0 +1,35 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+sidebar transition [290, 'linear(0 0%, 0.0569 4.166666666666667%, 0.1787 8.333333333333332%, 0.3185 12.5%, 0.4527 16.666666666666668%, 0.5706 20.833333333333336%, 0.669 25%, 0.7484 29.166666666666668%, 0.8109 33.333333333333336%, 0.8592 37.5%, 0.896 41.666666666666664%, 0.9237 45.83333333333333%, 0.9443 49.99999999999999%, 0.9596 54.16666666666666%, 0.9708 58.33333333333333%, 0.979 62.49999999999999%, 0.9849 66.66666666666666%, 0.9892 70.83333333333333%, 0.9923 75%, 0.9945 79.16666666666667%, 0.9961 83.33333333333334%, 0.9973 87.5%, 0.9981 91.66666666666667%, 0.9986 95.83333333333334%, 1 100%)', 'linear']
+PASS native glide, no list animation under reduced motion
+arrived Green
+arrived Blue
+presented Green
+presented Blue
+pair visible order ['Review · Green', 'Review · Blue']
+PASS pair Blue distinct document displayed
+PASS pair Green distinct document displayed
+PASS composed Chinese in sentence, chose second member by keyboard
+create list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+create get_window_state 960x600 PNG
+
+(notebook.py:2): IBUS-WARNING **: 17:57:27.086: Unable to load /var/lib/dbus/machine-id: Failed to open file “/var/lib/dbus/machine-id”: No such file or directory
+create click ✅ Clicked at (872.0, 46.0) × 1 (delivery_mode=foreground).
+create type_text Typed 9 character(s) (via X11, delivery_mode=foreground).
+create press_key Pressed key 'Return' (delivery_mode=foreground).
+create hotkey Pressed ctrl+s on pid # (delivery_mode=foreground).
+group tool result glob
+group tool result read
+group tool result present
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS opened Markdown opened
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS opened Markdown reopened
+pair visible order ['Review · Green', 'Review · Blue']
+PASS pair-restart Blue distinct document displayed
+PASS pair-restart Green distinct document displayed
+PASS 13 tool calls, no duplicate work on restart

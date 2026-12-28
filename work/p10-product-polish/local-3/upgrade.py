@@ -22,21 +22,44 @@ with tempfile.TemporaryDirectory() as folder:
         (root/profile/'.hive-ready').touch()
         (root/profile/'marker').write_text(profile)
     shutil.copy(win/'navigation.py',kit)
+    (kit.parent/'rakazo').mkdir()
+    shutil.copy(win.parent/'rakazo/runtime_check.py',kit.parent/'rakazo')
+    identity=kit/'SOURCE.sha256'
+    identity.write_text('a'*64+'\n')
     script = (win/'setup.sh').read_text()
-    script = script.replace('/mnt/wslg','/tmp').replace('export PATH=', 'sudo(){ return 0; }\nexport PATH=')
+    mock_apt = """
+sudo(){
+  if [[ "$*" == "apt-get install -y fluxbox" ]]; then
+    touch "$HOME/fixture-wm"
+    chmod 700 "$HOME/fixture-wm"
+  fi
+  return 0
+}
+"""
+    script = script.replace('/mnt/wslg','/tmp').replace('export PATH=',mock_apt+'export PATH=')
     script = script.replace('/bin/bash "$root/current/launch/run.sh" "$mode"', 'echo "WOULD-LAUNCH $mode"')
-    assert 'sudo(){ return 0; }' in script and 'WOULD-LAUNCH' in script
+    assert mock_apt in script and 'WOULD-LAUNCH' in script
+    # Isolate the package check from the developer's installed window manager.
+    script = script.replace('-x /usr/bin/fluxbox || -x current/hive-deps/bin/fluxbox','-x "$HOME/fixture-wm"')
     (kit/'setup.sh').write_text(script)
-    def run(mode,ok=True):
+    def run(mode,ok=True,stdin=""):
         env = dict(PATH='/usr/bin:/bin', HOME=folder, XAUTHORITY=os.environ['XAUTHORITY'], DISPLAY=os.environ['DISPLAY'])
         result = subprocess.run(['/bin/bash',kit/'setup.sh',mode],env=env,cwd=home,
-                                stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
+                                input=stdin,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,text=True)
         if (result.returncode==0)!=ok:
             raise RuntimeError(result.stdout[-400:])
         for profile in ['team','preview']:
             assert (root/profile/'marker').read_text()==profile
         return result.stdout
+    for mode in ("doctor","start","preview","keys"):
+        result=run(mode,False)
+        assert "Required DS-Bot 0.4.15 + DSH 0.3.0-rc.5" in result and "WOULD-LAUNCH" not in result
+    print("PASS incompatible version rejected before start, preview and key entry")
     build = kit/'build.sh'
+    build.write_text('mkdir -p "$1/app/launch"; touch "$1/app/launch/run.sh"; chmod 700 "$1/app/launch/run.sh"\n')
+    assert "Required DS-Bot" in run("update",False)
+    assert (root/'current').resolve()==old and not (root/'previous').exists()
+    print("PASS invalid candidate rejected before activation")
     build.write_text('exit 8\n')
     assert 'Build failed' in run('install',False)
     assert (root/'current').resolve()==old
@@ -46,7 +69,17 @@ with tempfile.TemporaryDirectory() as folder:
     build.write_text('ln -s "$HOME/staged" "$1/app"\n')
     assert 'Updating the desktop' in run('install')
     assert (root/'current').resolve()==app
-    assert 'Hivebot Local 3' in run('doctor')
+    assert 'without Fluxbox' in run('doctor',False)
+    assert 'Repairing Hive Desk' in run('install')
+    assert (root/'current').resolve()==app
+    assert (root/'previous').resolve()==old
+    report=run('doctor')
+    assert 'Hivebot Local 4' in report and 'Fluxbox found' in report
+    for profile,mode in [('team','start'),('preview','preview')]:
+        assert 'WOULD-LAUNCH '+mode in run('link',stdin=f'hivebot://{profile}/app?space=main&settings=models\n')
+    assert 'Invalid local Hivebot link' in run('link',False,'https://example.invalid/\n')
+    print('PASS local link launch chooses requested profile, rejects web URL (simulated WSL)')
+    print('PASS missing Fluxbox diagnosed and install repairs the dependency without replacing the application (mock apt)')
     build.write_text('exit 9\n')
     assert 'WOULD-LAUNCH' in run('install')
     assert 'Build failed' in run('update',False)
@@ -58,3 +91,24 @@ with tempfile.TemporaryDirectory() as folder:
     run('rollback')
     assert (root/'current').resolve()==app
     print('PASS rollback and restore preserve both data markers (simulated WSL)')
+
+    first=os.readlink(root/'current')
+    identity.write_text('b'*64+'\n')
+    assert 'Build failed' in run('install',False)
+    assert os.readlink(root/'current')==first
+    print('PASS same UI, changed source, failed automatic update kept previous build')
+    build.write_text('ln -s "$HOME/staged" "$1/app"\n')
+    assert 'Updating the desktop' in run('install')
+    second=os.readlink(root/'current')
+    assert second!=first and os.readlink(root/'previous')==first
+    assert 'bbbbbbbbbbbb' in run('doctor')
+    run('rollback')
+    assert 'Source differs' in run('doctor')
+    assert 'WOULD-LAUNCH' in run('start') and os.readlink(root/'current')==first
+    run('rollback')
+    build.write_text('exit 10\n')
+    assert 'WOULD-LAUNCH' in run('install') and os.readlink(root/'current')==second
+    identity.write_text('bad\n')
+    assert 'Invalid' in run('install',False)
+    assert os.readlink(root/'current')==second
+    print('PASS changed source rebuilt once, same source reused, rollback starts old build, invalid marker rejected')

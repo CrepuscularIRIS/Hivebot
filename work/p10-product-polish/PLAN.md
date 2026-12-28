@@ -1,5 +1,63 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 按项目方决定，将 PR #164 全部开发内容作为 [Local 4 主线](local-4/README.md)。Local 3 的 0177dd25f 留作回退。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K、litellm/ui-replay 回环网关和 Rakazo ed5775f。保留全部待验项，主线切换与正式产品签收分开。
+
+2026-12-27 · 第 27 轮保留 Local 3 的主机、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核对 [e1279b9](dictation/drift.txt)，新增[按住说话与 Hive Desk 冷启动检查](dictation/README.md)。
+
+2026-12-27 · 第 26 轮沿用 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 [e67f959](team-mail/drift.txt)，以 13e476f 临时服务验证[空间邮件](team-mail/README.md)。服务测试仅启用临时数据库的应用角色和邮件模拟器。
+
+2026-12-27 · 第 25 轮沿用第 24 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核查 068c0ea，验证[指点提问](live-settings/README.md)。13e476f 仅作[邮件角色对照](team-mail/README.md)。
+
+2026-12-27 · 第 24 轮沿用第 23 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核查 2235b37，用 13e476f 临时服务验证[反馈提交](team-feedback/README.md)。两者仅用于对照和联测。
+
+2026-12-27 · 第 23 轮沿用第 22 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。按 13f1b53 核对[侧边对话](side-chat/README.md)，不变更运行基线。
+
+2026-12-27 · 第 22 轮沿用第 21 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。[核查 a6cd9c9](comparison/routes/README.md)仅更新对照表。保留原 88 项并跟进新增 8 项，先测[本机链接](deep-links/README.md)，再处理跨端和外部服务。
+
+2026-12-27 · 第 21 轮保留 Local 3 机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 7803ac6，使用 13e476f 和上游模拟器核对[推荐归属](team-referral/README.md)。[88 项清单](comparison/TRIAGE.md)有 76 项局部证据，12 项待核，完整签收 0 项。
+
+2026-12-27 · 第 20 轮保留 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f，核查 1ae2526。使用临时 13e476f 服务测试[按空间管理 AI 数据共享](team-consent/README.md)。[88 项清单](comparison/TRIAGE.md)有 75 项局部证据，13 项待核，完整签收 0 项。
+
+2026-12-27 · 第 19 轮沿用 Local 3 的机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。对照 5336f2a，使用 13e476f 临时服务验证[服务端账号](team-account/README.md)。[88 项清单](comparison/TRIAGE.md)有 74 项局部证据，14 项待核，完整签收 0 项。
+
+2026-12-27 · 第 18 轮保留 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。新增[团队服务注册和邮箱找回](team-auth/README.md)，核对 ed5775f、隔离服务 13e476f 和 bdad62e 的认证实现。[88 项清单](comparison/TRIAGE.md)有 73 项局部证据，15 项待核，完整签收 0 项。
+
+2026-12-27 · 第 17 轮沿用 Local 3 机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。对照 bdad62e，在隔离的 13e476f 测试服务复跑[模板分享与审核](template-share/README.md)。[88 项清单](comparison/TRIAGE.md)有 71 项局部证据，17 项待核，完整签收 0 项。
+
+2026-12-27 · 第 16 轮沿用 Local 3 的机器、系统、网关、DS-Bot、DSH 和 Rakazo 基线。对照 bdad62e 的[无变化画面重复操作保护](visual-loop/README.md)，Linux 隔离桌面复现旧行为，核验点击、聚焦、改目标、接管与重启。真实 Windows、其他原生驱动、缺帧场景和跨端仍待验。
+
+2026-12-27 · 第 15 轮沿用 Local 3 的 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Rakazo ed5775f 和原机器、系统及网关。新增[组织共享登录、删除与审计](organization-vault/README.md)。独立测试为 13e476f、PostgreSQL 16.16、Chrome 156.0.8078.79 与合成站点，bdad62e 仅作[代码对照](organization-vault/upstream.txt)。24 个组织接口均有局部证据。仍需验证生产受保护浏览器、真实身份、移动端 D15 和 Windows 安装交互。
+
+2026-12-27 · 第 14 轮沿用第 13 轮全部产品基线和独立测试环境。[组织管理](organization/README.md)补入 16 个组织接口的局部证据。另查 Rakazo bdad62e 的聚焦保护，仅作上游对照。组织凭据、删除、审计、真实邮件、Computer Use 重复聚焦保护与 Windows 交互继续待验。
+
+2026-12-27 · 第 13 轮沿用 Local 3 冻结基线。新增[共享空间、邀请和权限](team-members/README.md)。兼容性对照单独使用 Rakazo 13e476f、PostgreSQL 16.16 和合成账号。产品仍构建于 ed5775f。下一步核验组织邀请、策略写入与跨端撤权。
+
+2026-12-27 · 第 12 轮 Linux 基线不变。[网关显示和复制测试](gateway-privacy/README.md)覆盖不连接 Hive Desk 的聊天窗口，原有隔离桌面测试继续独立运行。
+
+2026-12-27 · 第 11 轮沿用 Linux 基线，补测[网关超时与响应体冲突](gateway-status/README.md)和[旧检出的换行](windows-local/TEST.md)。
+
+2026-12-27 · 第 10 轮保留 3a37da5b0 的安装源。[Responses 回归](model-probe/README.md)覆盖缺失调用 ID 和中断恢复，已在相同构建上[复跑三遍](demo-local/3a37da5b0/README.md)。
+
+2026-12-27 · 第 9 轮沿用 Local 3 回归基线。新增[启动与图形恢复](desktop-recovery/README.md)。实测不加禁用 GPU 的启动参数，测试显示器为 Xvfb，窗口管理器为 Fluxbox。Linux 内核与 WSLg 驱动分别核验。
+
+[第 12 周交叉验收](classroom/README.md)沿用 Local 3。自测与外组判定分别记录。正式发布前仍需完成未决项。
+
+[集成版三遍复跑](demo-local/mvp1-demo-script.md)和[Windows Git 换行](windows-local/TEST.md)补测完成。上游 [fcdef28 退出与 GPU 恢复差异](comparison/routes/README.md)已补 Linux 实测，WSLg 和 Windows 更新仍待验，固定基线不变。
+
+2026-12-27 · 维持 Local 3。新增[本地分享和浏览器入口](share-in/README.md)，后续需核对系统分享、跨空间和移动端。[两版路由](comparison/routes/README.md)与[上轮三遍演示](demo-local/dc96b9bb2/README.md)分别留证。
+
+[三遍计时和回退步骤](demo-local/mvp1-demo-script.md) 已归档。Linux 本地回放与 Windows 真机、真实模型和外组验收分列。
+
+### 2026-12-27 · Rakazo 全量对齐目标
+
+以 main `0177dd25f` 为起点，沿用 Local 3 的基座、主机、网关、审批与自备密钥要求。当前工作在 `codex/hivebot-rakazo-parity` 集成，维持草稿 PR。以[功能验收表](comparison/FEATURES.md)、[最新范围](comparison/TRIAGE.md)和[接口对照](rakazo/rpc.tsv)为准。前期暂缓仅表示顺序。[用量归属](usage-routes/README.md)、[本机空间](spaces/README.md)、[连接器](connect-apps/README.md)和[密钥授权](vault/README.md)及[引擎崩溃恢复](recovery/rc5/README.md)已有 Linux 局部证据，Windows 真机与独立验收待做。
+
+1. 先验证本地 37 项，继续覆盖所有 23 项扩展、28 项跨端与服务、20 条路由差异和后续上游新增接口。跟踪同一模型在不同线路上的用量、工作空间隔离、插件连接、密钥与权限、Pstack 派工、持续学习和 Computer Use。比对原版，优先复用已有功能。
+2. 按用户原验收标准先 Linux 再真实 Windows。两端各一次独立 30 分钟安装实走，验证主路径、重启和引擎崩溃恢复、20 轮稳定性、四类故障、升级回滚与卸载。保留测试命令、运行记录、截图和第三方验收结论。模拟和 CI 分列。
+3. 补齐规格、已知缺陷、测试验收、演示数据和计时脚本、AI 幻觉记录、更新说明及来源标注，连续演练 3 次。全量验收、许可证复核、审查及 CI 通过后统一合并 main，发布正式 GitHub Release，复核公开安装包、校验值与回退。
+
+本轮回归基线固定为 DS-Bot 0.4.15 e818174f、内嵌 DSH 0.3.0-rc.5、Node 24.24.0、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K。本机 OpenAI 兼容测试网关 litellm/ui-replay，回环地址或临时网络命名空间内的 192.0.2.1。仅作故障注入和[20 轮桌面测试](soak/README.md)，与日用五模型线路分开。[四类故障与复测](faults/README.md)覆盖 Linux，安装状态机使用模拟 WSL。CI 环境另列。
+
 ### 2026-12-27 · Windows Local 3
 
 沿用 Local 1 的主机、基座、网关与 DSH，不变更上游固定提交。对照 [Rakazo 功能表](comparison/TRIAGE.md)补齐 [通知撤销、稍后提醒例外和独立版本检查](local-3/README.md)。基础 37 项已有局部证据，继续分项复验。优先核对真实 Windows 安装、通知回跳、Hive Desk 接管与恢复、Pstack 工作目录及重启后的记忆。

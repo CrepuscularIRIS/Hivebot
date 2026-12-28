@@ -12,11 +12,14 @@ jobs:
       matrix:
         os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 6
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
       - run: python integrations/windows/package.py --check
       - run: python -B integrations/windows/navigation_test.py
+      - run: python -B work/p10-product-polish/windows-local/checkout_eol.py
       - name: Exercise Windows launchers with a mock WSL command
         if: runner.os == 'Windows'
         shell: powershell
@@ -26,9 +29,14 @@ jobs:
         run: |
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
-      - uses: actions/setup-node@v4
+          /usr/bin/python3 -B integrations/rakazo/spaces_test.py
+          /usr/bin/python3 -B integrations/rakazo/workspace_test.py
+          /usr/bin/python3 -B integrations/windows/wake_test.py
+          /usr/bin/python3 -B integrations/rakazo/runtime_check_test.py
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 24
+          package-manager-cache: false
       - name: Check the SSH demo portal with a private test socket
         if: runner.os == 'Linux'
         working-directory: integrations/rakazo/demo
@@ -38,7 +46,7 @@ jobs:
           python -B portal_test.py
       - run: python work/p10-product-polish/comparison/verify.py
       - run: python integrations/rakazo/engine03_test.py
-      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs integrations/rakazo/local-delivery.test.mjs
+      - run: node --test integrations/rakazo/team-routing.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/hover-gaze.test.mjs integrations/rakazo/local-delivery.test.mjs integrations/rakazo/usage-routes.test.mjs
       - run: node --check integrations/rakazo/team-routing.js
       - run: node --check integrations/rakazo/engine03/smoke.mjs
       - run: node --check work/p10-product-polish/local/cu.mjs
@@ -93,7 +101,7 @@ jobs:
       - run: node --check integrations/rakazo/phone-access.js
       - run: node work/p10-product-polish/phone-pairing/verify.mjs
       - name: Check out pinned DS-Bot phone modules
-        uses: actions/checkout@v4
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           repository: Fei-Craft/DS-Bot
           ref: e818174f1d48b06150989ee21239c2ed5bf05e66
@@ -116,6 +124,15 @@ jobs:
       - run: bash -n work/p10-product-polish/phone-pairing/lab.sh
       - run: python -m py_compile integrations/rakazo/phone_pairing.py work/p10-product-polish/phone-pairing/replay.py
       - run: node --check integrations/rakazo/local-server.js
+      - run: node --test integrations/rakazo/spaces.test.mjs integrations/rakazo/desktop-links.test.mjs
+      - run: node --check integrations/rakazo/desktop-links.js
+      - run: node --check integrations/rakazo/side-receipts.js
+      - run: node --check integrations/rakazo/side-origin.mjs
+      - run: python -m py_compile work/p10-product-polish/side-chat/desktop.py
+      - run: python -m py_compile work/p10-product-polish/deep-links/desktop.py
+      - if: runner.os == 'Linux'
+        run: node --test integrations/rakazo/desktop-recovery.test.mjs
+      - run: node --test integrations/rakazo/connector-command.test.mjs
       - run: node work/p10-product-polish/local-server/verify.mjs
       - run: python -m py_compile integrations/rakazo/local_server.py work/p10-product-polish/local-server/replay.py
       - run: node --check work/p10-product-polish/skill-directory/verify.mjs
@@ -163,6 +180,48 @@ jobs:
       - run: node --check work/p10-product-polish/tickets/exact.mjs
       - run: python -m py_compile integrations/rakazo/tickets.py work/p10-product-polish/tickets/replay.py
       - run: node --check integrations/rakazo/team-asks.js
+      - run: node --check integrations/rakazo/team-templates.js
+      - run: node --check integrations/rakazo/team-templates.mjs
+      - run: python -m py_compile work/p10-product-polish/template-share/bridge.py work/p10-product-polish/template-share/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-auth/desktop.py
+      - run: node --check integrations/rakazo/team-account.js
+      - run: node --check integrations/rakazo/team-consent.js
+      - run: node --check integrations/rakazo/team-mail.js
+      - run: node --check integrations/rakazo/team-feedback.js
+      - run: node --check integrations/rakazo/team-referral.js
+      - run: node --check integrations/rakazo/team-account.mjs
+      - run: node --check integrations/rakazo/team-consent.mjs
+      - run: node --check integrations/rakazo/team-mail.mjs
+      - run: node --check integrations/rakazo/team-feedback.mjs
+      - run: node --check integrations/rakazo/team-referral.mjs
+      - run: python -m py_compile work/p10-product-polish/team-account/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-consent/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-mail/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-feedback/desktop.py
+      - run: python -m py_compile work/p10-product-polish/team-referral/desktop.py
+      - run: node --check work/p10-product-polish/team-account/verify.mjs
+      - run: node --check work/p10-product-polish/team-consent/verify.mjs
+      - run: node --check work/p10-product-polish/team-mail/verify.mjs
+      - run: node --check work/p10-product-polish/team-feedback/verify.mjs
+      - run: node --check work/p10-product-polish/team-referral/verify.mjs
+      - run: node --check integrations/rakazo/team-members.js
+      - run: node --check integrations/rakazo/team-vault.js
+      - run: node --test integrations/rakazo/visual-loop.test.mjs
+      - run: python -m py_compile work/p10-product-polish/visual-loop/replay.py
+      - run: node --check integrations/rakazo/team-audit.js
+      - run: node --check integrations/rakazo/team-audit.mjs
+      - run: python -m py_compile work/p10-product-polish/organization-vault/audit.py
+      - run: node work/p10-product-polish/organization-vault/verify-audit.mjs
+      - run: node --check integrations/rakazo/team-vault.mjs
+      - run: node --check work/p10-product-polish/organization-vault/verify.mjs
+      - run: node --check work/p10-product-polish/organization-vault/browser.mjs
+      - run: python -m py_compile work/p10-product-polish/organization-vault/desktop.py
+      - run: node --check integrations/rakazo/team-organization.js
+      - run: node --check integrations/rakazo/team-organization.mjs
+      - run: node --check work/p10-product-polish/organization/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/organization/desktop.py work/p10-product-polish/organization/fixture.py
+      - run: node --check work/p10-product-polish/team-members/verify.mjs
+      - run: python -m py_compile work/p10-product-polish/team-members/bridge.py work/p10-product-polish/team-members/desktop.py work/p10-product-polish/team-members/live.py
       - run: node --check integrations/rakazo/team-session.mjs
       - run: node --check work/p10-product-polish/team-asks/verify.mjs
       - run: node --check work/p10-product-polish/team-asks/server.mjs
@@ -206,6 +265,9 @@ jobs:
       - run: python -m py_compile integrations/rakazo/instructions.py work/p10-product-polish/bot-instructions/desktop.py
       - run: node --check integrations/rakazo/chat-model.js
       - run: node --test integrations/rakazo/model-controls.test.mjs
+      - run: node --test integrations/rakazo/agent-probe.test.mjs
+      - run: node --test integrations/rakazo/incoming.test.mjs
+      - run: node --check integrations/rakazo/share-browser/menu.js && node --check integrations/rakazo/share-browser/preview.js
       - run: python -m py_compile integrations/rakazo/chat_model.py work/p10-product-polish/chat-model/desktop.py
       - run: node --check integrations/rakazo/chat-helpers.js
       - run: node --test integrations/rakazo/helper-delivery.test.mjs
@@ -315,6 +377,12 @@ jobs:
           node work/p10-product-polish/artifacts/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tickets/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/team-asks/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-board/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-members/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/template-share/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/team-auth/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/organization-vault/verify.mjs "$out/upstream/page-kit"
+          node work/p10-product-polish/organization/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/tool-steps/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/failed-run/verify.mjs "$out/upstream/page-kit"
           node work/p10-product-polish/new-bot/verify.mjs "$out/upstream/page-kit"
@@ -376,8 +444,9 @@ jobs:
       - if: runner.os == 'Linux'
         run: bash -n work/p10-product-polish/inbox/replay.sh
       - run: node --check work/p10-product-polish/keyboard/chord.mjs
-      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs
+      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs integrations/rakazo/hold-dictation.test.mjs integrations/rakazo/mail-addresses.test.mjs
       - run: node --check integrations/rakazo/local.js
+      - run: python -m py_compile work/p10-product-polish/live-settings/replay.py work/p10-product-polish/dictation/replay.py work/p10-product-polish/dictation/gesture.py
       - run: node --check integrations/rakazo/hive.js
       - run: node --check integrations/rakazo/rakazo.js
       - run: python -m py_compile work/p10-product-polish/stop/stop.py work/p10-product-polish/group-cu/group.py work/p10-product-polish/agent-cu/agent.py integrations/rakazo/build.py work/p10-product-polish/recovery/recover.py work/p10-product-polish/palette/check.py work/p10-product-polish/keyboard/views.py work/p10-product-polish/first-run/check.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
@@ -390,3 +459,95 @@ jobs:
           bash work/p10-product-polish/quiet-replay/test.sh
           /usr/bin/python3 integrations/rakazo/local_test.py
           xvfb-run -a /usr/bin/python3 integrations/rakazo/check_appearance.py
+  desktop-soak:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Prepare the isolated desktop test
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y bubblewrap locales python3-pil python3-tk python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo locale-gen zh_CN.UTF-8
+          # screen.py uses the system interpreter, not the Playwright virtual environment.
+          xvfb-run -a -s '-screen 0 960x600x24 -nolisten tcp' /usr/bin/python3 -I -c '
+          import os, tkinter
+          from PIL import ImageGrab, ImageDraw
+          image = ImageGrab.grab(xdisplay=os.environ["DISPLAY"])
+          assert image.size == (960, 600)
+          print("PASS isolated display capture", image.size)
+          '
+          python -m venv "$RUNNER_TEMP/soak-env"
+          "$RUNNER_TEMP/soak-env/bin/python" -m pip install --only-binary=:all: -r work/p10-product-polish/soak/requirements.txt
+      - name: Build from the recipient ZIP and verified upstream package
+        run: |
+          python integrations/windows/package.py --check
+          python -IB -m zipfile -e downloads/Hivebot-Windows-Local.zip "$RUNNER_TEMP/kit"
+          mkdir "$RUNNER_TEMP/build"
+          bash "$RUNNER_TEMP/kit/integrations/windows/build.sh" "$RUNNER_TEMP/build"
+          python -B integrations/windows/navigation.py "$RUNNER_TEMP/build/app"
+          python -IB work/p10-product-polish/organization/installation.py "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-account/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-consent/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-mail/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-feedback/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/team-referral/verify.mjs "$RUNNER_TEMP/build/app"
+          "$RUNNER_TEMP/build/app/resources/primary-runtime/dependencies/node/bin/node" work/p10-product-polish/side-chat/verify.mjs "$RUNNER_TEMP/build/app"
+          python -IB integrations/rakazo/runtime_check.py "$RUNNER_TEMP/build/app" --windows
+      - name: Replay 20 Chief and group deliveries with a loopback model
+        run: |
+          app="$RUNNER_TEMP/build/app"
+          if ldd "$app/dsbot" | grep "not found"; then exit 1; fi
+          # The hosted Ubuntu image restricts unprivileged user namespaces.
+          # Apply Ubuntu's Chrome profile pattern only to this ephemeral binary.
+          # Keep the Electron sandbox and the system-wide policy enabled.
+          if [[ $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns 2>/dev/null) == 1 ]]; then
+            [[ "$app" =~ ^/home/runner/[A-Za-z0-9_/-]+/build/app$ && $(realpath "$app/dsbot") == "$app/dsbot" ]]
+            profile="$RUNNER_TEMP/hivebot-ci.apparmor"
+            cat > "$profile" <<EOF
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile hivebot-desktop-ci "$app/dsbot" flags=(unconfined) {
+            userns,
+          }
+          EOF
+            sudo apparmor_parser -a "$profile"
+            trap 'sudo apparmor_parser -R "$profile"' EXIT
+          fi
+          # Use the same isolated namespace probe as setup.sh. The runner can
+          # allow dsbot while denying network namespace setup to bubblewrap.
+          (
+            probe_desk() {
+              /usr/bin/bwrap --unshare-all --ro-bind /usr /usr --symlink usr/lib /lib --symlink usr/lib64 /lib64 /usr/bin/true
+            }
+            if ! probe_desk; then
+              [[ "${{ runner.environment }}" == github-hosted && $(cat /proc/sys/kernel/apparmor_restrict_unprivileged_userns) == 1 ]]
+              [[ $(realpath /usr/bin/bwrap) == /usr/bin/bwrap && $(stat -c %u:%a /usr/bin/bwrap) == 0:755 ]]
+              dpkg-query -S /usr/bin/bwrap | grep -Fx 'bubblewrap: /usr/bin/bwrap'
+              desk_profile="$RUNNER_TEMP/hivebot-bwrap.apparmor"
+              cat > "$desk_profile" <<'EOF'
+          abi <abi/4.0>,
+          include <tunables/global>
+          profile hivebot-bwrap-ci /usr/bin/bwrap flags=(unconfined) {
+            userns,
+          }
+          EOF
+              sudo apparmor_parser -a "$desk_profile"
+              trap 'sudo apparmor_parser -R "$desk_profile"' EXIT
+              probe_desk
+            fi
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/windows-local/navigation_test.py "$app" "$RUNNER_TEMP/navigation"
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"
+            PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/live-settings" live-settings
+            PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/dictation" dictation
+          )
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/responses" --responses
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-members/desktop.py "$app" "$RUNNER_TEMP/members"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/share-in/desktop.py "$app" "$RUNNER_TEMP/share"
+          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/gateway" failed-run timeout-mixed

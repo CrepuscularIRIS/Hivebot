@@ -1,0 +1,11 @@
+PASS assembled desktop and active organization settings assets/index-BC5-Orjd.js
+PASS missing or outdated settings rejected despite a complete stale bundle
+PASS missing and outdated main-process organization bridges rejected
+PASS incompatible version rejected before start, preview and key entry
+PASS invalid candidate rejected before activation
+PASS failed build preserves active release, team and preview
+PASS missing Fluxbox diagnosed and install repairs the dependency without replacing the application (mock apt)
+PASS retry, active bundle verification, reuse and failed update preserve rollback
+PASS rollback and restore preserve both data markers (simulated WSL)
+PASS same UI, changed source, failed automatic update kept previous build
+PASS changed source rebuilt once, same source reused, rollback starts old build, invalid marker rejected

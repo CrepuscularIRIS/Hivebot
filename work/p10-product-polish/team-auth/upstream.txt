@@ -1,0 +1,18 @@
+ed5775f18219387c9f31d97cae4e241a1c96ea2e
+100644 blob b8b8fd3ec2c3f66c820abd97ffdcf700f027645a	apps/api/src/auth/auth-capabilities.ts
+100644 blob 44094b74169dcea287f1207f7d2a8fefdae45bc4	apps/web/src/pages/auth/Auth.tsx
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob 6ed24608cdbf0154a8c76c7028612937a25c8054	packages/core/src/account/password-policy.ts
+100644 blob 0a35462d48c9c1f24f2e303186e06589f70a4467	packages/core/src/account/signup-policy.ts
+13e476fff1d6a5627660706e071ef76047dcf999
+100644 blob b8b8fd3ec2c3f66c820abd97ffdcf700f027645a	apps/api/src/auth/auth-capabilities.ts
+100644 blob 44094b74169dcea287f1207f7d2a8fefdae45bc4	apps/web/src/pages/auth/Auth.tsx
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob 6ed24608cdbf0154a8c76c7028612937a25c8054	packages/core/src/account/password-policy.ts
+100644 blob 0a35462d48c9c1f24f2e303186e06589f70a4467	packages/core/src/account/signup-policy.ts
+bdad62efd3a1289a6d20329fdf68bf9f0c49ec85
+100644 blob b8b8fd3ec2c3f66c820abd97ffdcf700f027645a	apps/api/src/auth/auth-capabilities.ts
+100644 blob 44094b74169dcea287f1207f7d2a8fefdae45bc4	apps/web/src/pages/auth/Auth.tsx
+100644 blob 808ae7c051868f83f71ae77825858a1c11cb39bb	packages/auth/src/index.ts
+100644 blob 6ed24608cdbf0154a8c76c7028612937a25c8054	packages/core/src/account/password-policy.ts
+100644 blob 0a35462d48c9c1f24f2e303186e06589f70a4467	packages/core/src/account/signup-policy.ts

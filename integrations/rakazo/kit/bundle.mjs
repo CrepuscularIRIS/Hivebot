@@ -4,6 +4,7 @@ import {mkdirSync,writeFileSync,readFileSync,existsSync} from 'node:fs'
 import {resolve,join} from 'node:path'
 import assert from 'node:assert/strict'
 import {createRequire} from 'node:module'
+import {pathToFileURL} from 'node:url'
 const root=resolve(process.argv[2])
 mkdirSync(root,{recursive:true})
 const file=name=>join(root,name)
@@ -363,8 +364,14 @@ const tickets=await build({...common,format:'esm',platform:'neutral',target:'es2
     'return { ...boardSources, card }}',
   ].join('\n')}})
 const teamKit=await build({...common,format:'esm',platform:'node',target:'node22',outfile:file('team-kit.mjs'),
+  // The upstream skill parser's YAML dependency loads Node built-ins via CommonJS.
+  banner:{js:common.banner.js+"\nimport {createRequire} from 'node:module';const require=createRequire(import.meta.url);"},
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     'export {createORPCClient} from "@orpc/client"',
+    "export {parseSkillMd,extractForcedSkillName,extractRoutineSkillMentions} from './packages/core/src/skills/agent-skill.ts'",
+    "export {looksLikeCredential,containsRandomToken} from './packages/core/src/agent-import/credentials.ts'",
+    "export {AiConsentStatusSchema,AI_DISCLOSURE_VERSION} from './packages/contracts/src/account/ai-consent.ts'",
+    "export {BotTemplateContentSchema,BotTemplateListingSchema,BotTemplateSharingSchema,BotTemplateShareSchema,CreateBotFromTemplateInput,ReviewBotTemplateShareInput,ShareBotTemplateInput} from './packages/contracts/src/bots/bot-template.ts'",
     'export {RPCLink} from "@orpc/client/fetch"',
     "export {isSecretAskBlock,isQuestionAskBlock} from './packages/core/src/asks/ask-kind.ts'",
     extract(readFileSync('packages/contracts/src/artifacts/page-apps.ts','utf8'),
@@ -378,6 +385,8 @@ const teamKit=await build({...common,format:'esm',platform:'node',target:'node22
     extract(readFileSync('packages/core/src/asks/answerable-ask.ts','utf8'),
       'export function askSelection(', 'export function toggleAskChoice('),
   ].join('\n')}})
+const teamRuntime=await import(pathToFileURL(file('team-kit.mjs')).href)
+assert.equal(teamRuntime.parseSkillMd('---\nname: Digest\ndescription: Prepare an update\n---\nHello').body.trim(),'Hello')
 const steps=await build({...common,format:'esm',platform:'browser',target:'es2020',outfile:file('tool-steps.mjs'),
   stdin:{resolveDir:process.cwd(),loader:'ts',contents:[
     extract(markerSource,'export function humanizeToolName(', '/** "GMAIL_SEND_EMAIL"'),

@@ -1,0 +1,5 @@
+2026-12-28T00:17:57.4300372Z bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
+2026-12-28T00:20:33.3320178Z PASS Host replaced at round 10, history verified in 5.98s
+2026-12-28T00:21:38.1855194Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 143.63s
+2026-12-28T00:24:19.1125830Z bwrap: loopback: Failed RTM_NEWADDR: Operation not permitted
+2026-12-28T00:24:19.6236929Z RuntimeError: Desktop unavailable. Check bubblewrap, GTK 3, Xvfb and fonts.

@@ -30,6 +30,7 @@ PENDING = {}
 waiting = Event()
 proceed = Event()
 errors = []
+visual_test = None
 
 
 def decide(body):
@@ -94,6 +95,10 @@ def decide(body):
         return case, "get_window_state", target
     if case == "create":
         target = {k: args[k] for k in ("window_id", "pid")}
+        if visual_test:
+            step = visual_test.action(name, args, target, result, image)
+            if step:
+                return case, *step
         steps = {
             "get_window_state": ("click", dict(x=872, y=46)),
             "click": ("type_text", dict(text="Ship demo")),
@@ -189,7 +194,7 @@ def exercise(p, root):
         entry.press("Enter")
 
     def wait(condition):
-        for _ in range(185):
+        for _ in range(550 if visual_test else 185):
             if errors:
                 raise errors[0]
             if condition():
@@ -208,6 +213,8 @@ def exercise(p, root):
             row.locator("summary").click()
         if capture:
             row.scroll_into_view_if_needed()
+            if visual_test and capture == "timeline":
+                visual_test.timeline(p, row)
             h.shot(p, capture)
         row.get_by_role("button", name="View live desktop").click()
         p.locator(".hv-screen").wait_for()
@@ -248,6 +255,7 @@ def exercise(p, root):
     assert [k for k, _ in RESULTS["create"]] == [
         "list_windows",
         "get_window_state",
+        *(visual_test.steps if visual_test else []),
         "click",
         "type_text",
         "press_key",
@@ -333,7 +341,7 @@ def restart(p, root):
     )
 
 
-def main():
+def main(*, start_desk=True):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "quiet-replay"))
     from guard import verify
 
@@ -380,7 +388,7 @@ def main():
       litellm:
         apiKeyEnv: DSH_LITELLM_API_KEY
         api: openai-completions
-        baseURL: http://127.0.0.1:{server.server_port}/v1
+        baseURL: http://{server.server_address[0]}:{server.server_port}/v1
         displayName: Local replay
         models:
           - id: ui-replay
@@ -395,6 +403,16 @@ def main():
             archive.extractall(bot / "ui-plugins")
         root = home / "workspace" / "Hive Desk"
         root.mkdir(parents=True, exist_ok=True)
+        # A chat error card needs the Electron window, not a second application
+        # inside Hive Desk. Keep both guarded X servers and omit the CU target.
+        if not start_desk:
+            print("Chat window only, no Hive Desk or CU target")
+            try:
+                h.desktop(pw, home, lambda p: exercise(p, root))
+                h.desktop(pw, home, lambda p: restart(p, root))
+            finally:
+                server.shutdown()
+            return
         style = Path(nested[1]).with_name("appearance")
         style.touch(mode=0o600, exist_ok=False)
         env = dict(

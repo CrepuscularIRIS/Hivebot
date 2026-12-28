@@ -71,6 +71,35 @@ def patch_delivery(catalog):
 
 def patch_host(host):
     patch_delivery(host / 'computer/catalog.js')
+    patch_visual(host / 'computer')
+    patch_channels(host)
+
+
+def patch_visual(computer):
+    with (computer / 'visual-loop.mjs').open('xb') as module:
+        module.write((HERE / 'visual-loop.mjs').read_bytes())
+    change(computer / 'index.js',
+           ('export function install(rt) {', """import { visualLoop } from './visual-loop.mjs'
+
+export function install(rt) {
+  const checkVisualLoop = visualLoop()"""),
+           ('      let result = await (getApp ?', """      const visual = checkVisualLoop(call, exec.arguments, [
+        botId, sessionId, botStopEpochOf(botId), botTakeoverEpochOf(botId),
+        botOffEpochOf(botId), globalOffEpoch, revokeEpochSeq,
+      ])
+      if (visual?.blocked) {
+        noteStep(botId, { time: started, callId: exec.callId, app: app?.name, action: call.method, kind: call.kind, ok: false, error: visual.blocked })
+        return { isError: true, content: [{ type: 'text', text: 'Error: ' + visual.blocked }], error: { message: visual.blocked } }
+      }
+      let result = await (getApp ?"""),
+           ('      if (shot !== undefined) {', """      if (visual) {
+        const observed = shot ?? result?.content?.find?.(part => part?.type === 'image' && part.attachment)?.attachment
+        visual.finish(payload !== null && !exec.signal?.aborted, observed)
+      }
+      if (shot !== undefined) {"""))
+
+
+def patch_channels(host):
     change(host / 'channel.js',
            ('name: body.name, avatar: body.avatar, section: body.section, sectionId: body.sectionId, ...(typeof body.admin',
             'name: body.name, avatar: body.avatar, workDir: body.workDir, section: body.section, sectionId: body.sectionId, ...(typeof body.admin'))
@@ -211,6 +240,43 @@ def patch_palette(client):
             "label: t('Always'), variant: globalThis.dsBotApp?.localDesk ? 'secondary' : 'primary'"))
     change(client / 'computer.js',
            ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("import { SelectMenu } from './select-menu.js'", """import { SelectMenu } from './select-menu.js'
+import { pointChoices, readPointShortcut, savePointShortcut } from './desk-keys.mjs'
+
+function DeskPointSetting({ Row, readOnly }) {
+  const [value, setValue] = useState(() => readPointShortcut())
+  const [failed, setFailed] = useState(false)
+  const zh = language().startsWith('zh')
+  const label = zh ? '指点提问快捷键' : 'Point & ask shortcut'
+  const hint = zh ? '仅在 Hive Desk 窗口内生效。点选位置后先生成草稿，按 Esc 取消标注。'
+    : 'Only inside Hive Desk. Pick a spot to draft a question or press Esc to cancel.'
+  return h(Row, { label, settingId: 'hive-point-shortcut', hint: failed ?
+    h('span', { role: 'alert' }, zh ? '未能保存，请检查本机存储。' : 'Could not save. Check local storage.') : hint },
+    h(SelectMenu, { 'aria-label': label, value, disabled: readOnly,
+      options: pointChoices.map(id => ({ value: id, label: id === 'off' ? t('Off') : id })),
+      onChange: next => {
+        if (readOnly) return
+        setFailed(!savePointShortcut(next))
+        setValue(readPointShortcut())
+      } }))
+}"""),
+           ("    computer.enabled ? h(Section, { key: 'provider',", """    globalThis.dsBotApp?.localDesk ? h(Section, { key: 'hive-desk', title: 'Hive Desk' },
+      h(DeskPointSetting, { Row, readOnly })) : null,
+    computer.enabled ? h(Section, { key: 'provider',"""),
+           ("function ComputerShotThumb(", """function stoppedRepeat(message) {
+  return typeof message === 'string' && /^(Error: )?Three identical actions left the window unchanged\\./.test(message)
+}
+const stepHint = message => stoppedRepeat(message) && language().startsWith('zh')
+  ? '连续 3 次相同操作后画面未变。请检查目标或换一种操作。' : message
+const stepFailure = message => stoppedRepeat(message)
+  ? (language().startsWith('zh') ? '已拦截' : 'Stopped') : t('failed')
+
+function ComputerShotThumb("""),
+           ("title: step.error }, t('failed')", "title: stepHint(step.error) }, stepFailure(step.error)"),
+           ("title: single?.errorHint || summaryTitle", "title: stepHint(single?.errorHint) || summaryTitle"),
+           ("title: item.errorHint || item.summary", "title: stepHint(item.errorHint) || item.summary"),
+           ("className: 'bt-cstep-err' }, t('failed')", "className: 'bt-cstep-err' }, stepFailure(item.errorHint)"),
+           ("compactStepText(item.errorHint, 100)", "compactStepText(stepHint(item.errorHint), 100)"),
            ("  const canOpenComputer =", """  const canViewDesk = globalThis.dsBotApp?.localDesk && actions?.setHiveDesk && !roster?.readOnly
   const canOpenComputer ="""),
            ("    canOpenComputer ? h('div', { className: 'bt-crun-foot' },", """    canOpenComputer || canViewDesk ? h('div', { className: 'bt-crun-foot' },
@@ -344,14 +410,25 @@ import { BotReturn, TeamSidebar, YouAvatar }"""),
     # Electron owns uploads in ComposerArea. The web draft recovery service
     # does not manage the desktop composer's attachment list.
     change(client.parents[2] / 'app/ui/src/composer-area.js',
+           ("    captureInsertion: () => (field.current ?", r"""    // A screenshot question belongs after the draft, never over a retained selection.
+    appendMarkedQuestion(text) {
+      const current = textRef.current ?? ''
+      const gap = !current || current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'
+      return this.insertText(gap + text + '\n\n')
+    },
+    captureInsertion: () => (field.current ?"""),
            ('h(ComposerVoice, { sessionId, inputActions,', 'h(ComposerVoice, { sessionId, addFiles, inputActions,'),
            ('      for (const item of next) startAttachmentUpload(item)\n    }\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])',
             '      for (const item of next) startAttachmentUpload(item)\n    }\n    return next.length\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])'))
     change(client / 'composer.js',
            ('function ComposerVoice({ sessionId, inputActions,', 'function ComposerVoice({ sessionId, addFiles, inputActions,'),
            ('    actions.clearDraftInsert(draft.token)', """    actions.clearDraftInsert(draft.token)
-    if (draft.markedImage && addFiles?.([draft.markedImage]) !== 1) {
-      actions.notice?.(t('The files attached to this draft could not be put back.'), { tone: 'warn' })
+    if (draft.markedImage) {
+      if (addFiles?.([draft.markedImage]) !== 1) {
+        actions.notice?.(t('The files attached to this draft could not be put back.'), { tone: 'warn' })
+        return
+      }
+      inputActions.appendMarkedQuestion(draft.text)
       return
     }"""))
     change(client / 'group-settings.js',
@@ -397,7 +474,7 @@ import { BotReturn, TeamSidebar, YouAvatar }"""),
   const order = shelf.order'''),
            ('import { frameLayout, dragColumn,', 'import { MIN_CHAT, frameLayout, dragColumn,'),
            ("h('span', { className: 'bt-brand' }, h(BrandName))",
-            """h('span', { className: 'bt-brand', title:'Hivebot Local 3 · DS Bot' },
+            """h('span', { className: 'bt-brand', title:'Hivebot Local 4 · DS Bot' },
           globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName))"""),
            ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
   const [ownPane, setOwnPane] = useState('chats')
@@ -464,6 +541,18 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         patch_palette(source / 'ds-bot/src/client')
         patch_group(source / 'ds-bot/src/client')
         patch_inbox(source / 'ds-bot/src/client')
+        import agent_probe
+        agent_probe.client(source / "ds-bot/src/client", change)
+        import connector_patch
+        connector_patch.apply(source / "ds-bot/src/client", change)
+        connector_patch.test_cases(source / "ds-bot")
+        import vault_scope
+        vault_scope.apply(source / "ds-bot/src", change)
+        vault_scope.test_cases(source / 'ds-bot')
+        import spaces_patch
+        spaces_patch.apply(source / "ds-bot/src/client", change)
+        import usage_routes
+        usage_routes.apply(source / "ds-bot/src/client", change)
         import local_delivery
         local_delivery.apply(source / "ds-bot/src/client", change)
         import sidebar
@@ -476,6 +565,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         unread_patch.apply(source / 'ds-bot/src/client', change)
         import pages_patch
         pages_patch.apply(source / 'ds-bot/src/client', change)
+        import side_patch
+        side_patch.apply(source / "ds-bot/src/client", change)
         import routines_patch
         routines_patch.apply(source / 'ds-bot/src/client', change)
         import chat_export
@@ -516,6 +607,8 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         local_server.apply(source / 'ds-bot/src', change)
         import team_asks
         team_asks.apply(source / 'ds-bot/src/client', change)
+        import incoming
+        incoming.apply(source / "ds-bot/src/client", change)
         import tickets
         tickets.apply(source / 'ds-bot/src', change)
         import artifacts
@@ -557,6 +650,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
             raise SystemExit('Refusing to follow a link outside the copy')
     if engine03:
         patch_recovery(target / 'src')
+        agent_probe.host(target / "node_modules/ds-bot/src/host", change)
     patch_host(target / 'node_modules/ds-bot/src/host')
     change(target/'src/main.mjs',
            ('function newHost() {', 'import { displayEnv, local as hiveLocal } from "./hive-local.mjs"\nfunction newHost() {'),
@@ -588,6 +682,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
         speech_patch.install(target / 'src', change)
         team_asks.install(target / 'src', change)
         local_server.install(target / 'src', change)
+        spaces_patch.install(target / 'src', change)
     if (target/'src/rakazo-host.mjs').is_symlink():
         raise SystemExit('Unexpected link in runtime')
     for file in ('rakazo-host.mjs','hive-local.mjs','shelf.mjs','workspace.py','screen.py','notebook.py'):
@@ -598,6 +693,7 @@ def build(source,desktop,out,*,engine03=False,rakazo=None):
     launcher.mkdir()
     (launcher/'integrations/rakazo').mkdir(parents=True)
     (launcher/'downloads').mkdir()
+    shutil.copy(HERE/'runtime_check.py',launcher/'integrations/rakazo')
     shutil.copy(HERE/'local-start.sh',launcher/'integrations/rakazo')
     if engine03:
         shutil.copy(HERE/'start.sh', launcher/'integrations/rakazo')

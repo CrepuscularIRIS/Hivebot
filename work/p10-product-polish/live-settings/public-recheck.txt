@@ -1,0 +1,12 @@
+Anonymous retrieval dfaa0313176e0de3e4b4f963916db768243e9318
+No errors detected in compressed data of
+7a1a29550f4a6dc58322e51712594db3811f7b17078b1afea42682df9c6515a5
+Fast-forward from 5e7cf90a1, core.autocrlf=true on Linux
+dfaa0313176e0de3e4b4f963916db768243e9318
+PASS 322 kit entries match tracked inputs
+PASS core.autocrlf=true: 3 CRLF launchers, 241 LF scripts, 425 evidence files
+Fresh public clone, core.autocrlf=true on Linux
+dfaa0313176e0de3e4b4f963916db768243e9318
+PASS 322 kit entries match tracked inputs
+PASS core.autocrlf=true: 3 CRLF launchers, 241 LF scripts, 425 evidence files
+PASS clean worktrees

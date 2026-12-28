@@ -1,0 +1,40 @@
+Replay: 522 migrations; postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1); private Unix socket
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > offers every owner the same invite link before they subscribe 225ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > gives an invited friend a longer first trial and everyone else the usual one 185ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > ignores a code from another organization the claimer belongs to 58ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > still gifts the longer trial when two companies only share a teammate 65ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > grants the referrer a free month when the friend starts a trial with a new card 209ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > declines a friend paying with the referrer's own card or a card another referral used 366ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > extends the free period of a referrer who has not subscribed 126ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > adds a month for each of two friends settling at the same time 164ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > finishes a reward a restart interrupted without granting it twice 146ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > finishes an approved reward the same way after the referrer changes funding 164ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > ignores a claim after subscribing, for its own code, or for an unknown code 146ms
+ ✓ apps/api/src/billing/referrals.postgres.test.ts > referrals > pays a credits referrer in model credits, which a balance credit would not add 169ms
+      Tests  12 passed (12)
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Open Continue
+Open Sign in
+Open Server account
+Open Referrals
+Open Show my link
+Open Copy link
+Open Hide
+PASS displayed sign-up link copied into private X clipboard and hidden
+Open Sign out
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Open Continue
+Open Sign in
+Open Server account
+Open Referrals
+Open Review referral
+Open Cancel
+Open Review referral
+Open Submit referral
+Open Sign out
+PASS cross-account attribution, one claim, no automatic subscription, no reward for claim alone
+      Tests  1 passed (1)
+server stopped
+Foreground clicks 17

@@ -6,6 +6,8 @@ HERE = Path(__file__).resolve().parent
 
 
 def apply(client, change):
+    import dictation_patch
+    dictation_patch.apply(client,change)
     shutil.copy(HERE / 'speech-ui.js', client)
     shutil.copy(HERE / 'speech.mjs', client / 'hive-speech.mjs')
     change(client / 'cells.js',

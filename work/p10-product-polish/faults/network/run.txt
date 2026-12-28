@@ -1,0 +1,19 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+MODEL 0 source prompt count 1 newer 0
+MODEL 0 source prompt count 1 newer 0
+MODEL 0 source prompt count 1 newer 0
+MODEL 0 source prompt count 1 newer 0
+MODEL 0 source prompt count 1 newer 0
+MODEL 0 source prompt count 1 newer 0
+failure 2 TRANSPORT {'id': '2fe4696f-67b6-4167-be6b-372717551ea0', 'owner': 'session-833981e0-896d-4434-afe7-f5e86d520c08', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text Could not reach the model service.
+Check your network and model gateway. Retry when the connection is back.
+Retry
+Technical details
+Visible after seconds 19.4
+CU left 355 377 ✅ Clicked at (355.0, 377.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+PASS network failed requests received 6 one original prompt, one recovery
+PASS restart retained a single reply without replay

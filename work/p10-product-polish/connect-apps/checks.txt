@@ -1,0 +1,62 @@
+2026-12-27 Ubuntu 24.04.5 x64, DS Bot 0.4.15, DSH 0.3.0-rc.5, Node v24.24.0
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-d7FVFzi8.js
+✔ connecting saves the token, kept out of every Bot shell, and mounts GitHub MCP; disconnecting undoes both (55.610222ms)
+✔ a failed MCP connection shows the error without the token, and Try again mounts again (54.693594ms)
+✔ custom connector grants restrict the DS Bot tool mask, including later Bots (35.215199ms)
+✔ an attached MCP capability sharing a disabled custom connector prefix does not abort a Bot turn (74.206152ms)
+Command parsing
+✔ displayed MCP example uses an argv array (1.862179ms)
+✔ Windows path, quoted literals and no expansion (0.308333ms)
+✔ reject incomplete commands, shell operators, redirects and line breaks (0.213762ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 69.649117
+Desktop + local stdio fixture
+PASS malformed argv refused and failed executable excluded from connected count
+PASS retry with quoted script path, stdio MCP connected
+PASS Host default off, invalid legacy list refused, unknown Bot refused, grant and revoke Chief
+PASS remove connector and check Host list
+Installer simulation
+PASS failed build preserves active release, team and preview
+PASS retry, active bundle verification, reuse and failed update preserve rollback
+PASS rollback and restore preserve both data markers (simulated WSL)
+Additional regression with the same build
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame
+PASS first paint label, profile and Hive Desk Hivebot
+PASS switch refused during real Host turn with loopback model
+PASS duplicate blocked, create, rename, no inherited state or credentials, cancel switch
+PASS first paint label, profile and Hive Desk 交叉验收
+PASS independent Chief session, workspace, draft, credential file and protected current/original
+PASS first paint label, profile and Hive Desk 交叉验收
+PASS first paint label, profile and Hive Desk Hivebot
+PASS restart selected space, switch back, original Chief and unsent text restored
+PASS archive and restore retains private files

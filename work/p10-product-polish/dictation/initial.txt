@@ -1,0 +1,15 @@
+Initial build
+ℹ tests 253
+ℹ pass 220
+ℹ fail 32
+  TypeError [Error]: globalThis.addEventListener is not a function
+After handling non-window event targets
+ℹ tests 253
+ℹ pass 236
+ℹ fail 16
+  TypeError [Error]: tracker.current is not a function
+  AssertionError [ERR_ASSERTION]: useEscape closes feedback editor
+First desktop click attempted to target a label outside the viewport and was refused by the driver.
+  assert(x>=0 && y>=0 && x<width && y<height)
+Next attempt expected missing model on a tap
+Hold the mic, then release to add to your draft.

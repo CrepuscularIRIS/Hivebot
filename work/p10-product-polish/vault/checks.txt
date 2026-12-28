@@ -1,0 +1,39 @@
+2026-12-27 Ubuntu 24.04.5 x64, DS Bot 0.4.15, DSH 0.3.0-rc.5, Node v24.24.0
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-d7FVFzi8.js
+Scope-specific Host and UI cases included in the build
+✔ a Bot outside the scope gets an allow card, and allowing resolves it (108.566318ms)
+✔ a group task cannot list another Bot’s group-private key saved for All Bots (52.112255ms)
+✔ group shell results hide key names and values across a completed rotation (58.018229ms)
+✔ group shell results mask the vault environment name, bare key, and purpose (24.375607ms)
+✔ a secrets file that cannot be read blocks every write instead of being overwritten (33.864539ms)
+✔ the group model stream masks text without rewriting executable tool chunks (20.111004ms)
+✔ Hivebot omitted scopes cannot grant another bot access (56.549224ms)
+✔ SecretsPage uses multiline textarea for AddSecret and ValueEditor while keeping passphrase single-line (22.817848ms)
+✔ SecretCard renders a multiline textarea and submits full multiline text intact (6.378788ms)
+✔ SecretCard defaults Replace value to 1Password for external secrets and enforces 512-char op:// length limit (5.738704ms)
+Electron, isolated generated values
+PASS no default grant, host metadata omits secret value
+PASS duplicate blocked in UI and concurrent create refused by Host
+PASS explicit access for Chief persists on value replacement
+PASS remove all access, confirm deletion and verify Host state
+Targeted standalone tests (also part of build)
+ℹ tests 119
+ℹ suites 0
+ℹ pass 119
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8180.707986

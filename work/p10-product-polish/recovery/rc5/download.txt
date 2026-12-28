@@ -1,0 +1,4 @@
+https://raw.githubusercontent.com/CrepuscularIRIS/Hivebot/aba4561b1284aa40e9cde28d577c90d3d0c7e2c4/downloads/Hivebot-Windows-Local.zip
+894f1a326be1ca160d290777fca40e0d229f18219bc6dca6b4fddeae6116af99  Hivebot-Windows-Local.zip
+Hivebot-Windows-Local.zip: OK
+283 entries; ZIP CRC and excluded personal file paths OK

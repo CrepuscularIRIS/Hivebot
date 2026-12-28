@@ -1,0 +1,40 @@
+Initial build before diagnostic instrumentation
+PASS native driver delivery modes respect DS Bot levels
+[DOMException [TimeoutError]: The operation was aborted due to timeout]
+Second build, same deadline, diagnostic names only
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.060984ms) # SKIP
+ℹ tests 253
+ℹ suites 25
+ℹ pass 252
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 22297.74363
+ℹ tests 605
+ℹ suites 0
+ℹ pass 605
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 19727.015153
+PASS native driver delivery modes respect DS Bot levels
+Probe anonymous page 401 129 ms
+Probe anonymous API 401 44 ms
+Probe local sign-in 303 65 ms
+Probe desktop 200 8 ms
+Probe state 200 183 ms
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+Probe anonymous page 401 121 ms
+Probe anonymous API 401 2 ms
+Probe local sign-in 303 9 ms
+Probe desktop 200 6 ms
+Probe state 200 57 ms
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-CC_LRyuw.js

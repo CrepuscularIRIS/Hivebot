@@ -1,0 +1,17 @@
+Replay: 522 migrations; postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1); private Unix socket
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS mismatched password blocked, immediate session, duplicate handled, recovery requested once
+PASS single user, expired link refused, active session preserved until reset, old session and password revoked, link not reusable
+PASS desktop HTTP status /api/auth/capabilities 200 | /api/auth/capabilities 200 | /api/auth/sign-up/email 200 | /api/auth/get-session 200 | /api/auth/sign-out 200 | /api/auth/capabilities 200 | /api/auth/capabilities 200 | /api/auth/sign-up/email 422 | /api/auth/sign-out 200 | /api/auth/capabilities 200 | /api/auth/capabilities 200 | /api/auth/request-password-reset 200
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS mailbox verification prompt, password fields removed
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS verified account signed in on a fresh desktop
+PASS allowlist signup, sign-in denied until verification, test mailbox link, sign-in after verification
+PASS desktop HTTP status /api/auth/capabilities 200 | /api/auth/capabilities 200 | /api/auth/sign-up/email 200 | /api/auth/sign-in/email 200 | /api/auth/get-session 200 | /api/auth/sign-out 200
+      Tests  2 passed (2)
+server stopped
+Foreground clicks 26

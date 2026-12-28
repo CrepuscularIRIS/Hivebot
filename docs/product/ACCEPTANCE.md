@@ -1,5 +1,58 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[Local 4 主线交接](../../work/p10-product-polish/local-4/README.md) · DS-Bot 提供会话、角色和原生工具。Hivebot 提供导航、安装器和自检。Linux 隔离桌面实测聊天、动态、电脑、窄窗口底栏与 Hive Desk 画面，模拟 WSL 验证升级回退。Windows 真机与外组签收待验。
+
+[按住说话](../../work/p10-product-polish/dictation/README.md) · DS-Bot 提供录音条与语音服务，Hivebot 增加面板开关、手势和过期请求保护。空 HOME 验证短按提示、长按缺少语音模型、无设备请求、重启和关闭。实际采音、识别质量、撤销系统授权与 Windows 交互待验。
+
+[指点提问](../../work/p10-product-polish/live-settings/README.md) · DS-Bot 提供设置、草稿和权限，Hivebot 负责独立桌面、标注和窗口内快捷键。Linux 双桌面实测取消、接管退出、附件、重启和关闭。系统全局操作、实时语音、Windows 和独立验收仍待核。
+[空间邮件](../../work/p10-product-polish/team-mail/README.md) · DS-Bot 提供设置与控件，Hivebot 管理草稿与发送核对，Rakazo 负责账号和邮件。Linux 桌面走完标签、显式已读、独立草稿与修改后提交，模拟器收一封。上游应用角色 6/6。真实投递、Windows、移动端与独立验收待核。
+
+[发送反馈](../../work/p10-product-polish/team-feedback/README.md) · DS-Bot 提供设置与选择器，Hivebot 增加审阅、防重复和错误提示。Rakazo 处理限流与入库。Linux 隔离桌面和本机临时数据库核实一次提交，另验服务端 429 和只读副本，403 及丢包用模拟传输。托管、Windows、移动端和独立验收待核。
+
+[侧边对话](../../work/p10-product-polish/side-chat/README.md) · DS-Bot 提供侧栏、模型问答和草稿。Hivebot 绑定原消息、核对来源并防止重复创建。Linux 桌面回环验证追问、工具拒绝、面板重开、延迟响应、重启和组聊隔离。远端及真实 Windows 待测。
+
+[本机链接](../../work/p10-product-polish/deep-links/README.md) · DS-Bot 提供聊天、右键菜单、设置与弹窗。Hivebot 增加链接解析、空间确认和独立启动入口。Linux 隔离桌面已复现冷启动、单窗口、归档拦截和跨空间草稿恢复。Windows WSLg、外部链接与独立验收待测。
+
+[组织推荐](../../work/p10-product-polish/team-referral/README.md) · DS-Bot 提供设置与空间选择。Hivebot 负责同源核对、复制与提交确认。推荐归属和奖励由 Rakazo 判定。Linux 临时账号及模拟结算有局部证据，真实支付、跨设备、Windows 与签收仍待核。
+
+[AI 数据共享](../../work/p10-product-polish/team-consent/README.md) · DS-Bot 提供设置和空间选择控件。Hivebot 展示接收方并复核授权。Rakazo 记录决定、判定语音权限。临时服务与 Linux 桌面有局部证据，外部投递、Windows 和独立验收待核。
+
+[服务端账号](../../work/p10-product-polish/team-account/README.md) · DS-Bot 提供设置和保存窗口，Hivebot 负责确认与本地 ZIP 校验，Rakazo 服务处理账号。临时 PostgreSQL 与两次 Linux 桌面实走 31 次原生点击，取消、改名、改密、退出其他会话、导出、删除合成账号及保留另一个账号通过。通行密钥使用合成记录，Windows、实际设备注册与独立签字待核。
+
+[团队账号](../../work/p10-product-polish/team-auth/README.md) · DS-Bot 设置页，Hivebot 提供表单和提交前核对，Rakazo 处理账号和验证。Linux 三次空环境桌面验证了开放注册、重复注册和验证后登录。过期、重用和旧会话失效通过服务端接口验证。真实邮箱、浏览器页面、Windows 和独立签字待验。
+
+[服务端模板](../../work/p10-product-polish/template-share/README.md) · DS-Bot 提供设置页，Hivebot 负责预览与二次确认，Rakazo 服务负责账号和数据。Linux 临时 PostgreSQL 原版 11 例、新增 2 例通过。三账号实走提交、批准、创建和撤回。创建副本保留一条暂停任务。Windows、跨端同步、外部部署和独立签字待核。
+
+[Computer Use 连续操作保护](../../work/p10-product-polish/visual-loop/README.md) · DS-Bot 提供控制和审批，DSH 执行并提供已授权画面，Hivebot 判断重复与显示原因。隔离 Linux 的真实驱动分别拦下第 4 次相同点击和聚焦，换目标后各导出 1 份。脚本模型与审批，缺帧、其他平台及真实模型待核。
+
+[组织共享登录与审计](../../work/p10-product-polish/organization-vault/README.md) · DS-Bot 提供设置和文件选择器，Hivebot 核对组织、角色、来源、授权及导出目标，Rakazo 服务管理会话和审计。Linux 联测 29/29，包含原版路由、临时空组织删除、真实 Chrome 加合成表单、分页隔离与取消导出。身份为替身。Docker、外部站点、真实 Bot 消费会话、Windows 实机和外组签字待验。
+
+[组织管理](../../work/p10-product-polish/organization/README.md) · DS-Bot 提供窗口和控件。Hivebot 负责复核、权限和绑定所选组织，Rakazo 服务执行写入。Linux 原版路由与 PostgreSQL 28/28，含双账号桌面操作。中文 Computer Use 测回环服务。另测角色筛选、管理员用量、连接撤销和安装时设置模块缺失。真实登录、收件、计费、Windows 实机和独立签收待核。
+
+[团队空间](../../work/p10-product-polish/team-members/README.md) · DS-Bot 提供窗口、弹窗和选择器，Hivebot 接入成员操作，Rakazo 服务执行权限校验。Linux 实测登录替身、原版 oRPC 和 PostgreSQL。27 项测试通过，含移除后旧链接失效。Windows 真机、托管登录和外组签收待核。
+
+[网关诊断信息](../../work/p10-product-polish/gateway-privacy/README.md)覆盖未连接 Hive Desk 的聊天窗口、复制内容和群聊组件。该组 CI 用例只测聊天窗口。
+
+[网关提示和恢复](../../work/p10-product-polish/gateway-status/README.md)在 Linux 隔离环境中复测六个场景，含中文 504、网关停服、断网和 401。Windows 仍需实机复验。
+
+AC-5 · [启动与图形恢复](../../work/p10-product-polish/desktop-recovery/README.md)已覆盖 Linux 的最小化后重开、GPU 连续退出、致命异常后一次自动恢复及草稿保留。运行中拒绝升级、回滚与密钥变更。Windows WSLg 仍待实机复测。
+
+[课堂验收表](../../work/p10-product-polish/classroom/mvp1-acceptance.md)供另一组填写第 6 节，当前尚未签收。
+
+[Windows Git 换行预检](../../work/p10-product-polish/windows-local/TEST.md)保留双击入口的 CRLF，复查 Bash 脚本和证据的原始字节。Linux 模拟检出通过，真机待验。
+
+share-in · [本地分享](../../work/p10-product-polish/share-in/README.md)使用 DS-Bot 原生草稿和附件，Hivebot 实现扩展、预览与目标选择。Linux 私有显示上核对导入、撤销、拒绝异常包、会话隔离和重启。模型为回环服务，Windows、移动端和独立验收待做。
+
+上游新增接口 · [团队工作台和回复链](../../work/p10-product-polish/team-board/README.md) 在 Linux 实测五类卡片、成员过滤、跨页及退出。使用模拟团队服务，真实账号、原站操作和 Windows 实机待核。
+
+AC-8 · [计时演示](../../work/p10-product-polish/demo-local/mvp1-demo-script.md) 在 Linux 独立测试桌面连续三遍通过，模型和审批操作由脚本提供。验收方尚未签收。
+
+> **当前集成分支 · 2026-12-27**　按 [Local 3 计划](../../work/p10-product-polish/PLAN.md)与 [88 项功能验收表](../../work/p10-product-polish/comparison/FEATURES.md)复核。DS-Bot 0.4.15 + DSH 0.3.0-rc.5，未引入 SuperAgent。AC-5 有 [20 轮及异常退出](../../work/p10-product-polish/soak/README.md)、[四类故障](../../work/p10-product-polish/faults/README.md)的 Linux 测试记录。Windows 真机、真实模型、合并后 CI 和外组验收未完成。下文版本与通过项只对应历史交付。
+
+模型配置 · [指定模型测试](../../work/p10-product-polish/model-probe/README.md) 有 Linux 界面与 Chat Completions、Responses 两种回环协议证据，区分连接、文字回复和工具调用。Windows 真机及五模型实单待验。
+
+## 历史记录 · DS-Bot 0.4.7
+
 > **状态：草稿**（2026-12-08 第 13 轮起草，随每轮更新）。验收项的定义以 `work/p10-product-polish/PLAN.md` §1 为准；规格见 `docs/product/SPEC.md`；已知缺陷见 `docs/product/KNOWN-ISSUES.md`。
 >
 > **版本行**：基座 DS-Bot **0.4.7**（AppImage sha256 `9b6162a6…cef0`）· 内嵌 DSH **0.2.2-rc.5** · 插件 dsh-superagent **0.1.0** · 安装器与脚本：仓库 `main`，提交 **1add7b5c**（PR #82 的合并提交，2026-12-12 第 46 轮换上的；本表建立时是 b9d13f2a，之后每次合并的回测记在 work/LOG.md。2026-12-12 说明：表里四行（AC-1、AC-6、AC-8、AC-10）的提交号写在证据列里，AC-2 的写在「怎么验」列，其余各行没有写提交号、各引自己的证据页或文档；复查 review46-2 的 C4、review46-3 的 N1），最近一次整遍全过的提交见第 3 节 pytest 那一行。

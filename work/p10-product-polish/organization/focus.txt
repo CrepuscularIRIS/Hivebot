@@ -1,0 +1,30 @@
+
+ RUN  v5.1.2 <disposable-checkout>
+
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > tells the model how to recover from an over-limit batch 3ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > normalizes a bounded batch into provider-neutral actions 1ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > aims a scroll at a point when it has one, in whole screen pixels 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > scrolls in all four directions, in 1 to 20 notches, three by default 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects a scroll point that is partial or negative 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects null as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects an empty string as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects a blank string as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects a boolean as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects an empty array as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects an object as a pointer coordinate instead of clicking at 0 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > still accepts a coordinate sent as a number or a numeric string 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > tells repeated scrolls at different points apart 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > keeps an optional URI on focus actions and rejects a missing application 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > requires a non-blank application on the focus tool variant 1ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > rejects batches whose expanded double-click actions exceed the limit 1ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > returns observations as model-visible image content 1ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > does not resend an unchanged screenshot 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > stops repeating an identical visual action after unchanged frames 1ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > blocks a scroll padded with waits and still runs typing 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > clears the visual streak after a successful page mutation 0ms
+ ✓  shared  packages/adapters/src/computers/screens/hive-upstream14.test.ts > computer tool bridge > stops repeating an identical focus action after unchanged frames 1ms
+
+ Test Files  1 passed (1)
+      Tests  22 passed (22)
+   Start at  15:06:11
+   Duration  5.62s (transform 76%, import 23%)

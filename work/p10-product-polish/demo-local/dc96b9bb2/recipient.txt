@@ -1,0 +1,12 @@
+Linux · fresh anonymous shallow clone · core.autocrlf=true
+dc96b9bb22bc4cc9814c253e7eb19876cb8be760
+## codex/hivebot-rakazo-parity...origin/codex/hivebot-rakazo-parity
+true
+i/lf    w/crlf  attr/text eol=crlf    	Install-Hivebot.cmd
+i/lf    w/lf    attr/text eol=lf      	integrations/windows/checkout.sh
+From https://github.com/CrepuscularIRIS/Hivebot
+ * branch            codex/hivebot-rakazo-parity -> FETCH_HEAD
+Already up to date.
+PASS 287 kit entries match tracked inputs
+cec52afd41252038cec34a54824951f144d6f50a69104c68fbf899efe9ee9823  downloads/Hivebot-Windows-Local.zip
+No errors detected in compressed data of downloads/Hivebot-Windows-Local.zip.

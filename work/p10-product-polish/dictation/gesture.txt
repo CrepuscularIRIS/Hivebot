@@ -1,0 +1,5 @@
+PASS hold and release preserves selected draft, one recognition call
+PASS lock does not submit, Escape cancels, keyboard can start hands-free and finish
+PASS no late draft at catalog
+PASS no late draft at permission
+PASS no late draft at response

@@ -3809,3 +3809,107 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #162](https://github.com/CrepuscularIRIS/Hivebot/pull/162) · Windows Local 2 · 更正 Local 1 Windows 入口空跑。修正用例表，Windows runner 已执行 9 × 2 次模拟 WSL。仓库安装可升级旧界面。Linux 新构建 728 通过、跳过 1，空 HOME 重启、侧栏、底栏、抽屉、角色眼睛跟随及 Hive Desk 画面通过。真机 Windows 待验。[日志、命令和截图](p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与新增 3 个接口](p10-product-polish/comparison/TRIAGE.md)。
 
 2026-12-27 · [PR #163](https://github.com/CrepuscularIRIS/Hivebot/pull/163) · Local 3 · [通知和更新](p10-product-polish/local-3/README.md)。Linux 728 通过、1 跳过，23 项定向通过，空 HOME 重启、桌面导航、通知设置、版本失败重试入口和模拟升级回退通过。系统异步失败曾误显示已提交，已修正并复现失败提示。窗口内通知用模拟会话，Windows 真机待验。Rakazo 61 部分、27 待核、0 全部签收。
+
+2026-12-27 · Rakazo 全量对齐目标启动。基线 main 0177dd25f，集成分支 codex/hivebot-rakazo-parity。首轮[用量联合筛选](p10-product-polish/usage-routes/README.md)，DS-Bot 账本模拟输入，Linux Electron 验证同名模型不同线路、空交集、切换日期与重置。构建 728 通过、1 跳过，3 项定向测试及空 HOME 重启通过。当前 62 部分、26 待核，真实提供方账单与 Windows 独立验收未签收。全部完成后统一合并和发布。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · 96c05fc77 双平台 CI 通过。两个 Windows 11 离线临时副本均止于测试账户密码过期，未到 WSL 或安装步骤。副本已停止，原镜像与账户未变。[预检证据](p10-product-polish/windows-local/TEST.md)。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机空间](p10-product-polish/spaces/README.md)。Linux 空 HOME 的真实 Electron 和回环模型实走切换、运行中拦截、重启、原会话与草稿恢复、归档恢复，构建 728 通过、1 跳过。补齐 13 个 spaces 接口的对应与缺口。安装器检查活动入口，旧 Local 3 缺少空间时重建。固定上游 88 项、20 条差异、550 个接口复核相符，当前 64 项部分、24 项待核。成员、邀请、删除和 Windows 真机未通过验收。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [本机连接器](p10-product-polish/connect-apps/README.md)与[密钥权限](p10-product-polish/vault/README.md)。修正带参数命令启动失败和已连接计数，新增自定义 MCP 和手动保存的工具密钥默认不授权，保留旧授权与原生审批。修复旧开关与同名能力冲突。真实 Linux Electron、回环测试与模拟安装分开记录。构建 857 项通过、1 项跳过。固定上游 9 个连接和 7 个密钥接口已建表。66 项局部证据、22 项待核，真实 Windows、外部账号与独立签收待验。[上一轮空间 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52136246510)双平台通过。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · aba4561b1 [双平台 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52138091978)通过，匿名重新下载的 Windows 安装包 SHA-256 一致。[Linux rc.5 恢复复验](p10-product-polish/recovery/rc5/README.md)中首次终止测试 Host 后 3.94 秒侧栏可见，冷却期再次终止走手动重试，消息、草稿和审批未丢失。只验证回环模型与真实 Linux 进程。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [群派工与前台输入](p10-product-polish/group-cu/focus/README.md)。缺少窗口管理器时，预览可见但焦点保护拒绝点击。测试副本补齐依赖后，13 次工具调用、临时审批、导出及重启无重复通过。安装器增加 Fluxbox 自检和修复，模拟 WSL 验证。未将 Linux 回环模型结果算作五模型实单或 Windows 交互。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [20 轮 Linux 空 HOME 回放](p10-product-polish/soak/README.md)。DS-Bot 0.4.15、DSH 0.3.0-rc.5，回环模型驱动原生建员、建群和交付。两次换段、一次 Host 异常退出、完整重开后逐群核对，20 份文件、80 次工具调用，145.68 秒。接入 PR 与 main，首次云端在切换 HOME 后导入依赖失败，改为独立 venv。补强安装后版本核验、升级拒绝和连接中断提示，版本检查 5 项、模拟 WSL 回滚通过。Windows 真机及真实模型仍待验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [断网及安装源复验](p10-product-polish/faults/README.md)。独立网络命名空间证实代理在断网时也会返回 502，修正服务商归因，重新实测网关停、401、网络不可达、连接断开和版本不符。20 轮再次通过，143.45 秒。模拟安装实测同版本源码变化曾被漏掉，改用 ZIP 内源码摘要后，更新、失败重试、同包复用和回退通过。云端 [7a2e61b75](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52141295252) 已完成构建，但未找到 Electron 调试端点。继续用系统沙箱复验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [计时演示](p10-product-polish/demo-local/mvp1-demo-script.md) 连跑三遍 104/105/118 秒，Linux 实际界面与 Computer Use，模型回环，审批由脚本操作。离线讲解页 11 张图在 1366×768 和 390×844 通过。针对 [Ubuntu runner 启动失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52142483237)，CI 为本次测试的 Electron 路径临时配置 userns，退出时卸载，保留沙箱。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [模型行工具调用验证](p10-product-polish/model-probe/README.md) 复用 DS-Bot 原生设置和 DSH，Linux 桌面四次合成请求验证凭据、错误脱敏、重启、仅回复及完整工具调用。基座回归 857 通过，1 跳过。前一提交 [CI 桌面 20 轮](p10-product-polish/soak/ci-2f4ec8459.txt) 完成，Windows 拉取仓库超时单列。新版 ZIP 287 项按源码校验。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) · [1297dd9c8 的三项 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52144649116) 通过。新增[工作台和回复链](p10-product-polish/team-board/README.md)，基座检查发现原始下拉框不合规范，已复用 SelectMenu，复跑 857 通过、1 跳过。实际 Linux 桌面搭配模拟团队服务，验证五类卡片、两页 52 条消息和退出。工作台只读，未接入真实账户或代替审批。
+
+2026-12-27 · PR #164 第 8 轮 · [浏览器与本地分享](p10-product-polish/share-in/README.md)。Chrome for Testing 151 在隔离显示上通过真实右键菜单导出，Linux 空 HOME 的 Electron 实际导入并选择 Finch。预览期间无额外请求，手动发送后新增一轮带工具的请求。复查误计的建 Bot 请求后改测增量。群聊草稿、重启、取消和无效包测试通过。Node 新增 7 项通过，构建 857 通过、1 跳过，Windows 包 296 项与仓库一致。保持 DS-Bot 0.4.15、DSH 0.3.0-rc.5，使用回环模型。[上轮演示](p10-product-polish/demo-local/dc96b9bb2/README.md)和[两版路由核对](p10-product-polish/comparison/routes/README.md)补入仓库。88 项中 67 项有局部证据，21 项待核，正式签收 0。系统分享、移动端、Windows 实机和独立验收仍待做。
+
+2026-12-27 · PR #164 第 8 轮复验 · [匿名克隆](p10-product-polish/windows-local/checkout-eol.txt)复现 Windows Git 换行导致独立验收脚本无法启动。修正检出规则，新增双平台回归。两个启动器、233 个脚本、43 份证据本地通过。[三遍演示](p10-product-polish/demo-local/mvp1-demo-script.md)在 84869fcfa 的隔离构建上耗时 103、102、99 秒。16 张图包含另测的分享流程，离线页面两种视口均通过。[上游 fcdef28 核查](p10-product-polish/comparison/routes/README.md)未改接口名，待验 GPU 异常、退出时二次启动和 Windows 更新时机。安装源包和运行基线不变。
+
+2026-12-27 · PR #164 文档轮 · [课程包](p10-product-polish/classroom/README.md)含简报、规格边界、坏点、误判、补丁和验收表。第 6 节待验收方填写。以 DSH.md 和随包的 Poteto 方法为准，旧编排留存历史版本。代码 84869fcfa [云端 20 轮](p10-product-polish/classroom/ci-84869fcfa.txt)通过，Host 恢复核验 6.13 秒，重开 20 群和文件，80 次工具调用未重放。ce9d518ec 公开 ZIP SHA 与 84869fcfa 相同，模拟 Windows 换行的全新检出实走浏览器、导入、手动发送和重启通过。均不代替 Windows 实机和外组签收。
+
+2026-12-27 · PR #164 第 9 轮 · [启动与图形恢复](p10-product-polish/desktop-recovery/README.md)。对照 Rakazo fcdef28。Linux 隔离桌面实测最小化唤回同一进程和窗口，退出过程中重新打开，运行期间拒绝更新、回滚和换密钥。三次 GPU 进程异常仅收到两次 Electron 通知，修正后启动器自动重试一次，软件渲染生效，草稿和 Chief 跨重启保留。19 个针对性测试通过，构建 857 通过、1 跳过。Windows 安装源包 298 项一致，安装模拟 8 组通过。真实 WSLg、独立安装与签收待验。保留 67 项局部证据、21 项待核的分类。
+
+2026-12-27 · PR #164 第 10 轮 · [指定模型试连](p10-product-polish/model-probe/README.md)新增 Responses 桌面回归。两个空 HOME 分别发出 4 和 7 次回环请求。核对错误草稿、调用 ID、流截断和单次重试。[相同应用的三遍复跑](p10-product-polish/demo-local/3a37da5b0/README.md)计时 117、115、114 秒。未变更运行代码或安装包。Windows、真实模型和独立验收仍待核。
+
+2026-12-27 · PR #164 第 11 轮 · [网关超时](p10-product-polish/gateway-status/README.md)复现 HTTP 504 与错误类型冲突时误报请求被拒。修正中英文原生提示，保留原重试和审批规则，六个场景均复核恢复和重启。构建 857 项通过、1 项跳过。安装源包 298 项，模拟 Windows 换行检查 93 份证据。旧检出有历史日志仍为 CRLF，新增[临时目录核对说明](p10-product-polish/windows-local/TEST.md)。Linux 回环和隔离桌面结果不计作真实 Windows 验收。
+
+2026-12-27 · PR #164 第 12 轮 · [CI 失败、复现与整改](p10-product-polish/gateway-privacy/README.md)。前一轮云端 20 轮成功，但新增聊天用例启动独立 Hive Desk 被拒，整项失败。拆开用例后，未连接 Hive Desk 的聊天窗口仍会显示上游诊断文本。修正 502 与 504 的私聊、群聊和复制数据。三项真实聊天界面回环、群聊组件对照、空 HOME、宿主恢复和 298 项安装源检查通过。未更改沙箱或应用控制权限。
+
+2026-12-27 · PR #164 第 13 轮 · [空间成员](p10-product-polish/team-members/README.md)接入空间邀请、成员管理和规则只读。空 HOME 重启、中文原生点击和英文桌面通过。上游 25 例加 Hivebot 2 例通过，含 PostgreSQL 跨账号撤权。登录用替身。修复退出与写前重读竞态。上轮并行压测一次未发现窗口，根因未确认，补充不含 URL 的启动诊断。旧主题回放已切到当前 DeepSeek 主题。Windows 真机、正式签收和发布仍待办。
+
+2026-12-27 · PR #164 第 13 轮复查 · [计时](p10-product-polish/team-members/timing.txt)三遍 101、102、100 秒，模型与审批回放。7bf499e54 的[公开包和 Git 快进](p10-product-polish/team-members/public.txt)一致。本地逐目录检查发现 grok-ui、spaces 两处校验值随本轮改动失效，inbox/replay.sh 此前已不匹配。已修正并扩大 Windows 风格检出校验。补查四个合成账号下的规则可见性和语音设置隔离，策略变更由测试夹具发起。
+
+2026-12-27 · PR #164 第 14 轮 · [组织管理](p10-product-polish/organization/README.md)增加邀请、成员角色、预算、域名、策略和集成统计。522 个迁移，28/28，包括真实路由与 Electron。模拟登录、邮件和计费。中文原生点击、窄窗、空 HOME 和重启通过。上游 bdad62e 的聚焦保护另测。70 项局部、18 项待核、完整签收 0。Windows 实机与独立复核待做。
+
+2026-12-27 · PR #164 第 14 轮补验 · [组织成员](p10-product-polish/organization/README.md)增加角色筛选、姓名邮箱查询、月用量与未计价提示。临时库 283 次组织请求，七项策略逐个测试并复原，另测跨组织连接和撤销。安装检查跟踪生效的设置文件，模拟 WSL 验证失败重试和回退。首次提交 c278d1638 的 20 轮、三遍计时及公开包记录单列，未计为独立签收。
+
+2026-12-27 · PR #164 第 14 轮复查 · 57174a6ab 两个适配任务均在导航测试的旧样本失败，更新样本并加入不完整设置与后台模块反例。公开 ZIP 未变。补充[独立的上游参考测试](p10-product-polish/organization/reference.txt)，在空库重放 SQL 并安装任务队列表后 52/52。未接入真实组织凭据或计费。
+
+2026-12-27 · PR #164 第 15 轮 · [组织共享登录、删除与审计](p10-product-polish/organization-vault/README.md)。Local 3 基线未变。空 HOME 构建与重启通过。修正测试 Bot 缺少必填颜色，隔离 PostgreSQL 回放 522 次迁移后 29/29。原版浏览器脚本在沙箱 Chrome 操作合成表单，撤销后移除临时登录项。桌面先取消导出再保存一次。管理员读到 50 + 2 条不同记录，成员只看到自己的 1 条。中文原生点击使用回环服务。重打 Windows Local 305 项包，模拟升级失败、重试、回退通过。生产身份、受保护容器和代理、真实 Windows、独立评审均待验。88 项仍为 70 部分、18 待核。
+
+2026-12-27 · PR #164 第 15 轮复核 · dd0f1b6a3 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52170471423)。公开 ZIP、旧检出快进与新克隆均核对 305 项。[本机 20 轮](p10-product-polish/organization-vault/soak.txt) 156.79 秒，重启后 20 群和文档均可查。[三遍演练](p10-product-polish/organization-vault/timing.txt) 102、103、99 秒。脚本审批与回环模型。
+
+2026-12-27 · PR #164 第 16 轮 · [连续操作保护](p10-product-polish/visual-loop/README.md)。原版点击 4 次均执行。先纠正 DSH 图片和文件引用的误判，再以空 HOME、Linux 原生 X11 驱动实测点击和聚焦各拦截 1 次，改目标后可完成任务，接管有效，重启须重新批准。保护不主动截图。7 项单测通过，安装包重建为 306 项。未更换基线，Windows 真机与外组签字待核。
+
+2026-12-27 · PR #164 第 16 轮复核 · bf1d40eb1 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52172570843)。公开安装包、旧检出快进和新克隆均核对 306 项。
+
+2026-12-27 · PR #164 第 17 轮 · [服务端模板](p10-product-polish/template-share/README.md)。保留 Local 3 基线。修复列表指令为空和 YAML 加载失败，组装包空 HOME 与重启通过。临时 PostgreSQL 522 个迁移，原版 11 例和新增 2 例通过，含 Linux 三账号 46 次原生点击、撤回后副本与暂停状态检查。Windows 包 308 项，模拟升级回退通过。71 项有局部证据，17 项待核，Windows 真机与外组签字未完成。
+
+2026-12-27 · PR #164 第 17 轮复核 · 666f075a1 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52176247229)。[公开 ZIP 与两种检出](p10-product-polish/template-share/public.txt)核对 308 项。三次演示 95、98、102 秒，日志和截图哈希通过。外层进程退出后单独启动 20 轮，143.70 秒，重启后群和文档均在。回环模型及脚本审批。
+
+2026-12-27 · PR #164 第 18 轮 · [团队账号](p10-product-polish/team-auth/README.md)。原基线不变，新增注册和邮件重设申请。Linux 构建、空 HOME 与重启通过，三次独立桌面 26 次点击。临时服务和内存邮件测试验证重复注册、验证后登录、过期拒绝和重设后旧会话失效。真实投递、浏览器页面、Windows 及独立签字待核。73 项有局部证据，15 项待核。
+
+2026-12-27 · PR #164 第 18 轮复核 · 65d2d6e8f [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52177503758)。[匿名下载、快进与新克隆](p10-product-polish/team-auth/public.txt)核对 308 项。三次演示 105、111、105 秒，20 轮 140.95 秒。[故障与五个模型 ID](p10-product-polish/team-auth/extra.txt)复测通过。模型与审批为脚本模拟。
+
+2026-12-27 · PR #164 第 19 轮 · [服务端账号](p10-product-polish/team-account/README.md)。保持 Local 3，核查上游 5336f2a。构建、空 HOME、重启、模拟升级回退通过。两个临时桌面 31 次原生点击，账号改名、改密、其他会话失效、通行密钥测试记录、导出与一次性链接、删除确认及保留另一账号通过。Windows 包 310 项，真机与独立复验待核。74 项有局部证据，14 项待核。
+
+2026-12-27 · PR #164 第 20 轮 · [AI 数据共享](p10-product-polish/team-consent/README.md)。沿用 Local 3，对照 1ae2526。DS-Bot 检查拦下普通下拉框，改用原生 SelectMenu。缩短空说明占位后验证底部操作完整可见。临时服务的语音费用测试最初缺少租户身份，改用上游 runAsTenant 后复跑，16 次原生点击，5 次合成尝试仅明确允许后 1 次抵达内存回调。没有外部投递。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查。312 项安装包，模拟升级回退通过。75 项有局部证据，13 项待核，完整签收 0 项。
+
+2026-12-27 · PR #164 第 21 轮 · [推荐链接](p10-product-polish/team-referral/README.md)。保持 Local 3，核对 7803ac6。Linux 两次空 HOME 桌面共 17 次原生点击。独立剪贴板核对、取消、跨组织推荐一次写入、可申请时间 7 天变 14 天、未获奖励与未开通试用均通过。12 项上游奖励用例使用 BillingEmulator。构建 252 + 605 通过，Linux 跳过 1 项 Windows 内核检查，314 项安装包、模拟升级和回退通过。76 项有局部证据，12 项待核，完整签收 0 项。
+
+2026-12-27 · PR #164 第 22 轮 · [本机链接](p10-product-polish/deep-links/README.md)支持右键复制、粘贴、已有窗口及新空间确认，Git 与 ZIP 增加同名 Open-Link.cmd。保持 Local 3，Linux 空 HOME 跑通三次桌面启动、跨空间往返与草稿恢复，回环演示 104/100/100 秒。安装失败重试与回退仅模拟，Windows 真机待验。[上游清单](p10-product-polish/comparison/routes/README.md) 88 → 95，保留 board 后并集 96。20 轮回放、公开下载和 CI 结果按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。
+
+2026-12-27 · PR #164 第 22 轮复核 · a492afb29 的 [Windows CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52186973388/job/161377515939) 在打印新增清单时遇到非 UTF-8 控制台，改为 ASCII 统计后 cp1252 复跑通过。[本地首次回放](p10-product-polish/deep-links/soak-failed.txt)完成第 19 轮后 Target crashed，未通过。增加崩溃事件诊断并保留首个错误，未修改产品二进制或验收阈值。
+
+2026-12-27 · PR #164 第 22 轮复核 · [Windows 适配器复跑通过](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52187413382/job/161378924704)。[Linux 首轮 CI](p10-product-polish/deep-links/ci-first.txt)完成 20 轮，随后隔离桌面网络命名空间被拒。仅在托管 CI 子任务中增设 bubblewrap 探针和按需的临时 AppArmor 规则。本地[第二次退出超时](p10-product-polish/deep-links/soak-timeout.txt)，[第三次](p10-product-polish/deep-links/soak.txt)完成 20 轮并重启复核，80 次工具调用无重放，158.41 秒。仍需跟踪前两次异常。
+
+2026-12-27 · PR #164 第 22 轮收尾 · dc048800e [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52188072142)，隔离桌面链接回放通过。20 轮、80 次工具调用，换 Host 后 6.15 秒复核，重启无重放，总计 147.06 秒。匿名下载匹配，Windows Git 换行配置快进与全新检出均通过。
+
+2026-12-27 · PR #164 第 23 轮 · [侧边对话](p10-product-polish/side-chat/README.md)沿用 DS-Bot 侧边模型调用和独立草稿。核查 13f1b53，D12 新增原消息定位、请求去重和延迟响应保护。空 HOME 复测主侧草稿、拒绝工具、标签删除、组聊隔离与重启。Windows 真机和跨端数据仍待核。后续本地演示、20 轮回放及 CI 按提交记录在 [PR](https://github.com/CrepuscularIRIS/Hivebot/pull/164)。
+
+2026-12-27 · PR #164 第 23 轮收尾 · 0717f8c07 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52189558978)，侧聊工具拒绝、重启和迟到响应通过。CI 20 轮 141.36 秒，换 Host 后 5.59 秒恢复。[本地 20 轮](p10-product-polish/side-chat/soak.txt)耗时 135.59 秒，[三遍](p10-product-polish/side-chat/timing.txt)分别 105、101、101 秒。[匿名下载及检出](p10-product-polish/side-chat/public.txt)匹配。
+
+2026-12-27 · PR #164 第 24 轮 · 2235b37 对照 D14 [服务端反馈](p10-product-polish/team-feedback/README.md)，复用 DS-Bot 设置与选择器。上游功能并集 96 项，83 项局部证据，13 项待核。13e476f 隔离服务、临时 PostgreSQL、模拟计费，空 HOME 核实提交与编辑。初次测试后补上失败时保留一份只读正文，触发上游 429 后正文可复制且不能直接重发。Windows 交互、生产服务和外部签收仍待核。
+
+2026-12-27 · PR #164 第 24 轮收尾 · 3deb9497b [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52191397870)。Linux 回环 20 轮 111.65 秒，换 Host 后 4.55 秒复核。[本地 20 轮](p10-product-polish/team-feedback/soak.txt)134.74 秒，80 次工具调用无重放。[三遍演示](p10-product-polish/team-feedback/timing.txt)用时 99、96、102 秒。[匿名下载与 Git 检出](p10-product-polish/team-feedback/public.txt)一致。
+
+2026-12-27 · PR #164 第 25 轮 · 068c0ea 对照 D11 [指点提问](p10-product-polish/live-settings/README.md)。默认关闭面板快捷键，空 HOME 实测标注、取消、接管退出、保留单附件、重启和关闭。初版截图发现提问紧贴草稿，已改为追加新段，复测全选旧稿仍保留。系统级入口、实时语音与 Windows 仍待核。另在上游核查[邮件](p10-product-polish/team-mail/README.md)，迁移管理员两次 5/6，应用角色两次 6/6。以前以建库身份运行的测试不提供行级隔离证明。
+
+2026-12-27 · PR #164 第 25 轮复测 · [三遍计时、首次异常与原构建重跑](p10-product-polish/live-settings/README.md)。本地首轮稳定性测试在 14 次交付后中断，原因未定。重跑 20/20，137.19 秒。GitHub 首次 20/20，143.63 秒，其后指点提问因隔离桌面启动失败。调整了探针内执行顺序。
+
+2026-12-27 · PR #164 第 25 轮复查 · dfaa03131 的[匿名下载、快进与全新检出](p10-product-polish/live-settings/public-recheck.txt)均成功，Linux 模拟 Git 换行，工作树干净。
+
+2026-12-27 · PR #164 第 26 轮 · [空间邮件](p10-product-polish/team-mail/README.md)。使用无越权权限的上游应用角色完成九项接口与临时邮件模拟器联测。默认回复权限返回 400，确认未发。为一次性账号授权后复测。修正临时 Bot 会话缺失和已填正文定位。31 次前台点击，核对一次已读、一条标签关联、一条回复。未使用真实邮箱。原表 77/88 和新增 8/8 有局部证据，独立签收仍为零。
+
+2026-12-27 · PR #164 第 26 轮回归 · 同构建 Linux [三遍演示](p10-product-polish/team-mail/timing.txt) 99、98、104 秒。[20 轮](p10-product-polish/team-mail/soak.txt) 148.99 秒，替换 Host 后 5.70 秒核对历史，重启检查 80 次调用无重放。WSL 升级回退使用模拟环境。
+
+2026-12-27 · PR #164 环境追踪 · [第二次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52195232387) 打开 Hive Desk 未见画面。显式安装系统 Pillow、Tk 并加首帧探针后，[第三次](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196164049) 取得 960 × 600 图像，本机链接测试的第一个独立窗口未能注册。两次 Linux 作业均未通过，Windows 和 Ubuntu 适配测试通过。
+
+2026-12-27 · PR #164 第 26 轮收尾 · 2040240ed [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196831805)，[核对结果](p10-product-polish/team-mail/ci.txt)包含指点提问四项、20 轮交付 129.10 秒和替换 Host 后 5.12 秒恢复。[匿名 ZIP、快进与全新检出](p10-product-polish/team-mail/public.txt)均一致。Windows 作业仅验证适配器与模拟 WSL。
+
+2026-12-27 · PR #164 第 27 轮 · [按住说话](p10-product-polish/dictation/README.md)与 Hive Desk 注册诊断。两次初版构建分别有 32、16 项失败，修复无窗口运行和清理函数兼容性，原测试未删减。装配版实测开关、短按、未配置语音模型、重启和关闭。用组件模拟器验证松开追加、上滑锁定、取消与迟到响应。未触碰真实麦克风。[三遍演示](p10-product-polish/dictation/timing.txt) 97、97、93 秒。[20 轮](p10-product-polish/dictation/soak.txt) 124.52 秒。对照 e1279b9 后，96 项中 86 项有局部证据，10 项待核，完整签收 0 项。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 第 27 轮 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52198456166) 与[公开下载](p10-product-polish/dictation/public.txt)核对，随后保留[阶段报告](p10-product-polish/STAGE-REPORT-2026-12-27.md)。第 28 轮 [邮件核对](p10-product-polish/mail-review/README.md)完成隔离模拟投递，阶段暂停时尚未合入主线。
+
+2026-12-27 · 根据项目方新的主线决定将开发版整体切为 [Local 4](p10-product-polish/local-4/README.md)。沿用 DS-Bot 和 DSH，更新公开版本清单、安装入口、Windows ZIP 和导航回归，Local 3 留作历史回退。隔离桌面点击三页，核对窄窗、头像列、眼睛与独立桌面。模拟 WSL 升级回退通过，真实 Windows 和外部签收待验。

@@ -1,0 +1,15 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+PASS ENETUNREACH on a private dummy interface, gateway still listening
+failure 2 SERVER {'id': '054925a2-3767-4baf-a784-1b4cf8369fdf', 'owner': 'session-08536f9a-a4ed-4288-9493-cfbfa597a83e', 'origin': 'user', 'retryable': True, 'paused': False, 'model': 'litellm/ui-replay'} text Model request failed at the gateway (502).
+Check your network and model gateway. Retry when the connection is back.
+Retry
+Technical details
+Visible after seconds 18.04
+PASS network restored with same listening socket
+CU left 355 377 ✅ Clicked at (355.0, 377.0) × 1 (delivery_mode=foreground).
+MODEL 200 source prompt count 1 newer 0
+PASS offline failed requests received 0 one original prompt, one recovery
+PASS restart retained a single reply without replay

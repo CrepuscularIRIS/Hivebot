@@ -1,0 +1,11 @@
+Anonymous retrieval 57174a6aba13a91c25575e92abc8704d433ed379
+No errors detected in compressed data of Hivebot-Windows-Local.zip
+21c21636986c3dbc305cb50774f530a4f9a388c19a08397f9335c08022a0541c
+Fast-forward from c278d1638, core.autocrlf=true on Linux
+57174a6aba13a91c25575e92abc8704d433ed379
+PASS 301 kit entries match tracked inputs
+PASS core.autocrlf=true: 2 CRLF launchers, 234 LF scripts, 199 evidence files
+Fresh public clone, core.autocrlf=true on Linux
+57174a6aba13a91c25575e92abc8704d433ed379
+PASS 301 kit entries match tracked inputs
+PASS core.autocrlf=true: 2 CRLF launchers, 234 LF scripts, 199 evidence files

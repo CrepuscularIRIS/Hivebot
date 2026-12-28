@@ -1,0 +1,29 @@
+Original upstream file identity. Product, isolated compatibility test and reference checkout, respectively.
+ed5775f18219387c9f31d97cae4e241a1c96ea2e
+8553c13f787cbba0e4144e811078335974b859ff	apps/api/src/routes/organizations.ts
+c4fae2027074e3841636a2fc6f6f7a193295a3c5	apps/api/src/routes/organization-vault.ts
+a02ea6f8d865fdeccbf49a11f5c27b8af29d14b1	apps/api/src/routes/account.ts
+fc2c768ba2ea43df3f599c674c3de8601bd4cbf3	apps/api/src/account/audit-export.ts
+df9bd9d5f93529fdd86763929a613807ab4bd382	apps/api/src/spaces/organization-login-browser.ts
+fea98743c6a6ca6a8c57a82bfdd5d17cf34293aa	packages/adapters/src/browser/protected-browser-factory.ts
+f1eef69629bd2497cc5d04b5d650cfe9da2f34d8	infra/sandboxes/protected-browser/browser.mjs
+13e476fff1d6a5627660706e071ef76047dcf999
+8553c13f787cbba0e4144e811078335974b859ff	apps/api/src/routes/organizations.ts
+c4fae2027074e3841636a2fc6f6f7a193295a3c5	apps/api/src/routes/organization-vault.ts
+439a9d5447966238c7056a5f1ae904214c025590	apps/api/src/routes/account.ts
+fc2c768ba2ea43df3f599c674c3de8601bd4cbf3	apps/api/src/account/audit-export.ts
+df9bd9d5f93529fdd86763929a613807ab4bd382	apps/api/src/spaces/organization-login-browser.ts
+fea98743c6a6ca6a8c57a82bfdd5d17cf34293aa	packages/adapters/src/browser/protected-browser-factory.ts
+f1eef69629bd2497cc5d04b5d650cfe9da2f34d8	infra/sandboxes/protected-browser/browser.mjs
+bdad62efd3a1289a6d20329fdf68bf9f0c49ec85
+8553c13f787cbba0e4144e811078335974b859ff	apps/api/src/routes/organizations.ts
+c4fae2027074e3841636a2fc6f6f7a193295a3c5	apps/api/src/routes/organization-vault.ts
+439a9d5447966238c7056a5f1ae904214c025590	apps/api/src/routes/account.ts
+fc2c768ba2ea43df3f599c674c3de8601bd4cbf3	apps/api/src/account/audit-export.ts
+df9bd9d5f93529fdd86763929a613807ab4bd382	apps/api/src/spaces/organization-login-browser.ts
+fea98743c6a6ca6a8c57a82bfdd5d17cf34293aa	packages/adapters/src/browser/protected-browser-factory.ts
+f1eef69629bd2497cc5d04b5d650cfe9da2f34d8	infra/sandboxes/protected-browser/browser.mjs
+SHA256 of audit handler only (sed -n from ^    audit: { through next ^    }, in account.ts). Same order.
+9dff21efc8973e1528c7f5369ded2c85ac4465b4cc80f95fc0bf033138a4ce29  -
+9dff21efc8973e1528c7f5369ded2c85ac4465b4cc80f95fc0bf033138a4ce29  -
+9dff21efc8973e1528c7f5369ded2c85ac4465b4cc80f95fc0bf033138a4ce29  -

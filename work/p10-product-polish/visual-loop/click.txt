@@ -1,0 +1,34 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+level list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+level type_text Error: Lead is set to "background control" for computer use, so it cannot run type_text (foreground). The user can change this in the Bot's Control card or in Settings → Compu
+deny list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+deny get_window_state Error: The user did not allow Lead to use Hive Desk.
+PASS background refused foreground, app denial returned no image
+create list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+PASS pending request stays open after view-only preview
+create get_window_state 960x600 PNG
+create click ✅ Clicked at (490.0, 400.0) × 1 (delivery_mode=foreground).
+create get_window_state 960x600 PNG
+create click ✅ Clicked at (490.0, 400.0) × 1 (delivery_mode=foreground).
+create get_window_state 960x600 PNG
+create click ✅ Clicked at (490.0, 400.0) × 1 (delivery_mode=foreground).
+create get_window_state 960x600 PNG
+create click Error: Three identical actions left the window unchanged. Check the target or try another action.
+PASS fourth click blocked after three unchanged actions, changing target
+create click ✅ Clicked at (872.0, 46.0) × 1 (delivery_mode=foreground).
+create type_text Typed 9 character(s) (via X11, delivery_mode=foreground).
+create press_key Pressed key 'Return' (delivery_mode=foreground).
+create hotkey Pressed ctrl+s on pid # (delivery_mode=foreground).
+PASS approved Scout created one real task and one export without persistent app grants
+PASS stopped reason visible, one delivery, no repeated export
+pause list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+pause hotkey Error: Computer use is off. The user can turn it on in Settings → Computer use.
+PASS in-flight export refused while user controls the desk
+resume list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+resume get_window_state 960x600 PNG
+PASS fresh window read after explicit release
+restart list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+restart get_window_state Error: The user did not allow Scout to use Hive Desk.
+PASS desktop restart kept assigned levels and task, required fresh consent, denial prevented capture

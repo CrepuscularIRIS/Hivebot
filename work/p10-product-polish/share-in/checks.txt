@@ -1,0 +1,34 @@
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+Preserved Pstack, direct providers, existing Build grants: 0
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-DMKI4QPw.js
+✔ combine keeps order and never replaces existing files or text (1.911737ms)
+✔ reject invalid, empty or actionable packets as a batch (2.007168ms)
+✔ aggregate limits also apply across multiple selections (1.039077ms)
+✔ only the active intended chat and part receive the share, once (0.536832ms)
+✔ late completion cannot place a cancelled share or unblock a second share (0.220209ms)
+✔ failed navigation, duplicate composers and expired requests cannot write (20.815622ms)
+✔ target errors leave the picker retryable (0.56695ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 93.097156
+PASS 296 kit entries match tracked inputs
+e7100505a28d653f84a3e28f48b6ca9aaab70e90c1121a5c2adb69463081d41e  downloads/Hivebot-Windows-Local.zip

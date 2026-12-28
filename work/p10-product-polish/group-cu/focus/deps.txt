@@ -1,0 +1,2 @@
+4481118cac8a759d5bba38e5003e3393dcdeb9c38038d6eaafd5846af996e4a2  hive-deps/bin/fluxbox
+5415c1445d44e4c347fe51e30dd8f014de7e489873cfc82fe32af628dc01d4c4  hive-deps/bin/xterm

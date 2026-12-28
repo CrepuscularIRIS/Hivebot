@@ -1,6 +1,8 @@
 """Real desktop and DSH, disposable local model. Only via inbox/replay.sh."""
 import json
+import errno
 import socket
+import subprocess
 from pathlib import Path
 import sys
 import time
@@ -11,6 +13,14 @@ mode=sys.argv[3]
 prompt="Create a QA bot named Finch." if mode=="tool" else "Check release notes."
 later="Summarize the update."
 state={"code":401 if mode=="auth" else 0 if mode=="network" else 400,"calls":[]}
+gateway_cases = {
+    "timeout": (504, "server_error", "SERVER"),
+    "timeout-mixed": (504, "invalid_request_error", "INVALID_REQUEST"),
+    "bad-gateway-mixed": (502, "invalid_request_error", "INVALID_REQUEST"),
+}
+if mode in gateway_cases:
+    state["code"] = gateway_cases[mode][0]
+
 class Model(cu.Model):
     def do_POST(self):
         req=json.loads(self.rfile.read(int(self.headers["Content-Length"])))
@@ -32,7 +42,8 @@ class Model(cu.Model):
                 self.send_header("Content-Type","application/json")
                 self.send_header("x-request-id","local-probe")
                 self.end_headers()
-                self.wfile.write(json.dumps({"error":{"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":"invalid_request_error"}}).encode())
+                kind = gateway_cases[mode][1] if mode in gateway_cases else "invalid_request_error"
+                self.wfile.write(json.dumps({"error":{"message":"Fixture request rejected. PRIVATE-FIXTURE-DETAIL","type":kind}}).encode())
                 return
         self.send_response(200)
         self.send_header("Content-Type","text/event-stream")
@@ -58,10 +69,32 @@ def chinese(p):
     expect(p.locator(".bt-settings-nav")).to_contain_text("通用")
     h.close(p)
 
+def test_address(action):
+    ip="/usr/sbin/ip"
+    # Explicitly verify network isolation even when run manually.
+    if len(sys.argv)!=5 or not sys.argv[4].startswith("net:[") or str(Path("/proc/self/ns/net").readlink())==sys.argv[4]:
+        raise RuntimeError("Offline tests require a private network namespace")
+    links=json.loads(subprocess.check_output([ip,"-j","-d","link","show"]))
+    if {link["ifname"] for link in links}!={"lo","replay0"} or not any(
+        l["ifname"]=="replay0" and l.get("linkinfo",{}).get("info_kind")=="dummy" for l in links
+    ):
+        raise RuntimeError("Use offline.sh with a private dummy adapter")
+    if action:
+        (h.OUT/(action+".request")).touch(exist_ok=False)
+        for _ in range(50):
+            if (h.OUT/(action+".ready")).exists():
+                return
+            time.sleep(.1)
+        raise TimeoutError("network transition failed")
+
+
 def first(p,root):
     appearance(p,"Dark" if mode=="zh" else "Light")
-    if mode=="zh":chinese(p)
-    lead=api(p,"state",since=0)["bots"][0]["id"]
+    if mode in ("zh","gateway","timeout-mixed"):chinese(p)
+    current = api(p, "state", since=0)
+    if mode in gateway_cases:
+        assert current["computer"]["enabled"] is False
+    lead=current["bots"][0]["id"]
     api(p,"update-bot",id=lead,name="Lead",model=h.MODEL)
     p.wait_for_timeout(900)
     requests=[]
@@ -69,6 +102,26 @@ def first(p,root):
         if r.method=="POST" and r.url.endswith("/api/bot") and r.post_data_json.get("endpoint")=="resume":
             requests.append(r.post_data_json["payload"])
     p.on("request",observe)
+    if mode=="gateway":
+        expect(p.get_by_text("Ready.",exact=True).first).to_be_visible(timeout=18000)
+        server=local[0]
+        address=server.server_address
+        assert address[0]=="127.0.0.1" and address[1]>0
+        server.shutdown()
+        server.server_close()
+        with socket.socket() as probe:
+            assert probe.connect_ex(address)==errno.ECONNREFUSED
+        print("PASS loopback model gateway stopped, TCP connection refused")
+    if mode=="offline":
+        expect(p.get_by_text("Ready.",exact=True).first).to_be_visible(timeout=18000)
+        server=local[0]
+        address=server.server_address
+        test_address("del")
+        with socket.socket() as probe:
+            assert probe.connect_ex(address)==errno.ENETUNREACH
+        assert server.socket.getsockopt(socket.SOL_SOCKET,socket.SO_ACCEPTCONN)
+        print("PASS ENETUNREACH on a private dummy interface, gateway still listening")
+    start=time.monotonic()
     send(p,prompt)
     card=p.locator(".bt-fail").last
     expect(card).to_be_visible(timeout=90000)
@@ -96,13 +149,68 @@ def first(p,root):
             expect(p.locator(".dsb-composer textarea")).to_be_focused()
             print("PASS Chinese narrow dark 390px, reduced motion, focus")
             return
-        if mode=="network":
-            h.shot(p,"network")
+        if mode in ("network","gateway","offline") or mode in gateway_cases:
+            zh=mode in ("gateway","timeout-mixed")
+            if mode in gateway_cases:
+                expected, _, classification = gateway_cases[mode]
+                assert failure["code"] == classification and failure["status"] == expected
+                if expected == 504:
+                    expect(card).to_contain_text("等待模型网关响应超时（504）。" if zh else "The model gateway timed out (504).")
+                else:
+                    expect(card).to_contain_text("Model request failed at the gateway (502).")
+                assert state["calls"] and set(state["calls"]) == {expected}
+                detail = card.locator(".bt-fail-tech")
+                detail.locator("summary").click()
+                expect(detail.locator("dl")).to_contain_text(str(expected))
+                assert "PRIVATE-FIXTURE" not in card.text_content()
+                # Capture the copy payload inside this temporary renderer only.
+                # Never read or write the machine clipboard during an acceptance run.
+                copied = detail.evaluate("""async el => {
+                  const original = Object.getOwnPropertyDescriptor(navigator, 'clipboard')
+                  let text
+                  Object.defineProperty(navigator, 'clipboard', {
+                    configurable: true, value: {writeText: async value => { text = value }}
+                  })
+                  try { el.querySelector('button.bt-fail-copy').click(); return text }
+                  finally {
+                    if (original) Object.defineProperty(navigator, 'clipboard', original)
+                    else delete navigator.clipboard
+                  }
+                }""")
+                assert f"HTTP status: {expected}" in copied and "PRIVATE-FIXTURE" not in copied
+                assert "Message:" not in copied
+                print("PASS gateway card, details and captured copy payload omit provider text, status", expected)
+                h.shot(p,"details")
+                detail.locator("summary").click()
+            elif mode=="offline":
+                # The built-in proxy maps the unreachable upstream to HTTP 502.
+                assert failure["code"]=="SERVER" and failure["status"]==502
+                expect(card).to_contain_text("Model request failed at the gateway (502).")
+                expect(card).not_to_contain_text("Local replay failed")
+            else:
+                assert failure["code"]=="TRANSPORT"
+            expect(card).to_contain_text("请检查网络和模型网关" if zh else "Check your network and model gateway.")
+            print("Visible after seconds",round(time.monotonic()-start,2))
+            h.shot(p,mode)
+            if mode=="gateway":
+                assert not state["calls"]
+                recovery=original_server(address,Model)
+                local.append(recovery)
+                h.Thread(target=recovery.serve_forever,daemon=True).start()
+                print("Loopback model gateway restarted on the same port")
+            if mode=="offline":
+                assert not state["calls"]
+                test_address("add")
+                with socket.create_connection(address,timeout=2):
+                    print("PASS network restored with same listening socket")
             count=len(state["calls"])
             state["code"]=200
-            click(p,card.get_by_role("button",name="Retry",exact=True))
+            click(p,card.get_by_role("button",name="重试" if zh else "Retry",exact=True))
             expect(p.get_by_text("Recovered reply "+str(count+1),exact=True)).to_be_visible(timeout=16000)
-            print("PASS connection closed, DSH attempts",count,"and one recovery")
+            assert state["calls"] == [gateway_cases[mode][0] if mode in gateway_cases else 0]*count+[200]
+            expect(p.locator("[data-bt-message-role=prompt]").filter(has_text=prompt)).to_have_count(1)
+            h.shot(p,"recovered")
+            print("PASS",mode,"failed requests received",count,"one original prompt, one recovery")
             return
         click(p,card.locator("summary"))
         if mode=="auth":
@@ -158,6 +266,11 @@ def first(p,root):
         print("PASS late retry refused, single original prompt and no fourth invocation")
 
 def again(p,root):
+    if mode in ("auth","gateway","network","offline") or mode in gateway_cases:
+        expect(p.locator("[data-bt-message-role=prompt]").filter(has_text=prompt)).to_have_count(1)
+        expect(p.locator("[data-bt-message-role=response]").filter(has_text="Recovered reply "+str(len(state["calls"])))).to_have_count(1)
+        assert state["calls"].count(200)==1
+        print("PASS restart retained a single reply without replay")
     if mode=="resume":
         p.wait_for_timeout(850)
         h.shot(p,"reopened")
@@ -201,4 +314,22 @@ if mode=="main" and len(sys.argv)>4:
 cu.Model=Model
 cu.exercise=checked(first)
 cu.restart=checked(again)
-cu.main()
+if mode in ("gateway","offline"):
+    local=[]
+    original_server=h.ThreadingHTTPServer
+    def capture(address,handler):
+        if mode=="offline":
+            test_address(None)
+            address=("192.0.2.1",0)
+        server=original_server(address,handler)
+        local.append(server)
+        return server
+    h.ThreadingHTTPServer=capture
+    try:
+        cu.main()
+    finally:
+        for replacement in local[1:]:
+            replacement.shutdown()
+            replacement.server_close()
+else:
+    cu.main(start_desk=mode not in gateway_cases)

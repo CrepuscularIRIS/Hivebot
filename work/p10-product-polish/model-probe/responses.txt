@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Fresh isolated team
+Probe received ('/v1/responses', 'probe-first', 'original', ())
+Probe received ('/v1/responses', 'probe-second', 'rejected', ())
+PASS error sanitized HTTP 401: Invalid API key [REDACTED]
+Probe received ('/v1/responses', 'probe-second', 'original', ('noop',))
+Probe received ('/v1/responses', 'probe-first', 'original', ('noop',))
+PASS original credentials after restart, selected model only, tool call and reply only distinguished, four requests
+Probe received ('/v1/responses', 'probe-second', 'original', ('noop',))
+PASS Responses missing-id requests 5
+Probe received ('/v1/responses', 'probe-second', 'original', ('noop',))
+PASS Responses cut-short requests 6
+Probe received ('/v1/responses', 'probe-second', 'original', ('noop',))
+PASS Responses explicit retry requests 7

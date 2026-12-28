@@ -35,7 +35,7 @@ def exercise(p,output):
     subprocess.run(['dunstctl','action'],check=True)
     p.locator('.bt-settings-nav').wait_for(state='hidden')
     print('PASS real Dunst click callback closes settings for current Chief')
-    print('PASS Local 3 > DS Bot notify > Linux D-Bus > Dunst 1.9.2')
+    print('PASS Local 4 > DS Bot notify > Linux D-Bus > Dunst 1.9.2')
 
 
 if __name__ == '__main__':

@@ -1,0 +1,29 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Node 24.24.0 Pstack True model=loopback fixture rounds 20
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+Fresh home, team window ready
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=4.87 hostMiB=506.9 files=1 sessions=1 tools=4 one request, reply and card
+PASS round=02 seconds=4.49 hostMiB=510.4 files=2 sessions=2 tools=8 one request, reply and card
+PASS round=03 seconds=4.46 hostMiB=513.5 files=3 sessions=3 tools=12 one request, reply and card
+PASS round=04 seconds=4.59 hostMiB=516.5 files=4 sessions=4 tools=16 one request, reply and card
+PASS round=05 seconds=4.60 hostMiB=513.9 files=5 sessions=5 tools=20 one request, reply and card
+PASS round=06 seconds=4.18 hostMiB=516.5 files=6 sessions=6 tools=24 one request, reply and card
+PASS Chief part 2 after 6 deliveries
+PASS round=07 seconds=7.17 hostMiB=522.2 files=7 sessions=7 tools=28 one request, reply and card
+PASS round=08 seconds=4.55 hostMiB=524.9 files=8 sessions=8 tools=32 one request, reply and card
+PASS round=09 seconds=5.10 hostMiB=530.0 files=9 sessions=9 tools=36 one request, reply and card
+PASS round=10 seconds=4.83 hostMiB=525.1 files=10 sessions=10 tools=40 one request, reply and card
+PASS Host replaced at round 10, history verified in 6.78s
+PASS round=11 seconds=6.05 hostMiB=498.1 files=11 sessions=11 tools=44 one request, reply and card
+PASS round=12 seconds=4.46 hostMiB=500.9 files=12 sessions=12 tools=48 one request, reply and card
+PASS round=13 seconds=4.57 hostMiB=506.5 files=13 sessions=13 tools=52 one request, reply and card
+PASS Chief part 3 after 13 deliveries
+PASS round=14 seconds=5.67 hostMiB=511.5 files=14 sessions=14 tools=56 one request, reply and card
+PASS round=15 seconds=4.33 hostMiB=505.8 files=15 sessions=15 tools=60 one request, reply and card
+PASS round=16 seconds=4.60 hostMiB=507.6 files=16 sessions=16 tools=64 one request, reply and card
+PASS round=17 seconds=6.66 hostMiB=510.5 files=17 sessions=17 tools=68 one request, reply and card
+PASS round=18 seconds=8.94 hostMiB=515.9 files=18 sessions=18 tools=72 one request, reply and card
+PASS round=19 seconds=5.26 hostMiB=518.4 files=19 sessions=19 tools=76 one request, reply and card
+Error: Target crashed
+playwright._impl._errors.Error: Locator.inner_text: Target crashed

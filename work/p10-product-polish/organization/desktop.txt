@@ -1,0 +1,4 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS organization usage and inventory, batch review, dedup, partial failure, demotion denies write and clears stale member controls
+PASS ['members/remove', 'invites/create', 'invites/cancel', 'invites/preview', 'invites/preview', 'invites/preview', 'invites/accept', 'invites/preview', 'invites/preview', 'logout']
+PASS owner cancel and confirm, link reveal and revoke, expiry, preview, join once, switch, revocation and logout

@@ -1,0 +1,14 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Chromium 151.0.7922.34 context menu, selected text, sanitized URL, file download, preview single-use
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+PASS synthetic drop and paste, cancelled share kept the current draft
+PASS rejected a packet containing a destination
+PASS named file and packet appended to Finch only, draft kept across navigation
+PASS group draft, no automatic model calls
+Tool-enabled turns before preview 3 all requests before 3 after 5
+PASS one tool-enabled user turn after explicit send, target content only
+PASS restart kept two unsent text drafts, no repeated share
+PASS

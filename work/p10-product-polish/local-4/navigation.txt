@@ -1,0 +1,16 @@
+gaze left True -0.585 -0.219
+gaze right True 0.585 0.219
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+after drag: rail
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame

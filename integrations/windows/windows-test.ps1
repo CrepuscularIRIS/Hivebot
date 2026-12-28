@@ -4,10 +4,12 @@ $dir = Join-Path $env:RUNNER_TEMP ("Hivebot kit & test " + [guid]::NewGuid())
 New-Item -ItemType Directory -Path $dir | Out-Null
 try {
     Expand-Archive -LiteralPath downloads/Hivebot-Windows-Local.zip -DestinationPath $dir
-    $cases = @{'Install-Hivebot'='install'; 'Start-Hivebot'='start'; Preview='preview'
+    $cases = @{'Install-Hivebot'='install'; 'Start-Hivebot'='start'; Preview='preview'; 'Open-Link'='link'
         Doctor='doctor'; Update='update'; Rollback='rollback'; 'Change-Keys'='keys'}
     Copy-Item -LiteralPath Install-Hivebot.cmd -Destination (Join-Path $dir 'RepoInstall.cmd')
     Copy-Item -LiteralPath Start-Hivebot.cmd -Destination (Join-Path $dir 'RepoStart.cmd')
+    Copy-Item -LiteralPath Open-Link.cmd -Destination (Join-Path $dir 'RepoLink.cmd')
+    $cases['RepoLink']='link'
     $cases['RepoInstall']='install'
     $cases['RepoStart']='start'
     $runs=0
@@ -40,8 +42,8 @@ exit /b %HIVE_MOCK_RESULT%
             Write-Output "PASS $name -> $env:HIVE_SCRIPT / status $code"
         }
     }
-    if ($runs -ne 18) { throw "Expected 18 launcher cases, got $runs" }
-    Write-Output 'PASS 9 Windows launchers x 2 statuses. Mock WSL only.'
+    if ($runs -ne 22) { throw "Expected 22 launcher cases, got $runs" }
+    Write-Output 'PASS 11 Windows launchers x 2 statuses. Mock WSL only.'
     exit 0
 } finally {
     Remove-Item -LiteralPath $dir -Force -Recurse

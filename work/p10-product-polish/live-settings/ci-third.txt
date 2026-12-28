@@ -1,0 +1,4 @@
+2026-12-28T00:37:56.8402813Z PASS isolated display capture (960, 600)
+2026-12-28T00:40:04.8723610Z Optional UI assets added: 3
+2026-12-28T00:40:11.2129751Z RuntimeError: Desktop unavailable. Check bubblewrap, GTK 3, Xvfb and fonts.
+2026-12-28T00:40:11.3528460Z   File "/home/runner/work/Hivebot/Hivebot/work/p10-product-polish/deep-links/desktop.py", line 45, in exercise

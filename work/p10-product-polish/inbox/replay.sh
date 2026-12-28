@@ -31,6 +31,10 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../memory-review/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == memory ]]; then
     python -uB "$here/../memory/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == dictation ]]; then
+    python -uB "$here/../dictation/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == live-settings ]]; then
+    python -uB "$here/../live-settings/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == teach-skills ]]; then
     python -uB "$here/../teach-skills/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == agent-import ]]; then
@@ -43,6 +47,22 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../artifacts/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == tickets ]]; then
     python -uB "$here/../tickets/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-account ]]; then
+    python -uB "$here/../team-account/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-consent ]]; then
+    python -uB "$here/../team-consent/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-mail ]]; then
+    python -uB "$here/../team-mail/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-feedback ]]; then
+    python -uB "$here/../team-feedback/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-referral ]]; then
+    python -uB "$here/../team-referral/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-auth ]]; then
+    python -uB "$here/../team-auth/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == template-share ]]; then
+    python -uB "$here/../template-share/desktop.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == team-members ]]; then
+    python -uB "$here/../team-members/desktop.py" "$app" "$out" native
   elif [[ ${4:-} == team-asks ]]; then
     python -uB "$here/../team-asks/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == tool-steps ]]; then

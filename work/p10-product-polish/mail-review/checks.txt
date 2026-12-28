@@ -1,0 +1,30 @@
+✔ a quoted display name with escaped quotes and a comma stays one address (1.960874ms)
+✔ multi-value fields and the combined limit include carbon copies (1.342312ms)
+✔ reject ambiguous, hidden and malformed destinations without dropping any address (0.455111ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 59.501781
+PASS ed5775f18219387c9f31d97cae4e241a1c96ea2e 5 recipient examples
+PASS ambiguous mixed entry requires correction instead of dropping a recipient
+PASS e1279b9c01873a980600914832028f3fe4a47850 5 recipient examples
+PASS ambiguous mixed entry requires correction instead of dropping a recipient
+PASS mailbox scope, read without receipt, archive through last seen message, stale and confirmed labels
+PASS named recipients and spaced copies, blank subject allowed on replies only
+PASS continued reply references the latest incoming message after an outgoing follow-up
+PASS stale target, changed actor, malformed addresses, one reviewed send, no replay after lost response
+PASS assembled desktop and active organization settings assets/index-CC_LRyuw.js
+PASS missing or outdated settings rejected despite a complete stale bundle
+PASS missing or outdated computer page rejected despite a complete stale bundle
+PASS missing or stale speech page rejected
+PASS missing and outdated main-process organization bridges rejected
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.009s
+
+OK
+PASS 327 kit entries match tracked inputs

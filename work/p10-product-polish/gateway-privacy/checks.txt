@@ -1,0 +1,20 @@
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+Preserved Pstack, direct providers, existing Build grants: 0
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-C_0PYweg.js
+Hivebot runtime manifests: DS-Bot 0.4.15 + DSH 0.3.0-rc.5
+PASS 298 kit entries match tracked inputs
+44a46411f7747ddf5f56a3f1793890edbd89919e577afa5fa0bc68b2593ff1ff  downloads/Hivebot-Windows-Local.zip

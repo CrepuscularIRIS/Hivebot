@@ -1,0 +1,10 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+Node 24.24.0 Pstack True model=loopback fixture rounds 1
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=4.02 hostMiB=522.4 files=1 sessions=1 tools=4 one request, reply and card
+PASS Host replaced at round 1, history verified in 6.40s
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 45.14s
+PASS

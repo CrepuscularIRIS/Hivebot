@@ -1,0 +1,36 @@
+Chief 1
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=4.38 hostMiB=508.9 files=1 sessions=1 tools=4 one request, reply and card
+PASS Host replaced at round 1, history verified in 5.91s
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 44.92s
+Hive Desk 1
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS 13 tool calls, no duplicate work on restart
+Chief 2
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=4.39 hostMiB=381.6 files=1 sessions=1 tools=4 one request, reply and card
+PASS Host replaced at round 1, history verified in 5.63s
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 44.11s
+Hive Desk 2
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS 13 tool calls, no duplicate work on restart
+Chief 3
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=3.93 hostMiB=505.5 files=1 sessions=1 tools=4 one request, reply and card
+PASS Host replaced at round 1, history verified in 6.13s
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 44.35s
+Hive Desk 3
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS 13 tool calls, no duplicate work on restart

@@ -1,0 +1,9 @@
+PASS first paint label, profile and Hive Desk Hivebot
+PASS local main and side responses, one main prompt, context included, native tool schemas retained
+PASS receipt on original message, separate drafts after closing and reopening panel
+PASS first paint label, profile and Hive Desk Hivebot
+PASS persisted message receipt, independent main and side drafts after restart, no model replay
+PASS followup includes previous side reply, two simulated tool requests, no result fed back, visible refusal
+PASS delayed side-new response after navigation leaves Nova active and both receipts under Lead
+PASS distinct prompt and response receipts, native tab deletion removes only its receipt
+PASS no private side entries carried to group

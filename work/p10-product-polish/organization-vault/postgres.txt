@@ -1,0 +1,60 @@
+waiting for server to start.... done
+server started
+Replay: 522 migrations; postgres (PostgreSQL) 16.16 (Ubuntu 16.16-0ubuntu0.24.04.1); private Unix socket
+Google Chrome 156.0.8078.79
+Playwright 1.62.0
+
+ RUN  v5.1.2 <disposable-checkout>
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > Hivebot round trip through the real spaces router and PostgreSQL
+PASS guest policy edit denied, owner policy visible, voice override scoped by person and space, reset observed
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > Hivebot round trip through the real spaces router and PostgreSQL
+PASS Hivebot + upstream RPC + PostgreSQL 111 requests, 4 users, 0 header mismatches
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > Hivebot organization invitations, domains, roles, budgets and revocation
+PASS audit organization scope: owner 50 + 2 distinct, member 1 own, metadata projection
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > Hivebot organization invitations, domains, roles, budgets and revocation
+PASS organization 306 RPCs, inventory isolation and revocation, seven policy toggles and restore, create, rename, exact domain, preview, wrong user, cancel, batch, expiry, join once, budget, demotion and removal
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > isolates organization bot access and protected browser state
+PASS one temporary empty organization deleted, last owned, wrong name, wrong target, concurrent rename and replay denied
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > isolates organization bot access and protected browser state
+PASS upstream runBrowser, sandboxed Chrome, synthetic form and session
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > isolates organization bot access and protected browser state
+PASS seven organization vault routes, scoped headers, no default grant, concurrent edit rejected, encrypted same-site state, revoke and delete 36 vault requests
+
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Electron desktop real create, preview, join, rules, reopen, remove, denial and logout
+PASS desktop last organization protected, wrong case disabled, cancel, one empty test organization deleted, returned to owner
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > runs the desktop against the PostgreSQL router
+PASS upstream runBrowser, sandboxed Chrome, synthetic form and session
+
+PASS desktop vault create, grant, protected browser fixture, reopen, revoke, ungrant, cancel and delete
+PASS filtered audit export, canceled once, private permissions and matching records 1
+PASS organization desktop: create, domain, name, email and role filters, usage, draft, cancel before send, preview, accept, budget, role, removal and denial
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > runs the desktop against the PostgreSQL router
+PASS desktop audit filters, canceled picker and one original JSONL export 5 audit RPCs
+
+stdout | apps/api/src/spaces/hive-roundtrip.postgres.test.ts > shared spaces: invites and membership (PostgreSQL) > runs the desktop against the PostgreSQL router
+PASS desktop vault 36 RPCs, one protected launch, one revoke, no logins left
+PASS Electron organizations + PostgreSQL 198 RPCs, one create and accept, no mail transport, zero sessions
+PASS Electron + upstream RPC + PostgreSQL 36 RPCs, one accept, removed guest denied, 0 sessions
+
+ ✓ apps/api/src/spaces/hive-roundtrip.postgres.test.ts (29 tests) 55423ms
+   ✓ shared spaces: invites and membership (PostgreSQL) (29)
+     ✓ Hivebot round trip through the real spaces router and PostgreSQL 1812ms
+     ✓ Hivebot organization invitations, domains, roles, budgets and revocation 2813ms
+     ✓ isolates organization bot access and protected browser state 2609ms
+     ✓ runs the desktop against the PostgreSQL router 45204ms
+
+ Test Files  1 passed (1)
+      Tests  29 passed (29)
+   Start at  15:54:54
+   Duration  61.52s (tests 90%, import 6%, transform 4%)
+
+waiting for server to shut down.... done
+server stopped

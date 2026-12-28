@@ -1,0 +1,13 @@
+DS Bot 0.4.15 DSH 0.3.0-rc.5
+ZIP sha256 0e14554ee6d61f08bf6bd59bb0eab6dbad8da30e8c813fd4694258eece953107
+Fresh home, team window ready
+Motion plugin still requires explicit approval: initial-permission
+automatic return in seconds 3.94
+one original message, draft retained, no extra requests 4
+Motion plugin still requires explicit approval: restored-permission
+second crash inside cooldown
+failure actions ['Try again', 'Copy details', 'Save log…', 'Details']
+one original message, draft retained, no extra requests 4
+manual retry accepted new request once
+full relaunch retained both messages
+PASS

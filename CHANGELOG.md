@@ -1,5 +1,45 @@
 # Changelog
 
+## 2026-12-27 · Local 4 主线
+
+- [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 的桌面与 Windows 套件成为默认安装源。Local 3 转入历史版本。完全退出，更新 main 后再运行 Install-Hivebot.cmd。[安装与回退](work/p10-product-polish/windows-local/START-HERE.md)
+- 三项导航和“关于”页标为 Local 4。安装自检拒绝旧的活动入口，检查更新的 Local 3 客户端可识别主线新版本。[界面与验证边界](work/p10-product-polish/local-4/README.md)
+- [新邮件核对](work/p10-product-polish/mail-review/README.md)增加主题、显示名、收件人与抄送总数及重复检查。
+
+- 新增可选的[按住说话](work/p10-product-polish/dictation/README.md)，沿用原生听写设置与权限。Hive Desk 冷启动时区分进程退出、窗口未出现和归属验证失败。
+
+- [空间邮件](work/p10-product-polish/team-mail/README.md)支持切换邮箱、搜索、标签和归档。回复与新邮件各自保留窗口内草稿，提交前核对地址和正文。发送结果未知时先查已发送。
+- [Hive Desk 指点提问](work/p10-product-polish/live-settings/README.md)支持窗口内快捷键。问题另起一段，保留选中的原文。标注时隔离滚轮和右键，Esc 取消，Shift+Esc 退出接管。
+- [发送反馈](work/p10-product-polish/team-feedback/README.md)支持确认前编辑，核对服务、账号和空间后再发送。提交不附带对话或日志。
+- [侧边对话](work/p10-product-polish/side-chat/README.md)可以从主聊天的原消息重新打开。创建响应迟到不会覆盖新选中的 Bot。关闭右侧面板保留草稿，点击对应标签 × 删除该侧边对话。
+
+- [本机链接](work/p10-product-polish/deep-links/README.md)支持从空间菜单或 Open-Link.cmd 打开指定 Bot、群聊或设置。切换空间后再次确认目标。归档或失效链接不会打开会话。
+
+- [推荐链接](work/p10-product-polish/team-referral/README.md)支持按组织查看、复制和核对同一服务的推荐码。界面分开展示提交状态和已获奖励。没有自动购买或开通试用。
+- [AI 数据共享](work/p10-product-polish/team-consent/README.md)支持按服务空间查看接收方，逐项允许、拒绝可选服务、撤销或重置。保留本机模型路由和审批。
+- [服务端账号](work/p10-product-polish/team-account/README.md)支持管理登录会话、显示名称、密码、已有通行密钥和导出 ZIP。账号删除前核对商店限制、邮箱与密码，安装器检查账号界面和归档依赖。
+
+- [团队账号](work/p10-product-polish/team-auth/README.md)新增按服务配置注册、邮箱验证提示和申请重设邮件。已有账号的密码登录不依赖新接口。
+
+- [服务端模板](work/p10-product-polish/template-share/README.md)支持核对草稿、申请上架、审核与下架、在目标空间创建暂停的副本和停止分享。修复使用列表中的空指令导致指纹不符，以及技能解析器在桌面加载失败的问题。
+
+- [Computer Use 连续操作保护](work/p10-product-polish/visual-loop/README.md)可识别重复聚焦和点击，沿用 DS-Bot 操作时间线显示拦截原因。没有增加截图请求。
+
+- [组织共享登录与审计](work/p10-product-polish/organization-vault/README.md)默认不授权 Bot。支持受保护登录、会话撤销、操作筛选和 JSONL 导出。删除组织必须核对名称，保留最后一个自有组织。安装检查可识别缺失的共享登录与审计模块。
+
+- 增加[组织管理](work/p10-product-polish/organization/README.md)，可预览邀请、核对批量收件人、按角色筛选、查看月用量和修改预算、查看集成统计并修改组织策略。降权后拒绝旧操作。
+
+- [共享空间](work/p10-product-polish/team-members/README.md)支持邀请预览、一次性加入、撤销、成员管理和规则查看。修复退出和权限核对并发时可能继续尝试写入的问题。
+
+- [网关错误卡](work/p10-product-polish/gateway-privacy/README.md)保留状态码和请求编号，隐藏 502、504 的上游响应原文。
+- 修复[错误归属](work/p10-product-polish/gateway-status/README.md)。网关超时会显示 HTTP 504 和重试提示，保留原审批规则。
+- [重复打开和图形故障恢复](work/p10-product-polish/desktop-recovery/README.md)已通过 Linux 隔离桌面测试。再次启动可唤回最小化窗口，连续 GPU 崩溃后启动器可自动尝试一次软件渲染。
+- 沿用 DS-Bot 0.4.15 与 DSH 0.3.0-rc.5。新增[空间隔离和用量筛选](work/p10-product-polish/comparison/TRIAGE.md)、[团队工作台](work/p10-product-polish/team-board/README.md)及[浏览器分享](work/p10-product-polish/share-in/README.md)。
+- 同版本更新会比较源码标识。修正 Windows Git 检出后 Bash 脚本换行问题。升级前退出并备份，按[安装与回滚](work/p10-product-polish/windows-local/START-HERE.md)核对来源。
+- [三遍演示](work/p10-product-polish/demo-local/mvp1-demo-script.md)采用测试模型。[剩余验收条件](work/p10-product-polish/classroom/mvp1-patch-list.md)包括真实双平台独立安装、五模型派工、审查与签字。
+
+## 历史开发记录
+
 > 全部提交历史（工单制开发）。由私仓 git log 生成，随发布更新。
 
 ## 2026-11-01

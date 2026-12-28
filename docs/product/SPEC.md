@@ -1,5 +1,11 @@
 # Hivebot 规格说明（SPEC）
 
+**当前集成版 · Hivebot Local 3**　DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1。SuperAgent 已从当前路径移除。见[规格、来源和验收边界](../../work/p10-product-polish/classroom/spec-boundpoints.md)和[交叉验收记录表](../../work/p10-product-polish/classroom/mvp1-acceptance.md)。
+
+## 历史记录 · DS-Bot 0.4.7 及更早版本
+
+以下版本号、结论和限制仅适用于相应历史提交。
+
 > **状态：草稿**（2026-12-08 第 13 轮起草，随每轮更新）。验收项以 `work/p10-product-polish/PLAN.md` §1 为准；本文第 6 节是它的摘录，两者不一致时以 PLAN 为准，并回来改这里。哪些验收过了、证据在哪，见 `docs/product/ACCEPTANCE.md`；已知缺陷见 `docs/product/KNOWN-ISSUES.md`。
 >
 > **版本行**（本套文档共用；任何一份的版本行和这里不同，以最新的为准）：

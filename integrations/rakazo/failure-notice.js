@@ -15,6 +15,23 @@ export function retryAllowed(scope, code, model) {
   return runErrorOffersRetry(modelFix.has(code) && scope.model === model ? { recovery:'model' } : {})
 }
 
+// DS-Bot's own proxy bridge can return 502 before any provider is reached.
+export function gatewayFailure(code, status) {
+  // A gateway may send an OpenAI invalid_request_error body with a 5xx status.
+  // Preserve DSH's retry decision, but don't attribute this to the user's input.
+  if (code !== 'SERVER' && code !== 'INVALID_REQUEST') return null
+  if (status === 504) return zh() ? '等待模型网关响应超时（504）。' : 'The model gateway timed out (504).'
+  if (status !== 502) return null
+  return zh() ? `模型请求未通过网关（${status}）。` : `Model request failed at the gateway (${status}).`
+}
+
+export function connectionHint(code, status) {
+  if (code !== 'TRANSPORT' && code !== 'TIMEOUT' && !gatewayFailure(code, status)) return null
+  return h('div', {className:'bt-fail-hint'}, zh()
+    ? '请检查网络和模型网关，连接恢复后点「重试」。'
+    : 'Check your network and model gateway. Retry when the connection is back.')
+}
+
 // Use DS-Bot's inline failure row, not a second floating message. Only remember
 // an error after the user can actually see it, including when a sheet closes.
 export function useFailureNotice(scope, current) {

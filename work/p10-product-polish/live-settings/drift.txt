@@ -1,0 +1,16 @@
+ed5775f18219387c9f31d97cae4e241a1c96ea2e ids 88 upstream drift 20 rpc names 550
+7803ac6e14e0a456a73a641cd2bb43178ba6622c ids 88 upstream drift 22 rpc names 553
+068c0ea6a893c9a682d3dc212be9bfd7d3ded772 ids 95 upstream drift 0 rpc names 553
+Kept from frozen scope: board
+Union: 96
+Changed since 7803ac6: bot-template-sharing chat-organize organization phone-server-pairing
+calendar web /app/calendar mobile calendar/index exact src/inbox/workspace.contract
+collections web /app/board,/app/collections,/app/collections/:collectionId mobile collections/index exact src/inbox/workspace.contract
+dashboard web /app/dashboard mobile dashboard/index exact src/inbox/dashboard.contract
+helper-panel web panel:helper mobile - exact src/thread/rich-cards.contract
+live-settings web settings:live mobile - exact -
+mail web /app/mail mobile mail/index exact src/inbox/workspace.contract
+send-feedback web pages/shell/sidebar/sidebar-footer.tsx mobile (settings)/feedback/index exact src/settings/account.contract
+side-chat web panel:side-chat mobile - exact src/thread/side-chat.contract
+Additional RPC names since ed5775f: dashboard.list models.testCompatibleModel threads.replies
+Same apps/exact/src/links/web-links.contract SHA256 c56a6f9ec3d119df7aa97efd39bdbeeb0accd4def67e766de8fedb19c110d243

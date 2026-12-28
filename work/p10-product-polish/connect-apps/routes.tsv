@@ -1,0 +1,10 @@
+rpc	本地证据范围	证据	待核
+connections.begin	本地命令添加，失败可重试	pending.png	外部服务登录、取消和回调确认
+connections.beginForOrganization	待核	-	组织授权和管理员边界
+connections.catalog	DS-Bot 原生目录和自定义入口	desktop.py	目录差异、服务商策略与搜索
+connections.complete	本地 MCP 完成握手后标为已连接	ready.png	真实账号回调、重放拒绝
+connections.list	原生列表及连接状态，失败单列	connected.png	同服务多账号切换
+connections.reconnectOrganization	待核	-	组织级重新认证与撤权
+connections.rename	待核	-	多账号重命名、持久化、重名
+connections.revoke	移除后核对 Host 清单	checks.txt	外部令牌吊销与失败恢复
+connections.tools	本地自定义服务按 Bot 授权与撤销	checks.txt	外部账号工具清单、逐项限制和组织继承

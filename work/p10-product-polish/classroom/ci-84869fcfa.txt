@@ -1,0 +1,11 @@
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52148407783/job/161253388466
+2026-12-27T18:02:40.8253501Z PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+2026-12-27T18:03:35.0985936Z PASS Host replaced at round 10, history verified in 6.13s
+2026-12-27T18:04:23.2495992Z PASS round=20 seconds=4.69 hostMiB=534.1 files=20 sessions=20 tools=80 one request, reply and card
+2026-12-27T18:04:40.3555557Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 146.91s
+2026-12-27T18:05:16.8193419Z PASS original credentials after restart, selected model only, tool call and reply only distinguished, four requests total
+2026-12-27T18:05:30.4067581Z PASS scoped requests, wrong origin refused, five kinds, protected content withheld, 52 ordered messages, logout
+2026-12-27T18:06:05.9013842Z PASS named file and packet appended to Finch only, draft kept across navigation
+2026-12-27T18:06:07.8437109Z PASS group draft, no automatic model calls
+2026-12-27T18:06:15.5015512Z PASS one tool-enabled user turn after explicit send, target content only
+2026-12-27T18:06:22.5443999Z PASS restart kept two unsent text drafts, no repeated share

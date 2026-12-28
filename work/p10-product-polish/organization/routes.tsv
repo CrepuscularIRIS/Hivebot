@@ -1,0 +1,25 @@
+operation	local	proof	remaining
+organizations.create	创建独立组织	postgres.txt	生产账号与建组限制
+organizations.integrations	管理员按组织读取合成连接，撤销后清空	postgres.txt	真实连接和组织共享集成
+organizations.invitations.accept	收件账号确认后兑换一次	postgres.txt	真实身份与席位计费
+organizations.invitations.cancel	撤销后旧预览不可兑换	postgres.txt	多人同时兑换
+organizations.invitations.create	单个邀请与手动分享	postgres.txt	真实邮件投递
+organizations.invitations.createMany	大小写去重与部分失败	postgres.txt	真实邮件和大批量限流
+organizations.invitations.preview	同源、收件人、过期与撤销	postgres.txt	外部登录跳转
+organizations.list	区分所选组织与当前空间	postgres.txt	大量同名组织
+organizations.members.addAllowedDomain	精确匹配并拒绝子域	postgres.txt	国际化域名
+organizations.members.list	角色筛选、查询、管理员月用量与普通成员隔离	postgres.txt	长名单和生产计量
+organizations.members.remove	移除后拒绝再次读取	postgres.txt	服务数据清理
+organizations.members.removeAllowedDomain	删除最后一项并读回	postgres.txt	并发域编辑
+organizations.members.setBudget	月限额按美分写入和读回	postgres.txt	实际消费限额
+organizations.members.setRole	授权、降权与旧确认失效	postgres.txt	跨窗口即时同步
+organizations.remove	临时空组织删除一次，保护最后一个和其他正式成员	../organization-vault/postgres.txt	跨端清理与生产计费
+organizations.rename	所有者更名与读回	postgres.txt	多人同时改名
+organizations.setPolicy	七项开关逐个更改和还原	postgres.txt	策略对真实服务操作的影响
+organizations.vault.create	添加同源站点，默认无授权	../organization-vault/postgres.txt	生产站点注册
+organizations.vault.list	写入后回读并比对	../organization-vault/postgres.txt	大规模列表
+organizations.vault.remove	删除共享登录后列表清空	../organization-vault/postgres.txt	外部站点会话清理
+organizations.vault.revokeSession	撤销后重新读取无会话	../organization-vault/postgres.txt	生产并发登录
+organizations.vault.setAgents	单个 Bot 授权、撤权、拒绝过期变更	../organization-vault/postgres.txt	实际 Bot 执行
+organizations.vault.settings	同名 Bot、未启用浏览器和角色限制	../organization-vault/postgres.txt	托管授权
+organizations.vault.signIn	原版浏览器脚本与合成表单登录	../organization-vault/postgres.txt	Docker、代理和真实身份

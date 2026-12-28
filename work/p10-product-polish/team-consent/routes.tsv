@@ -1,0 +1,5 @@
+operation	local	proof	remaining
+aiConsent.status	按账号、空间读取共享声明及三类接收方	overview.png	实际模型和记忆提供方
+aiConsent.allow	确认前重查声明，允许后核实服务端权限	postgres.txt	外部服务真实投递
+aiConsent.decline	仅可选服务可拒绝，取消不写入	declined.png	辅助任务实际跳过
+aiConsent.revoke	单项撤销和整空间重置，旧票据无效	postgres.txt	跨设备并发

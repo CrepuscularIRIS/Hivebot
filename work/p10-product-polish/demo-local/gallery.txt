@@ -1,0 +1,2 @@
+PASS 1366 768 16 local screenshots, keyboard and buttons, no overflow
+PASS 390 844 16 local screenshots, keyboard and buttons, no overflow

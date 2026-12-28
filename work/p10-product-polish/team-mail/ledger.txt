@@ -1,0 +1,42 @@
+supplemental IDs 8 union 96 partial 8 pending 0
+inbox RPCs traced 46 including group RPCs 10
+page RPCs traced 30
+collection RPCs traced 10
+calendar RPCs traced 4
+routine RPCs traced 11
+chat link RPCs traced 4 including one preference field
+question RPCs tracked 4 including external conversations
+connect-apps RPCs tracked 9
+vault RPCs tracked 7
+organization RPCs tracked 24
+organization-vault RPCs tracked 9
+side-chat RPCs tracked 3
+team-mail RPCs tracked 9
+team-feedback RPCs tracked 1
+team-referral RPCs tracked 2
+team-consent RPCs tracked 4
+team-account RPCs tracked 3
+template-share RPCs tracked 7
+team-members RPCs tracked 6
+spaces RPCs tracked 13
+new-bot RPCs tracked 4
+failed-run RPCs tracked 2
+tool-steps RPCs tracked 3
+skill-directory RPCs tracked 5
+plugin-market RPCs tracked 10
+tool-approval RPCs tracked 6
+tool-servers RPCs tracked 39
+memory-review RPCs tracked 2
+memory RPCs tracked 13
+teach-skills RPCs tracked 19
+agent-import RPCs tracked 5
+bot-templates RPCs tracked 8
+open-work RPCs tracked 4
+artifacts RPCs tracked 9
+team-asks RPCs tracked 2
+local-server non-RPC behavior groups 9
+phone-pairing non-RPC behavior groups 10
+Exact client paths 326 including additional board operations 7
+features 88 drift 20 RPC 550 prefixes 74
+A=57 B=64 C=53 D=52 E=25 F=67 G=25 H=57 I=6 J=40 K=56 L=48
+upstream feature IDs, drift, contracts match ed5775f18219387c9f31d97cae4e241a1c96ea2e

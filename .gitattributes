@@ -2,3 +2,14 @@
 /integrations/windows/checkout.sh text eol=lf
 /Install-Hivebot.cmd text eol=crlf
 /Start-Hivebot.cmd text eol=crlf
+/Open-Link.cmd text eol=crlf
+# WSL reads these replay scripts and compares byte-level evidence directly.
+/work/p10-product-polish/** text=auto eol=lf
+/integrations/rakazo/** text=auto eol=lf
+/integrations/windows/*.sh text eol=lf
+# Original theme inputs appear in the desktop replay checksum manifest.
+/plugins/hivebot-motion/manifest.json text eol=lf
+/plugins/hivebot-motion/motion.mjs text eol=lf
+/plugins/hivebot-sand/theme.json text eol=lf
+/plugins/hivebot-sand/theme.css text eol=lf
+/plugins/hivebot-sand/build.py text eol=lf

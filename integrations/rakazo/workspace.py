@@ -10,24 +10,38 @@ from zipfile import ZipFile
 
 def register_window(desk, env=None):
     # The window manager sees a namespace-local _NET_WM_PID. CU needs the real PID outside the bubblewrap PID namespace.
-    for _ in range(60):
-        if desk.poll() is not None:
-            break
-        query = subprocess.run(['xdotool','search','--onlyvisible','--name','^Hive Desk$'],
-                               stdout=subprocess.PIPE,text=True,timeout=2,env=env)
-        if query.returncode==0 and query.stdout.strip().isdigit():
-            pid = desk.pid
-            for _ in range(3):
-                process = Path('/proc')/str(pid)
-                if b'/app/notebook.py' in (process/'cmdline').read_bytes().split(b'\0') and (process/'exe').resolve()==Path('/usr/bin/python3').resolve():
-                    subprocess.run(['xprop','-id',query.stdout.strip(),'-f','_NET_WM_PID','32c',
-                                    '-set','_NET_WM_PID',str(pid)],check=True,timeout=2,env=env)
-                    return
-                children = (process/f'task/{pid}/children').read_text().split()
-                if not children:break
-                pid = int(children[0])
+    # Cold GTK/font initialization may take longer than a warm start.
+    # Bound elapsed time even if the X server itself is slow to respond.
+    deadline = time.monotonic() + 15
+    reason = 'window did not appear'
+    while time.monotonic() < deadline:
+        code = desk.poll()
+        if code is not None:
+            raise RuntimeError(f'Hive Desk exited before registration (code {code}). Check bubblewrap, GTK 3 and Xvfb.')
+        try:
+            query = subprocess.run(['xdotool','search','--onlyvisible','--name','^Hive Desk$'],
+                                   stdout=subprocess.PIPE,text=True,timeout=min(2, max(.01, deadline - time.monotonic())),env=env)
+            if query.returncode==0 and query.stdout.strip().isdigit():
+                reason = 'window owner could not be verified'
+                pid = desk.pid
+                for _ in range(3):
+                    process = Path('/proc')/str(pid)
+                    if b'/app/notebook.py' in (process/'cmdline').read_bytes().split(b'\0') and (process/'exe').resolve()==Path('/usr/bin/python3').resolve():
+                        subprocess.run(['xprop','-id',query.stdout.strip(),'-f','_NET_WM_PID','32c',
+                                        '-set','_NET_WM_PID',str(pid)],check=True,timeout=min(2, max(.01, deadline - time.monotonic())),env=env)
+                        return
+                    children = (process/f'task/{pid}/children').read_text().split()
+                    if not children:break
+                    pid = int(children[0])
+        except subprocess.TimeoutExpired:
+            reason = 'display did not respond'
+        except FileNotFoundError as exc:
+            # A namespace child may exit between reading /proc and its argv.
+            if not str(exc.filename).startswith('/proc/'):
+                raise
+            reason = 'window owner changed'
         time.sleep(.1)
-    raise RuntimeError('Desktop unavailable. Check bubblewrap, GTK 3, Xvfb and fonts.')
+    raise RuntimeError(f'Hive Desk not ready within 15 seconds ({reason}). Check Xvfb, GTK 3 and fonts.')
 
 def start_desk(app, root, display, env, style):
     sock = '/tmp/.X11-unix/X'+display[1:]

@@ -1,0 +1,46 @@
+PASS 327 kit entries match tracked inputs
+2671c7ad7b192992fd5f8ba750ce46e38a4c89185b70321319537b4cfec79bdf  downloads/Hivebot-Windows-Local.zip
+aa38d0b5da3f430390e239688400b42d2cda2cf5b3d907ab66d0b62be8cc8352
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.010s
+
+OK
+✔ one hovered bot, independent lazy engines and teardown (2.331788ms)
+✔ no late focus, touch, drag, quiet or reduced-motion gaze (0.528667ms)
+✔ snooze delays ordinary messages but a pending decision still counts (1.211654ms)
+✔ mute and global opt-out withdraw even urgent banners (0.201989ms)
+✔ withdraw on read, resolution, removal, or foreground viewing of this session (0.179458ms)
+✔ one fixed public feed, bounded revision, no redirects, no credentials, shared check and expiry (32.42819ms)
+✔ timeout, wrong feed, oversized metadata and invalid revision fail closed; retry works (2.659641ms)
+✔ a quoted display name with escaped quotes and a comma stays one address (2.488127ms)
+✔ multi-value fields and the combined limit include carbon copies (1.308925ms)
+✔ reject ambiguous, hidden and malformed destinations without dropping any address (0.572078ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 110.223793
+PASS mailbox scope, read without receipt, archive through last seen message, stale and confirmed labels
+PASS named recipients and spaced copies, blank subject allowed on replies only
+PASS continued reply references the latest incoming message after an outgoing follow-up
+PASS stale target, changed actor, malformed addresses, one reviewed send, no replay after lost response
+PASS assembled desktop and active organization settings assets/index-Bqphs4w5.js
+PASS missing or outdated settings rejected despite a complete stale bundle
+PASS missing or outdated computer page rejected despite a complete stale bundle
+PASS missing or stale speech page rejected
+PASS missing and outdated main-process organization bridges rejected
+Hivebot runtime manifests: DS-Bot 0.4.15 + DSH 0.3.0-rc.5
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 4 | Chats / Activity / Computer | UI bundle: assets/index-Bqphs4w5.js

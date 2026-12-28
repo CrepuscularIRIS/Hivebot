@@ -124,3 +124,15 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 @media (prefers-reduced-motion:no-preference){
   body:not([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) .hv-child[data-child-state=running] .hv-child-title:before{animation:hv-work 1.5s ease-in-out infinite}
 }
+
+.hv-voice-row{display:flex;align-items:center;gap:6px;margin:0 -6px 4px}
+.hv-voice-row>button{flex:1;min-width:0}
+.hv-input-settings button{display:grid;place-items:center;width:30px;height:29px;padding:0}
+.hv-input-body{padding:4px 20px 20px;color:var(--bt-ink);font-size:14px;overflow-wrap:anywhere}
+.hv-input-body p{line-height:1.5;color:var(--bt-ink-2);margin:8px 0 14px}
+.hv-input-body [role=alert]{color:var(--bt-danger)}
+.hv-input-body progress{width:100%;accent-color:var(--bt-accent)}
+.hv-input-body>.hv-paper-actions{justify-content:flex-end;margin-top:16px}
+.hv-input-trial{background:var(--bt-hover);padding:14px;border-radius:12px;margin:16px 0}
+.hv-input-trial strong{display:flex;align-items:center;gap:6px}
+.hv-input-trial p[role=status]{color:var(--bt-ink);margin:12px 0 0}

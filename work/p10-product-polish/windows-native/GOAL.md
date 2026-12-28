@@ -13,7 +13,7 @@
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
-| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)通过，真实设备待验 |
+| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)与[本机识别](speech/README.md)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | [每成员一块离线 Linux 桌面](ISOLATED.md)，Windows 11 跨端启动待验 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
@@ -23,7 +23,7 @@
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，更新故障用模拟管理器，外部包待验 |
-| P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
+| P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |
 
 ## P1-01 至 P1-03 · 可选离线桌面
@@ -91,6 +91,8 @@ Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复�
 - 复用 Rakazo 适配层的本地 Pages SQLite 与会话绑定，用户新建的独立文档不向 Bot 自动开放。此版支持文本协作，不执行 JSX。会议按本地时间排期，转写依赖原生语音服务，摘要仅摘录原文。
 
 ## 音频、插件和宿主回归
+
+- [本机试说与来电答复](speech/README.md)用合成英语调用 DSH 内嵌识别，阻止团队设置变更后继续采集或转写。与下列固定文本回放分别记录。
 
 - [语音面板](calls/speech.png) · [音频回放](calls/audio.txt)。依上文隔离环境运行 voice_smoke.py。拒绝物理麦克风，Web Audio 信号经真实录音、停顿检测和 WAV 编码，替换 ASR 并经本地模型回答，拦截系统朗读请求，验证打断、恢复和挂断后轨道释放。会议另测先同意再听写。未核对真人语音识别和扬声器输出。
 - [DS Bot 0.4.15 测试摘录](activity/host-suite.txt)。Linux 临时源码树应用 renderer.apply 和已安装的 pstack.stage 宿主改动，在 ds-bot 下安装 dev/harness 锁定依赖。使用临时 HOME、断网、Node 24 和不预装 /usr/bin/npx 的测试环境，执行下列命令。791 通过，Finder 图标一项限 macOS 跳过。第一次直接跑缺少 testkit、jsdom，且测试假设 /usr/bin 无 npx，本次按项目 harness 方式重跑。自动记忆复核、重试与恢复、子代理状态、插件授权与回退均为单测。

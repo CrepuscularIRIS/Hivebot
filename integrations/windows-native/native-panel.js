@@ -18,9 +18,9 @@ export function MemberComputer({ roster, actions, bot:selected, choose }) {
       h('small', { key: 'label' }, l('Open computer', '进入电脑')), h(ChevronRightIcon, { key: 'go' })],
     () => { actions.setLeftDrawer?.(false); actions.showDetails(selected.id, 'computer') },
     { className: 'hv-member-open', 'data-hive-open': 'computer' }),
+    h(CallSwitch, {bot:selected, actions},
     button([h(WaveIcon, { key: 'wave' }), l('Voice chat', '语音通话')],
-      () => actions.openVoice(currentPart(selected)), { 'data-hive-open': 'voice' }),
-    h(CallSwitch, {bot:selected, actions}))
+      () => actions.openVoice(currentPart(selected)), { 'data-hive-open': 'voice' })))
 }
 
 function WindowPreview() {

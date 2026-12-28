@@ -1,0 +1,20 @@
+2026-12-28T22:27:34.8945173Z Microsoft Windows Server 2025
+2026-12-28T22:28:10.5443300Z PASS native kit 89 files SHA256 05f7e05e28c7e2ce626f3246721aa3b3686eaf63805872e7b2ba44718508dc98
+2026-12-28T22:48:50.9995224Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:50:23.6115855Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:50:30.8770117Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:50:31.4556928Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-28T22:52:22.1012802Z PASS denial produced no screenshot and no click
+2026-12-28T22:52:24.4990009Z PASS approved Bot click received by fixture win32
+2026-12-28T22:52:26.6733029Z PASS no window access during takeover
+2026-12-28T22:52:29.1206367Z PASS no window access during global revocation
+2026-12-28T22:52:29.1206800Z PASS selected Bot takeover, handback and global revocation
+2026-12-28T22:52:30.4695825Z PASS group replay at Medium before spawning app and fixture
+2026-12-28T22:53:05.2464269Z PASS member panel returned to original group consent without a grant or capture
+2026-12-28T22:53:06.1166571Z PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+2026-12-28T22:53:06.1228311Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-28T22:53:06.3468656Z PASS Desktop completed the group task and no active approval remained
+2026-12-28T22:53:24.2795530Z PASS one team choice after opening a group and Private on reopening an unstarted desktop
+2026-12-28T22:56:11.7539474Z PASS native member CU missing and revoked
+2026-12-28T22:56:12.5898045Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:56:25.0814464Z PASS native member CU ready and revoked

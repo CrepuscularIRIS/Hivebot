@@ -8,6 +8,12 @@
 2. [成员电脑页](crew-member.png)会显示等待应用审批和请求所在群。选择「前往审批 · Hive Lab」后回到[原生审批卡](crew-consent.png)。此时测试模型还没有收到窗口图。拒绝或仅本次均由用户决定。
 3. [审批后的群聊](crew-reply.png)保留原始派工记录。演示的服务回答由脚本生成。检查测试日志里的派工回执、模型收到的图像、目标程序收到的操作，不能仅看聊天内容判定操控成功。
 
+## Windows 实测
+
+[e60b142d1 的 Windows Server 2025 托管回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52399078721/job/162082621740) · [日志摘录](windows.txt) · [成员电脑](windows-member.png) · [群内授权](windows-consent.png) · [回到群聊](windows-reply.png)
+
+从安装包构建后实际加载 DSH 实验版 CU，独立窗口、私聊任务和群聊 Desktop 任务均收到 Win32 点击事件。缺包和恢复分别验证了撤权。模型使用回环服务。此记录不替代 Windows 11 上使用自己模型和目标应用的复查。
+
 ## 覆盖范围
 
 - 从新建团队的七位成员开始。真实 DS Bot 0.4.15、内嵌 DSH 0.2.2-rc.5、Pstack 和 PTC 执行器。服务地址在临时团队内全部替换为回环服务，模型按脚本响应。Lead 走 DS 路由，Desktop 走 HY 路由。DSH 在 PTC 下只向模型公开 run_code，电脑工具在 tools 上调用。

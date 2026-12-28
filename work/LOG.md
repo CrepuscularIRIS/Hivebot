@@ -3998,3 +3998,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · P0-01 / P0-03 / P0-04 群内电脑操控与 P1-02 目录选择
 - [Pstack 群任务与审批](p10-product-polish/windows-native/crew/README.md)。从新团队派给 Desktop，切到成员页后可跳回群内原卡，返回没有批准，选择仅本次后 HY 回环端收到窗口图。隔离 Linux 桌面核对了任务完成和授权清理。私聊另验拒绝、接管、交还和撤权。Windows 托管机回归另加测试窗点击回执。
 - [选择器回归](p10-product-polish/windows-native/crew/linux.txt)。复现群聊按多个索引重复显示、侧栏恢复滚动时成员选单关闭。改用群列表以及 DS Bot 原生选择菜单，限定修复于成员选择，选项仍可见时重定位。未启动的共享确认窗关闭后恢复私有选项。补入 [97d96e111 的托管记录](p10-product-polish/windows-native/children/windows.txt)，未调用外部模型或操作日用桌面。
+
+2026-12-28 · PR #168 · P0-06 / P0-07 / P1-09 本机语音与 Windows CU 证据
+- [空团队与解压重建回放](p10-product-polish/windows-native/speech/README.md)。DSH 原生下载取消后重试、文件校验、试说与来电回答、会议听写和重启均通过。试说前和转写前重新核对团队语音设置。录音用固定合成英语，聊天和扬声器为替身，不能据此判断真人中文识别效果。另测合成普通话出现误听。
+- [群聊 Windows 点击与撤权](p10-product-polish/windows-native/crew/README.md)。补入 e60b142d1 的托管机实测记录。更新 90 文件原生包、安装教程和核对单，保留 Windows 11 真机验收项。

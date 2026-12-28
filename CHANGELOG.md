@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [本机语音试说](work/p10-product-polish/windows-native/speech/README.md)接入 DS Bot 的 DSH SenseVoice。可在开麦前准备模型，选择语言、取消下载并重试。试说只在当前面板显示。回归覆盖来电答复、会议听写与重启。
+
 - [群内 Computer Use 审批](work/p10-product-polish/windows-native/crew/README.md)可从成员电脑返回原会话。等待审批或人工接管时停止显示绿色就绪。成员、文件夹和桌面共享改用原生菜单，修复打开群聊后同一团队重复出现的问题。
 
 - [动态页的 DSH 子任务](work/p10-product-polish/windows-native/children/README.md)可查看并行任务状态、用时和失败归属，从 Chief 打开原记录再回到父会话。保留已有的群内派工入口。

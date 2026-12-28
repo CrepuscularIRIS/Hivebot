@@ -1,3 +1,4 @@
+import {VoiceInput} from './local-speech.js'
 import { createElement as h, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { createPortal } from 'react-dom'
 import { language } from './i18n.js'
@@ -31,7 +32,7 @@ export function willRing(id, roster, prefs) {
   return next.ringing?.botId === id
 }
 
-export function CallSwitch({ bot, actions }) {
+export function CallSwitch({ bot, actions, children }) {
   const state = useLog()
   const prefs = useNotifyPrefs()
   const muted = !prefs.enabled || prefs.muted[bot.id]
@@ -41,6 +42,7 @@ export function CallSwitch({ bot, actions }) {
   }
   const rows = state.history.filter(x=>x.botId===bot.id)
   return h('div',{className:'hv-call-config'},
+    h('div',{className:'hv-voice-row'},children,!state.ringing&&h(VoiceInput,{actions})),
     h('label',null,h('input',{ type:'checkbox', 'data-hive-ring':bot.id,
       checked:!!state.enabled[bot.id],onChange:e=>update({enabled:{...data.enabled,[bot.id]:e.target.checked?Date.now():0}}) }),
       l('Call me for new questions','有新提问时呼叫我')),

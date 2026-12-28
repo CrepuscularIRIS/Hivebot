@@ -3938,3 +3938,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · Windows Native · PR #168 · 文档与会议
 - 使用原生团队写锁接入 Pages，限制本地桌面操作，DSH 的 save_page 沿用会话边界。恢复创建新版本，链接只在回环地址生效。会议复用此存储和原生听写入口，摘要仅摘录。
 - 双 Xvfb 合成团队创建、冲突、恢复、链接撤销、会议、实际 save_page 后人工修订通过，另有日期和摘录两项单测。[记录与限制](p10-product-polish/windows-native/GOAL.md)。没有实测音频。
+
+2026-12-28 · Windows Native · PR #168 · 独立驱动检查、语音回放与插件
+- 新增可选 C，测试窗收到后台点击才会通过，D 仍然只加载工具目录。加入原生插件市场停用包的可选稳定补丁更新，沿用 DSH 的更新与恢复。内嵌驱动、使用中的插件不参加。
+- [隔离音频](p10-product-polish/windows-native/calls/audio.txt)覆盖合成流录音、模拟识别、回答、打断和会议转写，浏览器两分区权限查询都拒绝剪贴板读取、摄像头和麦克风。Windows 真机仍需复核。临时树上游宿主及 UI 选测 791 通过、1 项 Finder 测试跳过，安装器 7 项、Node 17 项通过。参见[记录](p10-product-polish/windows-native/GOAL.md)。

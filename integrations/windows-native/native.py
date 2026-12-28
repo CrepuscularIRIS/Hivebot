@@ -38,6 +38,33 @@ CU = {
 }
 
 
+def probe_env():
+    keep = {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','COMSPEC'}
+    env = {k:v for k,v in os.environ.items() if k.upper() in keep}
+    env.update(ELECTRON_RUN_AS_NODE='1', DSH_TELEMETRY_DISABLED='1')
+    return env
+
+
+def test_window(app):
+    check_cu(app)
+    print('Optional CUA driver test. A temporary test window will open.')
+    print('Only that window will be captured and sent one background click. No Bot or model is used.')
+    if input('Type TEST to continue, or Enter to cancel: ').strip()!='TEST':
+        print('Cancelled.')
+        return
+    env=probe_env()
+    env['HIVE_TEST_ENVIRONMENT']='interactive-fixture'
+    env['HIVE_TEST_CHILD']=str(HERE/'window-fixture.ps1')
+    try:
+        result=subprocess.run([app/EXE,'--input-type=module','-'],cwd=app,env=env,
+            input=(HERE/'driver-smoke.mjs').read_bytes(),capture_output=True,timeout=55)
+    except subprocess.TimeoutExpired:
+        raise ValueError('Test timed out. Close only the Hivebot driver fixture if it is still open.') from None
+    if result.returncode or b'PASS native CUA background click confirmed by the target window' not in result.stdout.splitlines():
+        raise ValueError('Test window did not confirm a click. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.')
+    print('PASS CU test window confirmed one background click. Bot consent and model use are separate.')
+
+
 def check_cu(app):
     """Check the exact DS Bot host, independently of the chosen team and UI switch."""
     for name, version in CU.items():
@@ -48,9 +75,7 @@ def check_cu(app):
         except (ValueError, OSError, AttributeError):
             raise ValueError(f'CU missing or mismatched: {name}@{version}. Run I to reinstall the pinned build.') from None
     # Match the host resolver and native ABI. Never inherit custom modules or an alternate DSH profile.
-    keep = {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','COMSPEC'}
-    env = {k:v for k,v in os.environ.items() if k.upper() in keep}
-    env.update(ELECTRON_RUN_AS_NODE='1', DSH_TELEMETRY_DISABLED='1')
+    env=probe_env()
     try:
         probe = subprocess.run([app/EXE,'--input-type=module','-'], cwd=app, env=env,
                                input=(HERE/'cu-check.mjs').read_bytes(),
@@ -255,7 +280,7 @@ def launch(root, app, preview=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project'))
+    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project','test-window'))
     action = parser.parse_args().action
     if sys.platform!='win32':
         raise ValueError('This installer requires Windows x64. Run from Windows, outside WSL.')
@@ -278,6 +303,8 @@ def main():
         return project(root,app)
     if action=='team':
         return select_team(root)
+    if action=='test-window':
+        return test_window(app)
     if action=='doctor':
         check_cu(app)
         if not (root/'team.json').exists():

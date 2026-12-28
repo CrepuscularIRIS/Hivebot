@@ -101,6 +101,19 @@ class Native(TestCase):
                 native.check_cu(app)
             proc.assert_not_called()
 
+    def test_window_requires_opt_in_and_receiver(self):
+        with patch.object(native,'check_cu'), patch('builtins.input',side_effect=['','TEST','TEST']), \
+             patch.object(native.subprocess,'run') as proc:
+            native.test_window(self.root)
+            proc.assert_not_called()
+            proc.return_value.stdout=b'PASS native CUA capture of the test window'
+            proc.return_value.returncode=0
+            with self.assertRaisesRegex(ValueError,'did not confirm'):
+                native.test_window(self.root)
+            proc.return_value.stdout=b'PASS native CUA background click confirmed by the target window'
+            native.test_window(self.root)
+            self.assertEqual(proc.call_args.kwargs['env']['HIVE_TEST_ENVIRONMENT'],'interactive-fixture')
+
     def test_failed_install_keeps_current(self):
         native.save(self.root/'builds.json',dict(current='build-old'))
         with patch.object(native.shutil,'which',side_effect=lambda name:name), \

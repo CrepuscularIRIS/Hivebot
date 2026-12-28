@@ -7,11 +7,15 @@ import assert from 'node:assert/strict'
 import { CuaDriver } from '@trycua/cua-driver'
 
 assert.equal(process.platform, 'win32')
-assert.equal(process.env.GITHUB_ACTIONS, 'true')
-assert.equal(process.env.HIVE_TEST_ENVIRONMENT, 'github-hosted')
+const local=process.env.HIVE_TEST_ENVIRONMENT==='interactive-fixture'
+if(local)assert.ok(process.env.HIVE_TEST_CHILD)
+else {
+  assert.equal(process.env.GITHUB_ACTIONS, 'true')
+  assert.equal(process.env.HIVE_TEST_ENVIRONMENT, 'github-hosted')
+}
 const driver = CuaDriver.create(undefined)
-const child = spawn('powershell.exe', ['-NoProfile','-NonInteractive','-STA','-File',
-  fileURLToPath(new URL('window-fixture.ps1', import.meta.url))], { stdio: ['ignore','pipe','inherit'] })
+const child = spawn(process.env.SystemRoot+'/System32/WindowsPowerShell/v1.0/powershell.exe', ['-NoProfile','-NonInteractive','-STA','-File',
+  local ? process.env.HIVE_TEST_CHILD : fileURLToPath(new URL('window-fixture.ps1', import.meta.url))], { stdio: ['ignore','pipe','inherit'] })
 const lines = createInterface({ input: child.stdout })
 const iter = lines[Symbol.asyncIterator]()
 const next = async () => {

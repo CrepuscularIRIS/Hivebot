@@ -5,3 +5,4 @@ PASS concurrent member browsers retained separate local storage on one test orig
 PASS private Xvfb pair, temporary HOME, no login bus or audio server
 PASS connected to isolated Electron
 PASS selected display, cancelled picker, marked crop, reselection, unsent draft with control off
+PASS clipboard read, camera and microphone permission denied for both member origins

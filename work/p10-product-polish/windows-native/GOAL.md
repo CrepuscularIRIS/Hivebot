@@ -10,8 +10,8 @@
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [五路本地回放](pstack/isolated.txt)，未实调 |
-| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，自动学习待验 |
-| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | 已接原生入口，未验音频 |
+| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，自动学习有宿主单测，真实项目待验 |
+| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | 群目录选择与撤销回放通过，独立系统桌面待做 |
@@ -19,9 +19,9 @@
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | 隔离桌面通过，Windows 待验 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)通过，Windows 待验 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 隔离单屏和多屏选择单测通过，物理多屏待验 |
-| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，独立子代理待验 |
-| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 待做 |
-| P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除通过，语音待验 |
+| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，子代理状态有宿主单测 |
+| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 原生市场与授权、停用插件补丁更新和失败回退有单测，外部插件待验 |
+| P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | 原生通知单测与减少动效回放通过，系统通知待验 |
 
 ## 成员电脑
@@ -57,3 +57,19 @@ Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复�
 
 - [版本恢复](pages/page.png) · [会议摘要](pages/meeting.png) · [实测](pages/replay.txt)。按成员电脑的隔离方法运行 pages_smoke.py。临时团队里的脚本模型实际调用 save_page 创建文档，用户修订后回读。另测旧版本写入拒绝、恢复成新版本、分享与撤销后 404、日程创建、文本摘录和删除。没有访问外部用户或开启麦克风。
 - 复用 Rakazo 适配层的本地 Pages SQLite 与会话绑定，用户新建的独立文档不向 Bot 自动开放。此版支持文本协作，不执行 JSX。会议按本地时间排期，转写依赖原生语音服务，摘要仅摘录原文。
+
+## 音频、插件和宿主回归
+
+- [语音面板](calls/speech.png) · [音频回放](calls/audio.txt)。依上文隔离环境运行 voice_smoke.py。拒绝物理麦克风，Web Audio 信号经真实录音、停顿检测和 WAV 编码，替换 ASR 并经本地模型回答，拦截系统朗读请求，验证打断、恢复和挂断后轨道释放。会议另测先同意再听写。未核对真人语音识别和扬声器输出。
+- [DS Bot 0.4.15 测试摘录](activity/host-suite.txt)。Linux 临时源码树应用 renderer.apply 和已安装的 pstack.stage 宿主改动，在 ds-bot 下安装 dev/harness 锁定依赖。使用临时 HOME、断网、Node 24 和不预装 /usr/bin/npx 的测试环境，执行下列命令。791 通过，Finder 图标一项限 macOS 跳过。第一次直接跑缺少 testkit、jsdom，且测试假设 /usr/bin 无 npx，本次按项目 harness 方式重跑。自动记忆复核、重试与恢复、子代理状态、插件授权与回退均为单测。
+- Hivebot 的自动补丁只在用户明确选择时调用原有插件更新事务，针对未启用的普通 DSH 包，同系列补丁且不自动启用。策略测试覆盖版本变更、启用竞态和离线拒绝。没有安装实际第三方插件或授权外部账号。
+- C 测试窗口和 D 的区别见[自动安装与验证](START-HERE.md#computer-use)。Python 单测检查取消不启动驱动、没有目标确认时拒绝通过。
+
+```bash
+# DS Bot 临时测试树，ds-bot/ 下
+npm run harness
+DSH_HARNESS="$PWD/dev/harness" node --import ./test/harness-resolve.mjs --test --test-force-exit --test-timeout=120000 --test-concurrency=3 test/memory*.test.js test/computer*.test.js test/*plugin*.test.js test/*agent-activity*.test.js
+# Hivebot 仓库根目录
+node --test integrations/windows-native/*.test.mjs integrations/windows-native/*.test.cjs integrations/rakazo/pstack-policy.test.mjs
+python -IB integrations/windows-native/native_test.py
+```

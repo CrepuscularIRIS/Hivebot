@@ -7,6 +7,11 @@ from playwright.sync_api import expect
 
 class Pages(Fixture):
     def do_GET(self):
+        if self.path.startswith('/grant/'):
+            self.server.scenario.grants.add(self.path)
+            self.send_response(204)
+            self.end_headers()
+            return
         if self.path.startswith('/check/'):
             self.server.scenario.checked.add(self.path)
             self.send_response(204)
@@ -18,6 +23,8 @@ class Pages(Fixture):
         tab=self.path[1:]
         body="""<html><title>Fixture</title><body style="margin:48px;font:24px system-ui">
         <p>Local workspace</p><h1>BOT</h1><script>
+        for(const name of ['clipboard-read','microphone','camera'])
+          navigator.permissions.query({name}).then(x=>fetch('/grant/BOT/'+name+'/'+x.state))
         const previous=localStorage.getItem("owner")
         localStorage.setItem("owner","BOT")
         setInterval(()=>fetch('/check/BOT/'+previous+'/'+localStorage.getItem("owner")),500)
@@ -30,6 +37,7 @@ class Pages(Fixture):
 class Workspace(Team):
     def prepare(self,home,env):
         self.checked=set()
+        self.grants=set()
         self.folder=home/'workspace/Shared test'
         self.folder.mkdir()
         super().prepare(home,env)
@@ -88,6 +96,10 @@ class Workspace(Team):
             if len(self.checked)>=2:break
             p.wait_for_timeout(150)
         assert self.checked=={'/check/Lead/null/Lead','/check/Tester/null/Tester'},self.checked
+        expected={'/grant/'+tab+'/'+permission+'/denied' for tab in ['Lead','Tester']
+                  for permission in ['clipboard-read','camera','microphone']}
+        assert self.grants==expected,self.grants
+        print('PASS clipboard read, camera and microphone permission denied for both member origins',flush=True)
         assert not state()['computer']['enabled']
         p.screenshot(path=output/'isolated.png')
         print('PASS concurrent member browsers retained separate local storage on one test origin',flush=True)

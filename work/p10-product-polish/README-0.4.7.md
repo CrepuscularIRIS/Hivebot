@@ -1,0 +1,69 @@
+# 历史课程交付 · DS-Bot 0.4.7
+
+本页保存 2026 年 12 月的旧版安装步骤与计时记录，仅供复核。请从[当前首页](../../README.md)选择安装方式。
+
+<details>
+<summary>历史课程包，含已停用的 SuperAgent 路线。当前版请勿执行本节安装命令。</summary>
+
+**给第一次来的人：Hivebot 是什么、装了能干什么。** Hivebot 是给开源桌面应用 [DS-Bot](https://github.com/Fei-Craft/DS-Bot) 配上的一套东西：一条命令把 DS-Bot 配好、接到你自己的模型网关上（安装器）；一个跟在它的助手 Chief 身后记账、不插话的插件（DSH SuperAgent）；还有几条命令告诉你装没装对、模型通不通（健康检查）。装好以后你跟 Chief 说要做什么，它把活派给 Bot、把结果报回来——建 Bot、建群、@Chief 派活、在团队工作区拿到文件，这些是 DS-Bot 本来的能力。
+
+**想装**：照下面「一键开始」做，卡住了看[逐步教程](../../scripts/dsbot-provision/README.md)。2026-12-10 让一个没见过这个项目的人只照文档走了一遍：从开始做算起（clone 和下载都在内），装好并验证大约 15 分钟，再走一遍主路径约 3 分钟。
+
+下面几段是技术上的说法。DS-Bot AppImage + DSH SuperAgent 双插件产品形态。内部代号 pbots。
+
+```
+┌────────────────────────── Hivebot ──────────────────────────┐
+│  app/superagent            DSH SuperAgent 插件（watch 记账）
+│  scripts/dsbot-provision/  安装器（provision.sh / uninstall.sh）
+│  scripts/                  健康检查 / 验收回归 / Windows 增强包
+└──────────────────────────────────────────────────────────────┘
+```
+
+基底：[DS-Bot](https://github.com/Fei-Craft/DS-Bot)（独立 Electron AppImage，自带 pinned DSH）。
+SuperAgent 作为 dsh 插件与其同 profile 共存：Chief 仍是 DS-Bot 原生主 bot，多 bot 编排由 ds-bot 原生 TEAM_TOOLS 提供；SuperAgent 盯住 Chief 会话（masterId 自动发现）做 watch 记账——只记账，不替 Chief 派活，不往 Chief 的对话里插话。
+
+## 一键开始（Linux 桌面）
+
+```sh
+git clone https://github.com/CrepuscularIRIS/Hivebot && cd Hivebot
+APPIMAGE="$HOME/DS-Bot-0.4.7-linux-x86_64.AppImage"   # 换成你的 AppImage 路径，记得 chmod +x；下载地址与 sha256 见教程
+bash scripts/dsbot-provision/auto-update.sh off   # ⓪ 关掉 DS-Bot 的自动更新（否则它第一次退出时会把 AppImage 换成没验证过的版本，第 ③ 步的文件就没了）
+"$APPIMAGE"                    # ① 首启一次（弹出 Help improve DS Bot 就点 Continue），窗口出来后完全退出。没出窗口、终端报 libfuse.so.2 就是系统缺 FUSE：照教程排障表第一行解包，之后改用解包目录里的 AppRun 启动（再跑这一行还是同样的错）
+# ② key 交给 DS-Bot 的办法见 scripts/dsbot-provision/README.md 第 2 步——最省事是在 DS-Bot 的 Settings → Models → LiteLLM (local) 里粘进去（第 ④ 步启动后做）
+scripts/dsbot-provision/provision.sh "$HOME" --appimage "$APPIMAGE"   # ③ 安装
+"$APPIMAGE"                    # ④ 启动，给 Chief 选「glm-5.3-flash · LiteLLM (local)」
+DSBOT_HOME="$HOME" scripts/health-check.sh            # ⑤ 期望末行 RESULT: SuperAgent 就绪（绑定一致性未核对）
+scripts/model-check.sh                               # ⑥ 没回话时用它分清：网关停 / key 不对 / 没有这个模型
+# 装完、验证完，再照教程第 5b 步走一遍主路径（建成员 → 建群 → @Chief 派活 → 拿到结果）
+```
+
+需要：Linux x64、DS-Bot 0.4.7 AppImage（0.3.8 也实证过）、一个 OpenAI 兼容网关及其 key（默认 `http://127.0.0.1:4001/v1` + `glm-5.3-flash`）、能访问 npm registry。用 `--appimage` 不用另装 Node / pnpm。② 做漏了（DS-Bot 还不知道 key），首屏就没有模型按钮。
+
+逐步教程与排障：`scripts/dsbot-provision/README.md`。Windows：`scripts/win-package/README.md`（增强包按 DS-Bot 0.4.7 制作：`setup.bat` 一键，`uninstall.ps1` 撤销；Windows 真机实测还没做，目前只在 Linux 上等价验证）。
+
+## 结构速览
+
+| 目录 | 内容 |
+|---|---|
+| `app/superagent/src/` | Runtime（master 发现/重绑/锁自愈）、engine（eval→decide→ticket）、executor（worker 会话） |
+| `scripts/dsbot-provision/` | `provision.sh` 安装（模板化 patch yml + 插件安装 + bundle 注册）、`uninstall.sh` 撤销，失败可安全重试 |
+| `scripts/fresh-boot.sh` | 干净 home 回归（A1 引擎→A1.5 预配置→A1.6 升级→A2 Chief→A5 权限→A3 kickoff→A4 编排） |
+| `scripts/health-check.sh` | 健康读数（引擎/web/Chief/orchestrator；桌面安装走到编排面） |
+| `scripts/model-check.sh` | 模型链路自检：一条命令分清网关停、key 不对、网关上没有这个模型 |
+| `scripts/win-package/` | Windows 增强包（官方安装器 + SuperAgent overlay，`setup.bat` 一键） |
+| `work/integration-rebuild/` | 状态汇总（STATUS-2026-11-20.md）、试跑记录、功能对照 |
+
+## 文档
+
+- 安装教程（Linux 桌面）：`scripts/dsbot-provision/README.md`
+- Windows：`scripts/win-package/README.md`
+- 更新说明：`docs-public/RELEASE-NOTES.md`
+- 配置指南：`docs/CONFIG-GUIDE.md`
+- 公开 README（发布树）：`docs-public/README.md`
+
+给维护者（内部资料：打磨计划、验收标准和证据；不看也能装用）：
+
+- 当前状态与证据：`work/integration-rebuild/STATUS-2026-11-20.md`
+- 打磨计划、验收标准与证据：`work/p10-product-polish/PLAN.md`
+
+</details>

@@ -3972,3 +3972,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · 独立桌面与团队工作区
 - 对照 Rakazo PRODUCT.md，复用 Hive Desk 输入协议，原生用户可选 WSL2 运行本地离线桌面。每成员独立进程、HOME、屏幕、剪贴板，群成员仅共享 /work。增加 V 双桌面测试和逐步教程，保留默认 Windows CU。修正初版接入时两个 React 子项复用 key 导致预览入口重复的问题。
 - [隔离回放](p10-product-polish/windows-native/activity/desks.txt)使用 76 文件 ZIP。临时 Linux 环境中双桌面自检 3 遍、群与私有互切、实际剪贴板和写入冲突、重开恢复，以及真实 DSH 逐次审批均通过。24 项 Node 与 8 项 Python 测试通过。Windows 11 → WSL2 启动和在线身份共享未验。
+
+2026-12-28 · PR #168 · 原生预览与指点的媒体测试
+- 新增仅在一次性环境运行的[窗口媒体验证](p10-product-polish/windows-native/media/README.md)。同版本 Linux Electron 实测取消后无流、视频从红变蓝、全屏进出、停止轨道和单屏裁剪。测试替身只选择菜单项。屏幕数据留在内存，Windows 由独立托管作业验证。

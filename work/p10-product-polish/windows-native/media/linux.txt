@@ -1,0 +1,5 @@
+PASS real window picker cancellation produced no stream
+PASS video only, first red then blue from a separate live window
+PASS full screen, exit and video track ended
+PASS display cancel, wrong sender refused, actual 1320x860 source, bottom-right crop bounded
+PASS Electron 44.7.0 linux

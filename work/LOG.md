@@ -3919,3 +3919,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #166](https://github.com/CrepuscularIRIS/Hivebot/pull/166) 增加[Windows 原生试用入口](p10-product-polish/windows-native/START-HERE.md)。Windows Server 2025 x64 解压安装、自检共 27 分 52 秒。隔离原生 Electron 实点聊天、动态、电脑及原版权限页，空团队操控关闭。[截图、失败记录与复验命令](p10-product-polish/windows-native/README.md)。保留原生 DSH 0.2.2-rc.5、原版程序与 WSL2 入口。接入已有团队需本人确认路径，五模型仅验证合成配置。Windows 11 真机、实际操控与真实团队留待签收，其他开发继续暂停。
 
 2026-12-28 · [Windows Native P0/P1](p10-product-polish/windows-native/GOAL.md) 第一轮。成员电脑、手动窗口预览和原生语音入口接入。实测发现 Electron 请求来源带尾斜杠，修复同源判断后在双 Xvfb 验证取消、实时变色及结束轨道。Node 4 项、Python 3 项通过。Windows 后台点击和端到端派工分开复验。
+
+### 2026-12-28 · #168 · Windows 驱动、审批与来电
+[测试记录与截图](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。Windows Server 2025 专用窗口回报点击。隔离 Linux 空团队通过真实 DSH 工具审批和接管、应用内来电回放。模型为本地脚本，未验真实音频和 Windows 11。

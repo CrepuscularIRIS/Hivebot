@@ -54,7 +54,7 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs
+          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/call-state.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
@@ -72,6 +72,12 @@ jobs:
       - run: 'python -m pip install --only-binary=:all: playwright==1.62.0'
       - name: Exercise empty native desktop without model keys or Computer Use access
         run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots
+      - name: Exercise direct question calls with microphone denied
+        run: python -X utf8 -IB integrations/windows-native/team_smoke.py native-shots
+      - name: Exercise DS Bot consent, driver and handback with a dedicated test window
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: python -X utf8 -IB integrations/windows-native/control_smoke.py native-shots
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

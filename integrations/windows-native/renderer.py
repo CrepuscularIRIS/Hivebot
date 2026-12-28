@@ -21,7 +21,14 @@ def apply(source):
         'Windows · 操控权限由 DS Bot 管理'))"""))
 
     here = Path(__file__).parent
-    shutil.copy(here / 'native-panel.js', client)
+    for name in ['native-panel.js','native-calls.js','call-state.mjs']:
+        shutil.copy(here / name, client)
+    change(source / 'app/ui/src/overlays-lazy.js',
+           ("import { createPortal }", """import { Incoming } from '../../../ds-bot/src/client/native-calls.js'
+import { createPortal }"""),
+           ("    ui.voice ? h(OverlayBoundary, {", """    h(OverlayBoundary, { key: 'hive:calls', name: 'incoming', notify: false },
+      h(Incoming, { roster, actions, voice: ui.voice })),
+    ui.voice ? h(OverlayBoundary, {"""))
     marker = 'export const SIDEBAR_CSS = `'
     change(client / 'sidebar.js', (marker, marker + (here / 'native-panel.css').read_text()))
     shell = source / 'app/src'

@@ -18,3 +18,16 @@
 .hv-provider:before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:currentColor;margin-right:6px}
 .hv-provider[data-ready=true]:before{background:#26a571}
 @media(prefers-reduced-motion:reduce){.hv-member-open{transition:none}}
+.hv-call-config{display:grid;gap:5px;font-size:12px;padding:3px 6px}
+.hv-call-config label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.hv-call-config small,.hv-ring small{font-size:12px;color:var(--bt-ink-2)}
+.hv-call-config details button{display:block;margin:5px 0}
+.hv-call-config summary{cursor:pointer}
+.hv-ring{position:fixed;z-index:1500;top:48px;right:18px;width:min(322px,calc(100vw - 36px));box-sizing:border-box;
+ background:var(--bt-main);border:1px solid var(--bt-line);box-shadow:0 10px 44px #1113;border-radius:20px;padding:18px;color:var(--bt-ink);overflow-wrap:anywhere}
+.hv-ring strong{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.hv-ring p{margin:9px 0;font-size:14px;max-height:24vh;overflow:auto}
+.hv-ring div{display:flex;gap:9px;margin-top:16px}
+.hv-ring button{flex:1}
+.hv-ring button[data-call=answer]{background:var(--bt-accent);color:white}
+@media(prefers-reduced-motion:no-preference){.hv-ring{animation:hv-ring-in .24s ease-out}@keyframes hv-ring-in{from{transform:translateY(-12px);opacity:0}}}

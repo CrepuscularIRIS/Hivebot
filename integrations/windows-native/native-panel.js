@@ -1,3 +1,4 @@
+import { CallSwitch } from './native-calls.js'
 import { createElement as h, useState, useEffect, useRef } from 'react'
 import { language, t } from './i18n.js'
 import { MonitorIcon, ChevronRightIcon, WaveIcon } from './icons.js'
@@ -18,7 +19,8 @@ export function MemberComputer({ roster, actions, bot }) {
     () => { actions.setLeftDrawer?.(false); actions.showDetails(selected.id, 'computer') },
     { className: 'hv-member-open', 'data-hive-open': 'computer' }),
     button([h(WaveIcon, { key: 'wave' }), l('Voice chat', '语音通话')],
-      () => actions.openVoice(currentPart(selected)), { 'data-hive-open': 'voice' }))
+      () => actions.openVoice(currentPart(selected)), { 'data-hive-open': 'voice' }),
+    h(CallSwitch, {bot:selected, actions}))
 }
 
 function WindowPreview() {

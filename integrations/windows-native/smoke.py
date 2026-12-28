@@ -9,7 +9,7 @@ import time
 
 from playwright.sync_api import sync_playwright, expect
 
-def run(exe, app, output):
+def run(exe, app, output, scenario=None):
     output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='Hive Native ') as folder, sync_playwright() as pw:
         home = Path(folder)
@@ -30,6 +30,8 @@ def run(exe, app, output):
             env = desktop_env(home/'data',home/'workspace',shell)
             env['ELECTRON_ENABLE_LOGGING']='1'
             env['ELECTRON_LOG_FILE']=str(home/'electron.log')
+        if scenario:
+            scenario.prepare(home,env)
         # As in upstream scripts/shot.mjs, pass the test port explicitly.
         # Electron may select Chromium's port file directory before app.setPath.
         with socket.socket() as reservation:
@@ -66,6 +68,8 @@ def run(exe, app, output):
                 page.context.new_cdp_session(page).send('Emulation.setDeviceMetricsOverride',
                     dict(width=1280,height=800,deviceScaleFactor=1,mobile=False))
             expect(page.locator('[data-hive-native=windows]')).to_be_visible()
+            if scenario:
+                return scenario.check(page,cdp,output)
             for pane,selector in [('chats','.bt-side .bt-list:not(.hv-activity)'),('activity','.hv-activity'),
                                   ('local','.hv-desk [data-hive-device=win32]')]:
                 tab = page.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane='+pane+']')

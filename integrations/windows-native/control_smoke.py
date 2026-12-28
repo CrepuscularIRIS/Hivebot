@@ -1,0 +1,161 @@
+"""Real DS Bot + DSH approval and driver path against this process's own test child."""
+import os
+import sys
+from pathlib import Path
+import subprocess
+import json
+import time
+from threading import Thread
+import queue
+from playwright.sync_api import expect
+sys.path.insert(0,str(Path(__file__).parent))
+from team_smoke import Team, execute, api
+
+class Control(Team):
+    def __init__(self,target,child,events):
+        self.target=target
+        self.child=child
+        self.events=events
+        self.sequence=[]
+        self.completed=[]
+        self.seen_images=0
+
+    def reply(self,req):
+        if not req.get('tools') or not self.sequence:return None
+        assert self.child.poll() is None
+        history=json.dumps(req['messages'])
+        if self.prompt not in history:return None
+        last=req['messages'][-1]
+        content=last.get('content')
+        if last.get('role')=='user' and isinstance(content,list) and any(x.get('type')=='image_url' for x in content):
+            self.seen_images+=1
+        if last.get('role')=='tool':
+            # Only diagnostics for our synthetic process, no window lists or image data.
+            result=str(content).lower()
+            if sys.platform=="linux":print("Xvfb fixture reply",result[:170],flush=True)
+            if 'did not allow' in result: print('PASS tool reported user denial',flush=True)
+            if 'unknown' in result: print('Tool result contained unknown target',flush=True)
+        step=self.sequence.pop(0)
+        if step=='done':
+            self.completed.append(self.prompt)
+            return None
+        name='cua_driver_native__'+step
+        assert name in {t['function']['name'] for t in req['tools']}, name
+        print('MODEL',step,flush=True)
+        if step=='list_windows':return name,dict(pid=self.child.pid)
+        if step=='get_window_state':return name,dict(self.target,include_screenshot=True)
+        assert step=='click' and sys.platform=='win32' and self.seen_images
+        return name,dict(self.target,x=152,y=95,delivery_mode='background')
+
+    def exercise(self,p,cdp,output):
+        def state():return api(p,'state',since=0)
+        lead=state()['bots'][0]['id']
+        api(p,'update-bot',id=lead,model='litellm/ui-replay')
+        p.wait_for_timeout(900)
+        api(p,'create-bot',name='Desktop',role='Test fixture',model='litellm/ui-replay',greet=False)
+        p.wait_for_timeout(1000)
+        desktop=next(b['id'] for b in state()['bots'] if b['name']=='Desktop')
+        btn=p.locator('.hv-computer')
+        expect(btn).to_contain_text('Off')
+        btn.click()
+        toggle=p.get_by_label('Let Bots use the computer',exact=True).first
+        toggle.click()
+        expect(btn).to_contain_text('Ready', timeout=18000)
+        assert state()['computer']['provider']['name']=='cua-driver-native'
+        p.keyboard.press('Escape')
+        p.wait_for_timeout(500)
+        def send(prompt,*steps):
+            self.prompt=prompt
+            self.sequence=['list_windows','get_window_state',*steps,'done']
+            entry=p.locator('.dsb-composer textarea')
+            entry.fill(prompt)
+            entry.press('Enter')
+        def wait():
+            for _ in range(220):
+                if self.prompt in self.completed:break
+                p.wait_for_timeout(100)
+            assert self.prompt in self.completed, self.sequence
+            p.locator('.bt-typing').first.wait_for(state='hidden',timeout=12000)
+            p.wait_for_timeout(550)
+        send('Inspect the fixture for a denial.')
+        deny=p.get_by_text('Deny',exact=True).first
+        expect(deny).to_be_visible(timeout=18000)
+        p.screenshot(path=output/'denial.png')
+        deny.click()
+        wait()
+        assert self.seen_images==0 and self.events.empty()
+        print('PASS denial produced no screenshot and no click',flush=True)
+        # Deny is conversation-scoped. Keep Chief denied and use the separate
+        # Desktop member, still at the default background level, for approval.
+        p.locator('.bt-row').filter(has_text='Desktop').first.click()
+        expect(p.locator('.dsb-composer textarea')).to_have_attribute('placeholder','Message Desktop')
+        assert state()['computer']['bots'][desktop]['level']=='background'
+        send('Inspect the authorized fixture.',*(['click'] if sys.platform=='win32' else []))
+        once=p.get_by_text('This time',exact=True).first
+        expect(once).to_be_visible(timeout=18000)
+        once.click()
+        wait()
+        assert self.seen_images
+        if sys.platform=='win32':
+            assert self.events.get(timeout=5)=='FIXTURE_CLICKED'
+            print('PASS approved Windows Bot click received by fixture',flush=True)
+        assert not state()['computer']['bots'][desktop].get('apps')
+        print('PASS approved image with no permanent grant',flush=True)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        p.locator('[data-hive-open=computer]').click()
+        panel=p.locator('[data-hive-panel]')
+        expect(panel).to_have_attribute('data-hive-panel',desktop)
+        take=panel.get_by_text('Take over the computer',exact=True)
+        take.click()
+        back=panel.get_by_text('Hand back',exact=True)
+        expect(back).to_be_visible()
+        p.screenshot(path=output/'takeover.png')
+        back.click()
+        expect(take).to_be_visible()
+        panel.get_by_text('Permissions',exact=True).click()
+        toggle.click()
+        expect(btn).to_contain_text('Off')
+        assert not state()['computer']['enabled']
+        print('PASS selected Bot takeover, handback and global revocation',flush=True)
+
+def main():
+    manager=None
+    if sys.platform=='win32':
+        if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('HIVE_TEST_ENVIRONMENT')!='github-hosted':
+            raise RuntimeError('Windows control fixture requires a dedicated hosted runner')
+        command=['powershell.exe','-NoProfile','-NonInteractive','-STA','-File',str(Path(__file__).with_name('window-fixture.ps1'))]
+    else:
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'work/p10-product-polish/quiet-replay'))
+        from guard import verify
+        verify()
+        command=[sys.executable,'-IB','-c',"""import tkinter as tk,os
+win=tk.Tk()
+win.title('HivebotFixture')
+win.geometry('360x210+0+0')
+win.update()
+print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
+win.mainloop()"""]
+    events=queue.Queue()
+    child=subprocess.Popen(command,stdout=subprocess.PIPE,text=True)
+    Thread(target=lambda:[events.put(line.strip()) for line in child.stdout],daemon=True).start()
+    try:
+        _,pid,wid=events.get(timeout=15).split()
+        assert int(pid)==child.pid and int(wid)>0
+        if sys.platform=='linux':
+            import shutil
+            verify()
+            wid=subprocess.check_output(['xdotool','search','--onlyvisible','--name','^HivebotFixture$'],text=True).strip()
+            assert wid.isdigit()
+            subprocess.run(['xprop','-id',wid,'-f','_NET_WM_PID','32c','-set','_NET_WM_PID',pid],check=True)
+            wm=Path(shutil.which('fluxbox'))
+            manager=subprocess.Popen([wm],env=dict(os.environ,LD_LIBRARY_PATH=str(wm.parent.parent/'lib/x86_64-linux-gnu')),
+                stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
+        execute(Control(dict(pid=int(pid),window_id=int(wid)),child,events))
+    finally:
+        child.terminate()
+        child.wait(timeout=6)
+        if manager:
+            manager.terminate()
+            manager.wait(timeout=5)
+
+if __name__=='__main__':main()

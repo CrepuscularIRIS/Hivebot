@@ -6,13 +6,13 @@
 
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
-| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | 原生驱动探针待跑，Bot 工具链待验 |
+| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [Windows 测试窗确认点击](calls/windows-driver.txt)，Bot 在 Windows 待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [隔离桌面局部通过](#成员电脑) |
-| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | 沿用原生控制，待验 |
+| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | 待迁移派工增强 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | 已接原生入口，未验音频 |
-| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | 待做 |
+| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 待做 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | 待做 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 待做 |
@@ -30,3 +30,8 @@
 - 在固定版上运行 `integrations/windows-native/renderer.py` 的 apply 后执行 app 的 npm run build。隔离测试使用同版本 Linux Electron 临时副本，放入构建的 ui/dist 和修改的 src/main.mjs、src/native-view.mjs。需在 PATH 提供 Fluxbox、wish、xdotool、Playwright 和 Xvfb。
 - 执行 `bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/smoke.py /tmp/native-shots /path/to/isolated/dsbot --window-fixture`。在双 Xvfb 测试取消、重新选择、画面由红转蓝、结束后轨道关闭，另验麦克风拒绝时能打开并关闭语音界面。此测试没有 Windows 桌面、真实麦克风、模型或远程服务。
 - 在仓库根目录运行 `node --test integrations/windows-native/native-view.test.mjs integrations/windows-native/models.test.cjs` 和 `python -IB integrations/windows-native/native_test.py`。检查来源、手势、禁止声音与并发选择、窗口变更和权限隔离。
+
+## 主动来电和审批
+
+- [来电](calls/incoming.png) · [拒绝前](calls/denial.png) · [人工接管](calls/takeover.png)。在上述隔离桌面将 smoke.py 换为 team_smoke.py 或 control_smoke.py，去掉 --window-fixture。临时团队、脚本模型、实际 DS Bot 和 DSH。前者检验两次 ask_user、拒接后保留问题、接听进入语音、挂断和记录。后者验证 Chief 被拒后无图、另一成员获单次授权后取图、接管、交还、关闭，不在 Linux 测试点击。
+- Windows 驱动探针限定 GitHub 托管机自建的 WinForms 测试窗，确认目标接收点击。单独的驱动探针没有经过模型和授权界面。两种回放均未测试 Windows 11 用户机。

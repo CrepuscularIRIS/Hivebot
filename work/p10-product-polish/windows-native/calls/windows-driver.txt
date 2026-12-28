@@ -1,0 +1,5 @@
+eb1b4ac8f https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52335008953/job/161863462013
+2026-12-28T16:17:41.1340713Z Microsoft Windows Server 2025
+2026-12-28T16:17:41.1342801Z Image: windows-2025-vs2026
+2026-12-28T16:18:23.6977298Z PASS native CUA capture of the test window
+2026-12-28T16:18:23.7182183Z PASS native CUA background click confirmed by the target window

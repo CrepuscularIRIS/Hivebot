@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `b1a8d8f2e265ae7de9fc0384d77dd033d8cd407a39ea1c9f3c691db8f8b0d517`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `59e735c6b9f4e1464e6911094d0c8176b52a13164821ab85b070352ec2cbe84b`。
 
 ## 1　先安装并预览
 
@@ -56,3 +56,5 @@
 - **看不到独立 Hive Desk**　原生版操作对象是 Windows 本机。原生操控入口由 DS Bot 提供。只在了解范围后对指定成员授权，保留审批，测试后撤销。不需要为此开启全盘权限。
 - **回退**　退出应用，按 R 在最近两次成功安装之间切换。首次安装没有上一版时，直接打开原版 DS Bot.exe。回退程序不会撤销新消息。需要还原数据时使用自己的备份。
 - **卸载**　退出原生版，先备份想保留的预览内容，确认外部团队不在安装目录内。只移除解压目录以及 `%LOCALAPPDATA%\HivebotNative`。保留原版、原数据目录和工作区。
+
+应用内来电默认关闭。在「电脑」选中成员后开启来电，仅本窗口会话生效。该成员私聊中新的提问卡会响铃，30 秒后超时。拒接保留问题，接听打开 DS Bot 语音面板，均不会代答或授权。不拨电话号码。

@@ -29,8 +29,18 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
-      - run: python -X utf8 -IB integrations/windows-native/native.py install
-      - run: python -X utf8 -IB integrations/windows-native/native.py doctor
+      - name: Check installer, provider routing and isolation
+        run: |
+          python -X utf8 -IB integrations/windows-native/native_test.py
+          node --test integrations/windows-native/models.test.cjs
+          python -X utf8 -IB integrations/windows-native/package.py --check
+      - name: Install from the unpacked native ZIP
+        run: |
+          Expand-Archive -LiteralPath downloads/Hivebot-Windows-Native.zip -DestinationPath "$env:RUNNER_TEMP/Native Kit"
+          Set-Location "$env:RUNNER_TEMP/Native Kit"
+          python -X utf8 -IB integrations/windows-native/native.py install
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -X utf8 -IB integrations/windows-native/native.py doctor
       - run: 'python -m pip install --only-binary=:all: playwright==1.62.0'
       - name: Exercise empty native desktop without model keys or Computer Use access
         run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots

@@ -1,0 +1,31 @@
+"""Native source kit only. No upstream binary, team data or local configuration."""
+from hashlib import sha256
+from pathlib import Path
+import sys
+from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+
+ROOT = Path(__file__).resolve().parents[2]
+KIT = ROOT/'downloads/Hivebot-Windows-Native.zip'
+inputs = ['LICENSE','Hivebot-Native.cmd','integrations/windows-native/START-HERE.txt']
+inputs += ['integrations/windows-native/'+n for n in ('native.py','renderer.py','models.cjs')]
+inputs += ['integrations/rakazo/'+n for n in (
+    'build.py','hover-gaze.mjs','hive.js','rakazo.js','progress.mjs','local.js',
+    'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css')]
+files = {}
+for name in inputs:
+    source = ROOT/name
+    if source.resolve()!=source:
+        raise ValueError(name)
+    data = source.read_bytes().replace(b'\r\n',b'\n')
+    if source.suffix in ('.cmd','.txt'):
+        data = data.replace(b'\n',b'\r\n')
+    files['START-HERE.txt' if source.name=='START-HERE.txt' else name] = data
+
+if '--check' not in sys.argv:
+    with ZipFile(KIT,'w') as kit:
+        for name,data in sorted(files.items()):
+            kit.writestr(ZipInfo(name),data,compress_type=ZIP_DEFLATED,compresslevel=9)
+with ZipFile(KIT) as kit:
+    if sorted(files)!=sorted(kit.namelist()) or any(kit.read(k)!=v for k,v in files.items()):
+        sys.exit('Native kit out of date')
+print('PASS native kit',len(files),'files SHA256',sha256(KIT.read_bytes()).hexdigest())

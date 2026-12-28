@@ -39,8 +39,11 @@ def verify(app):
     for name, version in packages.items():
         if read(app/name/'package.json')['version'] != version:
             raise ValueError('Unexpected package: '+name)
-    if not (app/EXE).is_file():
-        raise ValueError('Electron is missing')
+    for file in (EXE, 'build/runtime/primary-runtime/runtime.json',
+                 'build/runtime/primary-runtime/dependencies/node/bin/node.exe',
+                 'build/runtime/office-skills/office/SKILL.md'):
+        if not (app/file).is_file():
+            raise ValueError('Native runtime incomplete. Run Install to repair.')
     dist = app/'ui/dist'
     entry, = re.findall(r'src="(?:\./|/)?(assets/index-[\w-]+\.js)"', (dist/'index.html').read_text('utf8'))
     bundle = (dist/entry).read_text('utf8')
@@ -85,6 +88,9 @@ def install(root):
         run(node,'node_modules/electron/install.js',cwd=app)
         print('[3/3] Building native desktop UI',flush=True)
         run(npm,'run','build',cwd=app)
+        # With an incomplete Office payload the upstream host would remove
+        # the existing team's generated Office overlay on startup.
+        run(npm,'run','runtime',cwd=app)
         release(root,candidate.name)
         manifest = root/'builds.json'
         previous = read(manifest)['current'] if manifest.exists() else None
@@ -172,7 +178,16 @@ def main():
     if action=='team':
         return select_team(root)
     if action=='doctor':
-        print('Team paths configured' if (root/'team.json').exists() else 'Preview only')
+        if not (root/'team.json').exists():
+            print('Preview only. Choose Use team to check existing model routes.')
+            return
+        cfg = read(root/'team.json')
+        paths = team_paths(cfg['dataDir'],cfg['workspace'])
+        profile = Path(paths['dataDir'])/'profiles/ds-bot/cordis.patch.yml'
+        result = subprocess.run([app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe',
+                                 HERE/'models.cjs',profile],cwd=app)
+        if result.returncode:
+            sys.exit('Review the profile. CHECK may also mean a custom provider or credential name.')
         return
     launch(root,app,action=='preview')
 

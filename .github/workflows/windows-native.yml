@@ -1,0 +1,42 @@
+name: Hivebot Native Windows
+on:
+  pull_request:
+    paths:
+      - 'integrations/windows-native/**'
+      - 'integrations/rakazo/**'
+      - 'Hivebot-Native.cmd'
+      - 'downloads/Hivebot-Windows-Native.zip'
+      - '.github/workflows/windows-native.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'integrations/windows-native/**'
+      - 'integrations/rakazo/**'
+      - 'Hivebot-Native.cmd'
+      - 'downloads/Hivebot-Windows-Native.zip'
+      - '.github/workflows/windows-native.yml'
+permissions:
+  contents: read
+jobs:
+  native:
+    runs-on: windows-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: python -X utf8 -IB integrations/windows-native/native.py install
+      - run: python -X utf8 -IB integrations/windows-native/native.py doctor
+      - run: python -m pip install --only-binary=:all: playwright==1.62.0
+      - name: Exercise empty native desktop without model keys or Computer Use access
+        run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: windows-native
+          path: native-shots/*.png
+          retention-days: 14

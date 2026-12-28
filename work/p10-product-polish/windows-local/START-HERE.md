@@ -1,4 +1,6 @@
-# 在 Windows 11 上运行 Hivebot 本地桌面
+# 在 Windows 11 上运行 Hivebot 本地桌面（WSL2）
+
+已有原生 DS Bot 或不使用 WSL，请看[原生 Windows 安装与配置](../windows-native/START-HERE.md)。
 
 **[下载 Windows 本地试用包](../../../downloads/Hivebot-Windows-Local.zip?raw=1)** · [验证记录与真机验收表](TEST.md) · [安装脚本](../../../integrations/windows/) · [回到首页](../../../README.md)
 

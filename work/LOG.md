@@ -3915,3 +3915,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · 根据项目方新的主线决定将开发版整体切为 [Local 4](p10-product-polish/local-4/README.md)。沿用 DS-Bot 和 DSH，更新公开版本清单、安装入口、Windows ZIP 和导航回归，Local 3 留作历史回退。隔离桌面点击三页，核对窄窗、头像列、眼睛与独立桌面。模拟 WSL 升级回退通过，真实 Windows 和外部签收待验。
 
 2026-12-27 · [PR #165](https://github.com/CrepuscularIRIS/Hivebot/pull/165) 仅处理 [Local 4 两项 P0](p10-product-polish/local4-p0/README.md)。Windows Server 合成窗口取图和错误句柄拒绝通过，Windows 11 新机仍受登录阻塞。安装前检查 ZIP 和沙箱 Node，拒绝跨供应商复用密钥。Linux 隔离桌面复核三栏、恢复与回退。真实五模型私聊全部收到回执，HY 有一次零输出。Pstack 群派工 420 秒完成四阶段五张卡，未放宽权限。实际账单和 Windows 整机未签收。[其余仅列 TODO](p10-product-polish/TODO.md)，本轮后暂停。
+
+2026-12-27 · [PR #166](https://github.com/CrepuscularIRIS/Hivebot/pull/166) 增加[Windows 原生试用入口](p10-product-polish/windows-native/START-HERE.md)。Windows Server 2025 x64 解压安装、自检共 27 分 52 秒。隔离原生 Electron 实点聊天、动态、电脑及原版权限页，空团队操控关闭。[截图、失败记录与复验命令](p10-product-polish/windows-native/README.md)。保留原生 DSH 0.2.2-rc.5、原版程序与 WSL2 入口。接入已有团队需本人确认路径，五模型仅验证合成配置。Windows 11 真机、实际操控与真实团队留待签收，其他开发继续暂停。

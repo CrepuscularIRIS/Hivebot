@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-27 · Windows Native 独立试用
+
+- [原生安装入口](work/p10-product-polish/windows-native/START-HERE.md)支持空白预览和显式接入已有 Windows DS Bot 0.4.15 团队。保留原版程序和 WSL2 入口。
+- [Windows Server 实测](work/p10-product-polish/windows-native/README.md)覆盖 ZIP 构建、三栏切换与原生权限页。沿用上游 DSH 0.2.2-rc.5，独立 Hive Desk 和 DSH 0.3 派工增强仍在 Linux 与 WSL2 版。
+
 ## 2026-12-27 · Local 4 主线
 
 - [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 的桌面与 Windows 套件成为默认安装源。Local 3 转入历史版本。完全退出，更新 main 后再运行 Install-Hivebot.cmd。[安装与回退](work/p10-product-polish/windows-local/START-HERE.md)

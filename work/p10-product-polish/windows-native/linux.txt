@@ -1,0 +1,23 @@
+PASS native kit 17 files SHA256 9a34c6858a66aaab134e1ef034167f68fa1ffebfe6458d57dbf93a9694e4abf1
+[1/3] Fetching DS Bot v0.4.15 from upstream
+...
+----------------------------------------------------------------------
+Ran 3 tests in 0.008s
+
+OK
+Preview profile. Choose Use team to connect your original data.
+✔ HY and DeepSeek may share Go, while MiniMax requires its own direct route and ref (1.920049ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 65.782659
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS original Computer Use permissions, default off, no Linux desktop button

@@ -1,0 +1,14 @@
+MATCH DeepSeek
+MATCH HY
+MATCH Kimi
+MATCH GLM
+MATCH M4
+Local profile only. No keys resolved, no provider requests.
+PASS synthetic profile complete
+MATCH DeepSeek
+MATCH HY
+MATCH Kimi
+MATCH GLM
+CHECK M4
+Local profile only. No keys resolved, no provider requests.
+PASS wrong MiniMax host rejected

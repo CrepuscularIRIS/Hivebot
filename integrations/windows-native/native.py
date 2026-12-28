@@ -1,0 +1,210 @@
+"""Windows x64 source installation. Only the renderer in a fresh checkout changes."""
+from pathlib import Path
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE))
+from renderer import REV, apply
+
+UPSTREAM = 'https://github.com/Fei-Craft/DS-Bot.git'
+EXE = 'node_modules/electron/dist/electron.exe'
+
+
+def read(file):
+    return json.loads(file.read_text(encoding='utf-8-sig'))
+
+
+def save(file, value):
+    file.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.NamedTemporaryFile(dir=file.parent, mode='w', encoding='utf8', delete=False) as tmp:
+        json.dump(value, tmp)
+    os.replace(tmp.name, file)
+
+
+def verify(app):
+    packages = {
+        '.': '0.4.15', 'node_modules/ds-bot': '0.4.15',
+        'node_modules/@deepseek-ai/dsh': '0.2.2-rc.5',
+        'node_modules/@deepseek-ai/dsh-experimental-computer-use-cua-driver-native': '0.2.2-rc.5',
+        'node_modules/@trycua/cua-driver-win32-x64-msvc': '0.28.0',
+        'node_modules/electron': '44.7.0',
+    }
+    for name, version in packages.items():
+        if read(app/name/'package.json')['version'] != version:
+            raise ValueError('Unexpected package: '+name)
+    for file in (EXE, 'build/runtime/primary-runtime/runtime.json',
+                 'build/runtime/primary-runtime/dependencies/node/bin/node.exe',
+                 'build/runtime/office-skills/office/SKILL.md'):
+        if not (app/file).is_file():
+            raise ValueError('Native runtime incomplete. Run Install to repair.')
+    dist = app/'ui/dist'
+    entry, = re.findall(r'src="(?:\./|/)?(assets/index-[\w-]+\.js)"', (dist/'index.html').read_text('utf8'))
+    bundle = (dist/entry).read_text('utf8')
+    for marker in ['data-hive-native','data-hive-nav','hv-activity','hv-desk','data-hive-device','hv-computer']:
+        if marker not in bundle:
+            raise ValueError('Missing native UI marker: '+marker)
+    print('PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5')
+
+
+def release(root, name):
+    if not re.fullmatch('build-[a-z0-9_]+', name):
+        raise ValueError('Invalid build name')
+    app = root/name/'app'
+    if app.resolve() != app.absolute():
+        raise ValueError('Expected local application directory')
+    verify(app)
+    return app
+
+
+def install(root):
+    git, node, npm = (shutil.which(x) for x in ('git.exe','node.exe','npm.cmd'))
+    if not (git and node and npm):
+        raise ValueError('Install Git for Windows and Node.js 24 x64 with npm first.')
+    if subprocess.check_output([node,'-p','process.arch+":"+process.versions.node.split(".")[0]'],text=True).strip()!='x64:24':
+        raise ValueError('Use Node.js 24 x64.')
+    root.mkdir(parents=True,exist_ok=True)
+    candidate = Path(tempfile.mkdtemp(dir=root,prefix='build-'))
+    app = candidate/'app'
+    def run(*command, cwd=candidate):
+        subprocess.run(command,cwd=cwd,check=True)
+    try:
+        print('[1/3] Fetching DS Bot v0.4.15 from upstream',flush=True)
+        run(git,'init','-q')
+        run(git,'-c','core.longpaths=true','fetch','--depth=1',UPSTREAM,'refs/tags/v0.4.15')
+        commit = subprocess.check_output([git,'rev-parse','FETCH_HEAD^{commit}'],cwd=candidate,text=True)
+        if commit.strip()!=REV:
+            raise ValueError('Unexpected DS Bot revision')
+        run(git,'-c','core.longpaths=true','-c','core.autocrlf=false','checkout','-q','--detach',REV)
+        apply(candidate)
+        print('[2/3] Installing pinned Windows dependencies',flush=True)
+        run(npm,'ci','--ignore-scripts','--include=dev','--include=optional','--no-audit','--no-fund',cwd=app)
+        run(node,'node_modules/electron/install.js',cwd=app)
+        # Upstream scripts/start.mjs prepares only its new Electron distribution.
+        # A Low label inherited at extraction can stop user32 / ffmpeg loading.
+        icacls = Path(os.environ['SystemRoot'])/'System32/icacls.exe'
+        if subprocess.run([icacls,app/EXE.rsplit('/',1)[0],'/setintegritylevel','Medium','/T','/Q'],
+                          stdout=subprocess.DEVNULL).returncode:
+            print('Warning: check inherited permissions on the new Electron distribution.')
+        print('[3/3] Building native desktop UI',flush=True)
+        run(npm,'run','build',cwd=app)
+        # With an incomplete Office payload the upstream host would remove
+        # the existing team's generated Office overlay on startup.
+        run(npm,'run','runtime',cwd=app)
+        release(root,candidate.name)
+        manifest = root/'builds.json'
+        previous = read(manifest)['current'] if manifest.exists() else None
+        save(manifest,dict(current=candidate.name,previous=previous))
+    except Exception:
+        shutil.rmtree(candidate,ignore_errors=True)
+        raise
+    print('Ready. Use Hivebot-Native.cmd to start or select an existing team.')
+
+
+def team_paths(data,workspace):
+    paths = [Path(v.strip().strip('"')) for v in [data, workspace]]
+    if not all(p.is_absolute() and p.is_dir() for p in paths):
+        raise ValueError('Select existing absolute data and workspace folders.')
+    home, work = (p.resolve() for p in paths)
+    if home==work or work in home.parents:
+        raise ValueError('The workspace must not contain the private data directory.')
+    if not (home/'bot/state.json').is_file() or not (home/'profiles/ds-bot').is_dir():
+        raise ValueError('Expected the DS Bot data directory containing bot/state.json and profiles/ds-bot.')
+    if (home/'bot/state.lock').exists():
+        raise ValueError('Quit DS Bot and Hivebot from the tray first. Do not delete the lock.')
+    return dict(dataDir=str(home),workspace=str(work))
+
+
+def select_team(root):
+    file = Path(os.environ['APPDATA'])/'DS Bot/locations.json'
+    saved = read(file) if file.is_file() else {}
+    data, work = saved.get('dataDir',''), saved.get('workspace','')
+    print('Use your existing DS Bot 0.4.15 team in place. Back it up first. Enter accepts the paths shown.')
+    data = input(f'Data directory [{data}]: ').strip() or data
+    work = input(f'Workspace [{work}]: ').strip() or work
+    chosen = team_paths(data,work)
+    print('DS Bot will read and write this team, including its existing permissions and local configuration.')
+    if input('Type USE to confirm: ').strip()!='USE':
+        return
+    save(root/'team.json',chosen)
+    print('Saved paths only. Choose Start to open your team.')
+
+
+def desktop_env(data,work,shell):
+    env = {k:v for k,v in os.environ.items() if not k.upper().startswith(
+        ('DS_BOT_', 'DSH_', 'HIVE_', 'ELECTRON_', 'TEAM_', 'NODE_'))
+        and not k.upper().endswith(('_API_KEY','_API_TOKEN'))}
+    env.update(DS_BOT_HOME=str(data), DS_BOT_WORKSPACE=str(work), DS_BOT_SHELL_DATA=str(shell),
+               DS_BOT_TELEMETRY_DISABLED='1', DSH_TELEMETRY_DISABLED='1')
+    return env
+
+
+def launch(root, app, preview=False):
+    profile = root/'team.json'
+    if preview or not profile.exists():
+        base = root/'preview'
+        data, work = base/'data', base/'workspace'
+        for path in [data,work]:
+            path.mkdir(parents=True,exist_ok=True)
+        print('Preview profile. Choose Use team to connect your original data.')
+    else:
+        cfg = read(profile)
+        chosen = team_paths(cfg['dataDir'],cfg['workspace'])
+        data, work = chosen['dataDir'],chosen['workspace']
+        base = root/'team'
+    shell = base/'shell'
+    shell.mkdir(parents=True,exist_ok=True)
+    env = desktop_env(data,work,shell)
+    subprocess.Popen([app/EXE,'.'],cwd=app,env=env,stdin=subprocess.DEVNULL,
+                     stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
+
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback'))
+    action = parser.parse_args().action
+    if sys.platform!='win32':
+        raise ValueError('This installer requires Windows x64. Run from Windows, outside WSL.')
+    root = (Path(os.environ['LOCALAPPDATA'])/'HivebotNative').resolve()
+    if action=='install':
+        return install(root)
+    file = root/'builds.json'
+    if not file.is_file():
+        raise ValueError('Run Install first.')
+    builds = read(file)
+    if action=='rollback':
+        if not builds.get('previous'):
+            raise ValueError('No previous native build. The original DS Bot application is unchanged.')
+        release(root,builds['previous'])
+        save(file,dict(current=builds['previous'],previous=builds['current']))
+        print('Rolled back the application only. Team data retained.')
+        return
+    app = release(root,builds['current'])
+    if action=='team':
+        return select_team(root)
+    if action=='doctor':
+        if not (root/'team.json').exists():
+            print('Preview only. Choose Use team to check existing model routes.')
+            return
+        cfg = read(root/'team.json')
+        paths = team_paths(cfg['dataDir'],cfg['workspace'])
+        profile = Path(paths['dataDir'])/'profiles/ds-bot/cordis.patch.yml'
+        result = subprocess.run([app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe',
+                                 HERE/'models.cjs',profile],cwd=app)
+        if result.returncode:
+            sys.exit('Review the profile. CHECK may also mean a custom provider or credential name.')
+        return
+    launch(root,app,action=='preview')
+
+
+if __name__=='__main__':
+    try:
+        main()
+    except (OSError,ValueError,KeyError,subprocess.CalledProcessError) as exc:
+        sys.exit('Hivebot Native: '+str(exc))

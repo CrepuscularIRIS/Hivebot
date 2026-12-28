@@ -2,7 +2,7 @@
 
 [Local 4 两项 P0 实测与限制](work/p10-product-polish/local4-p0/README.md) · [后续 TODO](work/p10-product-polish/TODO.md)
 
-Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5，已停用 SuperAgent。
+Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Linux 和 WSL2 的 Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5。Windows 原生试用版沿用同版 DS-Bot 自带的 DSH 0.2.2-rc.5。两者均已停用 SuperAgent。
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
@@ -11,15 +11,20 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 | 想做什么 | 从这里开始 |
 |---|---|
 | 先看效果 | [Linux 实录](work/p10-product-polish/local/style/preview.mp4) · [演示脚本](work/p10-product-polish/demo-local/mvp1-demo-script.md) |
-| 在 Windows 11 上试用 | [准备 WSL2、Ubuntu 24.04 和 WSLg](work/p10-product-polish/windows-local/START-HERE.md)，安装后选 **P** 预览，无需模型密钥。真实 Windows 首装仍待验。 |
+| 已有 Windows 版 DS Bot 或不装 WSL | [原生 Windows x64 教程](work/p10-product-polish/windows-native/START-HERE.md) |
+| 在 Windows 11 上使用 WSL2 | [准备 WSL2、Ubuntu 24.04 和 WSLg](work/p10-product-polish/windows-local/START-HERE.md)，安装后选 **P** 预览，无需模型密钥。真实 Windows 首装仍待验。 |
 | 在 Linux x64 上构建 | [准备固定版 DS-Bot 和安装环境](work/p10-product-polish/engine03/README.md#从-git-和自己的安装包构建) · [验收记录](work/p10-product-polish/comparison/TRIAGE.md) |
 | 使用自己的五模型团队 | [配置模型与回退](work/p10-product-polish/windows-local/START-HERE.md)。只填自己的凭据，不要把密钥发到聊天或提交到 Git。 |
 
 ## Windows 安装与更新
 
-**Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
+**原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。独立 Hive Desk 和 DSH 0.3 派工增强请使用下方 WSL 版。
 
-**主线为 Local 4。** Git 和 Windows ZIP 使用同一套桌面。原 Local 3（`0177dd25f`）仅作历史回退，旧 Demo 1 远程演示包不再作为安装入口。安装后打开「设置 → 关于 DS Bot → 更新」，核对 **Hivebot Local 4**。
+**Windows 11 WSL2 桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
+
+### 以下命令适用于 WSL2 版 Local 4
+
+Git 和 Hivebot-Windows-Local.zip 使用同一套 WSL2 桌面。原 Local 3（`0177dd25f`）仅作历史回退，旧 Demo 1 远程演示包不再作为安装入口。安装后打开「设置 → 关于 DS Bot → 更新」，核对 **Hivebot Local 4**。
 
 首次安装可在普通 PowerShell 中执行。请先按教程准备 WSL2、Ubuntu-24.04 和 WSLg。
 

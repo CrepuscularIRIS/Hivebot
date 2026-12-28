@@ -1,0 +1,9 @@
+Hivebot Native · Windows x64 · DS Bot 0.4.15 · DSH 0.2.2-rc.5
+本套件走原生 Windows，免 WSL。需 Git for Windows、Node.js 24 x64（含 npm）、Python 3.11+。在普通用户下运行，不要授予管理员权限。
+1. 完整解压至短路径，例如 D:\HiveNative。请勿解压到原版 DS Bot 程序或数据目录内。
+2. 双击 Hivebot-Native.cmd，按 I 联网从上游取固定源码并编译。成功后再双击按 P，以独立空白团队预览。初次构建需较多磁盘空间和网络流量。
+3. 看到左上 Hivebot、聊天、动态、电脑，点击 电脑 → 操控权限。仅预览时无需模型、无需打开操控开关。用托盘菜单完全退出。
+4. 接入已配好五模型的原生 DS Bot 0.4.15 时，先退出原版并备份整个数据目录及工作区。按 T，确认 Data directory 和 Workspace。前者含 bot\state.json、profiles\ds-bot，后者是原团队工作目录。核对后输入 USE。只保存路径，不复制凭据。
+5. 按 D 核对运行时、界面和五个预设模型的本地引用。MATCH 只表示配置匹配。按 S 启动，确认旧团队和模型仍在。两套应用不要同时使用同一数据目录。
+6. 按 I 更新，按 R 仅回退本入口的程序版本。想回原版，退出本程序再打开原 DS Bot.exe。不要删除团队数据。预览保存在 %LOCALAPPDATA%\HivebotNative\preview。
+本版使用原生权限页，未移植独立 Linux Hive Desk 和基于 DSH 0.3 的派工增强。安装器不会替你打开 External API 或电脑控制。

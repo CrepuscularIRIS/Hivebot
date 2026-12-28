@@ -3975,3 +3975,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · 原生预览与指点的媒体测试
 - 新增仅在一次性环境运行的[窗口媒体验证](p10-product-polish/windows-native/media/README.md)。同版本 Linux Electron 实测取消后无流、视频从红变蓝、全屏进出、停止轨道和单屏裁剪。测试替身只选择菜单项。屏幕数据留在内存，Windows 由独立托管作业验证。
+
+2026-12-28 · PR #168 · 原生 CU 缺包与恢复
+- [Windows 预览和裁剪](p10-product-polish/windows-native/media/README.md)实测通过。再用同一套件构建的 Linux 隔离副本验证[移出实验插件、恢复、撤权](p10-product-polish/windows-native/GOAL.md#cu-插件缺失和恢复)，两次均通过。加入 Windows 托管机故障回放，安装包本身不包含该用例。

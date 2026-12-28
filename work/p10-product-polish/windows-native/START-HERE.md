@@ -76,6 +76,8 @@
 
 **安装用 I，自检用 D，授权在应用内单独完成。** 两个操作都在普通 Windows x64 账户下进行。旧版安装器没有下述动态检查，请先换到新版套件。已安装本项目原生版的机器可先用新版 D 检查旧构建。
 
+[缺包时的成员面板](calls/cu-missing.png) · [恢复后的 Ready 状态](calls/cu-ready.png) · [隔离测试说明](GOAL.md#cu-插件缺失和恢复)。看到 Off 时先确认开关和成员权限，只有缺包或加载出错才需要排查安装。
+
 1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
 2. 等到 **Ready**，再选 **D**。应出现 `PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only`。这一步使用同一 Electron 加载实验插件和驱动并读取工具清单，不截屏、不移动鼠标、不调用模型。即使没有团队也能检查。后续模型 CHECK 与 CU 检查分开判断。
    - **可选验证 C**。在隔离的测试账户下退出应用，重新双击入口按 **C**。回车取消，输入 **TEST** 才会开始。程序调用当前构建附带的 Node 和 CUA 驱动，在本机打开独立的 Win32 测试窗，仅读取该测试窗并向它发送一次后台点击。不要手动点击测试窗。看到 `PASS CU test window confirmed one background click` 说明测试窗收到事件。无需模型、不会替 Bot 授权。测试窗使用本机 Python 标准库，不运行 PowerShell 脚本。请在已解锁的普通账户桌面使用。

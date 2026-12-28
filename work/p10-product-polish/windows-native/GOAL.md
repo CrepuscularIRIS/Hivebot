@@ -9,7 +9,7 @@
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
-| P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
+| P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测界面](pstack/windows-model-check.png)和[本地派工](pstack/isolated.txt)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
@@ -20,7 +20,7 @@
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 Linux 桌面同时复制粘贴和保存](activity/desks.txt)通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
-| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 隔离单屏和多屏选择单测通过，物理多屏待验 |
+| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，子代理状态有宿主单测 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 原生市场与授权、停用插件补丁更新和失败回退有单测，外部插件待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
@@ -44,6 +44,14 @@
 - 在固定版上运行 `integrations/windows-native/renderer.py` 的 apply 后执行 app 的 npm run build。隔离测试使用同版本 Linux Electron 临时副本，放入构建的 ui/dist 和修改的 src/main.mjs、src/native-view.mjs。需在 PATH 提供 Fluxbox、wish、xdotool、Playwright 和 Xvfb。
 - 执行 `bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/smoke.py /tmp/native-shots /path/to/isolated/dsbot --window-fixture`。在双 Xvfb 测试取消、重新选择、画面由红转蓝、结束后轨道关闭，另验麦克风拒绝时能打开并关闭语音界面。此测试没有 Windows 桌面、真实麦克风、模型或远程服务。
 - 在仓库根目录运行 `node --test integrations/windows-native/native-view.test.mjs integrations/windows-native/models.test.cjs` 和 `python -IB integrations/windows-native/native_test.py`。检查来源、手势、禁止声音与并发选择、窗口变更和权限隔离。
+
+## CU 插件缺失和恢复
+
+[缺包提示](calls/cu-missing.png) · [同版插件恢复后](calls/cu-ready.png) · [Linux 回放](calls/candidates.txt)
+
+Linux 隔离桌面，使用上面的临时宿主流程，在额外复制的一次性副本里移出应用 node_modules 下的 @deepseek-ai/dsh-experimental-computer-use-cua-driver-native 目录。将 smoke.py 换成 cu_availability_smoke.py，去掉 --window-fixture，在可执行文件路径后追加 missing。恢复该目录后以 ready 重跑。每次使用全新测试团队，开启开关，核对宿主状态与成员面板一致，最后关闭开关。未对真实工作目录做故障注入。
+
+Windows 仅在一次性 GitHub 托管机安装 ZIP 后自动执行同一用例，同时在缺包和恢复两种情况下分别调用 D 的驱动检测。用例将插件原样放回，未在故障中重新联网安装。使用者遇到缺包请用 **I** 重建，不要自行移动或拷贝依赖。
 
 ## 主动来电和审批
 

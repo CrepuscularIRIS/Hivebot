@@ -2,6 +2,7 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [应用内来电](work/p10-product-polish/windows-native/START-HERE.md#演示应用内来电)复用 DS Bot 提问卡。接听后可核对转写、改字、选择原选项或切到键盘。来电和原问题一一对应，挂断后丢弃迟到的转写。
 - [独立桌面](work/p10-product-polish/windows-native/ISOLATED.md)可选 WSL2 后端。V 检查两个临时屏幕、剪贴板和保存结果。Windows 原生操控继续使用 C。
 
 - [安装套件与排障](work/p10-product-polish/windows-native/START-HERE.md)加入 DSH 实验版 CU 的加载检查和可选测试窗口。保留基座与默认审批。先退出，使用新套件按 I 安装，D 检查加载，C 确认后台点击，R 回到前一程序构建。

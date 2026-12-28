@@ -94,3 +94,11 @@
 .hv-seat-ask{padding:10px 12px;background:color-mix(in srgb,currentColor 5%,transparent);border-radius:10px}
 .hv-seat-ask code{display:block;white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:isolate}
 .hv-seat [role=alert]{color:var(--danger,#c64539)}
+.hv-answer{display:grid;gap:8px;max-height:36vh;overflow:auto;box-sizing:border-box;text-align:left;width:min(410px,100%);padding:4px;overflow-wrap:anywhere}
+.hv-answer small{color:var(--bt-ink-2);font-size:12px;line-height:1.5}
+.hv-answer strong{font-size:15px}
+.bt-voice-stage:has(.hv-answer){width:100%;min-height:0;box-sizing:border-box;padding:16px;gap:7px}
+.bt-voice-stage:has(.hv-answer[data-call-review=true]) .bt-voice-orb{display:none}
+.bt-voice-stage:has(.hv-answer) .bt-voice-caption:empty,.bt-voice-stage:has(.hv-answer) .bt-voice-status:empty{display:none}
+.bt-voice-stage .hv-answer[data-call-review=true]{max-height:50vh}
+@media(max-height:620px){.bt-voice-stage:has(.hv-answer) .bt-voice-orb{display:none}}

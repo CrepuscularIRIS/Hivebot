@@ -3978,3 +3978,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · 原生 CU 缺包与恢复
 - [Windows 预览和裁剪](p10-product-polish/windows-native/media/README.md)实测通过。再用同一套件构建的 Linux 隔离副本验证[移出实验插件、恢复、撤权](p10-product-polish/windows-native/GOAL.md#cu-插件缺失和恢复)，两次均通过。加入 Windows 托管机故障回放，安装包本身不包含该用例。
+
+2026-12-28 · PR #168 · 来电中的原问题和后续语音
+- 接听后复用原提问卡，用户核对转写后手动提交。新增键盘模式，处理撤回、仅选项时不开麦、挂断后识别结果迟到等情况。第二轮沿用 DS Bot 普通语音模式。
+- [当前 ZIP 回放与截图](p10-product-polish/windows-native/GOAL.md#通话内回答提问)。从新套件重建 UI，双 Xvfb 临时团队验证提问编号、单次提交、第二句语音、未接与撤回。131 项 DS Bot 相关测试、24 项 Node 和 8 项 Python 检查通过。使用合成信号、模拟识别与朗读回调，Windows 11 真实音频待验。

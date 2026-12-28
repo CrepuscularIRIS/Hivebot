@@ -103,6 +103,10 @@ class Team:
         ring('final')
         p.locator('[data-call=answer]').click()
         expect(p.locator('.bt-voice-stage')).to_be_visible()
+        p.get_by_text('Use keyboard or options',exact=True).click()
+        p.locator('.hv-answer textarea').fill('This must stay unsent')
+        assert len(state()['questions'])==1
+        print('PASS keyboard fallback with microphone denied and no answer sent',flush=True)
         p.locator('.bt-voice-end').click()
         expect(p.locator('.bt-voice-stage')).to_have_count(0)
         expect(p.locator('.hv-ring')).to_have_count(0)

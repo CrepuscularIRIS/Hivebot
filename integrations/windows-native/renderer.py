@@ -31,6 +31,41 @@ import { createPortal }"""),
            ("    ui.voice ? h(OverlayBoundary, {", """    h(OverlayBoundary, { key: 'hive:calls', name: 'incoming', notify: false },
       h(Incoming, { roster, actions, voice: ui.voice })),
     ui.voice ? h(OverlayBoundary, {"""))
+    # Keep the original card identity across speech recognition and redraws.
+    change(client/'team-core/actions.js',
+           ('openVoice: (id) => { if (id) ui.set(state => ({ ...state, voice: id, menu: null })) },',
+            'openVoice: (id, hiveCall=null) => { if (id) ui.set(state => ({ ...state, voice: id, hiveCall, menu: null })) },'),
+           ('state.voice ? { ...state, voice: null }','state.voice ? { ...state, voice: null, hiveCall: null }'))
+    change(source/'app/ui/src/overlays-lazy.js',
+           ('key: ui.voice, sessionId: ui.voice,', 'key: ui.voice, sessionId: ui.voice, incoming: ui.hiveCall,'))
+    change(client/'questions.js', ('function QuestionView({','export function QuestionView({'))
+    change(client/'voice.js',
+           ("import { stripHeader }", """import { CallAnswer, useCallAnswer } from './native-calls.js'
+import { QuestionView } from './questions.js'
+import { stripHeader }"""),
+           ('function VoiceMode({ sessionId,', 'function VoiceMode({ incoming, sessionId,'),
+           ('  const submit = (text) => {', """  const call = useCallAnswer({ incoming, sessionId, roster, actions, phase, setPhase, turn,
+    waiting, reply, transcribeCtl, setHeard, setNote })
+  const submit = (text) => {
+    if (call.ref) {
+      setHeard(text.trim())
+      setPhase('review')
+      return
+    }"""),
+           ("const listen = phase === 'listening'", "const listen = phase === 'listening' && !call.review && !call.hold"),
+           ("setPhase(usable ? 'listening' : 'setup')",
+            "setPhase(prev => !incoming || prev === 'starting' ? (usable ? 'listening' : 'setup') : prev)"),
+           ("if (live) setPhase('setup')", "if (live) setPhase(prev => !incoming || prev === 'starting' ? 'setup' : prev)"),
+           ("if (phase === 'paused') { setPhase('listening'); return }",
+            "if (phase === 'paused') { setPhase(speech && !selectedSpeechProvider(catalog, { allowDeepseekAsr }) ? 'setup' : 'listening'); return }"),
+           ("    setHeard(text)\n    if (!final)", "    if (call.review || call.hold || phase !== 'listening') return\n    setHeard(text)\n    if (!final)"),
+           ("!speech && phase === 'listening' && dictation.listening", "!speech && listen && dictation.listening"),
+           ("const caption = phase === 'speaking' ? said : heard", "const caption = call.ref ? '' : phase === 'speaking' ? said : heard"),
+           ("phase === 'thinking' ? h(Shimmer", "call.review ? '' : phase === 'thinking' ? h(Shimmer"),
+           ("      openSetup ? h('button'", """      h(CallAnswer, {call, heard, QuestionView}),
+      !call.review && openSetup ? h('button'"""),
+           ("      h('button', {\n        type: 'button', className: 'bt-voice-btn',", """      !call.review && h('button', {
+        type: 'button', className: 'bt-voice-btn',"""))
     marker = 'export const SIDEBAR_CSS = `'
     change(client / 'sidebar.js', (marker, marker + (here / 'native-panel.css').read_text()))
     shell = source / 'app/src'

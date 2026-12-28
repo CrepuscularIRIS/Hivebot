@@ -99,14 +99,95 @@ export function Incoming({ roster, actions, voice }) {
     update(finish(data,answer?'accepted':'declined'))
     if (answer) {
       actions.openSession(bot.id)
-      actions.openVoice(call.part)
+      actions.openVoice(call.part,call.ref)
     }
   }
   return createPortal(h('aside',{className:'hv-ring',role:'region','aria-label':l('Incoming voice call','语音来电')},
     h('strong',{role:'status'},bot.name+' · '+l('Incoming voice call','语音来电')),
     h('p',null,String(q.question).slice(0,240)),
-    h('small',null,l('Answer opens voice chat with your microphone. The question remains yours to answer.',
-      '接听将使用麦克风打开语音聊天，不会自动回答或批准请求。')),
+    h('small',null,q.allowCustom === true ?
+      l('Answer uses your microphone. Review the transcript before sending.',
+        '接听会使用麦克风，识别后的文字由你确认再提交。') :
+      l('Answer to choose an option. Your microphone will stay off.',
+        '接听后可选择原问题的选项，不会打开麦克风。')),
     h('div',null,h('button',{type:'button',className:'bt-soft','data-call':'decline',onClick:()=>decide(false)},l('Decline','拒接')),
     h('button',{type:'button',className:'bt-soft','data-call':'answer',onClick:()=>decide(true)},l('Answer','接听')))),document.body)
+}
+
+// Host question IDs survive redraws and are checked again by answer-question.
+// Don't associate an in-flight recording with whichever card is newest.
+export function useCallAnswer({ incoming, sessionId, roster, actions, phase, setPhase, turn,
+  waiting, reply, transcribeCtl, setHeard, setNote }) {
+  const [ref, setRef] = useState(incoming)
+  const [pending, setPending] = useState(false)
+  const [manual, setManual] = useState(false)
+  const sending = useRef(false)
+  const current = roster.questions?.[sessionId]
+  const question = ref && roster.ready && !roster.readOnly && current?.id === ref ? current : null
+  const review = !!ref && (manual || !question || question.allowCustom !== true || phase === 'review')
+  // A keyboard/choices response never starts the next recording by itself.
+  const hold = !ref && manual
+  useEffect(() => {
+    if (!hold) return
+    if (phase === 'listening') setPhase('paused')
+    if (phase === 'paused' || phase === 'setup') setManual(false)
+  }, [hold,phase])
+
+  function typeInstead() {
+    turn.current++
+    transcribeCtl.current?.abort()
+    setManual(true)
+    setPhase('review')
+  }
+
+  useEffect(() => {
+    if (!ref || question || sending.current) return
+    turn.current++
+    transcribeCtl.current?.abort()
+    setHeard('')
+    setPhase('review')
+  }, [ref,question])
+
+  async function send({selected = [], custom = ''}) {
+    if (!question || sending.current || (custom && !question.allowCustom)) return
+    sending.current = true
+    if (question.allowCustom !== true) setManual(true)
+    setPending(true)
+    const own = ++turn.current
+    transcribeCtl.current?.abort()
+    waiting.current = reply.current.split('|')[0]
+    try {
+      await actions.answerQuestion(sessionId, ref, {selected, custom})
+      if (turn.current !== own) return
+      setRef(null)
+      setHeard(custom || selected.join(', '))
+      setPhase('thinking')
+    } catch {
+      if (turn.current !== own) return
+      waiting.current = null
+      setNote(l('Check the original question in chat before trying again.', '请先回到聊天核对问题状态，再决定是否重试。'))
+    } finally {
+      sending.current = false
+      setPending(false)
+    }
+  }
+  return {ref,question,review,pending,send,typeInstead,hold}
+}
+
+export function CallAnswer({ call, heard, QuestionView }) {
+  if (!call.ref) return null
+  const q = call.question
+  return h('div',{className:'hv-answer', 'data-call-review':call.review},
+    !q ? h('small',{role:'status'},call.pending ? l('Sending…','正在提交…') :
+      l('This question is no longer available. End the call to check the chat.','原问题已不可用，请挂断后查看聊天。')) :
+    call.review ? [
+      h('small',{key:'hint'},q.allowCustom ?
+        l('Review your answer before sending. End the call to leave it unanswered.', '请核对后提交。直接挂断可保留原问题。') :
+        l('Choose from the original options. The microphone is off.', '请从原问题的选项中选择，麦克风已关闭。')),
+      h(QuestionView, {key:q.id,question:q,busy:call.pending,onAnswer:call.send,
+        ownAnswer:q.allowCustom===true,initialOwn:q.allowCustom ? heard : '',inlineOwn:true,enterToSend:false})
+    ] : [h('strong',{key:'q'},q.question),h('small',{key:'tip'},
+      l('You can edit the transcript before sending.', '识别结束后可以修改，确认后才会提交。')),
+      h('button',{key:'type',type:'button',className:'bt-soft bt-soft-sm',onClick:call.typeInstead},
+        l('Use keyboard or options','用键盘或选项回答'))])
 }

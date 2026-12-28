@@ -13,8 +13,8 @@
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测界面](pstack/windows-model-check.png)和[本地派工](pstack/isolated.txt)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
-| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
-| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
+| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)通过，真实设备待验 |
+| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | [每成员一块离线 Linux 桌面](ISOLATED.md)，Windows 11 跨端启动待验 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 Linux 桌面同时复制粘贴和保存](activity/desks.txt)通过。原生 Windows 应用共用登录桌面 |
@@ -52,6 +52,14 @@
 Linux 隔离桌面，使用上面的临时宿主流程，在额外复制的一次性副本里移出应用 node_modules 下的 @deepseek-ai/dsh-experimental-computer-use-cua-driver-native 目录。将 smoke.py 换成 cu_availability_smoke.py，去掉 --window-fixture，在可执行文件路径后追加 missing。恢复该目录后以 ready 重跑。每次使用全新测试团队，开启开关，核对宿主状态与成员面板一致，最后关闭开关。未对真实工作目录做故障注入。
 
 Windows 仅在一次性 GitHub 托管机安装 ZIP 后自动执行同一用例，同时在缺包和恢复两种情况下分别调用 D 的驱动检测。用例将插件原样放回，未在故障中重新联网安装。使用者遇到缺包请用 **I** 重建，不要自行移动或拷贝依赖。
+
+## 通话内回答提问
+
+[如何演示](START-HERE.md#演示应用内来电) · [来电回答](calls/call-review.png) · [朗读阶段](calls/call-spoken.png) · [30 秒未接](calls/call-missed.png) · [回放结果](calls/conversation.txt)
+
+原有测试分别验证来电能进入语音，以及普通语音消息可请求朗读。DS Bot 0.4.15 中，普通消息使用 send，原问题的选项和自填答复使用 answer-question。此次将接听时的会话与问题编号传给语音面板，复用 QuestionView 和 answerQuestion。编辑后核对提交次数、原问题编号、模型收到的结构化答案和来电记录。提问与审批各走原生接口，来电不处理审批。此功能沿用停顿后整句识别和轮流说话，不提供双向同时开麦。
+
+按上文和下文隔离测试步骤，在解压的当前 ZIP 构建 UI 后，分别运行 team_smoke.py 和 voice_smoke.py。后者会实等 30 秒，收到原问题后改写转写，核对单次答复、下一轮正常发言、无麦克风选项、撤回、延迟识别后挂断和未接记录。Windows 工作流直接使用安装后的同一套件。两侧使用临时团队、脚本模型、模拟识别和系统朗读回调，不涉及个人设备、付费模型或真实声音。
 
 ## 主动来电和审批
 

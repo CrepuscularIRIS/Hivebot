@@ -92,3 +92,5 @@ python -IB integrations/windows-native/native_test.py
 - [同一团队 20 轮](pstack/continuous.txt)。将 project_smoke.py 换为 [same-team.py](same-team.py)，沿用 quiet-replay 启动器及相同两个入参。首轮确认自动复核已写入，再轮流分配给五个成员。20 个不同的 resultSeq，每轮检查成员和群记忆，末尾重启验证。此处使用合成服务，不是 Windows 11 真人验收。
 - [另一次快速连续发送](pstack/burst.txt)收回 20 条结果，未等到首轮偏好进入群记忆。该次测试服务只提交一次偏好，不会在复核中断后再次提议，不能从 20 条结果推断自动学习成功。
 - [复现](pstack/burst-recheck.txt)与[修复后复验](pstack/burst-fixed.txt)。同一脚本加 `--burst`，首轮不等待写入。未修复时服务允许再次提议，仍未见该偏好。0.4.15 的 memory-review.js 在群内首个游标尚未写入时默认取末尾 6 行并覆盖最近一条用户消息。仅对受管 Pstack 项目群扩大到 120 行，原有外部消息过滤、敏感信息遮盖、禁用期间界线及请求预算均保留。修复后 20 轮快速连发收齐不同结果，空闲后一次复核，偏好进入群记忆，私聊不可见，重启后保留。模型仍为协议替身。
+
+[1024 × 720 侧栏回放](activity/narrow.txt)验证两个折叠点均可重新打开成员选择器。[5efc15438 的两种驱动入口](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535881)中独立 WinForms 点击成功，安装器环境停在 CU_STEP launch。改用 Python 创建带单一标准按钮的 Win32 窗口，关闭窗口不算成功。仅确认 [BN_CLICKED](https://learn.microsoft.com/en-us/windows/win32/controls/bn-clicked) 且控件句柄和 ID 匹配时返回回执。PowerShell 窗口仅用于托管机的第二套对照。

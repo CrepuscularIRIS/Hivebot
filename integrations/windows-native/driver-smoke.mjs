@@ -8,15 +8,18 @@ import { CuaDriver } from '@trycua/cua-driver'
 
 assert.equal(process.platform, 'win32')
 const local=process.env.HIVE_TEST_ENVIRONMENT==='interactive-fixture'
-if(local)assert.ok(process.env.HIVE_TEST_CHILD)
+if(local)assert.ok(process.env.HIVE_TEST_CHILD && process.env.HIVE_TEST_PYTHON)
 else {
   assert.equal(process.env.GITHUB_ACTIONS, 'true')
   assert.equal(process.env.HIVE_TEST_ENVIRONMENT, 'github-hosted')
 }
 const driver = CuaDriver.create(undefined)
 console.log('CU_STEP launch')
-const child = spawn(process.env.SystemRoot+'/System32/WindowsPowerShell/v1.0/powershell.exe', ['-NoProfile','-NonInteractive','-STA','-File',
-  local ? process.env.HIVE_TEST_CHILD : fileURLToPath(new URL('fixture-standard.ps1', import.meta.url))], { stdio: ['ignore','pipe','inherit'] })
+const child = spawn(...(local
+  ? [process.env.HIVE_TEST_PYTHON, ['-IB', process.env.HIVE_TEST_CHILD]]
+  : [process.env.SystemRoot+'/System32/WindowsPowerShell/v1.0/powershell.exe',
+     ['-NoProfile','-NonInteractive','-STA','-File', fileURLToPath(new URL('fixture-standard.ps1', import.meta.url))]]),
+  { stdio: ['ignore','pipe','inherit'] })
 const lines = createInterface({ input: child.stdout })
 const iter = lines[Symbol.asyncIterator]()
 const next = async () => {

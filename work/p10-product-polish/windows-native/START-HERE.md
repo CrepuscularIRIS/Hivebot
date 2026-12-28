@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `ff0c0676659ccec08290f4f6a71b5df6f09b93f4215f90d71a208f08caa87039`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `23c25607cdd49567afeb005cc5de66e4215b49b6b8831189413e071907094174`。
 
 ## 1　先安装并预览
 
@@ -76,7 +76,7 @@
 
 1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
 2. 等到 **Ready**，再选 **D**。应出现 `PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only`。这一步使用同一 Electron 加载实验插件和驱动并读取工具清单，不截屏、不移动鼠标、不调用模型。即使没有团队也能检查。后续模型 CHECK 与 CU 检查分开判断。
-   - **可选验证 C**。在隔离的测试账户下退出应用，重新双击入口按 **C**。回车取消，输入 **TEST** 才会开始。程序调用当前构建附带的 Node 和 CUA 驱动，在本机打开独立的 WinForms 测试窗，仅读取该测试窗并向它发送一次后台点击。不要手动点击测试窗。看到 `PASS CU test window confirmed one background click` 说明测试窗收到事件。无需模型、不会替 Bot 授权。若系统阻止运行 PowerShell 测试脚本，请保留安全策略。
+   - **可选验证 C**。在隔离的测试账户下退出应用，重新双击入口按 **C**。回车取消，输入 **TEST** 才会开始。程序调用当前构建附带的 Node 和 CUA 驱动，在本机打开独立的 Win32 测试窗，仅读取该测试窗并向它发送一次后台点击。不要手动点击测试窗。看到 `PASS CU test window confirmed one background click` 说明测试窗收到事件。无需模型、不会替 Bot 授权。测试窗使用本机 Python 标准库，不运行 PowerShell 脚本。请在已解锁的普通账户桌面使用。
 3. 选 **S** 进入团队，打开 **电脑 → 选择成员 → 进入电脑 → 操控权限**，也可以从设置进入电脑操控。检查已有授权，先关掉暂时不用的成员。仅在隔离测试账户中开启总开关，确认驱动显示 **Ready / 就绪**，测试成员选 **后台 / Background**。窗口预览和内置浏览器都不能证明电脑操控已启用。
 4. 在没有私人窗口的测试桌面上打开空白记事本，仅用自己的支持工具和识图的模型。发给测试成员「用电脑工具只查看空白记事本，先告诉我窗口标题，不要输入或保存」。只在卡片目标正确时点 **仅本次 / This time**。再请它「仅在刚才的空白记事本输入 HIVE-TEST，不保存」，检查窗口中实际文字。取图结果可能发给该成员使用的模型服务商。未弹出预期审批时先停止并检查已有授权。
 5. 在成员电脑页接管、交还，再关闭总开关，检查未留下永久授权。丢弃测试文档。若先试了拒绝，请保留该决定，换新测试会话复测。

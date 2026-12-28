@@ -3956,3 +3956,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · Windows CU 与连续派工复验
 - C 使用安装版 Node，D 沿用 Electron 只读检查。CI 在普通权限下新建测试进程，补充诊断阶段和窄窗口下的成员栏操作。补齐 [Windows 11 接收表](p10-product-polish/windows-native/WIN11-CHECK.md)及 Windows 托管机截图。
 - [空团队 20 次、同团队 20 轮、连续发送复现和修复](p10-product-polish/windows-native/GOAL.md#Windows-端到端验证与连续派工)。Pstack 项目群首次自动复核扩大历史覆盖，连续派工后保留群内首轮偏好。Linux 双 Xvfb 与协议替身通过，19 项 Node 和 7 项 Python 通过，宿主与客户端选测 791 通过，1 项平台跳过。
+
+2026-12-28 · PR #168 · Windows 原生测试窗口
+- [同机对照](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535881)定位 C 在收到目标窗口句柄之前超时。安装包内改用本地 Python 标准库创建 Win32 测试窗口，保留 PID 校验、固定按钮、显式 TEST 和单次点击。CI 另保留独立 WinForms 对照。Linux [窄屏回放](p10-product-polish/windows-native/activity/narrow.txt)中两个折叠点均可重新进入电脑。

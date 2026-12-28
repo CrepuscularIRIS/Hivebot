@@ -114,6 +114,8 @@ class Native(TestCase):
             native.test_window(self.root)
             self.assertEqual(proc.call_args.kwargs['env']['HIVE_TEST_ENVIRONMENT'],'interactive-fixture')
             self.assertEqual(proc.call_args.args[0][0],self.root/"build/runtime/primary-runtime/dependencies/node/bin/node.exe")
+            self.assertEqual(proc.call_args.kwargs['env']['HIVE_TEST_PYTHON'],sys.executable)
+            self.assertEqual(Path(proc.call_args.kwargs['env']['HIVE_TEST_CHILD']),native.HERE/'window_fixture.py')
             self.assertNotIn("ELECTRON_RUN_AS_NODE",proc.call_args.kwargs["env"])
 
     def test_failed_install_keeps_current(self):

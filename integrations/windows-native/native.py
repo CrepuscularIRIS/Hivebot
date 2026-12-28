@@ -61,7 +61,8 @@ def run_fixture(app,node):
     env=probe_env()
     env.pop('ELECTRON_RUN_AS_NODE',None)
     env['HIVE_TEST_ENVIRONMENT']='interactive-fixture'
-    env['HIVE_TEST_CHILD']=str(HERE/'window-fixture.ps1')
+    env['HIVE_TEST_PYTHON']=sys.executable
+    env['HIVE_TEST_CHILD']=str(HERE/'window_fixture.py')
     try:
         result=subprocess.run([node,'--input-type=module','-'],cwd=app,env=env,
             input=(HERE/'driver-smoke.mjs').read_bytes(),capture_output=True,timeout=55)
@@ -70,7 +71,7 @@ def run_fixture(app,node):
     if result.returncode or b'PASS native CUA background click confirmed by the target window' not in result.stdout.splitlines():
         progress=next((line.decode('ascii') for line in reversed(result.stdout.splitlines())
                        if line in (b'CU_STEP launch', b'CU_STEP ready', b'CU_STEP capture', b'CU_STEP delivery', b'CU_STEP receipt')), 'CU_STEP runtime')
-        raise ValueError('Test window did not confirm a click. '+progress+'. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.')
+        raise ValueError('Test window did not confirm a click. '+progress+'. Use an unlocked Windows desktop and the complete extracted kit. Do not lower security settings or retry clicks in another app.')
     print('PASS CU test window confirmed one background click. Bot consent and model use are separate.')
 
 

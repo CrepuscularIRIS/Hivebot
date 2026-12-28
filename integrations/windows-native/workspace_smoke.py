@@ -66,9 +66,11 @@ class Workspace(Team):
         p.wait_for_timeout(600)
         if p.locator('.bt-folder-menu').count():panel.locator('summary').click()
         for _ in range(40):
-            if group().get('workDir')==str(self.folder):break
+            if group().get('workDir'):break
             p.wait_for_timeout(140)
-        assert group().get('workDir')==str(self.folder)
+        # DS Bot canonicalizes Temp's 8.3 alias and casing on Windows.
+        folder=group().get('workDir')
+        assert folder and Path(folder).samefile(self.folder), 'Group picked the wrong directory'
         if not panel.locator('details').first.evaluate('d=>d.open'):panel.locator('summary').click()
         revoke=panel.get_by_text('Stop sharing folder')
         expect(revoke).to_be_visible()

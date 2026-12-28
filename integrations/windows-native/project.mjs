@@ -1,6 +1,6 @@
 // Runs only during local provisioning, before collecting credentials.
 import { join } from 'node:path'
-import { readFileSync, mkdirSync, writeFileSync } from 'node:fs'
+import { realpathSync, readFileSync, mkdirSync, writeFileSync } from 'node:fs'
 import { parse, stringify } from 'yaml'
 import { compile } from './team.mjs'
 import { withBot } from './host.mjs'
@@ -46,8 +46,10 @@ await withBot(home,workspace,async api=>{
     notice:notice+'\nDesktop · opencode-go/hy4-flash · 电脑操作与界面复验，保留审批。'})
   const saved=await api('state')
   const r=saved.rooms.find(x=>x.id===room.id)
-  if(!managed(r,id=>saved.bots.find(b=>b.id===id))||r.permission!=='workspace-write'||r.workDir!==workDir||
-     saved.computer.enabled||Object.keys(saved.work.turns).length) throw Error('Unexpected project or access')
+  if(!r||!managed(r,id=>saved.bots.find(b=>b.id===id)))throw Error('Unexpected project roster')
+  if(!r.workDir || realpathSync.native(r.workDir)!==realpathSync.native(workDir))throw Error('Unexpected project folder')
+  if(r.permission!=='workspace-write')throw Error('Unexpected project permission')
+  if(saved.computer.enabled||Object.keys(saved.work.turns).length)throw Error('Unexpected access or active turns')
   for(const spec of bots){
     const b=saved.bots.find(b=>b.name===spec.name)
     if(!b || !r.members.includes(b.id) || !b.capabilities.includes(pack.name) || b.agentPreset!=='ptc' ||

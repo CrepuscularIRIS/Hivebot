@@ -97,8 +97,10 @@ export function NativePanel({ bot, roster, actions, children }) {
   const on = roster.computer?.enabled === true
   const provider = roster.computer?.provider?.state
   const ready = on && provider === 'ready'
-  const hint = roster.computer?.provider?.reason === 'builtin-off'
-    ? l('Enable built-in computer use in DSH, then retry.', '在 DSH 中启用内置电脑操控后重试。')
+  const disabledInEngine = roster.computer?.provider?.reason === 'builtin-off'
+  const hint = disabledInEngine
+    ? l('Open Engine plugins → Built-in plugin settings → Computer use. Enable it, then retry under Permissions.',
+        '打开引擎插件 → 内置插件设置 → 电脑操控，启用后回到操控权限重试。')
     : ({
         loading: l('Loading the driver…', '正在载入驱动…'),
         occupied: l('Another provider is active. Check DSH plugins before retrying.', '其他插件正占用操控服务，请先核对 DSH 插件，再重试。'),
@@ -116,6 +118,8 @@ export function NativePanel({ bot, roster, actions, children }) {
       !on ? l('Computer use is off', '电脑操控已关闭') :
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
+    on && !ready && (disabledInEngine || provider==='occupied') &&
+      button(l('Engine plugins','引擎插件'),()=>actions.openSettings('plugins','dsh')),
     h(WindowPreview, { key: bot.id }),
     actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id)),
     h(Folders,{bot,roster,actions}),

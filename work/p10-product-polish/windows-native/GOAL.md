@@ -73,3 +73,7 @@ DSH_HARNESS="$PWD/dev/harness" node --import ./test/harness-resolve.mjs --test -
 node --test integrations/windows-native/*.test.mjs integrations/windows-native/*.test.cjs integrations/rakazo/pstack-policy.test.mjs
 python -IB integrations/windows-native/native_test.py
 ```
+
+## Windows CI 诊断
+
+[前一轮失败摘录](calls/uipi.txt)。c3271869f 的安装、DSH 自检、拒绝和看板通过。目标窗以高完整性启动，普通权限 DSH 的后台点击被 Windows UIPI 拒绝。保留权限边界，托管机仅将专用 WinForms 测试窗降至 Medium，驱动和应用保持原样。夹具启动脚本 fixture-standard.ps1 不进 ZIP。目录页已显示所选目录，两个严格路径字符串检查未通过。改以实际文件身份和 Windows 规范路径核对，分开报告项目失败原因。

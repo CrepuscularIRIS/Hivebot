@@ -133,7 +133,7 @@ def main():
     if sys.platform=='win32':
         if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('HIVE_TEST_ENVIRONMENT')!='github-hosted':
             raise RuntimeError('Windows control fixture requires a dedicated hosted runner')
-        command=['powershell.exe','-NoProfile','-NonInteractive','-STA','-File',str(Path(__file__).with_name('window-fixture.ps1'))]
+        command=['powershell.exe','-NoProfile','-NonInteractive','-STA','-File',str(Path(__file__).with_name('fixture-standard.ps1'))]
     else:
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'work/p10-product-polish/quiet-replay'))
         from guard import verify

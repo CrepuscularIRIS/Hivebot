@@ -15,7 +15,7 @@ else {
 }
 const driver = CuaDriver.create(undefined)
 const child = spawn(process.env.SystemRoot+'/System32/WindowsPowerShell/v1.0/powershell.exe', ['-NoProfile','-NonInteractive','-STA','-File',
-  local ? process.env.HIVE_TEST_CHILD : fileURLToPath(new URL('window-fixture.ps1', import.meta.url))], { stdio: ['ignore','pipe','inherit'] })
+  local ? process.env.HIVE_TEST_CHILD : fileURLToPath(new URL('fixture-standard.ps1', import.meta.url))], { stdio: ['ignore','pipe','inherit'] })
 const lines = createInterface({ input: child.stdout })
 const iter = lines[Symbol.asyncIterator]()
 const next = async () => {

@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `0120faf96cb80e5e9f9ac2c66c73853ad28d311304cfa48109871d3c736557f2`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `8a738678c92a86c38113cfbc3098bd336a913e07b0a274d4ddff0ecdd9d3ce8e`。
 
 ## 1　先安装并预览
 
@@ -79,7 +79,7 @@
 | CU_FAIL native-binding、tool-catalog、host 或超时 | 检查 Windows x64、Node.js 24 x64 和安全软件的隔离记录。退出后重试 D，再用 I 重装。不要下载来历不明的 DLL 或关闭防护。 |
 | 开关关闭 / 成员 Off | 默认不授权。只有开启总开关且该成员有权限时才可操控。 |
 | occupied / 另一个提供程序正在运行 | 在 DSH 插件设置核对是否另外加载了 CU 提供程序。保留单一提供程序，重启后在权限页重试。不要反复安装。 |
-| builtin-off | 先确认 DSH 内置开关，按需启用并重试。 |
+| builtin-off | 点成员电脑页的 **引擎插件**，或打开 **设置 → 插件 → 引擎插件 → 内置插件设置 → Computer use**。按需启用后返回操控权限重试。无需重装。 |
 | D 通过但应用未就绪 | 确认由本套件的 S 启动，在操控权限页点重试，查看错误信息。Ready 后仍无动作时，核对模型工具支持、成员权限、接管状态、拒绝记录与目标应用。不要将 Chief 放宽为全权限。 |
 
 [驱动与审批测试证据](GOAL.md#主动来电和审批) · [DS Bot 挂载逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)
@@ -114,3 +114,7 @@
 ### 可选插件更新
 
 使用原生「电脑 → 插件」，核对发布者、来源和每个 Bot 的权限。插件可能执行本地代码，只安装信任的来源。可停用、撤销对成员的授权或移除。支持更新、已停用且没有占用引擎槽位的普通第三方 DSH 包，可以在详情页主动开启补丁更新。仅在当前详情可见时立即及每小时检查一次，只装相同主、次版本的新稳定补丁。离开详情即停止后续检查，已开始的安装仍会执行。安装后维持停用，需手动复核授权。失败后核对原版本和重启提示。内嵌 DSH、实验 CU 和自定义来源不参与。
+
+### 可以截图却无法点击
+
+如果操作记录出现 **UIPI / High integrity / Medium integrity**，目标窗口的权限比当前 Bot 高，Windows 会[限制跨权限窗口消息](https://learn.microsoft.com/en-us/windows/win32/api/winuser/nf-winuser-postmessagew)。先停止操作。保留现有窗口和未保存文件，在普通用户权限下另开一个空白测试程序，重新选择正确的窗口并单次授权。不要以管理员身份启动 Hivebot，不要关闭 UAC。需要管理员权限的步骤请人工接管。若目标没有确认结果，先重新观察，切勿自动重复点击。

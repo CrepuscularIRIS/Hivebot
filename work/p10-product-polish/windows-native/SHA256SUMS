@@ -18,6 +18,7 @@ caa9b793b61055ffaf80f45be5203a737825c71eb7ca943776014be196beee0d  calls/control.
 48a22380871368f4dc84b52d517803b7fffbe0aa496692d03dbc3b0fb484b147  calls/speech.png
 730eefac799b9cfd77174fdab0c0f745796d833d7f1c8d6be49bda4dcbadfa4e  calls/takeover.png
 4a21e1bafd2dd249dd09407ac268effc985d1a8995bfb915d149a5ff5bdd113f  calls/team.txt
+c7086fe1d7e1ddf7c6ff9861deccf01e132097e50a816b2370421eb355c45f3f  calls/uipi.txt
 b43b6444b0c6cb4b714ffb2689ddeb0aa16283cb2177e9bd54c7943b3648dd44  calls/windows-driver.txt
 a69eb734e577dc4d79e02da775159dc83e0a403d83e94702a657468a37a88c94  calls/windows-host.txt
 bbd0cc122a0b37e79ecb0d2d890ed6ef526afa1ebf2d09b282d90d17db1f237d  pstack/isolated.txt
@@ -36,4 +37,4 @@ dfb94ae4d997245dcb7f001db2ea48dd1830e7d971b185bd614940ee6389f44d  activity/upstr
 b129323bd980e837b969ff6b8ca528c49f8833952fec64952d14ef3b2370d39c  pages/meeting.png
 b4d0ec124f232819f7adf724418835613e4587ae8ad43898de6824c05128671e  pages/page.png
 3f1a53c2c3c9a8f4bdddf2d72705f37a3a82b201fe4c37c409e0e8a1778be986  pages/replay.txt
-0120faf96cb80e5e9f9ac2c66c73853ad28d311304cfa48109871d3c736557f2  ../../../downloads/Hivebot-Windows-Native.zip
+8a738678c92a86c38113cfbc3098bd336a913e07b0a274d4ddff0ecdd9d3ce8e  ../../../downloads/Hivebot-Windows-Native.zip

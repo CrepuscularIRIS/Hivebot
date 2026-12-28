@@ -115,7 +115,7 @@ class Team:
     def check(self,p,cdp,output):
         try:self.exercise(p,cdp,output)
         except Exception:
-            p.screenshot(path=output/'fixture-failure.png')
+            p.screenshot(path=output/(type(self).__name__+'-failure.png'))
             raise
 
 def execute(team,handler=Fixture):

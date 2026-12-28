@@ -1,0 +1,9 @@
+c3271869f https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52342291164/job/161888468611
+2026-12-28T17:16:43.9275249Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T17:18:19.8942679Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T17:19:26.8030262Z Fixture click reply: "Error: UIPI: target hwnd 0x6007a (pid 6252) is at High integrity; cua-driver is at Medium integrity. PostMessage to a higher-integrity window is silently dropped by the target's message pump \u2014 the call would return success but no input would land. Common cause: a Win32 app whose application manifest requests `requireAdministrator` (most Program-Files installs of Notepad++, VS Code system-scope, et"
+2026-12-28T17:19:34.9204940Z AssertionError: No action confirmed by the test window. Do not retry automatically.
+2026-12-28T17:19:57.5141906Z     assert group().get('workDir')==str(self.folder)
+2026-12-28T17:20:13.1434979Z PASS board create, assignment, drag and stale write rejection
+2026-12-28T17:20:13.7570587Z PASS comments persisted and navigation returned to the correct group
+2026-12-28T17:20:37.4975740Z Error: Unexpected project or access

@@ -3945,3 +3945,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Pstack 群记忆
 - 从已解压 66 文件原生套件应用宿主和 UI 补丁，在临时副本重新编译并建队。空 home 下跑 project_smoke.py，脚本服务确认自动复核收到项目规则，群内写入长期偏好并在重启后回读，私聊不可见。五条路由仍为本地协议替身。[实测](p10-product-polish/windows-native/pstack/learning.txt)。
+
+2026-12-28 · PR #168 · Windows 故障定位
+- [托管机实测](p10-product-polish/windows-native/calls/uipi.txt)证实 Windows 拒绝普通权限驱动向管理员窗口投递消息。补充用户处置和内置插件设置入口。CI 的独立测试窗口自降为普通完整性，不改程序、驱动和系统策略。团队目录改核对文件身份，建队逐项报告。看板在该机通过，目录和建队需复验。

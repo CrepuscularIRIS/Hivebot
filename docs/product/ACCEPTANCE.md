@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[Windows Native 独立试用](../../work/p10-product-polish/windows-native/README.md) · 安装、三栏导航、动态列表与工作区入口由 Hivebot 适配，官方 Host、会话、Windows 电脑控制及权限来自 DS Bot。真实团队、五模型和接管需在目标机单独签收。
+
 [Local 4 两项 P0 复核](../../work/p10-product-polish/local4-p0/README.md) · [剩余验收与后续计划](../../work/p10-product-polish/TODO.md)。独立验收人尚未签收 Windows 整机安装、原生控制和实际账单。
 
 [Local 4 主线交接](../../work/p10-product-polish/local-4/README.md) · DS-Bot 提供会话、角色和原生工具。Hivebot 提供导航、安装器和自检。Linux 隔离桌面实测聊天、动态、电脑、窄窗口底栏与 Hive Desk 画面，模拟 WSL 验证升级回退。Windows 真机与外组签收待验。

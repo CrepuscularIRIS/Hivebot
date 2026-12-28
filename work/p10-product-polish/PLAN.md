@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 单独验证 [Windows Native](windows-native/README.md)，固定上游 DS Bot 0.4.15（e818174f1d48b06150989ee21239c2ed5bf05e66）、原配 DSH 0.2.2-rc.5、Electron 44.7.0、CUA Windows x64 0.28.0。使用 GitHub 托管 Windows Server 2025 x64 虚拟机（10.0.26100，windows-2025-vs2026 镜像 20261213.340.1，物理机型未披露），空数据目录，不接模型网关。复用 Local 4 的客户端补丁，不替换已签入的 WSL 基线。原开发计划保持暂停。
+
 2026-12-27 · 本轮仅处理 [Windows 与模型派工两个 P0](local4-p0/README.md)。[P1、P2 和暂缓项](TODO.md)只列计划，完成记录后暂停。沿用 Local 4 固定基座。
 
 2026-12-27 · 按项目方决定，将 PR #164 全部开发内容作为 [Local 4 主线](local-4/README.md)。Local 3 的 0177dd25f 留作回退。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K、litellm/ui-replay 回环网关和 Rakazo ed5775f。保留全部待验项，主线切换与正式产品签收分开。

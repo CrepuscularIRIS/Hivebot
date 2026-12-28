@@ -112,6 +112,16 @@ jobs:
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         run: python -X utf8 -IB integrations/windows-native/notice_smoke.py native-shots
+      - name: Check plugin patch rollback and permissions in the installed DS Bot host
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          $native = Join-Path $env:LOCALAPPDATA 'HivebotNative'
+          $build = (Get-Content (Join-Path $native 'builds.json') -Raw | ConvertFrom-Json).current
+          $env:HIVE_TEST_APP = Join-Path $native "$build/app"
+          node --test --test-force-exit integrations/windows-native/plugin-host.test.mjs
+      - name: Exercise the offline marketplace and Bot access with a loopback provider
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/market_smoke.py native-shots
       - name: Verify the missing experimental CU plugin and restored member status
         if: ${{ success() && runner.environment == 'github-hosted' }}
         env:

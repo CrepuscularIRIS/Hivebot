@@ -88,7 +88,7 @@ def stage(host, checkout):
         for name in ('NOTICE', 'LICENSE'):
             if (root / name).read_bytes() != (HERE / 'upstream' / name).read_bytes():
                 raise ValueError('Review Page Kit attribution before building')
-        for name in ('package.json', 'package-lock.json', 'bundle.mjs'):
+        for name in ('package.json', 'package-lock.json', 'bundle.mjs', 'market.mjs'):
             shutil.copy(HERE / 'kit' / name, root)
         subprocess.run(['npm', 'ci', '--ignore-scripts', '--no-fund', '--no-audit'], cwd=root, check=True)
         subprocess.run(['patch', '-s', '-p1', '-i', str(root / 'patches/zod@4.6.7.patch')],

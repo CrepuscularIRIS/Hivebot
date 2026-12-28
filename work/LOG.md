@@ -3986,3 +3986,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · Windows 通知与听写回归
 - [前台提醒与后台定位](p10-product-polish/windows-native/notify/README.md)复用 Local 4 的通知逻辑，保留 Native 原有版本和权限。79 文件套件在隔离 Linux 桌面实测前台提醒不含问题文本，来电去重、静音、减少动效、无通知服务反馈和私有 D-Bus 点击回跳通过。语音与来电复测通过。真实 Windows 11 通知中心待验。
 - d0a706aa1 的 desktop-soak 在进入 20 轮前因首次使用引导挡住 Models 而中止。修复测试时序后，三组空 HOME 的听写、草稿与重启回放通过。Local 4 因共用通知适配源码重新打包，源输入摘要改变，通知和更新补丁在同一基座上的输出逐文件一致。
+
+2026-12-28 · PR #168 · P1-08 原生插件市场与补丁故障
+- [安装、分配与撤权](p10-product-polish/windows-native/market/README.md)。Native 86 文件套件从固定源码构建市场，隔离桌面通过冲突拒绝、只装技能、按成员授权、DSH 读取、撤权和确认移除。回环模型未接入外部服务，补丁恢复使用模拟管理器，4 项测试通过。
+- [两套 ZIP 重建摘录](p10-product-polish/windows-native/market/linux.txt)。Local 4 检查发现新增 HTML 下拉框，换回 DS Bot SelectMenu 后重建，252 + 605 通过，Linux 跳过 1 项 Windows 内核探针。未更换 DS Bot 或 DSH，未接触日用桌面。Windows 托管回放由本次提交触发，Windows 11 真机待复核。

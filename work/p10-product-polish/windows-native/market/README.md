@@ -1,0 +1,35 @@
+# P1-08 · Windows Native 插件市场
+
+[安装、授权与回退](../START-HERE.md#插件市场与成员权限) · [Windows 核对单](../WIN11-CHECK.md) · [本地测试摘录](linux.txt)
+
+## 看一次实际操作
+
+按 I 时从上游获取 [Rakazo 固定提交](https://github.com/elie222/rakazo/tree/ed5775f18219387c9f31d97cae4e241a1c96ea2e)。安装器核对 LICENSE 和 NOTICE，在临时目录复用 Local 4 市场构建入口和 DS Bot 锁定的 esbuild、yaml、zod。没有运行 Rakazo 工作区脚本。编译、导入或界面检查失败会放弃候选目录，保留原程序。应用内的实验版 CU 仍由 DS Bot 的 DSH 依赖提供。
+
+| 步骤 | 观察与证据 |
+|---|---|
+| 1. 设置 → 插件 → 插件市场 | [四个离线条目](market.png)。没有主动加载公开目录 |
+| 2. 搜 mc serv，点预览 | [来源、摘要、技能和连接器](market-preview.png)。预先保存同名 docs，尝试双组件安装，宿主拒绝覆盖，库中没有部分安装 |
+| 3. 去掉 MCP 连接器后重试 | [已安装](market-installed.png)。库中只有新增的 search-docs，尚未分配给任何 Bot |
+| 4. 选 Tester → 管理权限 → 常驻 | [DS Bot 原生权限页](market-access.png)。原有 docs 保持关闭，只有 Tester 分配到 search-docs。回环模型请求 skill 后收到 DSH 返回的示例正文 |
+| 5. 将常驻改为关，再选清单。移除并确认 | 检查撤权后仍保留库条目，移除后清单引用消失，原 docs 正文保留。见[回放读数](linux.txt) |
+
+## 复验
+
+2026-12-28 使用临时 HOME 和双 Xvfb。Native ZIP 在 Linux 用 DS Bot 0.4.15 源码和隔离桌面复建界面、市场与宿主，内嵌 DSH 0.2.2-rc.5。Local 4 ZIP 另走 Linux 构建，内嵌 DSH 0.3.0-rc.5。首次 Local 4 的组件检查拒绝 HTML 下拉框，改为 DS Bot 的 SelectMenu 后复跑。两组测试只有 Windows kernel32 探针在 Linux 跳过。
+
+用仓库根目录的脚本检查已构建的 Native 候选。Windows 托管任务会从 ZIP 全新构建，另存 native-shots 截图，见 [CI 工作流](../../../../.github/workflows/windows-native.yml)。仅在隔离测试用户或虚拟机执行下列回放。
+
+```powershell
+$root = Join-Path $env:LOCALAPPDATA 'HivebotNative'
+$id = (Get-Content (Join-Path $root 'builds.json') -Raw | ConvertFrom-Json).current
+$env:HIVE_TEST_APP = Join-Path $root "$id/app"
+node --test --test-force-exit integrations/windows-native/plugin-host.test.mjs integrations/windows-native/plugin-patch.test.mjs
+node work/p10-product-polish/plugin-market/verify.mjs "$env:HIVE_TEST_APP/node_modules/ds-bot/src/host"
+python -m pip install --only-binary=:all: playwright==1.62.0
+python -X utf8 -IB integrations/windows-native/market_smoke.py native-shots
+```
+
+- [回放脚本](../../../../integrations/windows-native/market_smoke.py)使用临时团队和回环模型。创建测试 Bot 和同名技能走本机 API，授权和移除使用鼠标点击原生控件，逐步回读状态。成功要求回环模型收到真实工具正文，不能只看问候。未连接 MCP 服务，未调用付费模型。
+- [宿主测试](../../../../integrations/windows-native/plugin-host.test.mjs)使用实际安装的 DS Bot 路由和模拟插件管理器，注入拒绝查询、检查期间启用、安装失败后原版仍在、恢复失败和重试。只允许停用的兼容插件选择同系列补丁。没有执行第三方代码，未测真实外部账号和仓库升级。市场中的技能与连接器不会被这个开关自动更新。
+- 回滚前先撤销成员权限并移除市场组件。R 切回上一个程序版本，团队数据不随之倒退。托管机和 Linux 的结果均不能替代 Windows 11 真机签字。

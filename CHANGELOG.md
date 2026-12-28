@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [Windows 原生插件市场](work/p10-product-polish/windows-native/market/README.md)随 I 构建。支持离线预览、分组件安装、成员权限跳转与确认移除。补丁查询失败和无可用更新分开提示。实际更新前核对停用状态，失败后读回版本。
+
 - [通知与定位](work/p10-product-polish/windows-native/notify/README.md)接回 Local 4 的前台提醒和测试入口。静音时保留提问，来电不重复弹窗。
 
 - [应用内来电](work/p10-product-polish/windows-native/START-HERE.md#演示应用内来电)复用 DS Bot 提问卡。接听后可核对转写、改字、选择原选项或切到键盘。来电和原问题一一对应，挂断后丢弃迟到的转写。

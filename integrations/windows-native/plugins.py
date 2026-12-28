@@ -1,9 +1,11 @@
 """Extend the DS Bot marketplace. Keep update serialization and DSH restore semantics."""
 import shutil
+import plugin_market
 from pathlib import Path
 HERE=Path(__file__).parent
 
 def frontend(client,change):
+    plugin_market.frontend(client,change,native=True)
     for name in ('plugin-patch.mjs','plugin-patch-ui.js'):
         shutil.copyfile(HERE/name,client/name)
     change(client/'plugins-page.js',
@@ -20,6 +22,7 @@ def frontend(client,change):
     pluginsUpdate: (id, version) =>"""))
 
 def backend(host,change):
+    plugin_market.backend(host,change,native=True)
     target=host/'plugins'
     shutil.copyfile(HERE/'plugin-patch.mjs',target/'plugin-patch.mjs')
     change(target/'index.js',
@@ -37,11 +40,40 @@ def backend(host,change):
            ("    const wasEnabled = bundle.enabled === true",
             """    if (patch && bundle.enabled !== false) throw Error('Plugin state changed.')
     const wasEnabled = bundle.enabled === true"""),
+           ("    const res = await pm.updateBundle(bundle.name, targetVersion)",
+            """    const res = patch
+      ? await (await import('./plugin-patch.mjs')).applyPatch(pm,patch,targetVersion)
+      : await pm.updateBundle(bundle.name, targetVersion)"""),
            ("        return updatePlugin(body.id, body.version)",
             """        if (body.patch) return withHostMutation(()=>updatePluginInner(body.id, null, body.patch))
         return updatePlugin(body.id, body.version)"""))
     change(host/'channel.js',
            ("            if (remote && endpoint === 'plugins-surface')",
-            """            if (body.patch && endpoint === 'plugins-update' && (remote || process.env.DS_BOT_APP !== '1'))
+            """            if (body.patch && endpoint === 'plugins-update' && (remote || meta?.validatePageAsk || process.env.DS_BOT_APP !== '1'))
               return fail('Desktop only', 'bot/refused')
             if (remote && endpoint === 'plugins-surface')"""))
+
+
+def build_market(app,git,node):
+    """Compile the same catalog as Local 4, fetching only the pinned source inputs."""
+    import subprocess
+    from tempfile import TemporaryDirectory
+    pin='ed5775f18219387c9f31d97cae4e241a1c96ea2e'
+    source='https://github.com/elie222/rakazo.git'
+    host=app/'node_modules/ds-bot/src/host/upstream/page-kit'
+    client=app.parent/'ds-bot/src/client/upstream'
+    with TemporaryDirectory(dir=app,prefix='market-') as tmp:
+        def run(*args):
+            subprocess.run(args,cwd=tmp,check=True,timeout=300)
+        run(git,'init','-q')
+        run(git,'fetch','-q','--depth=1','--filter=blob:limit=262144',source,pin)
+        run(git,'-c','core.autocrlf=false','-c','core.longpaths=true','checkout','-q',pin,'--',
+            'packages/core/src','packages/contracts/src','apps/api/src/integrations/skill-directory.ts',
+            'packages/adapters/src/integrations','packages/adapters/src/tools/builtin-skills.prompt.ts',
+            'packages/adapters/src/tools/curated-skills.prompt.ts','examples/plugins','LICENSE','NOTICE')
+        for name in ('LICENSE','NOTICE'):
+            if (Path(tmp)/name).read_bytes()!=(host.parent/name).read_bytes():
+                raise ValueError('Review Rakazo marketplace notices before installation.')
+        shutil.copyfile(plugin_market.HERE/'kit/market.mjs',Path(tmp)/'market.mjs')
+        shutil.copyfile(HERE/'native-market.mjs',Path(tmp)/'native-market.mjs')
+        run(node,'native-market.mjs',host,client)

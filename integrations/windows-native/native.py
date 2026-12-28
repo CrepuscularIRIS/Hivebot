@@ -180,12 +180,19 @@ def install(root):
         print('Checking bundled DSH experimental Computer Use and native driver',flush=True)
         check_cu(app)
         pstack.stage(app,node,change)
+        import plugins
+        print('Building Rakazo plugin marketplace (ed5775f)',flush=True)
+        plugins.build_market(app,git,node)
         print('[3/3] Building native desktop UI',flush=True)
         run(npm,'run','build',cwd=app)
         # With an incomplete Office payload the upstream host would remove
         # the existing team's generated Office overlay on startup.
         run(npm,'run','runtime',cwd=app)
         release(root,candidate.name)
+        # Only require new features on a new candidate. Older builds must still open for rollback.
+        if not any('hv-market' in file.read_text('utf8') for file in (app/'ui/dist/assets').glob('*.js')):
+            raise ValueError('Plugin marketplace missing from the new build.')
+        run(node,'--input-type=module','-e',"await import('./node_modules/ds-bot/src/host/plugin-market.mjs')",cwd=app)
         manifest = root/'builds.json'
         previous = read(manifest)['current'] if manifest.exists() else None
         save(manifest,dict(current=candidate.name,previous=previous))

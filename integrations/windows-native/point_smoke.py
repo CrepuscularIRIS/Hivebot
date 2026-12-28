@@ -50,4 +50,9 @@ if __name__=='__main__':
     try:execute(Point())
     finally:
         wm.terminate()
-        wm.wait(timeout=8)
+        try:
+            wm.wait(timeout=8)
+        except subprocess.TimeoutExpired:
+            # Only the disposable Fluxbox instance owned by this Xvfb replay.
+            wm.kill()
+            wm.wait(timeout=5)

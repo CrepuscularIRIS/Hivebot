@@ -10,7 +10,7 @@
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [五路本地回放](pstack/isolated.txt)，未实调 |
-| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，[自动回顾与恢复](pstack/learning.txt)隔离回放通过，真实项目待验 |
+| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
@@ -24,6 +24,10 @@
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | 原生通知单测与减少动效回放通过，系统通知待验 |
 
+## 套件复测
+
+[原生版 11 组隔离回放](activity/kit-replay.txt)使用 f2feb1e92 的 ZIP 与 Linux 临时 Electron。首次预览已确认视频轨道关闭，测试用 Fluxbox 进程随后退出超时。限定清理本次进程后，按下文的双 Xvfb 方法重跑 smoke、control、team、voice、board、workspace、窄屏 workspace、pages、point、project 和 same-team --burst。协议替身和合成音频只用于测试，不写入发布配置。
+
 ## 成员电脑
 
 - [打开面板](desktop/member.png) · [测试窗口](desktop/window.png) · [回放日志](desktop/isolated.txt)
@@ -34,7 +38,7 @@
 ## 主动来电和审批
 
 - [来电](calls/incoming.png) · [拒绝前](calls/denial.png) · [人工接管](calls/takeover.png)。在上述隔离桌面将 smoke.py 换为 team_smoke.py 或 control_smoke.py，去掉 --window-fixture。临时团队、脚本模型、实际 DS Bot 和 DSH。前者检验两次 ask_user、拒接后保留问题、接听进入语音、挂断和记录。后者验证 Chief 被拒后无图、另一成员获单次授权后取图、接管、交还、关闭，不在 Linux 测试点击。
-- Windows 驱动探针限定 GitHub 托管机自建的 WinForms 测试窗，确认目标接收点击。单独的驱动探针没有经过模型和授权界面。两种回放均未测试 Windows 11 用户机。
+- [Windows 驱动对照](calls/win32.txt)使用托管机自建 WinForms 和套件自建 Win32 两种窗口，分别确认目标接收点击。单独的驱动探针没有经过模型和授权界面。两种回放均未测试 Windows 11 用户机。
 
 ## Pstack 七人项目
 

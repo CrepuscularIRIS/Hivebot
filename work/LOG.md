@@ -3959,3 +3959,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Windows 原生测试窗口
 - [同机对照](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535881)定位 C 在收到目标窗口句柄之前超时。安装包内改用本地 Python 标准库创建 Win32 测试窗口，保留 PID 校验、固定按钮、显式 TEST 和单次点击。CI 另保留独立 WinForms 对照。Linux [窄屏回放](p10-product-polish/windows-native/activity/narrow.txt)中两个折叠点均可重新进入电脑。
+
+2026-12-28 · PR #168 · Windows 驱动对照和套件复测
+- [两个独立 Windows 测试窗口都确认点击](p10-product-polish/windows-native/calls/win32.txt)。首次 Linux 回放在预览轨道关闭后等 Fluxbox 退出超时，对本次启动的窗口管理器增加有界清理。[套件 11 组隔离场景](p10-product-polish/windows-native/activity/kit-replay.txt)重跑通过。未在日用系统执行点击。

@@ -56,4 +56,9 @@ def check(page,panel,output):
         fixture.terminate()
         fixture.wait(timeout=5)
         manager.terminate()
-        manager.wait(timeout=5)
+        try:
+            manager.wait(timeout=5)
+        except subprocess.TimeoutExpired:
+            # Only the disposable Fluxbox instance owned by this Xvfb replay.
+            manager.kill()
+            manager.wait(timeout=5)

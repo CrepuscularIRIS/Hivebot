@@ -70,3 +70,18 @@
 .hv-sharing .hv-team-controls{margin:8px 0 0}
 .hv-sharing p{margin:5px 0 6px}
 .hv-sharing h3{margin:10px 0 5px}
+.hv-team-mail{min-width:0;overflow-wrap:anywhere}
+.hv-mail-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.hv-mail-head>*{min-width:0;max-width:100%}
+.hv-mail-head input{flex:1 1 160px}
+.hv-mail-head .bt-send{width:auto;padding:0 15px;margin-inline-start:auto}
+.hv-team-mail label{display:grid;gap:5px;margin:8px 0}
+.hv-team-mail .bt-input{min-width:0;box-sizing:border-box}
+.hv-team-mail textarea{min-height:104px;resize:vertical}
+.hv-mail-row,.hv-mail-letter{display:grid;gap:5px;width:100%;box-sizing:border-box;border:0;border-top:1px solid var(--bt-line);color:inherit;background:none;text-align:start;font:inherit;padding:12px 6px}
+.hv-mail-row,.hv-team-mail summary{cursor:pointer}
+.hv-mail-row:hover{background:var(--bt-hover)}
+.hv-mail-row>*{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hv-mail-letter,.hv-mail-text{user-select:text}
+.hv-mail-text{white-space:pre-wrap}
+.hv-team-mail small,.hv-team-mail summary{color:var(--bt-ink-2)}

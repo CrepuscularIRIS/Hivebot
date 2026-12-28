@@ -150,6 +150,7 @@ check_routes("organization", {op for op in ops if op.startswith("organizations."
 check_routes("organization-vault", {op for op in ops if op.startswith("organizations.vault.")} |
              {"organizations.remove", "audit.events"})
 check_routes("side-chat", {"threads.sideChats","threads.startSideChat","threads.send"})
+check_routes("team-mail", {op for op in ops if op.startswith("mail.")})
 check_routes("team-feedback", {"feedback.submit"})
 check_routes("team-referral", {"billing.status","billing.claimReferral"})
 check_routes("team-consent", {op for op in ops if op.startswith("aiConsent.")})

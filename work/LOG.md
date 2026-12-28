@@ -3897,3 +3897,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 25 轮 · 068c0ea 对照 D11 [指点提问](p10-product-polish/live-settings/README.md)。默认关闭面板快捷键，空 HOME 实测标注、取消、接管退出、保留单附件、重启和关闭。初版截图发现提问紧贴草稿，已改为追加新段，复测全选旧稿仍保留。系统级入口、实时语音与 Windows 仍待核。另在上游核查[邮件](p10-product-polish/team-mail/README.md)，迁移管理员两次 5/6，应用角色两次 6/6。以前以建库身份运行的测试不提供行级隔离证明。
 
 2026-12-27 · PR #164 第 25 轮复测 · [三遍计时、首次异常与原构建重跑](p10-product-polish/live-settings/README.md)。本地首轮稳定性测试在 14 次交付后中断，原因未定。重跑 20/20，137.19 秒。GitHub 首次 20/20，143.63 秒，其后指点提问因隔离桌面启动失败。调整了探针内执行顺序。
+
+2026-12-27 · PR #164 第 25 轮复查 · dfaa03131 的[匿名下载、快进与全新检出](p10-product-polish/live-settings/public-recheck.txt)均成功，Linux 模拟 Git 换行，工作树干净。
+
+2026-12-27 · PR #164 第 26 轮 · [空间邮件](p10-product-polish/team-mail/README.md)。使用无越权权限的上游应用角色完成九项接口与临时邮件模拟器联测。默认回复权限返回 400，确认未发。为一次性账号授权后复测。修正临时 Bot 会话缺失和已填正文定位。31 次前台点击，核对一次已读、一条标签关联、一条回复。未使用真实邮箱。原表 77/88 和新增 8/8 有局部证据，独立签收仍为零。
+
+2026-12-27 · PR #164 第 26 轮回归 · 同构建 Linux [三遍演示](p10-product-polish/team-mail/timing.txt) 99、98、104 秒。[20 轮](p10-product-polish/team-mail/soak.txt) 148.99 秒，替换 Host 后 5.70 秒核对历史，重启检查 80 次调用无重放。WSL 升级回退使用模拟环境。
+
+2026-12-27 · PR #164 环境追踪 · [第二次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52195232387) 打开 Hive Desk 未见画面。显式安装系统 Pillow、Tk 并加首帧探针后，[第三次](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196164049) 取得 960 × 600 图像，本机链接测试的第一个独立窗口未能注册。两次 Linux 作业均未通过，Windows 和 Ubuntu 适配测试通过。

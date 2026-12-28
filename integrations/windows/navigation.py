@@ -16,7 +16,7 @@ def verify(app):
     # Pinned build uses an eight-character Vite hash. Exclude settings-pages-lazy.
     settings, = set(re.findall(rb'''import\([`'"]\./(settings-[\w-]{8}\.js)[`'"]\)''', main))
     page = (dist/'assets'/settings.decode('ascii')).read_bytes()
-    if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions', b'hv-vault-item', b'hv-audit-event', b'hv-template-library', b'hv-team-entry', b'hv-account-panel', b'hv-sharing', b'hv-referral', b'hv-team-feedback')):
+    if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions', b'hv-vault-item', b'hv-audit-event', b'hv-template-library', b'hv-team-entry', b'hv-account-panel', b'hv-sharing', b'hv-referral', b'hv-team-feedback', b'hv-team-mail')):
         raise ValueError('incomplete organization settings')
     computer, = set(re.findall(rb'''import\([`'"]\./(computer-[\w-]{8}\.js)[`'"]\)''', main))
     if b'hive-point-shortcut' not in (dist/'assets'/computer.decode('ascii')).read_bytes():
@@ -29,6 +29,7 @@ def verify(app):
                         ('team-session.mjs', b'./team-templates.mjs'), ('team-templates.mjs', b'bots/shareTemplate'),
                         ('team-session.mjs', b'/api/auth/request-password-reset'),
                         ('team-session.mjs', b'./team-referral.mjs'), ('team-referral.mjs', b'billing/claimReferral'),
+                        ('team-session.mjs', b'./team-mail.mjs'), ('team-mail.mjs', b'/rpc/mail/'),
                         ('team-session.mjs', b'./team-feedback.mjs'), ('team-feedback.mjs', b'feedback/submit'),
                         ('team-session.mjs', b'./team-consent.mjs'), ('team-consent.mjs', b'AiConsentStatusSchema'),
                         ('team-session.mjs', b'./team-account.mjs'), ('team-account.mjs', b'export/accountToken'),

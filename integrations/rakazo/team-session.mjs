@@ -105,6 +105,15 @@ async function send(state,path,body,headers,closing=false) {
     throw new Issue(response.status>=500?'profileUnknown':'profileRejected')
   }
   requireThat(response.status!==401,'auth')
+  if(path.startsWith('/rpc/mail/') && !response.ok){
+    await response.body?.cancel().catch(()=>{})
+    if(path==='/rpc/mail/send' && response.status===409)throw new Issue('mailUnknown')
+    if(response.status===403)throw new Issue('mailDenied')
+    if([404,409,410].includes(response.status))throw new Issue('mailChanged')
+    if(response.status===429)throw new Issue('mailLimit')
+    if([400,422].includes(response.status))throw new Issue('mailInput')
+    throw new Issue('network')
+  }
   if(path==='/rpc/feedback/submit' && !response.ok){
     await response.body?.cancel().catch(()=>{})
     throw new Issue(response.status===429?'feedbackLimit':[403,404].includes(response.status)?'feedbackRefused':'feedbackUnknown')
@@ -534,6 +543,14 @@ async function perform(state,req) {
   state.referral=null
   const feedbackState=state.feedback
   state.feedback=null
+  const mailState=state.mail
+  state.mail=null
+  if(req.op==='mail'){
+    state.library=state.org=state.board=state.target=state.roster=state.invitation=null
+    state.cards.clear()
+    const {mail}=await import('./team-mail.mjs')
+    return mail(state,req,mailState,rpcFor,requireThat,text,navigation)
+  }
   if(req.op==='feedback'){
     state.library=state.org=state.board=state.target=state.roster=state.invitation=null
     state.cards.clear()

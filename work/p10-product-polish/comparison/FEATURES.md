@@ -173,7 +173,7 @@ D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关
 | D04 | skills: web has no overlay:skills | skills |
 | D05 | bot-templates: web has no overlay:templates | bot-templates |
 | D06 | agent-import: web has no overlay:import | agent-import |
-| D07 | Not in the feature map: web /app/mail | 邮件 |
+| D07 | Not in the feature map: web /app/mail | [空间邮件](../team-mail/README.md) · 桌面已测标签与模拟回复，外部投递待验 |
 | D08 | Not in the feature map: web /app/calendar | [工作区月历、议程、增改删](../collection-calendar/README.md) · [定时任务](../routines/README.md) · 部分 |
 | D09 | Not in the feature map: web /app/collections | [本机集合](../collections/README.md) · 部分 |
 | D10 | Not in the feature map: web /app/collections/:collectionId | [集合详情](../collections/routes.tsv) · [双向关联与本机活动](../record-links/README.md) · [跨日排期和日期跳转](../collection-calendar/README.md) · 部分 |
@@ -185,5 +185,5 @@ D01–D06 要追查更名、移动和删除。D07–D20 要补查入口，并关
 | D16 | Not in the feature map: mobile (settings)/organization/integrations | 组织集成 |
 | D17 | Not in the feature map: mobile calendar/index | 日历 |
 | D18 | Not in the feature map: mobile collections/index | 集合 |
-| D19 | Not in the feature map: mobile mail/index | 邮件 |
+| D19 | Not in the feature map: mobile mail/index | [邮件服务](../team-mail/README.md) · 移动入口与跨端同步待验 |
 | D20 | Not in the feature map: mobile new-section | 会话分组 |

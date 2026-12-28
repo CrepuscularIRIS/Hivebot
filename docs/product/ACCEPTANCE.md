@@ -1,7 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
 [指点提问](../../work/p10-product-polish/live-settings/README.md) · DS-Bot 提供设置、草稿和权限，Hivebot 负责独立桌面、标注和窗口内快捷键。Linux 双桌面实测取消、接管退出、附件、重启和关闭。系统全局操作、实时语音、Windows 和独立验收仍待核。
-[邮件权限对照](../../work/p10-product-polish/team-mail/README.md) · 仅核对上游，普通运行角色两次 6/6。临时超级用户无法验证数据库行级安全。Hivebot 邮件入口待核。
+[空间邮件](../../work/p10-product-polish/team-mail/README.md) · DS-Bot 提供设置与控件，Hivebot 管理草稿与发送核对，Rakazo 负责账号和邮件。Linux 桌面走完标签、显式已读、独立草稿与修改后提交，模拟器收一封。上游应用角色 6/6。真实投递、Windows、移动端与独立验收待核。
 
 [发送反馈](../../work/p10-product-polish/team-feedback/README.md) · DS-Bot 提供设置与选择器，Hivebot 增加审阅、防重复和错误提示。Rakazo 处理限流与入库。Linux 隔离桌面和本机临时数据库核实一次提交，另验服务端 429 和只读副本，403 及丢包用模拟传输。托管、Windows、移动端和独立验收待核。
 

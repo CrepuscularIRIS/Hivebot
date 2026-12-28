@@ -21,6 +21,8 @@
 
 ### 对照上游源码
 
+第 26 轮[空间邮件](../team-mail/README.md)验证了本地服务、桌面交互和模拟投递。核查 [e67f959](../team-mail/drift.txt) 后，增量表 8 项均有局部证据。并集 96 项中 **85 项局部证据、11 项待核、0 项完整签收**。语音设置等上游规格仍有变化。
+
 第 25 轮[指点提问](../live-settings/README.md)核对 [068c0ea](../live-settings/drift.txt)。增量表 7 项局部证据、1 项待核。并集 96 项中 **84 项局部证据、12 项待核、0 项完整签收**。[邮件服务端对照](../team-mail/README.md)只验证上游，未计入 Hivebot 覆盖。
 
 第 24 轮[反馈](../team-feedback/README.md)已在本地隔离的 Rakazo 服务落库。按 [2235b37](../team-feedback/drift.txt) 核对，新增项 6 项有局部证据、2 项待核。两版并集 96 项中 83 项有局部证据、13 项待核，完整签收 0 项。

@@ -1,0 +1,25 @@
+Hivebot runtime manifests: DS-Bot 0.4.15 + DSH 0.3.0-rc.5
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-DY1-PC_m.js
+Linux Xvfb · loopback responses · no hosted model or human approvals
+Round 1 · Chief and delivery
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 43.92s
+PASS Host replaced at round 1, history verified in 5.39s
+Round 1 · mentions, consent and desktop handoff
+PASS no file in sibling chat
+PASS 13 tool calls, no duplicate work on restart
+PASS round 1 chief=45s desk=54s total=99s
+Round 2 · Chief and delivery
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 44.12s
+PASS Host replaced at round 1, history verified in 6.01s
+Round 2 · mentions, consent and desktop handoff
+PASS no file in sibling chat
+PASS 13 tool calls, no duplicate work on restart
+PASS round 2 chief=45s desk=53s total=98s
+Round 3 · Chief and delivery
+PASS relaunch, checked all 1 rooms and documents, 0 part changes, 4 tool calls, no replay, 44.51s
+PASS Host replaced at round 1, history verified in 5.69s
+Round 3 · mentions, consent and desktop handoff
+PASS no file in sibling chat
+PASS 13 tool calls, no duplicate work on restart
+PASS round 3 chief=46s desk=58s total=104s
+PASS three consecutive runs

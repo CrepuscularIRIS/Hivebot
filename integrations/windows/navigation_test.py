@@ -40,7 +40,7 @@ class Navigation(unittest.TestCase):
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls '
                 'import("./computer-abc_1-23.js"); import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
-            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback'
+            settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback hv-team-mail'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
             active.write_text('hv-org-tabs hv-org-usage teamQuestions')
@@ -53,8 +53,9 @@ class Navigation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'shortcut settings'):
                 verify(install)
             desk.write_text('hive-point-shortcut')
-            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs')
+            (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs ./team-mail.mjs')
             (src/'team-referral.mjs').write_text('billing/claimReferral')
+            (src/'team-mail.mjs').write_text('/rpc/mail/')
             (src/'team-feedback.mjs').write_text('feedback/submit')
             (src/'team-consent.mjs').write_text('AiConsentStatusSchema')
             bridge=src/'team-organization.mjs'

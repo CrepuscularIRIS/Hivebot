@@ -1,0 +1,78 @@
+✔ move in the guest only while held and focused (1.198856ms)
+✔ explicit exit, annotation dismissal, and reserved shortcuts stay with host (0.182245ms)
+✔ Point & ask defaults off, rejects unknown settings and handles unavailable storage (0.341729ms)
+✔ Point & ask requires the chosen chord, leaving editors, AltGr, IME and OS shortcuts alone (0.302731ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.167914
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.082801ms) # SKIP
+ℹ tests 253
+ℹ suites 25
+ℹ pass 252
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 22475.164497
+ℹ tests 605
+ℹ suites 0
+ℹ pass 605
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 20264.980226
+PASS native driver delivery modes respect DS Bot levels
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 3 | Chats / Activity / Computer | UI bundle: assets/index-DY1-PC_m.js
+PASS mailbox scope, read without receipt, archive through last seen message, stale and confirmed labels
+PASS continued reply references the latest incoming message after an outgoing follow-up
+PASS stale target, changed actor, malformed addresses, one reviewed send, no replay after lost response
+PASS disabled service, invalid input, edit, user, capability, space rename, stale and expired review rejected before submission
+PASS one confirmed scoped bug with reviewed text only, plus 2000-character suggestion
+PASS refusal, quota, server error, empty receipt and lost response. No replay, leaked identifiers or other routes
+PASS refuses foreign, hidden, group, read-only, malformed, missing, role mismatch and part changes
+PASS concurrent duplicate waits for same write, nonce bound to one message, no source text copied
+PASS write failure rejects both waiters and leaves a clean retry, second chat has its own ID
+PASS malformed, foreign, self, non-owner, changed organization/account/terms, disabled billing and stale review
+PASS one reviewed code, no inferred reward or trial, isolated read, no replay after lost response, no payment routes
+PASS no writes after required decline, replay, changed detail/scope/user/space, unknown version or duplicate key
+PASS one reviewed key in selected space, header binding, hidden scope and URL query, revoke and stale readback
+PASS scoped actions, one use, changed account/session/passkey, foreign session, store restriction, email and acknowledgment required
+PASS cancel, account switch and close in picker never issue a token, bad password stops before download
+PASS private ZIP, no replacement or extraction, 410, MIME, CRC, truncation, manifest version, owner, missing space, traversal and cleanup
+PASS server-scoped capabilities, registration closed, password disabled, first setup, changed policy, foreign reset URL rejected
+PASS no password in recovery, no renderer redirect/role, one-use ticket, mismatch, 400/429/503/lost, no response secrets, close during recheck
+PASS authenticated scope, non-admin, stale version, forged token/action, sensitive text, duplicate listing and copy
+PASS 409/429/422/503, no raw error, no replay after uncertain write, reviewed name and version only
+PASS disabled provider, foreign site, role and space change, paused space, invalid bot, changed grants
+PASS exact fields, no secret echo, expectedBotIds, review binding, 400/409/429, no retry, close during preflight
+PASS exact origin, opaque preview and links, identity, changed preview, private roster, bounded inputs
+PASS domain and budget races, reviewed recipient only, 429, bad batch, ambiguous write, revocation, sign-out race
+PASS paused or foreign inventory denied, changed policy rejected, changing counters preserve review, member usage redacted
+PASS malformed and cross-origin invite rejection, preview binding, no token echo, no mail, rule projection
+PASS scoped polling, stale roster, owner and role checks, 20-link cap, revoke, ambiguous write, busy and close
+PASS origin, scope, target, secret card, read-only, pagination, stale tokens, unrelated thread, 403 and 401
+PASS trusted origin and space link, label mapping, protected requests, secret decline, invalid choices
+PASS isolated session, header scope, concurrent submit, redaction, ambiguous write, stale token and navigation cleanup
+PASS assembled desktop and active organization settings assets/index-DY1-PC_m.js
+PASS missing or outdated settings rejected despite a complete stale bundle
+PASS missing or outdated computer page rejected despite a complete stale bundle
+PASS missing and outdated main-process organization bridges rejected
+.
+----------------------------------------------------------------------
+Ran 1 test in 0.015s
+
+OK
+PASS 324 kit entries match tracked inputs

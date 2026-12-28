@@ -98,6 +98,17 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("    h('div',{className:'hv-links'},\n      link(l('Files'", """    h('small',null,l('Files and terminal · ','文件与终端 · ')+(roster.roomsById?.[sid]?.name??roster.bots.find(b=>currentPart(b)===sid)?.name??l('Open chat','当前会话'))),
     h('div',{className:'hv-links'},
       link(l('Files'"""))
+    # Opening Computer can restore sidebar scroll after the member menu opens.
+    # Reposition this one menu while its anchor is visible. Preserve native
+    # dismissal on other scrolls or when the control leaves the viewport.
+    change(client/'select-menu.js',
+           ("      if (!menu.current?.contains(event.target)) close()", """      const anchor = button.current
+      if (anchor?.closest('.hv-member') && event.target === anchor.closest('.hv-desk')) {
+        const rect = anchor.getBoundingClientRect()
+        const pane = event.target.getBoundingClientRect()
+        if (rect.top >= pane.top && rect.bottom <= pane.bottom) return onResize()
+      }
+      if (!menu.current?.contains(event.target)) close()"""))
     # Make the Computer tab discoverable even before activation. Preview is
     # local to the operator. Only the upstream component can issue Bot actions.
     change(client / 'details-drawer.js',
@@ -105,7 +116,7 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("startTab === 'computer' && owner && roster.computer?.enabled === true", "startTab === 'computer' && owner && !roster.readOnly"),
            ("...(bot && roster.computer?.enabled === true ? ['computer']", "...(bot && !roster.readOnly ? ['computer']"),
            ("bot && activeTab === 'computer' ? h(ComputerView, { bot, actions, hooks: { useComputer } }) : null,",
-            """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions },
+            """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions, useComputer },
         h(ComputerView, { bot, actions, hooks: { useComputer } })) : null,"""))
     for name in ['point-ui.js','point.mjs','route-check.mjs','route-check-ui.js']:
         shutil.copy(here/name,client)

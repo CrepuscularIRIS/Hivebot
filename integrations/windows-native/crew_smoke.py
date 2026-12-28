@@ -1,0 +1,124 @@
+"""Group PTC → Desktop → user approval → driver. Only our test window on an isolated display."""
+import json
+import sys
+from pathlib import Path
+from threading import Event
+
+sys.path.insert(0,str(Path(__file__).parent))
+from control_smoke import run_fixture
+from project_smoke import LocalProject,Routes,api,expect
+
+
+class Crew(LocalProject):
+    def __init__(self,target,child,events):
+        self.target=target
+        self.child=child
+        self.events=events
+        self.assigned=False
+        self.acknowledged=False
+        self.picture=False
+        self.finished=Event()
+        self.steps=['list_windows','get_window_state']
+        if sys.platform=='win32':
+            self.steps.append('click')
+
+    def reply(self,req):
+        if not req.get('tools') or 'HIVE_CU' not in str(req['messages']):return
+        assert 'run_code' in {t['function']['name'] for t in req['tools']}
+        last=req['messages'][-1]
+        if req['model']=='deepseek-v4.1-flash':
+            if not self.assigned:
+                self.assigned=True
+                args=json.dumps(dict(to='Desktop',goal='HIVE_CU Inspect the dedicated test window.'))
+                return 'run_code',dict(description='Ask Desktop to inspect the test window',
+                                       code='return await tools.delegate_work('+args+')')
+            if last['role']=='tool' and 'Called Desktop in "Hive Lab"' in str(last['content']):
+                self.acknowledged=True
+            return
+        assert self.assigned and req['model']=='hy4-flash'
+        assert self.child.poll() is None
+        if last['role']=='user' and isinstance(last['content'],list):
+            self.picture |= any(c.get('type')=='image_url' for c in last['content'])
+        if not self.steps:
+            self.finished.set()
+            return
+        step=self.steps.pop(0)
+        if step=='list_windows':
+            args=dict(pid=self.child.pid)
+        elif step=='get_window_state':
+            args=dict(self.target,include_screenshot=True,include_accessibility_tree=True)
+        else:
+            assert step=='click' and self.picture
+            args=dict(self.target,x=152,y=95,delivery_mode='background')
+        return 'run_code',dict(description='Test window · '+step,
+                               code='return await tools.cua_driver_native__'+step+'('+json.dumps(args)+')')
+
+    def exercise(self,p,cdp,output):
+        def state():return api(p,'state',since=0)
+        s=state()
+        room=s['rooms'][0]['id']
+        bot=next(b for b in s['bots'] if b['name']=='Desktop')
+        desktop=bot['id']
+        assert bot['agentPreset']=='ptc' and bot['model']=='opencode-go/hy4-flash'
+        assert not s['computer']['enabled']
+        btn=p.locator('.hv-computer')
+        btn.click()
+        toggle=p.get_by_label('Let Bots use the computer',exact=True).first
+        toggle.click()
+        expect(btn).to_contain_text('Ready',timeout=18000)
+        p.keyboard.press('Escape')
+        p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
+        entry=p.locator('.dsb-composer textarea')
+        entry.fill('HIVE_CU Ask Desktop to verify only the dedicated test window.')
+        entry.press('Enter')
+        expect(p.get_by_role('button',name='Desktop is waiting for your approval')).to_be_visible(timeout=24000)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        picker=p.get_by_role('button',name='Choose a Bot',exact=True)
+        picker.click()
+        option=p.get_by_role('option',name='Desktop',exact=True)
+        expect(option).to_be_visible()
+        # Reproduce the late scroll restoration on the Computer tab.
+        p.locator('.bt-list.hv-desk').evaluate("pane=>pane.dispatchEvent(new Event('scroll'))")
+        expect(picker).to_have_attribute('aria-expanded','true')
+        option.click()
+        expect(entry).to_have_attribute('placeholder','Message Desktop')
+        p.locator('[data-hive-open=computer]').click()
+        panel=p.locator('[data-hive-panel]')
+        expect(panel).to_have_attribute('data-hive-panel',desktop)
+        expect(panel.locator('span.hv-provider')).to_have_text('Waiting for app approval')
+        review=panel.get_by_role('button',name='Review in Hive Lab')
+        expect(review).to_have_attribute('data-hive-review',room)
+        p.wait_for_timeout(400)
+        p.screenshot(path=output/'crew-member.png')
+        review.click()
+        expect(entry).to_have_attribute('placeholder','Message Hive Lab')
+        once=p.get_by_text('This time',exact=True).first
+        expect(once).to_be_visible()
+        expect(p.get_by_text('Deny',exact=True).first).to_be_visible()
+        p.wait_for_timeout(450)
+        assert self.events.empty() and not self.picture
+        p.screenshot(path=output/'crew-consent.png')
+        print('PASS member panel returned to original group consent without a grant or capture',flush=True)
+        once.click()
+        for _ in range(280):
+            if self.finished.is_set() and self.acknowledged:break
+            p.wait_for_timeout(100)
+        assert self.finished.is_set() and self.acknowledged and self.picture
+        assert not state()['computer']['bots'][desktop].get('apps')
+        print('PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access',flush=True)
+        if sys.platform=='win32':
+            assert self.events.get(timeout=4)=='FIXTURE_CLICKED'
+            print('PASS group Desktop PTC click confirmed by the Win32 fixture',flush=True)
+        expect(p.get_by_text('Desktop finished its work',exact=True).first).to_be_visible(timeout=15000)
+        expect(p.get_by_role('button',name='Desktop is waiting for your approval')).to_have_count(0)
+        print('PASS Desktop completed the group task and no active approval remained',flush=True)
+        p.wait_for_timeout(700)
+        p.screenshot(path=output/'crew-reply.png')
+        btn.click()
+        toggle.click()
+        expect(btn).to_contain_text('Off')
+        assert not state()['computer']['enabled'] and self.events.empty()
+
+
+if __name__=='__main__':
+    run_fixture(Crew,Routes)

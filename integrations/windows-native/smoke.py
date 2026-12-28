@@ -108,7 +108,7 @@ def _launch(exe,app,output,home,env,check):
             panel.locator('.hv-seat-entry button').click()
             desk=page.locator('.hv-seat')
             expect(desk).to_contain_text('Optional offline Linux desktop')
-            expect(desk.get_by_label('Desktop sharing')).to_have_value('')
+            expect(desk.get_by_label('Desktop sharing')).to_have_attribute('data-value','')
             start_button=desk.get_by_role('button',name='Start desktop',exact=True)
             expect(start_button).to_be_enabled()
             page.wait_for_timeout(480)

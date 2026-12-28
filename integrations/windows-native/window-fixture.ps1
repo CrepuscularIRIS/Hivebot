@@ -24,7 +24,8 @@ $form.Add_Shown({
     [Console]::Out.Flush()
 })
 $timer = [Windows.Forms.Timer]::new()
-$timer.Interval = 45000
+# Group provisioning and Electron cold start both occur after the test process opens.
+$timer.Interval = if ($env:HIVE_TEST_ENVIRONMENT -eq 'github-hosted') { 120000 } else { 45000 }
 $timer.Add_Tick({ $form.Close() })
 $timer.Start()
 try { [Windows.Forms.Application]::Run($form) }

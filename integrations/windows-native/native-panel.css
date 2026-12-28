@@ -1,7 +1,7 @@
 .hv-member,.hv-native-panel,.hv-window{display:grid;gap:9px;min-width:0;grid-template-columns:minmax(0,1fr)}
 .hv-member{margin:5px 6px 10px}
-.hv-member select,.hv-member-open{border:0;font:inherit;border-radius:12px;color:inherit;background:var(--bt-hover);padding:9px;cursor:pointer}
-.hv-member select option{color:var(--bt-ink);background:var(--bt-main)}
+.hv-member-open{border:0;font:inherit;border-radius:12px;color:inherit;background:var(--bt-hover);padding:9px;cursor:pointer}
+.hv-member>.bt-sel,.hv-folders>.bt-sel{width:100%;max-width:100%}
 .hv-member-open{display:grid;grid-template-columns:32px minmax(0,1fr) 16px;align-items:center;gap:3px 9px;text-align:left;transition:background .18s}
 .hv-member-open:hover{background:color-mix(in srgb,var(--bt-accent) 10%,var(--bt-hover))}
 .hv-member-open span,.hv-window-row strong{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -54,8 +54,7 @@
 
 .hv-folders{border-top:1px solid var(--bt-line);padding:8px 0;min-width:0;font-size:13px}
 .hv-folders>summary{cursor:pointer;color:var(--bt-ink);padding:4px 0}
-.hv-folders>select{color:var(--bt-ink);border:0;border-radius:9px;background:var(--bt-hover);font:inherit;width:100%;padding:7px}
-.hv-folders>select option{background:var(--bt-main)}
+.hv-native-panel .hv-review-access{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:550;color:var(--bt-accent)}
 .hv-folders>small{display:block;line-height:1.5;color:var(--bt-ink-2);margin:7px 0}
 .hv-folders>small[role=alert]{color:var(--bt-danger)}
 .hv-folders>button{max-width:100%;margin-block:4px}

@@ -11,7 +11,7 @@
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
-| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测界面](pstack/windows-model-check.png)和[本地派工](pstack/isolated.txt)通过，供应商未实调 |
+| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
@@ -21,7 +21,7 @@
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
-| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面回放运行、失败、跳转和重启通过 |
+| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，更新故障用模拟管理器，外部包待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |

@@ -12,9 +12,9 @@
 | [Install-Hivebot.cmd](../windows-local/START-HERE.md) | WSL2 桌面，DSH 0.3.0-rc.5，提供独立 Linux Hive Desk 及 Local 4 的派工增强 |
 | 已安装的 DS Bot.exe | 原版桌面和原生功能。原版快捷方式不会变成三栏界面 |
 
-原生包是联网构建套件。[上一版在 Windows Server 2025 上](calls/full-kit.txt)从解压安装到自检用了 **19 分 56 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
+原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `4c6597b9be298e1ab3af3dcd03b37b6e10ce8fef1902696f8704a12a5a5ea6ad`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `05f7e05e28c7e2ce626f3246721aa3b3686eaf63805872e7b2ba44718508dc98`。
 
 ## 1　先安装并预览
 
@@ -84,6 +84,13 @@
 3. 选 **S** 进入团队，打开 **电脑 → 选择成员 → 进入电脑 → 操控权限**，也可以从设置进入电脑操控。检查已有授权，先关掉暂时不用的成员。仅在隔离测试账户中开启总开关，确认驱动显示 **Ready / 就绪**，测试成员选 **后台 / Background**。窗口预览和内置浏览器都不能证明电脑操控已启用。
 4. 在没有私人窗口的测试桌面上打开空白记事本，仅用自己的支持工具和识图的模型。发给测试成员「用电脑工具只查看空白记事本，先告诉我窗口标题，不要输入或保存」。只在卡片目标正确时点 **仅本次 / This time**。再请它「仅在刚才的空白记事本输入 HIVE-TEST，不保存」，检查窗口中实际文字。取图结果可能发给该成员使用的模型服务商。未弹出预期审批时先停止并检查已有授权。
 5. 在成员电脑页接管、交还，再关闭总开关，检查未留下永久授权。丢弃测试文档。若先试了拒绝，请保留该决定，换新测试会话复测。
+
+### 在群里派给 Desktop
+
+1. 使用 **G** 创建的 Hive Lab 团队，在隔离账户只打开一个空白记事本。按上文检查 Desktop 的后台权限。先不要给它永久应用授权。
+2. 在 **Hive Lab 群聊**发「请 Lead 用 delegate_work 派给 Desktop，只读取空白记事本的窗口标题。不要输入、保存或操作其他窗口。由 Desktop 回报标题。」模型调用可能计费，获批的窗口图可能发给模型服务商。
+3. 看群聊顶部的审批提示。已经切到成员页时，从 **电脑 → Desktop → 进入电脑 → 前往审批 · Hive Lab** 回到原卡。此时没有自动批准。核对成员和应用，目标不符就拒绝。匹配后只选「仅本次」。在私聊发起的请求回到对应私聊查看。
+4. 回到群内检查结果和实际窗口。若 Lead 直接作答或没有派发，保留记录，不能按真实操控通过。接管时成员页会显示由你控制，交还后按原有权限继续。结束时关闭电脑操控。[审批过程与测试记录](crew/README.md)
 
 [审批卡示例](calls/windows-denial.png) · [人工接管示例](calls/windows-takeover.png) · [Windows 测试记录](GOAL.md#主动来电和审批)。截图中的 powershell.exe 只用来承载 CI 自建的测试窗口。记事本演示中如果出现不相干的程序名，请拒绝。
 

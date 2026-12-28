@@ -1,4 +1,5 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
+import {SelectMenu} from './ui/controls.js'
 import {Dialog} from './ui/dialog.js'
 import {language} from './i18n.js'
 
@@ -26,7 +27,8 @@ export function DeskButton({bot,roster,actions}){
   const active=useRef(false)
   const order=useRef(0)
   const current=useRef()
-  const groups=Object.values(roster.roomsById??{}).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
+  const groups=(roster.rooms??[]).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
+  const selected=groups.find(r=>r.id===scope)
   const room=groups.find(r=>r.id===info.groupId)
   const title=info.groupId?(room?.name??l('Team','团队')):l('Private','私有')
   const call=(op,extra={})=>actions.desktopSeat({botId:bot.id,seat:current.current,op,...extra})
@@ -72,7 +74,7 @@ export function DeskButton({bot,roster,actions}){
   }
   const ask=info.waiting
   const key=k=>button(k,()=>send('key',{key:k}),busy)
-  const close=()=>{show(false);edit('');warn('');confirm(false)}
+  const close=()=>{show(false);edit('');warn('');confirm(false);select('')}
   function click(e){
     if(!info.held)return
     const box=e.currentTarget.getBoundingClientRect()
@@ -86,12 +88,12 @@ export function DeskButton({bot,roster,actions}){
       h('section',{className:'hv-seat'},
         !info.seat?h('div',null,
           h('p',null,l('Optional offline Linux desktop on WSL2. Separate screen, clipboard, terminal and browser. No Windows files.','可选的 WSL2 离线 Linux 桌面。画面、剪贴板、终端和浏览器独立，无法访问 Windows 文件。')),
-          h('select',{className:'bt-input','aria-label':l('Desktop sharing','桌面共享'),value:scope,onChange:e=>select(e.target.value)},
-            h('option',{value:''},l('Private · this direct chat','私有 · 当前成员私聊')),
-            groups.map(g=>h('option',{key:g.id,value:g.id},l('Team · ','团队 · ')+g.name))),
-          h('p',null,scope?l('Members assigned to this group share /work. Changes are visible to them.','同群分配的成员共享 /work，改动对他们可见。'):
+          h(SelectMenu,{'aria-label':l('Desktop sharing','桌面共享'),value:selected?.id??'',onChange:select,disabled:busy,
+            options:[{value:'',label:l('Private · this direct chat','私有 · 当前成员私聊')},
+              ...groups.map(g=>({value:g.id,label:l('Team · ','团队 · ')+g.name}))]}),
+          h('p',null,selected?l('Members assigned to this group share /work. Changes are visible to them.','同群分配的成员共享 /work，改动对他们可见。'):
             l('Only this member’s direct chat can request access.','仅此成员的私聊可请求操作。')),
-          button(busy?l('Starting…','启动中…'):l('Start desktop','启动桌面'),()=>send('start',{groupId:scope||null}),busy,true)):
+          button(busy?l('Starting…','启动中…'):l('Start desktop','启动桌面'),()=>send('start',{groupId:selected?.id??null}),busy,true)):
           h('div',null,
             row(h('strong',null,title),h('small',null,'Linux · ',l('Offline','离线'),' · 960 × 600'),
               button(info.held?l('Hand back','交还'):l('Take over','接管'),()=>send(info.held?'release':'take'),busy||!info.ready),

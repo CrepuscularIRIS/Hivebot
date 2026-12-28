@@ -29,3 +29,9 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 - DS Bot 0.4.15 和 DSH 0.2.2-rc.5 实际创建、调度和保存子会话。回环模型按脚本发起两次 subagent 调用，一路等待测试释放，另一路返回 HTTP 400。未接入外部供应商。Windows 11 用户机和真实模型须单独核对。
 - Hivebot 在原生桌面使用已有的 Classic 子会话目录和执行事件。状态接口不返回正文、错误原文或提示词。最近 512 次不同子会话的激活保存在内存，旧任务回读 DSH 记录。单测覆盖过期事件、重复结束、权限变化、取消、外部任务和无记录的情况。
 - 动态页只轮询选中的父会话，运行时约 1.2 秒，空闲约 4 秒。页面隐藏后停止刷新。打开前重新核对父子路径，交给原生会话组件显示。普通 Bot 沿用群内派工，权限和审批保持原样。回退使用[上一构建](../START-HERE.md)，已有子会话仍由 DSH 保存。
+
+## Windows Server 2025 复核
+
+[97d96e111 的原生回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658) · [测试摘录](windows.txt) · [并行时](windows-running.png) · [完成后](windows-settled.png) · [原记录](windows-detail.png)
+
+托管机从 89 文件套件解压安装到自检耗时 21 分 33 秒。DSH 子任务回放用时 27 秒，覆盖一路失败、一路完成、切换和进程重启。模型使用回环响应。另有 [Linux 20 轮回归](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068261/job/162058876182)，独立核对重启后的 20 个群和文档。

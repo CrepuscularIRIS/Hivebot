@@ -1,3 +1,4 @@
+import { SelectMenu } from './ui/controls.js'
 import { WorkingFolders } from './folder-menu.js'
 import { CallSwitch } from './native-calls.js'
 import { createElement as h, useState, useEffect, useRef } from 'react'
@@ -11,8 +12,8 @@ const button = (label, onClick, props) => h('button', { type: 'button', classNam
 export function MemberComputer({ roster, actions, bot:selected, choose }) {
   if (!selected || roster.readOnly) return null
   return h('div', { className: 'hv-member', 'data-hive-member': selected.id },
-    roster.bots.length > 1 ? h('select', { value: selected.id, 'aria-label': l('Choose a Bot', '选择成员'),
-      onChange: e => choose(e.target.value) }, roster.bots.map(b => h('option', { key: b.id, value: b.id }, b.name))) : null,
+    roster.bots.length > 1 ? h(SelectMenu, { value: selected.id, 'aria-label': l('Choose a Bot', '选择成员'),
+      onChange: choose, options: roster.bots.map(b => ({ value: b.id, label: b.name })) }) : null,
     button([h(MonitorIcon, { key: 'screen' }), h('span', { key: 'name' }, selected.name),
       h('small', { key: 'label' }, l('Open computer', '进入电脑')), h(ChevronRightIcon, { key: 'go' })],
     () => { actions.setLeftDrawer?.(false); actions.showDetails(selected.id, 'computer') },
@@ -71,7 +72,7 @@ function WindowPreview() {
 function Folders({bot,roster,actions}) {
   const [scope,pick]=useState('')
   const [error,warn]=useState('')
-  const groups=Object.values(roster.roomsById??{}).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
+  const groups=(roster.rooms??[]).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
   const group=groups.find(r=>r.id===scope)
   const owner=group??bot
   const run=task=>Promise.resolve(task).then(result=>{warn('');return result},err=>{
@@ -80,9 +81,9 @@ function Folders({bot,roster,actions}) {
   const label=l('Folder scope','工作区范围')
   return h('details',{className:'hv-folders'},
     h('summary',null,l('Working folders','工作文件夹')),
-    h('select',{'aria-label':label,value:group?.id??'',onChange:e=>{warn('');pick(e.target.value)}},
-      h('option',{value:''},(bot.private?l('Private','私有'):l('Member','成员'))+' · '+bot.name),
-      groups.map(r=>h('option',{key:r.id,value:r.id},l('Team','团队')+' · '+r.name))),
+    h(SelectMenu,{'aria-label':label,value:group?.id??'',onChange:value=>{warn('');pick(value)},
+      options:[{value:'',label:(bot.private?l('Private','私有'):l('Member','成员'))+' · '+bot.name},
+        ...groups.map(r=>({value:r.id,label:l('Team','团队')+' · '+r.name}))]}),
     h('small',null,group ? l('Shared in this group. To stop sharing, restore each Bot’s own folder.','此群共享。恢复为各成员自己的文件夹可停止共享。'):
       l('Used outside group overrides. A folder does not isolate the Windows desktop.','在未指定群工作目录时使用。目录不隔离 Windows 桌面。')),
     h(WorkingFolders,{key:owner.id,workDir:owner.workDir,extraDirs:owner.extraDirs,group:!!group,
@@ -97,7 +98,29 @@ function Folders({bot,roster,actions}) {
     error&&h('small',{role:'alert'},error))
 }
 
-export function NativePanel({ bot, roster, actions, children }) {
+// Match DS Bot Inbox routing. Open the original approval, never answer it here.
+function PendingAccess({bot,roster,actions,asks}) {
+  const targets=new Map()
+  for(const ask of asks) {
+    const room=ask.roomId===undefined?null:roster.roomsById?.[ask.roomId]
+    if(ask.roomId!==undefined && (!room?.members?.includes(bot.id)||room.hiveArchive)) continue
+    targets.set(ask.roomId??bot.id,room?.name??bot.name)
+  }
+  return [...targets].map(([id,name])=>button(
+    l('Review in ','前往审批 · ')+name,()=>{
+      actions.closeOverlay()
+      actions.openSession(id)
+      if(id!==bot.id) actions.openApproval(id)
+    },{key:id,'data-hive-review':id,className:'bt-soft bt-soft-sm hv-review-access'}))
+}
+
+export function NativePanel({ bot, roster, actions, children, useComputer }) {
+  const live=useComputer(map=>map)
+  const entry=live.bots?.[bot.id]
+  const asks=Object.values(live.asks??{}).filter(ask=>ask.botId===bot.id)
+  const taken=entry?.state==='user'
+  const waiting=asks.length>0 || entry?.state==='waiting'
+
   const on = roster.computer?.enabled === true
   const provider = roster.computer?.provider?.state
   const ready = on && provider === 'ready'
@@ -118,9 +141,13 @@ export function NativePanel({ bot, roster, actions, children }) {
     h('div', { className: 'hv-window-row' },
       h('strong', null, bot.name, ' · Windows'),
       button(l('Permissions', '操控权限'), () => actions.openSettings('computer'))),
-    h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' },
+    h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' && !taken && !waiting },
       !on ? l('Computer use is off', '电脑操控已关闭') :
+      taken ? t('You have the computer') :
+      asks.length ? l('Waiting for app approval','等待应用访问审批') :
+      waiting ? t('Waiting for you') :
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
+    on && !taken && !roster.readOnly && asks.length>0 && h(PendingAccess,{bot,roster,actions,asks}),
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     on && !ready && (disabledInEngine || provider==='occupied') &&
       button(l('Engine plugins','引擎插件'),()=>actions.openSettings('plugins','dsh')),

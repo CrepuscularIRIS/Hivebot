@@ -57,7 +57,7 @@ class Routes(Fixture):
                      choices=[dict(index=0,delta=token,finish_reason=end)]))
         self.wfile.write(b'data: [DONE]\n\n')
 
-class Project(Team):
+class LocalProject(Team):
     preference='Always use metric units in future release reports.'
     reviewed=False
     def prepare(self,home,env):
@@ -81,6 +81,9 @@ class Project(Team):
         values=iter(['local-go','local-plan','local-build','local-expert'])
         save(data/'.credentials.yaml',collect_keys(lambda _:next(values)))
         self.memo='Keep all weekly reports in French.'
+
+
+class Project(LocalProject):
     def reply(self,req):
         history=json.dumps(req.get('messages',[]),ensure_ascii=False)
         last=req['messages'][-1]

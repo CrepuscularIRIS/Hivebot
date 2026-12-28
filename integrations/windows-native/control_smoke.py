@@ -148,10 +148,13 @@ class Control(Team):
         take.click()
         back=panel.get_by_text('Hand back',exact=True)
         expect(back).to_be_visible()
+        expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','false')
+        expect(panel.locator('span.hv-provider')).to_have_text('You have the computer')
         p.screenshot(path=output/'takeover.png')
         blocked('takeover')
         back.click()
         expect(take).to_be_visible()
+        expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','true')
         panel.get_by_text('Permissions',exact=True).click()
         toggle.click()
         expect(btn).to_contain_text('Off')
@@ -160,7 +163,7 @@ class Control(Team):
         blocked('global revocation')
         print('PASS selected Bot takeover, handback and global revocation',flush=True)
 
-def main():
+def run_fixture(scenario=Control,handler=None):
     manager=None
     if sys.platform=='win32':
         if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('HIVE_TEST_ENVIRONMENT')!='github-hosted':
@@ -198,7 +201,9 @@ win.mainloop()"""]
             wm=Path(shutil.which('fluxbox'))
             manager=subprocess.Popen([wm],env=dict(os.environ,LD_LIBRARY_PATH=str(wm.parent.parent/'lib/x86_64-linux-gnu')),
                 stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL)
-        execute(Control(dict(pid=int(pid),window_id=int(wid)),child,events))
+        test=scenario(dict(pid=int(pid),window_id=int(wid)),child,events)
+        if handler:execute(test,handler)
+        else:execute(test)
     finally:
         child.terminate()
         child.wait(timeout=6)
@@ -209,4 +214,4 @@ win.mainloop()"""]
                 manager.kill()
                 manager.wait(timeout=5)
 
-if __name__=='__main__':main()
+if __name__=='__main__':run_fixture()

@@ -3994,3 +3994,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · P1-07 DSH 子任务
 - [原生动态页回放](p10-product-polish/windows-native/children/README.md)。父会话先完成时，两个子任务仍可独立显示运行与失败。从 Chief 打开两份记录再回到父会话，重启后完成和未完成仍有区分。使用实际 DSH 和回环模型。Windows 托管机增加同路径测试，Windows 11 用户机另验。
 - [89 文件包重建及回归](p10-product-polish/windows-native/children/linux.txt)。安装器 8 项、Node 29 项通过。DS Bot 宿主等测试 1002 项通过，跳过 macOS Finder 一项。首轮 Pstack 把运行时放在工作区沙箱隐藏的 /tmp 下，未收到派工回执。移至 /var/tmp 后，五路回环、派工、群记忆和重启均通过。未放宽沙箱。另补[上一版市场 Windows 记录](p10-product-polish/windows-native/market/windows.txt)。
+
+2026-12-28 · PR #168 · P0-01 / P0-03 / P0-04 群内电脑操控与 P1-02 目录选择
+- [Pstack 群任务与审批](p10-product-polish/windows-native/crew/README.md)。从新团队派给 Desktop，切到成员页后可跳回群内原卡，返回没有批准，选择仅本次后 HY 回环端收到窗口图。隔离 Linux 桌面核对了任务完成和授权清理。私聊另验拒绝、接管、交还和撤权。Windows 托管机回归另加测试窗点击回执。
+- [选择器回归](p10-product-polish/windows-native/crew/linux.txt)。复现群聊按多个索引重复显示、侧栏恢复滚动时成员选单关闭。改用群列表以及 DS Bot 原生选择菜单，限定修复于成员选择，选项仍可见时重定位。未启动的共享确认窗关闭后恢复私有选项。补入 [97d96e111 的托管记录](p10-product-polish/windows-native/children/windows.txt)，未调用外部模型或操作日用桌面。

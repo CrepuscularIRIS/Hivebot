@@ -21,6 +21,12 @@ def verify(app):
     computer, = set(re.findall(rb'''import\([`'"]\./(computer-[\w-]{8}\.js)[`'"]\)''', main))
     if b'hive-point-shortcut' not in (dist/'assets'/computer.decode('ascii')).read_bytes():
         raise ValueError('incomplete Hive Desk shortcut settings')
+    # Follow both imports instead of accepting a stale speech settings chunk.
+    lazy, = set(re.findall(rb'''import\([`'"]\./(settings-pages-lazy-[\w-]{8}\.js)[`'"]\)''',main))
+    index=(dist/'assets'/lazy.decode('ascii')).read_bytes()
+    speech, = set(re.findall(rb'''import\([`'"]\./(services-settings-[\w-]{8}\.js)[`'"]\)''',index))
+    if b'hv-dictation-hint' not in main or b'Hold to dictate' not in (dist/'assets'/speech.decode('ascii')).read_bytes():
+        raise ValueError('incomplete dictation controls')
     for file, token in [('main.mjs', b'hive:team-questions'), ('preload.cjs', b'hive:team-questions'),
                         ('main.mjs', b'./team-session.mjs'), ('team-session.mjs', b'./team-organization.mjs'),
                         ('team-organization.mjs', b'api.setPolicy'), ('team-organization.mjs', b'missingTokens'),

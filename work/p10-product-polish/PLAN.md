@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 第 27 轮保留 Local 3 的主机、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核对 [e1279b9](dictation/drift.txt)，新增[按住说话与 Hive Desk 冷启动检查](dictation/README.md)。
+
 2026-12-27 · 第 26 轮沿用 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 [e67f959](team-mail/drift.txt)，以 13e476f 临时服务验证[空间邮件](team-mail/README.md)。服务测试仅启用临时数据库的应用角色和邮件模拟器。
 
 2026-12-27 · 第 25 轮沿用第 24 轮机器、系统、模型网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核查 068c0ea，验证[指点提问](live-settings/README.md)。13e476f 仅作[邮件角色对照](team-mail/README.md)。

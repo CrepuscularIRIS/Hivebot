@@ -38,7 +38,7 @@ class Navigation(unittest.TestCase):
             with self.assertRaises(ValueError):
                 verify(install)  # Current sidebar but no lazy settings entry.
             (assets/'index-new.js').write_text(
-                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls '
+                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls hv-dictation-hint '
                 'import("./computer-abc_1-23.js"); import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
             settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback hv-team-mail'
             (assets/'settings-obsolete.js').write_text(settings)
@@ -53,6 +53,13 @@ class Navigation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'shortcut settings'):
                 verify(install)
             desk.write_text('hive-point-shortcut')
+            (assets/'settings-pages-lazy-12345678.js').write_text('import("./services-settings-a1234567.js")')
+            (assets/'services-settings-obsolete.js').write_text('Hold to dictate')
+            voice=assets/'services-settings-a1234567.js'
+            voice.write_text('legacy')
+            with self.assertRaisesRegex(ValueError,'dictation controls'):
+                verify(install)
+            voice.write_text('Hold to dictate')
             (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs ./team-mail.mjs')
             (src/'team-referral.mjs').write_text('billing/claimReferral')
             (src/'team-mail.mjs').write_text('/rpc/mail/')

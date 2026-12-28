@@ -1,5 +1,7 @@
 # Hivebot
 
+**按住说话**　在 **设置 → 模型 → DeepSeek 服务** 打开 **[按住说话](work/p10-product-polish/dictation/README.md)**。需自行配置语音模型。按住麦克风说话，松开后转写到草稿，上滑锁定，Esc 取消。不开启时仍用原生点击模式。
+
 **查看 Bot 邮件**　已有启用邮件的 Rakazo 测试空间时，在 **设置 → 通用 → 打开团队待答** 登录，点 **[空间邮件](work/p10-product-polish/team-mail/README.md)**。打开会话保留未读状态。演示到核对页即可，确认发送会向所选服务提交邮件。纯本地使用可跳过。
 
 **指着画面提问**　选好私聊模型后，打开 **电脑 → Hive Desk → [指点提问](work/p10-product-polish/live-settings/README.md)**。点选独立桌面中的位置，截图与问题会进入草稿，核对后再发送。可在 **电脑 → 操控权限** 选配快捷键，默认关闭。

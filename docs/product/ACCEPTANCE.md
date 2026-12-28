@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[按住说话](../../work/p10-product-polish/dictation/README.md) · DS-Bot 提供录音条与语音服务，Hivebot 增加面板开关、手势和过期请求保护。空 HOME 验证短按提示、长按缺少语音模型、无设备请求、重启和关闭。实际采音、识别质量、撤销系统授权与 Windows 交互待验。
+
 [指点提问](../../work/p10-product-polish/live-settings/README.md) · DS-Bot 提供设置、草稿和权限，Hivebot 负责独立桌面、标注和窗口内快捷键。Linux 双桌面实测取消、接管退出、附件、重启和关闭。系统全局操作、实时语音、Windows 和独立验收仍待核。
 [空间邮件](../../work/p10-product-polish/team-mail/README.md) · DS-Bot 提供设置与控件，Hivebot 管理草稿与发送核对，Rakazo 负责账号和邮件。Linux 桌面走完标签、显式已读、独立草稿与修改后提交，模拟器收一封。上游应用角色 6/6。真实投递、Windows、移动端与独立验收待核。
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-27 · Local 3 集成分支，尚未正式发布
 
+- 新增可选的[按住说话](work/p10-product-polish/dictation/README.md)，沿用原生听写设置与权限。Hive Desk 冷启动时区分进程退出、窗口未出现和归属验证失败。
+
 - [空间邮件](work/p10-product-polish/team-mail/README.md)支持切换邮箱、搜索、标签和归档。回复与新邮件各自保留窗口内草稿，提交前核对地址和正文。发送结果未知时先查已发送。
 - [Hive Desk 指点提问](work/p10-product-polish/live-settings/README.md)支持窗口内快捷键。问题另起一段，保留选中的原文。标注时隔离滚轮和右键，Esc 取消，Shift+Esc 退出接管。
 - [发送反馈](work/p10-product-polish/team-feedback/README.md)支持确认前编辑，核对服务、账号和空间后再发送。提交不附带对话或日志。

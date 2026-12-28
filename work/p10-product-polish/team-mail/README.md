@@ -57,3 +57,5 @@ bash work/p10-product-polish/team-mail/postgres.sh "$src"
 ## 同构建回归
 
 [三遍演示](timing.txt)连续完成，分别 99、98、104 秒。[20 轮回归](soak.txt)耗时 148.99 秒。第十轮替换 Host，5.70 秒后核对历史。重启复查 20 个房间与文档、80 次工具调用，未重放。两项均为 Linux 隔离桌面与回环模型。演示覆盖 Chief、群派工、审批和桌面接管，邮件单独联测。[资源采样](pressure.txt)每十秒记录可用内存、共享内存及内核内存终止计数。本轮未见计数增加，不能排除[第 25 轮首次异常](../live-settings/README.md)。[对照表检查](ledger.txt)验证编号和来源映射，不能代替运行验收。
+
+2040240ed 的 [GitHub 作业](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196831805)全部通过。[摘录](ci.txt)包含指点提问与 20 轮交付，[匿名获取](public.txt)验证 ZIP 与两种 Git 检出。Windows 仍需真实桌面验收。

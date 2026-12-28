@@ -3905,3 +3905,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 26 轮回归 · 同构建 Linux [三遍演示](p10-product-polish/team-mail/timing.txt) 99、98、104 秒。[20 轮](p10-product-polish/team-mail/soak.txt) 148.99 秒，替换 Host 后 5.70 秒核对历史，重启检查 80 次调用无重放。WSL 升级回退使用模拟环境。
 
 2026-12-27 · PR #164 环境追踪 · [第二次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52195232387) 打开 Hive Desk 未见画面。显式安装系统 Pillow、Tk 并加首帧探针后，[第三次](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196164049) 取得 960 × 600 图像，本机链接测试的第一个独立窗口未能注册。两次 Linux 作业均未通过，Windows 和 Ubuntu 适配测试通过。
+
+2026-12-27 · PR #164 第 26 轮收尾 · 2040240ed [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196831805)，[核对结果](p10-product-polish/team-mail/ci.txt)包含指点提问四项、20 轮交付 129.10 秒和替换 Host 后 5.12 秒恢复。[匿名 ZIP、快进与全新检出](p10-product-polish/team-mail/public.txt)均一致。Windows 作业仅验证适配器与模拟 WSL。
+
+2026-12-27 · PR #164 第 27 轮 · [按住说话](p10-product-polish/dictation/README.md)与 Hive Desk 注册诊断。两次初版构建分别有 32、16 项失败，修复无窗口运行和清理函数兼容性，原测试未删减。装配版实测开关、短按、未配置语音模型、重启和关闭。用组件模拟器验证松开追加、上滑锁定、取消与迟到响应。未触碰真实麦克风。[三遍演示](p10-product-polish/dictation/timing.txt) 97、97、93 秒。[20 轮](p10-product-polish/dictation/soak.txt) 124.52 秒。对照 e1279b9 后，96 项中 86 项有局部证据，10 项待核，完整签收 0 项。

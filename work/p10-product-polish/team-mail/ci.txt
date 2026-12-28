@@ -1,0 +1,10 @@
+2026-12-28T00:43:31.0322917Z PASS isolated display capture (960, 600)
+2026-12-28T00:46:32.5169795Z PASS continued reply references the latest incoming message after an outgoing follow-up
+2026-12-28T00:46:32.5270498Z PASS stale target, changed actor, malformed addresses, one reviewed send, no replay after lost response
+2026-12-28T00:47:56.6414740Z PASS composer unchanged, shortcut starts annotation, Escape cancels without a file
+2026-12-28T00:47:57.5805842Z PASS annotation ignores text entry and retains Shift+Escape to release
+2026-12-28T00:47:58.9883643Z PASS one marked screen and preserved composer, no prompt submitted
+2026-12-28T00:48:10.8962167Z PASS same preference after restart, disabled shortcut stays inactive
+2026-12-28T00:49:22.9901818Z PASS Host replaced at round 10, history verified in 5.12s
+2026-12-28T00:50:05.4283209Z PASS round=20 seconds=4.08 hostMiB=695.3 files=20 sessions=20 tools=80 one request, reply and card
+2026-12-28T00:50:20.8013779Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 129.10s

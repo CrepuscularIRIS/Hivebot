@@ -30,6 +30,7 @@ jobs:
           for f in integrations/windows/*.sh; do bash -n "$f"; done
           /usr/bin/python3 -B integrations/windows/keys_test.py
           /usr/bin/python3 -B integrations/rakazo/spaces_test.py
+          /usr/bin/python3 -B integrations/rakazo/workspace_test.py
           /usr/bin/python3 -B integrations/windows/wake_test.py
           /usr/bin/python3 -B integrations/rakazo/runtime_check_test.py
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
@@ -443,9 +444,9 @@ jobs:
       - if: runner.os == 'Linux'
         run: bash -n work/p10-product-polish/inbox/replay.sh
       - run: node --check work/p10-product-polish/keyboard/chord.mjs
-      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs
+      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs integrations/rakazo/hold-dictation.test.mjs
       - run: node --check integrations/rakazo/local.js
-      - run: python -m py_compile work/p10-product-polish/live-settings/replay.py
+      - run: python -m py_compile work/p10-product-polish/live-settings/replay.py work/p10-product-polish/dictation/replay.py work/p10-product-polish/dictation/gesture.py
       - run: node --check integrations/rakazo/hive.js
       - run: node --check integrations/rakazo/rakazo.js
       - run: python -m py_compile work/p10-product-polish/stop/stop.py work/p10-product-polish/group-cu/group.py work/p10-product-polish/agent-cu/agent.py integrations/rakazo/build.py work/p10-product-polish/recovery/recover.py work/p10-product-polish/palette/check.py work/p10-product-polish/keyboard/views.py work/p10-product-polish/first-run/check.py work/p10-product-polish/rakazo/replay_native.py integrations/rakazo/workspace.py integrations/rakazo/notebook.py integrations/rakazo/screen.py work/p10-product-polish/local/verify.py
@@ -540,6 +541,7 @@ jobs:
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"
             PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/live-settings" live-settings
+            PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/dictation" dictation
           )
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"

@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 27 轮 Windows 待验。分别从 Git 和 ZIP 安装，查看[听写](../dictation/README.md)开关。用测试账号和无敏感内容的短句，检查 Windows 麦克风授权与撤销、WSLg 输入设备、短按提示、上滑锁定、Esc 取消、切换聊天及重启。冷启动 Hive Desk 时记录首次可操作时间和错误类别。
+
 第 26 轮 Windows 待验。用 Git 和 ZIP 安装后分别打开[空间邮件](../team-mail/README.md)，测试中文输入、缩放、切换邮箱、分别恢复回复和新邮件草稿、关闭后清空。使用隔离的测试服务及邮件模拟器检查一次确认只写入一封，拒绝与掉线不重发。禁止向真实收件人试发。
 
 第 25 轮 Windows 待验。从 Git 与 ZIP 各装一次，核对[快捷键设置](../live-settings/README.md)。检查窗口内标注、中文输入法、Esc、Shift+Esc、重启和关闭。核对 Windows 其他窗口不受影响，保留系统原来的快捷键设置。

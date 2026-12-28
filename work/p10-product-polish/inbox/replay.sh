@@ -31,6 +31,8 @@ if [[ ${3:-} == inside ]]; then
     python -uB "$here/../memory-review/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == memory ]]; then
     python -uB "$here/../memory/replay.py" "$app" "$out" "${@:5}"
+  elif [[ ${4:-} == dictation ]]; then
+    python -uB "$here/../dictation/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == live-settings ]]; then
     python -uB "$here/../live-settings/replay.py" "$app" "$out" "${@:5}"
   elif [[ ${4:-} == teach-skills ]]; then

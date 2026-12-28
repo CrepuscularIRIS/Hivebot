@@ -3913,3 +3913,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 第 27 轮 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52198456166) 与[公开下载](p10-product-polish/dictation/public.txt)核对，随后保留[阶段报告](p10-product-polish/STAGE-REPORT-2026-12-27.md)。第 28 轮 [邮件核对](p10-product-polish/mail-review/README.md)完成隔离模拟投递，阶段暂停时尚未合入主线。
 
 2026-12-27 · 根据项目方新的主线决定将开发版整体切为 [Local 4](p10-product-polish/local-4/README.md)。沿用 DS-Bot 和 DSH，更新公开版本清单、安装入口、Windows ZIP 和导航回归，Local 3 留作历史回退。隔离桌面点击三页，核对窄窗、头像列、眼睛与独立桌面。模拟 WSL 升级回退通过，真实 Windows 和外部签收待验。
+
+2026-12-27 · [PR #165](https://github.com/CrepuscularIRIS/Hivebot/pull/165) 仅处理 [Local 4 两项 P0](p10-product-polish/local4-p0/README.md)。Windows Server 合成窗口取图和错误句柄拒绝通过，Windows 11 新机仍受登录阻塞。安装前检查 ZIP 和沙箱 Node，拒绝跨供应商复用密钥。Linux 隔离桌面复核三栏、恢复与回退。真实五模型私聊全部收到回执，HY 有一次零输出。Pstack 群派工 420 秒完成四阶段五张卡，未放宽权限。实际账单和 Windows 整机未签收。[其余仅列 TODO](p10-product-polish/TODO.md)，本轮后暂停。

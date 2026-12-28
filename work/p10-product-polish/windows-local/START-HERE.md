@@ -67,6 +67,8 @@ if ($LASTEXITCODE -ne 0) { throw 'Update stopped' }
 wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
 ```
 
+Git 启动器会在解压前核对同一提交里的 ZIP 和校验清单。若提示 `inconsistent`，重新拉取完整仓库并确认没有混用不同分支的文件。Doctor 应列出 `Pstack sandbox: Node v24.24.0`。若 Node 在沙箱内不可见，使用正常 Ubuntu 用户主目录重新安装，勿把运行时放进 /dev/shm，也不要放宽 Chief 的审批。
+
 ### 下载 ZIP 的用户
 
 1. 下载上方的 `Hivebot-Windows-Local.zip`。在下载目录打开 PowerShell，执行 `Get-FileHash .\Hivebot-Windows-Local.zip -Algorithm SHA256`，与[本版校验值](SHA256SUMS)第一行对照。
@@ -83,6 +85,8 @@ wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
 **从 P 切换到 T**　先完全退出 DS Bot，包括托盘进程。再次运行 `Install-Hivebot.cmd`，选 T。预览里的聊天、文件和密钥不会迁入正式团队。两种方式都不加载 SuperAgent，也不会读取开发者的 `.env`。
 
 ## 3　按开发机分工配置五个模型
+
+当不同服务商的主密钥或备用密钥重复时，安装器会提示 `cannot share a key` 并保留上次配置。核对提示中的两家服务商，再运行原入口。OpenCode Go 的 DeepSeek 与 HY 允许共用。不同但填反的密钥无法靠本地比对识别，仍需分别试发并核对服务商用量。
 
 已保存的 OpenAI 兼容模型可在设置 → 模型 → 提供方中点对应行的闪电，[区分工具调用和仅回复](../model-probe/README.md)。使用该连接的凭据，可能产生费用。上方 Test 只检查连接。其他协议沿用原版行为。
 
@@ -150,6 +154,8 @@ wsl -d Ubuntu-24.04 --exec /bin/bash ./integrations/windows/checkout.sh doctor
 ![在 Linux 测试机上开启后提供方就绪](provider.png)
 
 **权限边界**　Hive Desk 使用单独的 Xvfb 画面和 bubblewrap 看板。DS-Bot 的原生 Computer Use、外层终端和浏览器另有权限，不能把整个应用当作隔离沙箱。不要授权敏感窗口。这里展示的是 Linux 图形应用和 Hive Desk，尚未验证直接操控 Windows 的资源管理器、微信或系统设置。浏览器能打开也不能证明 Computer Use 能执行操作。
+
+**可选的 Windows 单窗口截图**　从 Git 仓库根目录或完整解压目录双击 `Window-Hivebot.cmd`。恢复要看的窗口，在下拉框中选中它，点 Preview。看清预览内容后点 Copy，回 Hivebot 的 Desktop 会话按 Ctrl+V，检查附件再发送。按 Esc 取消。复制会覆盖系统剪贴板，可能进入历史或同步。避免复制敏感内容。受保护的窗口可能黑屏，脚本被系统策略阻止时请保留策略。该工具独立于 Hive Desk，不启用自动键鼠输入。
 
 ### 4.4　可选功能
 

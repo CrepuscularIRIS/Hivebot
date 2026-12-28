@@ -1,5 +1,7 @@
 # Hivebot
 
+[Local 4 两项 P0 实测与限制](work/p10-product-polish/local4-p0/README.md) · [后续 TODO](work/p10-product-polish/TODO.md)
+
 Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5，已停用 SuperAgent。
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)

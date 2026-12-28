@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 本轮仅处理 [Windows 与模型派工两个 P0](local4-p0/README.md)。[P1、P2 和暂缓项](TODO.md)只列计划，完成记录后暂停。沿用 Local 4 固定基座。
+
 2026-12-27 · 按项目方决定，将 PR #164 全部开发内容作为 [Local 4 主线](local-4/README.md)。Local 3 的 0177dd25f 留作回退。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K、litellm/ui-replay 回环网关和 Rakazo ed5775f。保留全部待验项，主线切换与正式产品签收分开。
 
 2026-12-27 · 第 27 轮保留 Local 3 的主机、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核对 [e1279b9](dictation/drift.txt)，新增[按住说话与 Hive Desk 冷启动检查](dictation/README.md)。

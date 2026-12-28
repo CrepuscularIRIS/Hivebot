@@ -4,7 +4,7 @@
 
 ## 拿到同一版
 
-[按 Windows 教程安装](../windows-local/START-HERE.md)。Git 和 ZIP 使用[同一份安装包](../../../downloads/Hivebot-Windows-Local.zip)。Local 3 使用者先备份，退出后重新运行新版安装入口。Doctor 应显示 `Hivebot Local 4 | Chats / Activity / Computer` 和 `Source matches kit: 98ddb4ee25bf`。回退程序后用旧版安装目录做诊断。其他空间、团队和密钥随原 WSL 用户保留，数据恢复单独处理。
+[按 Windows 教程安装](../windows-local/START-HERE.md)。Git 和 ZIP 使用[同一份安装包](../../../downloads/Hivebot-Windows-Local.zip)。Local 3 使用者先备份，退出后重新运行新版安装入口。Doctor 应显示 `Hivebot Local 4 | Chats / Activity / Computer` 和 `Source matches kit: a029ff1005f7`。回退程序后用旧版安装目录做诊断。其他空间、团队和密钥随原 WSL 用户保留，数据恢复单独处理。
 
 | 聊天 Chats | 动态 Activity | 电脑 Computer |
 |---|---|---|

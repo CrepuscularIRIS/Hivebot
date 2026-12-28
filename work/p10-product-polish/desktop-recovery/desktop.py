@@ -254,7 +254,7 @@ def exercise(pw, port):
     print("PASS repeat launch restored the same minimized window and Electron PID")
     for mode in ("update", "rollback", "keys"):
         other, message = launch(mode)
-        assert other.wait(timeout=5) != 0 and "Close the other" in message.read_text()
+        assert other.wait(timeout=5) != 0 and "close the other profile" in message.read_text().lower()
     assert (root / "current").resolve() == app
     print("PASS update, rollback and key changes refused while open")
     prior_id = next(

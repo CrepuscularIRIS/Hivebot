@@ -72,6 +72,8 @@
 
 ## 3　自动安装与验证 Windows Computer Use
 
+已有原版 DS Bot 的用户也从本节的 **I** 开始。只在原版快捷方式里安装同名插件，无法切换到 Hivebot 入口。使用本套件时无需单独安装 CU。
+
 **安装用 I，自检用 D，授权在应用内单独完成。** 两个操作都在普通 Windows x64 账户下进行。旧版安装器没有下述动态检查，请先换到新版套件。已安装本项目原生版的机器可先用新版 D 检查旧构建。
 
 1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
@@ -81,8 +83,12 @@
 4. 在没有私人窗口的测试桌面上打开空白记事本，仅用自己的支持工具和识图的模型。发给测试成员「用电脑工具只查看空白记事本，先告诉我窗口标题，不要输入或保存」。只在卡片目标正确时点 **仅本次 / This time**。再请它「仅在刚才的空白记事本输入 HIVE-TEST，不保存」，检查窗口中实际文字。取图结果可能发给该成员使用的模型服务商。未弹出预期审批时先停止并检查已有授权。
 5. 在成员电脑页接管、交还，再关闭总开关，检查未留下永久授权。丢弃测试文档。若先试了拒绝，请保留该决定，换新测试会话复测。
 
+[审批卡示例](calls/windows-denial.png) · [人工接管示例](calls/windows-takeover.png) · [Windows 测试记录](GOAL.md#主动来电和审批)。截图中的 powershell.exe 只用来承载 CI 自建的测试窗口。记事本演示中如果出现不相干的程序名，请拒绝。
+
 | 看到的状态 | 处理 |
 |---|---|
+| C 提示 CU_STEP runtime 或 launch | 确认整包解压、使用普通账户且桌面未锁屏，在同一目录重新打开入口。未见新建测试窗时不对其他窗口做点击测试。 |
+| C 提示 CU_STEP ready、capture、delivery 或 receipt | 记录阶段，保留现有安全设置。先核对窗口是否关闭或受限。未收到回执时不要对真实应用重试。 |
 | CU missing、CU_FAIL registry 或 experimental-provider | 记录缺包名称，确认 npm 可联网，按 I 在新目录完整重装，成功后再按 D。失败不切换当前构建。 |
 | CU_FAIL native-binding、tool-catalog、host 或超时 | 检查 Windows x64、Node.js 24 x64 和安全软件的隔离记录。退出后重试 D，再用 I 重装。不要下载来历不明的 DLL 或关闭防护。 |
 | 开关关闭 / 成员 Off | 默认不授权。只有开启总开关且该成员有权限时才可操控。 |

@@ -6,15 +6,15 @@
 
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
-| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [Windows 测试窗确认点击](calls/windows-driver.txt)，[Windows 获批后目标未回报点击](calls/windows-host.txt) |
+| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
-| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
-| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [五路本地回放](pstack/isolated.txt)，未实调 |
+| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
+| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测界面](pstack/windows-model-check.png)和[本地派工](pstack/isolated.txt)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
-| P1-02 | Team / Private 切换及工作区共享与撤销 | 群目录选择与撤销回放通过，独立系统桌面待做 |
+| P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录选择与撤销](calls/bot-receipt.txt)通过，独立系统桌面待做 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 浏览器分区、剪贴板读取权限检查通过，系统桌面共用 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
@@ -36,6 +36,8 @@
 - 在仓库根目录运行 `node --test integrations/windows-native/native-view.test.mjs integrations/windows-native/models.test.cjs` 和 `python -IB integrations/windows-native/native_test.py`。检查来源、手势、禁止声音与并发选择、窗口变更和权限隔离。
 
 ## 主动来电和审批
+
+[Windows 审批卡](calls/windows-denial.png) · [接管状态](calls/windows-takeover.png) · [点击与撤权回执](calls/bot-receipt.txt)。5efc15438 在启动 Electron 与测试窗口前将测试进程自身的权限限定为普通完整性。Chief 被拒后没有图像和操作。Desktop 获准仅本次后，WinForms 确认收到点击。人工接管及关闭总开关后再次请求窗口均被拦截。审批卡里的 powershell.exe 是 CI 临时 WinForms 目标，接收者请只选自己打开的空白记事本。此轮独立 C 入口仍失败，后续改用 Win32 测试窗。
 
 - [来电](calls/incoming.png) · [拒绝前](calls/denial.png) · [人工接管](calls/takeover.png)。在上述隔离桌面将 smoke.py 换为 team_smoke.py 或 control_smoke.py，去掉 --window-fixture。临时团队、脚本模型、实际 DS Bot 和 DSH。前者检验两次 ask_user、拒接后保留问题、接听进入语音、挂断和记录。后者验证 Chief 被拒后无图、另一成员获单次授权后取图、接管、交还、关闭，不在 Linux 测试点击。
 - [Windows 驱动对照](calls/win32.txt)使用托管机自建 WinForms 和套件自建 Win32 两种窗口，分别确认目标接收点击。单独的驱动探针没有经过模型和授权界面。两种回放均未测试 Windows 11 用户机。

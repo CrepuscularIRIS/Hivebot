@@ -3962,3 +3962,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Windows 驱动对照和套件复测
 - [两个独立 Windows 测试窗口都确认点击](p10-product-polish/windows-native/calls/win32.txt)。首次 Linux 回放在预览轨道关闭后等 Fluxbox 退出超时，对本次启动的窗口管理器增加有界清理。[套件 11 组隔离场景](p10-product-polish/windows-native/activity/kit-replay.txt)重跑通过。未在日用系统执行点击。
+
+2026-12-28 · PR #168 · Windows 应用内点击与撤权
+- 5efc15438 同一临时 Windows 会话中，真实 DS Bot / DSH 使用脚本模型，拒绝后无图无操作，单次同意后由 WinForms 确认点击，接管和关闭后阻止取图。群目录、两成员浏览器与本地五路检测通过。[Windows 回执与范围](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。该轮独立 C 启动超时单列。

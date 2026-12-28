@@ -13,6 +13,7 @@ import threading
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+ARCHIVED_README = "work/p10-product-polish/README-0.4.7.md"
 TUTORIAL = REPO / "scripts" / "dsbot-provision" / "README.md"
 DEMO = REPO / "docs" / "product" / "DEMO-SCRIPT.md"
 FENCE = chr(96) * 3
@@ -209,17 +210,33 @@ def test_the_tutorial_says_how_long_the_newcomer_took_and_from_when():
             assert "从开始" in ln and "从下载" not in ln, (rel, ln[:60])
 
 
-def test_the_root_readme_keeps_the_newcomer_intro_and_separates_maintainer_links():
+def test_root_readme_routes_windows_users_to_the_matching_launcher_and_guide():
     s = text("README.md")
+    for kit, launcher, guide in (
+        ("Native", "Hivebot-Native.cmd", "windows-native"),
+        ("Local", "Install-Hivebot.cmd", "windows-local"),
+    ):
+        package = f"downloads/Hivebot-Windows-{kit}.zip"
+        tutorial = f"work/p10-product-polish/{guide}/START-HERE.md"
+        assert any(all(item in row for item in (package, launcher, tutorial))
+                   for row in s.splitlines() if row.startswith("|"))
+        for path in (launcher, package, tutorial):
+            assert (REPO / path).is_file(), path
+    assert ARCHIVED_README in s
+    assert "scripts/dsbot-provision/" not in s
+    assert "DS-Bot-0.4.7" not in s
+
+
+def test_archived_readme_keeps_the_newcomer_intro_and_separates_maintainer_links():
+    s = text(ARCHIVED_README)
     assert "给第一次来的人" in s and "给维护者" in s
     assert "从开始做算起" in s and "3 分多钟" not in s
     assert "大约 15 分钟" in s and "约 3 分钟" in s
 
 
 def test_the_publish_tree_readme_also_turns_auto_updates_off_before_the_first_launch():
-    """scripts/publish-hivebot.sh 把 docs-public/README.md 当发布出去的根 README：两份 README 的一键块都不能比教程旧。
-    每一条断言都对两份各查一遍（2026-12-10 第二个新人走过之后，审查者指出原先 ② 只查了一份）。"""
-    for rel in ("README.md", "docs-public/README.md"):
+    """旧课程存档与 scripts/publish-hivebot.sh 使用的 0.4.7 发布树都保留原版安全检查。"""
+    for rel in (ARCHIVED_README, "docs-public/README.md"):
         s = text(rel)
         block = s[s.index("## 一键开始") :]
         block = code_blocks_any(block)[0]

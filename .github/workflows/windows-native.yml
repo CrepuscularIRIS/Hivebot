@@ -107,6 +107,11 @@ jobs:
       - name: Replay Hive Lab provisioning, Pstack tools, five local routes and group memory recovery
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots
+      - name: Verify in-app notification routing, call deduplication, mute and desktop test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: python -X utf8 -IB integrations/windows-native/notice_smoke.py native-shots
       - name: Verify the missing experimental CU plugin and restored member status
         if: ${{ success() && runner.environment == 'github-hosted' }}
         env:

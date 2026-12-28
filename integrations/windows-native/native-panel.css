@@ -102,3 +102,5 @@
 .bt-voice-stage:has(.hv-answer) .bt-voice-caption:empty,.bt-voice-stage:has(.hv-answer) .bt-voice-status:empty{display:none}
 .bt-voice-stage .hv-answer[data-call-review=true]{max-height:50vh}
 @media(max-height:620px){.bt-voice-stage:has(.hv-answer) .bt-voice-orb{display:none}}
+body:has(.hv-ring) .hv-notices{visibility:hidden}
+body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) :is(.hv-notice,.hv-ring){animation:none}

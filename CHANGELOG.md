@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [通知与定位](work/p10-product-polish/windows-native/notify/README.md)接回 Local 4 的前台提醒和测试入口。静音时保留提问，来电不重复弹窗。
+
 - [应用内来电](work/p10-product-polish/windows-native/START-HERE.md#演示应用内来电)复用 DS Bot 提问卡。接听后可核对转写、改字、选择原选项或切到键盘。来电和原问题一一对应，挂断后丢弃迟到的转写。
 - [独立桌面](work/p10-product-polish/windows-native/ISOLATED.md)可选 WSL2 后端。V 检查两个临时屏幕、剪贴板和保存结果。Windows 原生操控继续使用 C。
 

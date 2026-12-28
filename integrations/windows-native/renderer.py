@@ -69,6 +69,14 @@ import { stripHeader }"""),
     marker = 'export const SIDEBAR_CSS = `'
     change(client / 'sidebar.js', (marker, marker + (here / 'native-panel.css').read_text()))
     shell = source / 'app/src'
+    import local_delivery
+    local_delivery.apply_notices(client, change, shelf=False)
+    local_delivery.install_notices(shell, change)
+    # Suppress a second in-window banner for the same incoming question.
+    change(client/'notification-watcher.js',
+           ("import { useNotices }", "import { willRing } from './native-calls.js'\nimport { useNotices }"),
+           ('      void notices.show(', '''      if (open && kind === 'question' && willRing(id, roster, prefs)) continue
+      void notices.show('''))
     shutil.copy(here / 'native-view.mjs', shell)
     change(shell / 'main.mjs',
            ("import { app, BrowserWindow,", """import { installWindowPicker } from './native-view.mjs'

@@ -6,13 +6,26 @@ HERE = Path(__file__).resolve().parent
 
 
 def apply(client, change):
-    for file in ('notice-policy.mjs', 'notices.js', 'local-updates.js', 'local-release.json'):
+    for file in ('local-updates.js', 'local-release.json'):
         shutil.copy(HERE/file, client)
     change(client/'about.js',
            ("import { showsDshRow }", """import { LocalUpdates } from './local-updates.js'
 import { showsDshRow }"""),
            ("      h(Row, { label: 'DS Bot', hint:", """      h(LocalUpdates, { Row }),
       h(Row, { label: 'DS Bot', hint:"""))
+    apply_notices(client, change)
+
+
+def apply_notices(client, change, *, shelf=True):
+    for file in ('notice-policy.mjs', 'notices.js'):
+        shutil.copy(HERE/file, client)
+    if not shelf:
+        change(client/'notification-watcher.js',
+               ('    const rows = notificationRows({ statuses, roster })',
+                '    const rows = notificationRows({ statuses, roster })\n    const snoozed = () => false'))
+        change(client/'notices.js',
+               ('Snooze keeps requests for your input. Mute silences both.', 'Mute a chat to silence its reminders.'),
+               ('稍后提醒仍会提示待确认事项。静音会关闭两类提醒。', '可在聊天右键菜单中将该会话静音。'))
     change(client/'settings.js',
            ("const BASIC_ITEMS = ['language', 'composer-enter']", "const BASIC_ITEMS = ['language', 'composer-enter', 'notifications']"),
            ("      basicDsh.includes('language') ? dshItem(dsh, 'language') : null,", """      basicDsh.includes('language') ? dshItem(dsh, 'language') : null,
@@ -40,7 +53,8 @@ import { suppressed } from './notice-policy.mjs'"""),
            ('if (kind === undefined) continue', "if (kind === undefined || (kind === 'reply' && row.pending)) continue"),
            ('void shellNotify({ sessionId: id, ...noticeText({ title: name, kind }) })',
             'void notices.show({ sessionId: id, kind, ...noticeText({ title: name, kind }) }, open)'),
-           ('  }, [statuses, viewing, roster, shelf])', '  }, [statuses, viewing, roster, shelf, prefs])'),
+           (('  }, [statuses, viewing, roster, shelf])', '  }, [statuses, viewing, roster, shelf, prefs])') if shelf else
+            ('  }, [statuses, viewing, roster])', '  }, [statuses, viewing, roster, prefs])')),
            ('  return null\n}', '  return notices.view\n}'))
 
 
@@ -54,14 +68,22 @@ import { badgeCount, createNotifications }"""),
     assertWindow(event)
     return checkLocalRelease()
   })
-  ipcMain.on('hive:dismiss', (event, id) => {
+  ipcMain.handle(IPC.notifyStatus,"""))
+    change(src/'preload.cjs',
+           ('    notifyStatus: () =>', """    hiveRevision: () => ipcRenderer.invoke('hive:revision'),
+    notifyStatus: () =>"""))
+    install_notices(src, change)
+
+
+def install_notices(src, change):
+    change(src/'main.mjs',
+           ('  ipcMain.handle(IPC.notifyStatus,', """  ipcMain.on('hive:dismiss', (event, id) => {
     if (fromWindow(event) && typeof id === 'string') notifications.dismiss(id)
   })
   ipcMain.handle(IPC.notifyStatus,"""),
            ('return notifications.show({ title:', 'return notifications.request({ sessionId, title:'))
     change(src/'preload.cjs',
-           ('    notifyStatus: () =>', """    hiveRevision: () => ipcRenderer.invoke('hive:revision'),
-    dismissHiveNotice: id => ipcRenderer.send('hive:dismiss', id),
+           ('    notifyStatus: () =>', """    dismissHiveNotice: id => ipcRenderer.send('hive:dismiss', id),
     notifyStatus: () =>"""))
     change(src/'notifications.mjs',
            ('  const live = new Map()', '''  const live = new Map()

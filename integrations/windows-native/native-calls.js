@@ -25,6 +25,12 @@ const update = next => {
   for (const listener of listeners) listener()
 }
 
+export function willRing(id, roster, prefs) {
+  const now = Date.now()
+  const next = nextCall(data, candidates(roster,data.enabled,prefs,now), null, now)
+  return next.ringing?.botId === id
+}
+
 export function CallSwitch({ bot, actions }) {
   const state = useLog()
   const prefs = useNotifyPrefs()

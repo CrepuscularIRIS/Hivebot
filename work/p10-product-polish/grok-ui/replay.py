@@ -127,12 +127,12 @@ def desktop(pw, home, run, *, nested=None):
 
 
 def prefs(p, tab):
+    # The first-use guide can mount after the settings navigation is already
+    # visible. Handle only its own Skip button, including during click retries.
+    skip = p.locator('.bt-tour-layer .bt-tour-skip')
+    p.add_locator_handler(skip, lambda: skip.click(), times=1)
     p.locator('.bt-account').first.click()
     p.locator('.bt-menu').get_by_text('Settings', exact=True).click()
-    p.wait_for_timeout(450)
-    skip = p.get_by_text('Skip', exact=True)
-    if skip.count():
-        skip.first.click()
     p.locator('.bt-settings-nav').get_by_text(tab, exact=True).click()
 
 

@@ -526,6 +526,7 @@ jobs:
             fi
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"
+            PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/live-settings" live-settings
           )
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/soak/run.sh "$app" "$RUNNER_TEMP/soak" 20
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/model-probe/probe.py "$app" "$RUNNER_TEMP/probe"
@@ -533,5 +534,4 @@ jobs:
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-board/desktop.py "$app" "$RUNNER_TEMP/board"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/team-members/desktop.py "$app" "$RUNNER_TEMP/members"
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/quiet-replay/run.sh python -uB work/p10-product-polish/share-in/desktop.py "$app" "$RUNNER_TEMP/share"
-          PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/live-settings" live-settings
           PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/gateway" failed-run timeout-mixed

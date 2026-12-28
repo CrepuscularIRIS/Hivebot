@@ -1,0 +1,14 @@
+Mon Dec 28 00:21:36 UTC 2026
+MemAvailable:   36153828 kB
+SwapFree:              0 kB
+Shmem:          54621652 kB
+tmpfs             65826340 51453692  14372648      79% /dev/shm
+Local cgroup oom_kill 0
+System oom_kill 12
+Mon Dec 28 00:23:54 UTC 2026
+MemAvailable:   35045016 kB
+SwapFree:              0 kB
+Shmem:          55154224 kB
+tmpfs             65826340 51986828  13839512      79% /dev/shm
+Local cgroup oom_kill 0
+System oom_kill 12

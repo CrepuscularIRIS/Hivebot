@@ -31,3 +31,9 @@ bash "$p/inbox/replay.sh" "$APP" "$OUT/live-settings" live-settings
 RAKAZO_CHECK_REV=068c0ea6a893c9a682d3dc212be9bfd7d3ded772 python3 -B "$p/comparison/routes/dec27-exact.py" "$ED5775F" "$REF7803" "$REF068C" | diff -u "$p/live-settings/drift.txt" -
 (cd "$p/live-settings" && sha256sum -c SHA256SUMS)
 ```
+
+### 5e7cf90a1 实测与首次失败
+
+[三遍计时](timing.txt)与[首次稳定性记录](soak-failed.txt)分开保留。第 14 次交付后渲染进程被终止，原因未定。移出旧构建后，使用同一构建和超时设置[重跑 20 轮](soak.txt)，137.19 秒完成，重启核对 80 次工具调用无重放。[系统计数](pressure.txt)只覆盖重跑期间。
+
+[首次 CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52193379387) 的 Linux 作业通过了 20 轮，随后启动指点提问时[隔离桌面不可用](ci-first.txt)。将该步骤移到现有临时探针退出之前，保留原来的权限范围与清理逻辑。[匿名获取记录](public.txt)覆盖 Linux 上的压缩包、快进和新检出。外层任务在输出最后一项后以 143 退出，单独检查两棵工作树均干净，仍需复跑。

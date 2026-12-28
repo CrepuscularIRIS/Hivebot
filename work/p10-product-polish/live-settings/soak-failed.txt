@@ -1,0 +1,24 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS model chosen in UI, Chief opened, empty team, permission=workspace-write
+PASS round=01 seconds=3.82 hostMiB=510.6 files=1 sessions=1 tools=4 one request, reply and card
+PASS round=02 seconds=3.99 hostMiB=522.4 files=2 sessions=2 tools=8 one request, reply and card
+PASS round=03 seconds=3.91 hostMiB=526.5 files=3 sessions=3 tools=12 one request, reply and card
+PASS round=04 seconds=3.98 hostMiB=528.9 files=4 sessions=4 tools=16 one request, reply and card
+PASS round=05 seconds=4.70 hostMiB=531.0 files=5 sessions=5 tools=20 one request, reply and card
+PASS round=06 seconds=4.12 hostMiB=529.0 files=6 sessions=6 tools=24 one request, reply and card
+PASS Chief part 2 after 6 deliveries
+PASS round=07 seconds=5.44 hostMiB=533.3 files=7 sessions=7 tools=28 one request, reply and card
+PASS round=08 seconds=3.96 hostMiB=531.7 files=8 sessions=8 tools=32 one request, reply and card
+PASS round=09 seconds=4.25 hostMiB=536.0 files=9 sessions=9 tools=36 one request, reply and card
+PASS round=10 seconds=5.35 hostMiB=536.6 files=10 sessions=10 tools=40 one request, reply and card
+PASS Host replaced at round 10, history verified in 5.76s
+PASS round=11 seconds=4.81 hostMiB=494.4 files=11 sessions=11 tools=44 one request, reply and card
+PASS round=12 seconds=4.13 hostMiB=498.7 files=12 sessions=12 tools=48 one request, reply and card
+PASS round=13 seconds=4.03 hostMiB=504.6 files=13 sessions=13 tools=52 one request, reply and card
+PASS Chief part 3 after 13 deliveries
+PASS round=14 seconds=5.60 hostMiB=532.0 files=14 sessions=14 tools=56 one request, reply and card
+FAIL replay exercise deliveries 14 events 58
+FAIL renderer crash killed code 61696 deliveries 14 events 58
+Failure snapshot unavailable: Error
+AssertionError: Locator expected to be visible
+  - waiting for get_by_text("Lab15 已建好。", exact=True).first

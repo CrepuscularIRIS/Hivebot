@@ -3895,3 +3895,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 24 轮收尾 · 3deb9497b [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52191397870)。Linux 回环 20 轮 111.65 秒，换 Host 后 4.55 秒复核。[本地 20 轮](p10-product-polish/team-feedback/soak.txt)134.74 秒，80 次工具调用无重放。[三遍演示](p10-product-polish/team-feedback/timing.txt)用时 99、96、102 秒。[匿名下载与 Git 检出](p10-product-polish/team-feedback/public.txt)一致。
 
 2026-12-27 · PR #164 第 25 轮 · 068c0ea 对照 D11 [指点提问](p10-product-polish/live-settings/README.md)。默认关闭面板快捷键，空 HOME 实测标注、取消、接管退出、保留单附件、重启和关闭。初版截图发现提问紧贴草稿，已改为追加新段，复测全选旧稿仍保留。系统级入口、实时语音与 Windows 仍待核。另在上游核查[邮件](p10-product-polish/team-mail/README.md)，迁移管理员两次 5/6，应用角色两次 6/6。以前以建库身份运行的测试不提供行级隔离证明。
+
+2026-12-27 · PR #164 第 25 轮复测 · [三遍计时、首次异常与原构建重跑](p10-product-polish/live-settings/README.md)。本地首轮稳定性测试在 14 次交付后中断，原因未定。重跑 20/20，137.19 秒。GitHub 首次 20/20，143.63 秒，其后指点提问因隔离桌面启动失败。调整了探针内执行顺序。

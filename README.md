@@ -20,6 +20,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。独立 Hive Desk 和 DSH 0.3 派工增强请使用下方 WSL 版。
 
+**原生电脑操控**　按 **I** 随应用安装 DSH 实验版 CU 与 Windows 驱动，按 **D** 验证能否实际加载。进入「电脑 → 成员 → 进入电脑 → 操控权限」后再按需授权。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
+
 **Windows 11 WSL2 桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 
 ### 以下命令适用于 WSL2 版 Local 4

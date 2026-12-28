@@ -32,7 +32,6 @@ class Control(Team):
         if last.get('role')=='tool':
             # Only diagnostics for our synthetic process, no window lists or image data.
             result=str(content).lower()
-            if sys.platform=="linux":print("Xvfb fixture reply",result[:170],flush=True)
             if 'did not allow' in result: print('PASS tool reported user denial',flush=True)
             if 'unknown' in result: print('Tool result contained unknown target',flush=True)
         step=self.sequence.pop(0)

@@ -28,12 +28,44 @@ def save(file, value):
     os.replace(tmp.name, file)
 
 
+CU = {
+    '@deepseek-ai/dsh-computer-use': '0.2.2-rc.5',
+    '@deepseek-ai/dsh-experimental-computer-use-cua-driver-native': '0.2.2-rc.5',
+    '@trycua/cua-driver': '0.28.0',
+    '@trycua/cua-driver-win32-x64-msvc': '0.28.0',
+}
+
+
+def check_cu(app):
+    """Check the exact DS Bot host, independently of the chosen team and UI switch."""
+    for name, version in CU.items():
+        try:
+            pkg = read(app/'node_modules'/name/'package.json')
+            if pkg.get('name') != name or pkg.get('version') != version:
+                raise ValueError()
+        except (ValueError, OSError, AttributeError):
+            raise ValueError(f'CU missing or mismatched: {name}@{version}. Run I to reinstall the pinned build.') from None
+    # Match the host resolver and native ABI. Never inherit custom modules or an alternate DSH profile.
+    keep = {'PATH','SYSTEMROOT','WINDIR','TEMP','TMP','LOCALAPPDATA','APPDATA','USERPROFILE','SYSTEMDRIVE','COMSPEC'}
+    env = {k:v for k,v in os.environ.items() if k.upper() in keep}
+    env.update(ELECTRON_RUN_AS_NODE='1', DSH_TELEMETRY_DISABLED='1')
+    try:
+        probe = subprocess.run([app/EXE,'--input-type=module','-'], cwd=app, env=env,
+                               input=(HERE/'cu-check.mjs').read_bytes(),
+                               capture_output=True, timeout=20)
+    except (subprocess.TimeoutExpired, OSError):
+        raise ValueError('CU host unavailable or timed out. Close Hivebot and retry D. Use I to repair.') from None
+    lines = probe.stdout.splitlines()
+    if probe.returncode or b'CU_OK' not in lines:
+        detail = next((x.decode('ascii') for x in lines if re.fullmatch(rb'CU_FAIL [a-z-]+', x)), 'CU_FAIL host')
+        raise ValueError(detail + '. Check Windows x64, then use I to repair. No global DSH install needed.')
+    print('PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only', flush=True)
+
+
 def verify(app):
     packages = {
         '.': '0.4.15', 'node_modules/ds-bot': '0.4.15',
         'node_modules/@deepseek-ai/dsh': '0.2.2-rc.5',
-        'node_modules/@deepseek-ai/dsh-experimental-computer-use-cua-driver-native': '0.2.2-rc.5',
-        'node_modules/@trycua/cua-driver-win32-x64-msvc': '0.28.0',
         'node_modules/electron': '44.7.0',
     }
     for name, version in packages.items():
@@ -92,6 +124,8 @@ def install(root):
         if subprocess.run([icacls,app/EXE.rsplit('/',1)[0],'/setintegritylevel','Medium','/T','/Q'],
                           stdout=subprocess.DEVNULL).returncode:
             print('Warning: check inherited permissions on the new Electron distribution.')
+        print('Checking bundled DSH experimental Computer Use and native driver',flush=True)
+        check_cu(app)
         print('[3/3] Building native desktop UI',flush=True)
         run(npm,'run','build',cwd=app)
         # With an incomplete Office payload the upstream host would remove
@@ -189,6 +223,7 @@ def main():
     if action=='team':
         return select_team(root)
     if action=='doctor':
+        check_cu(app)
         if not (root/'team.json').exists():
             print('Preview only. Choose Use team to check existing model routes.')
             return

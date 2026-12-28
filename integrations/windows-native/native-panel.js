@@ -73,6 +73,15 @@ export function NativePanel({ bot, roster, actions, children }) {
   const on = roster.computer?.enabled === true
   const provider = roster.computer?.provider?.state
   const ready = on && provider === 'ready'
+  const hint = roster.computer?.provider?.reason === 'builtin-off'
+    ? l('Enable built-in computer use in DSH, then retry.', '在 DSH 中启用内置电脑操控后重试。')
+    : ({
+        loading: l('Loading the driver…', '正在载入驱动…'),
+        occupied: l('Another provider is active. Check DSH plugins before retrying.', '其他插件正占用操控服务，请先核对 DSH 插件，再重试。'),
+        unsupported: l('Check that this is Windows x64 Native.', '请检查当前应用是否为 Windows x64 原生版。'),
+        missing: l('Driver missing. Quit and run Hivebot-Native.cmd → I to repair.', '缺少驱动。退出后用 Hivebot-Native.cmd → I 修复。'),
+        error: l('Retry under Permissions. If it still fails, quit and run Hivebot-Native.cmd → D.', '请在操控权限里重试。若仍失败，退出后用 Hivebot-Native.cmd → D 自检。')
+      })[provider]
   const level = bot.computer?.level ?? 'background'
   const labels = { off: 'Off', view: 'View only', background: 'Background', foreground: 'Foreground', full: 'Full access' }
   return h('section', { className: 'hv-native-panel', 'data-hive-panel': bot.id },
@@ -82,6 +91,7 @@ export function NativePanel({ bot, roster, actions, children }) {
     h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' },
       !on ? l('Computer use is off', '电脑操控已关闭') :
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
+    on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     h(WindowPreview, { key: bot.id }),
     on ? children : null)
 }

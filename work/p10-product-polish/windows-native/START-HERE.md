@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `59e735c6b9f4e1464e6911094d0c8176b52a13164821ab85b070352ec2cbe84b`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `5ab8af8f34dcbb8c58fcc50dfd1b9bb7bb97da7f542ce5dc3758040fc72f80a9`。
 
 ## 1　先安装并预览
 
@@ -35,7 +35,7 @@
 1. 重新双击，按 **T**。程序会尝试从 `%APPDATA%\DS Bot\locations.json` 显示原目录。如果显示为空或不是所需团队，以原版「设置」里记录的路径为准。
 2. **Data directory** 是包含 `bot\state.json` 和 `profiles\ds-bot` 的目录。例如程序位于 `D:\DS-Bot-0.4.15\DS Bot.exe`，如果数据文件是 `D:\DS-Bot-0.4.15\data\bot\state.json`，就在此填 `D:\DS-Bot-0.4.15\data`。不要选择 exe、resources、.env 或单个 YAML 文件。
 3. **Workspace** 填原来的团队工作区。两项可按回车接受提示中的默认值。核对后输入 **USE**。安装器只保存路径到 `%LOCALAPPDATA%\HivebotNative\team.json`。启动后，DS Bot 会在原目录正常读写消息、文件和设置，也会沿用已有授权。不要让两个程序同时打开同一份数据。
-4. 保持两个桌面都退出，再按 **D** 核对构建与模型。它只解析 `profiles\ds-bot\cordis.patch.yml`，核对模型 ID、端点和凭据引用名。若用自定义命名，可能显示 CHECK。请在原版设置中核对，无需为了消除提示覆盖现有配置。
+4. 保持两个桌面都退出，再按 **D** 核对构建、CU 和模型。模型检查只解析 `profiles\ds-bot\cordis.patch.yml`，核对模型 ID、端点和凭据引用名。若用自定义命名，可能显示 CHECK。请在原版设置中核对，无需为了消除提示覆盖现有配置。
 5. 按 **S** 启动，确认原来的 **Hive Dev**、成员和模型仍在。预览和团队使用不同的 Electron 配置目录，窗口布局、浏览器登录态可能不同。需要时在应用内重新登录。**P** 随时回到预览。**S** 在没有选过团队时也只打开预览。
 
 | 模型 | 预设线路 | 分工 |
@@ -48,7 +48,30 @@
 
 这里沿用已有成员和模型绑定。不会自动重建团队、代填密钥、打开端口 17830 或调整计费服务商。MATCH 仅证明本地字段匹配。没有团队的体验者可在预览版按 DS Bot 原生方式手动配置自己的模型。
 
-## 3　排查及回退
+<a id="computer-use"></a>
+
+## 3　自动安装与验证 Windows Computer Use
+
+**安装用 I，自检用 D，授权在应用内单独完成。** 两个操作都在普通 Windows x64 账户下进行。旧版安装器没有下述动态检查，请先换到新版套件。已安装本项目原生版的机器可先用新版 D 检查旧构建。
+
+1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
+2. 等到 **Ready**，再选 **D**。应出现 `PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only`。这一步使用同一 Electron 加载实验插件和驱动并读取工具清单，不截屏、不移动鼠标、不调用模型。即使没有团队也能检查。后续模型 CHECK 与 CU 检查分开判断。
+3. 选 **S** 进入团队，打开 **电脑 → 选择成员 → 进入电脑 → 操控权限**，也可以从设置进入电脑操控。检查已有授权，先关掉暂时不用的成员。仅在隔离测试账户中开启总开关，确认驱动显示 **Ready / 就绪**，测试成员选 **后台 / Background**。窗口预览和内置浏览器都不能证明电脑操控已启用。
+4. 在没有私人窗口的测试桌面上打开空白记事本，仅用自己的支持工具和识图的模型。发给测试成员「用电脑工具只查看空白记事本，先告诉我窗口标题，不要输入或保存」。只在卡片目标正确时点 **仅本次 / This time**。再请它「仅在刚才的空白记事本输入 HIVE-TEST，不保存」，检查窗口中实际文字。取图结果可能发给该成员使用的模型服务商。未弹出预期审批时先停止并检查已有授权。
+5. 在成员电脑页接管、交还，再关闭总开关，检查未留下永久授权。丢弃测试文档。若先试了拒绝，请保留该决定，换新测试会话复测。
+
+| 看到的状态 | 处理 |
+|---|---|
+| CU missing、CU_FAIL registry 或 experimental-provider | 记录缺包名称，确认 npm 可联网，按 I 在新目录完整重装，成功后再按 D。失败不切换当前构建。 |
+| CU_FAIL native-binding、tool-catalog、host 或超时 | 检查 Windows x64、Node.js 24 x64 和安全软件的隔离记录。退出后重试 D，再用 I 重装。不要下载来历不明的 DLL 或关闭防护。 |
+| 开关关闭 / 成员 Off | 默认不授权。只有开启总开关且该成员有权限时才可操控。 |
+| occupied / 另一个提供程序正在运行 | 在 DSH 插件设置核对是否另外加载了 CU 提供程序。保留单一提供程序，重启后在权限页重试。不要反复安装。 |
+| builtin-off | 先确认 DSH 内置开关，按需启用并重试。 |
+| D 通过但应用未就绪 | 确认由本套件的 S 启动，在操控权限页点重试，查看错误信息。Ready 后仍无动作时，核对模型工具支持、成员权限、接管状态、拒绝记录与目标应用。不要将 Chief 放宽为全权限。 |
+
+[驱动与审批测试证据](GOAL.md#主动来电和审批) · [DS Bot 挂载逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)
+
+## 4　排查及回退
 
 - **找不到栏目**　确认使用本套件的 S 或 P，展开侧栏。若看到旧界面，先从托盘完全退出两个版本再重试。D 可核对当前启用的界面文件。
 - **安装中断**　核对 GitHub、npm、Node.js 和上游运行时下载是否可达，检查磁盘空间，重试 I。只有候选程序通过构建校验才会切换当前版本。

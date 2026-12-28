@@ -3922,3 +3922,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-28 · #168 · Windows 驱动、审批与来电
 [测试记录与截图](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。Windows Server 2025 专用窗口回报点击。隔离 Linux 空团队通过真实 DSH 工具审批和接管、应用内来电回放。模型为本地脚本，未验真实音频和 Windows 11。
+
+### 2026-12-28 · #168 · Windows CU 安装自检
+[安装、验证和修复](p10-product-polish/windows-native/START-HERE.md)。核对固定锁文件与 host/computer/index.js，沿用实验 provider。I 在发布候选构建前、D 在读取团队配置前检查四个包并在 Electron 中读取工具清单。添加缺包、超时、加载错误与环境隔离回归。未修改全局 DSH 或任何团队权限。

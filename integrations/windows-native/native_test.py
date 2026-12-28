@@ -47,6 +47,31 @@ class Native(TestCase):
             self.assertEqual(preview['DS_BOT_HOME'],str(self.root/'preview/data'))
         self.assertEqual((self.data/'bot/state.json').read_text(),'{}')
 
+    def test_cu_packages_and_host(self):
+        app=self.root/'app'
+        for name,version in native.CU.items():
+            native.save(app/'node_modules'/name/'package.json',dict(name=name,version=version))
+        with patch.dict(os.environ,dict(DSH_HOME='wrong',NODE_OPTIONS='wrong',TEAM_DS_API_KEY='wrong')), \
+             patch.object(native.subprocess,'run') as proc:
+            proc.return_value.stdout=b'CU_OK\r\n'
+            proc.return_value.returncode=0
+            native.check_cu(app)
+            self.assertEqual(proc.call_args.args[0][0],app/native.EXE)
+            env=proc.call_args.kwargs['env']
+            self.assertFalse({'DSH_HOME','NODE_OPTIONS','TEAM_DS_API_KEY'}.intersection(env))
+            self.assertEqual(env['ELECTRON_RUN_AS_NODE'],'1')
+            proc.return_value.stdout=b'CU_FAIL native-binding\n'
+            with self.assertRaisesRegex(ValueError, 'native-binding'):
+                native.check_cu(app)
+            proc.side_effect=native.subprocess.TimeoutExpired('fixture',1)
+            with self.assertRaisesRegex(ValueError,'timed out'):
+                native.check_cu(app)
+            proc.reset_mock()
+            (app/'node_modules/@trycua/cua-driver-win32-x64-msvc/package.json').unlink()
+            with self.assertRaisesRegex(ValueError, 'cua-driver-win32-x64-msvc'):
+                native.check_cu(app)
+            proc.assert_not_called()
+
     def test_failed_install_keeps_current(self):
         native.save(self.root/'builds.json',dict(current='build-old'))
         with patch.object(native.shutil,'which',side_effect=lambda name:name), \

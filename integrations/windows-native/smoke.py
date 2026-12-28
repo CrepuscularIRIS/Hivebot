@@ -23,15 +23,23 @@ def run(exe, app, output):
         env.update(HOME=folder,USERPROFILE=folder,APPDATA=str(home/'Roaming'),LOCALAPPDATA=str(home/'Local'),
                    DS_BOT_HOME=str(home/'data'),DS_BOT_WORKSPACE=str(home/'workspace'),
                    DS_BOT_SHELL_DATA=str(shell),DS_BOT_TELEMETRY_DISABLED='1',DSH_TELEMETRY_DISABLED='1')
+        if sys.platform=='win32' and os.environ.get('GITHUB_ACTIONS')=='true':
+            # Use normal Windows known folders on the disposable hosted VM.
+            # The data, workspace and Chromium shell remain unique to this run.
+            from native import desktop_env
+            env = desktop_env(home/'data',home/'workspace',shell)
+            env['ELECTRON_ENABLE_LOGGING']='1'
+            env['ELECTRON_LOG_FILE']=str(home/'electron.log')
         # As in upstream scripts/shot.mjs, pass the test port explicitly.
         # Electron may select Chromium's port file directory before app.setPath.
         with socket.socket() as reservation:
             reservation.bind(('127.0.0.1',0))
             port = reservation.getsockname()[1]
-        args = [str(exe),*([str(app)] if app else []),f'--remote-debugging-port={port}','--lang=en-US']
+        args = [str(exe),*(['.'] if app else []),f'--remote-debugging-port={port}','--lang=en-US']
         proc = subprocess.Popen(args,env=env,cwd=app or home)
         try:
-            for _ in range(600):
+            deadline = time.monotonic()+90
+            while time.monotonic()<deadline:
                 if proc.poll() is not None:
                     raise RuntimeError('Native shell exited during startup')
                 try:
@@ -74,6 +82,16 @@ def run(exe, app, output):
             page.wait_for_timeout(700)
             page.screenshot(path=output/'permissions.png')
             print('PASS original Computer Use permissions, default off, no Linux desktop button',flush=True)
+        except Exception:
+            if sys.platform=='win32' and os.environ.get('GITHUB_ACTIONS')=='true':
+                log = home/'electron.log'
+                if log.exists():
+                    for line in log.read_text('utf8',errors='replace').splitlines()[-12:]:
+                        if 'ERROR:' in line and '://' not in line:
+                            print(line[:220])
+                subprocess.run(['powershell.exe','-NoProfile','-File',
+                    Path(__file__).with_name('dialog.ps1'),str(proc.pid)],timeout=15)
+            raise
         finally:
             if proc.poll() is None:
                 if sys.platform=='win32':

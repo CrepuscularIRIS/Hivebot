@@ -86,6 +86,12 @@ def install(root):
         print('[2/3] Installing pinned Windows dependencies',flush=True)
         run(npm,'ci','--ignore-scripts','--include=dev','--include=optional','--no-audit','--no-fund',cwd=app)
         run(node,'node_modules/electron/install.js',cwd=app)
+        # Upstream scripts/start.mjs prepares only its new Electron distribution.
+        # A Low label inherited at extraction can stop user32 / ffmpeg loading.
+        icacls = Path(os.environ['SystemRoot'])/'System32/icacls.exe'
+        if subprocess.run([icacls,app/EXE.rsplit('/',1)[0],'/setintegritylevel','Medium','/T','/Q'],
+                          stdout=subprocess.DEVNULL).returncode:
+            print('Warning: check inherited permissions on the new Electron distribution.')
         print('[3/3] Building native desktop UI',flush=True)
         run(npm,'run','build',cwd=app)
         # With an incomplete Office payload the upstream host would remove
@@ -130,6 +136,15 @@ def select_team(root):
     print('Saved paths only. Choose Start to open your team.')
 
 
+def desktop_env(data,work,shell):
+    env = {k:v for k,v in os.environ.items() if not k.upper().startswith(
+        ('DS_BOT_', 'DSH_', 'HIVE_', 'ELECTRON_', 'TEAM_', 'NODE_'))
+        and not k.upper().endswith(('_API_KEY','_API_TOKEN'))}
+    env.update(DS_BOT_HOME=str(data), DS_BOT_WORKSPACE=str(work), DS_BOT_SHELL_DATA=str(shell),
+               DS_BOT_TELEMETRY_DISABLED='1', DSH_TELEMETRY_DISABLED='1')
+    return env
+
+
 def launch(root, app, preview=False):
     profile = root/'team.json'
     if preview or not profile.exists():
@@ -145,12 +160,8 @@ def launch(root, app, preview=False):
         base = root/'team'
     shell = base/'shell'
     shell.mkdir(parents=True,exist_ok=True)
-    env = {k:v for k,v in os.environ.items() if not k.upper().startswith(
-        ('DS_BOT_', 'DSH_', 'HIVE_', 'ELECTRON_', 'TEAM_', 'NODE_'))
-        and not k.upper().endswith(('_API_KEY','_API_TOKEN'))}
-    env.update(DS_BOT_HOME=str(data), DS_BOT_WORKSPACE=str(work), DS_BOT_SHELL_DATA=str(shell),
-               DS_BOT_TELEMETRY_DISABLED='1', DSH_TELEMETRY_DISABLED='1')
-    subprocess.Popen([app/EXE,app],cwd=app,env=env,stdin=subprocess.DEVNULL,
+    env = desktop_env(data,work,shell)
+    subprocess.Popen([app/EXE,'.'],cwd=app,env=env,stdin=subprocess.DEVNULL,
                      stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,creationflags=subprocess.CREATE_NO_WINDOW)
 
 

@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [动态页的 DSH 子任务](work/p10-product-polish/windows-native/children/README.md)可查看并行任务状态、用时和失败归属，从 Chief 打开原记录再回到父会话。保留已有的群内派工入口。
+
 - [Windows 原生插件市场](work/p10-product-polish/windows-native/market/README.md)随 I 构建。支持离线预览、分组件安装、成员权限跳转与确认移除。补丁查询失败和无可用更新分开提示。实际更新前核对停用状态，失败后读回版本。
 
 - [通知与定位](work/p10-product-polish/windows-native/notify/README.md)接回 Local 4 的前台提醒和测试入口。静音时保留提问，来电不重复弹窗。

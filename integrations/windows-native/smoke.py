@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright, expect
 
 def run(exe, app, output, scenario=None):
     output.mkdir(parents=True,exist_ok=True)
-    with tempfile.TemporaryDirectory(prefix='Hive Native ') as folder, sync_playwright() as pw:
+    with tempfile.TemporaryDirectory(prefix='Hive Native ') as folder:
         home = Path(folder)
         shell = home/'shell'
         for path in (shell,home/'data',home/'workspace',home/'Local',home/'Roaming'):
@@ -32,6 +32,15 @@ def run(exe, app, output, scenario=None):
             env['ELECTRON_LOG_FILE']=str(home/'electron.log')
         if scenario:
             scenario.prepare(home,env)
+        _launch(exe,app,output,home,env,scenario.check if scenario else None)
+        if hasattr(scenario,'after_restart'):
+            _launch(exe,app,output,home,env,scenario.after_restart)
+        if hasattr(scenario,'stopped'):
+            scenario.stopped()
+
+
+def _launch(exe,app,output,home,env,check):
+    with sync_playwright() as pw:
         # As in upstream scripts/shot.mjs, pass the test port explicitly.
         # Electron may select Chromium's port file directory before app.setPath.
         with socket.socket() as reservation:
@@ -68,8 +77,8 @@ def run(exe, app, output, scenario=None):
                 page.context.new_cdp_session(page).send('Emulation.setDeviceMetricsOverride',
                     dict(width=1280,height=800,deviceScaleFactor=1,mobile=False))
             expect(page.locator('[data-hive-native=windows]')).to_be_visible()
-            if scenario:
-                scenario.check(page,cdp,output)
+            if check:
+                check(page,cdp,output)
                 return
             for pane,selector in [('chats','.bt-side .bt-list:not(.hv-activity)'),('activity','.hv-activity'),
                                   ('local','.hv-desk [data-hive-device=win32]')]:
@@ -138,8 +147,6 @@ def run(exe, app, output, scenario=None):
                 else:
                     proc.terminate()
                 proc.wait(timeout=20)
-            if scenario and hasattr(scenario,"stopped") and not sys.exc_info()[0]:
-                scenario.stopped()
 
 if __name__=='__main__':
     out = Path(sys.argv[1]).resolve()

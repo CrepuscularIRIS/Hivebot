@@ -3990,3 +3990,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · PR #168 · P1-08 原生插件市场与补丁故障
 - [安装、分配与撤权](p10-product-polish/windows-native/market/README.md)。Native 86 文件套件从固定源码构建市场，隔离桌面通过冲突拒绝、只装技能、按成员授权、DSH 读取、撤权和确认移除。回环模型未接入外部服务，补丁恢复使用模拟管理器，4 项测试通过。
 - [两套 ZIP 重建摘录](p10-product-polish/windows-native/market/linux.txt)。Local 4 检查发现新增 HTML 下拉框，换回 DS Bot SelectMenu 后重建，252 + 605 通过，Linux 跳过 1 项 Windows 内核探针。未更换 DS Bot 或 DSH，未接触日用桌面。Windows 托管回放由本次提交触发，Windows 11 真机待复核。
+
+2026-12-28 · PR #168 · P1-07 DSH 子任务
+- [原生动态页回放](p10-product-polish/windows-native/children/README.md)。父会话先完成时，两个子任务仍可独立显示运行与失败。从 Chief 打开两份记录再回到父会话，重启后完成和未完成仍有区分。使用实际 DSH 和回环模型。Windows 托管机增加同路径测试，Windows 11 用户机另验。
+- [89 文件包重建及回归](p10-product-polish/windows-native/children/linux.txt)。安装器 8 项、Node 29 项通过。DS Bot 宿主等测试 1002 项通过，跳过 macOS Finder 一项。首轮 Pstack 把运行时放在工作区沙箱隐藏的 /tmp 下，未收到派工回执。移至 /var/tmp 后，五路回环、派工、群记忆和重启均通过。未放宽沙箱。另补[上一版市场 Windows 记录](p10-product-polish/windows-native/market/windows.txt)。

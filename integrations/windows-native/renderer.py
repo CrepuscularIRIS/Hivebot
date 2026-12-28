@@ -129,6 +129,8 @@ import { ComposerPlus, ComposerVoice }"""),
     desks.frontend(client,change)
     import plugins
     plugins.frontend(client,change)
+    import subagents
+    subagents.frontend(client,change)
     change(client/'computer.js',
            ("import { t } from './i18n.js'", """import { language, t } from './i18n.js'
 const integrityHint = error => /\\bUIPI\\b/i.test(String(error ?? ''))

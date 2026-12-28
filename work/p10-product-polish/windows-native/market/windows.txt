@@ -1,0 +1,9 @@
+2026-12-28T21:01:26.2751321Z Microsoft Windows Server 2025
+2026-12-28T21:02:06.6399089Z PASS native kit 86 files SHA256 67efe50a013194b9f4ec33e24e7496016e9f17b83fbbda71b686ccbb75d47235
+2026-12-28T21:20:00.3394841Z Building Rakazo plugin marketplace (ed5775f)
+2026-12-28T21:26:19.6871744Z ✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (1043.1451ms)
+2026-12-28T21:26:35.4582572Z PASS preview digest, collision refused atomically, skills-only retry unassigned
+2026-12-28T21:26:41.5466280Z PASS only Tester assigned, actual DSH skill result returned to loopback model
+2026-12-28T21:26:48.0237605Z PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+2026-12-28T21:27:03.9161655Z PASS native member CU missing and revoked
+2026-12-28T21:27:20.0868450Z PASS native member CU ready and revoked

@@ -33,3 +33,9 @@ python -X utf8 -IB integrations/windows-native/market_smoke.py native-shots
 - [回放脚本](../../../../integrations/windows-native/market_smoke.py)使用临时团队和回环模型。创建测试 Bot 和同名技能走本机 API，授权和移除使用鼠标点击原生控件，逐步回读状态。成功要求回环模型收到真实工具正文，不能只看问候。未连接 MCP 服务，未调用付费模型。
 - [宿主测试](../../../../integrations/windows-native/plugin-host.test.mjs)使用实际安装的 DS Bot 路由和模拟插件管理器，注入拒绝查询、检查期间启用、安装失败后原版仍在、恢复失败和重试。只允许停用的兼容插件选择同系列补丁。没有执行第三方代码，未测真实外部账号和仓库升级。市场中的技能与连接器不会被这个开关自动更新。
 - 回滚前先撤销成员权限并移除市场组件。R 切回上一个程序版本，团队数据不随之倒退。托管机和 Linux 的结果均不能替代 Windows 11 真机签字。
+
+## Windows 托管回放
+
+[126f6085c 的构建与测试](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52384732860/job/162033946639) · [日志摘录](windows.txt) · [安装后](windows-installed.png) · [成员权限](windows-access.png)
+
+Windows Server 2025 上从 86 文件安装包构建。安装冲突后仅选技能重试，分配给 Tester。DSH 读取技能，回环模型收到结果。撤权并移除后，原有本地技能保留。补丁故障由测试管理器模拟。

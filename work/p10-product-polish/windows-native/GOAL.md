@@ -6,19 +6,19 @@
 
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
-| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [Windows 测试窗确认点击](calls/windows-driver.txt)，Bot 在 Windows 待验 |
+| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [Windows 测试窗确认点击](calls/windows-driver.txt)，[Windows 获批后目标未回报点击](calls/windows-host.txt) |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [五路本地回放](pstack/isolated.txt)，未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，自动学习待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | 已接原生入口，未验音频 |
-| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，未验双向音频 |
-| P1-01 | 每个成员有独立工作画面和浏览器 | 待做 |
-| P1-02 | Team / Private 切换及工作区共享与撤销 | 待做 |
-| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 待做 |
+| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
+| P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
+| P1-02 | Team / Private 切换及工作区共享与撤销 | 群目录选择与撤销回放通过，独立系统桌面待做 |
+| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 双成员并发浏览器隔离通过，系统剪贴板待验 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | 隔离桌面通过，Windows 待验 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | 待做 |
-| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 待做 |
+| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 隔离单屏和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群内派工实时状态和跳转回放通过，独立子代理待验 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 待做 |
 | P1-09 | 会议日历、转写、总结与删除 | 待做 |
@@ -47,3 +47,8 @@ Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复�
 - Windows Server 2025，第一版 [成员电脑](desktop/windows-member.png) 和 [操控权限](desktop/windows-control.png)，详见 [CI 摘录](desktop/windows.txt)。后续功能分开验证。
 - Linux 双 Xvfb 和独立团队按上节方法回放 project_smoke.py 和 board_smoke.py。[运行中](activity/running.png) · [五个回执与跳转](activity/project.png) · [群任务看板](activity/board.png) · [结果](activity/replay.txt)。验证了实际工具回执、从其他私聊跳回结果群、减少动效、指定负责人、拖动、过期写入拒绝、评论及群聊导航。模拟模型没有验证自主判断。没有向真实用户发消息。
 - [上游单测摘录](activity/upstream.txt)。在 0.4.15 的 app 下分别执行 node --test test/notifications.test.mjs 和 node --test test/bot-browser.test.mjs。临时副本的 ds-bot 使用 app/node_modules 解析依赖，运行 node --test test/voice.test.js test/speech.test.js test/speech-playback.test.js test/bot-browsers.test.js。共 83 项，使用模拟接口验证事件、语音处理和浏览器分区，无真实系统通知和麦克风。
+
+## 屏幕选点与团队目录
+
+- [共享目录](activity/shared.png) · [选择局部](activity/point.png) · [未发送草稿](activity/draft.png) · [隔离回放](activity/desktop-replay.txt)。在成员电脑的测试环境执行 workspace_smoke.py 和 point_smoke.py，不加 --window-fixture。分组试验在两个独立原生浏览器对同一 loopback 源持续读写 localStorage，检查每个页面只读回自己的标记。此项不代表 Windows 登录会话或系统剪贴板隔离。显示器选择另用 point.test.mjs 模拟缩放、负偏移、拔出与不明确的屏幕 ID。
+- [Windows 托管机 b8221abf9](calls/windows-host.txt)。安装与 Doctor 在真实 Windows 加载实验插件和原生工具目录。私聊拒接、接听、结束以及拒绝访问的分支通过。单次批准后确实取到截图，点击未在五秒内得到目标回执，整项失败。另在隔离 Xvfb 追加 --x11-delivery，出现 SDK 报告点击成功但 Tk 测试窗无回执。不要自动重试点击。需进一步区分坐标、窗口遮挡、会话或提供程序拒绝。

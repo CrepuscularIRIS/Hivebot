@@ -3931,3 +3931,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-28 · #168 · 动态与群任务看板
 [截图与结果](p10-product-polish/windows-native/GOAL.md#动态与看板)。复用本地看板、DS Bot 群任务账本与派工组件。修复 Windows 缺少归档扩展时的保存错误和侧栏跳转丢失锚点。默认建卡不发消息。Linux 隔离桌面实测，Windows 待复验。
+
+### 2026-12-28 · #168 · Windows 加载和操作分开验证
+[记录](p10-product-polish/windows-native/GOAL.md#屏幕选点与团队目录)。Windows Server 确认 I 和 D 载入 CU，Bot 点击缺少目标回执，保留失败。增加独立会话和可见目标复测。Linux 隔离回放检查团队目录设置与撤销、两个成员浏览器同时工作、屏幕局部标注和手动附图。

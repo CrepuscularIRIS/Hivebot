@@ -44,7 +44,15 @@ import { app, desktopCapturer, BrowserWindow,"""),
     change(client / 'local.js',
            ("import { useMemo }", "import { MemberComputer } from './native-panel.js'\nimport { useMemo }"),
            ("    h('div',{className:'hv-links'},\n      link(l('Files'",
-            """    h(MemberComputer,{key:sid,bot,roster,actions}),
+            """    h(MemberComputer,{key:sid,bot,roster,actions,choose:id=>pickMember({id,sid})}),
+    h('div',{className:'hv-links'},
+      link(l('Files'"""))
+    change(client/'local.js',
+           ('  const bot=roster.bots.find(b=>currentPart(b)===sid) ?? roster.byId[roster.mainBotId]',
+            """  const [member,pickMember]=useState(null)
+  const bot=(member && member.sid===sid && roster.byId[member.id]) ||
+    roster.bots.find(b=>currentPart(b)===sid) || roster.byId[roster.mainBotId]"""),
+           ("    h('div',{className:'hv-links'},\n      link(l('Files'", """    h('small',null,l('Files and terminal use the open chat','文件与终端使用当前聊天的工作区')),
     h('div',{className:'hv-links'},
       link(l('Files'"""))
     # Make the Computer tab discoverable even before activation. Preview is
@@ -56,3 +64,19 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("bot && activeTab === 'computer' ? h(ComputerView, { bot, actions, hooks: { useComputer } }) : null,",
             """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions },
         h(ComputerView, { bot, actions, hooks: { useComputer } })) : null,"""))
+    for name in ['point-ui.js','point.mjs']:
+        shutil.copy(here/name,client)
+    shutil.copy(here/'point.mjs',shell)
+    change(shell/'main.mjs',
+           ("import { installWindowPicker }", "import { pointPicker } from './point.mjs'\nimport { installWindowPicker }"),
+           ("  ipcMain.handle(IPC.notifyStatus,", """  ipcMain.handle('hive:point-screen',pointPicker({Menu,desktopCapturer,screen,fromWindow,
+    windowOf:()=>mainWindow,chinese:app.getLocale().startsWith('zh')}))
+  ipcMain.handle(IPC.notifyStatus,"""))
+    change(shell/'preload.cjs',('    notifyStatus: () =>',"""    pointScreen: () => ipcRenderer.invoke('hive:point-screen'),
+    notifyStatus: () =>"""))
+    change(source/'app/ui/src/composer-area.js',
+           ('import { ComposerPlus, ComposerVoice }',"""import { Point } from '../../../ds-bot/src/client/point-ui.js'
+import { ComposerPlus, ComposerVoice }"""),
+           ("          h(ComposerPlus, { sessionId, inputActions, useRoster, useWork, actions })),",
+            """          h(ComposerPlus, { sessionId, inputActions, useRoster, useWork, actions }),
+          h(Point, {key:sessionId, disabled, addFiles, actions})),"""))

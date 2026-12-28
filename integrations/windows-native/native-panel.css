@@ -42,3 +42,20 @@
   body:not([data-bt-motion=quiet]):not([data-bt-effects=off]) .hv-jobs .bt-delegation{animation:hv-appear .16s ease-out}
   @keyframes hv-appear{from{opacity:.35;transform:translateY(-3px)}}
 }
+
+.hv-point{display:flex;align-items:center}
+.hv-point-stage{display:grid;justify-items:center;gap:14px;padding:0 16px 16px;min-width:0}
+.hv-point-stage p{font-size:13px;color:var(--bt-ink-2);margin:0}
+.hv-point-stage img,.hv-point-stage canvas{max-width:100%;max-height:60vh;min-width:0;object-fit:contain;box-shadow:0 0 0 1px var(--bt-line)}
+.hv-point-stage img{cursor:crosshair}
+.hv-point-stage .hv-window-row{justify-self:end}
+.hv-point-stage .bt-soft{padding:7px 13px}
+.hv-point-stage .bt-soft:nth-child(3){background:var(--bt-accent);color:white}
+
+.hv-folders{border-top:1px solid var(--bt-line);padding:8px 0;min-width:0;font-size:13px}
+.hv-folders>summary{cursor:pointer;color:var(--bt-ink);padding:4px 0}
+.hv-folders>select{color:var(--bt-ink);border:0;border-radius:9px;background:var(--bt-hover);font:inherit;width:100%;padding:7px}
+.hv-folders>select option{background:var(--bt-main)}
+.hv-folders>small{display:block;line-height:1.5;color:var(--bt-ink-2);margin:7px 0}
+.hv-folders>small[role=alert]{color:var(--bt-danger)}
+.hv-folders>button{max-width:100%;margin-block:4px}

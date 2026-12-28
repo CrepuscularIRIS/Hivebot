@@ -5,6 +5,9 @@ if ($env:GITHUB_ACTIONS -ne 'true' -or $env:HIVE_TEST_ENVIRONMENT -ne 'github-ho
 Add-Type -AssemblyName System.Windows.Forms
 $form = [System.Windows.Forms.Form]::new()
 $form.Text = 'Hivebot driver fixture'
+$form.StartPosition = 'Manual'
+$form.Location = [Drawing.Point]::new(8,8)
+$form.TopMost = $true
 $form.ClientSize = [Drawing.Size]::new(360,210)
 $button = [System.Windows.Forms.Button]::new()
 $button.Dock = 'Fill'

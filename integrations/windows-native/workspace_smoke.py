@@ -1,0 +1,95 @@
+"""Native folder and per-member browser checks against a local HTTP origin."""
+from pathlib import Path
+import sys
+sys.path.insert(0,str(Path(__file__).parent))
+from team_smoke import Fixture,Team,api,execute
+from playwright.sync_api import expect
+
+class Pages(Fixture):
+    def do_GET(self):
+        if self.path.startswith('/check/'):
+            self.server.scenario.checked.add(self.path)
+            self.send_response(204)
+            self.end_headers()
+            return
+        if self.path not in ['/Lead','/Tester']:
+            self.send_error(404)
+            return
+        tab=self.path[1:]
+        body="""<html><title>Fixture</title><body style="margin:48px;font:24px system-ui">
+        <p>Local workspace</p><h1>BOT</h1><script>
+        const previous=localStorage.getItem("owner")
+        localStorage.setItem("owner","BOT")
+        setInterval(()=>fetch('/check/BOT/'+previous+'/'+localStorage.getItem("owner")),500)
+        </script>""".replace('BOT',tab).encode()
+        self.send_response(200)
+        self.send_header('Content-Type','text/html')
+        self.end_headers()
+        self.wfile.write(body)
+
+class Workspace(Team):
+    def prepare(self,home,env):
+        self.checked=set()
+        self.folder=home/'workspace/Shared test'
+        self.folder.mkdir()
+        super().prepare(home,env)
+
+    def reply(self,req):return None
+
+    def exercise(self,p,cdp,output):
+        p.on('pageerror',lambda e:print('UI error',str(e)[:110]))
+        def state():return api(p,'state',since=0)
+        lead=state()['mainBotId']
+        other=api(p,'create-bot',name='Tester',role='Workspace',model='litellm/ui-replay')['id']
+        room=api(p,'create-room',members=[lead,other],name='Project',admin=lead,greet=False)['id']
+        def group():return next(r for r in state()['rooms'] if r['id']==room)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        pick=p.get_by_label('Choose a Bot',exact=True)
+        pick.select_option(other)
+        p.locator('[data-hive-open=computer]').click()
+        panel=p.locator('[data-hive-panel]')
+        expect(panel).to_have_attribute('data-hive-panel',other)
+        panel.locator('summary').first.click()
+        panel.get_by_label('Folder scope').select_option(room)
+        panel.locator('.bt-folder-trigger').click()
+        p.locator('.bt-folder-menu').get_by_text('Enter a path…',exact=True).click()
+        p.locator('.bt-folder-input').fill(str(self.folder))
+        p.locator('.bt-folder-use').click()
+        p.wait_for_timeout(600)
+        if p.locator('.bt-folder-menu').count():panel.locator('summary').click()
+        for _ in range(40):
+            if group().get('workDir')==str(self.folder):break
+            p.wait_for_timeout(140)
+        assert group().get('workDir')==str(self.folder)
+        if not panel.locator('details').first.evaluate('d=>d.open'):panel.locator('summary').click()
+        revoke=panel.get_by_text('Stop sharing folder')
+        expect(revoke).to_be_visible()
+        p.screenshot(path=output/'shared.png')
+        revoke.click()
+        expect(revoke).to_have_count(0)
+        assert not group().get('workDir') and not group().get('extraDirs')
+        assert not any(b.get('workDir') for b in state()['bots'])
+        print('PASS Team folder assigned and revoked, member folders unchanged',flush=True)
+        panel.get_by_text('Open member browser').click()
+        def visit(tab):
+            addr=p.get_by_label('Address',exact=True).first
+            addr.fill('http://127.0.0.1:'+str(self.port)+'/'+tab)
+            addr.press('Enter')
+            for _ in range(65):
+                if '/check/'+tab+'/null/'+tab in self.checked:return
+                p.wait_for_timeout(150)
+            raise AssertionError((tab,self.checked))
+        visit('Tester')
+        pick.select_option(lead)
+        p.locator('.hv-links').first.get_by_text('Browser',exact=True).click()
+        visit('Lead')
+        self.checked.clear()
+        for _ in range(65):
+            if len(self.checked)>=2:break
+            p.wait_for_timeout(150)
+        assert self.checked=={'/check/Lead/null/Lead','/check/Tester/null/Tester'},self.checked
+        assert not state()['computer']['enabled']
+        p.screenshot(path=output/'isolated.png')
+        print('PASS concurrent member browsers retained separate local storage on one test origin',flush=True)
+
+if __name__=='__main__':execute(Workspace(),Pages)

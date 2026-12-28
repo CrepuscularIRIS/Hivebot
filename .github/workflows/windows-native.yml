@@ -56,10 +56,11 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
+          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
+        id: build
         env:
           npm_config_prefer_offline: 'true'
           npm_config_maxsockets: '40'
@@ -73,16 +74,24 @@ jobs:
           python -X utf8 -IB integrations/windows-native/native.py doctor
       - run: 'python -m pip install --only-binary=:all: playwright==1.62.0'
       - name: Exercise empty native desktop without model keys or Computer Use access
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots
       - name: Exercise direct question calls with microphone denied
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/team_smoke.py native-shots
       - name: Exercise DS Bot consent, driver and handback with a dedicated test window
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/control_smoke.py native-shots
+      - name: Verify group folder revocation and per-member browser partitions
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/workspace_smoke.py native-shots
       - name: Check native task board and group navigation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/board_smoke.py native-shots
       - name: Replay Hive Lab provisioning, Pstack tools, five local routes and group memory recovery
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()

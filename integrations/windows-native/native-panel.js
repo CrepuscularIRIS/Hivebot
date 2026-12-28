@@ -1,3 +1,4 @@
+import { WorkingFolders } from './folder-menu.js'
 import { CallSwitch } from './native-calls.js'
 import { createElement as h, useState, useEffect, useRef } from 'react'
 import { language, t } from './i18n.js'
@@ -7,9 +8,7 @@ import { currentPart } from './text.js'
 const l = (en, zh) => language().startsWith('zh') ? zh : en
 const button = (label, onClick, props) => h('button', { type: 'button', className: 'bt-soft bt-soft-sm', onClick, ...props }, label)
 
-export function MemberComputer({ roster, actions, bot }) {
-  const [chosen, choose] = useState('')
-  const selected = roster.bots.find(b => b.id === chosen) ?? bot
+export function MemberComputer({ roster, actions, bot:selected, choose }) {
   if (!selected || roster.readOnly) return null
   return h('div', { className: 'hv-member', 'data-hive-member': selected.id },
     roster.bots.length > 1 ? h('select', { value: selected.id, 'aria-label': l('Choose a Bot', '选择成员'),
@@ -69,6 +68,31 @@ function WindowPreview() {
       l('Local view only. This does not grant Bot access.', '仅在本机查看。预览不会授权 Bot。')))
 }
 
+function Folders({bot,roster,actions}) {
+  const [scope,pick]=useState('')
+  const [error,warn]=useState('')
+  const groups=Object.values(roster.roomsById??{}).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
+  const group=groups.find(r=>r.id===scope)
+  const owner=group??bot
+  const run=task=>Promise.resolve(task).then(result=>{warn('');return result},err=>{
+    warn(err?.message||l('Reopen the folder picker.','请重新打开文件夹选择器。'))
+  })
+  const label=l('Folder scope','工作区范围')
+  return h('details',{className:'hv-folders'},
+    h('summary',null,l('Working folders','工作文件夹')),
+    h('select',{'aria-label':label,value:group?.id??'',onChange:e=>{warn('');pick(e.target.value)}},
+      h('option',{value:''},(bot.private?l('Private','私有'):l('Member','成员'))+' · '+bot.name),
+      groups.map(r=>h('option',{key:r.id,value:r.id},l('Team','团队')+' · '+r.name))),
+    h('small',null,group ? l('Shared in this group. To stop sharing, restore each Bot’s own folder.','此群共享。恢复为各成员自己的文件夹可停止共享。'):
+      l('Used outside group overrides. A folder does not isolate the Windows desktop.','在未指定群工作目录时使用。目录不隔离 Windows 桌面。')),
+    h(WorkingFolders,{key:owner.id,workDir:owner.workDir,extraDirs:owner.extraDirs,group:!!group,
+      multiple:!!group||bot.private!==true,compact:true,wide:true,actions,run,disabled:!!roster.readOnly,
+      onChange:patch=>run(group?actions.updateRoom(group.id,patch):actions.updateBot(bot.id,patch))}),
+    group&&group.workDir&&button(l('Stop sharing folder','停止共享目录'),
+      ()=>run(actions.updateRoom(group.id,{workDir:'',extraDirs:[]})),{disabled:!!roster.readOnly}),
+    error&&h('small',{role:'alert'},error))
+}
+
 export function NativePanel({ bot, roster, actions, children }) {
   const on = roster.computer?.enabled === true
   const provider = roster.computer?.provider?.state
@@ -93,5 +117,7 @@ export function NativePanel({ bot, roster, actions, children }) {
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     h(WindowPreview, { key: bot.id }),
+    actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id)),
+    h(Folders,{bot,roster,actions}),
     on ? children : null)
 }

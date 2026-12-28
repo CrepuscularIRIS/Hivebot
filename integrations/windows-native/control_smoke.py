@@ -19,6 +19,7 @@ class Control(Team):
         self.sequence=[]
         self.completed=[]
         self.seen_images=0
+        self.clicked=False
 
     def reply(self,req):
         if not req.get('tools') or not self.sequence:return None
@@ -29,6 +30,11 @@ class Control(Team):
         content=last.get('content')
         if last.get('role')=='user' and isinstance(content,list) and any(x.get('type')=='image_url' for x in content):
             self.seen_images+=1
+        if self.clicked and self.sequence==['done']:
+            report=next((m for m in reversed(req['messages']) if m.get('role')=='tool'),{})
+            value=report.get('content')
+            if isinstance(value,str) and 'base64' not in value.lower() and 'image_url' not in value.lower():
+                print('Fixture click reply:',json.dumps(value[:400]),flush=True)
         if last.get('role')=='tool':
             # Only diagnostics for our synthetic process, no window lists or image data.
             result=str(content).lower()
@@ -42,8 +48,9 @@ class Control(Team):
         assert name in {t['function']['name'] for t in req['tools']}, name
         print('MODEL',step,flush=True)
         if step=='list_windows':return name,dict(pid=self.child.pid)
-        if step=='get_window_state':return name,dict(self.target,include_screenshot=True)
-        assert step=='click' and sys.platform=='win32' and self.seen_images
+        if step=='get_window_state':return name,dict(self.target,include_screenshot=True,include_accessibility_tree=True)
+        assert step=='click' and not self.clicked and self.seen_images
+        self.clicked=True
         return name,dict(self.target,x=152,y=95,delivery_mode='background')
 
     def exercise(self,p,cdp,output):
@@ -89,15 +96,19 @@ class Control(Team):
         p.locator('.bt-row').filter(has_text='Desktop').first.click()
         expect(p.locator('.dsb-composer textarea')).to_have_attribute('placeholder','Message Desktop')
         assert state()['computer']['bots'][desktop]['level']=='background'
-        send('Inspect the authorized fixture.',*(['click'] if sys.platform=='win32' else []))
+        do_click=sys.platform=='win32' or '--x11-delivery' in sys.argv
+        send('Inspect the authorized fixture.',*(['click'] if do_click else []))
         once=p.get_by_text('This time',exact=True).first
         expect(once).to_be_visible(timeout=18000)
         once.click()
         wait()
         assert self.seen_images
-        if sys.platform=='win32':
-            assert self.events.get(timeout=5)=='FIXTURE_CLICKED'
-            print('PASS approved Windows Bot click received by fixture',flush=True)
+        if do_click:
+            try: event=self.events.get(timeout=5)
+            except queue.Empty:
+                raise AssertionError('No action confirmed by the test window. Do not retry automatically.') from None
+            assert event=='FIXTURE_CLICKED'
+            print('PASS approved Bot click received by fixture',sys.platform,flush=True)
         assert not state()['computer']['bots'][desktop].get('apps')
         print('PASS approved image with no permanent grant',flush=True)
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
@@ -131,6 +142,12 @@ def main():
 win=tk.Tk()
 win.title('HivebotFixture')
 win.geometry('360x210+0+0')
+win.attributes('-topmost',True)
+win.configure(background='red')
+def clicked(event):
+    win.configure(background='blue')
+    print('FIXTURE_CLICKED',flush=True)
+win.bind('<ButtonRelease-1>',clicked)
 win.update()
 print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
 win.mainloop()"""]

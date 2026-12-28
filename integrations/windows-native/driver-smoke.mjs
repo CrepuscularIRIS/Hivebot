@@ -30,13 +30,21 @@ try {
   const window_id = Number(target[2])
   assert.equal(pid, child.pid)
   assert.ok(Number.isSafeInteger(window_id) && window_id > 0)
-  const call = async (method, params) => {
+  const session = 'dsbot-hive-fixture'
+  const catalog = JSON.parse(await driver.listToolsJson({signal:AbortSignal.timeout(8000)}))
+  const schema = method => catalog.tools.find(t=>t.name===method)?.inputSchema?.properties ?? {}
+  console.log('Windows click fields:',Object.keys(schema('click')).join(','))
+  const call = async (method, params, target=true) => {
     assert.equal(child.exitCode, null)
-    const reply = await driver.callTool(method, JSON.stringify({pid,window_id,...params}),{signal:AbortSignal.timeout(15000)})
+    const reply = await driver.callTool(method, JSON.stringify({
+      ...(target?{pid,window_id}:{}), ...('session' in schema(method)?{session}:{}), ...params,
+    }),{signal:AbortSignal.timeout(15000)})
     const result = JSON.parse(reply.rawJson)
     if (result.isError) throw Error(method + ': ' + result.content?.[0]?.text?.slice(0,350))
     return result
   }
+  await call('start_session',{},false)
+  await call('list_windows',{pid},false)
   const view = await call('get_window_state',{include_screenshot:true,include_accessibility_tree:true})
   assert.ok(view.content.some(c => c.type === 'image' && c.data?.length > 80))
   console.log('PASS native CUA capture of the test window')

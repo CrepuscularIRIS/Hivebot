@@ -39,7 +39,7 @@ class Navigation(unittest.TestCase):
                 verify(install)  # Current sidebar but no lazy settings entry.
             (assets/'index-new.js').write_text(
                 'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls '
-                'import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
+                'import("./computer-abc_1-23.js"); import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
             settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback'
             (assets/'settings-obsolete.js').write_text(settings)
             active=assets/'settings-abc_1-23.js'
@@ -47,6 +47,12 @@ class Navigation(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'organization settings'):
                 verify(install)
             active.write_text(settings)
+            (assets/'computer-obsolete.js').write_text('hive-point-shortcut')
+            desk = assets/'computer-abc_1-23.js'
+            desk.write_text('outdated')
+            with self.assertRaisesRegex(ValueError, 'shortcut settings'):
+                verify(install)
+            desk.write_text('hive-point-shortcut')
             (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs')
             (src/'team-referral.mjs').write_text('billing/claimReferral')
             (src/'team-feedback.mjs').write_text('feedback/submit')

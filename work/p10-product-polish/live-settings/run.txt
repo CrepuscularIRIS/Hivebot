@@ -1,0 +1,22 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+Desk registered
+CU left 212 72 ✅ Clicked at (212.0, 72.0) × 1 (delivery_mode=foreground).
+CU left 196 292 ✅ Clicked at (196.0, 292.0) × 1 (delivery_mode=foreground).
+CU left 1061 307 ✅ Clicked at (1061.0, 307.0) × 1 (delivery_mode=foreground).
+CU left 992 382 ✅ Clicked at (992.0, 382.0) × 1 (delivery_mode=foreground).
+CU left 134 176 ✅ Clicked at (134.0, 176.0) × 1 (delivery_mode=foreground).
+PASS composer unchanged, shortcut starts annotation, Escape cancels without a file
+CU left 1045 94 ✅ Clicked at (1045.0, 94.0) × 1 (delivery_mode=foreground).
+PASS annotation ignores text entry and retains Shift+Escape to release
+CU left 660 424 ✅ Clicked at (660.0, 424.0) × 1 (delivery_mode=foreground).
+PASS one marked screen and preserved composer, no prompt submitted
+CU left 212 72 ✅ Clicked at (212.0, 72.0) × 1 (delivery_mode=foreground).
+CU left 134 176 ✅ Clicked at (134.0, 176.0) × 1 (delivery_mode=foreground).
+CU left 1122 94 ✅ Clicked at (1122.0, 94.0) × 1 (delivery_mode=foreground).
+CU left 196 292 ✅ Clicked at (196.0, 292.0) × 1 (delivery_mode=foreground).
+CU left 1054 307 ✅ Clicked at (1054.0, 307.0) × 1 (delivery_mode=foreground).
+CU left 992 350 ✅ Clicked at (992.0, 350.0) × 1 (delivery_mode=foreground).
+CU left 134 176 ✅ Clicked at (134.0, 176.0) × 1 (delivery_mode=foreground).
+PASS same preference after restart, disabled shortcut stays inactive

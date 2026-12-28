@@ -20,3 +20,28 @@ test('explicit exit, annotation dismissal, and reserved shortcuts stay with host
   for (const key of ['Escape', 'Tab', 'w', 'k', 'v'])
     assert.equal(deskKey({key, ctrlKey: true}, active), undefined)
 })
+
+import {pointChord, readPointShortcut, savePointShortcut} from './desk-keys.mjs'
+test('Point & ask defaults off, rejects unknown settings and handles unavailable storage', () => {
+  const data = new Map()
+  const store = {getItem:k=>data.get(k), setItem:(k,v)=>data.set(k,v), removeItem:k=>data.delete(k)}
+  assert.equal(readPointShortcut(store), 'off')
+  assert.ok(savePointShortcut('Alt+J', store))
+  assert.equal(readPointShortcut(store), 'Alt+J')
+  assert.equal(savePointShortcut('Alt+Meta+S', store), false)
+  data.set([...data.keys()][0], 'Alt+Meta+S')
+  assert.equal(readPointShortcut(store), 'off')
+  assert.ok(savePointShortcut('off', store))
+  assert.equal(data.size, 0)
+  assert.equal(savePointShortcut('Alt+P', {}), false)
+  assert.equal(readPointShortcut({}), 'off')
+})
+test('Point & ask requires the chosen chord, leaving editors, AltGr, IME and OS shortcuts alone', () => {
+  const event = {key:'p',altKey:true}
+  assert.ok(pointChord(event,'Alt+P'))
+  for(const value of ['off','Alt+J','Ctrl+P',undefined])assert.ok(!pointChord(event,value))
+  for(const extra of [{defaultPrevented:true},{keyCode:229},{isComposing:true},{ctrlKey:true},
+      {shiftKey:true},{metaKey:true},{altKey:false},{getModifierState:key=>key==='AltGraph'},
+      {target:{isContentEditable:true}},{target:{closest:()=>true}}])
+    assert.ok(!pointChord({...event,...extra},'Alt+P'))
+})

@@ -21,6 +21,8 @@
 
 ### 对照上游源码
 
+第 25 轮[指点提问](../live-settings/README.md)核对 [068c0ea](../live-settings/drift.txt)。增量表 7 项局部证据、1 项待核。并集 96 项中 **84 项局部证据、12 项待核、0 项完整签收**。[邮件服务端对照](../team-mail/README.md)只验证上游，未计入 Hivebot 覆盖。
+
 第 24 轮[反馈](../team-feedback/README.md)已在本地隔离的 Rakazo 服务落库。按 [2235b37](../team-feedback/drift.txt) 核对，新增项 6 项有局部证据、2 项待核。两版并集 96 项中 83 项有局部证据、13 项待核，完整签收 0 项。
 
 第 23 轮[侧边对话](../side-chat/README.md)补齐 D12 本机入口。按 [13f1b53](../side-chat/drift.txt) 核对，增量表 5 项有局部证据、3 项待核。合计 96 项中 82 项有局部证据、14 项待核，完整签收 0 项。

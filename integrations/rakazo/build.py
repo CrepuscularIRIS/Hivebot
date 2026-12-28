@@ -240,6 +240,29 @@ def patch_palette(client):
             "label: t('Always'), variant: globalThis.dsBotApp?.localDesk ? 'secondary' : 'primary'"))
     change(client / 'computer.js',
            ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("import { SelectMenu } from './select-menu.js'", """import { SelectMenu } from './select-menu.js'
+import { pointChoices, readPointShortcut, savePointShortcut } from './desk-keys.mjs'
+
+function DeskPointSetting({ Row, readOnly }) {
+  const [value, setValue] = useState(() => readPointShortcut())
+  const [failed, setFailed] = useState(false)
+  const zh = language().startsWith('zh')
+  const label = zh ? '指点提问快捷键' : 'Point & ask shortcut'
+  const hint = zh ? '仅在 Hive Desk 窗口内生效。点选位置后先生成草稿，按 Esc 取消标注。'
+    : 'Only inside Hive Desk. Pick a spot to draft a question or press Esc to cancel.'
+  return h(Row, { label, settingId: 'hive-point-shortcut', hint: failed ?
+    h('span', { role: 'alert' }, zh ? '未能保存，请检查本机存储。' : 'Could not save. Check local storage.') : hint },
+    h(SelectMenu, { 'aria-label': label, value, disabled: readOnly,
+      options: pointChoices.map(id => ({ value: id, label: id === 'off' ? t('Off') : id })),
+      onChange: next => {
+        if (readOnly) return
+        setFailed(!savePointShortcut(next))
+        setValue(readPointShortcut())
+      } }))
+}"""),
+           ("    computer.enabled ? h(Section, { key: 'provider',", """    globalThis.dsBotApp?.localDesk ? h(Section, { key: 'hive-desk', title: 'Hive Desk' },
+      h(DeskPointSetting, { Row, readOnly })) : null,
+    computer.enabled ? h(Section, { key: 'provider',"""),
            ("function ComputerShotThumb(", """function stoppedRepeat(message) {
   return typeof message === 'string' && /^(Error: )?Three identical actions left the window unchanged\\./.test(message)
 }
@@ -387,14 +410,25 @@ import { BotReturn, TeamSidebar, YouAvatar }"""),
     # Electron owns uploads in ComposerArea. The web draft recovery service
     # does not manage the desktop composer's attachment list.
     change(client.parents[2] / 'app/ui/src/composer-area.js',
+           ("    captureInsertion: () => (field.current ?", r"""    // A screenshot question belongs after the draft, never over a retained selection.
+    appendMarkedQuestion(text) {
+      const current = textRef.current ?? ''
+      const gap = !current || current.endsWith('\n\n') ? '' : current.endsWith('\n') ? '\n' : '\n\n'
+      return this.insertText(gap + text + '\n\n')
+    },
+    captureInsertion: () => (field.current ?"""),
            ('h(ComposerVoice, { sessionId, inputActions,', 'h(ComposerVoice, { sessionId, addFiles, inputActions,'),
            ('      for (const item of next) startAttachmentUpload(item)\n    }\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])',
             '      for (const item of next) startAttachmentUpload(item)\n    }\n    return next.length\n  }, [disabled, buildAttachmentEntries, startAttachmentUpload])'))
     change(client / 'composer.js',
            ('function ComposerVoice({ sessionId, inputActions,', 'function ComposerVoice({ sessionId, addFiles, inputActions,'),
            ('    actions.clearDraftInsert(draft.token)', """    actions.clearDraftInsert(draft.token)
-    if (draft.markedImage && addFiles?.([draft.markedImage]) !== 1) {
-      actions.notice?.(t('The files attached to this draft could not be put back.'), { tone: 'warn' })
+    if (draft.markedImage) {
+      if (addFiles?.([draft.markedImage]) !== 1) {
+        actions.notice?.(t('The files attached to this draft could not be put back.'), { tone: 'warn' })
+        return
+      }
+      inputActions.appendMarkedQuestion(draft.text)
       return
     }"""))
     change(client / 'group-settings.js',

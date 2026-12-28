@@ -18,6 +18,9 @@ def verify(app):
     page = (dist/'assets'/settings.decode('ascii')).read_bytes()
     if not all(token in page for token in (b'hv-org-tabs', b'hv-org-usage', b'teamQuestions', b'hv-vault-item', b'hv-audit-event', b'hv-template-library', b'hv-team-entry', b'hv-account-panel', b'hv-sharing', b'hv-referral', b'hv-team-feedback')):
         raise ValueError('incomplete organization settings')
+    computer, = set(re.findall(rb'''import\([`'"]\./(computer-[\w-]{8}\.js)[`'"]\)''', main))
+    if b'hive-point-shortcut' not in (dist/'assets'/computer.decode('ascii')).read_bytes():
+        raise ValueError('incomplete Hive Desk shortcut settings')
     for file, token in [('main.mjs', b'hive:team-questions'), ('preload.cjs', b'hive:team-questions'),
                         ('main.mjs', b'./team-session.mjs'), ('team-session.mjs', b'./team-organization.mjs'),
                         ('team-organization.mjs', b'api.setPolicy'), ('team-organization.mjs', b'missingTokens'),

@@ -3891,3 +3891,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 23 轮收尾 · 0717f8c07 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52189558978)，侧聊工具拒绝、重启和迟到响应通过。CI 20 轮 141.36 秒，换 Host 后 5.59 秒恢复。[本地 20 轮](p10-product-polish/side-chat/soak.txt)耗时 135.59 秒，[三遍](p10-product-polish/side-chat/timing.txt)分别 105、101、101 秒。[匿名下载及检出](p10-product-polish/side-chat/public.txt)匹配。
 
 2026-12-27 · PR #164 第 24 轮 · 2235b37 对照 D14 [服务端反馈](p10-product-polish/team-feedback/README.md)，复用 DS-Bot 设置与选择器。上游功能并集 96 项，83 项局部证据，13 项待核。13e476f 隔离服务、临时 PostgreSQL、模拟计费，空 HOME 核实提交与编辑。初次测试后补上失败时保留一份只读正文，触发上游 429 后正文可复制且不能直接重发。Windows 交互、生产服务和外部签收仍待核。
+
+2026-12-27 · PR #164 第 24 轮收尾 · 3deb9497b [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52191397870)。Linux 回环 20 轮 111.65 秒，换 Host 后 4.55 秒复核。[本地 20 轮](p10-product-polish/team-feedback/soak.txt)134.74 秒，80 次工具调用无重放。[三遍演示](p10-product-polish/team-feedback/timing.txt)用时 99、96、102 秒。[匿名下载与 Git 检出](p10-product-polish/team-feedback/public.txt)一致。
+
+2026-12-27 · PR #164 第 25 轮 · 068c0ea 对照 D11 [指点提问](p10-product-polish/live-settings/README.md)。默认关闭面板快捷键，空 HOME 实测标注、取消、接管退出、保留单附件、重启和关闭。初版截图发现提问紧贴草稿，已改为追加新段，复测全选旧稿仍保留。系统级入口、实时语音与 Windows 仍待核。另在上游核查[邮件](p10-product-polish/team-mail/README.md)，迁移管理员两次 5/6，应用角色两次 6/6。以前以建库身份运行的测试不提供行级隔离证明。

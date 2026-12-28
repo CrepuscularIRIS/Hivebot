@@ -32,8 +32,8 @@
 | collections | D01、09、10、18 | 部分 | [本机列表与详情](../../collections/README.md)，待测多端并发与撤权 |
 | dashboard | D21、22 | 部分 | [工作台](../../team-board/README.md)，待测原站操作与移动端 |
 | helper-panel | D13 | 部分 | [助手侧栏](../../helper-panel/README.md)，待复核最新卡片与多端恢复 |
-| live-settings | D11 | 待核 | 实时模式、指点提问、快捷键、托盘、授权与退出 |
-| mail | D07、19 | 待核 | 空间应用开关、邮箱授权、收件与草稿，发送前需明确确认 |
+| live-settings | D11 | 部分 | [指点提问、面板快捷键、接管退出与重启](../../live-settings/README.md)，系统级与托盘入口、权限和实时语音待核 |
+| mail | D07、19 | 待核 | [上游九项接口、数据库隔离与审批对照](../../team-mail/README.md)。Hivebot 仍需核对实验开关、邮箱授权、收件、标签、草稿和发送确认 |
 | send-feedback | D14 | 部分 | [服务、账号和空间核对、编辑、确认、落库与防重复](../../team-feedback/README.md)。上游仅收类型与正文，限流保留只读副本。移动端与真实托管服务待验 |
 | side-chat | D12 | 部分 | [原消息入口、独立草稿、迟到响应、关闭和重启](../../side-chat/README.md)，跨端和源消息清除联动待验 |
 

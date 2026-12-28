@@ -1,5 +1,7 @@
 # Hivebot
 
+**指着画面提问**　选好私聊模型后，打开 **电脑 → Hive Desk → [指点提问](work/p10-product-polish/live-settings/README.md)**。点选独立桌面中的位置，截图与问题会进入草稿，核对后再发送。可在 **电脑 → 操控权限** 选配快捷键，默认关闭。
+
 **围绕一条消息追问**　在 Bot 私聊里，点某条回复的 **更多操作 → [新建侧边对话](work/p10-product-polish/side-chat/README.md)**。在右侧继续提问，主聊天草稿保持原样。侧边回答参考当前会话进展，入口留在原消息旁。
 
 **回到指定聊天**　在本机空间中右键 Bot 或群聊，选 **复制本机链接**。点左上角空间名 → **打开本机链接**，粘贴后核对空间和会话。Windows 仓库与解压包也提供 **Open-Link.cmd**，先安装本轮版本。[图解与适用范围](work/p10-product-polish/deep-links/README.md) · [Rakazo 新增功能清单](work/p10-product-polish/comparison/routes/README.md)

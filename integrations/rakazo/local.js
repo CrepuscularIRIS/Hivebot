@@ -5,6 +5,7 @@ import { language } from './i18n.js'
 import { MonitorIcon, FolderIcon, TerminalIcon, GlobeIcon, ClockIcon, MemoryIcon,
   ComputerUseIcon, PlugIcon, ImageIcon, LayersIcon, ArrowUpIcon, CloseIcon, ChevronRightIcon } from './icons.js'
 import { currentPart } from './text.js'
+import { pointChord,readPointShortcut } from './desk-keys.mjs'
 import { deskKey } from './desk-keys.mjs'
 import { markedFile } from './marked-draft.mjs'
 
@@ -19,6 +20,9 @@ const keyMap={Enter:'Return',Backspace:'BackSpace',Tab:'Tab',ArrowLeft:'Left',Ar
 
 function Screen({actions,roster,close,sid}) {
   const [point,mark]=useState(false)
+  const [shortcut]=useState(()=>readPointShortcut())
+  const pointButton=useRef(null)
+  const saving=useRef(null)
   const [src,frame]=useState('')
   const [held,setHeld]=useState(false)
   const [notice,note]=useState('')
@@ -58,6 +62,11 @@ function Screen({actions,roster,close,sid}) {
   useEffect(()=>{
     if((enabled || readOnly)&&held){setHeld(false);void call({op:'release'})}
   },[enabled,held,readOnly])
+  useEffect(()=>{
+    start.current=null
+    mark(false)
+    return ()=>{if(saving.current)saving.current.cancelled=true}
+  },[sid,readOnly])
   async function toggle() {
     if(busy||readOnly)return
     pending(true)
@@ -91,16 +100,26 @@ function Screen({actions,roster,close,sid}) {
   // DS-Bot traps Tab and handles Escape on document capture. Intercept only
   // the guest surface (or the explicit release chord within this dialog).
   useEffect(()=>{
-    if(!manual && !point)return
+    if(!manual && !point && shortcut==='off')return
     const route=e=>{
       const screen=canvas.current
       if(!screen || document.hidden || !document.hasFocus() ||
          screen.closest('[inert]') || !screen.closest('.hv-live')?.contains(e.target))return
+      if(pointButton.current && !pointButton.current.disabled && pointChord(e,shortcut)){
+        e.preventDefault()
+        e.stopImmediatePropagation()
+        if(!e.repeat)pointButton.current.click()
+        return
+      }
       const action=deskKey(e,{manual,point,focused:e.target===screen && document.activeElement===screen})
       if(!action)return
       e.preventDefault()
       e.stopImmediatePropagation()
       if(e.repeat)return
+      if(action==='cancel' || action==='release'){
+        start.current=null
+        if(saving.current)saving.current.cancelled=true
+      }
       if(action==='cancel'){
         mark(false)
         screen.focus({preventScroll:true})
@@ -115,7 +134,7 @@ function Screen({actions,roster,close,sid}) {
     }
     window.addEventListener('keydown',route,true)
     return ()=>window.removeEventListener('keydown',route,true)
-  },[manual,point])
+  },[manual,point,shortcut])
   function at(e){
     const r=e.currentTarget.getBoundingClientRect()
     return {x:Math.max(0,Math.min(959,Math.floor((e.clientX-r.left)*960/r.width))),
@@ -132,8 +151,15 @@ function Screen({actions,roster,close,sid}) {
   const takeLabel=manual?(restore?l('Return & resume Bot control','交还并恢复 Bot 操控'):l('Release control','结束接管'))
     :(enabled?l('Pause Bots & take control','暂停 Bot 并接管'):l('Take control','接管桌面'))
   async function ask(pos){
-    mark(false)
+    if(saving.current)return
+    const request={cancelled:false}
+    saving.current=request
+    pending(true)
     const result=await call({op:'save',mark:pos})
+    saving.current=null
+    pending(false)
+    mark(false)
+    if(!canvas.current || request.cancelled)return
     const file=markedFile(result)
     if(!file)return note(l('Cannot attach this screenshot.','标注截图未能附加，请重新截屏。'))
     actions.draftInsert(sid,l('Look at the red circle in the attached screenshot and explain what to do next.',
@@ -149,8 +175,11 @@ function Screen({actions,roster,close,sid}) {
     h('div',{className:'hv-head'},h(MonitorIcon),h('strong',null,'Hive Desk'),
       h('span',{className:'hv-lamp','data-control':manual},manual?l('You control','由你操控'):l('View only','仅查看')),
       h('span',{className:'hv-grow'}),
-      btn(point?l('Cancel','取消'):l('Point & ask','指点提问'),()=>mark(!point),
-        {disabled:!src||readOnly||!sid,'aria-pressed':point}),
+      btn(point?l('Cancel','取消'):l('Point & ask','指点提问'),()=>{
+        start.current=hover.current=null
+        mark(!point)
+      },{ref:pointButton,disabled:busy||!src||readOnly||!sid,
+        title:shortcut==='off'?undefined:shortcut,'aria-keyshortcuts':shortcut==='off'?undefined:shortcut,'aria-pressed':point}),
       btn(l('Screenshot','截屏'),save,{disabled:!src||readOnly},ImageIcon),
       btn(takeLabel,toggle,{ref:takeButton,className:'hv-primary',disabled:busy||!src||readOnly,'aria-pressed':manual,
         'aria-keyshortcuts':manual?'Shift+Escape':undefined}),
@@ -164,13 +193,16 @@ function Screen({actions,roster,close,sid}) {
       onPointerCancel:()=>{start.current=null},
       onPointerUp:e=>{
         const from=start.current;start.current=null
-        if(from && point && sid && !readOnly)return void ask(at(e))
+        if(point){
+          if(from && sid && !readOnly && !busy && e.button===0)return void ask(at(e))
+          return
+        }
         if(!from || !manual)return
         e.currentTarget.focus({preventScroll:true})
         const end=at(e)
         void send(Math.hypot(end.x-from.x,end.y-from.y)>5?{op:'drag',...from,end}:{op:'click',...end,right:e.button===2})
       },
-      onWheel:e=>{if(e.deltaY) void send({op:'scroll',down:e.deltaY>0,...at(e)})}
+      onWheel:e=>{if(!point && e.deltaY) void send({op:'scroll',down:e.deltaY>0,...at(e)})}
     }):h('div',{className:'hv-unavailable'},l('Waiting for the isolated display…','正在连接独立显示器…')),
     h('div',{className:'hv-bottom',role:'status'},manual&&!point?h('form',{className:'hv-send',onSubmit:e=>{
       e.preventDefault()

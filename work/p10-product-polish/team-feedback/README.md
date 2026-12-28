@@ -29,3 +29,5 @@ RAKAZO_CHECK_REV=2235b374a0d15f7ac5ab42ab02ea3a4acac7ce25 python3 -B "$p/compari
 ```
 
 复核版本时按[增量清单](../comparison/routes/README.md)设置 NODE_PATH，并分别指定三个独立上游目录。
+
+[三遍演示](timing.txt)用时 99、96、102 秒。[20 轮回环](soak.txt)用时 134.74 秒，重启核对 80 次工具调用。[匿名下载](public.txt)与 Git 快进、干净检出均在 Linux 上核查。[CI](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52191397870) 的 Windows 作业使用真实 cmd.exe 和模拟 WSL。

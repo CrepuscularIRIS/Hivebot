@@ -35,6 +35,9 @@ with TemporaryDirectory() as tmp:
         shutil.copy(app/ui/name,root/ui/name)
     files=re.findall(rb'\./(settings-[\w-]{8}\.js)',(app/ui/entry).read_bytes())
     settings,=set(files)
+    computer,=set(re.findall(rb'\./(computer-[\w-]{8}\.js)',(app/ui/entry).read_bytes()))
+    desk=root/ui/'assets'/computer.decode('ascii')
+    shutil.copy(app/ui/'assets'/desk.name,desk)
     chunk=root/ui/'assets'/settings.decode('ascii')
     shutil.copy(app/ui/'assets'/chunk.name,chunk)
     check(root)
@@ -45,6 +48,13 @@ with TemporaryDirectory() as tmp:
     print('PASS missing or outdated settings rejected despite a complete stale bundle')
     shutil.copy(app/ui/'assets'/chunk.name,chunk)
     check(root)
+    desk.rename(desk.with_name('computer-obsolete.js'))
+    rejected(root)
+    desk.write_text('/* no shortcut preference */')
+    rejected(root)
+    shutil.copy(app/ui/'assets'/desk.name,desk)
+    check(root)
+    print('PASS missing or outdated computer page rejected despite a complete stale bundle')
     module=root/src/'src/team-organization.mjs'
     module.unlink()  # Temporary symlink only.
     rejected(root)

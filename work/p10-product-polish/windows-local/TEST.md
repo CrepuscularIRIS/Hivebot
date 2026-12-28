@@ -1,5 +1,7 @@
 # Windows Local 3 验证记录
 
+第 25 轮 Windows 待验。从 Git 与 ZIP 各装一次，核对[快捷键设置](../live-settings/README.md)。检查窗口内标注、中文输入法、Esc、Shift+Esc、重启和关闭。核对 Windows 其他窗口不受影响，保留系统原来的快捷键设置。
+
 第 24 轮 Windows 待验。用临时账号在获授权的隔离环境中录下[反馈核对](../team-feedback/README.md)、返回编辑和确认。核对仅一次入库，复测服务关闭、限流和断线提示，不向生产服务发测试报告。
 
 第 23 轮安装后，还需在 Windows 私聊中分别从提问和回答打开[侧边对话](../side-chat/README.md)，对照主聊天草稿、独立草稿和重启后的入口。只用临时测试数据做标签删除。

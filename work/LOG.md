@@ -3925,3 +3925,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-28 · #168 · Windows CU 安装自检
 [安装、验证和修复](p10-product-polish/windows-native/START-HERE.md)。核对固定锁文件与 host/computer/index.js，沿用实验 provider。I 在发布候选构建前、D 在读取团队配置前检查四个包并在 Electron 中读取工具清单。添加缺包、超时、加载错误与环境隔离回归。未修改全局 DSH 或任何团队权限。
+
+### 2026-12-28 · #168 · Pstack 与记忆
+[七人项目回放](p10-product-polish/windows-native/GOAL.md#pstack-七人项目)。Linux 隔离 Electron 使用本地协议替身执行 PTC 派工，五次回执、五路模型、重启群记忆检查通过。早期运行时放在 /tmp 导致 bwrap 内不可见，调整测试摆放位置后复验，未放宽权限。Windows 托管机另通过首版三栏、成员电脑、语音入口和默认关闭检查。

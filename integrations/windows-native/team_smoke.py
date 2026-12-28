@@ -118,7 +118,7 @@ class Team:
             p.screenshot(path=output/'fixture-failure.png')
             raise
 
-def execute(team):
+def execute(team,handler=Fixture):
     output=Path(sys.argv[1]).resolve()
     app=None
     if sys.platform=='win32':
@@ -128,7 +128,8 @@ def execute(team):
         exe=app/EXE
     else:
         exe=Path(sys.argv[2]).resolve()
-    with ThreadingHTTPServer(('127.0.0.1',0),Fixture) as server:
+    with ThreadingHTTPServer(('127.0.0.1',0),handler) as server:
+        team.app=app or exe.parent/"resources/app"
         server.scenario=team
         team.port=server.server_port
         Thread(target=server.serve_forever,daemon=True).start()

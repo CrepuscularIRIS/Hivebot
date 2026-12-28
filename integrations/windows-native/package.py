@@ -7,10 +7,14 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT/'downloads/Hivebot-Windows-Native.zip'
 inputs = ['LICENSE','Hivebot-Native.cmd','integrations/windows-native/START-HERE.txt']
-inputs += ['integrations/windows-native/'+n for n in ('native.py','cu-check.mjs','renderer.py','models.cjs','native-view.mjs','native-panel.js','native-calls.js','call-state.mjs','native-panel.css')]
+inputs += ['integrations/windows-native/'+n for n in ('native.py','cu-check.mjs','project.mjs','pstack.py','renderer.py','models.cjs','native-view.mjs','native-panel.js','native-calls.js','call-state.mjs','native-panel.css')]
 inputs += ['integrations/rakazo/'+n for n in (
     'build.py','hover-gaze.mjs','hive.js','rakazo.js','progress.mjs','local.js',
     'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css')]
+inputs += ['integrations/windows/wish/dsbot/'+n for n in (
+    'catalog/pstack.json','catalog/poteto.json','team.mjs','models.json','methods.json','team.json',
+    'enable-flow.mjs','pstack-flow.mjs','host.mjs')]
+inputs += ['integrations/rakazo/wish/pstack-policy.mjs','integrations/windows/wish/examples/cordis.patch.example.yml']
 files = {}
 for name in inputs:
     source = ROOT/name

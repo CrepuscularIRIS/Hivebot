@@ -47,6 +47,35 @@ class Native(TestCase):
             self.assertEqual(preview['DS_BOT_HOME'],str(self.root/'preview/data'))
         self.assertEqual((self.data/'bot/state.json').read_text(),'{}')
 
+    def test_project_key_ownership(self):
+        values=iter(['go','plan','build','expert'])
+        refs=native.collect_keys(lambda _:next(values))['refs']
+        self.assertEqual(refs['TEAM_DS_API_KEY'],refs['TEAM_DS_API_KEY_2'])
+        self.assertEqual(refs['TEAM_M4_API_KEY'],'expert')
+        with self.assertRaises(ValueError):
+            native.collect_keys(lambda _:'same')
+
+    def test_project_reselect_and_failure(self):
+        app=self.root/'app'
+        (app/'hive').mkdir(parents=True)
+        (app/'hive/project.mjs').touch()
+        native.save(self.root/'team.json',self.profile)
+        with patch.object(native.sys.stdin,'isatty',return_value=True), \
+             patch.object(native,'collect_keys',return_value={}), \
+             patch.object(native.pstack,'provision',side_effect=ValueError('fixture')):
+            with self.assertRaisesRegex(ValueError,'fixture'):
+                native.project(self.root,app)
+        self.assertFalse(list(self.root.glob('lab-*')))
+        self.assertEqual(native.read(self.root/'team.json'),self.profile)
+        home=self.root/'lab-123/profile'
+        (home/'data/bot').mkdir(parents=True)
+        (home/'workspace').mkdir()
+        (home/'data/profiles/ds-bot').mkdir(parents=True)
+        (home/'data/bot/state.json').touch()
+        native.save(self.root/'pstack.json',dict(folder='lab-123'))
+        native.project(self.root,app)
+        self.assertEqual(native.read(self.root/'team.json')['dataDir'],str(home/'data'))
+
     def test_cu_packages_and_host(self):
         app=self.root/'app'
         for name,version in native.CU.items():

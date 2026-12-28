@@ -69,7 +69,8 @@ def run(exe, app, output, scenario=None):
                     dict(width=1280,height=800,deviceScaleFactor=1,mobile=False))
             expect(page.locator('[data-hive-native=windows]')).to_be_visible()
             if scenario:
-                return scenario.check(page,cdp,output)
+                scenario.check(page,cdp,output)
+                return
             for pane,selector in [('chats','.bt-side .bt-list:not(.hv-activity)'),('activity','.hv-activity'),
                                   ('local','.hv-desk [data-hive-device=win32]')]:
                 tab = page.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane='+pane+']')
@@ -125,6 +126,8 @@ def run(exe, app, output, scenario=None):
                 else:
                     proc.terminate()
                 proc.wait(timeout=20)
+            if scenario and hasattr(scenario,"stopped") and not sys.exc_info()[0]:
+                scenario.stopped()
 
 if __name__=='__main__':
     out = Path(sys.argv[1]).resolve()

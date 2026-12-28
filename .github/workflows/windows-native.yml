@@ -4,6 +4,7 @@ on:
     paths:
       - 'integrations/windows-native/**'
       - 'integrations/rakazo/**'
+      - 'integrations/windows/wish/**'
       - 'Hivebot-Native.cmd'
       - 'downloads/Hivebot-Windows-Native.zip'
       - '.github/workflows/windows-native.yml'
@@ -12,6 +13,7 @@ on:
     paths:
       - 'integrations/windows-native/**'
       - 'integrations/rakazo/**'
+      - 'integrations/windows/wish/**'
       - 'Hivebot-Native.cmd'
       - 'downloads/Hivebot-Windows-Native.zip'
       - '.github/workflows/windows-native.yml'
@@ -54,7 +56,7 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/call-state.test.mjs
+          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
@@ -78,6 +80,8 @@ jobs:
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         run: python -X utf8 -IB integrations/windows-native/control_smoke.py native-shots
+      - name: Replay Hive Lab provisioning, Pstack tools, five local routes and group memory recovery
+        run: python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:

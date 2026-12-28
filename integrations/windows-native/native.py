@@ -11,7 +11,9 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from renderer import REV, apply
+from renderer import REV, apply, change
+import pstack
+from getpass import getpass
 
 UPSTREAM = 'https://github.com/Fei-Craft/DS-Bot.git'
 EXE = 'node_modules/electron/dist/electron.exe'
@@ -126,6 +128,7 @@ def install(root):
             print('Warning: check inherited permissions on the new Electron distribution.')
         print('Checking bundled DSH experimental Computer Use and native driver',flush=True)
         check_cu(app)
+        pstack.stage(app,node,change)
         print('[3/3] Building native desktop UI',flush=True)
         run(npm,'run','build',cwd=app)
         # With an incomplete Office payload the upstream host would remove
@@ -179,6 +182,57 @@ def desktop_env(data,work,shell):
     return env
 
 
+def collect_keys(prompt=getpass):
+    refs = {}
+    for slot, provider in [('DS','OpenCode Go (DeepSeek + HY)'),('KIMI','Kimi Coding'),
+                           ('GLM','Zhipu GLM'), ('M4','MiniMax M4')]:
+        value = prompt(provider+' key (hidden): ').strip()
+        if not value or not value.isascii() or not value.isprintable() or ' ' in value or value=='-':
+            raise ValueError('Invalid '+provider+' key. Nothing saved.')
+        if value in refs.values():
+            raise ValueError('Use distinct keys for different providers. Nothing saved.')
+        refs['TEAM_'+slot+'_API_KEY'] = value
+    refs['TEAM_DS_API_KEY_2'] = refs['TEAM_DS_API_KEY']
+    return dict(version=1,refs=refs)
+
+
+def project(root,app):
+    if not (app/'hive/project.mjs').is_file():
+        raise ValueError('This build predates Pstack setup. Run I first.')
+    ref = root/'pstack.json'
+    if ref.exists():
+        name = read(ref)['folder']
+        if not re.fullmatch('lab-[a-z0-9_]+',name):
+            raise ValueError('Unexpected team path.')
+        home = root/name/'profile'
+        if home.resolve()!=home:
+            raise ValueError('Unexpected team path.')
+        paths = team_paths(str(home/'data'),str(home/'workspace'))
+    else:
+        if not sys.stdin.isatty():
+            raise ValueError('Use an interactive console for your own credentials.')
+        print('New private Hive Lab team. Four keys stored locally in plain text under the current Windows account.')
+        print('No model calls during setup. Starting the team can incur charges. Ctrl+C cancels.')
+        creds = collect_keys()
+        folder = Path(tempfile.mkdtemp(dir=root,prefix='lab-'))
+        home = folder/'profile'
+        try:
+            runtime=app/'build/runtime'
+            env={k:v for k,v in os.environ.items() if k.upper() in {
+                'PATH','SYSTEMROOT','COMSPEC','TEMP','TMP','WINDIR','PATHEXT','LOCALAPPDATA','APPDATA',
+                'PROGRAMFILES','PROGRAMFILES(X86)','PROGRAMDATA','SYSTEMDRIVE','USERNAME'}}
+            pstack.provision(app,home,runtime/'primary-runtime/dependencies/node/bin/node.exe',runtime,env)
+            paths = team_paths(str(home/'data'),str(home/'workspace'))
+            save(home/'data/.credentials.yaml',creds)
+            save(ref,dict(folder=folder.name))
+        except BaseException:
+            if not ref.exists():
+                shutil.rmtree(folder,ignore_errors=True)
+            raise
+    save(root/'team.json',dict(paths,lab=True))
+    print('Selected Hive Lab. D checks routing offline. S starts the team. T selects your existing DS Bot again.')
+
+
 def launch(root, app, preview=False):
     profile = root/'team.json'
     if preview or not profile.exists():
@@ -191,7 +245,7 @@ def launch(root, app, preview=False):
         cfg = read(profile)
         chosen = team_paths(cfg['dataDir'],cfg['workspace'])
         data, work = chosen['dataDir'],chosen['workspace']
-        base = root/'team'
+        base = root/('lab-shell' if cfg.get('lab') else 'team')
     shell = base/'shell'
     shell.mkdir(parents=True,exist_ok=True)
     env = desktop_env(data,work,shell)
@@ -201,7 +255,7 @@ def launch(root, app, preview=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback'))
+    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project'))
     action = parser.parse_args().action
     if sys.platform!='win32':
         raise ValueError('This installer requires Windows x64. Run from Windows, outside WSL.')
@@ -220,6 +274,8 @@ def main():
         print('Rolled back the application only. Team data retained.')
         return
     app = release(root,builds['current'])
+    if action=='project':
+        return project(root,app)
     if action=='team':
         return select_team(root)
     if action=='doctor':

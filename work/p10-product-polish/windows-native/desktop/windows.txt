@@ -1,0 +1,12 @@
+eb1b4ac8f https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52335008953/job/161863461608
+2026-12-28T16:18:16.6249820Z PASS native kit 20 files SHA256 b1a8d8f2e265ae7de9fc0384d77dd033d8cd407a39ea1c9f3c691db8f8b0d517
+2026-12-28T16:38:07.3954599Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:38:07.4830768Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:38:17.0839138Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:38:17.0844180Z PASS connected to isolated Electron
+2026-12-28T16:38:27.8679665Z PASS native tab chats
+2026-12-28T16:38:28.6989577Z PASS native tab activity
+2026-12-28T16:38:29.5592110Z PASS native tab local
+2026-12-28T16:38:30.2696358Z PASS selected Bot drawer while controls remain disabled
+2026-12-28T16:38:31.4951865Z PASS native voice panel open and end, microphone denied
+2026-12-28T16:38:32.6916006Z PASS original Computer Use permissions, default off, no Linux desktop button

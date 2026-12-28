@@ -1,0 +1,120 @@
+"""Empty-home Pstack replay. Both API protocols are served by local test doubles."""
+from pathlib import Path
+import json, re, subprocess, sys, time
+sys.path.insert(0,str(Path(__file__).parent))
+from team_smoke import Team, Fixture, execute, api
+from native import save, collect_keys
+from pstack import provision
+
+class Routes(Fixture):
+    def do_POST(self):
+        req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
+        scenario=self.server.scenario
+        model=req['model']
+        owner={'deepseek-v4.1-flash':'go','hy4-flash':'go','MiniMax-M4':'expert',
+               'glm-5.4':'build','k3.1-pro':'plan'}[model]
+        auth=self.headers.get('Authorization','').removeprefix('Bearer ') or self.headers.get('x-api-key','')
+        assert auth=='local-'+owner
+        if model not in scenario.seen:print('STUB',model,flush=True)
+        scenario.seen.add(model)
+        result=scenario.reply(req)
+        self.send_response(200)
+        self.send_header('Content-Type','text/event-stream')
+        self.end_headers()
+        def emit(data,label=''):
+            line=('event: '+label+'\n' if label else '')+'data: '+json.dumps(data)+'\n\n'
+            self.wfile.write(line.encode())
+        answer='Received '+owner
+        if owner!='go':
+            def event(label,**data):emit(dict(type=label,**data),label)
+            event('message_start',message=dict(type='message',role='assistant',content=[],model=model,id='msg_replay',
+                                               usage=dict(input_tokens=11,output_tokens=0)))
+            event('content_block_start',index=0,content_block=dict(type='text',text=''))
+            event('content_block_delta',index=0,delta=dict(type='text_delta',text=answer))
+            event('content_block_stop',index=0)
+            event('message_delta',delta=dict(stop_reason='end_turn'),usage=dict(output_tokens=4))
+            event('message_stop')
+            return
+        delta={'role':'assistant'}
+        if result:
+            name,params=result
+            delta['tool_calls']=[dict(index=0,id='call_'+str(time.time_ns()),type='function',
+                function={'name':name,'arguments':json.dumps(params)})]
+        else:delta['content']=answer
+        for token,end in [(delta,None),({},'tool_calls' if result else 'stop')]:
+            emit(dict(id='chatcmpl-native',model=model,object='chat.completion.chunk',created=int(time.time()),
+                     choices=[dict(index=0,delta=token,finish_reason=end)]))
+        self.wfile.write(b'data: [DONE]\n\n')
+
+class Project(Team):
+    def prepare(self,home,env):
+        self.seen=set()
+        self.sent=set()
+        self.ack=set()
+        self.home=home/'team'
+        runtime=self.app/'build/runtime' if sys.platform=='win32' else self.app.parent
+        self.node=runtime/'primary-runtime/dependencies/node/bin'/('node.exe' if sys.platform=='win32' else 'node')
+        provision(self.app,self.home,self.node,runtime,env)
+        data=self.home/'data'
+        env.update(DS_BOT_HOME=str(data),DS_BOT_WORKSPACE=str(self.home/'workspace'))
+        self.env=dict(env,DS_BOT_RUNTIME_DIR=str(runtime),DS_BOT_APP='1',DS_BOT_APP_VERSION='0.4.15',
+                      DS_BOT_APP_USER_DATA=str(home/'shell'),DS_BOT_UI_DIR=str(self.app/'ui/dist'))
+        profile=data/'profiles/ds-bot/cordis.patch.yml'
+        text=profile.read_text('utf8')
+        text,n=re.subn('baseURL: https://[^\\s]+','baseURL: http://127.0.0.1:'+str(self.port)+'/v1',text)
+        assert n==6 and 'https://' not in text
+        profile.write_text(text,encoding='utf8')
+        values=iter(['local-go','local-plan','local-build','local-expert'])
+        save(data/'.credentials.yaml',collect_keys(lambda _:next(values)))
+        self.memo='Keep all weekly reports in French.'
+    def reply(self,req):
+        history=json.dumps(req.get('messages',[]),ensure_ascii=False)
+        last=req['messages'][-1]
+        if last.get('role')=='tool':
+            ack=re.search(r'Called (Plan|Build 1|Desktop|Expert|Verify) in "Hive Lab"',str(last.get('content')))
+            if ack:
+                self.ack.add(ack[1])
+                print('ACK',ack[1],flush=True)
+        if 'PSTACK-TEST' not in history or not req.get('tools'):return
+        if 'Pstack · 当前可派成员' in history and 'continual-learning' in history:
+            if 'run_code' in [t['function']['name'] for t in req['tools']]:
+                for name in ['Plan','Build 1','Desktop','Expert','Verify']:
+                    if name not in self.sent:
+                        self.sent.add(name)
+                        print('DELEGATE',name,flush=True)
+                        args=json.dumps(dict(to=name,goal='Check fixture '+name))
+                        return 'run_code',dict(description='Assign the test to '+name,code='return await tools.delegate_work('+args+')')
+    def exercise(self,p,cdp,output):
+        s=api(p,'state',since=0)
+        assert not s['computer']['enabled'] and len(s['bots'])==7
+        room=s['rooms'][0]['id']
+        self.room=room
+        api(p,'memory-add',roomId=room,scope='group',topic='Reports',text=self.memo)
+        assert self.memo in json.dumps(api(p,'memory-view',roomId=room))
+        assert self.memo not in json.dumps(api(p,'memory-view',botId=s['mainBotId']))
+        print('PASS explicit project memory isolated from Lead private chat',flush=True)
+        p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
+        entry=p.locator('.dsb-composer textarea')
+        entry.fill('PSTACK-TEST   Plan, implement and review the local fixture.')
+        entry.press('Enter')
+        for _ in range(300):
+            if len(self.ack)==5 and len(self.seen)==5:break
+            p.wait_for_timeout(200)
+        assert self.ack==self.sent and len(self.ack)==5 and len(self.seen)==5, (self.ack,self.seen)
+        p.wait_for_timeout(2000)
+        p.screenshot(path=output/'project.png')
+        print('PASS five local model routes via real Pstack delegation tools',flush=True)
+    def stopped(self):
+        subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
+            input="""import {withBot} from './hive/host.mjs'
+import assert from 'node:assert/strict'
+await withBot(process.env.DS_BOT_HOME,process.env.DS_BOT_WORKSPACE,async api=>{
+const s=await api('state')
+assert.equal(s.bots.length,7)
+assert.equal(s.computer.enabled,false)
+const m=await api('memory-view',{roomId:s.rooms[0].id})
+assert.ok(JSON.stringify(m).includes('Keep all weekly reports in French.'))
+console.log('PASS restarted DS Bot host retained team and group memory')
+})""".encode())
+
+if __name__=='__main__':execute(Project(),Routes)

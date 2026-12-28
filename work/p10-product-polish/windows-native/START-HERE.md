@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `5ab8af8f34dcbb8c58fcc50dfd1b9bb7bb97da7f542ce5dc3758040fc72f80a9`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `e7e98fb63266acd4eebad8f1551e355c0ea632d2ab8cfccc5afcad039dbc896d`。
 
 ## 1　先安装并预览
 
@@ -28,7 +28,17 @@
 
 ![Windows 原生 Computer 页](local.png)
 
-## 2　接回原有的五模型和 Hive Dev
+## 2　选择团队
+
+### 新建独立 Pstack 项目
+
+要保留已配置好的团队，可跳过此节走 **T**。要从零体验七人分工，先安装新版 **I**，从托盘退出应用，再选 **G**。按顺序输入自己的 OpenCode Go、Kimi Coding、智谱 GLM 和 MiniMax M4 凭据，输入时不回显。DS 和 HY 共用 OpenCode Go，M4 只走自己的接口。取消用 Ctrl+C。安装器不读取聊天里的密钥。
+
+- **G** 在本机用户目录的 `%LOCALAPPDATA%\HivebotNative\lab-*\profile` 新建 Hive Lab。模型凭据以本地明文保存在 `data\.credentials.yaml`。不要转发这一目录、提交 Git 或放在共享盘。只分发原始 ZIP。再次按 **G** 会选回同一团队。按 **T** 可重新选择原团队。两者都不合并历史。
+- **D** 检查驱动和五条配置，**S** 开始使用。启动和提问可能产生模型费用。在 Hive Lab 群里发送「请 Plan 拟一份两步检查方案，Build 1 写一个最小测试，Verify 独立复核。分别在群里给出结果。」Lead 按项目通知派工。Scout 做查证，Expert 做复杂取舍，Desktop 在授权后操作电脑。电脑默认关闭。
+- 若看到 CHECK，请先核对设置和凭据引用。MATCH 只证明配置。模型测试用接收者自己的订阅，检查群内成员回报和服务商用量，不要把 API Key 作为聊天内容。
+- 记忆验收可在群记忆页写入一条测试约定，核对 Lead 私聊中不可见，重启后在群中回读，最后删除。自动学习质量、Windows 11 和实调状态请查[分项记录](GOAL.md)。
+
 
 先完全退出原 DS Bot 和预览版。**将原数据目录和工作目录完整备份到私有位置**。数据目录可能包含凭据，禁止上传、发到聊天或交给验收人员。
 

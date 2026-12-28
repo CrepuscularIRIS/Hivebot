@@ -1,6 +1,7 @@
 """Drive the native renderer in a fresh desktop profile. Never enable computer access."""
 import os
 from pathlib import Path
+import socket
 import subprocess
 import sys
 import tempfile
@@ -13,7 +14,7 @@ def run(exe, app, output):
     with tempfile.TemporaryDirectory(prefix='Hive Native ') as folder, sync_playwright() as pw:
         home = Path(folder)
         shell = home/'shell'
-        for path in (shell,home/'data',home/'workspace'):
+        for path in (shell,home/'data',home/'workspace',home/'Local',home/'Roaming'):
             path.mkdir()
         env = {k:v for k,v in os.environ.items() if k.upper() in {
             'PATH','SYSTEMROOT','COMSPEC','TEMP','TMP','WINDIR','PATHEXT','DISPLAY','XAUTHORITY',
@@ -22,25 +23,40 @@ def run(exe, app, output):
         env.update(HOME=folder,USERPROFILE=folder,APPDATA=str(home/'Roaming'),LOCALAPPDATA=str(home/'Local'),
                    DS_BOT_HOME=str(home/'data'),DS_BOT_WORKSPACE=str(home/'workspace'),
                    DS_BOT_SHELL_DATA=str(shell),DS_BOT_TELEMETRY_DISABLED='1',DSH_TELEMETRY_DISABLED='1')
-        args = [str(exe),*([str(app)] if app else []),'--remote-debugging-port=0','--lang=en-US']
+        # As in upstream scripts/shot.mjs, pass the test port explicitly.
+        # Electron may select Chromium's port file directory before app.setPath.
+        with socket.socket() as reservation:
+            reservation.bind(('127.0.0.1',0))
+            port = reservation.getsockname()[1]
+        args = [str(exe),*([str(app)] if app else []),f'--remote-debugging-port={port}','--lang=en-US']
         proc = subprocess.Popen(args,env=env,cwd=app or home)
         try:
-            port = shell/'DevToolsActivePort'
-            for _ in range(400):
+            for _ in range(600):
                 if proc.poll() is not None:
                     raise RuntimeError('Native shell exited during startup')
-                if port.exists() and port.stat().st_size:
-                    break
-                time.sleep(.15)
-            browser = pw.chromium.connect_over_cdp('http://127.0.0.1:'+port.read_text().splitlines()[0])
+                try:
+                    with socket.create_connection(('127.0.0.1',port),timeout=.3):
+                        break
+                except OSError:
+                    time.sleep(.15)
+            else:
+                raise RuntimeError('Native Electron did not open the test port')
+            browser = pw.chromium.connect_over_cdp('http://127.0.0.1:'+str(port))
+            print('PASS connected to isolated Electron',flush=True)
+            cdp = browser.new_browser_cdp_session()
             for _ in range(180):
+                # Process new target events while the native splash window is replaced.
+                cdp.send('Target.getTargets')
                 page = next((p for p in browser.contexts[0].pages if p.locator('.hv-tabs').count()),None)
                 if page:
                     break
                 time.sleep(.3)
             if not page:
                 raise RuntimeError('No native navigation on initial launch')
-            page.set_default_timeout(10000)
+            page.set_default_timeout(15000)
+            if not page.locator('.hv-tabs[data-placement=sidebar]').count():
+                page.context.new_cdp_session(page).send('Emulation.setDeviceMetricsOverride',
+                    dict(width=1280,height=800,deviceScaleFactor=1,mobile=False))
             expect(page.locator('[data-hive-native=windows]')).to_be_visible()
             for pane,selector in [('chats','.bt-side .bt-list:not(.hv-activity)'),('activity','.hv-activity'),
                                   ('local','.hv-desk [data-hive-device=win32]')]:

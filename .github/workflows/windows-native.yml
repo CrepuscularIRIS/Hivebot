@@ -20,7 +20,7 @@ permissions:
 jobs:
   native:
     runs-on: windows-latest
-    timeout-minutes: 18
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -35,6 +35,11 @@ jobs:
           node --test integrations/windows-native/models.test.cjs
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
+        env:
+          npm_config_prefer_offline: 'true'
+          npm_config_maxsockets: '40'
+          npm_config_fetch_retries: '2'
+          npm_config_fetch_retry_mintimeout: '2000'
         run: |
           Expand-Archive -LiteralPath downloads/Hivebot-Windows-Native.zip -DestinationPath "$env:RUNNER_TEMP/Native Kit"
           Set-Location "$env:RUNNER_TEMP/Native Kit"

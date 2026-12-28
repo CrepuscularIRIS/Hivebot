@@ -12,7 +12,7 @@
 | [Install-Hivebot.cmd](../windows-local/START-HERE.md) | WSL2 桌面，DSH 0.3.0-rc.5，提供独立 Linux Hive Desk 及 Local 4 的派工增强 |
 | 已安装的 DS Bot.exe | 原版桌面和原生功能。原版快捷方式不会变成三栏界面 |
 
-原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
+原生包是联网构建套件。[本版在 Windows Server 2025 上](calls/full-kit.txt)从解压安装到自检用了 **19 分 56 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
 可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `23c25607cdd49567afeb005cc5de66e4215b49b6b8831189413e071907094174`。
 

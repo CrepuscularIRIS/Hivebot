@@ -1,0 +1,63 @@
+f2feb1e922a2f06a257bb9986dc61d59921daac7 · Windows Server 2025 x64 · native successful
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52353437279/job/161926688626
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52353437288
+Install from unpacked ZIP, UTC 18:01:54 to 18:21:50. Prerequisites already installed. Filtered excerpt excludes mocked installer tests.
+Real host, test windows and driver. Models and speech recognition are local test doubles. Audio is synthetic.
+2026-12-28T18:01:53.9046700Z PASS native kit 68 files SHA256 23c25607cdd49567afeb005cc5de66e4215b49b6b8831189413e071907094174
+2026-12-28T18:01:54.9870066Z [1/3] Fetching DS Bot v0.4.15 from upstream
+2026-12-28T18:02:01.9531404Z [2/3] Installing pinned Windows dependencies
+2026-12-28T18:20:22.5693869Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T18:20:22.6838677Z [3/3] Building native desktop UI
+2026-12-28T18:21:49.7459239Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T18:21:50.1675331Z Ready. Use Hivebot-Native.cmd to start or select an existing team.
+2026-12-28T18:21:50.1676923Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T18:21:59.3065111Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T18:21:59.7506540Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-28T18:22:15.2532412Z PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+2026-12-28T18:22:17.9916667Z PASS opt-in meeting dictation appended mock transcript from a second WAV
+2026-12-28T18:22:28.0051881Z PASS native tab chats
+2026-12-28T18:22:28.8417964Z PASS native tab activity
+2026-12-28T18:22:29.6740594Z PASS native tab local
+2026-12-28T18:22:30.3250636Z PASS selected Bot drawer while controls remain disabled
+2026-12-28T18:22:31.5673344Z PASS native voice panel open and end, microphone denied
+2026-12-28T18:22:32.7856237Z PASS original Computer Use permissions, default off, no Linux desktop button
+2026-12-28T18:22:46.1049200Z PASS new question rings once, decline leaves card unanswered
+2026-12-28T18:22:48.6558789Z PASS answer, end, history, no automatic message or approval
+2026-12-28T18:22:52.6319606Z PASS test harness at Medium before spawning app and fixture
+2026-12-28T18:22:53.0990871Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-28T18:23:08.1363877Z PASS tool reported user denial
+2026-12-28T18:23:08.9330046Z PASS denial produced no screenshot and no click
+2026-12-28T18:23:10.7963575Z Fixture click reply: "\u2705 Performed UIA Invoke at (168,104) for pid 6572."
+2026-12-28T18:23:11.6742698Z PASS approved Bot click received by fixture win32
+2026-12-28T18:23:11.6964314Z PASS approved image with no permanent grant
+2026-12-28T18:23:13.9630605Z PASS no window access during takeover
+2026-12-28T18:23:16.0746934Z PASS no window access during global revocation
+2026-12-28T18:23:16.0747457Z PASS selected Bot takeover, handback and global revocation
+2026-12-28T18:23:30.6599295Z PASS group workspace opens the matching chat and folder
+2026-12-28T18:23:31.3103920Z PASS Team folder assigned and revoked, member folders unchanged
+2026-12-28T18:23:34.1883207Z PASS clipboard read, camera and microphone permission denied for both member origins
+2026-12-28T18:23:34.2678386Z PASS concurrent member browsers retained separate local storage on one test origin
+2026-12-28T18:23:47.3036077Z PASS board create, assignment, drag and stale write rejection
+2026-12-28T18:23:47.9046232Z PASS comments persisted and navigation returned to the correct group
+2026-12-28T18:24:00.2273302Z PASS native page revisions, conflict, restore, read-only link and revoke
+2026-12-28T18:24:02.0155839Z PASS meeting calendar, transcript text, local summary, consent off and deletion
+2026-12-28T18:24:04.7360536Z PASS DSH save_page, chat binding and human revision
+2026-12-28T18:24:15.3892495Z PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+2026-12-28T18:24:34.2680133Z PASS explicit project memory isolated from Lead private chat
+2026-12-28T18:24:35.9815241Z STUB deepseek-v4.1-flash
+2026-12-28T18:24:36.6555200Z ACK Plan
+2026-12-28T18:24:36.8916241Z STUB k3.1-pro
+2026-12-28T18:24:37.3741100Z ACK Build 1
+2026-12-28T18:24:37.4346371Z STUB glm-5.4
+2026-12-28T18:24:38.2141990Z ACK Desktop
+2026-12-28T18:24:38.3447727Z STUB hy4-flash
+2026-12-28T18:24:38.8687907Z ACK Expert
+2026-12-28T18:24:39.2208392Z STUB MiniMax-M4
+2026-12-28T18:24:39.8086779Z ACK Verify
+2026-12-28T18:24:42.2335078Z PASS reduced motion disables activity row animation
+2026-12-28T18:24:42.3357930Z PASS live delegation, five completed rows and result link
+2026-12-28T18:24:42.3359376Z PASS five local model routes via real Pstack delegation tools
+2026-12-28T18:24:42.5294870Z PASS Pstack continual-learning rule on actual automatic review request
+2026-12-28T18:24:42.7165397Z PASS automatic group preference saved, absent from private memory
+2026-12-28T18:24:47.1082467Z PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint
+2026-12-28T18:24:53.0760889Z PASS restarted DS Bot host retained team and group memory

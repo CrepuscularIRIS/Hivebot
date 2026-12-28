@@ -3965,3 +3965,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Windows 应用内点击与撤权
 - 5efc15438 同一临时 Windows 会话中，真实 DS Bot / DSH 使用脚本模型，拒绝后无图无操作，单次同意后由 WinForms 确认点击，接管和关闭后阻止取图。群目录、两成员浏览器与本地五路检测通过。[Windows 回执与范围](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。该轮独立 C 启动超时单列。
+
+2026-12-28 · PR #168 · Windows 整包复验
+- [f2feb1e92 对应的 68 文件套件](p10-product-polish/windows-native/calls/full-kit.txt)在 Windows Server 2025 托管机完成安装与自检，19 分 56 秒。独立 C 与真实 DSH 经过单次授权的后台点击均获目标确认，接管和关闭均拦截后续取图。该提交两套 CI 共五项通过。Windows 11、真实五路模型、物理设备和外组签收仍待验。

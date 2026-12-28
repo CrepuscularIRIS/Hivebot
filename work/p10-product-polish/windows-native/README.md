@@ -2,7 +2,11 @@
 
 [Windows 11 交叉验收核对单](WIN11-CHECK.md) · [PR #168](https://github.com/CrepuscularIRIS/Hivebot/pull/168)
 
-[本轮功能与证据](GOAL.md) · 以下为 #166 初始套件记录，历史 ZIP 摘要见 windows.txt。SHA256SUMS 校验当前分支文件。
+[本轮功能与证据](GOAL.md) · [从 68 文件的套件安装到真实点击](calls/full-kit.txt)。f2feb1e92 在 Windows Server 2025 托管机从 ZIP 安装、自检、单独测试、Bot 单次批准和撤权测试均通过。Windows 11 及真实模型仍需验收。
+
+## #166 初始套件记录
+
+以下为历史记录，初版 ZIP 摘要见 windows.txt。SHA256SUMS 校验当前分支文件。
 
 [安装、接回团队与回退](START-HERE.md) · [PR #166](https://github.com/CrepuscularIRIS/Hivebot/pull/166) · [工作流](../../../.github/workflows/windows-native.yml) · [文件校验](SHA256SUMS)
 

@@ -1,8 +1,70 @@
 # Hivebot
 
+Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5，已停用 SuperAgent。
+
+[第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
+
+## 先试用，再接入自己的模型
+
+| 想做什么 | 从这里开始 |
+|---|---|
+| 先看效果 | [Linux 实录](work/p10-product-polish/local/style/preview.mp4) · [演示脚本](work/p10-product-polish/demo-local/mvp1-demo-script.md) |
+| 在 Windows 11 上试用 | [准备 WSL2、Ubuntu 24.04 和 WSLg](work/p10-product-polish/windows-local/START-HERE.md)，安装后选 **P** 预览，无需模型密钥。真实 Windows 首装仍待验。 |
+| 在 Linux x64 上构建 | [准备固定版 DS-Bot 和安装环境](work/p10-product-polish/engine03/README.md#从-git-和自己的安装包构建) · [验收记录](work/p10-product-polish/comparison/TRIAGE.md) |
+| 使用自己的五模型团队 | [配置模型与回退](work/p10-product-polish/windows-local/START-HERE.md)。只填自己的凭据，不要把密钥发到聊天或提交到 Git。 |
+
+## Windows 安装与更新
+
+**Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
+
+**主线为 Local 4。** Git 和 Windows ZIP 使用同一套桌面。原 Local 3（`0177dd25f`）仅作历史回退，旧 Demo 1 远程演示包不再作为安装入口。安装后打开「设置 → 关于 DS Bot → 更新」，核对 **Hivebot Local 4**。
+
+首次安装可在普通 PowerShell 中执行。请先按教程准备 WSL2、Ubuntu-24.04 和 WSLg。
+
+```powershell
+git clone --branch main https://github.com/CrepuscularIRIS/Hivebot.git Hivebot-Local4
+if ($LASTEXITCODE -ne 0) { throw 'Clone failed' }
+Set-Location -LiteralPath .\Hivebot-Local4 -ErrorAction Stop
+.\Install-Hivebot.cmd
+```
+
+**已安装旧版**　完全退出桌面，按教程备份。已有 main 克隆时在仓库根目录执行以下命令。原来单独下载 PR 分支的用户可直接按上面步骤另建 main 目录，使用原来的 Windows 账号和 Ubuntu 用户。
+
+```powershell
+$branch = git branch --show-current
+if ($LASTEXITCODE -ne 0 -or $branch -ne 'main') { throw 'Check the Hivebot branch' }
+$changes = git status --porcelain
+if ($LASTEXITCODE -ne 0 -or $changes) { throw 'Check local changes before updating' }
+git pull --ff-only origin main
+if ($LASTEXITCODE -ne 0) { throw 'Update stopped. Keep the current installation.' }
+.\Install-Hivebot.cmd
+```
+
+拉取代码后请运行一次安装入口，才能升级已安装的旧桌面。同一 WSL 用户下已有的 Local 团队和密钥会保留。日常用 `.\Start-Hivebot.cmd`。旧课程脚本和单独的外观包不提供这套桌面。
+
+看到左上角 **Hivebot** 后，宽窗口从左侧选 **聊天 / 动态 / 电脑**，窄窗口从底部选。鼠标移到动态 Bot 头像上可以看到眼睛跟随。[界面实测](work/p10-product-polish/windows-local/TEST.md) · [Rakazo 96 项对照与待验清单](work/p10-product-polish/comparison/TRIAGE.md)
+
+[Local 4 三项导航与升级验证](work/p10-product-polish/local-4/README.md) · [第 27 轮历史简报](work/p10-product-polish/STAGE-REPORT-2026-12-27.pdf)
+
+**Local 4**　「设置 → 通用 → 基础」可测试通知。「设置 → 关于 DS Bot」可手动检查 Hivebot 版本。先退出再用安装器升级。[通知与版本检查实测](work/p10-product-polish/local-3/README.md)
+
+**使用 ZIP 的用户**　准备好 WSL2、Ubuntu-24.04 和 WSLg 后，完整解压，双击 `Install-Hivebot.cmd`。按回车选 **P** 预览「动态 → 电脑 → Hive Desk」。选 **T** 用自己的密钥自动创建 Pstack 七人团队。日常双击 `Start-Hivebot.cmd`。电脑操控默认关闭，保留审批。Windows 启动脚本已通过模拟测试，真机安装和 WSLg 操控待验。
+
+本地试用版沿用 DS-Bot 的聊天、Chief、TEAM_TOOLS 和原生操控。Hivebot 集成 Rakazo 交互、独立桌面、安装器与健康检查。Poteto Wish 提供 Pstack 方法。下方的 Hive Dev 是另一种新建团队模板，试用包选 T 后无需重复创建。
+
+**新建团队 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
+**[已有 Pstack 团队](work/p10-product-polish/live-team/README.md)**　设置 → 模型 → Pstack · 当前项目分工。保留 Lead、Plan 和现有项目成员，Desktop 使用 OpenCode Go 的 Hy4.1 Flash。电脑操控按原生审批单独开启。 [自主派工、记忆与截图验收](work/p10-product-polish/dispatch/README.md)。
+
+## Local 4 功能与演示
+
+[指点提问](work/p10-product-polish/live-settings/README.md) · [按住说话](work/p10-product-polish/dictation/README.md) · [空间邮件](work/p10-product-polish/mail-review/README.md) · [完整对照和缺口](work/p10-product-polish/comparison/TRIAGE.md)
+
+<details>
+<summary>查看新交互、团队服务、模型检查与演示步骤</summary>
+
 **按住说话**　在 **设置 → 模型 → DeepSeek 服务** 打开 **[按住说话](work/p10-product-polish/dictation/README.md)**。需自行配置语音模型。按住麦克风说话，松开后转写到草稿，上滑锁定，Esc 取消。不开启时仍用原生点击模式。
 
-**查看 Bot 邮件**　已有启用邮件的 Rakazo 测试空间时，在 **设置 → 通用 → 打开团队待答** 登录，点 **[空间邮件](work/p10-product-polish/team-mail/README.md)**。打开会话保留未读状态。演示到核对页即可，确认发送会向所选服务提交邮件。纯本地使用可跳过。
+**查看 Bot 邮件**　已有启用邮件的 Rakazo 测试空间时，在 **设置 → 通用 → 打开团队待答** 登录，点 **[空间邮件](work/p10-product-polish/team-mail/README.md)**。打开会话保留未读状态。[新邮件需填写主题，发送前核对收件人和抄送](work/p10-product-polish/mail-review/README.md)。演示到核对页即可，确认发送会向所选服务提交邮件。纯本地使用可跳过。
 
 **指着画面提问**　选好私聊模型后，打开 **电脑 → Hive Desk → [指点提问](work/p10-product-polish/live-settings/README.md)**。点选独立桌面中的位置，截图与问题会进入草稿，核对后再发送。可在 **电脑 → 操控权限** 选配快捷键，默认关闭。
 
@@ -16,13 +78,11 @@
 
 [电脑操作保护](work/p10-product-polish/visual-loop/README.md)　当 Bot 连续 3 次执行同一操作且每次前后画面相同，集成版会拦下第 4 次。展开聊天里的电脑操作记录查看原因，再核对目标或接管。需要有前后截图，审批权限保持不变。
 
-[共享登录和审计](work/p10-product-polish/organization-vault/README.md)　集成分支可在 **组织管理** 核对 Bot 授权，撤销共享会话并筛选、导出审计记录。网站账号和密码会发给选定的团队服务，仅在信任该服务时使用。单机使用无需配置。
+[共享登录和审计](work/p10-product-polish/organization-vault/README.md)　Local 4 可在 **组织管理** 核对 Bot 授权，撤销共享会话并筛选、导出审计记录。网站账号和密码会发给选定的团队服务，仅在信任该服务时使用。单机使用无需配置。
 
 [组织管理与邀请](work/p10-product-polish/organization/README.md)　在 **设置 → 通用 → 打开团队待答** 登录自备 Rakazo 服务，点 **组织管理**。可筛选成员和查看本月用量。Hivebot 负责预览和核对，服务端处理成员、邀请、预算与策略。单机可跳过。Linux 隔离联测通过，Windows 实机待验。
 
 [恢复最小化的窗口与图形故障处理](work/p10-product-polish/desktop-recovery/README.md)　集成版双击原启动入口可唤回同一窗口。GPU 异常后，点左上角空间名查看软件渲染提示。已在 Linux 隔离桌面验证，Windows 实机待验。
-
-[第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
 [分享到会话](work/p10-product-polish/share-in/README.md)　在集成版侧栏点 **＋ → 分享到会话**，粘贴文字或添加文件，选择 Bot 或群聊。新内容会追加到原草稿，发送前可以核对。可选浏览器扩展支持保存选中文字和链接。
 
@@ -34,34 +94,11 @@
 
 [两分钟演示与复跑](work/p10-product-polish/demo-local/mvp1-demo-script.md)　Linux 桌面连续三遍交付，用时 [117、115、114 秒](work/p10-product-polish/demo-local/3a37da5b0/README.md)。另有 30 秒浏览器分享讲解。可离线逐图查看，模型回复来自本机测试脚本。
 
-**集成分支进展**　点击左上角空间名可[创建和切换本机空间](work/p10-product-polish/spaces/README.md)。新空间从空配置开始，未复制原团队密钥。[用量页可按成员、模型线路与日期联合筛选](work/p10-product-polish/usage-routes/README.md)。模拟账本演示只说明本机记录归属。[新增自定义连接器](work/p10-product-polish/connect-apps/README.md)和[手动保存的工具密钥](work/p10-product-polish/vault/README.md)默认不分配给 Bot。正式版发布进度见[验收表](work/p10-product-polish/comparison/TRIAGE.md)。
+**Local 4 工作区**　点击左上角空间名可[创建和切换本机空间](work/p10-product-polish/spaces/README.md)。新空间从空配置开始，未复制原团队密钥。[用量页可按成员、模型线路与日期联合筛选](work/p10-product-polish/usage-routes/README.md)。模拟账本演示只说明本机记录归属。[新增自定义连接器](work/p10-product-polish/connect-apps/README.md)和[手动保存的工具密钥](work/p10-product-polish/vault/README.md)默认不分配给 Bot。正式版发布进度见[验收表](work/p10-product-polish/comparison/TRIAGE.md)。
 
-**试用集成分支**　按 [PR #164 安装和更新步骤](work/p10-product-polish/windows-local/START-HERE.md#测试-pr-164-的新功能)单独克隆。下面的 main 命令只获取已合并的功能。[连续 20 轮桌面交付](work/p10-product-polish/soak/README.md)使用本地测试模型，Windows 真机和真实模型需另验。
+</details>
 
-**Windows 11 本地桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
-
-**已从 GitHub 克隆仓库的用户**　Windows Local 3 需要 WSL2、Ubuntu-24.04 和 WSLg。先退出 Hivebot。在 Windows 仓库根目录打开 PowerShell，确认当前分支是 `main` 且没有未提交的修改，依次执行。若拉取失败，先保留改动并处理 Git 提示，暂停安装。
-
-```powershell
-git pull --ff-only origin main
-.\Install-Hivebot.cmd
-```
-
-拉取代码后请运行一次安装入口，才能升级已安装的旧桌面。同一 WSL 用户下已有的 Local 团队和密钥会保留。日常用 `.\Start-Hivebot.cmd`。旧课程脚本和单独的外观包不提供这套桌面。
-
-看到左上角 **Hivebot** 后，宽窗口从左侧选 **聊天 / 动态 / 电脑**，窄窗口从底部选。鼠标移到动态 Bot 头像上可以看到眼睛跟随。[界面实测](work/p10-product-polish/windows-local/TEST.md) · [Rakazo 88 项对照与取舍建议](work/p10-product-polish/comparison/TRIAGE.md)
-
-**Local 3**　「设置 → 通用 → 基础」可测试通知。「设置 → 关于 DS Bot」可手动检查 Hivebot 版本。先退出再用安装器升级。[通知与版本检查实测](work/p10-product-polish/local-3/README.md)
-
-**使用 ZIP 的用户**　准备好 WSL2、Ubuntu-24.04 和 WSLg 后，完整解压，双击 `Install-Hivebot.cmd`。按回车选 **P** 预览「动态 → 电脑 → Hive Desk」。选 **T** 用自己的密钥自动创建 Pstack 七人团队。日常双击 `Start-Hivebot.cmd`。电脑操控默认关闭，保留审批。Windows 启动脚本已通过模拟测试，真机安装和 WSLg 操控待验。
-
-本地试用版沿用 DS-Bot 的聊天、Chief、TEAM_TOOLS 和原生操控。Hivebot 集成 Rakazo 交互、独立桌面、安装器与健康检查。Poteto Wish 提供 Pstack 方法。下方的 Hive Dev 是另一种新建团队模板，试用包选 T 后无需重复创建。
-
-**新建团队 · [Hive Dev 团队模型分工](work/p10-product-polish/model-routing/README.md)**　设置 → 模型 → Bot 模型。Kimi K3.1 Pro 写方案与派工，DeepSeek V4.1 Flash 和 GLM-5.4 分担代码，OpenCode 的 Hy4.1 Flash 负责电脑操作，MiniMax M4 独立出案与复核。可使用自己的 OpenCode Go 密钥。当前 DS-Bot 0.4.15 + DSH 0.3.0-rc.5 不加载 SuperAgent。下方 Demo 1 标签早于本次模型分工。
-**[已有 Pstack 团队](work/p10-product-polish/live-team/README.md)**　设置 → 模型 → Pstack · 当前项目分工。保留 Lead、Plan 和现有项目成员，Desktop 使用 OpenCode Go 的 Hy4.1 Flash。电脑操控按原生审批单独开启。 [自主派工、记忆与截图验收](work/p10-product-polish/dispatch/README.md)。
-
-
-**v0.4.15-demo.1 · Windows 远程演示**　[从这里开始](work/p10-product-polish/demo-release/README.md) · [实测截图](work/p10-product-polish/demo-release/TEST.md) · [后续计划](work/p10-product-polish/demo-release/TODO.md)
+**历史存档 · v0.4.15-demo.1 远程演示**　[从这里开始](work/p10-product-polish/demo-release/README.md) · [实测截图](work/p10-product-polish/demo-release/TEST.md) · [后续计划](work/p10-product-polish/demo-release/TODO.md)
 
 Windows 上用浏览器和 SSH 接入 Linux，打开 Hive Desk，接管桌面并完成第一张任务卡。无需安卓模拟器或模型密钥。需要 Bot 工作时请自行配置模型。DS-Bot 提供 Chief、TEAM_TOOLS 和界面主体，Hivebot 增强桌面与工具交互，Poteto Wish Coding 单独提供工程团队模板。
 

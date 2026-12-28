@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-27 · 按项目方决定，将 PR #164 全部开发内容作为 [Local 4 主线](local-4/README.md)。Local 3 的 0177dd25f 留作回退。沿用 DS-Bot 0.4.15、DSH 0.3.0-rc.5、Pstack v1、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX、i9-14900K、litellm/ui-replay 回环网关和 Rakazo ed5775f。保留全部待验项，主线切换与正式产品签收分开。
+
 2026-12-27 · 第 27 轮保留 Local 3 的主机、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 与 Rakazo ed5775f。核对 [e1279b9](dictation/drift.txt)，新增[按住说话与 Hive Desk 冷启动检查](dictation/README.md)。
 
 2026-12-27 · 第 26 轮沿用 Local 3 的机器、系统、网关、DS-Bot 0.4.15、DSH 0.3.0-rc.5 和 Rakazo ed5775f。核查 [e67f959](team-mail/drift.txt)，以 13e476f 临时服务验证[空间邮件](team-mail/README.md)。服务测试仅启用临时数据库的应用角色和邮件模拟器。

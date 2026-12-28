@@ -8,6 +8,7 @@ out=$(realpath -m "${3:?new screenshot directory required}")
 test ! -e "$out"
 cmp "$here/../../../integrations/rakazo/team-session.mjs" "$app/resources/app/src/team-session.mjs"
 cmp "$here/../../../integrations/rakazo/team-mail.mjs" "$app/resources/app/src/team-mail.mjs"
+cmp "$here/../../../integrations/rakazo/mail-addresses.mjs" "$app/resources/app/src/mail-addresses.mjs"
 root=$(realpath "${1:?disposable Rakazo checkout required}")
 test "$(git -C "$root" rev-parse HEAD)" = 13e476fff1d6a5627660706e071ef76047dcf999
 git -C "$root" diff --quiet HEAD -- apps packages

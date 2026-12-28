@@ -1,3 +1,4 @@
+import {recipientList} from './mail-addresses.mjs'
 import {createElement as h,useState} from 'react'
 import {language} from './i18n.js'
 import {SelectMenu} from './ui/controls.js'
@@ -69,19 +70,28 @@ export function MailPanel({data,perform,busy,button,drafts}){
         action(value?l('Confirm send','确认发送'):l('Confirm change','确认更改'),()=>run('apply'),true)))
   }
   if(compose){
+    const issue=recipientList(draft.to,draft.cc).error
+    const advice={
+      address:l('Check each address. Use commas between named recipients.','请核对地址，带姓名的收件人之间用逗号分隔。'),
+      duplicate:l('Remove duplicate recipients in To and Cc.','请删除收件人或抄送中的重复地址。'),
+      limit:l('Use at most ten recipients including Cc.','收件人和抄送合计不超过十人。')
+    }[issue]
+    const needSubject=!thread&&!draft.subject.trim()
     const input=(name,title,maxLength)=>h('label',null,title,h(name==='text'?'textarea':'input',{
       className:'bt-input',maxLength,rows:name==='text'?6:undefined,autoComplete:'off',disabled:busy,
       dir:name==='text'?'auto':'ltr',value:draft[name],readOnly:!!draft.uncertain,onChange:e=>update({...draft,[name]:e.target.value})}))
     return frame(h('p',{role:draft.uncertain?'alert':undefined},draft.uncertain?mailError('mailUnknown'):
       l('Drafts stay in this window until sign-out or close.','草稿仅在本窗口内保留，退出登录或关闭时清空。')),input('to',l('To','收件人'),3300),input('cc',l('Cc','抄送'),3300),
-      h('small',null,l('Separate up to ten addresses with commas.','用逗号分隔，共不超过十个地址。')),
-      input('subject',l('Subject','主题'),500),input('text',l('Body','正文'),20000),
+      h('small',{role:'status'},draft.to.trim()&&advice||l('Use names with <address> or separate addresses with spaces. Up to ten.','可用姓名 <邮箱>，或用空格分隔邮箱，最多十人。')),
+      input('subject',l('Subject','主题'),500),
+      needSubject&&h('small',null,l('Add a subject to this new message.','新邮件需要填写主题。')),
+      input('text',l('Body','正文'),20000),
       controls(action(discard?l('Confirm discard','确认放弃'):l('Discard','放弃草稿'),()=>{
           if(!discard)return confirmDiscard(true)
           drafts.delete(key)
           list()
         }),action(l('Back to list','返回列表'),()=>list()),!draft.uncertain&&
-        action(l('Review email','核对邮件'),()=>run('review',{action:'send',...draft}),true,!draft.to.trim()||!draft.text.trim())))
+        action(l('Review email','核对邮件'),()=>run('review',{action:'send',...draft}),true,!!issue||needSubject||!draft.text.trim())))
   }
   if(thread){
     const last=thread.messages.findLast(m=>!m.sent)??thread.messages.at(-1)

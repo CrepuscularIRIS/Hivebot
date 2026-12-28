@@ -34,11 +34,11 @@ class Navigation(unittest.TestCase):
             html.write_text('<script type="module" src="./assets/index-new.js"></script>')
             with self.assertRaises(ValueError):
                 verify(install)  # Older Local 3 has navigation but no spaces or usage filters.
-            (assets/'index-new.js').write_text('data-hive-nav local-3 data-hive-pane hv-space-trigger hv-usage-controls')
+            (assets/'index-new.js').write_text('data-hive-nav local-4 data-hive-pane hv-space-trigger hv-usage-controls')
             with self.assertRaises(ValueError):
                 verify(install)  # Current sidebar but no lazy settings entry.
             (assets/'index-new.js').write_text(
-                'data-hive-nav local-3 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls hv-dictation-hint '
+                'data-hive-nav local-4 data-hive-pane hv-space-trigger hv-local-link hv-side-link hv-usage-controls hv-dictation-hint '
                 'import("./computer-abc_1-23.js"); import("./settings-pages-lazy-12345678.js"); import(`./settings-abc_1-23.js`)')
             settings='hv-org-tabs hv-org-usage teamQuestions hv-vault-item hv-audit-event hv-template-library hv-team-entry hv-account-panel hv-sharing hv-referral hv-team-feedback hv-team-mail'
             (assets/'settings-obsolete.js').write_text(settings)
@@ -63,6 +63,7 @@ class Navigation(unittest.TestCase):
             (src/'team-session.mjs').write_text('./team-organization.mjs ./team-templates.mjs /api/auth/request-password-reset ./team-account.mjs ./team-consent.mjs ./team-referral.mjs ./team-feedback.mjs ./team-mail.mjs')
             (src/'team-referral.mjs').write_text('billing/claimReferral')
             (src/'team-mail.mjs').write_text('/rpc/mail/')
+            (src/'mail-addresses.mjs').write_text('recipientList')
             (src/'team-feedback.mjs').write_text('feedback/submit')
             (src/'team-consent.mjs').write_text('AiConsentStatusSchema')
             bridge=src/'team-organization.mjs'
@@ -108,6 +109,13 @@ class Navigation(unittest.TestCase):
                 verify(install)
             guard.write_text('bring_to_front')
             self.assertEqual(verify(install),'assets/index-new.js')
+            entry = assets/'index-new.js'
+            current = entry.read_text()
+            (assets/'index-unused.js').write_text(current)
+            entry.write_text(current.replace('local-4','local-3'))
+            with self.assertRaisesRegex(ValueError,'older or incompatible sidebar'):
+                verify(install)
+            entry.write_text(current)
             active.unlink()
             with self.assertRaises(FileNotFoundError):
                 verify(install)

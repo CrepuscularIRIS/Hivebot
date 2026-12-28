@@ -474,7 +474,7 @@ import { BotReturn, TeamSidebar, YouAvatar }"""),
   const order = shelf.order'''),
            ('import { frameLayout, dragColumn,', 'import { MIN_CHAT, frameLayout, dragColumn,'),
            ("h('span', { className: 'bt-brand' }, h(BrandName))",
-            """h('span', { className: 'bt-brand', title:'Hivebot Local 3 · DS Bot' },
+            """h('span', { className: 'bt-brand', title:'Hivebot Local 4 · DS Bot' },
           globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName))"""),
            ('export function TeamSidebar(props) {', """export function TeamSidebar(props) {
   const [ownPane, setOwnPane] = useState('chats')

@@ -1,4 +1,4 @@
-# Hivebot Local 3 · DSH 与 Pstack 开发约定
+# Hivebot Local 4 · DSH 与 Pstack 开发约定
 
 使用中文沟通。先读[当前计划](work/p10-product-polish/PLAN.md)、[待验清单](work/p10-product-polish/comparison/TRIAGE.md)和[开发记录](work/LOG.md)的最新条目。当前基座是 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5。保留原生界面、TEAM_TOOLS、审批和最小权限。旧 SuperAgent 只用于历史复验。
 

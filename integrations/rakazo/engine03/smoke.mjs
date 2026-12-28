@@ -52,9 +52,21 @@ async function boot() {
     assert.ok(url.protocol === 'http:' && url.hostname === '127.0.0.1' && url.pathname === '/'
       && url.port && url.searchParams.has('token') && !url.username && !url.password)
     const root = url.origin
-    const request = (path, options = {}) => fetch(root + path, {
-      ...options, redirect: 'manual', signal: AbortSignal.timeout(8000),
-    })
+    const request = async (path, options = {}) => {
+      // Only log a fixed phase. The login URL and cookie are private.
+      const phase = path === '/api/bot' ? (options.headers?.cookie ? 'state' : 'anonymous API')
+        : path === '/' ? (options.headers?.cookie ? 'desktop' : 'anonymous page') : 'local sign-in'
+      const start = performance.now()
+      try {
+        const result = await fetch(root + path, {
+          ...options, redirect: 'manual', signal: AbortSignal.timeout(8000),
+        })
+        console.log('Probe', phase, result.status, Math.round(performance.now()-start), 'ms')
+        return result
+      } catch (error) {
+        throw Error('Probe failed at ' + phase + (error.name === 'TimeoutError' ? ' (8s timeout)' : ' (transport)'))
+      }
+    }
     const state = cookie => request('/api/bot', {
       method: 'POST', body: JSON.stringify({ endpoint: 'state', payload: { since: 0 } }),
       headers: { 'content-type': 'application/json', origin: root, ...(cookie && { cookie }) },

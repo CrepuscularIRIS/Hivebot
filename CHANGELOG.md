@@ -1,6 +1,10 @@
 # Changelog
 
-## 2026-12-27 · Local 3 集成分支，尚未正式发布
+## 2026-12-27 · Local 4 主线
+
+- [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 的桌面与 Windows 套件成为默认安装源。Local 3 转入历史版本。完全退出，更新 main 后再运行 Install-Hivebot.cmd。[安装与回退](work/p10-product-polish/windows-local/START-HERE.md)
+- 三项导航和“关于”页标为 Local 4。安装自检拒绝旧的活动入口，检查更新的 Local 3 客户端可识别主线新版本。[界面与验证边界](work/p10-product-polish/local-4/README.md)
+- [新邮件核对](work/p10-product-polish/mail-review/README.md)增加主题、显示名、收件人与抄送总数及重复检查。
 
 - 新增可选的[按住说话](work/p10-product-polish/dictation/README.md)，沿用原生听写设置与权限。Hive Desk 冷启动时区分进程退出、窗口未出现和归属验证失败。
 

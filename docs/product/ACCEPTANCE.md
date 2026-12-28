@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+[Local 4 主线交接](../../work/p10-product-polish/local-4/README.md) · DS-Bot 提供会话、角色和原生工具。Hivebot 提供导航、安装器和自检。Linux 隔离桌面实测聊天、动态、电脑、窄窗口底栏与 Hive Desk 画面，模拟 WSL 验证升级回退。Windows 真机与外组签收待验。
+
 [按住说话](../../work/p10-product-polish/dictation/README.md) · DS-Bot 提供录音条与语音服务，Hivebot 增加面板开关、手势和过期请求保护。空 HOME 验证短按提示、长按缺少语音模型、无设备请求、重启和关闭。实际采音、识别质量、撤销系统授权与 Windows 交互待验。
 
 [指点提问](../../work/p10-product-polish/live-settings/README.md) · DS-Bot 提供设置、草稿和权限，Hivebot 负责独立桌面、标注和窗口内快捷键。Linux 双桌面实测取消、接管退出、附件、重启和关闭。系统全局操作、实时语音、Windows 和独立验收仍待核。

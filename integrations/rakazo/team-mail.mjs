@@ -1,4 +1,5 @@
 // Workspace mail. Each command consumes the last view. No background read receipts.
+import {recipientList} from './mail-addresses.mjs'
 import {randomUUID} from 'node:crypto'
 const paths=new Set(['mailboxes','threads','thread','setThreadState','send',
   'labels/list','labels/create','labels/delete','labels/setOnThread'].map(s=>'/rpc/mail/'+s))
@@ -6,14 +7,11 @@ paths.add('/rpc/me')
 const validFields=row=>typeof row?.name==='string' && typeof row?.id==='string'
 const plain=value=>typeof value==='string'?value:''
 const noDirection=/[\u202a-\u202e\u2066-\u2069]/u
-const destinations=s=>s.trim()?s.split(/[,;，；]/).map(item=>item.trim()):[]
 function draft(req,current,check,text){
   const fields=['to','cc','subject','text']
   check(fields.every(f=>typeof req[f]==='string') && req.to.length<=3300 && req.cc.length<=3300,'mailInput')
-  const to=destinations(req.to),cc=destinations(req.cc),all=to.concat(cc)
-  check(to.length && all.length<=10 && new Set(all.map(addr=>addr.toLowerCase())).size===all.length &&
-    all.every(addr=>text(addr,254) && /^[a-z0-9.!#$%&'*+/?^_{}~=-]+@[a-z0-9.-]+\.[a-z]{2,}$/i.test(addr)) &&
-    (!req.subject || text(req.subject,500)) && !noDirection.test(req.subject) && req.text.trim() &&
+  const {to,cc,error}=recipientList(req.to,req.cc)
+  check(!error && ((current && !req.subject) || text(req.subject,500)) && !noDirection.test(req.subject) && req.text.trim() &&
     req.text.length<=20000 && !/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/.test(req.text),'mailInput')
   return {to,cc,subject:req.subject.trim(),text:req.text.trim(),
     ...(current?{inReplyToMessageId:current.replyId}:{})}

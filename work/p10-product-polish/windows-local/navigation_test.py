@@ -16,6 +16,7 @@ def exercise(page, output):
     def check(placement):
         nav = page.locator(f'.hv-tabs[data-placement="{placement}"]')
         nav.wait_for()
+        assert nav.get_attribute('data-hive-nav') == 'local-4', placement
         page.wait_for_timeout(600)
         assert nav.locator('button').evaluate_all(
             'bs=>bs.map(b=>b.dataset.hivePane)') == ['chats','activity','local']
@@ -63,6 +64,7 @@ def exercise(page, output):
     page.emulate_media(reduced_motion='no-preference')
     print('PASS gaze release and reduced motion')
     pick('sidebar','activity','.hv-activity')
+    shot('activity')
     pick('sidebar','chats','.bt-side .bt-list:not(.hv-activity)')
     page.locator('body.hv-changing').wait_for(state='detached')
     page.wait_for_timeout(500)
@@ -95,6 +97,7 @@ def exercise(page, output):
     session.send('Emulation.clearDeviceMetricsOverride')
     check('sidebar')
     pick('sidebar','local','.hv-launch')
+    shot('computer')
     page.locator('.hv-launch').click()
     image = page.locator('.hv-live img').first
     image.wait_for()
@@ -105,6 +108,7 @@ def exercise(page, output):
     else:
         raise RuntimeError('Missing live frame')
     print('PASS Hive Desk live frame')
+    shot('desk')
 
 
 def main(*, exercise_ui=exercise, private_display=None, prepare_home=None):

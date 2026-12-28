@@ -6,7 +6,7 @@
 - 如有选中的文字，按住模式将新文字放在末尾。不会自动发送。尚未取得录音权限时松手会取消本次操作。切换会话会使旧请求失效。
 - [尚未配置语音模型](unavailable.png)时，按住会提示设置。关闭[开关](off.png)恢复原生点击模式。无需系统级快捷键。
 - 原生录音、转写、波形、时长限制和语音设置归 DS-Bot 与 DSH。Hivebot 负责手势、本机开关、迟到结果保护和安装检查。与 [Rakazo 的手势](https://github.com/elie222/rakazo/blob/e1279b9c01873a980600914832028f3fe4a47850/apps/web/src/pages/shell/composer/hold-to-talk.tsx)和[草稿条件](https://github.com/elie222/rakazo/blob/e1279b9c01873a980600914832028f3fe4a47850/apps/exact/src/thread/composer-dictation.contract)核对过。上游在空草稿等条件成立时可直接发送，本版保留手动发送。固定版和核查版四个文件[逐项校验值](upstream.txt)相同。没有复制或分发上游程序。
-- [增量核对](drift.txt)仍为 95 个 ID 和 553 个接口名。保留固定表中的 board 后并集 96 项。e1279b9 新列集合字段契约，邮件从工作区契约独立出来。保留两处差异跟进。新建邮件在该版 Exact 要求主题，当前 Hivebot 允许空主题。附件打开、复杂地址与跨端一致性仍缺证据。
+- [增量核对](drift.txt)仍为 95 个 ID 和 553 个接口名。保留固定表中的 board 后并集 96 项。e1279b9 新列集合字段契约，邮件从工作区契约独立出来。保留两处差异跟进。新建邮件在该版 Exact 要求主题，第 27 轮的 Hivebot 允许空主题，[后续已修正](../mail-review/README.md)。附件打开、复杂地址与跨端一致性仍缺证据。
 
 ## 验证和复盘
 

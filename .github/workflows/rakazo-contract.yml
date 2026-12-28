@@ -444,7 +444,7 @@ jobs:
       - if: runner.os == 'Linux'
         run: bash -n work/p10-product-polish/inbox/replay.sh
       - run: node --check work/p10-product-polish/keyboard/chord.mjs
-      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs integrations/rakazo/hold-dictation.test.mjs
+      - run: node --test integrations/rakazo/group-picker.test.mjs integrations/rakazo/rakazo-host.test.mjs integrations/rakazo/hive-local.test.mjs integrations/rakazo/host-recovery.test.mjs integrations/rakazo/commands.test.mjs integrations/rakazo/desk-keys.test.mjs integrations/rakazo/hold-dictation.test.mjs integrations/rakazo/mail-addresses.test.mjs
       - run: node --check integrations/rakazo/local.js
       - run: python -m py_compile work/p10-product-polish/live-settings/replay.py work/p10-product-polish/dictation/replay.py work/p10-product-polish/dictation/gesture.py
       - run: node --check integrations/rakazo/hive.js
@@ -538,6 +538,7 @@ jobs:
               trap 'sudo apparmor_parser -R "$desk_profile"' EXIT
               probe_desk
             fi
+            "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/windows-local/navigation_test.py "$app" "$RUNNER_TEMP/navigation"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"
             PATH="$RUNNER_TEMP/soak-env/bin:$PATH" bash work/p10-product-polish/inbox/replay.sh "$app" "$RUNNER_TEMP/live-settings" live-settings

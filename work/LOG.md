@@ -3909,3 +3909,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · PR #164 第 26 轮收尾 · 2040240ed [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52196831805)，[核对结果](p10-product-polish/team-mail/ci.txt)包含指点提问四项、20 轮交付 129.10 秒和替换 Host 后 5.12 秒恢复。[匿名 ZIP、快进与全新检出](p10-product-polish/team-mail/public.txt)均一致。Windows 作业仅验证适配器与模拟 WSL。
 
 2026-12-27 · PR #164 第 27 轮 · [按住说话](p10-product-polish/dictation/README.md)与 Hive Desk 注册诊断。两次初版构建分别有 32、16 项失败，修复无窗口运行和清理函数兼容性，原测试未删减。装配版实测开关、短按、未配置语音模型、重启和关闭。用组件模拟器验证松开追加、上滑锁定、取消与迟到响应。未触碰真实麦克风。[三遍演示](p10-product-polish/dictation/timing.txt) 97、97、93 秒。[20 轮](p10-product-polish/dictation/soak.txt) 124.52 秒。对照 e1279b9 后，96 项中 86 项有局部证据，10 项待核，完整签收 0 项。
+
+2026-12-27 · [PR #164](https://github.com/CrepuscularIRIS/Hivebot/pull/164) 第 27 轮 [CI 3/3](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52198456166) 与[公开下载](p10-product-polish/dictation/public.txt)核对，随后保留[阶段报告](p10-product-polish/STAGE-REPORT-2026-12-27.md)。第 28 轮 [邮件核对](p10-product-polish/mail-review/README.md)完成隔离模拟投递，阶段暂停时尚未合入主线。
+
+2026-12-27 · 根据项目方新的主线决定将开发版整体切为 [Local 4](p10-product-polish/local-4/README.md)。沿用 DS-Bot 和 DSH，更新公开版本清单、安装入口、Windows ZIP 和导航回归，Local 3 留作历史回退。隔离桌面点击三页，核对窄窗、头像列、眼睛与独立桌面。模拟 WSL 升级回退通过，真实 Windows 和外部签收待验。

@@ -9,7 +9,7 @@ def verify(app):
     html = (dist/'index.html').read_text(encoding='utf-8')
     entry, = re.findall(r'<script\b[^>]*\bsrc="\.?/?(assets/index-[\w-]+\.js)"', html)
     main = (dist/entry).read_bytes()
-    if not all(token in main for token in (b'data-hive-nav', b'local-3', b'data-hive-pane', b'hv-space-trigger', b'hv-local-link', b'hv-side-link')):
+    if not all(token in main for token in (b'data-hive-nav', b'local-4', b'data-hive-pane', b'hv-space-trigger', b'hv-local-link', b'hv-side-link')):
         raise ValueError('older or incompatible sidebar')
     # The settings screen is a lazy chunk. Stale chunks can remain after an
     # interrupted upgrade. Only follow the import used by the active entry.
@@ -35,7 +35,7 @@ def verify(app):
                         ('team-session.mjs', b'./team-templates.mjs'), ('team-templates.mjs', b'bots/shareTemplate'),
                         ('team-session.mjs', b'/api/auth/request-password-reset'),
                         ('team-session.mjs', b'./team-referral.mjs'), ('team-referral.mjs', b'billing/claimReferral'),
-                        ('team-session.mjs', b'./team-mail.mjs'), ('team-mail.mjs', b'/rpc/mail/'),
+                        ('team-session.mjs', b'./team-mail.mjs'), ('team-mail.mjs', b'/rpc/mail/'), ('mail-addresses.mjs', b'recipientList'),
                         ('team-session.mjs', b'./team-feedback.mjs'), ('team-feedback.mjs', b'feedback/submit'),
                         ('team-session.mjs', b'./team-consent.mjs'), ('team-consent.mjs', b'AiConsentStatusSchema'),
                         ('team-session.mjs', b'./team-account.mjs'), ('team-account.mjs', b'export/accountToken'),
@@ -67,5 +67,5 @@ if __name__ == '__main__':
     try:
         entry = verify(Path(sys.argv[1]))
     except (OSError, ValueError):
-        sys.exit('Local 3 navigation not detected. Use Install-Hivebot.cmd from the updated repository or ZIP.')
-    print('Hivebot Local 3 | Chats / Activity / Computer | UI bundle:', entry)
+        sys.exit('Local 4 navigation not detected. Use Install-Hivebot.cmd from the updated repository or ZIP.')
+    print('Hivebot Local 4 | Chats / Activity / Computer | UI bundle:', entry)

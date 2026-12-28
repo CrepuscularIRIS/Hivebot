@@ -74,7 +74,7 @@ sudo(){
     assert (root/'current').resolve()==app
     assert (root/'previous').resolve()==old
     report=run('doctor')
-    assert 'Hivebot Local 3' in report and 'Fluxbox found' in report
+    assert 'Hivebot Local 4' in report and 'Fluxbox found' in report
     for profile,mode in [('team','start'),('preview','preview')]:
         assert 'WOULD-LAUNCH '+mode in run('link',stdin=f'hivebot://{profile}/app?space=main&settings=models\n')
     assert 'Invalid local Hivebot link' in run('link',False,'https://example.invalid/\n')

@@ -1,4 +1,6 @@
-# Windows Local 3 验证记录
+# Windows Local 4 验证记录
+
+Local 4 用 [新构建实测](../local-4/README.md)核对三项导航。Windows 11 实机仍需分别测首次安装与 Local 3 更新。使用同一 WSL 用户检查团队、预览和空间数据，关闭后执行 Doctor，保存版本、来源、屏幕缩放与三页截图。回退后用原安装源诊断旧版。
 
 第 27 轮 Windows 待验。分别从 Git 和 ZIP 安装，查看[听写](../dictation/README.md)开关。用测试账号和无敏感内容的短句，检查 Windows 麦克风授权与撤销、WSLg 输入设备、短按提示、上滑锁定、Esc 取消、切换聊天及重启。冷启动 Hive Desk 时记录首次可操作时间和错误类别。
 

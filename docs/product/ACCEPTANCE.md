@@ -1,5 +1,7 @@
 # 测试与验收记录（ACCEPTANCE）
 
+2026-12-28 · [Windows Native 17 项跟踪](../../work/p10-product-polish/windows-native/GOAL.md)分开记录桌面预览、真实操控、语音与迁移项目。
+
 [Windows Native 独立试用](../../work/p10-product-polish/windows-native/README.md) · 安装、三栏导航、动态列表与工作区入口由 Hivebot 适配，官方 Host、会话、Windows 电脑控制及权限来自 DS Bot。真实团队、五模型和接管需在目标机单独签收。
 
 [Local 4 两项 P0 复核](../../work/p10-product-polish/local4-p0/README.md) · [剩余验收与后续计划](../../work/p10-product-polish/TODO.md)。独立验收人尚未签收 Windows 整机安装、原生控制和实际账单。

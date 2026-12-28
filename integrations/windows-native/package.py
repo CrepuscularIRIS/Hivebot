@@ -7,7 +7,7 @@ from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parents[2]
 KIT = ROOT/'downloads/Hivebot-Windows-Native.zip'
 inputs = ['LICENSE','Hivebot-Native.cmd','integrations/windows-native/START-HERE.txt']
-inputs += ['integrations/windows-native/'+n for n in ('native.py','renderer.py','models.cjs')]
+inputs += ['integrations/windows-native/'+n for n in ('native.py','renderer.py','models.cjs','native-view.mjs','native-panel.js','native-panel.css')]
 inputs += ['integrations/rakazo/'+n for n in (
     'build.py','hover-gaze.mjs','hive.js','rakazo.js','progress.mjs','local.js',
     'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css')]

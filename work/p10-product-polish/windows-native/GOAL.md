@@ -1,0 +1,32 @@
+# Windows Native · P0 与 P1 跟踪
+
+2026-12-28 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
+
+项目方反馈 Windows 11 已跑通。保留 DS Bot 0.4.15、原配 DSH 0.2.2-rc.5 和默认审批。先验证单项，跨环境结果分列。范围只含下列 17 项。电话指应用内语音，排除真实号码外呼。
+
+| 编号 | 验收目标 | 进度 |
+|---|---|---|
+| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | 原生驱动探针待跑，Bot 工具链待验 |
+| P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [隔离桌面局部通过](#成员电脑) |
+| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | 沿用原生控制，待验 |
+| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | 待迁移派工增强 |
+| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 待验 |
+| P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | 已接原生入口，未验音频 |
+| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | 待做 |
+| P1-01 | 每个成员有独立工作画面和浏览器 | 待做 |
+| P1-02 | Team / Private 切换及工作区共享与撤销 | 待做 |
+| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 待做 |
+| P1-04 | Dashboard 创建、分配、更新、回到会话 | 待做 |
+| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | 待做 |
+| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 待做 |
+| P1-07 | 子 Agent 实时进度、异常归属与跳转 | 待做 |
+| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 待做 |
+| P1-09 | 会议日历、转写、总结与删除 | 待做 |
+| P1-10 | 通知定位、动效和减少动态效果 | 待做 |
+
+## 成员电脑
+
+- [打开面板](desktop/member.png) · [测试窗口](desktop/window.png) · [回放日志](desktop/isolated.txt)
+- 在固定版上运行 `integrations/windows-native/renderer.py` 的 apply 后执行 app 的 npm run build。隔离测试使用同版本 Linux Electron 临时副本，放入构建的 ui/dist 和修改的 src/main.mjs、src/native-view.mjs。需在 PATH 提供 Fluxbox、wish、xdotool、Playwright 和 Xvfb。
+- 执行 `bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/smoke.py /tmp/native-shots /path/to/isolated/dsbot --window-fixture`。在双 Xvfb 测试取消、重新选择、画面由红转蓝、结束后轨道关闭，另验麦克风拒绝时能打开并关闭语音界面。此测试没有 Windows 桌面、真实麦克风、模型或远程服务。
+- 在仓库根目录运行 `node --test integrations/windows-native/native-view.test.mjs integrations/windows-native/models.test.cjs` 和 `python -IB integrations/windows-native/native_test.py`。检查来源、手势、禁止声音与并发选择、窗口变更和权限隔离。

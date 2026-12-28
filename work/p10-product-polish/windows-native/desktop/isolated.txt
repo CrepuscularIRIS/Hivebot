@@ -1,0 +1,9 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS window picker cancel, live red to blue, stop ends video track
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off, no Linux desktop button

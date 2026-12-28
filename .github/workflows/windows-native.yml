@@ -18,6 +18,27 @@ on:
 permissions:
   contents: read
 jobs:
+  windows-driver:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check background delivery on a dedicated WinForms test window
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $probe = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/HivebotCuTest"
+          Copy-Item integrations/windows-native/driver-smoke.mjs,integrations/windows-native/window-fixture.ps1 $probe
+          Set-Location $probe
+          npm install --ignore-scripts --no-fund --no-audit --no-save '@trycua/cua-driver@0.28.0'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node driver-smoke.mjs
   native:
     runs-on: windows-latest
     timeout-minutes: 40
@@ -32,7 +53,9 @@ jobs:
       - name: Check installer, provider routing and isolation
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
-          node --test integrations/windows-native/models.test.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
         env:

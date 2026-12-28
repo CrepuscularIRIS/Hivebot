@@ -1,5 +1,7 @@
 # Hivebot 原生 Windows 桌面验证记录
 
+[本轮功能与证据](GOAL.md) · 以下为 #166 初始套件记录，历史 ZIP 摘要见 windows.txt。SHA256SUMS 校验当前分支文件。
+
 [安装、接回团队与回退](START-HERE.md) · [PR #166](https://github.com/CrepuscularIRIS/Hivebot/pull/166) · [工作流](../../../.github/workflows/windows-native.yml) · [文件校验](SHA256SUMS)
 
 2026-12-27（美国东部时间），在 [Windows Server 2025 x64 托管机](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52221730872/job/161489001007)上通过空团队原生桌面测试。测试提交为 `dec0c1e90a205989ba73d2a8984e5d30eb8939b5`。用时以[日志摘录](windows.txt)的 UTC 时间为准。ZIP 解压、构建和自检步骤为 27 分 52 秒，工具链已就绪。此前有[依赖安装超时](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52216451278)及[桌面连接失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52218539399)。本次延长 CI 时限，按上游方式准备 Electron 目录，调整启动工作目录和测试环境后通过。未单独确定哪一项解决了连接问题。

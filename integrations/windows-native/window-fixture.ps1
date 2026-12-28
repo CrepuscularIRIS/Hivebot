@@ -1,0 +1,23 @@
+# Dedicated synthetic window on an ephemeral Windows runner. Only this
+# process's handle is passed to the CUA probe. No desktop input injection.
+$ErrorActionPreference = 'Stop'
+if ($env:GITHUB_ACTIONS -ne 'true' -or $env:HIVE_TEST_ENVIRONMENT -ne 'github-hosted') { throw 'CI only' }
+Add-Type -AssemblyName System.Windows.Forms
+$form = [System.Windows.Forms.Form]::new()
+$form.Text = 'Hivebot driver fixture'
+$form.ClientSize = [Drawing.Size]::new(360,210)
+$button = [System.Windows.Forms.Button]::new()
+$button.Dock = 'Fill'
+$button.Text = 'Start'
+$button.Add_Click({
+    $button.Text = 'Verified'
+    [Console]::WriteLine('FIXTURE_CLICKED')
+    [Console]::Out.Flush()
+})
+$form.Controls.Add($button)
+$form.Add_Shown({
+    [Console]::WriteLine("FIXTURE_READY $PID $($form.Handle.ToInt64())")
+    [Console]::Out.Flush()
+})
+try { [Windows.Forms.Application]::Run($form) }
+finally { $form.Dispose() }

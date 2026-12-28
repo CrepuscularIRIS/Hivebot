@@ -1,4 +1,4 @@
-"""Windows x64 source installation. Only the renderer in a fresh checkout changes."""
+"""Windows x64 source installation. Patch a fresh checkout only."""
 from pathlib import Path
 import argparse
 import json

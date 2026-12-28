@@ -1,5 +1,7 @@
 # 将已有 DS Bot 团队接入 Hivebot 原生 Windows 桌面
 
+**本轮预览**　在「电脑」选择成员，点「进入电脑」。可以从右侧预览一个自选窗口，或点「操控权限」检查驱动与授权。预览不会将画面发送给 Bot。选择「语音通话」进入原生语音聊天。请看[验证范围](GOAL.md)。
+
 适用 Windows x64，原生 DS Bot 0.4.15 已配好团队和模型，想保留原来的数据并使用聊天、动态、电脑三栏。也可在空白预览里先看界面。无需 WSL、Ubuntu、Docker 或管理员权限。
 
 [下载原生安装套件](../../../downloads/Hivebot-Windows-Native.zip?raw=1) · [实测与限制](README.md) · [上游 Windows 支持说明](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/README.zh.md)
@@ -12,7 +14,7 @@
 
 原生包是联网构建套件。Windows Server 2025 上从解压安装到自检用了 **27 分 52 秒**，其中 npm 下载和安装依赖约 26 分钟。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。本次验证的 SHA256 为 `9a34c6858a66aaab134e1ef034167f68fa1ffebfe6458d57dbf93a9694e4abf1`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `b1a8d8f2e265ae7de9fc0384d77dd033d8cd407a39ea1c9f3c691db8f8b0d517`。
 
 ## 1　先安装并预览
 

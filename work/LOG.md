@@ -3934,3 +3934,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 ### 2026-12-28 · #168 · Windows 加载和操作分开验证
 [记录](p10-product-polish/windows-native/GOAL.md#屏幕选点与团队目录)。Windows Server 确认 I 和 D 载入 CU，Bot 点击缺少目标回执，保留失败。增加独立会话和可见目标复测。Linux 隔离回放检查团队目录设置与撤销、两个成员浏览器同时工作、屏幕局部标注和手动附图。
+
+2026-12-28 · Windows Native · PR #168 · 文档与会议
+- 使用原生团队写锁接入 Pages，限制本地桌面操作，DSH 的 save_page 沿用会话边界。恢复创建新版本，链接只在回环地址生效。会议复用此存储和原生听写入口，摘要仅摘录。
+- 双 Xvfb 合成团队创建、冲突、恢复、链接撤销、会议、实际 save_page 后人工修订通过，另有日期和摘录两项单测。[记录与限制](p10-product-polish/windows-native/GOAL.md)。没有实测音频。

@@ -56,7 +56,7 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
+          node --test integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
@@ -90,6 +90,9 @@ jobs:
       - name: Check native task board and group navigation
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/board_smoke.py native-shots
+      - name: Verify document revisions, chat editing, meeting calendar and local link revocation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/pages_smoke.py native-shots
       - name: Replay Hive Lab provisioning, Pstack tools, five local routes and group memory recovery
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots

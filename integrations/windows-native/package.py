@@ -15,6 +15,10 @@ inputs += ['integrations/windows/wish/dsbot/'+n for n in (
     'catalog/pstack.json','catalog/poteto.json','team.mjs','models.json','methods.json','team.json',
     'enable-flow.mjs','pstack-flow.mjs','host.mjs')]
 inputs += ['integrations/rakazo/wish/pstack-policy.mjs','integrations/windows/wish/examples/cordis.patch.example.yml']
+sys.path.insert(0,str(Path(__file__).resolve().parent))
+from pages import FILES
+inputs += ['integrations/rakazo/'+n for n in FILES]
+inputs += ['integrations/windows-native/'+n for n in ('pages.py','pages-ui-native.js','minutes.mjs')]
 files = {}
 for name in inputs:
     source = ROOT/name

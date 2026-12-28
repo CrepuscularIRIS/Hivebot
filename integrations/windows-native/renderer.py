@@ -80,3 +80,5 @@ import { ComposerPlus, ComposerVoice }"""),
            ("          h(ComposerPlus, { sessionId, inputActions, useRoster, useWork, actions })),",
             """          h(ComposerPlus, { sessionId, inputActions, useRoster, useWork, actions }),
           h(Point, {key:sessionId, disabled, addFiles, actions})),"""))
+    import pages
+    pages.frontend(client,change)

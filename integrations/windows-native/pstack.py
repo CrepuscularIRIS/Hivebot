@@ -15,6 +15,8 @@ def stage(app,node,change):
         raise ValueError('Unexpected DS Bot source path')
     import board
     board.backend(host,change)
+    import pages
+    pages.backend(host,change)
     bridge=app/'hive'
     bridge.mkdir()
     for name in (*ASSETS,'enable-flow.mjs','pstack-flow.mjs','host.mjs'):

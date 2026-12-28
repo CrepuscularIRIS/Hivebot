@@ -1,7 +1,7 @@
 import { SelectMenu } from './ui/controls.js'
 import { WorkingFolders } from './folder-menu.js'
 import { CallSwitch } from './native-calls.js'
-import { createElement as h, useState, useEffect, useRef } from 'react'
+import { createElement as h, useState, useEffect, useRef, useImperativeHandle } from 'react'
 import { language, t } from './i18n.js'
 import { MonitorIcon, ChevronRightIcon, WaveIcon } from './icons.js'
 import { currentPart } from './text.js'
@@ -23,23 +23,69 @@ export function MemberComputer({ roster, actions, bot:selected, choose }) {
       () => actions.openVoice(currentPart(selected)), { 'data-hive-open': 'voice' })))
 }
 
-function WindowPreview() {
+// Expand the member panel, so the same DS Bot controls and approvals remain
+// available. A preview never grants access, stops a Bot or hands control back.
+function WindowPreview({ panel, controller }) {
   const [phase, setPhase] = useState('idle')
+  const [expanded, setExpanded] = useState(false)
+  const [screenError, setScreenError] = useState(false)
   const stream = useRef(null)
   const generation = useRef(0)
   const video = useRef(null)
-  const stop = () => {
+  const toggle = useRef(null)
+  const leave = async target => {
+    if (!target || document.fullscreenElement !== target) return
+    try { await document.exitFullscreen() }
+    catch { if (document.fullscreenElement === target) setScreenError(true) }
+  }
+  const stop = (target = panel.current) => {
     generation.current++
     stream.current?.getTracks().forEach(track => track.stop())
     stream.current = null
     if (video.current) video.current.srcObject = null
     setPhase('idle')
+    setScreenError(false)
+    void leave(target)
   }
+  useImperativeHandle(controller, () => ({ stop: () => stop() }))
   useEffect(() => {
-    const changed = () => { if (document.hidden) stop() }
-    document.addEventListener('visibilitychange', changed)
-    return () => { document.removeEventListener('visibilitychange', changed); stop() }
+    const target = panel.current
+    const visibility = () => { if (document.hidden) stop(target) }
+    const resize = () => {
+      const full = document.fullscreenElement === target
+      if (full && (!stream.current || document.hidden)) { void leave(target); return }
+      setExpanded(full)
+      setScreenError(false)
+      if (full) toggle.current?.focus({ preventScroll: true })
+    }
+    const escape = e => {
+      if (e.key !== 'Escape' || e.isComposing || document.fullscreenElement !== target) return
+      e.stopPropagation()
+      e.preventDefault()
+      void leave(target)
+    }
+    document.addEventListener('visibilitychange', visibility)
+    document.addEventListener('fullscreenchange', resize)
+    window.addEventListener('keydown', escape, true)
+    return () => {
+      document.removeEventListener('visibilitychange', visibility)
+      document.removeEventListener('fullscreenchange', resize)
+      window.removeEventListener('keydown', escape, true)
+      stop(target)
+    }
   }, [])
+  async function expand() {
+    const target = panel.current
+    if (!target || !stream.current || phase !== 'live') return
+    if (document.fullscreenElement === target) return leave(target)
+    const id = generation.current
+    try {
+      await target.requestFullscreen()
+      if (id !== generation.current || document.hidden) await leave(target)
+    } catch {
+      if (id === generation.current) setScreenError(true)
+    }
+  }
   async function open() {
     const id = ++generation.current
     setPhase('pending')
@@ -50,7 +96,8 @@ function WindowPreview() {
         return
       }
       stream.current = selected
-      selected.getVideoTracks()[0].onended = () => { if (id === generation.current) stop() }
+      const track = selected.getVideoTracks()[0]
+      track.onended = () => { if (id === generation.current) stop() }
       video.current.srcObject = selected
       await video.current.play()
       if (id === generation.current) setPhase('live')
@@ -59,12 +106,13 @@ function WindowPreview() {
     }
   }
   return h('div', { className: 'hv-window', 'data-view': phase },
-    h('video', { ref: video, muted: true, playsInline: true, hidden: phase !== 'live', onDoubleClick: () => video.current.requestFullscreen?.() }),
+    h('video', { ref: video, muted: true, playsInline: true, hidden: phase !== 'live', onDoubleClick: expand }),
     phase === 'live' ? h('div', { className: 'hv-window-row' },
-      button(l('Full screen', '全屏'), () => video.current.requestFullscreen?.()),
-      button(l('Stop preview', '结束预览'), stop)) :
+      button(expanded ? l('Exit full screen', '退出全屏') : l('Full screen', '全屏'), expand, { ref: toggle }),
+      button(l('Stop preview', '结束预览'), () => stop())) :
       button(phase === 'pending' ? l('Choosing…', '选择中…') : l('Preview a window', '预览窗口'), open,
         { disabled: phase === 'pending', 'data-hive-preview': '' }),
+    screenError && h('small', { role: 'alert' }, l('Full screen unavailable. Try again or press Esc.', '全屏切换失败，请重试或按 Esc。')),
     h('small', { role: 'status' }, phase === 'cancelled' ? l('No window shared. Choose again to retry.', '未选择可用窗口，可重新选择。') :
       l('Local view only. This does not grant Bot access.', '仅在本机查看。预览不会授权 Bot。')))
 }
@@ -99,7 +147,7 @@ function Folders({bot,roster,actions}) {
 }
 
 // Match DS Bot Inbox routing. Open the original approval, never answer it here.
-function PendingAccess({bot,roster,actions,asks}) {
+function PendingAccess({bot,roster,actions,asks,stopPreview}) {
   const targets=new Map()
   for(const ask of asks) {
     const room=ask.roomId===undefined?null:roster.roomsById?.[ask.roomId]
@@ -108,6 +156,7 @@ function PendingAccess({bot,roster,actions,asks}) {
   }
   return [...targets].map(([id,name])=>button(
     l('Review in ','前往审批 · ')+name,()=>{
+      stopPreview()
       actions.closeOverlay()
       actions.openSession(id)
       if(id!==bot.id) actions.openApproval(id)
@@ -115,6 +164,13 @@ function PendingAccess({bot,roster,actions,asks}) {
 }
 
 export function NativePanel({ bot, roster, actions, children, useComputer }) {
+  const panel = useRef(null)
+  const preview = useRef(null)
+  const stopPreview = () => preview.current?.stop()
+  const settings = (...args) => {
+    stopPreview()
+    actions.openSettings(...args)
+  }
   const live=useComputer(map=>map)
   const entry=live.bots?.[bot.id]
   const asks=Object.values(live.asks??{}).filter(ask=>ask.botId===bot.id)
@@ -137,22 +193,23 @@ export function NativePanel({ bot, roster, actions, children, useComputer }) {
       })[provider]
   const level = bot.computer?.level ?? 'background'
   const labels = { off: 'Off', view: 'View only', background: 'Background', foreground: 'Foreground', full: 'Full access' }
-  return h('section', { className: 'hv-native-panel', 'data-hive-panel': bot.id },
+  return h('section', { ref: panel, className: 'hv-native-panel', 'data-hive-panel': bot.id },
     h('div', { className: 'hv-window-row' },
-      h('strong', null, bot.name, ' · Windows'),
-      button(l('Permissions', '操控权限'), () => actions.openSettings('computer'))),
+      h('strong', { title: bot.name }, bot.name, ' · Windows'),
+      button(l('Permissions', '操控权限'), () => settings('computer'))),
     h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' && !taken && !waiting },
       !on ? l('Computer use is off', '电脑操控已关闭') :
+      level === 'off' ? l('Computer access off for this Bot','此成员的电脑访问已关闭') :
       taken ? t('You have the computer') :
       asks.length ? l('Waiting for app approval','等待应用访问审批') :
       waiting ? t('Waiting for you') :
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
-    on && !taken && !roster.readOnly && asks.length>0 && h(PendingAccess,{bot,roster,actions,asks}),
+    on && !taken && !roster.readOnly && asks.length>0 && h(PendingAccess,{bot,roster,actions,asks,stopPreview}),
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     on && !ready && (disabledInEngine || provider==='occupied') &&
-      button(l('Engine plugins','引擎插件'),()=>actions.openSettings('plugins','dsh')),
-    h(WindowPreview, { key: bot.id }),
-    actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id)),
+      button(l('Engine plugins','引擎插件'),()=>settings('plugins','dsh')),
+    h(WindowPreview, { key: bot.id, panel, controller: preview }),
+    actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id), { 'data-hive-browser': '' }),
     h(Folders,{bot,roster,actions}),
     on ? children : null)
 }

@@ -5,7 +5,7 @@
 ## 一次审批发生在哪里
 
 1. 在群里要求 Lead 把界面复验交给 Desktop。可在群顶部看到等待审批。切到「电脑」，选择 Desktop，再点「进入电脑」。
-2. [成员电脑页](crew-member.png)会显示等待应用审批和请求所在群。选择「前往审批 · Hive Lab」后回到[原生审批卡](crew-consent.png)。此时测试模型还没有收到窗口图。拒绝或仅本次均由用户决定。
+2. [成员电脑页](crew-member.png)会显示等待应用审批和请求所在群。选择「前往审批 · Hive Lab」后回到[原生审批卡](crew-consent.png)。此时测试模型还没有收到窗口图。拒绝或会话授权均由用户决定。历史截图中的 This time 在[新版](../fullscreen/README.md)标为 This conversation。
 3. [审批后的群聊](crew-reply.png)保留原始派工记录。演示的服务回答由脚本生成。检查测试日志里的派工回执、模型收到的图像、目标程序收到的操作，不能仅看聊天内容判定操控成功。
 
 ## Windows 实测

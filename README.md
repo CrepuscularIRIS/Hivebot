@@ -24,7 +24,9 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
 
-**群里派给 Desktop**　Hive Lab 群内派出的电脑任务，在群聊顶部审批。也可以从「电脑 → Desktop → 进入电脑」返回原群核对请求。跳转不会授权。[派工与仅本次批准](work/p10-product-polish/windows-native/START-HERE.md#在群里派给-desktop)
+**全屏接管**　选「电脑 → 成员 → 进入电脑 → 预览窗口」。双击放大后可直接接管和交还。应用审批的「本次会话」允许重复访问同一应用。结束预览只关闭画面，停止成员任务才会同时清除该成员的临时允许。[查看权限范围和操作区别](work/p10-product-polish/windows-native/START-HERE.md#全屏预览和接管)
+
+**群里派给 Desktop**　Hive Lab 群内派出的电脑任务，在群聊顶部审批。也可以从「电脑 → Desktop → 进入电脑」返回原群核对请求。跳转不会授权。[派工与会话授权](work/p10-product-polish/windows-native/START-HERE.md#在群里派给-desktop)
 
 **原生插件市场**　按 **I** 构建后，在「设置 → 插件 → 插件市场」离线预览并安装。到「已安装」选成员，再进入原生权限页逐项授权。[离线试用、撤权与更新](work/p10-product-polish/windows-native/START-HERE.md#插件市场与成员权限)。实验版 CU 随 **I** 配套安装。
 

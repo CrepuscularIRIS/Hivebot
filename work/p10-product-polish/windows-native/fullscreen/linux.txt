@@ -1,0 +1,75 @@
+Linux x64, synthetic loopback model, DS Bot 0.4.15, DSH 0.2.2-rc.5
+PASS native kit 90 files SHA256 34cbd6dd651c1bc8b16135d95650dd7b6a6207684f13e5b023bd9cb640455e20
+Ran 8 tests in 0.015s
+OK
+Node unit tests
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 191.109612
+Patched DS Bot isolated suite
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.262627ms) # SKIP
+✔ cua-driver consent: first call asks, This time lasts the session, Deny refuses it (34.418946ms)
+✔ a revoke clears the Bot’s session decisions for the app in every Session (31.716418ms)
+ℹ tests 1003
+ℹ suites 0
+ℹ pass 1002
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 26892.685453
+Electron (smoke), small=1024x768, others=1320x860
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS full member preview red to blue, no control while disabled, Escape retained the stream
+PASS window picker cancel, live red to blue, stop ends video track
+PASS isolated desktop defaults to Private, guest not started
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off and independent of optional guests
+Electron (control_smoke), small=1024x768, others=1320x860
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS no window access during takeover
+PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+Electron (small), small=1024x768, others=1320x860
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS no window access during takeover
+PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+Electron (crew), small=1024x768, others=1320x860
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Desktop completed the group task and no active approval remained

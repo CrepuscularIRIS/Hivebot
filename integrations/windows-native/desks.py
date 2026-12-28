@@ -21,7 +21,27 @@ export function install(rt) {
         case 'reply-pages': {"""),
            ('      library?.dispose()', '''      rt.hiveDesks?.dispose()
       library?.dispose()'''))
+    # 0.4.15 stores "once" for the entire conversation. Drop only these
+    # temporary allows on explicit stop/off, using DS Bot's own invalidation
+    # points. A takeover is reversible and does not end the session.
     change(host/'computer/index.js',
+           ('  const sessionDecisions = new Map()', """  const sessionDecisions = new Map()
+  const forgetSessionAllows = botId => {
+    for (const [key, decisions] of sessionDecisions) {
+      if (botId !== undefined && !key.startsWith(botId + ':')) continue
+      for (const [app, decision] of decisions) {
+        if (decision === 'once') decisions.delete(app)
+      }
+    }
+  }"""),
+           ('  const invalidateGlobalEnabled = () => {\n    globalOffEpoch += 1',
+            '  const invalidateGlobalEnabled = () => {\n    globalOffEpoch += 1\n    forgetSessionAllows()'),
+           ('  function revokeSeat(message) {\n    globalOffEpoch += 1',
+            '  function revokeSeat(message) {\n    globalOffEpoch += 1\n    forgetSessionAllows()'),
+           ('    botOffEpochs.set(botEpochKey(botId), ++revokeEpochSeq)',
+            '    botOffEpochs.set(botEpochKey(botId), ++revokeEpochSeq)\n    forgetSessionAllows(botId)'),
+           ('  const cancelBotComputer = (botId) => {\n    markRevokeEpoch(botId)',
+            '  const cancelBotComputer = (botId) => {\n    markRevokeEpoch(botId)\n    forgetSessionAllows(botId)'),
            ('    normalizeCuaExecutionArguments(exec)\n    const call = classify(exec.name, exec.arguments)',
             """    if(rt.hiveDesks?.has(bot.id))return {kind:'deny',reason:'This Bot is assigned an isolated desktop. Use hive_desktop. No host fallback.'}
     normalizeCuaExecutionArguments(exec)

@@ -9,7 +9,7 @@
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
-| P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)通过，菜单选择由测试代按 |
+| P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)与[全屏接管](fullscreen/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
@@ -40,6 +40,8 @@
 
 ## 成员电脑
 
+- [全屏、暂停和撤权](fullscreen/README.md)。预览和驱动权限分开。原生版「本次会话」沿用上游 once 的会话范围。停成员任务或关闭成员及全局访问会重置相应的临时允许。
+
 - [打开面板](desktop/member.png) · [测试窗口](desktop/window.png) · [回放日志](desktop/isolated.txt)
 - 在固定版上运行 `integrations/windows-native/renderer.py` 的 apply 后执行 app 的 npm run build。隔离测试使用同版本 Linux Electron 临时副本，放入构建的 ui/dist 和修改的 src/main.mjs、src/native-view.mjs。需在 PATH 提供 Fluxbox、wish、xdotool、Playwright 和 Xvfb。
 - 执行 `bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/smoke.py /tmp/native-shots /path/to/isolated/dsbot --window-fixture`。在双 Xvfb 测试取消、重新选择、画面由红转蓝、结束后轨道关闭，另验麦克风拒绝时能打开并关闭语音界面。此测试没有 Windows 桌面、真实麦克风、模型或远程服务。
@@ -63,7 +65,7 @@ Windows 仅在一次性 GitHub 托管机安装 ZIP 后自动执行同一用例�
 
 ## 主动来电和审批
 
-[Windows 审批卡](calls/windows-denial.png) · [接管状态](calls/windows-takeover.png) · [点击与撤权回执](calls/bot-receipt.txt)。5efc15438 在启动 Electron 与测试窗口前将测试进程自身的权限限定为普通完整性。Chief 被拒后没有图像和操作。Desktop 获准仅本次后，WinForms 确认收到点击。人工接管及关闭总开关后再次请求窗口均被拦截。审批卡里的 powershell.exe 是 CI 临时 WinForms 目标，接收者请只选自己打开的空白记事本。此轮独立 C 入口仍失败，后续改用 Win32 测试窗。
+[Windows 审批卡](calls/windows-denial.png) · [接管状态](calls/windows-takeover.png) · [点击与撤权回执](calls/bot-receipt.txt)。5efc15438 在启动 Electron 与测试窗口前将测试进程自身的权限限定为普通完整性。Chief 被拒后没有图像和操作。Desktop 获旧版「仅本次」会话授权后，WinForms 确认收到点击。人工接管及关闭总开关后再次请求窗口均被拦截。审批卡里的 powershell.exe 是 CI 临时 WinForms 目标，接收者请只选自己打开的空白记事本。此轮独立 C 入口仍失败，后续改用 Win32 测试窗。
 
 - [来电](calls/incoming.png) · [拒绝前](calls/denial.png) · [人工接管](calls/takeover.png)。在上述隔离桌面将 smoke.py 换为 team_smoke.py 或 control_smoke.py，去掉 --window-fixture。临时团队、脚本模型、实际 DS Bot 和 DSH。前者检验两次 ask_user、拒接后保留问题、接听进入语音、挂断和记录。后者验证 Chief 被拒后无图、另一成员获单次授权后取图、接管、交还、关闭，不在 Linux 测试点击。
 - [Windows 驱动对照](calls/win32.txt)使用托管机自建 WinForms 和套件自建 Win32 两种窗口，分别确认目标接收点击。单独的驱动探针没有经过模型和授权界面。两种回放均未测试 Windows 11 用户机。
@@ -83,7 +85,7 @@ Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复�
 ## 屏幕选点与团队目录
 
 - [共享目录](activity/shared.png) · [选择局部](activity/point.png) · [未发送草稿](activity/draft.png) · [隔离回放](activity/desktop-replay.txt)。在成员电脑的测试环境执行 workspace_smoke.py 和 point_smoke.py，不加 --window-fixture。分组试验在两个独立原生浏览器对同一 loopback 源持续读写 localStorage，检查每个页面只读回自己的标记。此项不代表 Windows 登录会话或系统剪贴板隔离。显示器选择另用 point.test.mjs 模拟缩放、负偏移、拔出与不明确的屏幕 ID。
-- [Windows 托管机 b8221abf9](calls/windows-host.txt)。安装与 Doctor 在真实 Windows 加载实验插件和原生工具目录。私聊拒接、接听、结束以及拒绝访问的分支通过。单次批准后确实取到截图，点击未在五秒内得到目标回执，整项失败。另在隔离 Xvfb 追加 --x11-delivery，出现 SDK 报告点击成功但 Tk 测试窗无回执。不要自动重试点击。需进一步区分坐标、窗口遮挡、会话或提供程序拒绝。
+- [Windows 托管机 b8221abf9](calls/windows-host.txt)。安装与 Doctor 在真实 Windows 加载实验插件和原生工具目录。私聊拒接、接听、结束以及拒绝访问的分支通过。会话授权后确实取到截图，点击未在五秒内得到目标回执，整项失败。另在隔离 Xvfb 追加 --x11-delivery，出现 SDK 报告点击成功但 Tk 测试窗无回执。不要自动重试点击。需进一步区分坐标、窗口遮挡、会话或提供程序拒绝。
 
 ## 文档和会议
 

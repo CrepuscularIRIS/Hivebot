@@ -2,7 +2,9 @@
 
 [Windows 11 交叉验收核对单](WIN11-CHECK.md) · [PR #168](https://github.com/CrepuscularIRIS/Hivebot/pull/168)
 
-[可选独立桌面与 V 自检](ISOLATED.md) · [本轮功能与证据](GOAL.md) · [从 68 文件的套件安装到真实点击](calls/full-kit.txt)。f2feb1e92 在 Windows Server 2025 托管机从 ZIP 安装、自检、单独测试、Bot 单次批准和撤权测试均通过。Windows 11 及真实模型仍需验收。
+[可选独立桌面与 V 自检](ISOLATED.md) · [本轮功能与证据](GOAL.md) · [从 68 文件的套件安装到真实点击](calls/full-kit.txt)。f2feb1e92 在 Windows Server 2025 托管机从 ZIP 安装、自检、单独测试、Bot 会话批准和撤权测试均通过。Windows 11 及真实模型仍需验收。
+
+[全屏接管和会话权限](fullscreen/README.md) · [本机语音与 Windows 回放](speech/README.md)
 
 ## #166 初始套件记录
 

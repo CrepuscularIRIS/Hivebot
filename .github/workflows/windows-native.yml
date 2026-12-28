@@ -101,7 +101,7 @@ jobs:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
-      - name: Route Pstack group work to Desktop through a one-time approval and verify a Win32 click
+      - name: Route Pstack group work to Desktop through a conversation approval and verify a Win32 click
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}

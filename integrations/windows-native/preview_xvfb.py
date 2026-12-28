@@ -45,11 +45,26 @@ def check(page,panel,output):
            return c.getImageData(0,0,1,1).data[channel] > 200
         }"""
         page.wait_for_function(pixel,arg=0,timeout=3500)
+        panel.get_by_text('Full screen',exact=True).click()
+        expect(panel.get_by_text('Exit full screen',exact=True)).to_be_visible()
+        assert panel.evaluate('n=>document.fullscreenElement===n')
+        expect(panel.locator('.bt-cview-actions')).to_have_count(0)
+        expect(panel.locator('.hv-seat-entry')).not_to_be_visible()
         send('. configure -bg blue; update')
         page.wait_for_function(pixel,arg=2,timeout=3500)
+        page.wait_for_timeout(400)
+        page.screenshot(path=output/'window-expanded.png')
+        key('Escape')
+        expect(panel.get_by_text('Full screen',exact=True)).to_be_visible()
+        assert page.evaluate('document.fullscreenElement===null')
+        expect(panel.locator('.hv-window')).to_have_attribute('data-view','live')
         page.screenshot(path=output/'window.png')
+        print('PASS full member preview red to blue, no control while disabled, Escape retained the stream',flush=True)
         page.evaluate("window.previewTrack = document.querySelector('.hv-window video').srcObject.getVideoTracks()[0]")
+        panel.locator('video').dblclick()
+        expect(panel.get_by_text('Exit full screen',exact=True)).to_be_visible()
         panel.get_by_text('Stop preview',exact=True).click()
+        expect(page.locator(':fullscreen')).to_have_count(0)
         assert page.evaluate('window.previewTrack.readyState')=='ended'
         print('PASS window picker cancel, live red to blue, stop ends video track',flush=True)
     finally:

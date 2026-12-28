@@ -11,6 +11,40 @@ from playwright.sync_api import expect
 sys.path.insert(0,str(Path(__file__).parent))
 from team_smoke import Team, execute, api
 
+def inject_preview(p):
+    # A fixed canvas keeps the runner's desktop out of the recording.
+    # The independent native-media job checks actual single-window capture.
+    # The Bot and the original DS Bot takeover/handback path are not mocked.
+    p.evaluate("""() => {
+      navigator.mediaDevices.getDisplayMedia=async options=>{
+        if(options.audio!==false)throw Error('unexpected audio request')
+        const canvas=document.createElement('canvas')
+        canvas.width=840
+        canvas.height=455
+        const ctx=canvas.getContext('2d')
+        const media=canvas.captureStream(10)
+        const track=window.feedTrack=media.getVideoTracks()[0]
+        let frame=0
+        const paint=()=>{
+          if(track.readyState==='ended')return
+          ctx.fillStyle='#19293e'
+          ctx.fillRect(0,0,840,455)
+          ctx.fillStyle='#b6c6dd'
+          ctx.font='20px sans-serif'
+          ctx.fillText('Hivebot  /  Synthetic preview',50,65)
+          ctx.fillStyle='white'
+          ctx.font='40px sans-serif'
+          ctx.fillText('Desktop',50,216)
+          ctx.fillStyle='#81c6b0'
+          ctx.fillRect(50,263,740,2)
+          ctx.fillText('Frame '+(++frame),50,333)
+          setTimeout(paint,100)
+        }
+        paint()
+        return media
+      }
+    }""")
+
 class Control(Team):
     def __init__(self,target,child,events):
         self.target=target
@@ -127,8 +161,10 @@ class Control(Team):
         assert state()['computer']['bots'][desktop]['level']=='background'
         do_click=sys.platform=='win32' or '--x11-delivery' in sys.argv
         send('Inspect the authorized fixture.',*(['click'] if do_click else []))
-        once=p.get_by_text('This time',exact=True).first
+        once=p.get_by_text('This conversation',exact=True).first
         expect(once).to_be_visible(timeout=18000)
+        assert 'bt-q-submit' in once.get_attribute('class').split()
+        assert 'bt-q-btn' in p.get_by_text('Always',exact=True).first.get_attribute('class').split()
         once.click()
         wait()
         assert self.seen_images
@@ -144,18 +180,100 @@ class Control(Team):
         p.locator('[data-hive-open=computer]').click()
         panel=p.locator('[data-hive-panel]')
         expect(panel).to_have_attribute('data-hive-panel',desktop)
+        inject_preview(p)
+        window=panel.locator('.hv-window')
+        window.locator('[data-hive-preview]').click()
+        expand=window.get_by_text('Full screen',exact=True)
+        collapse=window.get_by_text('Exit full screen',exact=True)
+        expand.click()
+        expect(collapse).to_be_visible()
+        assert panel.evaluate('n=>document.fullscreenElement===n')
+        expect(panel.locator('.bt-cview-shot')).not_to_be_visible()
+        expect(panel.locator('.bt-cview-actions')).to_have_count(1)
+        assert p.evaluate("feedTrack.readyState==='live'")
+        stop_bot=panel.get_by_text('Stop Bot tasks',exact=True)
+        expect(stop_bot).to_have_attribute('data-hive-stop-bot',desktop)
         take=panel.get_by_text('Take over the computer',exact=True)
         take.click()
         back=panel.get_by_text('Hand back',exact=True)
         expect(back).to_be_visible()
         expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','false')
         expect(panel.locator('span.hv-provider')).to_have_text('You have the computer')
+        assert panel.evaluate('n=>document.fullscreenElement===n')
+        p.wait_for_timeout(360)
+        assert panel.evaluate('n=>n.scrollHeight<=n.clientHeight+2'),panel.evaluate('n=>[n.scrollHeight,n.clientHeight]')
+        p.screenshot(path=output/'preview-taken.png')
+        collapse.click()
+        expect(expand).to_be_visible()
+        expect(back).to_be_visible()
+        assert p.evaluate("feedTrack.readyState==='live' && !document.fullscreenElement")
         p.screenshot(path=output/'takeover.png')
         blocked('takeover')
+        expand.click()
+        expect(collapse).to_be_visible()
         back.click()
         expect(take).to_be_visible()
         expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','true')
+        assert panel.evaluate('n=>document.fullscreenElement===n')
+        p.screenshot(path=output/'preview-returned.png')
+        window.get_by_text('Stop preview',exact=True).click()
+        expect(window).to_have_attribute('data-view','idle')
+        expect(window.locator('[data-hive-preview]')).to_be_visible()
+        expect(p.locator(':fullscreen')).to_have_count(0)
+        assert p.evaluate("feedTrack.readyState==='ended'")
+        expect(take).to_be_visible()
+        assert state()['computer']['enabled']
+        print('PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission',flush=True)
+        self.probe=''
+        before=self.seen_images
+        send('Check the same application after handback.')
+        wait()
+        assert self.seen_images>before
+        print('PASS This conversation still applies after temporary takeover and handback',flush=True)
+        def reapprove(reason):
+            before=self.seen_images
+            send('Read the test window after '+reason+'.')
+            expect(once).to_be_visible(timeout=18000)
+            assert self.seen_images==before and self.events.empty()
+            once.click()
+            wait()
+            assert self.seen_images>before
+            assert not state()['computer']['bots'][desktop].get('apps')
+            print('PASS new app approval required after '+reason, flush=True)
+
+        api(p,'computer-set-level',botId=desktop,level='off')
+        expect(panel.locator('span.hv-provider')).to_have_text('Computer access off for this Bot')
+        api(p,'computer-set-level',botId=desktop,level='background')
+        expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','true')
+        reapprove('member off and on')
+        api(p,'computer-set-enabled',enabled=False)
+        expect(btn).to_contain_text('Off')
+        api(p,'computer-set-enabled',enabled=True)
+        expect(btn).to_contain_text('Ready',timeout=18000)
+        reapprove('global off and on')
+
+        def stopped(response):
+            return response.url.endswith('/api/bot') and response.request.method=='POST' and response.request.post_data_json.get('endpoint')=='computer-stop'
+        with p.expect_response(stopped) as response:
+            stop_bot.click()
+        assert response.value.json()['ok']
+        before=self.seen_images
+        send('Stop this read before approval.')
+        expect(panel.locator('[data-hive-review]')).to_be_visible(timeout=18000)
+        window.locator('[data-hive-preview]').click()
+        expand.click()
+        expect(collapse).to_be_visible()
+        stop_bot.click()
+        expect(panel.locator('[data-hive-review]')).to_have_count(0)
+        expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','true')
+        expect(p.locator('.bt-typing').first).not_to_be_visible(timeout=12000)
+        assert p.evaluate("feedTrack.readyState==='live' && !!document.fullscreenElement")
+        assert before==self.seen_images and self.events.empty()
+        print('PASS stop selected Bot cancelled pending approval, no image or click, preview retained',flush=True)
         panel.get_by_text('Permissions',exact=True).click()
+        expect(p.locator(':fullscreen')).to_have_count(0)
+        assert p.evaluate("feedTrack.readyState==='ended'")
+        print('PASS opening Permissions from full screen released the stream',flush=True)
         toggle.click()
         expect(btn).to_contain_text('Off')
         assert not state()['computer']['enabled']

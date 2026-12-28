@@ -109,6 +109,23 @@ import { app, desktopCapturer, BrowserWindow,"""),
         if (rect.top >= pane.top && rect.bottom <= pane.bottom) return onResize()
       }
       if (!menu.current?.contains(event.target)) close()"""))
+    # Keep the original application decision and make its scope visible.
+    change(client / 'approval-card.js',
+           ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("key: 'once', label: t('This time'), variant: 'secondary'",
+            """key: 'once', label: !globalThis.dsBotApp ? t('This time') : language().startsWith('zh') ? '本次会话' : language().startsWith('en') ? 'This conversation' : t('This time'),
+        title: language().startsWith('zh') ? '允许此成员在本次会话中重复访问该应用' : 'Allow repeated access to this app by this Bot in this conversation',
+        variant: globalThis.dsBotApp ? 'primary' : 'secondary'"""),
+           ("key: 'always', label: t('Always'), variant: 'primary'",
+            "key: 'always', label: t('Always'), variant: globalThis.dsBotApp ? 'secondary' : 'primary'"))
+    # DS Bot's member stop cancels this Bot's direct and group work. Distinguish
+    # it from closing a local video feed without changing the stop handler.
+    change(client / 'computer.js',
+           ("onClick: () => void actions.computerStop(bot.id) }, t('Stop'))",
+            """'data-hive-stop-bot': bot.id,
+        title: language().startsWith('zh') ? '停止此成员的私聊和群聊任务，清除该成员的临时允许' : 'Stop this Bot’s direct and group work and clear its temporary access',
+        onClick: () => void actions.computerStop(bot.id) },
+        !globalThis.dsBotApp ? t('Stop') : language().startsWith('zh') ? '停止成员任务' : language().startsWith('en') ? 'Stop Bot tasks' : t('Stop'))"""))
     # Make the Computer tab discoverable even before activation. Preview is
     # local to the operator. Only the upstream component can issue Bot actions.
     change(client / 'details-drawer.js',

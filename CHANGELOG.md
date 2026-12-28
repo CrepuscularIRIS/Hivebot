@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [成员电脑全屏操作](work/p10-product-polish/windows-native/fullscreen/README.md)保留接管、交还、停止任务和审批入口。原生版把应用审批「仅本次」改为「本次会话」，突出临时授权。停止成员任务、关闭成员权限或全局操控会清除相应临时允许。保留拒绝和长期授权。
+
 - [本机语音试说](work/p10-product-polish/windows-native/speech/README.md)接入 DS Bot 的 DSH SenseVoice。可在开麦前准备模型，选择语言、取消下载并重试。试说只在当前面板显示。回归覆盖来电答复、会议听写与重启。
 
 - [群内 Computer Use 审批](work/p10-product-polish/windows-native/crew/README.md)可从成员电脑返回原会话。等待审批或人工接管时停止显示绿色就绪。成员、文件夹和桌面共享改用原生菜单，修复打开群聊后同一团队重复出现的问题。

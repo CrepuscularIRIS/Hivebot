@@ -1,0 +1,11 @@
+2026-12-28T23:12:05.6339559Z Microsoft Windows Server 2025
+2026-12-28T23:12:42.7818811Z PASS native kit 90 files SHA256 dd4ba806f230931131095355fac26753b1fee0a844fa53f206572ddd76f16d36
+2026-12-28T23:33:33.1118847Z PASS empty profile, DSH download cancelled, retried, closed and reopened while preparing
+2026-12-28T23:33:33.4224734Z PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+2026-12-28T23:33:34.2152081Z PASS applied English to this team and exposed system microphone denial
+2026-12-28T23:33:35.6867087Z PASS stale language stopped capture before opening or submitting
+2026-12-28T23:33:40.4584227Z PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+2026-12-28T23:33:46.9089078Z PASS local incoming draft before submission: Hello, can you hear me.
+2026-12-28T23:33:48.2770461Z PASS one answer to original question, loopback chat and simulated speaker, hung up
+2026-12-28T23:33:53.2540180Z PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+2026-12-28T23:34:04.3554034Z PASS persisted language, cached recognizer and saved minutes after restart, consent off

@@ -12,9 +12,9 @@
 | [Install-Hivebot.cmd](../windows-local/START-HERE.md) | WSL2 桌面，DSH 0.3.0-rc.5，提供独立 Linux Hive Desk 及 Local 4 的派工增强 |
 | 已安装的 DS Bot.exe | 原版桌面和原生功能。原版快捷方式不会变成三栏界面 |
 
-原生包是联网构建套件。[本版在 Windows Server 2025 上](calls/full-kit.txt)从解压安装到自检用了 **19 分 56 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
+原生包是联网构建套件。[上一版在 Windows Server 2025 上](calls/full-kit.txt)从解压安装到自检用了 **19 分 56 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `23c25607cdd49567afeb005cc5de66e4215b49b6b8831189413e071907094174`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `747372bb1ddbe9794c8280b2c2594b4cd1805b7859506db2de31293993ddbfc5`。
 
 ## 1　先安装并预览
 
@@ -97,6 +97,10 @@
 | D 通过但应用未就绪 | 确认由本套件的 S 启动，在操控权限页点重试，查看错误信息。Ready 后仍无动作时，核对模型工具支持、成员权限、接管状态、拒绝记录与目标应用。不要将 Chief 放宽为全权限。 |
 
 [驱动与审批测试证据](GOAL.md#主动来电和审批) · [DS Bot 挂载逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)
+
+### 可选的多成员独立桌面
+
+Windows 原生 CU 仍使用 C。希望两位成员在不同屏幕同时操作时，另按[独立桌面教程](ISOLATED.md)准备 WSL2 Ubuntu-24.04，按 **V** 测试两块临时离线桌面，再进入「电脑 → 成员 → 进入电脑 → 独立桌面」。默认私有。共享团队工作文件时，每名成员仍使用自己的屏幕和剪贴板。原生 CU 不依赖此项。
 
 ## 4　排查及回退
 

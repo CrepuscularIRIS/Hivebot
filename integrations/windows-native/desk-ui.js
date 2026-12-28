@@ -1,0 +1,116 @@
+import {createElement as h,useEffect,useRef,useState} from 'react'
+import {Dialog} from './ui/dialog.js'
+import {language} from './i18n.js'
+
+const l=(en,zh)=>language().startsWith('zh')?zh:en
+const button=(label,fn,disabled=false,primary=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm',
+  onClick:fn,disabled,'data-primary':primary||undefined},label)
+const row=(...items)=>h('div',{className:'hv-seat-row'},...items)
+const message=code=>({
+  stopped:l('The desktop stopped.','桌面已停止。'),
+  expired:l('Control or approval expired. Check the screen.','接管或审批已到期，请核对画面。'),
+  unavailable:l('Use a local chat with an active member.','请选择本地会话中的有效成员。'),
+  busy:l('Desktop busy. Finish outstanding actions first.','桌面忙，请先完成当前操作。'),
+  offline:l('Check Ubuntu-24.04 on WSL2 and the guest dependencies in START-HERE. Windows control is separate.',
+    '请按安装指南检查 WSL2 的 Ubuntu-24.04 和桌面依赖。Windows 原生操控可单独使用。'),
+})[code]||l('Could not reach the desktop. Check the current state before retrying.','无法连接桌面。请先检查当前状态，避免重复操作。')
+
+export function DeskButton({bot,roster,actions}){
+  const [open,show]=useState(false)
+  const [info,set]=useState({})
+  const [scope,select]=useState('')
+  const [error,warn]=useState('')
+  const [busy,pending]=useState(false)
+  const [stop,confirm]=useState(false)
+  const [text,edit]=useState('')
+  const active=useRef(false)
+  const order=useRef(0)
+  const current=useRef()
+  const groups=Object.values(roster.roomsById??{}).filter(r=>!r.hiveArchive&&r.members?.includes(bot.id))
+  const room=groups.find(r=>r.id===info.groupId)
+  const title=info.groupId?(room?.name??l('Team','团队')):l('Private','私有')
+  const call=(op,extra={})=>actions.desktopSeat({botId:bot.id,seat:current.current,op,...extra})
+  function update(result){
+    current.current=result.seat
+    set(old=>({...result,png:result.png??(old.seat===result.seat?old.png:null)}))
+  }
+  useEffect(()=>{
+    let gone=false,timer
+    async function tick(){
+      if(!active.current&&!document.hidden){
+        const n=order.current
+        try{
+          const result=await call(open&&current.current?'frame':'status')
+          if(!gone&&n===order.current){
+            if(result.error&&result.error!=='busy')warn(message(result.error))
+            if(!result.error||result.error==='stopped')update(result)
+          }
+        }catch{if(!gone&&open)warn(message())}
+      }
+      if(!gone)timer=setTimeout(tick,open&&current.current?300:2500)
+    }
+    tick()
+    const release=()=>{if(current.current)void call('release').catch(()=>{})}
+    const hide=()=>{if(document.hidden)release()}
+    document.addEventListener('visibilitychange',hide)
+    return ()=>{
+      gone=true;clearTimeout(timer)
+      document.removeEventListener('visibilitychange',hide)
+      if(open)release()
+    }
+  },[open,bot.id])
+  async function send(op,extra){
+    if(active.current)return
+    active.current=true;order.current++;pending(true);warn('')
+    try{
+      const result=await call(op,extra)
+      if(result.error)warn(message(result.error))
+      if(!result.error||result.error==='stopped')update(result)
+      if(op==='text'&&result.ok)edit('')
+    }catch{warn(message())}
+    finally{active.current=false;pending(false)}
+  }
+  const ask=info.waiting
+  const key=k=>button(k,()=>send('key',{key:k}),busy)
+  const close=()=>{show(false);edit('');warn('');confirm(false)}
+  function click(e){
+    if(!info.held)return
+    const box=e.currentTarget.getBoundingClientRect()
+    send('click',{x:Math.floor(960*(e.clientX-box.left)/box.width),y:Math.floor(600*(e.clientY-box.top)/box.height)})
+  }
+  return h('div',{className:'hv-seat-entry'},
+    button(ask?l('Review desktop request','审批桌面请求'):info.seat?l('View isolated desktop','查看独立桌面'):l('Isolated desktop','独立桌面'),
+      ()=>show(true),false,!!ask),
+    open&&h(Dialog,{variant:'modal',portal:true,focusTrap:true,onClose:close,title:bot.name+' · '+l('Isolated desktop','独立桌面'),
+      width:info.seat?'min(1020px,95vw)':'min(480px,94vw)'},
+      h('section',{className:'hv-seat'},
+        !info.seat?h('div',null,
+          h('p',null,l('Optional offline Linux desktop on WSL2. Separate screen, clipboard, terminal and browser. No Windows files.','可选的 WSL2 离线 Linux 桌面。画面、剪贴板、终端和浏览器独立，无法访问 Windows 文件。')),
+          h('select',{className:'bt-input','aria-label':l('Desktop sharing','桌面共享'),value:scope,onChange:e=>select(e.target.value)},
+            h('option',{value:''},l('Private · this direct chat','私有 · 当前成员私聊')),
+            groups.map(g=>h('option',{key:g.id,value:g.id},l('Team · ','团队 · ')+g.name))),
+          h('p',null,scope?l('Members assigned to this group share /work. Changes are visible to them.','同群分配的成员共享 /work，改动对他们可见。'):
+            l('Only this member’s direct chat can request access.','仅此成员的私聊可请求操作。')),
+          button(busy?l('Starting…','启动中…'):l('Start desktop','启动桌面'),()=>send('start',{groupId:scope||null}),busy,true)):
+          h('div',null,
+            row(h('strong',null,title),h('small',null,'Linux · ',l('Offline','离线'),' · 960 × 600'),
+              button(info.held?l('Hand back','交还'):l('Take over','接管'),()=>send(info.held?'release':'take'),busy||!info.ready),
+              button(l('Stop desktop','停止桌面'),()=>confirm(true),busy)),
+            stop&&row(l('Unsaved work will be lost. Saved files stay.','未保存的工作会丢失，已保存的文件会保留。'),
+              button(l('Cancel','取消'),()=>confirm(false)),
+              button(l('Stop now','确认停止'),()=>{confirm(false);edit('');send('stop')},busy)),
+            info.png?h('img',{className:'hv-seat-view',alt:l('Live desktop','实时桌面'),src:'data:image/png;base64,'+info.png,
+              draggable:false,'data-held':info.held,onClick:click}):h('p',null,l('Connecting…','连接中…')),
+            ask&&!info.held&&h('section',{className:'hv-seat-ask'},
+              h('strong',null,bot.name+' · '+(ask.op==='frame'?l('Send a screenshot to the model?','发送桌面截图给模型？'):
+                l('Allow this input?','允许这次输入？'))),
+              ask.op!=='frame'&&h('code',null,JSON.stringify({...ask,id:undefined})),
+              row(button(l('Deny','拒绝'),()=>send('answer',{requestId:ask.id,approve:false}),busy),
+                button(l('Allow once','仅此一次'),()=>send('answer',{requestId:ask.id,approve:true}),busy,true))),
+            info.held?row(h('input',{className:'bt-input',value:text,maxLength:512,'aria-label':l('Desktop text','桌面文字'),
+              onChange:e=>edit(e.target.value)}),button(l('Type','输入'),()=>send('text',{text}),busy||!text),
+              key('Return'),key('Tab'),key('BackSpace'),key('Escape')):
+              h('small',null,l('Only hive_desktop can request actions here. Approve each request separately. Idle desktops stop after 10 min.',
+                '请让成员调用 hive_desktop，逐次审批截图或输入。后台闲置 10 分钟后自动停止。'))),
+        error&&h('p',{role:'alert'},error))))
+}

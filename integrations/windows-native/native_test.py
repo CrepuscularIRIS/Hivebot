@@ -118,6 +118,22 @@ class Native(TestCase):
             self.assertEqual(Path(proc.call_args.kwargs['env']['HIVE_TEST_CHILD']),native.HERE/'window_fixture.py')
             self.assertNotIn("ELECTRON_RUN_AS_NODE",proc.call_args.kwargs["env"])
 
+    def test_guest_does_not_require_or_inherit_model_secrets(self):
+        with self.assertRaisesRegex(ValueError,'Use I first'):
+            native.verify_desks(self.root)
+        probe=self.root/'node_modules/ds-bot/src/host/desk-probe.mjs'
+        probe.parent.mkdir(parents=True)
+        probe.touch()
+        with patch.dict(os.environ,dict(TEAM_DS_API_KEY='wrong',WSLENV='wrong')), \
+             patch.object(native.subprocess,'run') as proc:
+            proc.return_value.returncode=0
+            proc.return_value.stdout=b'Not a valid receipt'
+            with self.assertRaisesRegex(ValueError,'Optional desktops unavailable'):
+                native.verify_desks(self.root)
+            proc.return_value.stdout=b'PASS two offline desktops\r\n'
+            native.verify_desks(self.root)
+            self.assertFalse({'TEAM_DS_API_KEY','WSLENV','ELECTRON_RUN_AS_NODE'}.intersection(proc.call_args.kwargs['env']))
+
     def test_failed_install_keeps_current(self):
         native.save(self.root/'builds.json',dict(current='build-old'))
         with patch.object(native.shutil,'which',side_effect=lambda name:name), \

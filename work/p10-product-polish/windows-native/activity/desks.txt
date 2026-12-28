@@ -1,0 +1,30 @@
+Ubuntu 24.04.5 x64 • dual Xvfb • temporary profile • from the 76-file ZIP
+Real bwrap / Gtk / Xvfb, DS Bot and DSH, local synthetic vision endpoint; no Windows or WSL2 execution.
+PASS native kit 76 files SHA256 747372bb1ddbe9794c8280b2c2594b4cd1805b7859506db2de31293993ddbfc5
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS two offline desktops
+PASS two offline desktops
+PASS two offline desktops
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS isolated desktop launched from member with 960x600 frame
+PASS separate frame and input approvals via DSH and synthetic vision model
+PASS guest file readback confirms human and approved Bot input
+PASS stop removes isolated seat
+PASS concurrent private desktops copied their own selections and saved two separate files
+PASS stale notes save did not overwrite another member
+PASS shared working directory across two separate screens, original private files unchanged
+PASS private homes retained independent work after stopping and reopening
+✔ per-member control, stale scope, generation fencing, handback and explicit approval (3.760733ms)
+✔ restart retires prior seat; removal withdraws pending group access and closes the worker (0.419699ms)
+✔ only bounded gestures enter the guest; never accept host arguments (0.633914ms)
+✔ idle reclamation, cancellation and startup failures never fall back to the host (0.453274ms)
+✔ one action consumes observation, wrong approvals and duplicate requests have no effect (1.40845ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 72.717351

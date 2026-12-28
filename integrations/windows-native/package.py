@@ -19,6 +19,7 @@ sys.path.insert(0,str(Path(__file__).resolve().parent))
 from pages import FILES
 inputs += ['integrations/rakazo/'+n for n in FILES]
 inputs += ['integrations/windows-native/'+n for n in ('plugins.py','plugin-patch-ui.js','plugin-patch.mjs','pages.py','pages-ui-native.js','minutes.mjs')]
+inputs += ['integrations/rakazo/screen.py'] + ['integrations/windows-native/'+n for n in ('desks.py','desk-ui.js','desk-pool.mjs','desk-worker.mjs','desk-probe.mjs','desk_guest.py','desk_runner.py')]
 files = {}
 for name in inputs:
     source = ROOT/name

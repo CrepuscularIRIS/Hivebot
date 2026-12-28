@@ -59,7 +59,7 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/route-check.test.mjs integrations/windows-native/plugin-patch.test.mjs integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
+          node --test integrations/windows-native/desk-pool.test.mjs integrations/windows-native/route-check.test.mjs integrations/windows-native/plugin-patch.test.mjs integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP

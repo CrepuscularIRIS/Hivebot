@@ -47,6 +47,22 @@ def probe_env():
     return env
 
 
+def verify_desks(app):
+    file=app/'node_modules/ds-bot/src/host/desk-probe.mjs'
+    if not file.is_file():
+        raise ValueError('This version does not have isolated desktops. Use I first.')
+    node=app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe'
+    env=probe_env()
+    env.pop('ELECTRON_RUN_AS_NODE',None)
+    try:
+        result=subprocess.run([node,file],cwd=app,env=env,capture_output=True,timeout=55)
+    except subprocess.TimeoutExpired:
+        raise ValueError('Desktop check timed out. Check WSL2 with wsl --list --verbose.') from None
+    if result.returncode or b'PASS two offline desktops' not in result.stdout.splitlines():
+        raise ValueError('Optional desktops unavailable. Check Ubuntu-24.04 on WSL2, a non-root account and guest packages (START-HERE.txt). Native CU is separate.')
+    print('PASS two offline desktops, separate clipboard and notes readback. No model or Windows input.')
+
+
 def test_window(app):
     check_cu(app)
     print('Optional CUA driver test. A temporary test window will open.')
@@ -290,7 +306,7 @@ def launch(root, app, preview=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project','test-window'))
+    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project','test-window','verify-desks'))
     action = parser.parse_args().action
     if sys.platform!='win32':
         raise ValueError('This installer requires Windows x64. Run from Windows, outside WSL.')
@@ -309,6 +325,8 @@ def main():
         print('Rolled back the application only. Team data retained.')
         return
     app = release(root,builds['current'])
+    if action=='verify-desks':
+        return verify_desks(app)
     if action=='project':
         return project(root,app)
     if action=='team':

@@ -15,9 +15,9 @@
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
-| P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
-| P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录选择与撤销](calls/bot-receipt.txt)通过，独立系统桌面待做 |
-| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | 浏览器分区、剪贴板读取权限检查通过，系统桌面共用 |
+| P1-01 | 每个成员有独立工作画面和浏览器 | [每成员一块离线 Linux 桌面](ISOLATED.md)，Windows 11 跨端启动待验 |
+| P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
+| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 Linux 桌面同时复制粘贴和保存](activity/desks.txt)通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | 隔离单屏和多屏选择单测通过，物理多屏待验 |
@@ -25,6 +25,14 @@
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | 原生市场与授权、停用插件补丁更新和失败回退有单测，外部插件待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与模拟转写通过，真实服务待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | 原生通知单测与减少动效回放通过，系统通知待验 |
+
+## P1-01 至 P1-03 · 可选离线桌面
+
+[准备和操作](ISOLATED.md) · [启动界面](activity/desk-optional.png) · [截图审批](activity/desk-ask.png) · [保存结果](activity/desk-save.png) · [成员 A](activity/guest-0.png) · [成员 B](activity/guest-1.png) · [日志](activity/desks.txt)
+
+对照 Rakazo e1279b9 的 PRODUCT.md 第 56–69 行。Windows 原生入口继续保留，另由 WSL2 提供每成员一块独立的离线 Linux 屏幕、剪贴板、工作目录、VTE 终端和 WebKit 文件浏览。团队模式只共享 /work。没有共享在线登录态或各自独立的 Windows 系统。命令执行和原生浏览器仍属 DS Bot 另外的权限域。未把此项计为全量等价。
+
+解压当前 ZIP 后按下文的临时宿主流程构建，运行 host/desk-probe.mjs 三遍，再在双 Xvfb 中用 desk_smoke.py 替换 smoke.py，去掉 --window-fixture。测试从成员面板启动，使用真实 DSH 和本地脚本模型请求截图、再请求输入，分别批准，保存后读取文件。随后通过两个并发请求同时启动两个独立进程，检查实际复制、粘贴、团队共享、过期写入拒绝和重开后的私有文件。断开和撤权另跑 node --test integrations/windows-native/desk-pool.test.mjs。V 的 Windows 调用层仍需在装好 Ubuntu-24.04 的测试机上复查。
 
 ## 套件复测
 

@@ -82,6 +82,8 @@ import { ComposerPlus, ComposerVoice }"""),
           h(Point, {key:sessionId, disabled, addFiles, actions})),"""))
     import pages
     pages.frontend(client,change)
+    import desks
+    desks.frontend(client,change)
     import plugins
     plugins.frontend(client,change)
     change(client/'computer.js',

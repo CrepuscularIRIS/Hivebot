@@ -3968,3 +3968,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 
 2026-12-28 · PR #168 · Windows 整包复验
 - [f2feb1e92 对应的 68 文件套件](p10-product-polish/windows-native/calls/full-kit.txt)在 Windows Server 2025 托管机完成安装与自检，19 分 56 秒。独立 C 与真实 DSH 经过单次授权的后台点击均获目标确认，接管和关闭均拦截后续取图。该提交两套 CI 共五项通过。Windows 11、真实五路模型、物理设备和外组签收仍待验。
+
+2026-12-28 · PR #168 · 独立桌面与团队工作区
+- 对照 Rakazo PRODUCT.md，复用 Hive Desk 输入协议，原生用户可选 WSL2 运行本地离线桌面。每成员独立进程、HOME、屏幕、剪贴板，群成员仅共享 /work。增加 V 双桌面测试和逐步教程，保留默认 Windows CU。修正初版接入时两个 React 子项复用 key 导致预览入口重复的问题。
+- [隔离回放](p10-product-polish/windows-native/activity/desks.txt)使用 76 文件 ZIP。临时 Linux 环境中双桌面自检 3 遍、群与私有互切、实际剪贴板和写入冲突、重开恢复，以及真实 DSH 逐次审批均通过。24 项 Node 与 8 项 Python 测试通过。Windows 11 → WSL2 启动和在线身份共享未验。

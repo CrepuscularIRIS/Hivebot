@@ -87,6 +87,7 @@ def run(exe, app, output, scenario=None):
             panel = page.locator('[data-hive-panel]')
             expect(panel).to_be_visible()
             expect(panel).to_have_attribute('data-hive-panel', member.get_attribute('data-hive-member'))
+            expect(panel.locator('[data-hive-preview]')).to_have_count(1)
             expect(panel.locator('[data-hive-preview]')).to_be_visible()
             expect(panel.locator('.bt-cview-actions')).to_have_count(0)
             page.wait_for_timeout(450)
@@ -95,6 +96,17 @@ def run(exe, app, output, scenario=None):
                 sys.path.insert(0,str(Path(__file__).parent))
                 from preview_xvfb import check
                 check(page,panel,output)
+            panel.locator('.hv-seat-entry button').click()
+            desk=page.locator('.hv-seat')
+            expect(desk).to_contain_text('Optional offline Linux desktop')
+            expect(desk.get_by_label('Desktop sharing')).to_have_value('')
+            start_button=desk.get_by_role('button',name='Start desktop',exact=True)
+            expect(start_button).to_be_enabled()
+            page.wait_for_timeout(480)
+            page.screenshot(path=output/'desk-optional.png')
+            page.keyboard.press('Escape')
+            expect(desk).to_have_count(0)
+            print('PASS isolated desktop defaults to Private, guest not started',flush=True)
             print('PASS selected Bot drawer while controls remain disabled',flush=True)
             page.locator('[aria-label="Close details"]').first.click()
             expect(panel).to_have_count(0)
@@ -108,7 +120,7 @@ def run(exe, app, output, scenario=None):
             expect(page.locator('.bt-comp-bot').first).to_be_visible()
             page.wait_for_timeout(700)
             page.screenshot(path=output/'permissions.png')
-            print('PASS original Computer Use permissions, default off, no Linux desktop button',flush=True)
+            print('PASS original Computer Use permissions, default off and independent of optional guests',flush=True)
         except Exception:
             if sys.platform=='win32' and os.environ.get('GITHUB_ACTIONS')=='true':
                 log = home/'electron.log'

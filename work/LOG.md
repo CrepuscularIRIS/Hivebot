@@ -3942,3 +3942,6 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-28 · Windows Native · PR #168 · 独立驱动检查、语音回放与插件
 - 新增可选 C，测试窗收到后台点击才会通过，D 仍然只加载工具目录。加入原生插件市场停用包的可选稳定补丁更新，沿用 DSH 的更新与恢复。内嵌驱动、使用中的插件不参加。
 - [隔离音频](p10-product-polish/windows-native/calls/audio.txt)覆盖合成流录音、模拟识别、回答、打断和会议转写，浏览器两分区权限查询都拒绝剪贴板读取、摄像头和麦克风。Windows 真机仍需复核。临时树上游宿主及 UI 选测 791 通过、1 项 Finder 测试跳过，安装器 7 项、Node 17 项通过。参见[记录](p10-product-polish/windows-native/GOAL.md)。
+
+2026-12-28 · PR #168 · Pstack 群记忆
+- 从已解压 66 文件原生套件应用宿主和 UI 补丁，在临时副本重新编译并建队。空 home 下跑 project_smoke.py，脚本服务确认自动复核收到项目规则，群内写入长期偏好并在重启后回读，私聊不可见。五条路由仍为本地协议替身。[实测](p10-product-polish/windows-native/pstack/learning.txt)。

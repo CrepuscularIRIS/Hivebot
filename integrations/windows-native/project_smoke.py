@@ -27,6 +27,13 @@ class Routes(Fixture):
             line=('event: '+label+'\n' if label else '')+'data: '+json.dumps(data)+'\n\n'
             self.wfile.write(line.encode())
         answer='Received '+owner
+        if 'continual-learning: only explicit durable preferences' in json.dumps(req,ensure_ascii=False):
+            changes=[]
+            if scenario.preference in json.dumps(req) and not scenario.reviewed:
+                scenario.reviewed=True
+                changes=[dict(op='add',text=scenario.preference)]
+                print('PASS Pstack continual-learning rule on actual automatic review request',flush=True)
+            answer=json.dumps(dict(changes=changes))
         if owner!='go':
             def event(label,**data):emit(dict(type=label,**data),label)
             event('message_start',message=dict(type='message',role='assistant',content=[],model=model,id='msg_replay',
@@ -49,6 +56,8 @@ class Routes(Fixture):
         self.wfile.write(b'data: [DONE]\n\n')
 
 class Project(Team):
+    preference='Always use metric units in future release reports.'
+    reviewed=False
     def prepare(self,home,env):
         self.seen=set()
         self.sent=set()
@@ -97,7 +106,7 @@ class Project(Team):
         print('PASS explicit project memory isolated from Lead private chat',flush=True)
         p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
         entry=p.locator('.dsb-composer textarea')
-        entry.fill('PSTACK-TEST   Plan, implement and review the local fixture.')
+        entry.fill('PSTACK-TEST   Plan, implement and review the local fixture. '+self.preference)
         entry.press('Enter')
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=activity]').click()
         jobs=p.locator('.hv-jobs')
@@ -122,6 +131,12 @@ class Project(Team):
         expect(entry).to_have_attribute('placeholder','Message Hive Lab')
         print('PASS live delegation, five completed rows and result link',flush=True)
         print('PASS five local model routes via real Pstack delegation tools',flush=True)
+        for _ in range(130):
+            if self.reviewed and self.preference in json.dumps(api(p,'memory-view',roomId=room)):break
+            p.wait_for_timeout(180)
+        else:raise AssertionError('Automatic memory not found')
+        assert self.preference not in json.dumps(api(p,'memory-view',botId=s['mainBotId']))
+        print('PASS automatic group preference saved, absent from private memory',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
             input="""import {withBot} from './hive/host.mjs'
@@ -132,6 +147,7 @@ assert.equal(s.bots.length,7)
 assert.equal(s.computer.enabled,false)
 const m=await api('memory-view',{roomId:s.rooms[0].id})
 assert.ok(JSON.stringify(m).includes('Keep all weekly reports in French.'))
+assert.ok(JSON.stringify(m).includes('Always use metric units in future release reports.'))
 console.log('PASS restarted DS Bot host retained team and group memory')
 })""".encode())
 

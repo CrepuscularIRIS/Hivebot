@@ -10,7 +10,7 @@
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及 Linux 画面回放通过 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)，Windows 待验 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [五路本地回放](pstack/isolated.txt)，未实调 |
-| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，自动学习有宿主单测，真实项目待验 |
+| P0-05 | continual-learning、记忆确认、隔离和重启恢复 | 群记忆写入、隔离与重启回读已回放，[自动回顾与恢复](pstack/learning.txt)隔离回放通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频回放](calls/audio.txt)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [Linux 来电回放](calls/team.txt)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | 浏览器独立，系统桌面待做 |
@@ -38,7 +38,7 @@
 
 ## Pstack 七人项目
 
-[运行记录](pstack/isolated.txt) · [群聊回执](pstack/project.png)。固定版 DS Bot、配套 DSH、实际 Host API 和本地 OpenAI / Anthropic 协议测试服务。G 初始化独立团队，保留成员工作区限制，关闭电脑操控。测试模拟 Lead 决策，实际执行 PTC 的 delegate_work，逐一收到 Plan、Build 1、Desktop、Expert、Verify 的派工回执，检查五个模型和四个凭据归属。人工明确写入的群记忆在私聊查不到，重启引擎后群内可读。未验证云端模型的自主决策、真实配额或自动记忆提炼。
+[运行记录](pstack/isolated.txt) · [群聊回执](pstack/project.png)。固定版 DS Bot、配套 DSH、实际 Host API 和本地 OpenAI / Anthropic 协议测试服务。G 初始化独立团队，保留成员工作区限制，关闭电脑操控。测试模拟 Lead 决策，实际执行 PTC 的 delegate_work，逐一收到 Plan、Build 1、Desktop、Expert、Verify 的派工回执，检查五个模型和四个凭据归属。人工明确写入的群记忆在私聊查不到，重启引擎后群内可读。追加[自动记忆回放](pstack/learning.txt)，观察到群聊结束后发出的复核请求含 continual-learning 规则，测试服务返回一条长期偏好，群内实际存储、私聊不可见、重启仍可回读。未验证云端模型的自主决策、配额或提炼质量。
 
 Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复到 node_modules/ds-bot/src/host 后执行 pstack.stage(app,node,change)。程序目录应位于 /tmp 以外，否则工作区沙箱会隐藏运行时。按成员电脑步骤运行 project_smoke.py，去掉 --window-fixture。Windows 托管机在安装完 ZIP 后执行 python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots。fixture 在新建目录将全部六个服务地址换成 loopback，只传测试占位值。可另运行 node --test integrations/rakazo/pstack-policy.test.mjs 检查写入范围与非项目群兼容。
 

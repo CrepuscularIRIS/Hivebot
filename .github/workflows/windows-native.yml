@@ -96,10 +96,10 @@ jobs:
       - name: Exercise direct question calls with microphone denied
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/team_smoke.py native-shots
-      - name: Exercise DS Bot consent, driver and handback with a dedicated test window
+      - name: Verify consent, driver click, live preview and handback on the same WinForms window
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
-        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
         run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
       - name: Route Pstack group work to Desktop through a conversation approval and verify a Win32 click
         env:

@@ -7,6 +7,17 @@
 1. 关闭电脑操控。进入成员电脑，取消一次选窗，再选一个自建的红色窗口，双击进入[全屏](window-expanded.png)。目标变蓝时预览必须同步变蓝。按 Esc，预览保留。再次全屏，点「结束预览」，原视频轨道必须变为 ended。
 2. 在隔离测试团队启用原生 CU。检查[应用审批卡](denial.png)上的成员名、应用名和选项。选择「本次会话」并确认无永久授权。打开预览，测试[接管](preview-taken.png)、[交还](preview-returned.png)和[群内待审批](preview-pending.png)。跳转群聊后原视频轨道应结束，原问题仍待本人确认。查看或退出预览本身不会同意应用访问。
 
+## 随时结束预览
+
+[旧版 Windows 截图](windows-compact-live.png) · [Linux 复现](dock-before.png) · [修复后](dock-live.png) · [历史末尾](dock-handoff.png) · [接管后画面变化](dock-blue.png) · [全屏](dock-full.png) · [Linux 日志](dock-linux.txt)
+
+2591ca11b 的 [Windows Server 2025 回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52444498975/job/162235374819)中，原生操控按钮已固定，预览按钮仍随内容滚动。1024 × 600 时「结束预览」只露出上缘。Linux 在 1024 × 540 复现。按钮边界在视口内，但四角向内 6 像素的命中测试失败。上轮[托管机日志](windows-compact.txt)、[交还](windows-compact-handoff.png)和[群审批](windows-compact-pending.png)使用合成视频，点击由 Win32 窗口确认。
+
+1. 开始采集后，固定栏显示「结束预览」。加载时可直接停止，画面就绪后可全屏。测试人为推迟播放完成，停止后核对旧轨道结束，再开新流，放行上一次播放，核对新轨道不受影响。
+2. 滚到记录末尾，检查预览与操控的四个按钮都可点击。接管后让目标窗口从红色变成蓝色，确认是同一条视频轨道。交还后结束预览，验证原生 CU 审批仍有效。
+3. 关闭操控总开关，在全屏预览期间关掉选中的窗口。Linux 真实选窗测试要求退出全屏、释放视频并恢复选窗入口。
+4. Windows 的单成员回放在一次性托管机启动已安装程序。测试入口仅匹配子进程 PID 对应的唯一标题，代按选窗菜单。真实 WinForms 按钮先接收一次获批的后台点击，再由测试进程自行变色。测试模型走本地回环。群审批仍用合成预览。自动选窗入口不进安装包，Windows 11 的人工选窗、系统缩放及多屏仍需另验。
+
 ## 小窗口接管
 
 [修复前](compact-before.png) · [实时预览](compact-live.png) · [滚动到底后接管](compact-handoff.png) · [全屏状态](compact-full.png) · [回归结果](compact-linux.txt)
@@ -15,7 +26,7 @@
 
 成员电脑现在把 DS Bot 的控制状态和按钮放在固定底栏，预览、文件夹与操作历史独立滚动。仍由原生 ComputerView 处理停止、接管和交还。测试先检查按钮边界及四角向内 6 像素处的命中结果，再点击，核对接管状态、滚动位置和视频轨道。群审批和全屏也复用同一检查。
 
-在下方 control_smoke.py 命令后加 `--live-preview --guest-switch` 可在双 Xvfb 上使用真实选窗。两块测试屏与日用桌面隔离。Electron 菜单由脚本选择自建窗口，接管期间窗口进程把红色改为蓝色，测试读取视频像素并核对轨道身份。Windows 托管机的成员控制用例仍用合成预览和实际 Win32 点击，另由[媒体组件用例](../media/README.md)核对真实捕获。窗口尺寸由 Chromium 模拟，需另测物理屏幕、系统缩放和人工选窗。
+在下方 control_smoke.py 命令后加 `--live-preview --guest-switch` 可在双 Xvfb 上使用真实选窗。两块测试屏与日用桌面隔离。Electron 菜单由脚本选择自建窗口，接管期间窗口进程把红色改为蓝色，测试读取视频像素并核对轨道身份。2591ca11b 的 Windows 托管机成员控制用例使用合成预览和实际 Win32 点击，另由[媒体组件用例](../media/README.md)核对真实捕获。窗口尺寸由 Chromium 模拟，需另测物理屏幕、系统缩放和人工选窗。
 
 ## 清除一个成员的临时授权
 
@@ -54,13 +65,13 @@ node --import ./test/harness-resolve.mjs --test /path/to/Hivebot/integrations/wi
 
 ## 复现与边界
 
-DS Bot 0.4.15、DSH 0.2.2-rc.5、Electron 44.7.0 和 CUA 0.28.0。图来自 Linux 隔离测试构建。界面中的 Windows 指原生套件。第一条路径是实际单窗口捕获，颜色由测试进程切换。第二条路径用标注 Synthetic preview 的画布提供预览视频，模型走本机回环，真正执行 DS Bot 宿主、原生 CU 审批、工具和状态切换。Linux 检查获批窗口图。Windows 托管作业另要求 Win32 目标回报确实收到后台点击。两条路径分开复验，仍需 Windows 11 硬件实测。
+DS Bot 0.4.15、DSH 0.2.2-rc.5、Electron 44.7.0 和 CUA 0.28.0。Linux 隔离测试构建的界面中 Windows 指原生套件。下面前两条命令使用真实单窗口捕获，第三条用合成预览。测试团队使用回环模型，实际执行 DS Bot 宿主、原生 CU 审批、工具和状态切换。Linux 检查获批窗口图，Windows 托管作业另要求 Win32 目标确认收到后台点击。
 
 在仓库根目录运行。前两项需要已应用当前 Windows 原生适配的 Linux 隔离测试构建，第三项另需启用测试用 PTC 运行时。只使用独立测试环境。无头 Linux 需装 Xvfb、Fluxbox、xdotool、Tk 和 Playwright。
 
 ```sh
 bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/smoke.py /tmp/native-shots /path/to/test/dsbot --window-fixture
-bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/control_smoke.py /tmp/native-shots /path/to/test/dsbot
+bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/control_smoke.py /tmp/native-shots /path/to/test/dsbot --live-preview --guest-switch
 bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/crew_smoke.py /tmp/native-shots /path/to/ptc-test/dsbot
 ```
 

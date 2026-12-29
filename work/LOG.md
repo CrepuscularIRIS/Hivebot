@@ -4037,3 +4037,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [修复前后与复验步骤](p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。上一版 Windows 托管机 1024×720 的侧栏截断底部按钮。Linux 模拟 1024×600 打开预览，两按钮顶部在第 826 像素。现在用固定底栏承载原生 ComputerView 的状态、停止、接管与交还，权限关闭时保留纯预览。
 - [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/compact-linux.txt)。独立 Xvfb 中用真实菜单选择测试窗，接管期间核对同一视频轨道从红变蓝，Bot 读窗被拒。临时授权、短窗口预览、历史末尾、交还、待审批和全屏群请求都检查按钮实际命中。脚本模型和模拟窗口尺寸，非 Windows 11 物理设备。
 - 归档 [1498e0a48 双成员和群审批清除记录](p10-product-polish/windows-native/fullscreen/windows-access.txt)。Windows Server 2025 上 Win32 窗口确认成员和群各一次点击，两成员清除后只有 Desktop 要求重新审批。
+
+2026-12-28 · PR #168 · P0-02/03 预览启停和同窗接管
+- [复现及回归](p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。归档 [2591ca11b 托管机记录](p10-product-polish/windows-native/fullscreen/windows-compact.txt)。Windows Server 2025 在 1024 × 600 时只能看到预览按钮的上缘，Linux 在 1024 × 540 时按钮边界仍在视口内但无法点击。将本机预览操作固定到底栏，等首帧时也能关闭视频。
+- [隔离回放](p10-product-polish/windows-native/fullscreen/dock-linux.txt)。真实选窗验证了首帧等待时停止并重试、同一轨道红转蓝、全屏关窗释放、审批跳转、独立桌面与并行隔离。控制和模型使用临时团队与回环服务。宿主 1002 通过，跳过 macOS 图标 1 项。交付 ZIP 仅比此轮 Linux 回放包更新了说明文本。
+- Windows 托管回放改为选中刚接收后台点击的 WinForms 窗口，代按菜单的测试入口不随安装包交付。群聊仍用合成视频。Windows 11 人工选窗和多屏实测单列。

@@ -1,0 +1,17 @@
+2026-12-29T03:53:57.4233522Z Microsoft Windows Server 2025
+2026-12-29T03:54:34.2658123Z PASS native kit 90 files SHA256 fd668a4f58d0d11a71c09395b350151dfcc293c7ed9b12833b0a1da8ca24503b
+2026-12-29T04:12:59.9084512Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T04:16:01.3070215Z PASS approved Bot click received by fixture win32
+2026-12-29T04:16:03.2592202Z PASS control buttons reachable without scrolling temporary grant {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T04:16:03.8724230Z PASS control buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T04:16:04.1942975Z PASS control buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T04:16:04.2984838Z PASS control buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T04:16:05.2584064Z PASS control buttons reachable without scrolling handoff {'size': [1024, 768], 'hits': [{'top': 724, 'bottom': 752, 'reachable': True}, {'top': 724, 'bottom': 752, 'reachable': True}]}
+2026-12-29T04:16:15.0262729Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T04:16:21.0544430Z PASS control buttons reachable without scrolling pending approval {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T04:17:03.4284178Z PASS control buttons reachable without scrolling group approval {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T04:17:04.1074398Z PASS control buttons reachable without scrolling full screen group approval {'size': [1024, 768], 'hits': [{'top': 724, 'bottom': 752, 'reachable': True}, {'top': 724, 'bottom': 752, 'reachable': True}]}
+2026-12-29T04:17:05.9345117Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T04:17:07.1187270Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T04:21:58.5211961Z PASS native member CU missing and revoked
+2026-12-29T04:22:13.5988153Z PASS native member CU ready and revoked

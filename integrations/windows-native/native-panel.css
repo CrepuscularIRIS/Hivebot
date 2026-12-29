@@ -2,7 +2,10 @@
 .bt-drawer-body:has(>.hv-native-panel){padding:0;min-height:0;overflow:hidden}
 .hv-native-panel{display:flex;flex-direction:column;min-height:0;min-width:0;flex:1}
 .hv-panel-scroll{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:16px;align-content:start;scroll-padding:12px}
-.hv-panel-scroll>.bt-cview:empty,.hv-control-dock:empty{display:none}
+.hv-panel-scroll>.bt-cview:empty,.hv-control-dock:empty,.hv-preview-dock:empty{display:none}
+.hv-preview-dock{flex-shrink:0;padding:8px 16px;border-top:1px solid var(--bt-line)}
+.hv-preview-dock span{margin-right:auto;font-size:12px;color:var(--bt-ink-2);white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.hv-preview-dock span:before{content:'';display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:var(--bt-accent)}
 .hv-control-dock{display:flex;flex-direction:column;flex-shrink:0;gap:8px;padding:10px 16px 12px;border-top:1px solid var(--bt-line)}
 .hv-control-dock .bt-cview-state{flex-shrink:0}
 .hv-control-dock .bt-cview-app{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -165,11 +168,10 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-native-panel:fullscreen .hv-control-dock{flex-direction:row;align-items:center;flex-wrap:wrap;padding:0;border:0}
 .hv-native-panel:fullscreen .hv-control-dock button{flex:initial}
 .hv-native-panel:fullscreen :is([data-hive-browser],.hv-folders,.hv-seat-entry,.bt-cview-shot,.bt-cview-steps){display:none}
-.hv-native-panel:fullscreen .hv-window{flex:1 0 180px;contain:size;min-height:180px;box-sizing:border-box;grid-template-rows:minmax(0,1fr) auto;align-items:center;grid-template-columns:minmax(0,1fr) auto;column-gap:16px}
+.hv-native-panel:fullscreen .hv-window{flex:1 0 180px;contain:size;min-height:180px;box-sizing:border-box;grid-template-rows:minmax(0,1fr) auto;align-items:center}
 .hv-native-panel:fullscreen .hv-window video{grid-column:1/-1;width:100%;height:100%;min-height:0;max-height:none;object-fit:contain}
 .hv-native-panel:fullscreen .hv-window-row{flex-wrap:wrap}
-.hv-native-panel:fullscreen .hv-window .hv-window-row{grid-row:2;grid-column:2}
-.hv-native-panel:fullscreen .hv-window small[role=status]{grid-row:2;grid-column:1}
+.hv-native-panel:fullscreen .hv-preview-dock{padding:0;border:0}
 .hv-native-panel:fullscreen .bt-cview-head{flex:1;min-width:120px}
 .hv-native-panel:fullscreen .bt-cview-actions{margin-left:auto}
 .hv-native-panel [data-hive-stop-bot]{color:var(--bt-danger)}

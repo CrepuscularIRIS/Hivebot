@@ -2,6 +2,7 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [随时结束预览](work/p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。开始采集就显示结束按钮，首帧加载、查看历史和全屏接管时均可停止。停止预览保留任务与审批状态。
 - [小窗口接管](work/p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。修复成员电脑在打开预览或显示较长操作记录时，停止、接管和交还按钮被挤出可视范围的问题。
 - [成员电脑临时授权](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)显示已允许的会话数，可在侧栏或全屏清除。启动独立桌面时也会清理该成员旧的 Windows 临时授权，长期权限仍需另行撤销。
 - Windows 安装包首页补充实验 CU 安装、自检和点击测试入口。修复通话中下一张提问卡只能在聊天里看到、来电记录误报忙线的问题。追问不再使用上一轮转写。[演示和测试边界](work/p10-product-polish/windows-native/GOAL.md#通话内回答提问)

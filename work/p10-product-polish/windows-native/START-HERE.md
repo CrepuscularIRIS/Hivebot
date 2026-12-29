@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `fd668a4f58d0d11a71c09395b350151dfcc293c7ed9b12833b0a1da8ca24503b`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `7ebd77792af8fecdcb0b6d462bd55000347bd68e4435cb88f5520d57ad99c0a1`。
 
 ## 1　先安装并预览
 
@@ -100,7 +100,9 @@
 
 打开「电脑 → 选择成员 → 进入电脑 → 预览窗口」，选择一个没有私人内容的测试窗口。双击画面或按「全屏」，核对顶部成员名。预览仅在本机显示一个窗口，不向 Bot 授权，也不限制它能操作的窗口。操控总开关关闭时仍可预览。
 
-开启电脑操控后，成员电脑[底栏](fullscreen/compact-live.png)固定显示当前操控状态、「停止成员任务」和「我来操作」。滚到操作记录末尾仍可直接接管，按钮会变成[交还](fullscreen/compact-handoff.png)。只预览且总开关关闭时不显示操控按钮。
+开始采集后，[底栏](fullscreen/dock-live.png)会显示「结束预览」。加载时就能点它关闭视频，等画面出现后还可以切换全屏。若目标窗口关掉，检查预览是否已经结束。按 Esc 只退出全屏，视频会继续播放。
+
+开启电脑操控后，底栏另有操控状态、「停止成员任务」和「我来操作」。[滚到操作记录末尾](fullscreen/dock-handoff.png)仍可接管、交还和结束预览。关闭操控总开关后，只保留预览操作。
 
 **应用审批按应用和会话生效。** [本次会话](fullscreen/denial.png)沿用 DS Bot 原来的 This time。选择后，同一成员可以在该会话里反复访问这个应用，可能涉及其他窗口。测试前请关掉同一应用里无关的窗口。避免选择「始终」或「完全访问」。
 

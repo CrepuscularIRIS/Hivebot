@@ -32,6 +32,7 @@ def run(exe, app, output, scenario=None):
             env['ELECTRON_LOG_FILE']=str(home/'electron.log')
         if scenario:
             scenario.prepare(home,env)
+            app=getattr(scenario,'test_entry',app)
         _launch(exe,app,output,home,env,scenario.check if scenario else None)
         if hasattr(scenario,'after_restart'):
             _launch(exe,app,output,home,env,scenario.after_restart)

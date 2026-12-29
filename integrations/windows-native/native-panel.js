@@ -26,7 +26,7 @@ export function MemberComputer({ roster, actions, bot:selected, choose }) {
 
 // Expand the member panel, so the same DS Bot controls and approvals remain
 // available. A preview never grants access, stops a Bot or hands control back.
-function WindowPreview({ panel, controller }) {
+function WindowPreview({ panel, controller, dock }) {
   const [phase, setPhase] = useState('idle')
   const [expanded, setExpanded] = useState(false)
   const [screenError, setScreenError] = useState(false)
@@ -34,6 +34,10 @@ function WindowPreview({ panel, controller }) {
   const generation = useRef(0)
   const video = useRef(null)
   const toggle = useRef(null)
+  const active = phase === 'live' || phase === 'starting'
+  useEffect(() => {
+    if (phase === 'live') video.current?.scrollIntoView({ block:'nearest', container:'nearest' })
+  }, [phase, expanded])
   const leave = async target => {
     if (!target || document.fullscreenElement !== target) return
     try { await document.exitFullscreen() }
@@ -98,7 +102,10 @@ function WindowPreview({ panel, controller }) {
       }
       stream.current = selected
       const track = selected.getVideoTracks()[0]
+      if (!track || track.readyState === 'ended') throw Error('Window closed')
       track.onended = () => { if (id === generation.current) stop() }
+      // Capture already exists while Chromium is waiting for the first frame.
+      setPhase('starting')
       video.current.srcObject = selected
       await video.current.play()
       if (id === generation.current) setPhase('live')
@@ -108,9 +115,10 @@ function WindowPreview({ panel, controller }) {
   }
   return h('div', { className: 'hv-window', 'data-view': phase },
     h('video', { ref: video, muted: true, playsInline: true, hidden: phase !== 'live', onDoubleClick: expand }),
-    phase === 'live' ? h('div', { className: 'hv-window-row' },
-      button(expanded ? l('Exit full screen', '退出全屏') : l('Full screen', '全屏'), expand, { ref: toggle }),
-      button(l('Stop preview', '结束预览'), () => stop())) :
+    active ? dock && createPortal(h('div', { className: 'hv-window-row' },
+      h('span', { role:'status' }, phase === 'starting' ? l('Starting…', '加载中…') : l('Local only', '仅本机')),
+      button(expanded ? l('Exit full screen', '退出全屏') : l('Full screen', '全屏'), expand, { ref: toggle, disabled: phase !== 'live' }),
+      button(l('Stop preview', '结束预览'), () => stop())), dock) :
       button(phase === 'pending' ? l('Choosing…', '选择中…') : l('Preview a window', '预览窗口'), open,
         { disabled: phase === 'pending', 'data-hive-preview': '' }),
     screenError && h('small', { role: 'alert' }, l('Full screen unavailable. Try again or press Esc.', '全屏切换失败，请重试或按 Esc。')),
@@ -191,6 +199,7 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
   // Mount DS Bot's single action row outside the scrolling history. Keep the
   // same buttons, handlers and focus target in drawer and full-screen modes.
   const [footer, setFooter] = useState(null)
+  const [previewDock, setPreviewDock] = useState(null)
   const preview = useRef(null)
   const stopPreview = () => preview.current?.stop()
   const settings = (...args) => {
@@ -236,10 +245,11 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     on && !ready && (disabledInEngine || provider==='occupied') &&
       button(l('Engine plugins','引擎插件'),()=>settings('plugins','dsh')),
-    h(WindowPreview, { key: bot.id, panel, controller: preview }),
+    h(WindowPreview, { key: bot.id, panel, controller: preview, dock: previewDock }),
     actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id), { 'data-hive-browser': '' }),
     h(Folders,{bot,roster,actions}),
     on && footer ? h(ComputerView, {bot, actions, hooks:{useComputer},dock:row=>createPortal(row,footer)}) : null)
   return h('section', { ref: panel, className: 'hv-native-panel', 'data-hive-panel': bot.id },
-    body, h('div',{ref:setFooter,className:'hv-control-dock'}))
+    body, h('div',{ref:setPreviewDock,className:'hv-preview-dock'}),
+    h('div',{ref:setFooter,className:'hv-control-dock'}))
 }

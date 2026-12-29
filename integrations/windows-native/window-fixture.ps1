@@ -13,6 +13,25 @@ $form.ClientSize = [Drawing.Size]::new(360,210)
 $button = [System.Windows.Forms.Button]::new()
 $button.Dock = 'Fill'
 $button.Text = 'Start'
+$paint = $null
+if ($env:HIVE_PREVIEW_MARKER -and $env:GITHUB_ACTIONS -eq 'true' -and $env:HIVE_TEST_ENVIRONMENT -eq 'github-hosted') {
+    # The preview replay checks this very same window before and after handoff.
+    $form.Text = "Hivebot preview $PID"
+    $button.FlatStyle = 'Flat'
+    $button.BackColor = [Drawing.Color]::Red
+    $button.FlatAppearance.MouseOverBackColor = [Drawing.Color]::Red
+    $paint = [Windows.Forms.Timer]::new()
+    $paint.Interval = 150
+    $paint.Add_Tick({
+        if ([IO.File]::Exists($env:HIVE_PREVIEW_MARKER)) {
+            $paint.Stop()
+            $button.BackColor = [Drawing.Color]::Blue
+            $button.FlatAppearance.MouseOverBackColor = [Drawing.Color]::Blue
+            $button.Refresh()
+        }
+    })
+    $paint.Start()
+}
 $button.Add_Click({
     $button.Text = 'Verified'
     [Console]::WriteLine('FIXTURE_CLICKED')
@@ -29,4 +48,4 @@ $timer.Interval = if ($env:HIVE_TEST_ENVIRONMENT -eq 'github-hosted') { 120000 }
 $timer.Add_Tick({ $form.Close() })
 $timer.Start()
 try { [Windows.Forms.Application]::Run($form) }
-finally { $timer.Dispose(); $form.Dispose() }
+finally { if ($paint) { $paint.Dispose() }; $timer.Dispose(); $form.Dispose() }

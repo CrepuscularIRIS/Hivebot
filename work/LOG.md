@@ -4055,3 +4055,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · P0-01/04 原生操控安装提示与按群核对派工
 - 归档 933b83bdb 的 [Windows Server 2025 日志](p10-product-polish/windows-native/pages/windows-exit.txt)、[文档](p10-product-polish/windows-native/pages/win-zh-page.png)和[会议](p10-product-polish/windows-native/pages/win-zh-meeting.png)。装包后 Win32 测试窗确认点击，群内审批、接管、撤权及文档退出通过。随包说明补上 Off、builtin-off 和 occupied 的区别。
 - [本轮隔离测试](p10-product-polish/windows-native/pstack/ledger-linux.txt)使用 DS Bot 群会话筛选，切换[原群](p10-product-polish/windows-native/pstack/ledger-scope.png)和[新群](p10-product-polish/windows-native/pstack/ledger-other.png)核对 Expert 切换模型前后的历史记录。宿主未确认所选群时拒绝展示汇总，复制用量省略群名、标识及自定义线路。保留原生账本和审批。Windows 11 实机与外部服务商待验。
+
+2026-12-29 · PR #168 · P0-04 小窗口切群
+- [0ee119bfd 的 Windows 任务](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52460246900/job/162287138708)安装、自检、点击及接管通过，切群选项在点击前消失，导致原生任务失败。[复现与修复](p10-product-polish/windows-native/pstack/short-window.txt)记录 1024×720 下整个面板滚动，现将滚动限制到成员列表内。保留原生菜单和点击断言，增加滚至末尾后选择器和复制按钮的可见性断言。
+- CU 缺包恢复仍限定在已安装成功的 GitHub 托管临时机上运行。独立功能失败不再跳过该检查。

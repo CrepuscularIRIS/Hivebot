@@ -137,6 +137,8 @@ python -IB integrations/windows-native/native_test.py
 
 ## P0-04 · 模型测试、分工与限流
 
+[Windows 1024×720 切群失败](pstack/short-windows-before.png) · [隔离复现与修复日志](pstack/short-window.txt) · [同尺寸 Linux 修复后](pstack/short-linux-after.png)。复制用量后返回选择器，外层滚动导致 DS Bot 自动关闭选项。现在只有成员列表滚动，选择器和底部操作保留。测试滚到 Verify，再复制、切换三个范围并核对记录。
+
 本轮增加[单群筛选](pstack/ledger-scope.png)与[改用其他模型后的记录](pstack/ledger-other.png)。在 DS Bot 账本按小时汇总前，用当前群及历史分段的会话筛选。宿主未确认群 ID 时不展示单群数据。默认设置页和所有群聊汇总仍走原有逻辑。复制的记录只保留预设角色、已知线路、时间、范围类型及次数。[本机回放](pstack/ledger-linux.txt)在临时团队把 Expert 从 M4 切至 DS，第二个群调用一次，切回首群仍只见原来的 M4。两条线路均使用本地测试服务。
 
 [检测与重试](START-HERE.md#可选的五模型在线检查) · [本地结果](pstack/route-linux.txt) · [派工用量](pstack/route-usage.png) · [M4 限流](pstack/route-limit.png) · [重试结果](pstack/route-check.png) · [凭据引用错误](pstack/route-blocked.png)

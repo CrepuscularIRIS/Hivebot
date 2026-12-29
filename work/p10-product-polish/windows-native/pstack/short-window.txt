@@ -1,0 +1,46 @@
+0ee119bfd | hosted Windows Server 2025 | 1024x720 | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52460246900/job/162287138708
+Native job failed at the group picker. The success-only plugin recovery step was skipped.
+2026-12-29T05:56:02.6568051Z Microsoft Windows Server 2025
+2026-12-29T05:57:20.0132729Z PASS native kit 90 files SHA256 27b1091a8e554b7502ded400542d4907a72c87d505432e5789d92fc37c384a87
+2026-12-29T06:24:53.3083178Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T06:27:45.9754905Z PASS approved Bot click received by fixture win32
+2026-12-29T06:27:50.5786574Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T06:28:30.3989065Z PASS approved Bot click received by fixture win32
+2026-12-29T06:28:34.8425055Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T06:29:32.5217620Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T06:29:33.6704583Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T06:31:11.7969590Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T06:31:31.4527898Z playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+2026-12-29T06:31:31.4532112Z   - waiting for get_by_role("option", name="Review room", exact=True)
+2026-12-29T06:31:31.4533262Z     - locator resolved to <button type="button" role="option" class="bt-sel-opt" aria-selected="false">…</button>
+2026-12-29T06:31:31.4534647Z   - element was detached from the DOM, retrying
+Linux x64 private Xvfb, same package UI, 1024x720. Diagnostic logs captured trigger rect and outside scroll after pressing it.
+POSITION {'x': 284.203125, 'y': 72, 'width': 497.796875, 'height': 34}
+SCROLL [['hv-paper hv-check-list', 0, 19905]]
+POSITION {'x': 284.203125, 'y': 51, 'width': 497.796875, 'height': 34}
+SCROLL [['hv-paper hv-check-list', 0, 20557.200000286102], ['hv-paper hv-check-list', 0, 20557.300000190735]]
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+  - waiting for get_by_role("option", name="All groups", exact=True)
+After fix | Linux x64 private Xvfb, 1024x720 | quiet-replay/run.sh python -IB integrations/windows-native/project_smoke.py <shots> <test-app>
+Built and replayed with the updated CSS. Loopback routes only.
+PASS native kit 90 files SHA256 8d786966faf3cbc143dd7eac0d74b40d330db919341109a78cf850b4c8fad3bd
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+PASS reduced motion disables activity row animation
+PASS Pstack continual-learning rule on actual automatic review request
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS automatic group preference saved, absent from private memory
+PASS local group ledger matched six working members, unused Scout zero, no model probe
+PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+PASS only M4 retried, all five local routes passed, group counts exclude probes
+PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+PASS restarted DS Bot host retained team and group memory
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked

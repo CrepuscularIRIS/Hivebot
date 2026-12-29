@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `27b1091a8e554b7502ded400542d4907a72c87d505432e5789d92fc37c384a87`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `8d786966faf3cbc143dd7eac0d74b40d330db919341109a78cf850b4c8fad3bd`。
 
 ## 1　先安装并预览
 

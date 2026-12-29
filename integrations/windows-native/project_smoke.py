@@ -199,6 +199,10 @@ class Project(LocalProject):
         assert len(self.probes)==6
         print('PASS only M4 retried, all five local routes passed, group counts exclude probes',flush=True)
 
+        # On a short window, scrolling the dialog to reach the scope trigger
+        # after Copy used to dismiss the native popup before the option click.
+        viewport=p.context.new_cdp_session(p)
+        viewport.send('Emulation.setDeviceMetricsOverride',dict(width=1024,height=720,deviceScaleFactor=1,mobile=False))
         # In this disposable team only, move Expert to the DS route. The new
         # group must not inherit Hive Lab's M4 usage, nor rewrite its history.
         p.keyboard.press('Escape')
@@ -236,12 +240,18 @@ class Project(LocalProject):
         expect(scope).to_have_attribute('data-value',room)
         expect(count).to_have_attribute('data-usage-count',str(before['Expert']))
         expect(row).not_to_contain_text('Other calls')
+        pane.locator('[data-usage-role="Verify"]').scroll_into_view_if_needed()
+        expect(scope).to_be_in_viewport(ratio=1)
+        expect(pane.get_by_role('button',name='Copy usage',exact=True)).to_be_in_viewport(ratio=1)
         assert 'SELECTED GROUP' in copy_usage()
         select('Review room',other)
         expect(count).to_have_attribute('data-usage-count','0')
         expect(row).to_contain_text('Other calls · '+ds+' × 1')
         expect(count).to_have_text('0 on preset')
         assert 'Expert | '+ds+' | team-m4/MiniMax-M4 | 0 | '+ds+' x 1' in copy_usage()
+        row.scroll_into_view_if_needed()
+        expect(scope).to_be_in_viewport(ratio=1)
+        expect(pane.get_by_role('button',name='Copied',exact=True)).to_be_in_viewport(ratio=1)
         p.screenshot(path=output/'usage-changed.png')
         select('All groups','')
         expect(count).to_have_attribute('data-usage-count',str(before['Expert']))
@@ -250,6 +260,8 @@ class Project(LocalProject):
         select('Hive Lab',room)
         expect(row).not_to_contain_text('Other calls')
         assert len(self.probes)==6
+        viewport.send('Emulation.clearDeviceMetricsOverride')
+        print('PASS 1024x720 group selector and copy action remain visible after scrolling to Verify')
         print('PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,

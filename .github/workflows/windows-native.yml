@@ -146,7 +146,7 @@ jobs:
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/subagent_smoke.py native-shots
       - name: Verify the missing experimental CU plugin and restored member status
-        if: ${{ success() && runner.environment == 'github-hosted' }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         run: python -X utf8 -IB integrations/windows-native/cu_availability_smoke.py native-shots

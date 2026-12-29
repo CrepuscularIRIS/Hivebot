@@ -202,3 +202,12 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-usage-scope .bt-sel{min-width:0;flex:1}
 .hv-group-usage .hv-paper-row{padding:5px 2px}
 .hv-group-usage .hv-check-warning{overflow-wrap:anywhere}
+/* DS Bot closes SelectMenu on outside scroll. Keep scope and actions in
+   the same viewport even after copying from the bottom of a short window. */
+.hv-check-list:has(.hv-group-usage),
+.hv-group-usage,
+.hv-group-usage [data-usage-scope]{display:flex;flex-direction:column;min-height:0}
+.hv-check-list:has(.hv-group-usage){height:min(70vh,680px);box-sizing:border-box}
+.hv-group-usage,.hv-group-usage [data-usage-scope]{flex:1}
+.hv-group-usage [data-usage-scope]>:first-child{flex:1;overflow:auto;overscroll-behavior:contain}
+.hv-group-usage .hv-usage-scope,.hv-group-usage .hv-paper-actions{flex-shrink:0}

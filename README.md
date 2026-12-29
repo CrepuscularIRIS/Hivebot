@@ -26,7 +26,7 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **按成员清除临时授权**　在成员电脑或全屏预览中点「临时授权 → 清除」。下次访问没有长期授权的应用需要重新审批，其他成员的权限保留。[双成员演示与复验](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)
 
-**全屏接管**　选「电脑 → 成员 → 进入电脑 → 预览窗口」。双击放大后可直接接管和交还。应用审批的「本次会话」允许重复访问同一应用。结束预览只关闭画面，停止成员任务才会同时清除该成员的临时允许。[查看权限范围和操作区别](work/p10-product-polish/windows-native/START-HERE.md#全屏预览和接管)
+**全屏接管**　选「电脑 → 成员 → 进入电脑 → 预览窗口」。开启操控后，[成员电脑底栏](work/p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)始终显示停止和接管按钮。双击放大预览也可以接管和交还。应用审批的「本次会话」允许重复访问同一应用。结束预览只关闭画面，停止成员任务才会同时清除该成员的临时允许。[查看权限范围和操作区别](work/p10-product-polish/windows-native/START-HERE.md#全屏预览和接管)
 
 **核对模型分工**　Hive Lab 中打开「电脑 → 五模型测试」。可按角色单独检测、重试和复制记录。「群聊用量」按七位成员显示当天的群聊调用。[五模型检查与故障处理](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)
 

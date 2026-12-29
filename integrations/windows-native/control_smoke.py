@@ -11,6 +11,21 @@ from playwright.sync_api import expect
 sys.path.insert(0,str(Path(__file__).parent))
 from team_smoke import Team, execute, api
 
+def check_controls(panel,stage):
+    # Playwright click() scrolls the button into view. Test actual reachability
+    # first, including clipping by the drawer and overlap with a video layer.
+    result=panel.evaluate("""node=>{
+      const hits=[...node.querySelectorAll('.bt-cview-actions button')].map(button=>{
+        const {left,right,top,bottom,width,height}=button.getBoundingClientRect()
+        return {top:Math.round(top),bottom:Math.round(bottom),reachable:
+          width>12 && height>12 && left>=0 && top>=0 && right<=innerWidth && bottom<=innerHeight && !button.disabled &&
+          [left+6,right-6].every(x=>[top+6,bottom-6].every(y=>button.contains(document.elementFromPoint(x,y))))}
+      })
+      return {size:[innerWidth,innerHeight],hits}
+    }""")
+    assert len(result['hits'])==2 and all(b['reachable'] for b in result['hits']), (stage,result)
+    print('PASS control buttons reachable without scrolling',stage,result,flush=True)
+
 def inject_preview(p):
     # A fixed canvas keeps the runner's desktop out of the recording.
     # The independent native-media job checks actual single-window capture.
@@ -183,13 +198,68 @@ class Control(Team):
         temporary=panel.locator('[data-hive-clear-access]')
         expect(temporary).to_have_attribute('data-hive-clear-access',desktop)
         expect(panel.locator('.hv-session-access')).to_contain_text('1 conversation')
+        viewport=p.context.new_cdp_session(p)
+        def resize(height):
+            viewport.send('Emulation.setDeviceMetricsOverride',dict(width=1024,height=height,deviceScaleFactor=1,mobile=False))
+            p.wait_for_timeout(400)
+        resize(720)
         p.wait_for_timeout(350)
         p.screenshot(path=output/'access-member.png')
-        inject_preview(p)
+        check_controls(panel,'temporary grant')
+        live_preview=sys.platform=='linux' and '--live-preview' in sys.argv
+        if not live_preview:inject_preview(p)
         window=panel.locator('.hv-window')
-        window.locator('[data-hive-preview]').click()
+        def preview():
+            window.locator('[data-hive-preview]').click()
+            if not live_preview:return
+            # Only our test window and Electron exist on this private Xvfb.
+            from guard import verify
+            p.wait_for_timeout(800)
+            verify()
+            subprocess.run(['xdotool','key','--delay','95','End','Return'],check=True)
+            expect(window).to_have_attribute('data-view','live',timeout=6000)
+            assert window.locator('video').evaluate("""v=>{
+              window.feedTrack=v.srcObject.getVideoTracks()[0]
+              return feedTrack.readyState==='live' && v.srcObject.getTracks().length===1
+            }""")
+        def pixel(channel):
+            p.wait_for_function("""channel=>{
+              const v=document.querySelector('.hv-window video')
+              if (!v.videoWidth) return false
+              const ctx=document.createElement('canvas').getContext('2d')
+              ctx.drawImage(v,0,0,1,1)
+              const rgb=ctx.getImageData(0,0,1,1).data
+              return rgb[channel]>200 && rgb[2-channel]<50
+            }""",arg=channel,timeout=6000)
+        preview()
+        if live_preview:pixel(0)
         expand=window.get_by_text('Full screen',exact=True)
         collapse=window.get_by_text('Exit full screen',exact=True)
+        expect(expand).to_be_visible()
+        resize(600)
+        p.screenshot(path=output/'compact-live.png')
+        check_controls(panel,'short preview')
+        drawer=panel.locator('.hv-panel-scroll')
+        assert drawer.evaluate('node=>{node.scrollTop=node.scrollHeight;return node.scrollTop>0}')
+        p.wait_for_timeout(300)
+        check_controls(panel,'end of history')
+        panel.get_by_text('Take over the computer',exact=True).click()
+        handback=panel.get_by_text('Hand back',exact=True)
+        expect(handback).to_be_visible()
+        check_controls(panel,'short handoff')
+        assert drawer.evaluate('node=>node.scrollTop>0') and p.evaluate("feedTrack.readyState==='live'")
+        p.screenshot(path=output/'compact-handoff.png')
+        if live_preview:
+            self.child.stdin.write('blue\n')
+            self.child.stdin.flush()
+            pixel(2)
+            assert p.evaluate("feedTrack===document.querySelector('.hv-window video').srcObject.getVideoTracks()[0]")
+            print('PASS actual target changed red to blue on same track during manual takeover',flush=True)
+        handback.click()
+        expect(panel.get_by_text('Take over the computer',exact=True)).to_be_visible()
+        drawer.evaluate('node=>node.scrollTop=0')
+        viewport.send('Emulation.clearDeviceMetricsOverride')
+        p.wait_for_timeout(450)
         expand.click()
         expect(collapse).to_be_visible()
         assert panel.evaluate('n=>document.fullscreenElement===n')
@@ -202,6 +272,7 @@ class Control(Team):
         take.click()
         back=panel.get_by_text('Hand back',exact=True)
         expect(back).to_be_visible()
+        check_controls(panel,'handoff')
         expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','false')
         expect(panel.locator('span.hv-provider')).to_have_text('You have the computer')
         assert panel.evaluate('n=>document.fullscreenElement===n')
@@ -228,7 +299,7 @@ class Control(Team):
         assert p.evaluate("feedTrack.readyState==='ended'")
         expect(take).to_be_visible()
         assert state()['computer']['enabled']
-        print('PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission',flush=True)
+        print('PASS','live' if live_preview else 'synthetic','preview, real full screen takeover, handback and stop preview without changing CU permission',flush=True)
         self.probe=''
         before=self.seen_images
         send('Check the same application after handback.')
@@ -268,7 +339,7 @@ class Control(Team):
             live=state()['computerLive']['bots']
             return [live[id].get('temporarySessions',0) for id in [desktop,observer]]
         assert scopes()==[1,1]
-        window.locator('[data-hive-preview]').click()
+        preview()
         expand.click()
         expect(collapse).to_be_visible()
         p.screenshot(path=output/'access-full.png')
@@ -317,7 +388,8 @@ class Control(Team):
         before=self.seen_images
         send('Stop this read before approval.')
         expect(panel.locator('[data-hive-review]')).to_be_visible(timeout=18000)
-        window.locator('[data-hive-preview]').click()
+        check_controls(panel,'pending approval')
+        preview()
         expand.click()
         expect(collapse).to_be_visible()
         stop_bot.click()
@@ -348,12 +420,15 @@ def run_fixture(scenario=Control,handler=None):
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'work/p10-product-polish/quiet-replay'))
         from guard import verify
         verify()
-        command=[sys.executable,'-IB','-c',"""import tkinter as tk,os
+        command=[sys.executable,'-IB','-c',"""import tkinter as tk,os,sys
 win=tk.Tk()
 win.title('HivebotFixture')
 win.geometry('360x210+0+0')
 win.attributes('-topmost',True)
 win.configure(background='red')
+def change_color(stream,event):
+    if stream.readline().strip()=='blue':win.configure(background='blue')
+win.tk.createfilehandler(sys.stdin,tk.READABLE,change_color)
 def clicked(event):
     win.configure(background='blue')
     print('FIXTURE_CLICKED',flush=True)
@@ -362,7 +437,7 @@ win.update()
 print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
 win.mainloop()"""]
     events=queue.Queue()
-    child=subprocess.Popen(command,stdout=subprocess.PIPE,text=True)
+    child=subprocess.Popen(command,stdout=subprocess.PIPE,stdin=subprocess.PIPE if sys.platform=='linux' else None,text=True)
     Thread(target=lambda:[events.put(line.strip()) for line in child.stdout],daemon=True).start()
     try:
         _,pid,wid=events.get(timeout=15).split()

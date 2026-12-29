@@ -1,0 +1,12 @@
+2026-12-29T03:12:19.0661626Z Microsoft Windows Server 2025
+2026-12-29T03:12:55.2309982Z PASS native kit 90 files SHA256 6b044a0d24d2374bde17653f8da78555ab4f23631d756624dad5ae142ce93302
+2026-12-29T03:32:05.7810921Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T03:35:14.5694332Z PASS approved Bot click received by fixture win32
+2026-12-29T03:35:26.6326453Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T03:35:26.6575423Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T03:35:29.5010355Z PASS new app approval required after member off and on
+2026-12-29T03:35:32.5721655Z PASS new app approval required after global off and on
+2026-12-29T03:36:21.7062896Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T03:36:22.9229552Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T03:41:41.5145513Z PASS native member CU missing and revoked
+2026-12-29T03:41:58.4892301Z PASS native member CU ready and revoked

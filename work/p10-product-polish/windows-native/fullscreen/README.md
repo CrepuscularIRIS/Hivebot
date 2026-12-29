@@ -7,9 +7,19 @@
 1. 关闭电脑操控。进入成员电脑，取消一次选窗，再选一个自建的红色窗口，双击进入[全屏](window-expanded.png)。目标变蓝时预览必须同步变蓝。按 Esc，预览保留。再次全屏，点「结束预览」，原视频轨道必须变为 ended。
 2. 在隔离测试团队启用原生 CU。检查[应用审批卡](denial.png)上的成员名、应用名和选项。选择「本次会话」并确认无永久授权。打开预览，测试[接管](preview-taken.png)、[交还](preview-returned.png)和[群内待审批](preview-pending.png)。跳转群聊后原视频轨道应结束，原问题仍待本人确认。查看或退出预览本身不会同意应用访问。
 
+## 小窗口接管
+
+[修复前](compact-before.png) · [实时预览](compact-live.png) · [滚动到底后接管](compact-handoff.png) · [全屏状态](compact-full.png) · [回归结果](compact-linux.txt)
+
+在 1498e0a48 的 Windows 托管机[成员截图](windows-access-member.png)里，停止和接管按钮下半部被截断。Linux 隔离环境重现了 1024 × 600 下打开预览后按钮完全不可见的情况。此时两个按钮的上边缘都在第 826 个像素。普通点击自动化会先滚动到按钮，所以旧用例仍能通过。
+
+成员电脑现在把 DS Bot 的控制状态和按钮放在固定底栏，预览、文件夹与操作历史独立滚动。仍由原生 ComputerView 处理停止、接管和交还。测试先检查按钮边界及四角向内 6 像素处的命中结果，再点击，核对接管状态、滚动位置和视频轨道。群审批和全屏也复用同一检查。
+
+在下方 control_smoke.py 命令后加 `--live-preview --guest-switch` 可在双 Xvfb 上使用真实选窗。两块测试屏与日用桌面隔离。Electron 菜单由脚本选择自建窗口，接管期间窗口进程把红色改为蓝色，测试读取视频像素并核对轨道身份。Windows 托管机的成员控制用例仍用合成预览和实际 Win32 点击，另由[媒体组件用例](../media/README.md)核对真实捕获。窗口尺寸由 Chromium 模拟，需另测物理屏幕、系统缩放和人工选窗。
+
 ## 清除一个成员的临时授权
 
-[成员侧栏](access-member.png) · [全屏入口](access-full.png) · [双成员回放与宿主测试](access-linux.txt)
+[1498e0a48 Windows 托管机](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52439084531/job/162217369841) · [Windows 日志](windows-access.txt) · [Windows 全屏](windows-access-full.png) · [成员侧栏](access-member.png) · [全屏入口](access-full.png) · [双成员回放与宿主测试](access-linux.txt)
 
 1. 在测试团队为 Desktop 和 Observer 分别审批同一应用，均选「本次会话」。打开 Desktop 的电脑。临时授权旁的数字是有临时允许的会话数，一个会话允许两个应用仍计为 1。
 2. 点「清除」。Desktop 当前电脑操作和待审批请求取消，旧卡不能再批准。它在私聊和群聊里的临时应用授权都被清掉。聊天任务没有收到停止指令，预览可以继续，若已接管仍需手动交还。

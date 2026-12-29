@@ -5,7 +5,7 @@ from pathlib import Path
 from threading import Event
 
 sys.path.insert(0,str(Path(__file__).parent))
-from control_smoke import run_fixture, inject_preview
+from control_smoke import run_fixture, inject_preview, check_controls
 from project_smoke import LocalProject,Routes,api,expect
 
 
@@ -89,6 +89,7 @@ class Crew(LocalProject):
         review=panel.get_by_role('button',name='Review in Hive Lab')
         expect(review).to_have_attribute('data-hive-review',room)
         p.wait_for_timeout(400)
+        check_controls(panel,'group approval')
         p.screenshot(path=output/'crew-member.png')
         inject_preview(p)
         panel.locator('[data-hive-preview]').click()
@@ -97,6 +98,7 @@ class Crew(LocalProject):
         assert panel.evaluate('n=>document.fullscreenElement===n')
         expect(review).to_be_visible()
         p.wait_for_timeout(400)
+        check_controls(panel,'full screen group approval')
         p.screenshot(path=output/'preview-pending.png')
         review.click()
         expect(p.locator(':fullscreen')).to_have_count(0)

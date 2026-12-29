@@ -2,6 +2,7 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [小窗口接管](work/p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。修复成员电脑在打开预览或显示较长操作记录时，停止、接管和交还按钮被挤出可视范围的问题。
 - [成员电脑临时授权](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)显示已允许的会话数，可在侧栏或全屏清除。启动独立桌面时也会清理该成员旧的 Windows 临时授权，长期权限仍需另行撤销。
 - Windows 安装包首页补充实验 CU 安装、自检和点击测试入口。修复通话中下一张提问卡只能在聊天里看到、来电记录误报忙线的问题。追问不再使用上一轮转写。[演示和测试边界](work/p10-product-polish/windows-native/GOAL.md#通话内回答提问)
 - 修复内嵌 DSH 已支持更新、原生插件页却缺少入口的问题。普通 DSH 包直接安装时默认停用，可在详情选择同系列补丁。增加[真实 DSH 更新失败、回退与重试回归](work/p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。实验 CU 仍随安装器配套维护。

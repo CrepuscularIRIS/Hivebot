@@ -121,6 +121,17 @@ import { app, desktopCapturer, BrowserWindow,"""),
     # DS Bot's member stop cancels this Bot's direct and group work. Distinguish
     # it from closing a local video feed without changing the stop handler.
     change(client / 'computer.js',
+           ('function ComputerView({ bot, actions, hooks })',
+            'function ComputerView({ bot, actions, hooks, dock = node => node })'),
+           ("    h('div', { className: 'bt-cview-head' },",
+            "    dock(h('div', { className: 'bt-cview-head' },"),
+           ("entry.app) : null),\n    shot?.dataUrl", "entry.app) : null)),\n    shot?.dataUrl"),
+           ("    entry.waitingFor === 'user-idle'\n      ? h('button'", "    entry.waitingFor === 'user-idle'\n      ? dock(h('button'"),
+           ("actions.computerAllowForeground(bot.id) }, t('Let it continue'))", "actions.computerAllowForeground(bot.id) }, t('Let it continue')))"),
+           ("    h('div', { className: 'bt-cview-actions' },",
+            "    dock(h('div', { className: 'bt-cview-actions' },"),
+           ("t('Hand back'))),\n    entry.steps.length",
+            "t('Hand back')))),\n    entry.steps.length"),
            ("onClick: () => void actions.computerStop(bot.id) }, t('Stop'))",
             """'data-hive-stop-bot': bot.id,
         title: language().startsWith('zh') ? '停止此成员的私聊和群聊任务，清除该成员的临时允许' : 'Stop this Bot’s direct and group work and clear its temporary access',
@@ -133,8 +144,7 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("startTab === 'computer' && owner && roster.computer?.enabled === true", "startTab === 'computer' && owner && !roster.readOnly"),
            ("...(bot && roster.computer?.enabled === true ? ['computer']", "...(bot && !roster.readOnly ? ['computer']"),
            ("bot && activeTab === 'computer' ? h(ComputerView, { bot, actions, hooks: { useComputer } }) : null,",
-            """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions, useComputer },
-        h(ComputerView, { bot, actions, hooks: { useComputer } })) : null,"""))
+            """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions, useComputer, ComputerView }) : null,"""))
     for name in ['point-ui.js','point.mjs','route-check.mjs','route-check-ui.js']:
         shutil.copy(here/name,client)
     shutil.copy(here/'point.mjs',shell)

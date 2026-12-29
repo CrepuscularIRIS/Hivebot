@@ -4032,3 +4032,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [侧栏与全屏操作](p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)。接管后交还会沿用 DS Bot 的会话允许。新增该成员有临时允许的会话数和清除入口，单独取消电脑操作和待审批请求，保留当前预览、已拒绝项及长期授权。成功启动独立桌面后也清理该成员旧的 Windows 临时允许。
 - [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/access-linux.txt)。双 Xvfb，实际 DS Bot、DSH、临时团队和回环模型。两名成员分别获准读取同一测试窗，清除 Desktop 后 Observer 仍获准，Desktop 再次弹卡。群派工后单独清除与重复清除、切入 Linux 来宾并关闭后重新审批、双桌面并行接管和读回均通过。另用模拟提供程序验证宿主撤回旧卡和保留拒绝、接管及已保存授权。Windows 11 跨端仍待真机。
 - 归档 [b6c1cd1c7 Windows Server 连续追问与 CU 回执](p10-product-polish/windows-native/calls/windows-followup.txt)和[追问截图](p10-product-polish/windows-native/calls/windows-followup.png)。
+
+2026-12-28 · PR #168 · P0-02/03 小窗口接管与真实选窗
+- [修复前后与复验步骤](p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。上一版 Windows 托管机 1024×720 的侧栏截断底部按钮。Linux 模拟 1024×600 打开预览，两按钮顶部在第 826 像素。现在用固定底栏承载原生 ComputerView 的状态、停止、接管与交还，权限关闭时保留纯预览。
+- [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/compact-linux.txt)。独立 Xvfb 中用真实菜单选择测试窗，接管期间核对同一视频轨道从红变蓝，Bot 读窗被拒。临时授权、短窗口预览、历史末尾、交还、待审批和全屏群请求都检查按钮实际命中。脚本模型和模拟窗口尺寸，非 Windows 11 物理设备。
+- 归档 [1498e0a48 双成员和群审批清除记录](p10-product-polish/windows-native/fullscreen/windows-access.txt)。Windows Server 2025 上 Win32 窗口确认成员和群各一次点击，两成员清除后只有 Desktop 要求重新审批。

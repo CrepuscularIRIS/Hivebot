@@ -2,6 +2,7 @@ import { SelectMenu } from './ui/controls.js'
 import { WorkingFolders } from './folder-menu.js'
 import { CallSwitch } from './native-calls.js'
 import { createElement as h, useState, useEffect, useRef, useImperativeHandle } from 'react'
+import { createPortal } from 'react-dom'
 import { language, t } from './i18n.js'
 import { MonitorIcon, ChevronRightIcon, WaveIcon } from './icons.js'
 import { currentPart } from './text.js'
@@ -176,7 +177,7 @@ function TemporaryAccess({bot, count, actions}) {
   }
   return h('div',{className:'hv-session-access'},
     h('div',{className:'hv-window-row'},
-      h('strong',null,l('Temporary access','临时授权'),' · ',
+      h('strong',null,l('Temporary','临时授权'),' · ',
         l(count+' conversation'+(count===1?'':'s'),count+' 个会话')),
       button(l('Clear','清除'),clear,{disabled:busy,'data-hive-clear-access':bot.id,
         'aria-label':l('Clear temporary access for ','清除此成员的临时授权 · ')+bot.name})),
@@ -185,8 +186,11 @@ function TemporaryAccess({bot, count, actions}) {
     failed&&h('small',{role:'alert'},l('Check permissions and retry.','请核对权限后重试。')))
 }
 
-export function NativePanel({ bot, roster, actions, children, useComputer }) {
+export function NativePanel({ bot, roster, actions, ComputerView, useComputer }) {
   const panel = useRef(null)
+  // Mount DS Bot's single action row outside the scrolling history. Keep the
+  // same buttons, handlers and focus target in drawer and full-screen modes.
+  const [footer, setFooter] = useState(null)
   const preview = useRef(null)
   const stopPreview = () => preview.current?.stop()
   const settings = (...args) => {
@@ -215,7 +219,7 @@ export function NativePanel({ bot, roster, actions, children, useComputer }) {
       })[provider]
   const level = bot.computer?.level ?? 'background'
   const labels = { off: 'Off', view: 'View only', background: 'Background', foreground: 'Foreground', full: 'Full access' }
-  return h('section', { ref: panel, className: 'hv-native-panel', 'data-hive-panel': bot.id },
+  const body = h('div',{className:'hv-panel-scroll'},
     h('div', { className: 'hv-window-row' },
       h('strong', { title: bot.name }, bot.name, ' · Windows'),
       button(l('Permissions', '操控权限'), () => settings('computer'))),
@@ -235,5 +239,7 @@ export function NativePanel({ bot, roster, actions, children, useComputer }) {
     h(WindowPreview, { key: bot.id, panel, controller: preview }),
     actions.openBrowser&&button(l('Open member browser','打开成员浏览器'),()=>actions.openBrowser(bot.id), { 'data-hive-browser': '' }),
     h(Folders,{bot,roster,actions}),
-    on ? children : null)
+    on && footer ? h(ComputerView, {bot, actions, hooks:{useComputer},dock:row=>createPortal(row,footer)}) : null)
+  return h('section', { ref: panel, className: 'hv-native-panel', 'data-hive-panel': bot.id },
+    body, h('div',{ref:setFooter,className:'hv-control-dock'}))
 }

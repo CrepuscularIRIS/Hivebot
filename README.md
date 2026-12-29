@@ -22,6 +22,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **原生电脑操控**　用解压后的 **Hivebot-Native.cmd** 按 **I** 自动安装或修复 DSH 实验版 CU 和 Windows 驱动，无需另装全局 DSH。按 **D** 查找 `PASS CU`，在隔离测试账户中按 **C**、输入 `TEST` 验证测试窗收到一次后台点击。进入「电脑 → 选择成员 → 进入电脑 → 操控权限」，在隔离测试账户开启「允许 Bot 使用电脑」，成员选「后台操作」。确认[审批卡](work/p10-product-polish/windows-native/fullscreen/zh-denial.png)中的应用和成员后，测试只选「本次会话」。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
 
+**只问一个窗口**　先打开要提问的聊天，点输入框旁的准星，或从系统托盘选「指点提问」。选择窗口后点出问题位置，检查红圈附近的内容，加入草稿再发送。无需打开电脑操控。[选窗与取消](work/p10-product-polish/windows-native/START-HERE.md#point-ask)
+
 **先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。同一个 Bot 在通话里追问时，可在原窗口选答或打字，麦克风会暂停。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
 
 **按成员清除临时授权**　在成员电脑或全屏预览中点「临时授权 → 清除」。下次访问没有长期授权的应用需要重新审批，其他成员的权限保留。[双成员演示与复验](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)

@@ -1,0 +1,25 @@
+8e8d12fd432e224452cc0f2a2cc8df7dbbba3a14 | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | hosted runner
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52465837665/job/162305493673
+Job succeeded, 32m50s. Expand-Archive, install, doctor: 06:37:56 to 07:00:22 UTC (22m26s).
+Disposable teams, loopback models, isolated Win32 fixture. Not a Win11 user or provider test.
+2026-12-29T06:37:19.5346772Z Microsoft Windows Server 2025
+2026-12-29T06:37:56.7935805Z PASS native kit 90 files SHA256 8d786966faf3cbc143dd7eac0d74b40d330db919341109a78cf850b4c8fad3bd
+2026-12-29T07:00:22.9030987Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:00:32.8157762Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:00:33.2944094Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T07:03:26.4549975Z PASS approved Bot click received by fixture win32
+2026-12-29T07:03:30.7194015Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T07:03:42.6427603Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T07:04:12.1568504Z PASS approved Bot click received by fixture win32
+2026-12-29T07:04:16.8772740Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T07:04:27.7122586Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T07:05:16.0925216Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T07:05:17.1438231Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T07:06:54.7362304Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T07:06:57.5334936Z PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+2026-12-29T07:06:57.5335538Z PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+2026-12-29T07:07:03.3177060Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T07:09:35.4273723Z PASS offline check identified the missing DSH experimental plugin
+2026-12-29T07:09:47.9453313Z PASS native member CU missing and revoked
+2026-12-29T07:09:48.7683403Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:10:01.5395088Z PASS native member CU ready and revoked

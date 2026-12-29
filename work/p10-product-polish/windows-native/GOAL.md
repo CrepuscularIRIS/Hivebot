@@ -20,7 +20,7 @@
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 DSH 会话同时请求、审批隔离与文件读回](ISOLATED.md#双成员审批)及[并行复制与保存](activity/desks.txt)在 Linux 通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt)，[Windows 复验](pages/windows-exit.txt) |
-| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
+| P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [单窗口、托盘与草稿回放](media/README.md#单窗口指点提问)、双平台单屏及多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。测试包来自临时本机仓库，外部包待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、[中文文字摘录](pages/zh-meeting.png)、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
@@ -137,7 +137,7 @@ python -IB integrations/windows-native/native_test.py
 
 ## P0-04 · 模型测试、分工与限流
 
-[Windows 1024×720 切群失败](pstack/short-windows-before.png) · [隔离复现与修复日志](pstack/short-window.txt) · [同尺寸 Linux 修复后](pstack/short-linux-after.png)。复制用量后返回选择器，外层滚动导致 DS Bot 自动关闭选项。现在只有成员列表滚动，选择器和底部操作保留。测试滚到 Verify，再复制、切换三个范围并核对记录。
+[Windows 1024×720 切群失败](pstack/short-windows-before.png) · [隔离复现与修复日志](pstack/short-window.txt) · [同尺寸 Linux 修复后](pstack/short-linux-after.png) · [Windows 复验](pstack/short-win.txt)和[修复后截图](pstack/short-windows-after.png)。复制用量后返回选择器，外层滚动导致 DS Bot 自动关闭选项。现在只有成员列表滚动，选择器和底部操作保留。测试滚到 Verify，再复制、切换三个范围并核对记录。
 
 本轮增加[单群筛选](pstack/ledger-scope.png)与[改用其他模型后的记录](pstack/ledger-other.png)。在 DS Bot 账本按小时汇总前，用当前群及历史分段的会话筛选。宿主未确认群 ID 时不展示单群数据。默认设置页和所有群聊汇总仍走原有逻辑。复制的记录只保留预设角色、已知线路、时间、范围类型及次数。[本机回放](pstack/ledger-linux.txt)在临时团队把 Expert 从 M4 切至 DS，第二个群调用一次，切回首群仍只见原来的 M4。两条线路均使用本地测试服务。
 

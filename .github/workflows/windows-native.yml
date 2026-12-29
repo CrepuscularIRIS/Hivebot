@@ -101,6 +101,11 @@ jobs:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
         run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
+      - name: Verify one-window pointing, capture teardown and reviewed crop delivery to loopback
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -PointReplay
       - name: Replay the Chinese Computer Use walkthrough in a separate profile
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}

@@ -536,7 +536,8 @@ def _run_fixture(scenario,handler,marker):
         if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('HIVE_TEST_ENVIRONMENT')!='github-hosted':
             raise RuntimeError('Windows control fixture requires a dedicated hosted runner')
         command=['powershell.exe','-NoProfile','-NonInteractive','-STA','-File',str(Path(__file__).with_name('fixture-standard.ps1'))]
-        if scenario is Control:env=dict(os.environ,HIVE_PREVIEW_MARKER=str(marker))
+        if scenario is Control or getattr(scenario,'preview_fixture',False):
+            env=dict(os.environ,HIVE_PREVIEW_MARKER=str(marker))
     else:
         sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'work/p10-product-polish/quiet-replay'))
         from guard import verify
@@ -544,7 +545,7 @@ def _run_fixture(scenario,handler,marker):
         command=[sys.executable,'-IB','-c',"""import tkinter as tk,os,sys
 win=tk.Tk()
 win.title('HivebotFixture')
-win.geometry('360x210+0+0')
+win.geometry('810x210+0+0' if os.getenv('HIVE_POINT_FIXTURE')=='1' else '360x210+0+0')
 win.attributes('-topmost',True)
 win.configure(background='red')
 def change_color(stream,event):
@@ -557,6 +558,8 @@ win.bind('<ButtonRelease-1>',clicked)
 win.update()
 print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
 win.mainloop()"""]
+    if getattr(scenario,'preview_fixture',False):
+        env=dict(env or os.environ,HIVE_POINT_FIXTURE='1')
     events=queue.Queue()
     child=subprocess.Popen(command,stdout=subprocess.PIPE,stdin=subprocess.PIPE if sys.platform=='linux' else None,text=True,env=env)
     Thread(target=lambda:[events.put(line.strip()) for line in child.stdout],daemon=True).start()

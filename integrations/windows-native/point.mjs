@@ -45,3 +45,43 @@ export function pointPicker({Menu,desktopCapturer,screen,fromWindow,windowOf,chi
     finally {pending=false}
   }
 }
+
+// Use exactly the window approved by Native's preview picker. The stream is
+// never retained for review and failure must not fall back to a full screen.
+export async function windowFrame(signal,{navigator,document}=globalThis) {
+  if(signal.aborted||document.hidden)return null
+  const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false})
+  let video,timer,rejectWait
+  const stop=()=>rejectWait?.(new Error('Capture interrupted'))
+  try {
+    const tracks=stream.getTracks()
+    if(signal.aborted||document.hidden)return null
+    if(tracks.length!==1||tracks[0].kind!=='video'||tracks[0].readyState!=='live')throw Error('Window unavailable')
+    const track=tracks[0]
+    video=document.createElement('video')
+    video.muted=true
+    video.playsInline=true
+    video.srcObject=stream
+    const interrupted=new Promise((_,reject)=>{rejectWait=reject})
+    signal.addEventListener('abort',stop,{once:true})
+    track.addEventListener('ended',stop,{once:true})
+    timer=setTimeout(stop,8000)
+    await Promise.race([video.play(),interrupted])
+    if(signal.aborted||document.hidden)return null
+    if(!video.videoWidth||!video.videoHeight||track.readyState!=='live'||video.readyState<2)throw Error('No frame')
+    const scale=Math.min(1,2560/Math.max(video.videoWidth,video.videoHeight))
+    const canvas=document.createElement('canvas')
+    canvas.width=Math.max(1,Math.round(video.videoWidth*scale))
+    canvas.height=Math.max(1,Math.round(video.videoHeight*scale))
+    canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height)
+    return canvas.toDataURL('image/png')
+  } finally {
+    clearTimeout(timer)
+    signal.removeEventListener('abort',stop)
+    for(const track of stream.getTracks()){
+      track.removeEventListener('ended',stop)
+      track.stop()
+    }
+    if(video)video.srcObject=null
+  }
+}

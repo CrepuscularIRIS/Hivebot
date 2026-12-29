@@ -17,6 +17,7 @@ $paint = $null
 if ($env:HIVE_PREVIEW_MARKER -and $env:GITHUB_ACTIONS -eq 'true' -and $env:HIVE_TEST_ENVIRONMENT -eq 'github-hosted') {
     # The preview replay checks this very same window before and after handoff.
     $form.Text = "Hivebot preview $PID"
+    if ($env:HIVE_POINT_FIXTURE -eq '1') { $form.ClientSize = [Drawing.Size]::new(810,210) }
     $button.FlatStyle = 'Flat'
     $button.BackColor = [Drawing.Color]::Red
     $button.FlatAppearance.MouseOverBackColor = [Drawing.Color]::Red

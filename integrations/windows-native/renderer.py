@@ -151,6 +151,49 @@ import { app, desktopCapturer, BrowserWindow,"""),
             """bot && activeTab === 'computer' ? h(NativePanel, { key: bot.id, bot, roster, actions, useComputer, ComputerView }) : null,"""))
     for name in ['point-ui.js','point.mjs','route-check.mjs','route-check-ui.js']:
         shutil.copy(here/name,client)
+    # Bring the existing team window forward without taking a screenshot or
+    # binding a global shortcut. Only the foreground composer can offer capture.
+    change(shell/'main.mjs',
+           ('  openSettings: () => { deliverToMain(IPC.openSettings) },',
+            """  pointAsk: () => { deliverToMain('hive:point-ask') },
+  openSettings: () => { deliverToMain(IPC.openSettings) },"""))
+    change(shell/'shell.mjs',
+           ("        settings: typeof options.openSettings", """        pointAsk: options.pointAsk && (() => { open(); options.pointAsk() }),
+        settings: typeof options.openSettings"""))
+    change(shell/'tray.mjs',
+           ("image, tooltip, open, reload, settings, quit,", "image, tooltip, open, pointAsk, reload, settings, quit,"),
+           ("'open', 'reloadTeam', 'settings'", "'open', 'pointAsk', 'reloadTeam', 'settings'"),
+           ('    if (settings) {', """    if (pointAsk) appItems.push({
+      id:'hive-point-ask', label:labelOverrides.pointAsk ?? 'Point and ask…', click:pointAsk,
+    })
+    if (settings) {"""))
+    change(shell/'preload.cjs',
+           ("'open', 'reloadTeam', 'settings'", "'open', 'pointAsk', 'reloadTeam', 'settings'"),
+           ("    onOpenSettings: (run) => {", """    onPointAsk: (run) => {
+      if (typeof run !== 'function') return () => {}
+      const handler = () => { run() }
+      ipcRenderer.on('hive:point-ask', handler)
+      return () => { ipcRenderer.removeListener('hive:point-ask', handler) }
+    },
+    onOpenSettings: (run) => {"""))
+    change(client/'tray-status.js',
+           ("import { t } from './i18n.js'", "import { t, language } from './i18n.js'"),
+           ("    reloadTeam: t('Reload team view'),", """    pointAsk: language().startsWith('zh') ? '指点提问…' : 'Point and ask…',
+    reloadTeam: t('Reload team view'),"""))
+    change(client/'notification-watcher.js',
+           ("import { localeKey } from './i18n.js'", "import { localeKey, language } from './i18n.js'"),
+           ("    const offSettings = shell?.onOpenSettings", """    const offPoint = shell?.onPointAsk?.(() => {
+      const triggers = Array.from(document.querySelectorAll('.hv-point > button:enabled'))
+        .filter(button => button.checkVisibility() && !button.closest('[inert]'))
+      if (document.querySelector('[aria-modal=true], [data-bt-dialog-mask]') || triggers.length !== 1) {
+        actionsRef.current?.notice?.(language().startsWith('zh') ? '请先打开一个可发送消息的聊天。' : 'Open a chat where you can send a message first.')
+        return
+      }
+      triggers[0].click()
+    })
+    const offSettings = shell?.onOpenSettings"""),
+           ("      if (typeof offSettings === 'function') offSettings()", """      if (typeof offPoint === 'function') offPoint()
+      if (typeof offSettings === 'function') offSettings()"""))
     shutil.copy(here/'point.mjs',shell)
     change(shell/'main.mjs',
            ("import { installWindowPicker }", "import { pointPicker } from './point.mjs'\nimport { installWindowPicker }"),

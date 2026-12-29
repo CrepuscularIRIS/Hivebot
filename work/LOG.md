@@ -4059,3 +4059,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · P0-04 小窗口切群
 - [0ee119bfd 的 Windows 任务](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52460246900/job/162287138708)安装、自检、点击及接管通过，切群选项在点击前消失，导致原生任务失败。[复现与修复](p10-product-polish/windows-native/pstack/short-window.txt)记录 1024×720 下整个面板滚动，现将滚动限制到成员列表内。保留原生菜单和点击断言，增加滚至末尾后选择器和复制按钮的可见性断言。
 - CU 缺包恢复仍限定在已安装成功的 GitHub 托管临时机上运行。独立功能失败不再跳过该检查。
+
+2026-12-29 · PR #168 · P1-06 托盘和单窗口指点
+- 8e8d12fd4 的 [Windows 原生任务](p10-product-polish/windows-native/pstack/short-win.txt)在 Server 2025 通过。归档[切群修复](p10-product-polish/windows-native/pstack/short-windows-after.png)、[CU 插件缺失](p10-product-polish/windows-native/calls/win-cu-missing.png)和[恢复就绪](p10-product-polish/windows-native/calls/win-cu-ready.png)。未使用用户凭据。
+- 本轮在原生聊天准星、系统托盘提供[来源选择](p10-product-polish/windows-native/media/README.md#单窗口指点提问)。选择窗口后取一帧并停止，无声音，不回退到整屏。隔离 Electron 复验两次实际选窗、取消与明确发送，确认本地测试模型只收到预览过的 PNG。菜单回调与物理托盘点击分列，保留 CU 审批和原版回退。

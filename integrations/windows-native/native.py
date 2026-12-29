@@ -77,6 +77,50 @@ def test_window(app):
     run_fixture(app,app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe')
 
 
+def practice_command():
+    env = probe_env()
+    env.pop('ELECTRON_RUN_AS_NODE', None)
+    env['HIVE_TEST_ENVIRONMENT'] = 'interactive-fixture'
+    return [sys.executable, '-IB', HERE/'window_fixture.py', '--practice'], env
+
+
+def practice_prompt(pid, window):
+    return (f'Use Computer Use only on "Hivebot Check {pid}" (PID {pid}, window_id {window}). '
+            'Check the title first. Click Verify once in the background, then read the updated '
+            'title of the same window and reply with its HIVE code. If unavailable, stop. '
+            'Do not retry clicks, use foreground input, run commands or access other windows.')
+
+
+def practice(app):
+    check_cu(app)
+    print('Bot practice on an isolated test desktop. The window closes after five minutes.')
+    print('No automatic request, permission change, screen capture or click. Do not click Verify yourself.')
+    command, env = practice_command()
+    with subprocess.Popen(command, env=env, stdout=subprocess.PIPE, text=True) as child:
+        try:
+            match = re.fullmatch(r'FIXTURE_READY ([1-9][0-9]*) ([1-9][0-9]*)', child.stdout.readline().strip())
+            if not match or int(match[1]) != child.pid:
+                raise ValueError('Practice window unavailable. Do not send a task.')
+            print('Send only the next line to Desktop. Your provider may receive the test image and charge for the request.')
+            print('Check the Python app and member before approving This conversation only. Close other Python apps.')
+            print(practice_prompt(child.pid, int(match[2])), flush=True)
+            clicked = False
+            for line in child.stdout:
+                receipt = re.fullmatch(r'FIXTURE_CLICKED (HIVE-[0-9]{6})', line.strip())
+                if clicked or not receipt:
+                    raise ValueError('Repeated or unexpected event. Discard the result and clear temporary access.')
+                clicked = True
+                print('Window received a click. Compare', receipt[1], 'with the reply, then close the window.', flush=True)
+            if child.wait() or not clicked:
+                print('Closed without a verified result.')
+            else:
+                print('One click received. This does not identify the sender. Check the Bot reply and activity.')
+        finally:
+            if child.poll() is None:
+                child.terminate()
+            print('Stop the task and clear temporary access. Turn off Computer Use when done.')
+
+
 def run_fixture(app,node):
     env=probe_env()
     env.pop('ELECTRON_RUN_AS_NODE',None)
@@ -317,7 +361,7 @@ def launch(root, app, preview=False):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project','test-window','verify-desks'))
+    parser.add_argument('action',choices=('install','start','preview','team','doctor','rollback','project','test-window','practice','verify-desks'))
     action = parser.parse_args().action
     if sys.platform!='win32':
         raise ValueError('This installer requires Windows x64. Run from Windows, outside WSL.')
@@ -344,6 +388,8 @@ def main():
         return select_team(root)
     if action=='test-window':
         return test_window(app)
+    if action=='practice':
+        return practice(app)
     if action=='doctor':
         check_cu(app)
         if not (root/'team.json').exists():

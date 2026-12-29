@@ -8,7 +8,7 @@
 
 | 编号 | 验收目标 | 进度 |
 |---|---|---|
-| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
+| P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认。[成员练习与回执](START-HERE.md#bot-practice)待 Windows 11 用户机复核 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [随时结束预览](fullscreen/README.md#随时结束预览)、[Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)与[全屏接管](fullscreen/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [小窗口接管](fullscreen/README.md#小窗口接管)、[按成员清除临时授权](fullscreen/README.md#清除一个成员的临时授权)、[Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [按群核对分工](pstack/ledger-linux.txt)、[分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
@@ -160,4 +160,4 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 
 Windows 托管测试从 Native 安装路径加载，执行 `python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots`。真实服务请使用面板自测并在 [Windows 11 验收单](WIN11-CHECK.md) 中单列。
 
-[Windows 609c35dfb 记录](pages/minutes-win-before.txt)覆盖[月历](pages/win-zh-calendar.png)、[摘要分组](pages/win-zh-minutes-review.png)与[核对原文](pages/win-zh-minutes-source.png)。首次跨进程回放在查找中文入口时超时。重跑结果见 [PR #168](https://github.com/CrepuscularIRIS/Hivebot/pull/168)。
+[Windows 609c35dfb 记录](pages/minutes-win-before.txt)覆盖[月历](pages/win-zh-calendar.png)、[摘要分组](pages/win-zh-minutes-review.png)与[核对原文](pages/win-zh-minutes-source.png)。首次跨进程回放在查找中文入口时超时。[dc41fa797 重启截图](pages/win-restart-en.png)为英文。[Windows 复测](pages/minutes-win.txt)中两次重启均成功读回文档，首次语音用例的应用启动超时，重跑通过。

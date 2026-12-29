@@ -238,3 +238,8 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-agenda .hv-paper-row strong{flex-basis:100%;order:-1;min-width:0;overflow-wrap:anywhere}
 .hv-agenda .hv-paper-row time{margin-right:auto}
 @media(max-width:650px){.hv-diary{grid-template-columns:minmax(0,1fr)}}
+.hv-window-row [data-cu-guide]{margin-left:auto}
+.hv-native-panel:fullscreen [data-cu-guide]{display:none}
+.hv-practice{max-height:70vh;overflow:auto}
+.hv-practice input,.hv-practice textarea{box-sizing:border-box;width:100%;margin-bottom:12px}
+.hv-practice textarea{font:inherit;height:7.4em;line-height:1.45;resize:vertical;user-select:text}

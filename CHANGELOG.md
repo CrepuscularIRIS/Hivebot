@@ -2,6 +2,8 @@
 
 ## 2026-12-29 · Windows Native 预览 · PR #168
 
+- Windows 启动器新增 **B** 练习窗，成员电脑页新增[验证方法](work/p10-product-polish/windows-native/START-HERE.md#bot-practice)。首次点击才生成回执，重复点击使结果失效。保留原有免模型的 **C** 驱动测试。
+
 - [会议日历与纪要](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)可按日期查找，点摘录定位原文。疑问、待定和否定语句增加「待核对」分组。确认保存后生成独立私有文档，保留来源版本。修复删除会议后慢刷新短暂显示旧条目的问题。
 
 - [指点提问](work/p10-product-polish/windows-native/START-HERE.md#point-ask)可以只选一个窗口。新增托盘入口，打开时不会截图。选窗成功取到一帧后停止采集，确认局部图后再加入草稿。

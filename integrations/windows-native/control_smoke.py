@@ -16,6 +16,9 @@ from team_smoke import Team, execute, api
 # Match the actual labels in both shipping walkthroughs. Do not silently
 # fall back to English if the Chinese dictionary fails to load.
 ZH={
+    'Test guide':'验证方法',
+    'Copy task':'复制任务',
+    'Copied':'已复制',
     'Off':'关',
     'Ready':'就绪',
     'Let Bots use the computer':'允许 Bot 使用电脑',
@@ -282,6 +285,37 @@ class Control(Team):
         p.wait_for_timeout(350)
         p.screenshot(path=output/'access-member.png')
         check_controls(panel,'temporary grant')
+        before=state()['computer']
+        finished=list(self.completed)
+        panel.get_by_role('button',name=ui('Test guide')).click()
+        guide=p.locator('.hv-practice')
+        pid=guide.locator('input')
+        copy=guide.get_by_role('button',name=ui('Copy task'),exact=True)
+        for invalid in ['0','Hivebot Check 55 | HIVE-543210','12 do something else','4294967296']:
+            pid.fill(invalid)
+            expect(copy).to_be_disabled()
+            expect(guide.locator('textarea')).to_have_count(0)
+        pid.fill('Hivebot Check 31415')
+        request=guide.locator('textarea').input_value()
+        assert 'Hivebot Check 31415' in request and 'Verify' in request
+        # Observe exactly what the button attempts to copy, without touching
+        # the OS clipboard. Never paste or submit the generated task.
+        p.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
+            configurable:true,value:{writeText:async value=>{window.practiceCopy=value}}})""")
+        try:
+            copy.click()
+            expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
+            assert p.evaluate('window.practiceCopy')==request
+            p.wait_for_timeout(350)
+            p.screenshot(path=output/'practice-guide.png')
+        finally:
+            p.evaluate('()=>{delete navigator.clipboard;delete window.practiceCopy}')
+        p.keyboard.press('Escape')
+        expect(guide).to_have_count(0)
+        expect(panel).to_be_visible()
+        expect(p.locator('.dsb-composer textarea')).to_have_value('')
+        assert state()['computer']==before and self.completed==finished
+        print('PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged',flush=True)
         if '--zh' in sys.argv:
             expect(panel.locator('span.hv-provider')).to_have_text('就绪 · 后台操作')
             expect(temporary).to_have_text('清除')
@@ -536,6 +570,9 @@ def _run_fixture(scenario,handler,marker):
         if os.getenv('GITHUB_ACTIONS')!='true' or os.getenv('HIVE_TEST_ENVIRONMENT')!='github-hosted':
             raise RuntimeError('Windows control fixture requires a dedicated hosted runner')
         command=['powershell.exe','-NoProfile','-NonInteractive','-STA','-File',str(Path(__file__).with_name('fixture-standard.ps1'))]
+        if getattr(scenario,'practice_window',False):
+            from native import practice_command
+            command,env=practice_command()
         if scenario is Control or getattr(scenario,'preview_fixture',False):
             env=dict(os.environ,HIVE_PREVIEW_MARKER=str(marker))
     else:
@@ -549,7 +586,14 @@ win.geometry('810x210+0+0' if os.getenv('HIVE_POINT_FIXTURE')=='1' else '360x210
 win.attributes('-topmost',True)
 win.configure(background='red')
 def change_color(stream,event):
-    if stream.readline().strip()=='blue':win.configure(background='blue')
+    action=stream.readline().strip()
+    if action=='blue':win.configure(background='blue')
+    if action=='receipt':
+        import secrets
+        code='HIVE-%06d'%secrets.randbelow(1000000)
+        win.title('HivebotFixture | '+code)
+        win.update_idletasks()
+        print('TEST_UPDATE',code,flush=True)
 win.tk.createfilehandler(sys.stdin,tk.READABLE,change_color)
 def clicked(event):
     win.configure(background='blue')

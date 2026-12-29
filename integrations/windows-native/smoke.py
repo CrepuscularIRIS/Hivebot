@@ -9,6 +9,23 @@ import time
 
 from playwright.sync_api import sync_playwright, expect
 
+def startup_evidence(browser, output, check):
+    """Only the test Electron's first-party page, never a desktop or external URL."""
+    name = type(getattr(check,'__self__',None)).__name__ if check else 'Preview'
+    for index,tab in enumerate(browser.contexts[0].pages):
+        try:
+            if not tab.url.startswith(('http://127.0.0.1:', 'http://localhost:', 'dsh-app://')):
+                print('STARTUP',name,index,'no local app page',flush=True)
+                continue
+            print('STARTUP',name,index,tab.evaluate("""() => ({
+                ready:document.readyState, body:!!document.body?.childElementCount,
+                native:!!document.querySelector('[data-hive-native]'),
+                dialog:!!document.querySelector('[role=dialog]')
+            })"""),flush=True)
+            tab.screenshot(path=output/f'startup-{name}-{index}.png',timeout=2500)
+        except Exception as err:
+            print('STARTUP',name,index,type(err).__name__,flush=True)
+
 def run(exe, app, output, scenario=None):
     output.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='Hive Native ') as folder:
@@ -72,6 +89,7 @@ def _launch(exe,app,output,home,env,check):
                     break
                 time.sleep(.3)
             if not page:
+                startup_evidence(browser,output,check)
                 raise RuntimeError('No native navigation on initial launch')
             page.set_default_timeout(15000)
             if not page.locator('.hv-tabs[data-placement=sidebar]').count():
@@ -102,6 +120,15 @@ def _launch(exe,app,output,home,env,check):
             expect(panel.locator('.bt-cview-actions')).to_have_count(0)
             page.wait_for_timeout(450)
             page.screenshot(path=output/'member.png')
+            panel.locator('[data-cu-guide]').click()
+            guide=page.locator('.hv-practice')
+            expect(guide).to_contain_text('PASS CU')
+            expect(guide).to_contain_text('Background')
+            expect(guide.locator('input,textarea')).to_have_count(0)
+            guide.get_by_role('button',name='Close',exact=True).click()
+            expect(guide).to_have_count(0)
+            expect(page.locator('.hv-computer [data-state=off]')).to_be_visible()
+            print('PASS Computer Use off, guide unavailable for practice, no activation',flush=True)
             if sys.platform=='linux' and '--window-fixture' in sys.argv:
                 sys.path.insert(0,str(Path(__file__).parent))
                 from preview_xvfb import check

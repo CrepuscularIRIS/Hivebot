@@ -1,5 +1,6 @@
 """Group PTC → Desktop → user approval → driver. Only our test window on an isolated display."""
 import json
+import re
 import sys
 from pathlib import Path
 from threading import Event
@@ -7,9 +8,12 @@ from threading import Event
 sys.path.insert(0,str(Path(__file__).parent))
 from control_smoke import run_fixture, inject_preview, check_controls
 from project_smoke import LocalProject,Routes,api,expect
+from native import practice_prompt
 
 
 class Crew(LocalProject):
+    practice_window=True
+
     def __init__(self,target,child,events):
         self.target=target
         self.child=child
@@ -19,8 +23,14 @@ class Crew(LocalProject):
         self.picture=False
         self.finished=Event()
         self.steps=['list_windows','get_window_state']
+        self.title='HivebotFixture'
+        self.task='Read the updated HIVE code from the dedicated test window after its title changes.'
         if sys.platform=='win32':
+            self.title=f'Hivebot Check {child.pid}'
+            self.task=practice_prompt(child.pid,target['window_id'])
             self.steps.append('click')
+        self.steps.append('readback')
+        self.receipt=None
 
     def reply(self,req):
         if not req.get('tools') or 'HIVE_CU' not in str(req['messages']):return
@@ -29,7 +39,7 @@ class Crew(LocalProject):
         if req['model']=='deepseek-v4.1-flash':
             if not self.assigned:
                 self.assigned=True
-                args=json.dumps(dict(to='Desktop',goal='HIVE_CU Inspect the dedicated test window.'))
+                args=json.dumps(dict(to='Desktop',goal='HIVE_CU '+self.task))
                 return 'run_code',dict(description='Ask Desktop to inspect the test window',
                                        code='return await tools.delegate_work('+args+')')
             if last['role']=='tool' and 'Called Desktop in "Hive Lab"' in str(last['content']):
@@ -40,12 +50,28 @@ class Crew(LocalProject):
         if last['role']=='user' and isinstance(last['content'],list):
             self.picture |= any(c.get('type')=='image_url' for c in last['content'])
         if not self.steps:
+            # Read only fresh tool output, never the target's stdout or prior chat.
+            assert last['role']=='tool'
+            values=set(re.findall(re.escape(self.title)+r' \| (HIVE-[0-9]{6})\b',str(last['content'])))
+            assert len(values)==1, 'No unique receipt in refreshed window list'
+            self.receipt=values.pop()
             self.finished.set()
-            return
+            return self.receipt
         step=self.steps.pop(0)
-        if step=='list_windows':
+        if step=='readback':
+            assert self.picture
+            if sys.platform!='win32':
+                # Linux validates changed state via Xvfb, not Windows input.
+                self.child.stdin.write('receipt\n')
+                self.child.stdin.flush()
+            self.event=self.events.get(timeout=5)
+            step='list_windows'
+            args=dict(pid=self.child.pid)
+        elif step=='list_windows':
             args=dict(pid=self.child.pid)
         elif step=='get_window_state':
+            assert last['role']=='tool' and self.title in str(last['content'])
+            assert not re.search(r'HIVE-[0-9]{6}',str(last['content']))
             args=dict(self.target,include_screenshot=True,include_accessibility_tree=True)
         else:
             assert step=='click' and self.picture
@@ -69,7 +95,7 @@ class Crew(LocalProject):
         p.keyboard.press('Escape')
         p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
         entry=p.locator('.dsb-composer textarea')
-        entry.fill('HIVE_CU Ask Desktop to verify only the dedicated test window.')
+        entry.fill('HIVE_CU Ask Desktop to do this task. '+self.task)
         entry.press('Enter')
         expect(p.get_by_role('button',name='Desktop is waiting for your approval')).to_be_visible(timeout=24000)
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
@@ -120,8 +146,13 @@ class Crew(LocalProject):
         assert not state()['computer']['bots'][desktop].get('apps')
         print('PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access',flush=True)
         if sys.platform=='win32':
-            assert self.events.get(timeout=4)=='FIXTURE_CLICKED'
+            assert self.event=='FIXTURE_CLICKED '+self.receipt
             print('PASS group Desktop PTC click confirmed by the Win32 fixture',flush=True)
+        else:
+            assert self.event=='TEST_UPDATE '+self.receipt
+            print('PASS Xvfb test target changed its own title, no Linux click claimed',flush=True)
+        expect(p.get_by_text(self.receipt,exact=True).first).to_be_visible(timeout=15000)
+        print('PASS unique post-action title receipt matched the group reply and independent target event',flush=True)
         expect(p.get_by_text('Desktop finished its work',exact=True).first).to_be_visible(timeout=15000)
         expect(p.get_by_role('button',name='Desktop is waiting for your approval')).to_have_count(0)
         print('PASS Desktop completed the group task and no active approval remained',flush=True)

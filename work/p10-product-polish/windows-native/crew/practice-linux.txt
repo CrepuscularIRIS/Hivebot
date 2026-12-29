@@ -1,0 +1,104 @@
+2026-12-29 | PR #168 | Windows Native source kit applied to DS Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66
+Linux x64, two private Xvfb displays, temporary HOME, DSH 0.2.2-rc.5, Electron 44.7.0. Scripted local models.
+No real provider, Windows device, physical desktop, clipboard contents or user credential accessed.
+PASS native kit 90 files SHA256 ca2191818f782172f016979a3a498993b04ac6f5fff5d039228df1bef106d6fd
+Ran 9 tests in 0.019s
+OK
+ℹ tests 45
+ℹ pass 45
+ℹ fail 0
+ℹ skipped 0
+✓ built in 2.51s
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS independent desktop approvals
+PASS two offline desktops
+
+Additional experiment with a Tk window in private Xvfb. NOT a pass.
+At dc41fa797 add a Linux click step after obtaining a grant just like the Win32 branch of crew_smoke, with delivery_mode background.
+The driver reported a click. Queue.get(timeout=4) for the target button-release event expired. No automatic input retry or foreground fallback.
+The Linux run below tests readback only. Windows CI requires the actual click and independent Win32 event.
+Driver text excerpt: ✅ Clicked at (152.0, 95.0) × 1
+_queue.Empty
+
+While developing the guide, Escape did not close the dialog. React identity overlapped the preview. Namespaced guide key, retested.
+AssertionError: Locator expected to have count '0'
+  - waiting for locator(".hv-practice")
+
+After rebuilding from the ZIP, each of these commands runs in a fresh test team. Use an isolated Linux test build outside /tmp.
+Prefix: bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/
+Arguments: /tmp/test-shots /path/to/isolated/dsbot before command-specific flags.
+smoke.py --window-fixture
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS Computer Use off, guide unavailable for practice, no activation
+PASS full member preview red to blue, no control while disabled, Escape retained the stream
+PASS window picker cancel, live red to blue, stop ends video track
+PASS closing the actual target ended capture, detached video and exited full screen
+PASS isolated desktop defaults to Private, guest not started
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off and independent of optional guests
+crew_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS control buttons reachable without scrolling group approval {'size': [1320, 839], 'hits': [{'top': 799, 'bottom': 827, 'reachable': True}, {'top': 799, 'bottom': 827, 'reachable': True}]}
+PASS control buttons reachable without scrolling full screen group approval {'size': [1320, 860], 'hits': [{'top': 816, 'bottom': 844, 'reachable': True}, {'top': 816, 'bottom': 844, 'reachable': True}]}
+PASS preview buttons reachable without scrolling full screen group approval {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Xvfb test target changed its own title, no Linux click claimed
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+control_smoke.py --zh --live-preview
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Chinese navigation in the isolated member replay
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+PASS stopped capture before first frame and ignored late playback after retry
+PASS actual target changed red to blue on same track during manual takeover
+PASS no window access during takeover
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+control_smoke.py --live-preview --guest-switch
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS stopped capture before first frame and ignored late playback after retry
+PASS actual target changed red to blue on same track during manual takeover
+PASS no window access during takeover
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after isolated guest start and stop
+PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+cu_availability_smoke.py missing then ready (disposable application copy)
+PASS native member CU missing and revoked
+PASS native member CU ready and revoked

@@ -3,11 +3,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest import TestCase, main
 from unittest.mock import patch
+import io
 import os
 import sys
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import native
+from window_fixture import Practice
 
 class Native(TestCase):
     def setUp(self):
@@ -117,6 +119,37 @@ class Native(TestCase):
             self.assertEqual(proc.call_args.kwargs['env']['HIVE_TEST_PYTHON'],sys.executable)
             self.assertEqual(Path(proc.call_args.kwargs['env']['HIVE_TEST_CHILD']),native.HERE/'window_fixture.py')
             self.assertNotIn("ELECTRON_RUN_AS_NODE",proc.call_args.kwargs["env"])
+
+    def test_practice_window_needs_one_click_and_a_separate_reply(self):
+        trial=Practice(782)
+        with patch('window_fixture.secrets.randbelow',return_value=17) as random:
+            self.assertEqual(trial.title,'Hivebot Check 782')
+            random.assert_not_called()
+            self.assertEqual(trial.click(),'HIVE-000017')
+            self.assertEqual(trial.click(),'REPEATED')
+            random.assert_called_once_with(1_000_000)
+        with patch.dict(os.environ,dict(DSH_HOME='wrong',TEAM_DS_API_KEY='wrong',PYTHONPATH='wrong')):
+            command,env=native.practice_command()
+        self.assertEqual(command,[sys.executable,'-IB',native.HERE/'window_fixture.py','--practice'])
+        self.assertFalse({'DSH_HOME','TEAM_DS_API_KEY','ELECTRON_RUN_AS_NODE','PYTHONPATH'}.intersection(env))
+        with patch.object(native,'check_cu'), patch.object(native.subprocess,'Popen') as proc:
+            child=proc.return_value.__enter__.return_value
+            child.pid=782
+            child.wait.return_value=0
+            child.poll.return_value=0
+            ready='FIXTURE_READY 782 222\n'
+            event='FIXTURE_CLICKED HIVE-000017\n'
+            for lines,expected in [(ready,'Closed without'),(ready+event,'One click received')]:
+                child.stdout=io.StringIO(lines)
+                with patch('sys.stdout',new_callable=io.StringIO) as out:
+                    native.practice(self.root)
+                self.assertIn(expected,out.getvalue())
+                self.assertIn(native.practice_prompt(782,222),out.getvalue())
+                self.assertNotIn('PASS',out.getvalue())
+            for lines in ('FIXTURE_READY 123 222\n',ready+event+event,ready+'FIXTURE_CLICKED HIVE-x\n'):
+                child.stdout=io.StringIO(lines)
+                with self.assertRaises(ValueError):
+                    native.practice(self.root)
 
     def test_guest_does_not_require_or_inherit_model_secrets(self):
         with self.assertRaisesRegex(ValueError,'Use I first'):

@@ -1,3 +1,4 @@
+import { Dialog } from './ui/dialog.js'
 import { SelectMenu } from './ui/controls.js'
 import { WorkingFolders } from './folder-menu.js'
 import { CallSwitch } from './native-calls.js'
@@ -194,10 +195,50 @@ function TemporaryAccess({bot, count, actions}) {
     failed&&h('small',{role:'alert'},l('Check permissions and retry.','请核对权限后重试。')))
 }
 
+// This dialog only formats a task for a practice window created separately by
+// the recipient. It never enumerates apps, enables Computer Use or sends chat.
+function PracticeGuide({name,available,hint,close}){
+  const [value,type]=useState('')
+  const [copied,mark]=useState(null)
+  const match=/^(?:Hivebot Check )?([1-9][0-9]{0,9})$/.exec(value.trim())
+  const pid=match&&Number(match[1])<=4294967295?match[1]:''
+  const prompt=pid&&l(
+    'Use Computer Use only on "Hivebot Check '+pid+'" (PID '+pid+'). Check the exact title, click Verify once in the background, then read the updated title of the same window and reply with its HIVE code. Stop on failure. No retries, foreground input, commands or other windows.',
+    '只用电脑操控工具核对 PID '+pid+' 的窗口「Hivebot Check '+pid+'」。标题完全匹配后，后台点一次 Verify，再读同一窗口的新标题，只回复其中的 HIVE 回执。失败就停止，不要重试点击、切到前台、执行命令或访问其他窗口。')
+  const copy=async()=>{
+    try{await navigator.clipboard.writeText(prompt);mark(prompt)}
+    catch{mark(false)}
+  }
+  const label=l('Test Computer Use','验证电脑操控')
+  return h(Dialog,{variant:'modal',portal:true,focusTrap:true,title:label,label,width:'min(500px,94vw)',onClose:close},
+    h('section',{className:'hv-input-body hv-practice'},
+      h('strong',null,l('1   Check the driver','1　检查驱动')),
+      h('p',null,l('Exit the tray first. In Hivebot-Native.cmd use D to check for PASS CU, C to test a click without a model, or I to repair a missing driver.',
+        '退出托盘，用 Hivebot-Native.cmd 按 D 查找 PASS CU。按 C 可免模型验证点击。缺少驱动时按 I 修复。')),
+      h('strong',null,l('2   Practice with ','2　练习成员 · '),name),
+      h('p',null,l('On an isolated test desktop, close other Python apps. Start your team with S, then reopen the launcher and press B for a five-minute practice window. Never click Verify yourself.',
+        '请在隔离测试桌面关闭其他 Python 应用。按 S 启动团队，再打开一次启动器，按 B 打开五分钟练习窗。请勿手动点击 Verify。')),
+      !available?h('p',{role:'status'},hint||l('Check the Computer Use switch and Bot permissions. Choose Background for this test.',
+        '请在「操控权限」核对总开关和成员权限，练习时使用「后台操作」。')):
+      h('div',null,
+        h('input',{className:'bt-input',value,'aria-label':l('Practice window title','练习窗标题'),
+          placeholder:l('Enter Hivebot Check and its number','输入 Hivebot Check 及标题中的数字'),
+          onChange:e=>{type(e.target.value);mark(null)}}),
+        value&&!pid&&h('p',{role:'alert'},l('Enter the initial window title or its numeric PID.','请输入练习窗初始标题或其中的进程编号。')),
+        prompt&&h('textarea',{className:'bt-input',readOnly:true,value:prompt,rows:5,'aria-label':l('Practice task','练习任务')}),
+        copied===false&&h('p',{role:'alert'},l('Select and copy the task manually.','请选中上方任务并手动复制。'))),
+      h('strong',null,l('3   Compare the receipt','3　核对回执')),
+      h('p',null,l('Send the task yourself. Your model may receive the image. Approve Python only for this conversation after checking the Bot. Match HIVE and six digits in the reply and title. REPEATED means failure. Clear temporary access afterwards.',
+        '核对任务后自行发送，模型可能收到窗口图像。确认成员和 Python 应用，只选「本次会话」。回复须与标题中的 HIVE 六位回执一致，REPEATED 表示重复点击。结束后清除临时授权。')),
+      h('div',{className:'hv-paper-actions'},button(l('Close','关闭'),close),
+        available&&button(copied===prompt?l('Copied','已复制'):l('Copy task','复制任务'),copy,{disabled:!prompt,'data-primary':true}))))
+}
+
 export function NativePanel({ bot, roster, actions, ComputerView, useComputer }) {
   const panel = useRef(null)
   // Mount DS Bot's single action row outside the scrolling history. Keep the
   // same buttons, handlers and focus target in drawer and full-screen modes.
+  const [guide,showGuide]=useState(false)
   const [footer, setFooter] = useState(null)
   const [previewDock, setPreviewDock] = useState(null)
   const preview = useRef(null)
@@ -212,6 +253,7 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
   const taken=entry?.state==='user'
   const waiting=asks.length>0 || entry?.state==='waiting'
 
+  useEffect(()=>{showGuide(false)},[bot.id,waiting,taken])
   const on = roster.computer?.enabled === true
   const provider = roster.computer?.provider?.state
   const ready = on && provider === 'ready'
@@ -231,7 +273,10 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
   const body = h('div',{className:'hv-panel-scroll'},
     h('div', { className: 'hv-window-row' },
       h('strong', { title: bot.name }, bot.name, ' · Windows'),
+      !roster.readOnly&&!waiting&&!taken&&button(l('Test guide','验证方法'),()=>showGuide(true),{'data-cu-guide':''}),
       button(l('Permissions', '操控权限'), () => settings('computer'))),
+    guide&&!waiting&&!taken&&h(PracticeGuide,{key:'guide:'+bot.id,name:bot.name,available:ready&&level==='background',
+      hint:on&&!ready?hint:null,close:()=>showGuide(false)}),
     h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' && !taken && !waiting },
       !on ? l('Computer use is off', '电脑操控已关闭') :
       level === 'off' ? l('Computer access off for this Bot','此成员的电脑访问已关闭') :

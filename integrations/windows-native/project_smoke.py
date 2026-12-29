@@ -35,6 +35,8 @@ class Routes(Fixture):
             line=('event: '+label+'\n' if label else '')+'data: '+json.dumps(data)+'\n\n'
             self.wfile.write(line.encode())
         answer='Received '+owner
+        if isinstance(result,str):
+            answer,result=result,None
         if 'continual-learning: only explicit durable preferences' in json.dumps(req,ensure_ascii=False):
             changes=[]
             if scenario.preference in json.dumps(req) and not scenario.reviewed:

@@ -22,6 +22,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **原生电脑操控**　用解压后的 **Hivebot-Native.cmd** 按 **I** 自动安装或修复 DSH 实验版 CU 和 Windows 驱动，无需另装全局 DSH。按 **D** 查找 `PASS CU`，在隔离测试账户中按 **C**、输入 `TEST` 验证测试窗收到一次后台点击。进入「电脑 → 选择成员 → 进入电脑 → 操控权限」，在隔离测试账户开启「允许 Bot 使用电脑」，成员选「后台操作」。确认[审批卡](work/p10-product-polish/windows-native/fullscreen/zh-denial.png)中的应用和成员后，测试只选「本次会话」。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
 
+**让 Bot 自己验证点击**　在隔离测试账户里保持团队运行，重新打开启动器按 **B**。到「电脑 → Desktop → 进入电脑 → 验证方法」填入练习窗标题，复制任务后自行发送。核对会话审批、工具记录、窗口和回复中的同一组六位回执。[练习步骤和通过条件](work/p10-product-polish/windows-native/START-HERE.md#bot-practice)
+
 **只问一个窗口**　先打开要提问的聊天，点输入框旁的准星，或从系统托盘选「指点提问」。选择窗口后点出问题位置，检查红圈附近的内容，加入草稿再发送。无需打开电脑操控。[选窗与取消](work/p10-product-polish/windows-native/START-HERE.md#point-ask)
 
 **从会议到纪要**　在「电脑 → 会议」点选日期，保存文字记录后点「本机摘要」。点击句子核对原文，再起草纪要。保存后在「文档」中独立修订，删除原会议会保留纪要。[月历、听写与版本管理](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)

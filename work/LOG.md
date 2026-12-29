@@ -4071,3 +4071,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · 文档重启回放
 - [609c35dfb Windows 日志](p10-product-polish/windows-native/pages/minutes-win-before.txt)中，CU 缺包恢复、[月历](p10-product-polish/windows-native/pages/win-zh-calendar.png)、[原文定位](p10-product-polish/windows-native/pages/win-zh-minutes-source.png)与[纪要保存](p10-product-polish/windows-native/pages/win-zh-minutes-saved.png)通过。强制结束测试进程后，查找中文「文档」超时，整项失败。旧脚本未记录当时的语言。
 - 重启后记录页面语言和截图，按实际语言核对两个入口和每项操作，原文、版本及删除断言保持不变。中文和英文重启在 Linux 隔离桌面均通过。安装包未变，仍需 Windows 重跑。
+
+2026-12-29 · PR #168 · P0-01、P0-03、P0-04 原生电脑练习与群任务回执
+- 归档 [dc41fa797 Windows 完整重跑](p10-product-polish/windows-native/pages/minutes-win.txt)，应用强制重启时显示英文，中文文档和纪要读回成功。首轮本机语音测试的启动超时与 TCP 10055 同时出现，原因未定。同提交重跑通过。本轮增加隔离启动失败时的页面状态记录。
+- B 启动五分钟 [Win32 练习窗](p10-product-polish/windows-native/START-HERE.md#bot-practice)。成员页可用[中文向导](p10-product-polish/windows-native/crew/guide-zh.png)或[英文向导](p10-product-polish/windows-native/crew/guide-en.png)生成任务。保留人工发送、会话审批与撤权，不改变 C 的免模型测试。
+- [隔离回放](p10-product-polish/windows-native/crew/practice-linux.txt)覆盖默认关闭、错误编号、复制、接管、恢复、缺包和[群聊回执](p10-product-polish/windows-native/crew/practice-reply.png)。Linux 额外点击实验未收到 Tk 目标事件，保留为失败。Linux 由目标自己改标题验证读回，Windows 要求目标真收到后台点击后才生成回执。真实供应商、日用桌面均未使用。

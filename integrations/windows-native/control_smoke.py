@@ -18,6 +18,8 @@ from team_smoke import Team, execute, api
 ZH={
     'Test guide':'验证方法',
     'Copy task':'复制任务',
+    'Direct chat':'私聊任务',
+    'Group delegation':'群聊派工',
     'Copied':'已复制',
     'Off':'关',
     'Ready':'就绪',
@@ -298,6 +300,10 @@ class Control(Team):
         pid.fill('Hivebot Check 31415')
         request=guide.locator('textarea').input_value()
         assert 'Hivebot Check 31415' in request and 'Verify' in request
+        direct=guide.get_by_role('button',name=ui('Direct chat'),exact=True)
+        group=guide.get_by_role('button',name=ui('Group delegation'),exact=True)
+        expect(direct).to_have_attribute('aria-pressed','true')
+        assert 'Lead' not in request
         # Observe exactly what the button attempts to copy, without touching
         # the OS clipboard. Never paste or submit the generated task.
         p.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
@@ -306,6 +312,31 @@ class Control(Team):
             copy.click()
             expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
             assert p.evaluate('window.practiceCopy')==request
+            resize(510)
+            group.click()
+            expect(copy).to_be_enabled()
+            expect(group).to_have_attribute('aria-pressed','true')
+            delegated=guide.locator('textarea').input_value()
+            assert 'Lead' in delegated and 'Desktop' in delegated and delegated.endswith(request)
+            # Playwright's click would scroll a hidden button into view. Measure
+            # the actual pointer target before allowing it to do that.
+            expect(guide.locator('textarea')).to_be_in_viewport(ratio=0.95)
+            for action in guide.locator('.hv-paper-actions button').all():
+                assert action.evaluate("""b=>{
+                    const r=b.getBoundingClientRect()
+                    return r.top>=0&&r.bottom<=innerHeight&&
+                      b.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))
+                }"""), 'Practice action clipped at 1024x510'
+            p.screenshot(path=output/'practice-short.png')
+            copy.click()
+            expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
+            assert p.evaluate('window.practiceCopy')==delegated
+            resize(720)
+            p.screenshot(path=output/'practice-group.png')
+            direct.click()
+            expect(guide.locator('textarea')).to_have_value(request)
+            expect(copy).to_be_enabled()
+            print('PASS 1024x510 practice controls, direct and group tasks switch without sending',flush=True)
             p.wait_for_timeout(350)
             p.screenshot(path=output/'practice-guide.png')
         finally:

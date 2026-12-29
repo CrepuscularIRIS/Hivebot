@@ -4076,3 +4076,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 归档 [dc41fa797 Windows 完整重跑](p10-product-polish/windows-native/pages/minutes-win.txt)，应用强制重启时显示英文，中文文档和纪要读回成功。首轮本机语音测试的启动超时与 TCP 10055 同时出现，原因未定。同提交重跑通过。本轮增加隔离启动失败时的页面状态记录。
 - B 启动五分钟 [Win32 练习窗](p10-product-polish/windows-native/START-HERE.md#bot-practice)。成员页可用[中文向导](p10-product-polish/windows-native/crew/guide-zh.png)或[英文向导](p10-product-polish/windows-native/crew/guide-en.png)生成任务。保留人工发送、会话审批与撤权，不改变 C 的免模型测试。
 - [隔离回放](p10-product-polish/windows-native/crew/practice-linux.txt)覆盖默认关闭、错误编号、复制、接管、恢复、缺包和[群聊回执](p10-product-polish/windows-native/crew/practice-reply.png)。Linux 额外点击实验未收到 Tk 目标事件，保留为失败。Linux 由目标自己改标题验证读回，Windows 要求目标真收到后台点击后才生成回执。真实供应商、日用桌面均未使用。
+
+2026-12-29 · PR #168 · Windows 原生电脑操控与群聊演示复验
+- 1024×510 下[原复制按钮不可见](p10-product-polish/windows-native/crew/practice-short-before.png)，已固定操作区并在生成任务时[显示待核对的文字](p10-product-polish/windows-native/crew/practice-short.png)。Desktop 可切换私聊和群聊派工，复制后仍需手动发送。
+- [隔离 Electron 实测](p10-product-polish/windows-native/crew/group-ui-linux.txt)含中英文按钮命中、私聊拒绝、同一成员在群聊另行审批、回执、接管、撤权及缺包恢复。测试服务只在本机响应，Linux 练习窗自行更新标题。Windows 输入须看同提交的 Win32 目标事件。

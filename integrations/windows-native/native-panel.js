@@ -200,36 +200,52 @@ function TemporaryAccess({bot, count, actions}) {
 function PracticeGuide({name,available,hint,close}){
   const [value,type]=useState('')
   const [copied,mark]=useState(null)
+  const [group,setGroup]=useState(false)
+  const taskBox=useRef(null)
   const match=/^(?:Hivebot Check )?([1-9][0-9]{0,9})$/.exec(value.trim())
   const pid=match&&Number(match[1])<=4294967295?match[1]:''
-  const prompt=pid&&l(
-    'Use Computer Use only on "Hivebot Check '+pid+'" (PID '+pid+'). Check the exact title, click Verify once in the background, then read the updated title of the same window and reply with its HIVE code. Stop on failure. No retries, foreground input, commands or other windows.',
-    '只用电脑操控工具核对 PID '+pid+' 的窗口「Hivebot Check '+pid+'」。标题完全匹配后，后台点一次 Verify，再读同一窗口的新标题，只回复其中的 HIVE 回执。失败就停止，不要重试点击、切到前台、执行命令或访问其他窗口。')
+  const delegate=group&&name==='Desktop'?l(
+    'Lead, delegate the following task unchanged to Desktop. Have Desktop report the result in this group. ',
+    '请 Lead 将下列任务原样派给 Desktop，由 Desktop 在本群回报结果。'):''
+  const prompt=pid&&delegate+l(
+    'Use Computer Use to list windows for PID '+pid+' only. Verify the exact title "Hivebot Check '+pid+'", click Verify once in the background, then read the updated title of the same window and reply with its HIVE code. Stop on failure. No retries, foreground input, commands or other windows.',
+    '只用电脑操控工具列出 PID '+pid+' 的窗口。标题与「Hivebot Check '+pid+'」完全匹配后，后台点一次 Verify，再读同一窗口的新标题，只回复其中的 HIVE 回执。失败就停止，不要重试点击、切到前台、执行命令或访问其他窗口。')
   const copy=async()=>{
     try{await navigator.clipboard.writeText(prompt);mark(prompt)}
     catch{mark(false)}
   }
+  // Keep the review text in view on short screens without stealing input focus.
+  const hasTask=available&&!!prompt
+  useEffect(()=>{
+    if(hasTask)taskBox.current?.scrollIntoView({block:'nearest'})
+  },[hasTask,group])
   const label=l('Test Computer Use','验证电脑操控')
   return h(Dialog,{variant:'modal',portal:true,focusTrap:true,title:label,label,width:'min(500px,94vw)',onClose:close},
-    h('section',{className:'hv-input-body hv-practice'},
-      h('strong',null,l('1   Check the driver','1　检查驱动')),
-      h('p',null,l('Exit the tray first. In Hivebot-Native.cmd use D to check for PASS CU, C to test a click without a model, or I to repair a missing driver.',
-        '退出托盘，用 Hivebot-Native.cmd 按 D 查找 PASS CU。按 C 可免模型验证点击。缺少驱动时按 I 修复。')),
-      h('strong',null,l('2   Practice with ','2　练习成员 · '),name),
-      h('p',null,l('On an isolated test desktop, close other Python apps. Start your team with S, then reopen the launcher and press B for a five-minute practice window. Never click Verify yourself.',
-        '请在隔离测试桌面关闭其他 Python 应用。按 S 启动团队，再打开一次启动器，按 B 打开五分钟练习窗。请勿手动点击 Verify。')),
-      !available?h('p',{role:'status'},hint||l('Check the Computer Use switch and Bot permissions. Choose Background for this test.',
-        '请在「操控权限」核对总开关和成员权限，练习时使用「后台操作」。')):
-      h('div',null,
-        h('input',{className:'bt-input',value,'aria-label':l('Practice window title','练习窗标题'),
-          placeholder:l('Enter Hivebot Check and its number','输入 Hivebot Check 及标题中的数字'),
-          onChange:e=>{type(e.target.value);mark(null)}}),
-        value&&!pid&&h('p',{role:'alert'},l('Enter the initial window title or its numeric PID.','请输入练习窗初始标题或其中的进程编号。')),
-        prompt&&h('textarea',{className:'bt-input',readOnly:true,value:prompt,rows:5,'aria-label':l('Practice task','练习任务')}),
-        copied===false&&h('p',{role:'alert'},l('Select and copy the task manually.','请选中上方任务并手动复制。'))),
-      h('strong',null,l('3   Compare the receipt','3　核对回执')),
-      h('p',null,l('Send the task yourself. Your model may receive the image. Approve Python only for this conversation after checking the Bot. Match HIVE and six digits in the reply and title. REPEATED means failure. Clear temporary access afterwards.',
-        '核对任务后自行发送，模型可能收到窗口图像。确认成员和 Python 应用，只选「本次会话」。回复须与标题中的 HIVE 六位回执一致，REPEATED 表示重复点击。结束后清除临时授权。')),
+    h('section',{className:'hv-practice'},
+      h('div',{className:'hv-input-body'},
+        h('strong',null,l('1   Check the driver','1　检查驱动')),
+        h('p',null,l('Exit the tray first. In Hivebot-Native.cmd use D to check for PASS CU, C to test a click without a model, or I to repair a missing driver.',
+          '退出托盘，用 Hivebot-Native.cmd 按 D 查找 PASS CU。按 C 可免模型验证点击。缺少驱动时按 I 修复。')),
+        h('strong',null,l('2   Practice with ','2　练习成员 · '),name),
+        h('p',null,l('On an isolated test desktop, close other Python apps. Start your team with S, then reopen the launcher and press B for a five-minute practice window. Never click Verify yourself.',
+          '请在隔离测试桌面关闭其他 Python 应用。按 S 启动团队，再打开一次启动器，按 B 打开五分钟练习窗。请勿手动点击 Verify。')),
+        !available?h('p',{role:'status'},hint||l('Check the Computer Use switch and Bot permissions. Choose Background for this test.',
+          '请在「操控权限」核对总开关和成员权限，练习时使用「后台操作」。')):
+        h('div',null,
+          name==='Desktop'&&h('div',{className:'hv-practice-mode',role:'group','aria-label':l('Task format','任务格式')},
+            [l('Direct chat','私聊任务'),l('Group delegation','群聊派工')].map((text,i)=>
+              button(text,()=>{setGroup(i===1);mark(null)},{key:i,'aria-pressed':group===(i===1)}))),
+          h('input',{className:'bt-input',value,'aria-label':l('Practice window title','练习窗标题'),
+            placeholder:l('Enter Hivebot Check and its number','输入 Hivebot Check 及标题中的数字'),
+            onChange:e=>{type(e.target.value);mark(null)}}),
+          value&&!pid&&h('p',{role:'alert'},l('Enter the initial window title or its numeric PID.','请输入练习窗初始标题或其中的进程编号。')),
+          prompt&&h('textarea',{ref:taskBox,className:'bt-input',readOnly:true,value:prompt,rows:5,'aria-label':l('Practice task','练习任务')}),
+          copied===false&&h('p',{role:'alert'},l('Select and copy the task manually.','请选中上方任务并手动复制。'))),
+        h('strong',null,l('3   Compare the receipt','3　核对回执')),
+        h('p',null,l('Check the Bot and Python app before approving this conversation. Match HIVE and six digits in the reply and title. REPEATED means failure. Clear temporary access afterwards.',
+          '确认成员和 Python 应用，只选「本次会话」。回复须与标题中的 HIVE 六位回执一致，REPEATED 表示重复点击。结束后清除临时授权。'))),
+      available&&h('small',null,delegate?l('Paste in the group with Lead and Desktop.','请自行粘贴到 Lead 与 Desktop 所在群。'):l('Paste in the selected Bot’s chat.','请自行粘贴到成员私聊。'),
+        l(' Your model may receive the image.','模型可能收到窗口图像。')),
       h('div',{className:'hv-paper-actions'},button(l('Close','关闭'),close),
         available&&button(copied===prompt?l('Copied','已复制'):l('Copy task','复制任务'),copy,{disabled:!prompt,'data-primary':true}))))
 }

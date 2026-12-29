@@ -18,6 +18,7 @@ class Crew(LocalProject):
         self.target=target
         self.child=child
         self.events=events
+        self.denial_steps=['list_windows','get_window_state','confirm']
         self.assigned=False
         self.acknowledged=False
         self.picture=False
@@ -36,6 +37,21 @@ class Crew(LocalProject):
         if not req.get('tools') or 'HIVE_CU' not in str(req['messages']):return
         assert 'run_code' in {t['function']['name'] for t in req['tools']}
         last=req['messages'][-1]
+        if self.denial_steps:
+            # A refusal stays in this direct conversation. Never retry there
+            # or clear the user's decision to force a second approval.
+            assert req['model']=='hy4-flash' and 'image_url' not in str(last)
+            step=self.denial_steps.pop(0)
+            if step=='confirm':
+                assert last['role']=='tool' and 'did not allow' in str(last['content']).lower()
+                return 'Practice access denied.'
+            if step=='list_windows':
+                args=dict(pid=self.child.pid)
+            else:
+                assert last['role']=='tool' and self.title in str(last['content'])
+                args=dict(self.target,include_screenshot=True)
+            return 'run_code',dict(description='Direct chat · '+step,
+                code='return await tools.cua_driver_native__'+step+'('+json.dumps(args)+')')
         if req['model']=='deepseek-v4.1-flash':
             if not self.assigned:
                 self.assigned=True
@@ -93,8 +109,21 @@ class Crew(LocalProject):
         toggle.click()
         expect(btn).to_contain_text('Ready',timeout=18000)
         p.keyboard.press('Escape')
-        p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
+        p.locator('.bt-row').filter(has_text='Desktop').first.click()
         entry=p.locator('.dsb-composer textarea')
+        expect(entry).to_have_attribute('placeholder','Message Desktop')
+        entry.fill('HIVE_CU Inspect the practice window in this direct chat.')
+        entry.press('Enter')
+        deny=p.get_by_text('Deny',exact=True).first
+        expect(deny).to_be_visible(timeout=24000)
+        deny.click()
+        expect(p.get_by_text('Practice access denied.',exact=True).first).to_be_visible(timeout=18000)
+        assert not self.denial_steps and self.events.empty() and not self.picture
+        assert not state()['computer']['bots'][desktop].get('apps')
+        p.screenshot(path=output/'direct-denied.png')
+        print('PASS direct Desktop refusal returned no image or target event before a separate group request',flush=True)
+        p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
+        expect(entry).to_have_attribute('placeholder','Message Hive Lab')
         entry.fill('HIVE_CU Ask Desktop to do this task. '+self.task)
         entry.press('Enter')
         expect(p.get_by_role('button',name='Desktop is waiting for your approval')).to_be_visible(timeout=24000)

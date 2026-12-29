@@ -86,7 +86,8 @@ def practice_command():
 
 def practice_prompt(pid, window):
     return (f'Use Computer Use only on "Hivebot Check {pid}" (PID {pid}, window_id {window}). '
-            'Check the title first. Click Verify once in the background, then read the updated '
+            f'List windows for PID {pid} first. Check the exact title and window_id. '
+            'Click Verify once in the background, then read the updated '
             'title of the same window and reply with its HIVE code. If unavailable, stop. '
             'Do not retry clicks, use foreground input, run commands or access other windows.')
 

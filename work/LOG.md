@@ -4080,3 +4080,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · Windows 原生电脑操控与群聊演示复验
 - 1024×510 下[原复制按钮不可见](p10-product-polish/windows-native/crew/practice-short-before.png)，已固定操作区并在生成任务时[显示待核对的文字](p10-product-polish/windows-native/crew/practice-short.png)。Desktop 可切换私聊和群聊派工，复制后仍需手动发送。
 - [隔离 Electron 实测](p10-product-polish/windows-native/crew/group-ui-linux.txt)含中英文按钮命中、私聊拒绝、同一成员在群聊另行审批、回执、接管、撤权及缺包恢复。测试服务只在本机响应，Linux 练习窗自行更新标题。Windows 输入须看同提交的 Win32 目标事件。
+
+2026-12-29 | Windows Native · #168 后并行修复 7 项 P0、10 项 P1，见 [逐项复验](p10-product-polish/windows-native/parallel/README.md)。六路实现及交叉审查，集成回放复现并修复重复预览和 CSP 等待失败。临时 HOME 回放、79 项 Node、9 项 Python、2 项插件宿主和 7 项隔离记忆测试，双浏览器读回，两份 ZIP 对源校验。真实 Windows 11 设备、账号与人工签收单列，保留默认审批。

@@ -1,9 +1,21 @@
-import {createElement as h,useEffect,useRef,useState} from 'react'
+import {createElement as h,useLayoutEffect,useRef,useState} from 'react'
 import {language} from './i18n.js'
 import {Dialog} from './ui/dialog.js'
-import {region,windowFrame} from './point.mjs'
+import {imageRegion,windowFrame} from './point.mjs'
 
 const text=(en,zh)=>language().startsWith('zh')?zh:en
+
+// The native picker is shared with live preview. Cancel only while this
+// request is waiting for its window, never while decoding or reviewing it.
+function chooseWindow(signal) {
+  const mediaDevices={async getDisplayMedia(options){
+    const cancel=()=>window.dsBotApp?.cancelWindowChoice?.()
+    signal.addEventListener('abort',cancel,{once:true})
+    try{return await navigator.mediaDevices.getDisplayMedia(options)}
+    finally{signal.removeEventListener('abort',cancel)}
+  }}
+  return windowFrame(signal,{navigator:{mediaDevices},document})
+}
 
 export function Point({disabled,addFiles,actions}) {
   const [choosing,choose]=useState(false)
@@ -17,12 +29,14 @@ export function Point({disabled,addFiles,actions}) {
   const epoch=useRef(0)
   const clear=()=>{epoch.current++;capture.current?.abort();capture.current=null}
   const close=()=>{clear();choose(false);report('');show(null);mark(null);inspect(false);setBusy(false)}
-  useEffect(()=>{
+  // Dispose the previous composer's callbacks during the session switch,
+  // before an asynchronous PNG export can append to the next draft.
+  useLayoutEffect(()=>{
     const hide=()=>{if(document.hidden)close()}
     document.addEventListener('visibilitychange',hide)
     return ()=>{clear();document.removeEventListener('visibilitychange',hide)}
   },[])
-  useEffect(()=>{if(disabled)close()},[disabled])
+  useLayoutEffect(()=>{if(disabled)close()},[disabled])
   const pick=async single=>{
     if(busy||disabled||capture.current)return
     const id=++epoch.current
@@ -32,7 +46,7 @@ export function Point({disabled,addFiles,actions}) {
     if(!single)choose(false)
     report('')
     try{
-      const data=single?await windowFrame(current.signal):await window.dsBotApp.pointScreen()
+      const data=single?await chooseWindow(current.signal):await window.dsBotApp.pointScreen()
       if(id!==epoch.current||document.hidden)return
       if(data){choose(false);show(data)}
       else{
@@ -52,8 +66,8 @@ export function Point({disabled,addFiles,actions}) {
   const select=e=>{
     const img=e.currentTarget
     const b=img.getBoundingClientRect()
-    if(!img.naturalWidth||!b.width||!b.height)return
-    const point=region(img.naturalWidth,img.naturalHeight,(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height)
+    const point=imageRegion(img.naturalWidth,img.naturalHeight,b,e.clientX,e.clientY)
+    if(!point)return
     const {left,top,w,h,x,y}=point
     const c=crop.current
     c.width=w;c.height=h
@@ -66,10 +80,11 @@ export function Point({disabled,addFiles,actions}) {
     inspect(true)
   }
   const attach=()=>{
-    const id=epoch.current
+    if(disabled||busy||!review||!spot||document.hidden)return
+    const id=++epoch.current
     setBusy(true)
     crop.current.toBlob(blob=>{
-      if(id!==epoch.current)return
+      if(id!==epoch.current||document.hidden)return
       if(blob)addFiles([new File([blob],'point.png',{type:'image/png'})])
       else actions.notice(text('Could not prepare image.','图片生成失败。'))
       close()

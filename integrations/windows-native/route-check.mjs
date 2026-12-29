@@ -40,6 +40,9 @@ export async function runCheck(actions,route,approved,cancelled=()=>false){
   if(!approved||await destination(actions,route)!==approved)throw Error('Route changed')
   if(cancelled())throw Error('Cancelled')
   const answer=await actions.testProvider({provider,model})
+  // A user may rebind the member or change the provider while the probe is
+  // in flight. Re-read the non-secret settings before recording its result.
+  if(cancelled()||await destination(actions,route)!==approved||cancelled())throw Error('Route changed')
   if(answer?.mode!=='model'||answer?.model!==model)return {ok:false,code:'INVALID_RESPONSE'}
   if(answer.ok===true)return {ok:true,ms:Number.isSafeInteger(answer.latencyMs)?answer.latencyMs:0}
   const status=[400,401,402,403,404,408,422,429,500,502,503,504].includes(answer.status)?answer.status:null
@@ -91,7 +94,44 @@ export function groupUsage(bots,view,roomId=''){
       row.alternates.set(key,(row.alternates.get(key)??0)+calls)
     }
   }
-  return {day,roomId,scanning:view.scanning===true,rows}
+  return {day,roomId,scanning:view.scanning===true,rows,readAt:Date.now()}
+}
+
+// Unknown routes are deliberately redacted as OTHER. Two different unknown
+// bindings look identical in this view, so they cannot establish a baseline.
+export function canMark(view){
+  if(!view?.roomId||view.scanning||!Number.isSafeInteger(view.readAt)||
+     !Array.isArray(view.rows)||view.rows.length!==roles.length)return false
+  const ids=new Set()
+  for(const [i,[name,provider,model]] of roles.entries()){
+    const row=view.rows[i]
+    if(!row?.id||ids.has(row.id)||row.name!==name||row.expected!==provider+'/'+model||
+       !known.has(row.current)||!Number.isSafeInteger(row.calls)||row.calls<0||
+       !Number.isSafeInteger(row.other)||row.other<0||!(row.alternates instanceof Map))return false
+    ids.add(row.id)
+  }
+  return true
+}
+
+// Only compare complete snapshots. Resetting a ledger, replacing a member or
+// crossing midnight makes subtraction misleading. Keep the daily totals intact.
+export function usageChange(first,last){
+  if(!canMark(first)||!canMark(last)||first.roomId!==last.roomId||
+     first.day!==last.day||first.readAt>last.readAt)return null
+  const rows=[]
+  for(const [i,row] of last.rows.entries()){
+    const prior=first.rows[i]
+    if(row.id!==prior.id||row.current!==prior.current||row.calls<prior.calls||row.other<prior.other)return null
+    const alternates=new Map(row.alternates)
+    for(const [key,n] of prior.alternates){
+      const more=(alternates.get(key)??0)-n
+      if(more<0)return null
+      if(more)alternates.set(key,more)
+      else alternates.delete(key)
+    }
+    rows.push({...row,calls:row.calls-prior.calls,other:row.other-prior.other,alternates})
+  }
+  return {...last,rows,since:first.readAt}
 }
 
 // A group ledger counts calls recorded by DS Bot. It does not identify the
@@ -100,7 +140,8 @@ export function usageReceipt(view,time=Date.now()){
   if(view.scanning)throw Error('Still indexing')
   const lines=[
     'Hivebot Native | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | group usage | '+new Date(time).toISOString(),
-    view.day+' local day | '+(view.roomId?'SELECTED GROUP':'ALL GROUPS'),
+    view.day+' local day | '+(view.roomId?'SELECTED GROUP':'ALL GROUPS')+
+      (view.since===undefined?'':' | SINCE '+new Date(view.since).toISOString()+' TO '+new Date(view.readAt).toISOString()),
     'Local ledger only. May include loopback. Not provider tests, billing or per-task evidence.',
     'Role | Current binding | Preset | Calls on preset | Other recorded calls',
   ]

@@ -80,7 +80,23 @@ class Pages(Team):
         except HTTPError as error:assert error.code==404
         else:raise AssertionError('Link still live')
         print('PASS native page revisions, conflict, restore, read-only link and revoke',flush=True)
-        button('Back')
+        fill('Document text','My unsaved correction')
+        api(p,'reply-pages',op='edit',pageId=row['id'],expected=3,title='Windows checklist',text='Another author')
+        button('Save')
+        expect(dlg.get_by_role('alert')).to_be_visible()
+        expect(dlg.get_by_label('Document text')).to_have_value('My unsaved correction')
+        p.screenshot(path=output/'draft-conflict.png')
+        button('Save private copy')
+        expect(dlg).to_contain_text('v1 / 1')
+        saved=api(p,'reply-pages',op='list')
+        assert len(saved)==2
+        copy,=[r for r in saved if r['id']!=row['id']]
+        assert not copy['shared'] and not copy.get('botId') and not copy.get('groupId')
+        assert api(p,'reply-pages',op='get',pageId=copy['id'])['text']=='My unsaved correction'
+        assert api(p,'reply-pages',op='get',pageId=row['id'])['text']=='Another author'
+        print('PASS concurrent edit keeps both authors and creates a separate private copy only on request',flush=True)
+        button('Delete')
+        button('Confirm')
         expect(dlg).to_contain_text('Windows checklist')
         p.keyboard.press('Escape')
         expect(dlg).to_have_count(0)

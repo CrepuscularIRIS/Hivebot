@@ -549,6 +549,7 @@ jobs:
             guests="$RUNNER_TEMP/desk-kit/integrations/windows-native"
             cp "$RUNNER_TEMP/desk-kit/integrations/rakazo/screen.py" "$guests/"
             node "$guests/desk-probe.mjs"
+            node integrations/windows-native/desk-browser-smoke.mjs "$guests"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/windows-local/navigation_test.py "$app" "$RUNNER_TEMP/navigation"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"

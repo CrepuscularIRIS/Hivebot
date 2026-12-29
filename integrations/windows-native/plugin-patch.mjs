@@ -33,24 +33,36 @@ export async function stagePatch(plugin,expected,pm,bundle) {
   if(result.installed!==plugin.version)throw Error('Plugin version changed during update.')
   const target=patchFor(plugin.version,result)
   if(bundle.enabled!==false||bundle.version!==expected.version)throw Error('Plugin state changed during update.')
+  // The no-op reply keeps hourly checks armed. Check the live selection
+  // here too, rather than trusting the snapshot from before the network call.
+  if(!target)await checkCurrent(pm,expected)
   return target
 }
 
 // Bypass the host's display cache here: refreshBundles can keep stale rows after I/O failure.
-export async function applyPatch(pm,expected,version){
-  const read=async()=>{
-    const rows=(await pm.listBundles()).filter(b=>b.name===expected.packageName)
-    return rows.length===1?rows[0]:null
-  }
-  const current=await read()
-  if(!registryBundle(current)||current.enabled!==false||current.version!==expected.version)
+async function disabledVersion(pm,name){
+  const rows=(await pm.listBundles()).filter(b=>b.name===name)
+  return rows.length===1&&registryBundle(rows[0])&&rows[0].enabled===false ? rows[0].version : null
+}
+async function checkCurrent(pm,expected){
+  if(await disabledVersion(pm,expected.packageName)!==expected.version)
     throw Error('Plugin state changed. Reopen the detail before updating.')
-  const res=await pm.updateBundle(current.name,version)
+}
+export async function applyPatch(pm,expected,version){
+  await checkCurrent(pm,expected)
+  let res
+  try{
+    res=await pm.updateBundle(expected.packageName,version)
+  }catch{
+    // Some manager failures reject instead of returning a ChangeResult.
+    // Never expose a package-manager diagnostic or infer a successful rollback.
+    res={result:{application:'failed'}}
+  }
   const action=res?.result?.application
   if(action==='restart-required'||res?.restore?.application==='restart-required')return res
-  const after=await read()
-  if(action==='applied'&&registryBundle(after)&&after.enabled===false&&after.version===version)return res
-  if((action==='failed'||action==='cancelled')&&registryBundle(after)&&after.enabled===false&&after.version===expected.version)
+  const after=await disabledVersion(pm,expected.packageName).catch(()=>null)
+  if(action==='applied'&&after===version)return res
+  if((action==='failed'||action==='cancelled')&&(!res.restore||res.restore.application==='applied')&&after===expected.version)
     throw Error('Update failed. Previous version verified and still disabled.')
   throw Error('Cannot verify plugin state. Check Engine plugins before enabling.')
 }

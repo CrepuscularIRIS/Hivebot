@@ -30,14 +30,21 @@ export function subagentState(rt) {
     }
     // After a restart a non-resident child is not necessarily a successful one.
     // Read durable projections without reopening the child or reading its messages.
-    const observed=await rt.observeSession?.(id,obs=>{
-      if (obs.header?.origin!=='subagent'||obs.header.parentSession!==parentId) return
-      const timing=obs.projections?.values?.subagentTiming
-      const status=row.status==='running'?'running':timing?.lastTurnCompleted===true?'done':
-        timing?.lastTurnCompleted===false?'interrupted':'inactive'
-      return {...meta,status,ms:timing?.settledMs,open:true}
-    },{signal})
-    return observed??{...meta,status:'unavailable'}
+    // An expired child must not take down unrelated rows in the same poll.
+    try {
+      const observed=await rt.observeSession?.(id,obs=>{
+        if (obs.header?.origin!=='subagent'||obs.header.parentSession!==parentId) return
+        const timing=obs.projections?.values?.subagentTiming
+        const status=row.status==='running'?'running':timing?.lastTurnCompleted===true?'done':
+          timing?.lastTurnCompleted===false?'interrupted':'inactive'
+        return {...meta,status,ms:timing?.settledMs,open:true}
+      },{signal})
+      if (observed) return observed
+    } catch (error) {
+      signal.throwIfAborted()
+      if (error?.name==='AbortError') throw error
+    }
+    return {...meta,status:'unavailable'}
   }
   return async ({sessionId,descendants},signal)=>{
     const owner=rt.agentOf(sessionId)

@@ -63,3 +63,22 @@ test('cancelled and reassigned sessions cannot return the previous result',async
   rt.agentOf=()=>undefined
   await assert.rejects(read([]),/Session unavailable/)
 })
+
+test('a missing projection does not hide live or completed siblings',async()=>{
+  const {rt,read,send}=setup()
+  rt.observeSession=async (id,reader)=>{
+    if (id==='broken') throw Error('private filesystem detail')
+    return reader({header:{origin:'subagent',parentSession:'root'},
+      projections:{values:{subagentTiming:{lastTurnCompleted:true}}}})
+  }
+  send('start','live',1)
+  const rows=await read([{id:'broken'},{id:'live',status:'running'},{id:'done'}])
+  assert.deepEqual(rows.map(r=>r.status),['unavailable','running','done'])
+  assert.ok(!rows[0].open && !JSON.stringify(rows).includes('private'))
+})
+
+test('projection isolation still propagates cancellation',async()=>{
+  const {rt,read}=setup()
+  rt.observeSession=async()=>{throw new DOMException('closed','AbortError')}
+  await assert.rejects(read([{id:'exiting'}]),{name:'AbortError'})
+})

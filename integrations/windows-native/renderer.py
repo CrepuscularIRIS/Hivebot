@@ -43,8 +43,70 @@ import { createPortal }"""),
     change(source/'app/ui/src/overlays-lazy.js',
            ('key: ui.voice, sessionId: ui.voice,', 'key: ui.voice, sessionId: ui.voice, incoming: ui.hiveCall,'))
     change(client/'questions.js', ('function QuestionView({','export function QuestionView({'))
+    # Native microphones can disappear while the VAD is waiting. Treat that
+    # as an interruption in all three consumers, never as a silent new turn.
+    change(client/'speech.js',
+           ('export async function openCapture() {', """import { watchMicrophone, confirmVoiceInput } from './call-state.mjs'
+export async function openCapture(onLoss, beforeRecord) {"""),
+           ('    audio = new AudioContext()', '''    beforeRecord?.()
+    audio = new AudioContext()'''),
+           ('  const chunks = []', '  let releaseInput\n  const chunks = []'),
+           ('    recorder.start()', """    recorder.start()
+    releaseInput = watchMicrophone(stream, recorder, () => {
+      close()
+      onLoss?.()
+    })"""),
+           ('    closed = true', '    closed = true\n    releaseInput()'),
+           ('    async finish(maxSeconds) {', """    async finish(maxSeconds) {
+      releaseInput()"""),
+           ('  const request = { audioBase64:', """  if (typeof speech.catalog === 'function') {
+    providerId = await confirmVoiceInput(catalog, selectedSpeechProvider(catalog, options), async () => {
+      const next = await speechCatalog(speech, options)
+      return { ...next, provider: selectedSpeechProvider(next.catalog, options) }
+    }, signal)
+    signal?.throwIfAborted()
+  }
+  const request = { audioBase64:"""))
+    change(client/'composer.js',
+           ("import { openCapture,", """import { microphoneLost, inputChanged, dictationBackground } from './local-speech.js'
+import { openCapture,"""),
+           ("  const cancelDictationRef = useRef(null)", """  useEffect(() => {
+    if (hostBusy || hostListening) {
+      cancelHostDictation()
+      actions.notice?.(inputChanged(), { tone: 'warn' })
+    }
+  }, [allowDeepseekAsr])
+  useEffect(() => {
+    if (!hostBusy && !hostListening) return
+    const onHide = () => {
+      if (document.hidden && !hostAbort.current) cancelHostDictation()
+    }
+    document.addEventListener('visibilitychange', onHide)
+    return () => document.removeEventListener('visibilitychange', onHide)
+  }, [hostBusy, hostListening])
+  const cancelDictationRef = useRef(null)"""),
+           ("actions.notice?.(kind === 'too-long'", """actions.notice?.(kind === 'input-changed' ? inputChanged()
+            : kind === 'too-long'"""),
+           ('        if (!usable) {', """        // A system permission dialog may briefly blur the window. Check
+        // focus at both handoffs, before requesting and before using the mic.
+        const requireForeground = () => {
+          if (!mounted.current || hostGen.current !== gen || document.hidden || !document.hasFocus()) {
+            throw Object.assign(new Error('background'), { kind: 'background' })
+          }
+        }
+        requireForeground()
+        if (!usable) {"""),
+           ('        const cap = await openCapture()', """        const cap = await openCapture(() => {
+          if (!mounted.current || hostGen.current !== gen) return
+          cancelHostDictation()
+          actions.notice?.(microphoneLost(), { tone: 'warn' })
+        }, requireForeground)"""),
+           ("kind === 'blocked' ? t('Microphone access is blocked')", """kind === 'background' ? dictationBackground()
+            : kind === 'disconnected' ? microphoneLost()
+            : kind === 'blocked' ? t('Microphone access is blocked')"""))
     change(client/'voice.js',
            ("import { stripHeader }", """import { CallAnswer, useCallAnswer } from './native-calls.js'
+import { microphoneLost, inputChanged } from './local-speech.js'
 import { QuestionView } from './questions.js'
 import { stripHeader }"""),
            ('function VoiceMode({ sessionId,', 'function VoiceMode({ incoming, sessionId,'),
@@ -57,15 +119,43 @@ import { stripHeader }"""),
       return
     }"""),
            ("const listen = phase === 'listening'", "const listen = phase === 'listening' && !call.review && !call.hold"),
+           ("    void actions.send(sessionId, text.trim()).catch((error) => {", """    const sentAt = turn.current
+    void actions.send(sessionId, text.trim()).catch((error) => {
+      if (turn.current !== sentAt) return"""),
+           ("        fail: (error) => {", """        fail: (error) => {
+          if (error?.kind === 'input-changed') {
+            setPhase('input-changed')
+            return
+          }"""),
+           ("const blocked = phase === 'unsupported'", "const blocked = phase === 'input-changed' || phase === 'unsupported'"),
+           ('    openCapture().then((opened) => {', """    const disconnected = () => {
+      if (stopped || turn.current !== own) return
+      turn.current++
+      cancelAnimationFrame(frame)
+      setNote(microphoneLost())
+      setPhase('paused')
+    }
+    openCapture(disconnected).then((opened) => {"""),
+           ("      if (stopped) return\n      setNote(t(CAPTURE_NOTES", """      if (stopped) return
+      if (error?.kind === 'disconnected') return disconnected()
+      setNote(t(CAPTURE_NOTES"""),
+           ("    speechCatalog(speech, { allowDeepseekAsr }).then(", """    // A preference refresh is not consent to resume a paused recording.
+    if (phase === 'listening' || phase === 'transcribing') {
+      turn.current++
+      transcribeCtl.current?.abort()
+      setPhase('input-changed')
+    }
+    speechCatalog(speech, { allowDeepseekAsr }).then("""),
            ("setPhase(usable ? 'listening' : 'setup')",
-            "setPhase(prev => !incoming || prev === 'starting' ? (usable ? 'listening' : 'setup') : prev)"),
-           ("if (live) setPhase('setup')", "if (live) setPhase(prev => !incoming || prev === 'starting' ? 'setup' : prev)"),
+            "setPhase(prev => prev === 'starting' ? (usable ? 'listening' : 'setup') : prev)"),
+           ("if (live) setPhase('setup')", "if (live) setPhase(prev => prev === 'starting' ? 'setup' : prev)"),
            ("if (phase === 'paused') { setPhase('listening'); return }",
             "if (phase === 'paused') { setPhase(speech && !selectedSpeechProvider(catalog, { allowDeepseekAsr }) ? 'setup' : 'listening'); return }"),
            ("    setHeard(text)\n    if (!final)", "    if (call.review || call.hold || phase !== 'listening') return\n    setHeard(text)\n    if (!final)"),
            ("!speech && phase === 'listening' && dictation.listening", "!speech && listen && dictation.listening"),
            ("const caption = phase === 'speaking' ? said : heard", "const caption = call.ref ? '' : phase === 'speaking' ? said : heard"),
-           ("phase === 'thinking' ? h(Shimmer", "call.review ? '' : phase === 'thinking' ? h(Shimmer"),
+           ("phase === 'thinking' ? h(Shimmer",
+            "call.review ? '' : phase === 'input-changed' ? inputChanged() : phase === 'thinking' ? h(Shimmer"),
            ("      openSetup ? h('button'", """      h(CallAnswer, {call, heard, QuestionView}),
       !call.review && openSetup ? h('button'"""),
            ("      h('button', {\n        type: 'button', className: 'bt-voice-btn',", """      !call.review && h('button', {
@@ -200,7 +290,8 @@ import { app, desktopCapturer, BrowserWindow,"""),
            ("  ipcMain.handle(IPC.notifyStatus,", """  ipcMain.handle('hive:point-screen',pointPicker({Menu,desktopCapturer,screen,fromWindow,
     windowOf:()=>mainWindow,chinese:app.getLocale().startsWith('zh')}))
   ipcMain.handle(IPC.notifyStatus,"""))
-    change(shell/'preload.cjs',('    notifyStatus: () =>',"""    pointScreen: () => ipcRenderer.invoke('hive:point-screen'),
+    change(shell/'preload.cjs',('    notifyStatus: () =>',"""    cancelWindowChoice: () => ipcRenderer.send('hive:cancel-window-choice'),
+    pointScreen: () => ipcRenderer.invoke('hive:point-screen'),
     notifyStatus: () =>"""))
     change(source/'app/ui/src/composer-area.js',
            ('import { ComposerPlus, ComposerVoice }',"""import { Point } from '../../../ds-bot/src/client/point-ui.js'

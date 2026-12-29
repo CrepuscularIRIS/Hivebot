@@ -67,3 +67,31 @@ test('DS Bot host auto-update: desktop only, failure recovery, race check and di
     assert.deepEqual(calls,Array(3).fill([bundle.name,'1.0.2']))
     assert.equal(rt.state.plugins?.consent?.[payload.id],undefined)
   })
+
+test('marketplace installs never reactivate dangling member and pack grants, even after failed writes',
+  {skip:!app},async()=>{
+    const {marketHost}=await import(pathToFileURL(join(app,'node_modules/ds-bot/src/host/plugin-market.mjs')))
+    // A recovered team can still contain grants for missing library entries.
+    const items={research:{kind:'pack',name:'research',items:['keep','search-docs']}}
+    const bots={first:{capabilities:['keep','search-docs'],packs:['research']},second:{packs:['search-docs']}}
+    const before=structuredClone({items,bots})
+    let reject=true
+    const run=marketHost({teamWriteLease:()=>1,assertTeamWriteLease(){},readOnly(){},state:{bots}},{
+      library:()=>items,build:def=>({...def}),serialize:fn=>fn(),reconcile(){},
+      async commit({apply,rollback}){apply();if(reject){rollback();throw Error('save failed')}}
+    })
+    const source='example:mcp-server'
+    const {preview,token,revision}=await run({op:'preview',source})
+    const request={op:'apply',source,token,revision,digest:preview.digest,parts:['skills']}
+    assert.equal((await run(request)).ok,false)
+    assert.deepEqual({items,bots},before)
+    reject=false
+    assert.equal((await run(request)).ok,true)
+    assert.deepEqual(bots,{first:{capabilities:['keep'],packs:['research']},second:{packs:[]}})
+    assert.deepEqual(items.research.items,['keep'])
+    // A later install of the optional connector must not strip the user's new assignment.
+    bots.first.capabilities.push('search-docs')
+    const next=await run({op:'preview',source})
+    assert.equal((await run({...request,token:next.token,revision:next.revision,parts:['skills','connector']})).ok,true)
+    assert.deepEqual(bots.first.capabilities,['keep','search-docs'])
+  })

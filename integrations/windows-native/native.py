@@ -54,12 +54,14 @@ def verify_desks(app):
     node=app/'build/runtime/primary-runtime/dependencies/node/bin/node.exe'
     env=probe_env()
     env.pop('ELECTRON_RUN_AS_NODE',None)
+    if distro:=os.environ.get('HIVEBOT_DESK_DISTRO'):
+        env['HIVEBOT_DESK_DISTRO']=distro
     try:
         result=subprocess.run([node,file],cwd=app,env=env,capture_output=True,timeout=55)
     except subprocess.TimeoutExpired:
         raise ValueError('Desktop check timed out. Check WSL2 with wsl --list --verbose.') from None
     if result.returncode or b'PASS two offline desktops' not in result.stdout.splitlines():
-        raise ValueError('Optional desktops unavailable. Check Ubuntu-24.04 on WSL2, a non-root account and guest packages (START-HERE.txt). Native CU is separate.')
+        raise ValueError('Optional desktops unavailable. Check the selected WSL2 distribution (default Ubuntu-24.04), a non-root account and guest packages (START-HERE.txt). Native CU is separate.')
     if b'PASS independent desktop approvals' in result.stdout.splitlines():
         print('PASS independent desktop approvals. Synthetic requests only.')
     else:

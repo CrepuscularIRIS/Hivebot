@@ -1,6 +1,17 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {desktopPool,action} from './desk-pool.mjs'
+import {wslArguments} from './desk-worker.mjs'
+
+test('Windows uses one explicitly selected guest distribution without changing command or home',()=>{
+  assert.deepEqual(wslArguments(),['--distribution','Ubuntu-24.04','--cd','/','--exec','/usr/bin/python3'])
+  for(const name of ['Ubuntu','Ubuntu-24.04','Work Ubuntu_2','开发机']){
+    assert.deepEqual(wslArguments(name),['--distribution',name,'--cd','/','--exec','/usr/bin/python3'])
+  }
+  for(const name of ['','--help',' name','Ubuntu ','a\nb','name"','../distro','a'.repeat(65),null]){
+    assert.throws(()=>wslArguments(name),/Invalid WSL distribution/)
+  }
+})
 
 function rig(t){
   let epoch=1,clock=1
@@ -166,4 +177,84 @@ test('replaced chat withdraws a pending review even when scope lookup throws',as
   assert.equal((await ui('a','review',{seat,requestId:waiting.id})).error,'expired')
   assert.match(await turn,/Not approved/)
   assert.equal(trace.length,0)
+})
+
+test('revoking group access mid-capture with two previews discards both frames',async t=>{
+  let member=true,finish
+  const calls=[]
+  const pool=desktopPool({
+    botOf:id=>({id}),readOnly(){},roomOf:()=>({members:member?['a']:[]}),hiveClearAccess(){}
+  },()=>({ready:Promise.resolve({ready:true}),close(){},
+    send:req=>{calls.push(req.op);return new Promise(resolve=>{finish=resolve})}}))
+  t.after(()=>pool.dispose())
+  const req={botId:'a',groupId:'team'}
+  const {seat}=await pool.desktop({...req,op:'start'})
+  const preview=()=>pool.desktop({...req,op:'frame',seat})
+  const first=preview(),second=preview()
+  assert.deepEqual(calls,['frame'])
+  member=false
+  finish({png:'iVBORw0KGgo='})
+  for(const result of await Promise.all([first,second])){
+    assert.equal(result.png,undefined)
+    assert.equal(result.error,'stopped')
+  }
+  assert.equal(pool.has('a'),false)
+})
+
+test('denial consumes the observation only for that member',async t=>{
+  const {ui,model,approve,trace}=rig(t)
+  const seats=await Promise.all(['a','b'].map(async id=>{
+    const {seat}=await ui(id,'start')
+    const view=model(id,'frame')
+    await approve(id,seat)
+    assert.ok((await view).attachment)
+    return seat
+  }))
+  const input=id=>model(id,'text',null,{text:'hello'})
+  const a=input('a'),b=input('b')
+  const {waiting}=await ui('a','status')
+  await ui('a','answer',{seat:seats[0],requestId:waiting.id,approve:false})
+  assert.match(await a,/Not approved/)
+  await approve('b',seats[1])
+  assert.match(await b,/delivered/)
+  const repeated=input('a')
+  const pending=(await ui('a','status')).waiting
+  if(pending)await ui('a','answer',{seat:seats[0],requestId:pending.id,approve:false})
+  assert.match(await repeated,/new frame/)
+  assert.deepEqual(trace.filter(([, ,req])=>req.op==='text').map(([id])=>id),['b'])
+})
+
+test('background → view → background between polls retires the previous approval for that member',async t=>{
+  const levels=new Map([['a','background'],['b','background']])
+  const trace=[]
+  const pool=desktopPool({
+    botOf:id=>({id}),readOnly(){},hiveClearAccess(){},
+    hiveDeskEpoch(id,reading){return reading||levels.get(id)==='background'?levels.get(id):undefined}
+  },(_home,id)=>({
+    ready:Promise.resolve({ready:true}),close(){},
+    send:async req=>{trace.push([id,req.op]);return req.op==='frame'?{png:'iVBORw0KGgo='}:{ok:true}}
+  }))
+  t.after(()=>pool.dispose())
+  const ui=(botId,op,req={})=>pool.desktop({botId,op,...req})
+  const tool=(id,op)=>pool.tool({op,key:'Return'},{agent:{id}},
+    ()=>({botId:id,groupId:null}),async()=>({attachmentId:id}))
+  const approve=(id,{seat,waiting})=>ui(id,'answer',{seat,requestId:waiting.id,approve:true})
+  for(const id of levels.keys()){
+    await ui(id,'start')
+    const frame=tool(id,'frame')
+    await approve(id,await ui(id,'status'))
+    assert.equal((await frame).attachment.attachmentId,id)
+  }
+  const a=tool('a','key'),b=tool('b','key')
+  const stale=await ui('a','status'),other=await ui('b','status')
+  for(const level of ['view','background']){
+    pool.permissionsChanged('a')
+    levels.set('a',level)
+  }
+  assert.equal((await approve('a',stale)).error,'expired')
+  assert.match(await a,/Not approved/)
+  await approve('b',other)
+  assert.match(await b,/delivered/)
+  assert.match(await tool('a','key'),/new frame/)
+  assert.deepEqual(trace,[['a','frame'],['b','frame'],['b','key']])
 })

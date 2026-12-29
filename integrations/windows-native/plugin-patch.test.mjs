@@ -62,3 +62,25 @@ test('a reported success or rollback requires a single matching disabled bundle 
   }
   await assert.rejects(applyPatch({listBundles:()=>[bundle,bundle]},plugin,'1.2.3'),/state changed/)
 })
+
+test('a throwing manager must read back the old disabled version before reporting recovery',async()=>{
+  for(const [delta,expect] of [[{},/Previous version verified/],[{enabled:true},/Cannot verify/],
+    [{version:'1.2.3'},/Cannot verify/],[{installed:false},/Cannot verify/]]){
+    let row=bundle
+    await assert.rejects(applyPatch({
+      listBundles:()=>[row],
+      updateBundle(){row={...bundle,...delta};throw Error('manager error')}
+    },plugin,'1.2.3'),expect)
+  }
+  await assert.rejects(applyPatch({
+    listBundles:()=>[bundle],
+    updateBundle:()=>({result:{application:'failed'},restore:{application:'failed'}})
+  },plugin,'1.2.3'),/Cannot verify/)
+})
+
+test('no-patch checks also re-read the plugin after a registry delay',async()=>{
+  const pm={listVersions:()=>({status:'listed',installed:plugin.version,versions:[]}),listBundles:()=>[bundle]}
+  assert.equal(await stagePatch(plugin,plugin,pm,bundle),null)
+  for(const changed of [{enabled:true},{version:'1.2.10'},{installed:false}])
+    await assert.rejects(stagePatch(plugin,plugin,{...pm,listBundles:()=>[{...bundle,...changed}]},bundle),/state changed/)
+})

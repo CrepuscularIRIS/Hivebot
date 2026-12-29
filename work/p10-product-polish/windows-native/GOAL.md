@@ -2,6 +2,8 @@
 
 2026-12-29 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
 
+[本轮 17 项变更、回归和待验项](parallel/README.md) · [Windows 11 复测单](WIN11-CHECK.md)。下表保留此前各版的证据，不能替代本轮验证。
+
 项目方反馈 Windows 11 初版已跑通。保留 DS Bot 0.4.15、原配 DSH 0.2.2-rc.5 和默认审批。先验证单项，跨环境结果分列。范围只含下列 17 项。电话指应用内语音，排除真实号码外呼。
 
 [f2feb1e92 套件实测摘录](calls/full-kit.txt) · [Windows 原生两项](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52353437279) · [双平台适配与 20 轮回归](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52353437288)。这份 ZIP 的五项 CI 检查均通过。托管机使用 Windows Server 2025。模型、识别服务为本地替身，输入音频由测试生成。按下表单独核对 Windows 11 设备和外部账号。

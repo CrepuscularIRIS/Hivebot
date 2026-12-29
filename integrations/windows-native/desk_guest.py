@@ -7,14 +7,33 @@ import sys
 import stat
 import tempfile
 import fcntl
+from urllib.parse import unquote, urlsplit
+
+
+def workspace_file(uri,work=Path('/work')):
+    """Resolve typed addresses and link targets under this seat's work folder."""
+    try:
+        parsed=urlsplit(uri)
+        if parsed.scheme!='file' or parsed.netloc:
+            return None
+        path=Path(unquote(parsed.path,errors='strict'))
+        if not path.is_absolute():
+            return None
+        resolved=path.resolve(strict=True)
+        if resolved.is_relative_to(work) and (resolved.is_file() or resolved.is_dir()):
+            return resolved
+    except (OSError,RuntimeError,ValueError):
+        pass
+    return None
 
 
 def window():
     import gi
     gi.require_version('Gtk','3.0')
+    gi.require_version('Gdk','3.0')
     gi.require_version('Vte','2.91')
     gi.require_version('WebKit2','4.1')
-    from gi.repository import Gtk,Vte,WebKit2
+    from gi.repository import Gtk,Gdk,Vte,WebKit2
     win=Gtk.Window(title='Hive Desk')
     win.set_decorated(False)
     win.move(0,0)
@@ -86,20 +105,82 @@ def window():
                          0,None,None,-1,None,None,None)
     tab(terminal,'Terminal')
     browser=Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
-    url=Gtk.Entry(text='file:///work/')
+    root='file:///work/'
+    url=Gtk.Entry(text=root)
     web=WebKit2.WebView()
+    nav=Gtk.Box(spacing=4)
+    warning=Gtk.Label(label='Open an existing local file or folder under /work.')
+    warning.set_no_show_all(True)
+    def navigate(uri):
+        if workspace_file(uri) is None:
+            warning.show()
+            return
+        warning.hide()
+        web.grab_focus()
+        web.load_uri(uri)
     def visit(*_):
-        text=url.get_text()
-        if text.startswith('file:///work/'):web.load_uri(text)
+        navigate(url.get_text())
+    def allowed(view,decision,kind):
+        if kind==WebKit2.PolicyDecisionType.NEW_WINDOW_ACTION:
+            decision.ignore()
+            return True
+        if kind==WebKit2.PolicyDecisionType.NAVIGATION_ACTION:
+            uri=decision.get_navigation_action().get_request().get_uri()
+            if workspace_file(uri) is None:
+                warning.show()
+                decision.ignore()
+                return True
+            warning.hide()
+        return False
+    def switch(_,page,index):
+        win.set_title('Hive Desk Terminal' if index==1 else 'Hive Desk')
+        if index!=2:return
+        # The guest can be running long before a member first opens Browser.
+        # Refresh directories after other members save, but keep documents open.
+        uri=web.get_uri()
+        if not uri:navigate(root)
+        elif (folder:=workspace_file(uri)) and folder.is_dir():web.reload()
+    web.connect('decide-policy',allowed)
+    def update_url(view,_):
+        if not url.has_focus():url.set_text(view.get_uri() or root)
+    web.connect('notify::uri',update_url)
+    for label,fn in [('Workspace',lambda _:navigate(root)),('Back',lambda _:web.go_back()),
+                     ('Reload',lambda _:web.reload())]:
+        button=Gtk.Button(label=label)
+        button.connect('clicked',fn)
+        nav.pack_start(button,False,False,0)
     url.connect('activate',visit)
-    browser.pack_start(url,False,False,0)
+    nav.pack_start(url,True,True,0)
+    browser.pack_start(nav,False,False,0)
+    browser.pack_start(warning,False,False,0)
     browser.pack_start(web,True,True,0)
     tab(browser,'Browser')
-    tab(Gtk.Label(label='Offline desktop   ·   /work   ·   960 × 600'),'About')
-    tabs.connect('switch-page',lambda _,page,index: win.set_title('Hive Desk Terminal' if index==1 else 'Hive Desk'))
+    tab(Gtk.Label(label='Offline desktop   ·   /work   ·   960 × 600\n\n'
+                  'Ctrl+B   Browser      Ctrl+L   Location\n'
+                  'Ctrl+N   Notes          Ctrl+S   Save note\n'
+                  'Terminal keeps its own shortcuts.'),'About')
+    def shortcut(_,event):
+        current=tabs.get_current_page()
+        if current==1 or event.state & Gtk.accelerator_get_default_mod_mask()!=Gdk.ModifierType.CONTROL_MASK:
+            return False
+        if event.keyval==Gdk.KEY_b:
+            tabs.set_current_page(2)
+            web.grab_focus()
+        elif event.keyval==Gdk.KEY_l and current==2:
+            url.grab_focus()
+            url.select_region(0,-1)
+        elif event.keyval==Gdk.KEY_n:
+            tabs.set_current_page(0)
+            note.grab_focus()
+        elif event.keyval==Gdk.KEY_s and current==0:
+            save()
+        else:
+            return False
+        return True
+    win.connect('key-press-event',shortcut)
+    tabs.connect('switch-page',switch)
     win.show_all()
     note.grab_focus()
-    visit()
     Gtk.main()
 
 if __name__=='__main__':

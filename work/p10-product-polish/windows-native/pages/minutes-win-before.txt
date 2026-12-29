@@ -1,0 +1,33 @@
+609c35dfbd6d27f46bd4309521917ec473d07723 | Windows Server 2025 | DS Bot 0.4.15 / DSH 0.2.2-rc.5
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52478219726/job/162346079552 | job FAILED at Pages restart.
+From ZIP to doctor 08:05:24 to 08:26:02 UTC. Hosted VM, no physical devices or provider credentials.
+2026-12-29T08:04:49.4342609Z Microsoft Windows Server 2025
+2026-12-29T08:05:24.5747658Z PASS native kit 90 files SHA256 a94344e1a7b1f2491fb275edb2e39463233674c241b4b47f3c4cf9d246e5cf85
+2026-12-29T08:26:02.3968199Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T08:26:11.5985501Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T08:28:15.7331523Z PASS DSH local recognition in independently saved private minutes after restart
+2026-12-29T08:29:13.5396372Z PASS approved Bot click received by fixture win32
+2026-12-29T08:29:18.3708229Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T08:30:21.7969902Z PASS approved Bot click received by fixture win32
+2026-12-29T08:30:26.4866811Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T08:31:29.2546758Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T08:32:31.8314795Z PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+2026-12-29T08:32:32.5483535Z PASS only explicit Save creates one private minutes page, source text and version retained
+2026-12-29T08:32:33.5176061Z PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+2026-12-29T08:32:33.5177090Z PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+2026-12-29T08:32:58.0669460Z playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+2026-12-29T08:32:58.0671377Z   - waiting for locator(".hv-library").get_by_text("文档", exact=True)
+2026-12-29T08:33:44.1140874Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T08:33:53.7672591Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T08:36:45.3185012Z PASS offline check identified the missing DSH experimental plugin
+2026-12-29T08:37:00.0668278Z PASS native member CU missing and revoked
+2026-12-29T08:37:15.4510010Z PASS native member CU ready and revoked
+After the forced taskkill, the old test timed out waiting for a Chinese label. No image of that second launch was captured.
+
+Linux isolated regression with original ZIP. First run kept the injected zh preference. Second run intentionally set ds-bot:language to en before restarting. The same titles, revisions and deletion checks ran in both.
+Pages restart locale zh labels ['文档', '会议']
+PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+Pages restart locale en labels ['Pages', 'Meetings']
+PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained

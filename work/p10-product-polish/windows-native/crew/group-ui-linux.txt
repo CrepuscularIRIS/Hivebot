@@ -1,0 +1,130 @@
+2026-12-29 | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | Native UI on isolated Linux Xvfb + loopback scripted models. No Win32 input or live providers claimed.
+PASS native kit 90 files SHA256 c8ba9945c404aff03e7a592ea578eda28c75a5e4bdfb3b45cecc6c19143a3960
+Ran 9 tests in 0.018s
+OK
+# tests 45
+# suites 0
+# pass 45
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 109.456476
+Before: Chinese 1024x510 Copy task was outside the viewport (top, bottom, pointer hit):
+SHORT [532.09375, 560.09375, False]
+Harness: a copy in /tmp failed to start the sandboxed Node task. Moved test build to /var/tmp. Another first run saw a failed permissions view overlapping a UI rebuild. Missing and restored provider tests repeated on an independent copy.
+
+rc-base/smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS Computer Use off, guide unavailable for practice, no activation
+PASS full member preview red to blue, no control while disabled, Escape retained the stream
+PASS window picker cancel, live red to blue, stop ends video track
+PASS closing the actual target ended capture, detached video and exited full screen
+PASS isolated desktop defaults to Private, guest not started
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off and independent of optional guests
+
+rc-group/crew_smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval
+PASS control buttons reachable without scrolling full screen group approval
+PASS preview buttons reachable without scrolling full screen group approval
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Xvfb test target changed its own title, no Linux click claimed
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+rc-missing/cu_availability_smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native member CU missing and revoked
+
+rc-ready/cu_availability_smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native member CU ready and revoked
+
+final-en/control_smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after isolated guest start and stop
+PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+final-zh/control_smoke.log
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Chinese navigation in the isolated member replay
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation

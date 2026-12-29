@@ -1,0 +1,70 @@
+2026-12-28 · Linux x64 · Native ZIP · DS Bot 0.4.15 / DSH 0.2.2-rc.5 · local-only model responses
+PASS native kit 89 files SHA256 4c6597b9be298e1ab3af3dcd03b37b6e10ce8fef1902696f8704a12a5a5ea6ad
+Ran 8 tests in 0.020s
+✓ built in 1.97s
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+Windows Native CI node --test selection
+✔ resumes ignore stale, wrong-parent and duplicate end events and omit message content (1.654741ms)
+✔ live outcomes stay separate and transcript restrictions override events (0.945981ms)
+✔ cold status requires a matching child header and explicit successful completion (1.295628ms)
+✔ cancelled and reassigned sessions cannot return the previous result (0.77094ms)
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 90.578877
+Upstream DS Bot host and client selections with staged host modules, test/harness-resolve.mjs, no external network
+test/agents.test.js test/agent-roster.test.js test/*capabilit*.test.js test/memory*.test.js test/computer*.test.js test/*plugin*.test.js test/*agent-activity*.test.js
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.211975ms) # SKIP
+ℹ tests 1003
+ℹ suites 0
+ℹ pass 1002
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 25762.741674
+subagent_smoke.py · on-disk DSH children, scripted models, second process with same disposable profile
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS two DSH child sessions, elapsed time, provider failure isolated from running sibling
+PASS Chief to completed and failed child transcripts and back to DSH parent
+PASS connected to isolated Electron
+PASS cold restart preserves completed vs incomplete and child transcript navigation
+market_smoke.py / board_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS preview digest, collision refused atomically, skills-only retry unassigned
+PASS only Tester assigned, actual DSH skill result returned to loopback model
+PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS board create, assignment, drag and stale write rejection
+PASS comments persisted and navigation returned to the correct group
+project_smoke.py · first Linux runtime under /tmp, hidden inside the workspace sandbox
+playwright._impl._errors.TimeoutError: Locator.wait_for: Timeout 25000ms exceeded.
+project_smoke.py · same app staged outside /tmp, workspace sandbox unchanged
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+ACK Plan
+STUB k3.1-pro
+ACK Build 1
+STUB glm-5.4
+ACK Desktop
+STUB hy4-flash
+ACK Expert
+STUB MiniMax-M4
+ACK Verify
+PASS reduced motion disables activity row animation
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS Pstack continual-learning rule on actual automatic review request
+PASS automatic group preference saved, absent from private memory
+PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint
+PASS restarted DS Bot host retained team and group memory

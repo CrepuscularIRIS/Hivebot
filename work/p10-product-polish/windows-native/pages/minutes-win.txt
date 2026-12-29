@@ -1,0 +1,28 @@
+dc41fa7977767cb06ac30fa034c7444f2d1774fd | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | Windows Server 2025
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52483611154/job/162364048847
+Attempt 1. Pages passed. Local speech replay stopped before native navigation. TCP 10055 was also logged. Cause not established.
+2026-12-29T09:03:56.0656628Z [7180:1229/090303.357:ERROR:net\socket\tcp_socket_win.cc:1069] connect failed: 10055
+2026-12-29T09:03:56.0662380Z RuntimeError: No native navigation on initial launch
+2026-12-29T09:08:15.6076091Z Pages restart locale en labels ['Pages', 'Meetings']
+2026-12-29T09:08:18.2947619Z PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+2026-12-29T09:08:18.3094360Z PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52483611154/job/162381457267
+Same SHA, failed job rerun only. All checks passed. Install and doctor 18m51s, whole job 30m55s.
+Scripted loopback provider, synthetic audio, real local speech model, temporary team. No physical Windows 11 desktop, external model, microphone or mixed DPI.
+2026-12-29T09:13:51.2444628Z PASS native kit 90 files SHA256 a94344e1a7b1f2491fb275edb2e39463233674c241b4b47f3c4cf9d246e5cf85
+2026-12-29T09:32:41.9955494Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T09:32:49.8762264Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T09:32:50.4598321Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T09:34:55.1536554Z PASS DSH local recognition in independently saved private minutes after restart
+2026-12-29T09:35:56.3482469Z PASS approved Bot click received by fixture win32
+2026-12-29T09:37:05.4647722Z PASS approved Bot click received by fixture win32
+2026-12-29T09:38:15.7222427Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T09:39:21.1395863Z PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+2026-12-29T09:39:22.7491791Z PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+2026-12-29T09:39:31.6705886Z Pages restart locale en labels ['Pages', 'Meetings']
+2026-12-29T09:39:34.2469743Z PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+2026-12-29T09:39:34.2632129Z PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+2026-12-29T09:40:22.3323663Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T09:40:32.7855607Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T09:43:50.2418224Z PASS native member CU missing and revoked
+2026-12-29T09:44:06.2203124Z PASS native member CU ready and revoked

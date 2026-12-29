@@ -1,0 +1,18 @@
+2026-12-29T00:34:13.8366696Z Microsoft Windows Server 2025
+2026-12-29T00:34:43.7721380Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T00:34:44.6215816Z PASS native kit 90 files SHA256 618d12b82d45c0b1e532361c30ec82aad3f9f37e27388be58e7c3a4593c123be
+2026-12-29T00:51:00.4038483Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T00:52:39.1936096Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T00:52:46.9236465Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T00:55:48.5526536Z PASS approved Bot click received by fixture win32
+2026-12-29T00:56:48.4391049Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T00:59:37.1133308Z PASS real DSH disabled install, registry update and optional switch visible
+2026-12-29T00:59:47.2766883Z PASS malformed 1.0.1 downloaded and rejected, UI and disk retained 1.0.0, no consent
+2026-12-29T00:59:55.1150025Z PASS update application applied
+2026-12-29T00:59:55.4081899Z PASS retry installed 1.0.2 disabled, skipped newer 1.1.0 and granted nothing
+2026-12-29T00:59:57.7908843Z PASS no compatible version retained hourly mode until manually switched off
+2026-12-29T01:00:13.6264998Z PASS restart retained 1.0.2 disabled and automatic updates off, removal verified
+2026-12-29T01:00:43.3544874Z PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+2026-12-29T01:01:29.1641196Z PASS native member CU missing and revoked
+2026-12-29T01:01:29.8855496Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T01:01:45.9399789Z PASS native member CU ready and revoked

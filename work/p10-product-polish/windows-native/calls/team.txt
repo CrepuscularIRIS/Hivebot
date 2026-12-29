@@ -1,0 +1,6 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+MODEL ask_user draft
+PASS new question rings once, decline leaves card unanswered
+MODEL ask_user final
+PASS answer, end, history, no automatic message or approval

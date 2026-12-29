@@ -1,0 +1,49 @@
+2026-12-28 (America/New_York) | Linux x64, two private Xvfb displays | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+PASS native kit 90 files SHA256 618d12b82d45c0b1e532361c30ec82aad3f9f37e27388be58e7c3a4593c123be
+ZIP extracted, renderer rebuilt and host staged. Installation and Node unit tests (include fixtures)
+Ran 8 tests in 0.014s
+OK
+ℹ tests 31
+ℹ pass 31
+ℹ fail 0
+Native plugin policy and host test with simulated plugin manager (5 policy tests also included above)
+✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (752.337246ms)
+✔ automatic checks include only compatible stable patches, numerically ordered (1.189055ms)
+✔ active, pinned, custom, uninstalled, declined or changed targets cannot auto-update (0.684899ms)
+✔ an unavailable registry or a stale version cannot masquerade as no patch available (0.813797ms)
+✔ only writable registry installs can be updated, even when a legacy flag says yes (1.074126ms)
+✔ a reported success or rollback requires a single matching disabled bundle on disk (0.394636ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 6
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 828.163828
+patch_smoke.py | Electron + DSH + pnpm, generated local registry, no external publisher
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS real DSH disabled install, registry update and optional switch visible
+PASS malformed 1.0.1 downloaded and rejected, UI and disk retained 1.0.0, no consent
+PASS update application applied
+PASS retry installed 1.0.2 disabled, skipped newer 1.1.0 and granted nothing
+PASS no compatible version retained hourly mode until manually switched off
+PASS connected to isolated Electron
+PASS restart retained 1.0.2 disabled and automatic updates off, removal verified
+market_smoke.py | independent profile, loopback model
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS preview digest, collision refused atomically, skills-only retry unassigned
+PASS only Tester assigned, actual DSH skill result returned to loopback model
+PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+DS Bot selected suites on patched host | isolated network
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.305034ms) # SKIP
+ℹ tests 1003
+ℹ suites 0
+ℹ pass 1002
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 27883.822055

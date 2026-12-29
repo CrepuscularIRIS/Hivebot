@@ -1,0 +1,6 @@
+f2feb1e92 · Windows Server 2025 hosted runner · driver only, no DSH or model
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52353437279/job/161926687960
+2026-12-28T18:02:03.9310447Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-28T18:02:06.6412632Z PASS native CUA capture of the test window
+2026-12-28T18:02:06.6678316Z PASS native CUA background click confirmed by the target window
+2026-12-28T18:02:07.9649123Z PASS CU test window confirmed one background click. Bot consent and model use are separate.

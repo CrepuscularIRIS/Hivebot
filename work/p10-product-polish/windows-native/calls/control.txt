@@ -1,0 +1,10 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+MODEL list_windows
+MODEL get_window_state
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+MODEL list_windows
+MODEL get_window_state
+PASS approved image with no permanent grant
+PASS selected Bot takeover, handback and global revocation

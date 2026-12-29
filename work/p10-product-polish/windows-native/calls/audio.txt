@@ -1,0 +1,4 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+PASS opt-in meeting dictation appended mock transcript from a second WAV

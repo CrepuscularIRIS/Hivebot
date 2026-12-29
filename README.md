@@ -18,7 +18,31 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 ## Windows 安装与更新
 
-**原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。独立 Hive Desk 和 DSH 0.3 派工增强请使用下方 WSL 版。
+**原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。也可按 **G** 用自备凭据新建独立 Pstack 七人团队。独立 Linux Hive Desk 和 DSH 0.3 仍使用下方 WSL 版。
+
+**原生电脑操控**　用解压后的 **Hivebot-Native.cmd** 按 **I** 自动安装或修复 DSH 实验版 CU 和 Windows 驱动，无需另装全局 DSH。按 **D** 查找 `PASS CU`，在隔离测试账户中按 **C**、输入 `TEST` 验证测试窗收到一次后台点击。进入「电脑 → 选择成员 → 进入电脑 → 操控权限」，在隔离测试账户开启「允许 Bot 使用电脑」，成员选「后台操作」。确认[审批卡](work/p10-product-polish/windows-native/fullscreen/zh-denial.png)中的应用和成员后，测试只选「本次会话」。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
+
+**让 Bot 自己验证点击**　在隔离测试账户里保持团队运行，重新打开启动器按 **B**。到「电脑 → Desktop → 进入电脑 → 验证方法」填入练习窗标题，复制任务后自行发送。核对会话审批、工具记录、窗口和回复中的同一组六位回执。[练习步骤和通过条件](work/p10-product-polish/windows-native/START-HERE.md#bot-practice)
+
+**只问一个窗口**　先打开要提问的聊天，点输入框旁的准星，或从系统托盘选「指点提问」。选择窗口后点出问题位置，检查红圈附近的内容，加入草稿再发送。无需打开电脑操控。[选窗与取消](work/p10-product-polish/windows-native/START-HERE.md#point-ask)
+
+**从会议到纪要**　在「电脑 → 会议」点选日期，保存文字记录后点「本机摘要」。点击句子核对原文，再起草纪要。保存后在「文档」中独立修订，删除原会议会保留纪要。[月历、听写与版本管理](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)
+
+**先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。同一个 Bot 在通话里追问时，可在原窗口选答或打字，麦克风会暂停。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
+
+**按成员清除临时授权**　在成员电脑或全屏预览中点「临时授权 → 清除」。下次访问没有长期授权的应用需要重新审批，其他成员的权限保留。[双成员演示与复验](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)
+
+**全屏接管**　选「电脑 → 成员 → 进入电脑 → 预览窗口」。选窗后可从[底栏](work/p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)结束预览，画面还在加载时也能关闭。开启电脑操控后，底栏另有「停止成员任务」和「我来操作」。双击画面放大，按 Esc 缩回侧栏。应用审批的「本次会话」允许重复访问同一应用。结束预览只关闭画面，停止成员任务才会同时清除该成员的临时允许。[查看权限范围和操作区别](work/p10-product-polish/windows-native/START-HERE.md#全屏预览和接管)
+
+**核对模型分工**　Hive Lab 中打开「电脑 → 五模型测试」。可按角色单独检测、重试和复制记录。「群聊用量」可选一个群或所有群聊，分别查看七位成员当前绑定的模型和当天实际调用的线路。[五模型检查与故障处理](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)
+
+**群里派给 Desktop**　Hive Lab 群内派出的电脑任务，在群聊顶部审批。也可以从「电脑 → Desktop → 进入电脑」返回原群核对请求。跳转不会授权。[派工与会话授权](work/p10-product-polish/windows-native/START-HERE.md#在群里派给-desktop)
+
+**原生插件市场**　按 **I** 构建后，在「设置 → 插件 → 插件市场」离线预览并安装。到「已安装」选成员，再进入原生权限页逐项授权。[离线试用、撤权与更新](work/p10-product-polish/windows-native/START-HERE.md#插件市场与成员权限)。实验版 CU 随 **I** 配套安装。普通第三方 DSH 包另见[停用安装、补丁更新和故障恢复](work/p10-product-polish/windows-native/START-HERE.md#可选插件更新)。
+
+**在动态页看子任务**　左上角「＋」添加 DSH Agent。它派出子任务后，可从「动态」查看各自的用时和状态，点任务打开原会话。普通 Bot 的群聊派工仍按群查看。[操作与回放](work/p10-product-polish/windows-native/children/README.md)
+
+**可选的并行桌面**　原生版也可通过 WSL2 为各成员启动独立的离线 Linux 桌面，按 **V** 检查审批隔离、剪贴板和保存。多个成员同时请求操作时，在侧栏「桌面审批」按成员逐条处理。[配置与双成员演示](work/p10-product-polish/windows-native/ISOLATED.md)。普通 Windows CU 无需安装此项。
 
 **Windows 11 WSL2 桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 

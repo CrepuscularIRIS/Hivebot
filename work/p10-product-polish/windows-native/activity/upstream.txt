@@ -1,0 +1,93 @@
+  ✔ a window that is not in front gets one, and the click opens its Session
+  ✔ a window already in front is left alone
+  ✔ a denied permission shows nothing, and says so
+  ✔ an unreported permission is attempted: other platforms ask at the first show
+  ✔ what goes out is capped, and an empty notice is no notice
+  ✔ focusing the window closes what is still up
+  ✔ a platform with no notifications reports it instead of failing
+  ✔ the badge counts conversations, capped at what a dock shows
+  ✔ failed notifications, capped overflow, and expired banners are evicted from live tracking
+✔ notifications
+ℹ tests 9
+ℹ pass 9
+ℹ fail 0
+✔ a storage key keeps its own partition on disk
+✔ pages go anywhere on http(s) but the app’s own Host
+✔ a page’s requests reach the network and inert local schemes, not the Host
+✔ only a leased webview attaches, with fixed preferences, and its new windows become tab requests
+✔ a guest without a lease is closed, and a lease of another window is not released
+✔ guest network guards block hostnames resolving to cloud metadata via Electron resolveHost/lookup with bounded timeouts and no poisoned dedup
+ℹ tests 6
+ℹ pass 6
+ℹ fail 0
+✔ each Bot gets its own partition, and only the shown tab is visible
+✔ a dragged panel moves the shown guest at once and the hidden ones after it settles
+✔ openTab activates the new tab; closing the active one activates a neighbor
+✔ a navigation before the guest is ready waits for dom-ready, and the address is saved
+✔ the v1 one-page store migrates to one tab per Bot
+✔ a read reaches the Bot’s active tab
+✔ a page that asks for a new window opens a new tab in the same Bot
+✔ an app popup is adopted and activated before a Bot has attached
+✔ past six live guests the least recently shown one is released; forget drops all of a Bot’s tabs
+✔ retain forgets Bots that are gone, saved tabs included
+✔ a bridge that keeps logins on disk forgets a deleted Bot’s storage, tabs or none
+✔ a settled page leaves a text excerpt, shown or hidden, and no tab is ever captured
+✔ serveBrowserReads answers each request once and re-polls when the open pages change
+✔ serveBrowserReads re-polls at once when the active tab switches to another loaded page
+✔ blank webview tab dom-ready does not call loadURL with an empty string
+✔ an app-view tab navigates natively even while its first load is still in flight
+✔ app-view native navigate refusal clears loading, records error, and returns false without swallowing
+✔ browserOpenUrl failure cleans up orphan tab, restores active page, keeps ui unchanged, and reports real error
+✔ serveBrowserReads answers a resend from the cache when the first submit failed
+✔ serveBrowserReads bounds a stalled poll and backs off before retrying
+✔ serveBrowserReads backs off on update-lock 503 even when the open pages change
+✔ stopping browser reads cancels an update-lock backoff without another poll
+✔ browserAddress opens hosts over https, local addresses over http, and searches the rest
+✔ the page reader is one valid expression
+✔ bt-browser-layer stays 0x0 and app-region-neutral so it never blocks window dragging
+✔ Classic browser stays excluded from openPages() and blank tabs do not eagerly spawn an about:blank guest
+✔ serveBrowserReads opens a requested URL through openUrl and answers once per request id
+✔ serveBrowserReads reports an open refusal as an error result, not a silent success
+✔ billedLength counts Han characters double, on every plane
+✔ splitSpeech keeps short text whole and splits on sentence ends
+✔ splitSpeech preserves decimals, version strings, hostnames and abbreviations
+✔ splitSpeech never exceeds the billed limit, Chinese included
+✔ splitSpeech prefers a clause break over a mid-word cut
+✔ replyVoice names the cloud voice only for the deepseek pref
+✔ bytesOf decodes base64
+✔ playClip plays, then revokes its URL
+✔ playClip aborts and revokes; a pre-aborted signal plays nothing
+✔ the player requests chunks serially, only after the previous clip ends
+✔ stop during playback aborts the clip and fetches nothing more
+✔ stop during a request aborts it and a late answer plays nothing
+✔ a replaced say resolving late keeps the new speech's abort live
+✔ settleSpeech ignores a replaced or stale speech
+✔ a second say replaces the first speech, not plays over it
+✔ a service failure resolves failed and stops the speech
+✔ the pane's adapter sends {text, voice} with a real signal through teamActions
+✔ a playback failure resolves failed without paying for the next chunk
+✔ splitSpeech keeps numbered list markers with their items and preserves surrogate pairs on hard cuts
+✔ playClip handles missing clip payload without throwing
+✔ waveBytes writes a 16 kHz mono PCM16 WAV
+✔ base64Of matches Buffer for large input
+✔ speechCatalog is usable only when the selected provider is ready
+✔ a cloud provider without preparation is usable; a missing provider is not
+✔ requestPreparation is false on a refused request and on a throw
+✔ preparationStep maps every catalog phase to the pane step
+✔ transcribeWave sends the selection and returns trimmed text
+✔ transcribeWave rejects audio over the limit and service failures
+✔ closingReplyText reads the full closing text, not the preview
+✔ turnDetector ends a turn after a pause that follows speech
+✔ spacedDictation separates adjacent Latin/numeric words without adding spaces around CJK or punctuation
+✔ read-only host allows speech-catalog but refuses mutating speech-* endpoints with bot/read-only
+✔ a finished recording is transcribed once and submitted
+✔ a recording with nothing in it goes back to listening without a request
+✔ a transcript landing after pause or unmount does not submit
+✔ the pending transcription is aborted and its result dropped
+✔ a session switch during recording drops the transcript without resuming
+✔ a transcription failure while current is a note, not a submission
+✔ a reply published synchronously during subscribe is spoken once
+✔ watchReply waits for the reply, speaks it once, then stops
+ℹ tests 68
+ℹ pass 68
+ℹ fail 0

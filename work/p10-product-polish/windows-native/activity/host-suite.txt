@@ -1,0 +1,19 @@
+✔ a running subagent step updates text live-note length in place without flashing null and clears on unmount (0.364777ms)
+✔ local subagent actions map onto subagent running and waiting phrases instead of shell commands (0.377843ms)
+✔ plugin_manager set_bundle toggles bundles with slot disclosure and blocks background tasks, read-only hosts, and rejected/missing approvals (77.542517ms)
+✔ user takeover while opening closes the session once it resolves (0.499099ms)
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.273582ms) # SKIP
+✔ when a turn ends, the memory review keeps what the user said, through the same rules (146.199035ms)
+✔ a transient group history read error keeps the review cursor until the next review recovers the lines (69.086924ms)
+✔ a pending subagent settlement wakes the parent after a transport failure (66.833776ms)
+✔ update failure restores the previous version without re-enabling unapproved bytes silently (18.803341ms)
+✔ failed update rollback never re-enables a restored oversized bundle revoked by kill list (28.250253ms)
+✔ PluginsPage hides uninstalled engine bundles and internal DSH profile/subagent bundles from Discover while keeping real catalog plugins (5.325788ms)
+ℹ tests 792
+ℹ suites 0
+ℹ pass 791
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 20925.395297

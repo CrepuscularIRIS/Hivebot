@@ -1,0 +1,55 @@
+2026-12-28 (America/New_York) | Ubuntu Linux x64 | DS Bot 0.4.15 + DSH 0.2.2-rc.5 | CI and Windows WSL2 results separate
+PASS native kit 90 files SHA256 a1ccc40010e2e4ad82b4f21e30ad415a4eb36105c0fd514ce5f668321fb00ab1
+Installer tests and native Node tests (include fixtures)
+Ran 8 tests in 0.015s
+OK
+ℹ tests 33
+ℹ pass 33
+ℹ fail 0
+V from host staged from ZIP, 3 separate processes, real guests, synthetic permissions. No DSH model.
+PASS independent desktop approvals
+PASS two offline desktops
+PASS independent desktop approvals
+PASS two offline desktops
+PASS independent desktop approvals
+PASS two offline desktops
+desk_smoke.py | isolated Electron host and real guests, local model fixture
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS isolated desktop launched from member with 960x600 frame
+PASS separate frame and input approvals via DSH and synthetic vision model
+PASS guest file readback confirms human and approved Bot input
+PASS stop removes isolated seat
+PASS concurrent private desktops copied their own selections and saved two separate files
+PASS stale notes save did not overwrite another member
+PASS shared working directory across two separate screens, original private files unchanged
+PASS private homes retained independent work after stopping and reopening
+desk_parallel_smoke.py | two real DSH conversations, scripted loopback provider
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+MODEL alpha 0
+MODEL bravo 0
+PASS two simultaneous DSH requests in Chats for separate offline desktops
+PASS crossed approval refused, local review and Escape sent no image
+MODEL bravo 1
+MODEL alpha 1
+MODEL alpha 2
+MODEL bravo 2
+PASS takeover cancelled only Chief, approved Buddy input arrived without a conversation switch
+PASS saved both guest files, only Buddy changed, no remaining approvals or desktops
+team_smoke.py | independent application call regression, microphone denied
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS new question rings once, decline leaves card unanswered
+PASS keyboard fallback with microphone denied and no answer sent
+PASS answer, end, history, no automatic message or approval
+Selected DS Bot tests on patched host, network isolated
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.213086ms) # SKIP
+ℹ tests 1003
+ℹ suites 0
+ℹ pass 1002
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 26193.252088

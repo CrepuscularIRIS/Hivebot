@@ -1,0 +1,77 @@
+2026-12-29 | PR #168 | Linux x64 isolated Xvfb | DS Bot 0.4.15 e818174f1d48b06150989ee21239c2ed5bf05e66 | DSH 0.2.2-rc.5
+Before, at 5e31e625f: minutes() classified questions and negations as confirmed decisions or tasks.
+{
+  highlights: [],
+  decisions: [ '发布日待确认。', '不同意直接上线。', '是否决定上线？', 'Decision not approved.' ],
+  tasks: [ 'No action required.' ]
+}
+During development, successful deletion left two meetings until the list request finished. Expected only the 09:00 meeting.
+AssertionError: Locator expected to have text '2027-01-06 09:00'
+Error: strict mode violation: locator(".hv-paper").locator("time") resolved to 2 elements:
+    1) <time>2027-01-06 09:00</time> aka get_by_role("button", name="-01-06 09:00 界面走查 私有 · v1")
+    2) <time>2027-01-06 14:30</time> aka get_by_role("button", name="-01-06 14:30 安装验收 私有 · v2")
+After change. Native kit extracted and applied to pinned upstream, temporary Electron team. No user credentials or desktop.
+PASS native kit 90 files SHA256 a94344e1a7b1f2491fb275edb2e39463233674c241b4b47f3c4cf9d246e5cf85
+Ran 8 tests in 0.027s
+OK
+ℹ tests 45
+ℹ pass 45
+ℹ fail 0
+ℹ skipped 0
+✓ built in 2.76s
+TZ=UTC node --test integrations/windows-native/minutes.test.mjs
+✔ local meeting dates round trip, invalid calendar days rejected (2.215647ms)
+✔ local extracts preserve attribution and exact sentences (2.286153ms)
+✔ questions, reservations and withdrawals are not affirmative decisions or assignments (0.420183ms)
+✔ exact first source offsets survive emoji, repeated quotes, CRLF and a longer preceding sentence (1.182674ms)
+✔ local calendar stays on the intended day, including leap day and year boundaries (0.849878ms)
+ℹ pass 5
+ℹ fail 0
+TZ=America/New_York node --test integrations/windows-native/minutes.test.mjs
+✔ local meeting dates round trip, invalid calendar days rejected (2.580195ms)
+✔ local extracts preserve attribution and exact sentences (2.333768ms)
+✔ questions, reservations and withdrawals are not affirmative decisions or assignments (0.409861ms)
+✔ exact first source offsets survive emoji, repeated quotes, CRLF and a longer preceding sentence (1.44889ms)
+✔ local calendar stays on the intended day, including leap day and year boundaries (0.943826ms)
+ℹ pass 5
+ℹ fail 0
+TZ=Asia/Shanghai node --test integrations/windows-native/minutes.test.mjs
+✔ local meeting dates round trip, invalid calendar days rejected (2.957177ms)
+✔ local extracts preserve attribution and exact sentences (2.139221ms)
+✔ questions, reservations and withdrawals are not affirmative decisions or assignments (0.299667ms)
+✔ exact first source offsets survive emoji, repeated quotes, CRLF and a longer preceding sentence (4.018248ms)
+✔ local calendar stays on the intended day, including leap day and year boundaries (0.858622ms)
+ℹ pass 5
+ℹ fail 0
+
+Reproduction from repo root with the patched Linux test desktop and verified cached SenseVoice assets.
+bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/pages_smoke.py /tmp/pages-shots /path/to/desktop/dsbot
+bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/local_speech_smoke.py /tmp/speech-shots /path/to/desktop/dsbot --cache /path/to/assets
+Local loopback model fixture, synthetic English speech, real bundled recognition, no physical audio or external models.
+The Pages test holds the list request open and checks the row and calendar count both before and after releasing it.
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS dictation blocks drafting, unsaved minutes can be kept or discarded without a new page
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision
+PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening
+PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+PASS only explicit Save creates one private minutes page, source text and version retained
+PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+PASS connected to isolated Electron
+PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+PASS applied English to this team and exposed system microphone denial
+PASS stale language stopped capture before opening or submitting
+PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+PASS local incoming draft before submission: Hello, can you hear me.
+PASS one answer to original question, loopback chat and simulated speaker, hung up
+PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+PASS connected to isolated Electron
+PASS DSH local recognition in independently saved private minutes after restart
+PASS persisted language, cached recognizer and saved minutes after restart, consent off

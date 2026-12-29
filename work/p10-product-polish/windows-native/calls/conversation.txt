@@ -1,0 +1,33 @@
+2026-12-28 | Linux x64 / DS Bot 0.4.15 / Electron 44.7.0 / DSH 0.2.2-rc.5
+83416e350fe3bcbebd49ff4bb837355788b6206f05ed8b205eda6fe894cf0f9c  downloads/Hivebot-Windows-Native.zip
+Isolated test installation. Local model fixture. Physical microphone denied. ASR and output speech mocked.
+
+team_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS new question rings once, decline leaves card unanswered
+PASS keyboard fallback with microphone denied and no answer sent
+PASS answer, end, history, no automatic message or approval
+
+voice_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+PASS second spoken turn sent once as a normal message without repeating the answer
+PASS live ask_user, answer, WAV, edited transcript, one answer to original ID, spoken reply request and hangup
+PASS choices-only call without recording, withdrawn question cannot be answered
+PASS selected answer reached the right card, playback ended with microphone still off
+PASS hangup during transcription discarded late result and preserved the question
+PASS missed call recorded after real timeout, no microphone, question retained
+PASS opt-in meeting dictation appended mock transcript from a fresh WAV
+
+DS Bot tests from patched client (Node 24.24.0, temporary HOME, no network)
+node --import ./test/harness-resolve.mjs --test --test-force-exit --test-timeout=120000 --test-concurrency=3 test/*question*.test.js test/voice.test.js test/speech*.test.js test/team-actions.test.js test/team-core.test.js
+ℹ tests 131
+ℹ suites 0
+ℹ pass 131
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2195.173199

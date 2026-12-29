@@ -1,0 +1,48 @@
+Linux x64, DS Bot 0.4.15, DSH 0.2.2-rc.5, Xvfb, synthetic eSpeak NG input, local DSH recognition
+1. Cold profile, original download and retry
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS empty profile, DSH download cancelled, retried, closed and reopened while preparing
+PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+PASS applied English to this team and exposed system microphone denial
+PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+PASS local incoming draft before submission: Hello, can you hear me.
+PASS one answer to original question, loopback chat and simulated speaker, hung up
+PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+PASS connected to isolated Electron
+PASS persisted language, cached recognizer and saved minutes after restart, consent off
+2. Extracted Native kit, verified model cache, including stale settings guards
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+PASS applied English to this team and exposed system microphone denial
+PASS stale language stopped capture before opening or submitting
+PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+PASS local incoming draft before submission: Hello, can you hear me.
+PASS one answer to original question, loopback chat and simulated speaker, hung up
+PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+PASS connected to isolated Electron
+PASS persisted language, cached recognizer and saved minutes after restart, consent off
+3. Existing mock ASR regression on the extracted Native kit
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+PASS second spoken turn sent once as a normal message without repeating the answer
+PASS live ask_user, answer, WAV, edited transcript, one answer to original ID, spoken reply request and hangup
+PASS choices-only call without recording, withdrawn question cannot be answered
+PASS selected answer reached the right card, playback ended with microphone still off
+PASS hangup during transcription discarded late result and preserved the question
+PASS missed call recorded after real timeout, no microphone, question retained
+PASS opt-in meeting dictation appended mock transcript from a fresh WAV
+Ran 8 tests in 0.015s
+OK
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 86.329332
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS native kit 90 files SHA256 dd4ba806f230931131095355fac26753b1fee0a844fa53f206572ddd76f16d36

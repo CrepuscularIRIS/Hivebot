@@ -1,0 +1,25 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+DELEGATE Plan
+ACK Plan
+DELEGATE Build 1
+STUB k3.1-pro
+ACK Build 1
+DELEGATE Desktop
+STUB glm-5.4
+ACK Desktop
+DELEGATE Expert
+STUB hy4-flash
+ACK Expert
+DELEGATE Verify
+STUB MiniMax-M4
+ACK Verify
+PASS reduced motion disables activity row animation
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS Pstack continual-learning rule on actual automatic review request
+PASS automatic group preference saved once, absent from private memory
+PASS restarted DS Bot host retained team and group memory

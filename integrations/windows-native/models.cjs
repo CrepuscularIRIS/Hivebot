@@ -3,22 +3,17 @@ const { createRequire } = require('node:module')
 const { readFileSync } = require('node:fs')
 const { join } = require('node:path')
 
-const go = 'https://opencode.ai/zen/go/v1'
-const expected = [
-  ['DeepSeek', 'deepseek-v4.1-flash', go, 'DS'],
-  ['HY', 'hy4-flash', go, 'DS'],
-  ['Kimi', 'k3.1-pro', 'https://api.kimi.com/coding', 'KIMI'],
-  ['GLM', 'glm-5.4', 'https://open.bigmodel.cn/api/anthropic', 'GLM'],
-  ['M4', 'MiniMax-M4', 'https://api.minimax.cn/anthropic', 'M4']
-]
+// The template verifier and the user-initiated UI probes use one route map.
+const {roles,protocol} = require('./route-check.mjs')
+const labels = {Lead:'DeepSeek',Desktop:'HY',Plan:'Kimi','Build 1':'GLM',Expert:'M4',Scout:'Scout'}
 
 function check(providers) {
-  return expected.map(([label, model, baseURL, key]) => {
-    const match = providers.some(p =>
-      p?.baseURL?.replace(/\/+$/, '') === baseURL &&
-      p.apiKeyEnv === 'TEAM_' + key + '_API_KEY' &&
-      Array.isArray(p.models) && p.models.some(m => m?.id === model))
-    return [label,match]
+  return roles.filter(([name]) => Object.hasOwn(labels,name)).map(([name,id,model,base,ref]) => {
+    const p=providers?.[id]
+    const match=typeof p?.baseURL==='string' && p.baseURL.replace(/\/$/,'')===base &&
+      p.api===protocol(base) && p.apiKeyEnv===ref &&
+      Array.isArray(p.models) && p.models.some(m=>m?.id===model)
+    return [labels[name],match]
   })
 }
 
@@ -28,7 +23,7 @@ if (require.main === module) {
     const rows = yaml.parse(readFileSync(process.argv[2],'utf8'),{maxAliasCount:30})
     const matches = rows.filter(r => r?.id === 'llm-pi-ai')
     if (matches.length !== 1 || matches[0].disabled) throw Error()
-    const results = check(Object.values(matches[0].config.providers))
+    const results = check(matches[0].config.providers)
     for (const [name,ok] of results) console.log(ok ? 'MATCH' : 'CHECK', name)
     console.log('Local profile only. No keys resolved, no provider requests.')
     if (results.some(([,ok]) => !ok)) process.exitCode = 2

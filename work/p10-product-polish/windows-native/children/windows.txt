@@ -1,0 +1,20 @@
+97d96e111344ed11e0e22daead71a755c95161b5 / Windows native job 162058876658 / local scripted providers
+2026-12-28T21:44:49.6820939Z Microsoft Windows Server 2025
+2026-12-28T21:45:25.2612484Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T21:45:26.2154186Z PASS native kit 89 files SHA256 4c6597b9be298e1ab3af3dcd03b37b6e10ce8fef1902696f8704a12a5a5ea6ad
+2026-12-28T22:05:14.9873025Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:06:59.3170913Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:07:08.4286504Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:09:17.7867968Z PASS denial produced no screenshot and no click
+2026-12-28T22:09:20.6777458Z PASS approved Bot click received by fixture win32
+2026-12-28T22:09:26.2438009Z PASS selected Bot takeover, handback and global revocation
+2026-12-28T22:11:00.8229582Z PASS five local model routes via real Pstack delegation tools
+2026-12-28T22:12:28.1501324Z PASS two DSH child sessions, elapsed time, provider failure isolated from running sibling
+2026-12-28T22:12:30.1930267Z PASS Chief to completed and failed child transcripts and back to DSH parent
+2026-12-28T22:12:40.4547968Z PASS cold restart preserves completed vs incomplete and child transcript navigation
+2026-12-28T22:12:56.4020223Z PASS native member CU missing and revoked
+2026-12-28T22:12:57.5087819Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T22:13:12.3942672Z PASS native member CU ready and revoked
+Linux desktop-soak job 162058876182
+2026-12-28T21:51:53.6921616Z PASS round=20 seconds=3.38 hostMiB=578.9 files=20 sessions=20 tools=80 one request, reply and card
+2026-12-28T21:52:08.2350789Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 111.26s

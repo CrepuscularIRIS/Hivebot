@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+2026-12-28 · [隔离桌面对照](windows-native/ISOLATED.md)。沿用 #166 的 DS Bot 0.4.15 和原配 DSH 0.2.2-rc.5。对照 Rakazo e1279b9，来宾实测为本机 Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 LTS x64，临时 litellm/ui-replay 回环服务。可选 Windows 后端目标为 WSL2 Ubuntu-24.04，保留 Windows 原生 CU 基线。
+
+2026-12-28 · 按用户要求启动 [Windows Native P0 与 P1](windows-native/GOAL.md)，仅限七项 P0 和十项 P1。沿用 #166 的原生基座。Windows 11 跑通由项目方反馈，具体功能单独留证。真实外呼、付费和其他 P2 不在本轮。
+
 2026-12-27 · 单独验证 [Windows Native](windows-native/README.md)，固定上游 DS Bot 0.4.15（e818174f1d48b06150989ee21239c2ed5bf05e66）、原配 DSH 0.2.2-rc.5、Electron 44.7.0、CUA Windows x64 0.28.0。使用 GitHub 托管 Windows Server 2025 x64 虚拟机（10.0.26100，windows-2025-vs2026 镜像 20261213.340.1，物理机型未披露），空数据目录，不接模型网关。复用 Local 4 的客户端补丁，不替换已签入的 WSL 基线。原开发计划保持暂停。
 
 2026-12-27 · 本轮仅处理 [Windows 与模型派工两个 P0](local4-p0/README.md)。[P1、P2 和暂缓项](TODO.md)只列计划，完成记录后暂停。沿用 Local 4 固定基座。

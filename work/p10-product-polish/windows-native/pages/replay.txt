@@ -1,0 +1,5 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision

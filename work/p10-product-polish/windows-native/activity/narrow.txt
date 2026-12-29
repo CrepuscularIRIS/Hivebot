@@ -1,0 +1,10 @@
+5efc15438 · Linux x64 · dual Xvfb, isolated home · workspace_smoke.py
+Force Emulation.setDeviceMetricsOverride(width=1024,height=720,deviceScaleFactor=1,mobile=False) before scenario.check; log both rail.click() events.
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS group workspace opens the matching chat and folder
+PASS narrow rail
+PASS Team folder assigned and revoked, member folders unchanged
+PASS narrow rail
+PASS clipboard read, camera and microphone permission denied for both member origins
+PASS concurrent member browsers retained separate local storage on one test origin

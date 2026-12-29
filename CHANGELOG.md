@@ -1,5 +1,49 @@
 # Changelog
 
+## 2026-12-29 · Windows Native 预览 · PR #168
+
+- Windows 启动器新增 **B** 练习窗，成员电脑页新增[验证方法](work/p10-product-polish/windows-native/START-HERE.md#bot-practice)。首次点击才生成回执，重复点击使结果失效。保留原有免模型的 **C** 驱动测试。
+
+- [会议日历与纪要](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)可按日期查找，点摘录定位原文。疑问、待定和否定语句增加「待核对」分组。确认保存后生成独立私有文档，保留来源版本。修复删除会议后慢刷新短暂显示旧条目的问题。
+
+- [指点提问](work/p10-product-polish/windows-native/START-HERE.md#point-ask)可以只选一个窗口。新增托盘入口，打开时不会截图。选窗成功取到一帧后停止采集，确认局部图后再加入草稿。
+
+- [五模型测试](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)可按群核对七位成员的模型分工，分开显示当前绑定与过往调用。复制用量时省略群名、ID、聊天内容和自定义模型名。随包教程补充电脑操控插件关闭和冲突的排查步骤。
+- [文档和会议](work/p10-product-polish/windows-native/pages/exit-replay.txt)。修复返回列表时按 Esc 无效的问题。保留未保存编辑的放弃确认与保存期间的保护。
+
+## 2026-12-28 · Windows Native 预览 · PR #168
+
+- [文档与会议](work/p10-product-polish/windows-native/pages/zh-replay.txt)。修复中文界面仍显示 Pages 和 Meetings 的问题，对话框也按当前语言标注。
+- [中文电脑操控](work/p10-product-polish/windows-native/fullscreen/README.md#中文接管回放)。校正权限名称与成员入口，增加独立中文回归。
+- [随时结束预览](work/p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。开始采集就显示结束按钮，首帧加载、查看历史和全屏接管时均可停止。停止预览保留任务与审批状态。
+- [小窗口接管](work/p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。修复成员电脑在打开预览或显示较长操作记录时，停止、接管和交还按钮被挤出可视范围的问题。
+- [成员电脑临时授权](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)显示已允许的会话数，可在侧栏或全屏清除。启动独立桌面时也会清理该成员旧的 Windows 临时授权，长期权限仍需另行撤销。
+- Windows 安装包首页补充实验 CU 安装、自检和点击测试入口。修复通话中下一张提问卡只能在聊天里看到、来电记录误报忙线的问题。追问不再使用上一轮转写。[演示和测试边界](work/p10-product-polish/windows-native/GOAL.md#通话内回答提问)
+- 修复内嵌 DSH 已支持更新、原生插件页却缺少入口的问题。普通 DSH 包直接安装时默认停用，可在详情选择同系列补丁。增加[真实 DSH 更新失败、回退与重试回归](work/p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。实验 CU 仍随安装器配套维护。
+
+- [模型分工与检查](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)支持单路测试、限流提示和单独重试。补查完整端点、协议和凭据引用。复用 DS Bot 用量账本查看七名成员的群聊调用。可复制不含凭据和原始报错的检测记录。
+
+- [独立桌面审批](work/p10-product-polish/windows-native/ISOLATED.md#双成员审批)支持多成员并行查看和逐条授权。接管、权限变化、会话失效时撤回相应请求。V 新增交叉审批拒绝和独立输入检查。
+
+- [成员电脑全屏操作](work/p10-product-polish/windows-native/fullscreen/README.md)保留接管、交还、停止任务和审批入口。原生版把应用审批「仅本次」改为「本次会话」，突出临时授权。停止成员任务、关闭成员权限或全局操控会清除相应临时允许。保留拒绝和长期授权。
+
+- [本机语音试说](work/p10-product-polish/windows-native/speech/README.md)接入 DS Bot 的 DSH SenseVoice。可在开麦前准备模型，选择语言、取消下载并重试。试说只在当前面板显示。回归覆盖来电答复、会议听写与重启。
+
+- [群内 Computer Use 审批](work/p10-product-polish/windows-native/crew/README.md)可从成员电脑返回原会话。等待审批或人工接管时停止显示绿色就绪。成员、文件夹和桌面共享改用原生菜单，修复打开群聊后同一团队重复出现的问题。
+
+- [动态页的 DSH 子任务](work/p10-product-polish/windows-native/children/README.md)可查看并行任务状态、用时和失败归属，从 Chief 打开原记录再回到父会话。保留已有的群内派工入口。
+
+- [Windows 原生插件市场](work/p10-product-polish/windows-native/market/README.md)随 I 构建。支持离线预览、分组件安装、成员权限跳转与确认移除。补丁查询失败和无可用更新分开提示。实际更新前核对停用状态，失败后读回版本。
+
+- [通知与定位](work/p10-product-polish/windows-native/notify/README.md)接回 Local 4 的前台提醒和测试入口。静音时保留提问，来电不重复弹窗。
+
+- [应用内来电](work/p10-product-polish/windows-native/START-HERE.md#演示应用内来电)复用 DS Bot 提问卡。接听后可核对转写、改字、选择原选项或切到键盘。来电和原问题一一对应，挂断后丢弃迟到的转写。
+- [独立桌面](work/p10-product-polish/windows-native/ISOLATED.md)可选 WSL2 后端。V 检查两个临时屏幕、剪贴板和保存结果。Windows 原生操控继续使用 C。
+
+- [安装套件与排障](work/p10-product-polish/windows-native/START-HERE.md)加入 DSH 实验版 CU 的加载检查和可选测试窗口。保留基座与默认审批。先退出，使用新套件按 I 安装，D 检查加载，C 确认后台点击，R 回到前一程序构建。
+- 成员电脑可预览所选窗口、打开成员或团队文件夹并处理接管。G 可新建独立 Pstack 团队，在线五模型测试须确认，费用由接收方账号承担。
+- 加入会话文档、群任务看板、指点提问、应用内来电、会议摘录与可选插件补丁更新。[验收清单](work/p10-product-polish/windows-native/WIN11-CHECK.md)分别核对 [已测范围与剩余限制](work/p10-product-polish/windows-native/GOAL.md)。保留 WSL2 版与原生版各自的入口。
+
 ## 2026-12-27 · Windows Native 独立试用
 
 - [原生安装入口](work/p10-product-polish/windows-native/START-HERE.md)支持空白预览和显式接入已有 Windows DS Bot 0.4.15 团队。保留原版程序和 WSL2 入口。

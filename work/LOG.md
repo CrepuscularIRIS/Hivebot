@@ -3917,3 +3917,166 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-27 · [PR #165](https://github.com/CrepuscularIRIS/Hivebot/pull/165) 仅处理 [Local 4 两项 P0](p10-product-polish/local4-p0/README.md)。Windows Server 合成窗口取图和错误句柄拒绝通过，Windows 11 新机仍受登录阻塞。安装前检查 ZIP 和沙箱 Node，拒绝跨供应商复用密钥。Linux 隔离桌面复核三栏、恢复与回退。真实五模型私聊全部收到回执，HY 有一次零输出。Pstack 群派工 420 秒完成四阶段五张卡，未放宽权限。实际账单和 Windows 整机未签收。[其余仅列 TODO](p10-product-polish/TODO.md)，本轮后暂停。
 
 2026-12-27 · [PR #166](https://github.com/CrepuscularIRIS/Hivebot/pull/166) 增加[Windows 原生试用入口](p10-product-polish/windows-native/START-HERE.md)。Windows Server 2025 x64 解压安装、自检共 27 分 52 秒。隔离原生 Electron 实点聊天、动态、电脑及原版权限页，空团队操控关闭。[截图、失败记录与复验命令](p10-product-polish/windows-native/README.md)。保留原生 DSH 0.2.2-rc.5、原版程序与 WSL2 入口。接入已有团队需本人确认路径，五模型仅验证合成配置。Windows 11 真机、实际操控与真实团队留待签收，其他开发继续暂停。
+
+2026-12-28 · [Windows Native P0/P1](p10-product-polish/windows-native/GOAL.md) 第一轮。成员电脑、手动窗口预览和原生语音入口接入。实测发现 Electron 请求来源带尾斜杠，修复同源判断后在双 Xvfb 验证取消、实时变色及结束轨道。Node 4 项、Python 3 项通过。Windows 后台点击和端到端派工分开复验。
+
+### 2026-12-28 · #168 · Windows 驱动、审批与来电
+[测试记录与截图](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。Windows Server 2025 专用窗口回报点击。隔离 Linux 空团队通过真实 DSH 工具审批和接管、应用内来电回放。模型为本地脚本，未验真实音频和 Windows 11。
+
+### 2026-12-28 · #168 · Windows CU 安装自检
+[安装、验证和修复](p10-product-polish/windows-native/START-HERE.md)。核对固定锁文件与 host/computer/index.js，沿用实验 provider。I 在发布候选构建前、D 在读取团队配置前检查四个包并在 Electron 中读取工具清单。添加缺包、超时、加载错误与环境隔离回归。未修改全局 DSH 或任何团队权限。
+
+### 2026-12-28 · #168 · Pstack 与记忆
+[七人项目回放](p10-product-polish/windows-native/GOAL.md#pstack-七人项目)。Linux 隔离 Electron 使用本地协议替身执行 PTC 派工，五次回执、五路模型、重启群记忆检查通过。早期运行时放在 /tmp 导致 bwrap 内不可见，调整测试摆放位置后复验，未放宽权限。Windows 托管机另通过首版三栏、成员电脑、语音入口和默认关闭检查。
+
+### 2026-12-28 · #168 · 动态与群任务看板
+[截图与结果](p10-product-polish/windows-native/GOAL.md#动态与看板)。复用本地看板、DS Bot 群任务账本与派工组件。修复 Windows 缺少归档扩展时的保存错误和侧栏跳转丢失锚点。默认建卡不发消息。Linux 隔离桌面实测，Windows 待复验。
+
+### 2026-12-28 · #168 · Windows 加载和操作分开验证
+[记录](p10-product-polish/windows-native/GOAL.md#屏幕选点与团队目录)。Windows Server 确认 I 和 D 载入 CU，Bot 点击缺少目标回执，保留失败。增加独立会话和可见目标复测。Linux 隔离回放检查团队目录设置与撤销、两个成员浏览器同时工作、屏幕局部标注和手动附图。
+
+2026-12-28 · Windows Native · PR #168 · 文档与会议
+- 使用原生团队写锁接入 Pages，限制本地桌面操作，DSH 的 save_page 沿用会话边界。恢复创建新版本，链接只在回环地址生效。会议复用此存储和原生听写入口，摘要仅摘录。
+- 双 Xvfb 合成团队创建、冲突、恢复、链接撤销、会议、实际 save_page 后人工修订通过，另有日期和摘录两项单测。[记录与限制](p10-product-polish/windows-native/GOAL.md)。没有实测音频。
+
+2026-12-28 · Windows Native · PR #168 · 独立驱动检查、语音回放与插件
+- 新增可选 C，测试窗收到后台点击才会通过，D 仍然只加载工具目录。加入原生插件市场停用包的可选稳定补丁更新，沿用 DSH 的更新与恢复。内嵌驱动、使用中的插件不参加。
+- [隔离音频](p10-product-polish/windows-native/calls/audio.txt)覆盖合成流录音、模拟识别、回答、打断和会议转写，浏览器两分区权限查询都拒绝剪贴板读取、摄像头和麦克风。Windows 真机仍需复核。临时树上游宿主及 UI 选测 791 通过、1 项 Finder 测试跳过，安装器 7 项、Node 17 项通过。参见[记录](p10-product-polish/windows-native/GOAL.md)。
+
+2026-12-28 · PR #168 · Pstack 群记忆
+- 从已解压 66 文件原生套件应用宿主和 UI 补丁，在临时副本重新编译并建队。空 home 下跑 project_smoke.py，脚本服务确认自动复核收到项目规则，群内写入长期偏好并在重启后回读，私聊不可见。五条路由仍为本地协议替身。[实测](p10-product-polish/windows-native/pstack/learning.txt)。
+
+2026-12-28 · PR #168 · Windows 故障定位
+- [托管机实测](p10-product-polish/windows-native/calls/uipi.txt)证实 Windows 拒绝普通权限驱动向管理员窗口投递消息。补充用户处置和内置插件设置入口。CI 的独立测试窗口自降为普通完整性，不改程序、驱动和系统策略。团队目录改核对文件身份，建队逐项报告。看板在该机通过，目录和建队需复验。
+
+2026-12-28 · PR #168 · 成员工作区与真实检测入口
+- 原生成员切换跟随会话，从团队目录打开文件验证实际目录标记。接管与关闭后再请求窗口被拒。加入明确确认后才使用 DS Bot 供应商探针的五模型测试。DS Bot 原生操作记录增加 UIPI 说明。
+- [八场景回放](p10-product-polish/windows-native/activity/native-regression.txt)、[Pstack 五路本地探针](p10-product-polish/windows-native/pstack/probe.txt)、[Windows 标准窗口点击](p10-product-polish/windows-native/calls/standard.txt)。本地未测试真实模型计费和 Windows 11 物理桌面。
+
+2026-12-28 · PR #168 · Windows CU 与连续派工复验
+- C 使用安装版 Node，D 沿用 Electron 只读检查。CI 在普通权限下新建测试进程，补充诊断阶段和窄窗口下的成员栏操作。补齐 [Windows 11 接收表](p10-product-polish/windows-native/WIN11-CHECK.md)及 Windows 托管机截图。
+- [空团队 20 次、同团队 20 轮、连续发送复现和修复](p10-product-polish/windows-native/GOAL.md#Windows-端到端验证与连续派工)。Pstack 项目群首次自动复核扩大历史覆盖，连续派工后保留群内首轮偏好。Linux 双 Xvfb 与协议替身通过，19 项 Node 和 7 项 Python 通过，宿主与客户端选测 791 通过，1 项平台跳过。
+
+2026-12-28 · PR #168 · Windows 原生测试窗口
+- [同机对照](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535881)定位 C 在收到目标窗口句柄之前超时。安装包内改用本地 Python 标准库创建 Win32 测试窗口，保留 PID 校验、固定按钮、显式 TEST 和单次点击。CI 另保留独立 WinForms 对照。Linux [窄屏回放](p10-product-polish/windows-native/activity/narrow.txt)中两个折叠点均可重新进入电脑。
+
+2026-12-28 · PR #168 · Windows 驱动对照和套件复测
+- [两个独立 Windows 测试窗口都确认点击](p10-product-polish/windows-native/calls/win32.txt)。首次 Linux 回放在预览轨道关闭后等 Fluxbox 退出超时，对本次启动的窗口管理器增加有界清理。[套件 11 组隔离场景](p10-product-polish/windows-native/activity/kit-replay.txt)重跑通过。未在日用系统执行点击。
+
+2026-12-28 · PR #168 · Windows 应用内点击与撤权
+- 5efc15438 同一临时 Windows 会话中，真实 DS Bot / DSH 使用脚本模型，拒绝后无图无操作，单次同意后由 WinForms 确认点击，接管和关闭后阻止取图。群目录、两成员浏览器与本地五路检测通过。[Windows 回执与范围](p10-product-polish/windows-native/GOAL.md#主动来电和审批)。该轮独立 C 启动超时单列。
+
+2026-12-28 · PR #168 · Windows 整包复验
+- [f2feb1e92 对应的 68 文件套件](p10-product-polish/windows-native/calls/full-kit.txt)在 Windows Server 2025 托管机完成安装与自检，19 分 56 秒。独立 C 与真实 DSH 经过单次授权的后台点击均获目标确认，接管和关闭均拦截后续取图。该提交两套 CI 共五项通过。Windows 11、真实五路模型、物理设备和外组签收仍待验。
+
+2026-12-28 · PR #168 · 独立桌面与团队工作区
+- 对照 Rakazo PRODUCT.md，复用 Hive Desk 输入协议，原生用户可选 WSL2 运行本地离线桌面。每成员独立进程、HOME、屏幕、剪贴板，群成员仅共享 /work。增加 V 双桌面测试和逐步教程，保留默认 Windows CU。修正初版接入时两个 React 子项复用 key 导致预览入口重复的问题。
+- [隔离回放](p10-product-polish/windows-native/activity/desks.txt)使用 76 文件 ZIP。临时 Linux 环境中双桌面自检 3 遍、群与私有互切、实际剪贴板和写入冲突、重开恢复，以及真实 DSH 逐次审批均通过。24 项 Node 与 8 项 Python 测试通过。Windows 11 → WSL2 启动和在线身份共享未验。
+
+2026-12-28 · PR #168 · 原生预览与指点的媒体测试
+- 新增仅在一次性环境运行的[窗口媒体验证](p10-product-polish/windows-native/media/README.md)。同版本 Linux Electron 实测取消后无流、视频从红变蓝、全屏进出、停止轨道和单屏裁剪。测试替身只选择菜单项。屏幕数据留在内存，Windows 由独立托管作业验证。
+
+2026-12-28 · PR #168 · 原生 CU 缺包与恢复
+- [Windows 预览和裁剪](p10-product-polish/windows-native/media/README.md)实测通过。再用同一套件构建的 Linux 隔离副本验证[移出实验插件、恢复、撤权](p10-product-polish/windows-native/GOAL.md#cu-插件缺失和恢复)，两次均通过。加入 Windows 托管机故障回放，安装包本身不包含该用例。
+
+2026-12-28 · PR #168 · 来电中的原问题和后续语音
+- 接听后复用原提问卡，用户核对转写后手动提交。新增键盘模式，处理撤回、仅选项时不开麦、挂断后识别结果迟到等情况。第二轮沿用 DS Bot 普通语音模式。
+- [当前 ZIP 回放与截图](p10-product-polish/windows-native/GOAL.md#通话内回答提问)。从新套件重建 UI，双 Xvfb 临时团队验证提问编号、单次提交、第二句语音、未接与撤回。131 项 DS Bot 相关测试、24 项 Node 和 8 项 Python 检查通过。使用合成信号、模拟识别与朗读回调，Windows 11 真实音频待验。
+
+2026-12-28 · PR #168 · Windows 通知与听写回归
+- [前台提醒与后台定位](p10-product-polish/windows-native/notify/README.md)复用 Local 4 的通知逻辑，保留 Native 原有版本和权限。79 文件套件在隔离 Linux 桌面实测前台提醒不含问题文本，来电去重、静音、减少动效、无通知服务反馈和私有 D-Bus 点击回跳通过。语音与来电复测通过。真实 Windows 11 通知中心待验。
+- d0a706aa1 的 desktop-soak 在进入 20 轮前因首次使用引导挡住 Models 而中止。修复测试时序后，三组空 HOME 的听写、草稿与重启回放通过。Local 4 因共用通知适配源码重新打包，源输入摘要改变，通知和更新补丁在同一基座上的输出逐文件一致。
+
+2026-12-28 · PR #168 · P1-08 原生插件市场与补丁故障
+- [安装、分配与撤权](p10-product-polish/windows-native/market/README.md)。Native 86 文件套件从固定源码构建市场，隔离桌面通过冲突拒绝、只装技能、按成员授权、DSH 读取、撤权和确认移除。回环模型未接入外部服务，补丁恢复使用模拟管理器，4 项测试通过。
+- [两套 ZIP 重建摘录](p10-product-polish/windows-native/market/linux.txt)。Local 4 检查发现新增 HTML 下拉框，换回 DS Bot SelectMenu 后重建，252 + 605 通过，Linux 跳过 1 项 Windows 内核探针。未更换 DS Bot 或 DSH，未接触日用桌面。Windows 托管回放由本次提交触发，Windows 11 真机待复核。
+
+2026-12-28 · PR #168 · P1-07 DSH 子任务
+- [原生动态页回放](p10-product-polish/windows-native/children/README.md)。父会话先完成时，两个子任务仍可独立显示运行与失败。从 Chief 打开两份记录再回到父会话，重启后完成和未完成仍有区分。使用实际 DSH 和回环模型。Windows 托管机增加同路径测试，Windows 11 用户机另验。
+- [89 文件包重建及回归](p10-product-polish/windows-native/children/linux.txt)。安装器 8 项、Node 29 项通过。DS Bot 宿主等测试 1002 项通过，跳过 macOS Finder 一项。首轮 Pstack 把运行时放在工作区沙箱隐藏的 /tmp 下，未收到派工回执。移至 /var/tmp 后，五路回环、派工、群记忆和重启均通过。未放宽沙箱。另补[上一版市场 Windows 记录](p10-product-polish/windows-native/market/windows.txt)。
+
+2026-12-28 · PR #168 · P0-01 / P0-03 / P0-04 群内电脑操控与 P1-02 目录选择
+- [Pstack 群任务与审批](p10-product-polish/windows-native/crew/README.md)。从新团队派给 Desktop，切到成员页后可跳回群内原卡，返回没有批准，选择仅本次后 HY 回环端收到窗口图。隔离 Linux 桌面核对了任务完成和授权清理。私聊另验拒绝、接管、交还和撤权。Windows 托管机回归另加测试窗点击回执。
+- [选择器回归](p10-product-polish/windows-native/crew/linux.txt)。复现群聊按多个索引重复显示、侧栏恢复滚动时成员选单关闭。改用群列表以及 DS Bot 原生选择菜单，限定修复于成员选择，选项仍可见时重定位。未启动的共享确认窗关闭后恢复私有选项。补入 [97d96e111 的托管记录](p10-product-polish/windows-native/children/windows.txt)，未调用外部模型或操作日用桌面。
+
+2026-12-28 · PR #168 · P0-06 / P0-07 / P1-09 本机语音与 Windows CU 证据
+- [空团队与解压重建回放](p10-product-polish/windows-native/speech/README.md)。DSH 原生下载取消后重试、文件校验、试说与来电回答、会议听写和重启均通过。试说前和转写前重新核对团队语音设置。录音用固定合成英语，聊天和扬声器为替身，不能据此判断真人中文识别效果。另测合成普通话出现误听。
+- [群聊 Windows 点击与撤权](p10-product-polish/windows-native/crew/README.md)。补入 e60b142d1 的托管机实测记录。更新 90 文件原生包、安装教程和核对单，保留 Windows 11 真机验收项。
+
+2026-12-28 · PR #168 · P0-01 至 P0-03 成员电脑全屏与应用授权
+- [全屏与应用权限](p10-product-polish/windows-native/fullscreen/README.md)。全屏复用 DS Bot 原有操控栏。预览和停止成员任务分开。审批链接和权限设置都会释放视频。真实单窗口红转蓝、取消、Esc 和结束通过。回环模型加合成预览核对接管、交还、关闭与重开、重新审批、停止任务和群审批。另测 1024 × 768。
+- 首次尝试交还后在相同会话重测审批，没有弹卡。对照上游实现和测试确认 This time 按会话生效。原生版改为「本次会话」，保留拒绝和长期授权，停止成员任务或关闭访问时移除相应临时允许。一次并发准备临时测试树时群回放遇到本机连接断开，改为顺序构建和复验后通过。DS Bot 选测 1002 通过、1 项限 macOS 跳过。
+- [上轮 Windows 本地语音实测](p10-product-polish/windows-native/speech/windows.txt)和四张 Windows 截图归档。语音输入使用固定合成样本，未接触真实用户会话。
+
+2026-12-28 · PR #168 · P1-08 普通 DSH 插件安装与补丁恢复
+- [证据与复现](p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。原替身和宿主一同假定存在 updatable，真实包安装后缺少更新按钮。对照内嵌管理器的 update 字段修复映射。普通包直接安装时可保留停用。旧包、目标包和状态均需匹配，手动操作与自动更新共用写锁。CU 仍由 I 维护。
+- 从 ZIP 重新构建。Linux 双 Xvfb、独立空目录、真实 DSH 与临时本机软件源。界面安装 1.0.0，损坏的 1.0.1 恢复后核对版本与停用，重试 1.0.2，跳过 1.1.0，重启与移除通过。市场技能分配、回环读取、撤权和移除通过。DS Bot 选测 1002 通过，跳过 macOS Finder 1 项。未验证外部发布包及 Windows 11 实机。
+- [上轮 Windows 全屏回放](p10-product-polish/windows-native/fullscreen/windows.txt)及四张截图归档。托管机合成预览与实际 Win32 点击回执分开记录。
+
+2026-12-28 · PR #168 · P1-01 至 P1-03 并行桌面逐条审批
+- [双成员实走](p10-product-polish/windows-native/ISOLATED.md#双成员审批)。原先需要逐一打开成员面板核对。侧栏现可看见同时到达的请求与有效时间。预览本机快照不提交授权。换会话、撤权、超时或手动接管后原请求作废。单一请求不可跨成员或跨动作复用。
+- [回放摘录](p10-product-polish/windows-native/activity/parallel.txt)。Ubuntu 临时构建，两名成员的真实 DSH 会话各自访问离线来宾，模型为回环替身。接管 Chief 未取消 Buddy 的请求，读回两份笔记只有 Buddy 收到获批文字。V 使用临时请求，验证审批隔离、剪贴板与文件，连续三遍通过。另验共享冲突与私有恢复、来电和 1002 项宿主回归。Windows 11 与 WSL2 之间的跨系统启动待验。
+- 归档 [669f652f5 托管机插件证据](p10-product-polish/windows-native/market/README.md#windows-补丁复验)。DSH 普通包更新和撤销使用本机仓库。CU 另有缺失、就绪、撤权与真实 Win32 点击记录。
+
+2026-12-28 · PR #168 · P0-04 模型分工与错误恢复
+- [模型测试与用量](p10-product-polish/windows-native/GOAL.md#p0-04--模型测试分工与限流)。本机服务返回 429 时 DSH 只保留 RATE_LIMIT，旧面板无法区分。按结构化分类显示建议，支持单独重试、复制检测记录和按成员核对当天群聊调用。D 按供应商 ID 核验模型、协议、完整地址和凭据引用，覆盖 Scout。
+- [新包回放](p10-product-polish/windows-native/pstack/route-linux.txt)。两份临时团队，实际 DSH、脚本模型和合成凭据。首轮四路通过、M4 限流，仅重试 M4，六条记录均为 LOCAL。故意错绑 M4 时阻止批量检测和单测 M4，HY 单测通过。未读取日用凭据或实调外部模型。
+- [9537ceefa 托管回执](p10-product-polish/windows-native/activity/parallel-ci.txt)归档。Ubuntu 执行 V，Windows 另验原生驱动和审批。
+
+2026-12-28 · PR #168 · Windows 原生 CU 安装提示、P0-06/07 连续追问
+- 将 I 安装实验插件、D 查工具目录、C 自建测试窗点击的步骤放到压缩包说明开头。归档 [4ffcf445c Windows Server 2025 实验 CU](p10-product-polish/windows-native/calls/cu-windows-4ffcf44.txt)和[五路本地模型限流及重试](p10-product-polish/windows-native/pstack/route-windows.txt)。
+- [修复前后和命令](p10-product-polish/windows-native/calls/followup.txt) · [通话中第二张卡](p10-product-polish/windows-native/calls/call-followup.png)。旧版只在聊天里出现追问，通话停在暂停。现在同一私聊的追问留在原通话内，不复用转写、不自动开麦。超过 40 条来电时仍按有效期去重。
+- 新 ZIP 在双 Xvfb 空团队回放。Python 8、Node 38 通过，宿主选测 1002 通过、1 项 macOS 专用跳过。真实 DSH 本机识别合成英文，回环模型和模拟朗读。未接触日用桌面、真实服务或 Windows 11 音频硬件。
+
+2026-12-28 · PR #168 · P0-03、P1-01 至 03 成员电脑临时授权
+- [侧栏与全屏操作](p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)。接管后交还会沿用 DS Bot 的会话允许。新增该成员有临时允许的会话数和清除入口，单独取消电脑操作和待审批请求，保留当前预览、已拒绝项及长期授权。成功启动独立桌面后也清理该成员旧的 Windows 临时允许。
+- [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/access-linux.txt)。双 Xvfb，实际 DS Bot、DSH、临时团队和回环模型。两名成员分别获准读取同一测试窗，清除 Desktop 后 Observer 仍获准，Desktop 再次弹卡。群派工后单独清除与重复清除、切入 Linux 来宾并关闭后重新审批、双桌面并行接管和读回均通过。另用模拟提供程序验证宿主撤回旧卡和保留拒绝、接管及已保存授权。Windows 11 跨端仍待真机。
+- 归档 [b6c1cd1c7 Windows Server 连续追问与 CU 回执](p10-product-polish/windows-native/calls/windows-followup.txt)和[追问截图](p10-product-polish/windows-native/calls/windows-followup.png)。
+
+2026-12-28 · PR #168 · P0-02/03 小窗口接管与真实选窗
+- [修复前后与复验步骤](p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。上一版 Windows 托管机 1024×720 的侧栏截断底部按钮。Linux 模拟 1024×600 打开预览，两按钮顶部在第 826 像素。现在用固定底栏承载原生 ComputerView 的状态、停止、接管与交还，权限关闭时保留纯预览。
+- [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/compact-linux.txt)。独立 Xvfb 中用真实菜单选择测试窗，接管期间核对同一视频轨道从红变蓝，Bot 读窗被拒。临时授权、短窗口预览、历史末尾、交还、待审批和全屏群请求都检查按钮实际命中。脚本模型和模拟窗口尺寸，非 Windows 11 物理设备。
+- 归档 [1498e0a48 双成员和群审批清除记录](p10-product-polish/windows-native/fullscreen/windows-access.txt)。Windows Server 2025 上 Win32 窗口确认成员和群各一次点击，两成员清除后只有 Desktop 要求重新审批。
+
+2026-12-28 · PR #168 · P0-02/03 预览启停和同窗接管
+- [复现及回归](p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。归档 [2591ca11b 托管机记录](p10-product-polish/windows-native/fullscreen/windows-compact.txt)。Windows Server 2025 在 1024 × 600 时只能看到预览按钮的上缘，Linux 在 1024 × 540 时按钮边界仍在视口内但无法点击。将本机预览操作固定到底栏，等首帧时也能关闭视频。
+- [隔离回放](p10-product-polish/windows-native/fullscreen/dock-linux.txt)。真实选窗验证了首帧等待时停止并重试、同一轨道红转蓝、全屏关窗释放、审批跳转、独立桌面与并行隔离。控制和模型使用临时团队与回环服务。宿主 1002 通过，跳过 macOS 图标 1 项。交付 ZIP 仅比此轮 Linux 回放包更新了说明文本。
+- Windows 托管回放改为选中刚接收后台点击的 WinForms 窗口，代按菜单的测试入口不随安装包交付。群聊仍用合成视频。Windows 11 人工选窗和多屏实测单列。
+
+2026-12-28 · PR #168 · P0-01/02/03 与 P1-05/09 中文回归
+- [界面实测](p10-product-polish/windows-native/fullscreen/README.md#中文接管回放)。把原生套件内外的说明对齐到「允许 Bot 使用电脑」「后台操作」「本次会话」「一直允许」「完全权限」，同步更新临时授权提示。Windows 工作流新增独立中文团队和截图目录。
+- [中英两次操控回放](p10-product-polish/windows-native/fullscreen/zh-linux.txt)。用最终 ZIP 的界面在 Linux 双 Xvfb 和空白团队验证拒绝、授权、预览、接管、交还、撤权与关闭。模型为脚本，实际读取临时窗口。未动日用桌面。
+- [文档与会议修复前后](p10-product-polish/windows-native/pages/zh-replay.txt)。原来两个标题在语言服务启动前读取，导致中文界面仍为英文。现在渲染时获取标题并设置对话框名称。回放验证英文会话文档到中文第 3 版、中文会议保存、本地时间、决策与待办原文，转写默认关闭。
+
+2026-12-29 · PR #168 · P1-05/09 列表刷新期间退出
+- 2cc856420 的 [Windows 托管操控回放](p10-product-polish/windows-native/fullscreen/win-zh.txt)中英文均通过。但[文档窗口未关闭](p10-product-polish/windows-native/pages/win-refresh-before.png)，原生作业失败。第 3 版已保存，点返回后列表请求尚未完成，Esc 被忙碌状态拦住。
+- 返回列表立即退出编辑状态，刷新期间也能正常关闭。保存中和未确认放弃编辑仍有保护。[修复前后](p10-product-polish/windows-native/pages/exit-replay.txt)刻意挂起真实列表请求，测试取消放弃后保留正文、Esc 关闭、继续打开会议。双 Xvfb 下 1024 × 720 连续三次和默认尺寸一次通过，另验合成听写。
+
+2026-12-29 · PR #168 · P0-01/04 原生操控安装提示与按群核对派工
+- 归档 933b83bdb 的 [Windows Server 2025 日志](p10-product-polish/windows-native/pages/windows-exit.txt)、[文档](p10-product-polish/windows-native/pages/win-zh-page.png)和[会议](p10-product-polish/windows-native/pages/win-zh-meeting.png)。装包后 Win32 测试窗确认点击，群内审批、接管、撤权及文档退出通过。随包说明补上 Off、builtin-off 和 occupied 的区别。
+- [本轮隔离测试](p10-product-polish/windows-native/pstack/ledger-linux.txt)使用 DS Bot 群会话筛选，切换[原群](p10-product-polish/windows-native/pstack/ledger-scope.png)和[新群](p10-product-polish/windows-native/pstack/ledger-other.png)核对 Expert 切换模型前后的历史记录。宿主未确认所选群时拒绝展示汇总，复制用量省略群名、标识及自定义线路。保留原生账本和审批。Windows 11 实机与外部服务商待验。
+
+2026-12-29 · PR #168 · P0-04 小窗口切群
+- [0ee119bfd 的 Windows 任务](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52460246900/job/162287138708)安装、自检、点击及接管通过，切群选项在点击前消失，导致原生任务失败。[复现与修复](p10-product-polish/windows-native/pstack/short-window.txt)记录 1024×720 下整个面板滚动，现将滚动限制到成员列表内。保留原生菜单和点击断言，增加滚至末尾后选择器和复制按钮的可见性断言。
+- CU 缺包恢复仍限定在已安装成功的 GitHub 托管临时机上运行。独立功能失败不再跳过该检查。
+
+2026-12-29 · PR #168 · P1-06 托盘和单窗口指点
+- 8e8d12fd4 的 [Windows 原生任务](p10-product-polish/windows-native/pstack/short-win.txt)在 Server 2025 通过。归档[切群修复](p10-product-polish/windows-native/pstack/short-windows-after.png)、[CU 插件缺失](p10-product-polish/windows-native/calls/win-cu-missing.png)和[恢复就绪](p10-product-polish/windows-native/calls/win-cu-ready.png)。未使用用户凭据。
+- 本轮在原生聊天准星、系统托盘提供[来源选择](p10-product-polish/windows-native/media/README.md#单窗口指点提问)。选择窗口后取一帧并停止，无声音，不回退到整屏。隔离 Electron 复验两次实际选窗、取消与明确发送，确认本地测试模型只收到预览过的 PNG。菜单回调与物理托盘点击分列，保留 CU 审批和原版回退。
+
+2026-12-29 · PR #168 · P1-05、P1-09 月历、原文复核与私有纪要
+- 归档 5e31e625f 的 [Windows Server 2025 选窗与 CU 测试](p10-product-polish/windows-native/media/point-win.txt)。安装、自检和测试窗点击分开判断。[Windows 一键安装](p10-product-polish/windows-native/START-HERE.md#computer-use)补充首屏修复步骤与托管机缺包、恢复截图。
+- [前后行为、时区和隔离回放](p10-product-polish/windows-native/pages/minutes-linux.txt)记录否定句被误列为决策、删除后列表短暂滞留的复现和修复。新 ZIP 重建后，验证按日查会议、定位转写、显式保存独立纪要、历史版本与重启读回。使用临时团队，模型为本机测试服务，合成音频由内嵌识别器转写。Windows 11 物理设备和真实会议仍待验。
+
+2026-12-29 · PR #168 · 文档重启回放
+- [609c35dfb Windows 日志](p10-product-polish/windows-native/pages/minutes-win-before.txt)中，CU 缺包恢复、[月历](p10-product-polish/windows-native/pages/win-zh-calendar.png)、[原文定位](p10-product-polish/windows-native/pages/win-zh-minutes-source.png)与[纪要保存](p10-product-polish/windows-native/pages/win-zh-minutes-saved.png)通过。强制结束测试进程后，查找中文「文档」超时，整项失败。旧脚本未记录当时的语言。
+- 重启后记录页面语言和截图，按实际语言核对两个入口和每项操作，原文、版本及删除断言保持不变。中文和英文重启在 Linux 隔离桌面均通过。安装包未变，仍需 Windows 重跑。
+
+2026-12-29 · PR #168 · P0-01、P0-03、P0-04 原生电脑练习与群任务回执
+- 归档 [dc41fa797 Windows 完整重跑](p10-product-polish/windows-native/pages/minutes-win.txt)，应用强制重启时显示英文，中文文档和纪要读回成功。首轮本机语音测试的启动超时与 TCP 10055 同时出现，原因未定。同提交重跑通过。本轮增加隔离启动失败时的页面状态记录。
+- B 启动五分钟 [Win32 练习窗](p10-product-polish/windows-native/START-HERE.md#bot-practice)。成员页可用[中文向导](p10-product-polish/windows-native/crew/guide-zh.png)或[英文向导](p10-product-polish/windows-native/crew/guide-en.png)生成任务。保留人工发送、会话审批与撤权，不改变 C 的免模型测试。
+- [隔离回放](p10-product-polish/windows-native/crew/practice-linux.txt)覆盖默认关闭、错误编号、复制、接管、恢复、缺包和[群聊回执](p10-product-polish/windows-native/crew/practice-reply.png)。Linux 额外点击实验未收到 Tk 目标事件，保留为失败。Linux 由目标自己改标题验证读回，Windows 要求目标真收到后台点击后才生成回执。真实供应商、日用桌面均未使用。
+
+2026-12-29 · PR #168 · Windows 原生电脑操控与群聊演示复验
+- 1024×510 下[原复制按钮不可见](p10-product-polish/windows-native/crew/practice-short-before.png)，已固定操作区并在生成任务时[显示待核对的文字](p10-product-polish/windows-native/crew/practice-short.png)。Desktop 可切换私聊和群聊派工，复制后仍需手动发送。
+- [隔离 Electron 实测](p10-product-polish/windows-native/crew/group-ui-linux.txt)含中英文按钮命中、私聊拒绝、同一成员在群聊另行审批、回执、接管、撤权及缺包恢复。测试服务只在本机响应，Linux 练习窗自行更新标题。Windows 输入须看同提交的 Win32 目标事件。

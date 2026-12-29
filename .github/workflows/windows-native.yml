@@ -3,7 +3,9 @@ on:
   pull_request:
     paths:
       - 'integrations/windows-native/**'
+      - 'work/p10-product-polish/windows-native/speech/check.wav'
       - 'integrations/rakazo/**'
+      - 'integrations/windows/wish/**'
       - 'Hivebot-Native.cmd'
       - 'downloads/Hivebot-Windows-Native.zip'
       - '.github/workflows/windows-native.yml'
@@ -11,16 +13,42 @@ on:
     branches: [main]
     paths:
       - 'integrations/windows-native/**'
+      - 'work/p10-product-polish/windows-native/speech/check.wav'
       - 'integrations/rakazo/**'
+      - 'integrations/windows/wish/**'
       - 'Hivebot-Native.cmd'
       - 'downloads/Hivebot-Windows-Native.zip'
       - '.github/workflows/windows-native.yml'
 permissions:
   contents: read
 jobs:
+  windows-driver:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Check background delivery on a dedicated WinForms test window
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: |
+          $probe = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/HivebotCuTest"
+          Copy-Item integrations/windows-native/driver-smoke.mjs,integrations/windows-native/window-fixture.ps1,integrations/windows-native/fixture-standard.ps1 $probe
+          Set-Location $probe
+          npm install --ignore-scripts --no-fund --no-audit --no-save '@trycua/cua-driver@0.28.0'
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node driver-smoke.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          Set-Location $env:GITHUB_WORKSPACE
+          python -X utf8 -IB -c "import sys, shutil; from pathlib import Path; sys.path.insert(0,'integrations/windows-native'); import native; native.run_fixture(Path(sys.argv[1]),shutil.which('node'))" $probe.FullName
   native:
     runs-on: windows-latest
-    timeout-minutes: 40
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
@@ -32,9 +60,12 @@ jobs:
       - name: Check installer, provider routing and isolation
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
-          node --test integrations/windows-native/models.test.cjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node --test integrations/windows-native/subagent-state.test.mjs integrations/windows-native/desk-pool.test.mjs integrations/windows-native/route-check.test.mjs integrations/windows-native/plugin-patch.test.mjs integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
+        id: build
         env:
           npm_config_prefer_offline: 'true'
           npm_config_maxsockets: '40'
@@ -47,11 +78,86 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/native.py doctor
       - run: 'python -m pip install --only-binary=:all: playwright==1.62.0'
+      - name: Check the opt-in native driver probe from the same installed kit
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: |
+          Set-Location "$env:RUNNER_TEMP/Native Kit"
+          'TEST' | python -X utf8 -IB integrations/windows-native/native.py test-window
+      - name: Verify speech and meeting dictation with injected audio and mock services
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/voice_smoke.py native-shots
+      - name: Prepare the bundled local recognizer and replay synthetic speech through calls and minutes
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        timeout-minutes: 10
+        run: python -X utf8 -IB integrations/windows-native/local_speech_smoke.py native-shots
       - name: Exercise empty native desktop without model keys or Computer Use access
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots
+      - name: Exercise direct question calls with microphone denied
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/team_smoke.py native-shots
+      - name: Verify consent, driver click, live preview and handback on the same WinForms window
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
+      - name: Verify one-window pointing, capture teardown and reviewed crop delivery to loopback
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -PointReplay
+      - name: Replay the Chinese Computer Use walkthrough in a separate profile
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -ChineseReplay
+      - name: Route Pstack group work to Desktop through a conversation approval and verify a Win32 click
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -GroupReplay
+      - name: Verify group folder revocation and per-member browser partitions
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/workspace_smoke.py native-shots
+      - name: Check native task board and group navigation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/board_smoke.py native-shots
+      - name: Verify document revisions, chat editing, meeting calendar and local link revocation
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/pages_smoke.py native-shots
+      - name: Replay Hive Lab provisioning, Pstack tools, five local routes and group memory recovery
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots
+      - name: Verify in-app notification routing, call deduplication, mute and desktop test
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: python -X utf8 -IB integrations/windows-native/notice_smoke.py native-shots
+      - name: Check plugin patch rollback and permissions in the installed DS Bot host
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: |
+          $native = Join-Path $env:LOCALAPPDATA 'HivebotNative'
+          $build = (Get-Content (Join-Path $native 'builds.json') -Raw | ConvertFrom-Json).current
+          $env:HIVE_TEST_APP = Join-Path $native "$build/app"
+          node --test --test-force-exit integrations/windows-native/plugin-host.test.mjs
+      - name: Verify real DSH installation, update failure, recovery and retry on a local registry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        timeout-minutes: 5
+        run: python -X utf8 -IB integrations/windows-native/patch_smoke.py native-shots
+      - name: Exercise the offline marketplace and Bot access with a loopback provider
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/market_smoke.py native-shots
+      - name: Check live DSH children, transcript links and recovery with a loopback provider
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/subagent_smoke.py native-shots
+      - name: Verify the missing experimental CU plugin and restored member status
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        run: python -X utf8 -IB integrations/windows-native/cu_availability_smoke.py native-shots
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
           name: windows-native
-          path: native-shots/*.png
+          path: native-shots/**/*.png
           retention-days: 14

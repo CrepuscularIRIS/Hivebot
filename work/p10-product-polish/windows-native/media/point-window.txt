@@ -1,0 +1,44 @@
+2026-12-29 | Linux x64 dual private Xvfb | Electron 44.7.0 | DS Bot 0.4.15 e818174f1 | DSH 0.2.2-rc.5
+PASS native kit 90 files SHA256 d46bfd4db570dfb751680c583f2591ee8efd2c94057f6754ddc2b2ab9a6c82af
+Installer suite with test doubles and 10 Node test files from windows-native.yml
+Ran 8 tests in 0.016s
+OK
+ℹ tests 42
+ℹ pass 42
+ℹ fail 0
+ℹ skipped 0
+✓ built in 3.21s
+Tray tests from temporary app source: node --test test/tray.test.mjs test/shell.test.mjs test/main-tray-reload*.test.mjs
+Original fake Electron lacked desktopCapturer; initial run failed to import the app. Only the scratch test double was extended.
+Added a fail-on-capture desktopCapturer stub, a setDisplayMediaRequestHandler setter and defaultSession fallback. No desktop access in these tests.
+ℹ tests 47
+ℹ suites 2
+ℹ pass 47
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 10112.148588
+Real display picker, private Xvfb, Fluxbox, point_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS selected display, cancelled picker, marked crop, reselection, unsent draft with control off
+Real 810 x 210 fixture, one-frame window capture, point_window_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS cancel before selection and after crop, no attachment or image request
+PASS two real video tracks ended before review, red window in crop, draft unsent
+PASS explicit send delivered exactly one reviewed PNG to loopback with Computer Use off
+Replay with a test-only menu callback in a temporary Electron entry (not an OS tray click)
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tray action opened source selection without capture
+PASS cancel before selection and after crop, no attachment or image request
+PASS two real video tracks ended before review, red window in crop, draft unsent
+PASS explicit send delivered exactly one reviewed PNG to loopback with Computer Use off
+Independent media job, real frames on Xvfb, scripted menu callback
+PASS real window picker cancellation produced no stream
+PASS video only, first red then blue from a separate live window
+PASS full screen, exit and video track ended
+PASS display cancel, wrong sender refused, actual 1320x860 source, bottom-right crop bounded
+PASS Electron 44.7.0 linux

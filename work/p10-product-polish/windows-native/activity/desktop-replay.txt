@@ -1,0 +1,8 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Team folder assigned and revoked, member folders unchanged
+PASS concurrent member browsers retained separate local storage on one test origin
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS selected display, cancelled picker, marked crop, reselection, unsent draft with control off
+PASS clipboard read, camera and microphone permission denied for both member origins

@@ -1,5 +1,7 @@
 # Hivebot Local 4 后续计划
 
+2026-12-28 · Windows 原生开发已恢复。以下旧表保留为历史快照，本轮优先级与范围见 [P0 / P1 跟踪表](windows-native/GOAL.md)。
+
 2026-12-27 · [PLAN](PLAN.md) · [两个 P0 的实测](local4-p0/README.md) · [原表](comparison/TRIAGE.md) · [增量与路由](comparison/routes/README.md)
 
 本轮到两个 P0 为止。以下条目只排期，不启动开发、远程服务或新 Goal。保留 DS-Bot 原生会话、审批与工具，优先沿用现有 Pstack 和 continual-learning。核对基线为原表 88 项加增量 8 项，86 项有局部证据，10 项待核，完整签收 0 项。下表按场景归类，重复出现的证据不增加总数。

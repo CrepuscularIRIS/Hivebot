@@ -1,0 +1,18 @@
+5efc15438 · Server 2025 · real DSH and WinForms, synthetic loopback model. Overall run failed on standalone C before the switch to Win32.
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535327
+2026-12-28T18:17:47.2159306Z Hivebot Native: Test window did not confirm a click. CU_STEP launch. Check whether PowerShell may open the test window. Do not lower security settings or retry clicks in another app.
+2026-12-28T18:18:26.7139574Z PASS test harness at Medium before spawning app and fixture
+2026-12-28T18:18:27.0376667Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-28T18:18:38.4515645Z PASS tool reported user denial
+2026-12-28T18:18:39.2754868Z PASS denial produced no screenshot and no click
+2026-12-28T18:18:40.6658876Z Fixture click reply: "\u2705 Performed UIA Invoke at (168,104) for pid 2920."
+2026-12-28T18:18:42.0115068Z PASS approved Bot click received by fixture win32
+2026-12-28T18:18:42.0264559Z PASS approved image with no permanent grant
+2026-12-28T18:18:44.5992008Z PASS no window access during takeover
+2026-12-28T18:18:46.9562674Z PASS no window access during global revocation
+2026-12-28T18:18:46.9562981Z PASS selected Bot takeover, handback and global revocation
+2026-12-28T18:18:57.7917662Z PASS group workspace opens the matching chat and folder
+2026-12-28T18:18:58.3516318Z PASS Team folder assigned and revoked, member folders unchanged
+2026-12-28T18:19:01.0841580Z PASS clipboard read, camera and microphone permission denied for both member origins
+2026-12-28T18:19:01.1588934Z PASS concurrent member browsers retained separate local storage on one test origin
+2026-12-28T18:19:58.2445276Z PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint

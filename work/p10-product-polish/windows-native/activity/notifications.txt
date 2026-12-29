@@ -1,0 +1,25 @@
+2026-12-28 · Linux x64, temporary HOME, Electron 44.7.0, DS Bot 0.4.15
+5f058c6370b0708a2340967b9bd4a1e6be9536dde311a1fa0ff367b30e7b646f  downloads/Hivebot-Windows-Native.zip
+No desktop notification service, focus emulated true
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS one in-app reminder without question text, reduced motion and correct chat on click
+PASS opted-in incoming question did not duplicate the in-app reminder
+PASS muted member question retained without opening a banner or changing chat
+PASS notification switch and test result: System unavailable. In-app reminders still work.
+Background window, private service and synthetic default action
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS received private notification, no message text, original question focused
+NOTICE 1 Tester Waiting for you default,Show
+CLICK 1
+Local 4 dictation regression (3 distinct homes, UI guide dismissed only when present)
+PASS short tap gives hold hint
+PASS no recognizer, no device requests, draft retained, setup hint visible
+PASS restart preserved preference, turning off restored native mic
+PASS short tap gives hold hint
+PASS no recognizer, no device requests, draft retained, setup hint visible
+PASS restart preserved preference, turning off restored native mic
+PASS short tap gives hold hint
+PASS no recognizer, no device requests, draft retained, setup hint visible
+PASS restart preserved preference, turning off restored native mic

@@ -1,0 +1,45 @@
+2026-12-28 Linux x64 / DS Bot 0.4.15 / Node 24.24.0
+Native build and checks (DSH 0.2.2-rc.5; no Windows driver claim)
+PASS native kit 86 files SHA256 67efe50a013194b9f4ec33e24e7496016e9f17b83fbbda71b686ccbb75d47235
+Ran 8 tests in 0.019s
+✓ built in 1.95s
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS local search, pinned curated skill, opt-in GitHub, failed catalog retry, origin restrictions
+PASS expiry, team change, stale library, digest, forged parts, version, conflict, rollback and retry
+PASS partial change, pack and Bot references, failed delete rollback and confirmed removal
+PASS installed dispatcher denies phone and embedded page
+✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (745.897254ms)
+✔ automatic checks include only compatible stable patches, numerically ordered (1.1721ms)
+✔ active, pinned, custom, uninstalled, declined or changed targets cannot auto-update (0.749354ms)
+✔ an unavailable registry or a stale version cannot masquerade as no patch available (0.200096ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 816.685542
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS preview digest, collision refused atomically, skills-only retry unassigned
+PASS only Tester assigned, actual DSH skill result returned to loopback model
+PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+
+Local 4 kit / Linux build.py --engine03 and plugin-market/verify.mjs
+1a641d97f4650b406db00223bf3e5214d3b3400aa5a7dfd2f944ac0a93766e67  downloads/Hivebot-Windows-Local.zip
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.072277ms) # SKIP
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+DSH verified: 381 packages at 0.3.0-rc.5
+PASS local search, pinned curated skill, opt-in GitHub, failed catalog retry, origin restrictions
+PASS expiry, team change, stale library, digest, forged parts, version, conflict, rollback and retry
+PASS partial change, pack and Bot references, failed delete rollback and confirmed removal
+PASS installed dispatcher denies phone and embedded page

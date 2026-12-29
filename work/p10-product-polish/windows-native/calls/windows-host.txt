@@ -1,0 +1,31 @@
+b8221abf9 https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52337551505/job/161872171028
+2026-12-28T16:52:01.0856546Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T16:53:19.4104784Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:53:19.7762977Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:53:19.7763578Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-28T16:53:27.8774497Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:53:27.8792879Z PASS connected to isolated Electron
+2026-12-28T16:53:35.2608084Z PASS native tab chats
+2026-12-28T16:53:36.0951867Z PASS native tab activity
+2026-12-28T16:53:36.9564699Z PASS native tab local
+2026-12-28T16:53:37.6328441Z PASS selected Bot drawer while controls remain disabled
+2026-12-28T16:53:38.8207613Z PASS native voice panel open and end, microphone denied
+2026-12-28T16:53:39.9933735Z PASS original Computer Use permissions, default off, no Linux desktop button
+2026-12-28T16:53:41.6395662Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:53:41.6396700Z PASS connected to isolated Electron
+2026-12-28T16:53:51.1242737Z MODEL ask_user draft
+2026-12-28T16:53:52.1084240Z PASS new question rings once, decline leaves card unanswered
+2026-12-28T16:53:53.7567763Z MODEL ask_user final
+2026-12-28T16:53:54.5781081Z PASS answer, end, history, no automatic message or approval
+2026-12-28T16:53:59.4292556Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-28T16:53:59.4293345Z PASS connected to isolated Electron
+2026-12-28T16:54:10.6496891Z MODEL list_windows
+2026-12-28T16:54:10.9542831Z MODEL get_window_state
+2026-12-28T16:54:11.6767541Z PASS tool reported user denial
+2026-12-28T16:54:12.5103643Z PASS denial produced no screenshot and no click
+2026-12-28T16:54:12.9189231Z MODEL list_windows
+2026-12-28T16:54:13.0606281Z MODEL get_window_state
+2026-12-28T16:54:13.8324320Z MODEL click
+2026-12-28T16:54:21.6092597Z     assert self.events.get(timeout=5)=='FIXTURE_CLICKED'
+2026-12-28T16:54:21.6145624Z _queue.Empty
+FAIL approved Bot click was not confirmed by the dedicated test window.

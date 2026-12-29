@@ -1,0 +1,75 @@
+2026-12-28 · Linux x64 · DS Bot 0.4.15 / DSH 0.2.2-rc.5 · Native kit unpacked and staged, no live providers
+PASS native kit 89 files SHA256 05f7e05e28c7e2ce626f3246721aa3b3686eaf63805872e7b2ba44718508dc98
+Ran 8 tests in 0.014s
+ℹ tests 29
+ℹ suites 0
+ℹ pass 29
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 83.675389
+✓ built in 1.97s
+Reproduction before the member menu reposition fix
+LISTSCROLL DIV bt-list hv-desk true
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 15000ms exceeded.
+  - waiting for get_by_role("option", name="Desktop", exact=True)
+crew_smoke.py including dispatch of late sidebar scroll
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+STUB deepseek-v4.1-flash
+STUB hy4-flash
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Desktop completed the group task and no active approval remained
+workspace_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS group workspace opens the matching chat and folder
+PASS Team folder assigned and revoked, member folders unchanged
+PASS one team choice after opening a group and Private on reopening an unstarted desktop
+PASS clipboard read, camera and microphone permission denied for both member origins
+PASS concurrent member browsers retained separate local storage on one test origin
+control_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS no window access during takeover
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+project_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+ACK Plan
+STUB k3.1-pro
+ACK Build 1
+STUB glm-5.4
+ACK Desktop
+STUB hy4-flash
+ACK Expert
+STUB MiniMax-M4
+ACK Verify
+PASS reduced motion disables activity row animation
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS Pstack continual-learning rule on actual automatic review request
+PASS automatic group preference saved, absent from private memory
+PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint
+PASS restarted DS Bot host retained team and group memory
+smoke.py --window-fixture
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS window picker cancel, live red to blue, stop ends video track
+PASS isolated desktop defaults to Private, guest not started
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off and independent of optional guests

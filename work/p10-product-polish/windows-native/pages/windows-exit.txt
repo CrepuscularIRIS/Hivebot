@@ -1,0 +1,34 @@
+Windows Native | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | PR #168 @ 933b83bdbdf8a1560d321f3deefbb1f072098f98
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52454712231/job/162268985571
+Hosted runner, disposable teams, loopback models. No Win11 hardware, live API or billing claims.
+Screenshots: win-zh-page.png and win-zh-meeting.png (native-shots). Selected log lines in UTC.
+2026-12-29T05:13:17.4203031Z Microsoft Windows Server 2025
+2026-12-29T05:13:50.1592777Z PASS native kit 90 files SHA256 bdebfc5e5231855c074ac199019c9d15ff7f67f1d2b87de9e0c374517a2821fd
+2026-12-29T05:32:29.6685857Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T05:33:55.6207656Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T05:34:03.3508248Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T05:34:03.7418337Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T05:36:49.7573365Z PASS approved Bot click received by fixture win32
+2026-12-29T05:36:54.2872507Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T05:37:04.4500709Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T05:37:06.5575171Z PASS new app approval required after member off and on
+2026-12-29T05:37:09.2174218Z PASS new app approval required after global off and on
+2026-12-29T05:37:32.6535859Z PASS approved Bot click received by fixture win32
+2026-12-29T05:37:36.9291853Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T05:37:47.8741120Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T05:37:50.1057135Z PASS new app approval required after member off and on
+2026-12-29T05:37:52.5284390Z PASS new app approval required after global off and on
+2026-12-29T05:38:33.8737971Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T05:38:34.9339296Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T05:39:22.1367282Z PASS meeting calendar, transcript text, local summary, consent off and deletion
+2026-12-29T05:39:26.9087707Z PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening
+2026-12-29T05:39:28.0628404Z PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+2026-12-29T05:39:55.6527334Z PASS explicit project memory isolated from Lead private chat
+2026-12-29T05:40:02.9450569Z PASS five local model routes via real Pstack delegation tools
+2026-12-29T05:40:03.3384501Z PASS automatic group preference saved, absent from private memory
+2026-12-29T05:40:08.6447174Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T05:40:13.9620587Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T05:40:53.1684155Z PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+2026-12-29T05:42:56.8698500Z PASS native member CU missing and revoked
+2026-12-29T05:42:57.6308072Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T05:43:10.3765658Z PASS native member CU ready and revoked

@@ -1,5 +1,6 @@
 import {createElement as h,useEffect,useState,useRef} from 'react'
 import {ChevronLeftIcon,SearchIcon,CheckIcon} from './icons.js'
+import {SelectMenu} from './ui/controls.js'
 import {PluginMark} from './plugin-marks.js'
 import {language,t} from './i18n.js'
 import {call} from './api.js'
@@ -56,7 +57,8 @@ function ComponentRow({component:c,compact}){
     h('summary',null,c.name,count>0&&h('span',{className:'bt-tag'},l('Files','文件')+' · '+count)),info)
 }
 
-export function PluginMarket({back}){
+export function PluginMarket({back,bots=[],onAccess}){
+  const [member,chooseMember]=useState('')
   const [catalog,setCatalog]=useState({entries:[],installed:[],unavailable:[]})
   const [query,search]=useState('')
   const [tab,select]=useState('all')
@@ -101,7 +103,8 @@ export function PluginMarket({back}){
       }else if(body.op==='apply'||body.op==='remove'){
         optIn(false);show(null);select('installed');search('');more(16)
         if(body.op==='apply')highlight(body.source)
-        report(body.op==='apply'?l('Saved to Shared capabilities. Assign access in Tools.','已存入共享能力。请在「工具」中分配权限。'):
+        report(body.op==='apply'&&onAccess?l('Saved to Shared capabilities. Review access below.','已存入共享能力。可在下方管理成员权限。'):
+          body.op==='apply'?l('Saved to Shared capabilities. Assign access in Tools.','已存入共享能力。请在「工具」中分配权限。'):
           l('Removed from Shared capabilities.','已从共享能力移除。'))
       }
     }catch{fail(errors.format)}finally{wait(false)}
@@ -168,6 +171,13 @@ export function PluginMarket({back}){
         hint(l('While enabled, searches of 2–100 characters go to skills.sh. Leaving Skills turns it off.',
           '开启后会将 2 至 100 字的搜索词发送给 skills.sh，切换分类即关闭。')))),
     message,
+    installed&&catalog.installed.length>0&&onAccess&&bots.length>0&&h('div',{className:'bt-set-row hv-market-access'},
+      h('div',{className:'bt-set-copy'},h('strong',null,l('Bot access','成员权限')),
+        hint(l('Review each component under Capabilities. Selecting a Bot grants nothing.',
+          '在「能力」中逐项分配。选择成员不会自动授权。'))),
+      h(SelectMenu,{'aria-label':l('Choose a Bot','选择成员'),value:member,onChange:chooseMember,
+        placeholder:l('Choose a Bot','选择成员'),options:bots.map(bot=>({value:bot.id,label:bot.name}))}),
+      button(l('Review access','管理权限'),()=>onAccess(member),!bots.some(b=>b.id===member))),
     catalog.unavailable.length>0&&hint(l('Unavailable. Retry loading the public catalogs.','暂不可用，可重新加载公开目录。')+' '+catalog.unavailable.join(', ')),
     catalog.incomplete&&catalog.unavailable.length<2&&hint(l('Some details could not be loaded. Reload to retry.','部分插件信息未加载，请重新加载目录重试。')),
     catalog.skipped>0&&hint(l('Filtered or incomplete entries','已筛除或信息不全的条目')+' · '+catalog.skipped),

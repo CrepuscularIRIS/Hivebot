@@ -1,0 +1,27 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS Fixture-01 Plan unique result 1 memory present
+PASS Fixture-02 Build 1 unique result 2 memory present
+PASS Fixture-03 Desktop unique result 3 memory present
+PASS Fixture-04 Expert unique result 4 memory present
+PASS Fixture-05 Verify unique result 5 memory present
+PASS Fixture-06 Plan unique result 6 memory present
+PASS Fixture-07 Build 1 unique result 7 memory present
+PASS Fixture-08 Desktop unique result 8 memory present
+PASS Fixture-09 Expert unique result 9 memory present
+PASS Fixture-10 Verify unique result 10 memory present
+PASS Fixture-11 Plan unique result 11 memory present
+PASS Fixture-12 Build 1 unique result 12 memory present
+PASS Fixture-13 Desktop unique result 13 memory present
+PASS Fixture-14 Expert unique result 14 memory present
+PASS Fixture-15 Verify unique result 15 memory present
+PASS Fixture-16 Plan unique result 16 memory present
+PASS Fixture-17 Build 1 unique result 17 memory present
+PASS Fixture-18 Desktop unique result 18 memory present
+PASS Fixture-19 Expert unique result 19 memory present
+PASS Fixture-20 Verify unique result 20 memory present
+REVIEW proposed 1
+PASS Pstack continual-learning rule on actual automatic review request
+PASS 20 assignments, 20 distinct results, five loopback routes and isolated memory
+PASS restarted DS Bot host retained team and group memory

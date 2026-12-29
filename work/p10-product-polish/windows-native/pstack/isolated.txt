@@ -1,0 +1,16 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+ACK Plan
+STUB k3.1-pro
+ACK Build 1
+STUB glm-5.4
+ACK Desktop
+STUB hy4-flash
+ACK Expert
+STUB MiniMax-M4
+ACK Verify
+PASS five local model routes via real Pstack delegation tools
+PASS restarted DS Bot host retained team and group memory

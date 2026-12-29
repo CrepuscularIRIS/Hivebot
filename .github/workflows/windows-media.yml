@@ -1,0 +1,47 @@
+name: Hivebot isolated Windows media
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/windows-media.yml'
+      - 'work/p10-product-polish/windows-native/media/**'
+      - 'integrations/windows-native/native-view.mjs'
+      - 'integrations/windows-native/point.mjs'
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-media.yml'
+      - 'work/p10-product-polish/windows-native/media/**'
+      - 'integrations/windows-native/native-view.mjs'
+      - 'integrations/windows-native/point.mjs'
+permissions:
+  contents: read
+jobs:
+  window-preview:
+    runs-on: windows-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Verify isolated window, video teardown and display selection using the pinned Electron
+        env:
+          HIVE_RUNNER: ${{ runner.environment }}
+        run: |
+          if ($env:HIVE_RUNNER -ne 'github-hosted') { throw 'Disposable hosted session only' }
+          $folder = New-Item -ItemType Directory -Path "$env:RUNNER_TEMP/HiveMedia"
+          Copy-Item work/p10-product-polish/windows-native/media/test.mjs,integrations/windows-native/native-view.mjs,integrations/windows-native/point.mjs $folder
+          Set-Location $folder
+          New-Item -ItemType Directory profile | Out-Null
+          '{"name":"hive-media-test","version":"1.0.0","main":"test.mjs"}' | Set-Content package.json -Encoding utf8
+          npm install --no-save --ignore-scripts --no-fund --no-audit electron@44.7.0
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          node node_modules/electron/install.js
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          $app = Start-Process -FilePath '.\node_modules\electron\dist\electron.exe' -ArgumentList '.' -Wait -PassThru
+          $receipt = Get-Content result.txt
+          $receipt
+          if ($app.ExitCode -ne 0 -or $receipt[-1] -ne 'PASS Electron 44.7.0 win32') { throw 'No complete media test receipt' }

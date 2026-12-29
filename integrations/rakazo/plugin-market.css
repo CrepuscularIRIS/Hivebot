@@ -20,3 +20,5 @@
 .hv-market-item[open] .bt-set-hint{margin-top:5px}
 .hv-files{font-size:12px;color:var(--bt-muted);padding-inline-start:17px;margin:5px 0;max-height:145px;overflow:auto}
 .hv-files li{padding-block:2px;overflow-wrap:anywhere}
+.hv-market-access{flex-wrap:wrap;gap:8px}
+.hv-market-access .bt-set-copy{flex:1 1 220px}

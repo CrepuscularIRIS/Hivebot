@@ -45,7 +45,7 @@ import { QuestionView } from './questions.js'
 import { stripHeader }"""),
            ('function VoiceMode({ sessionId,', 'function VoiceMode({ incoming, sessionId,'),
            ('  const submit = (text) => {', """  const call = useCallAnswer({ incoming, sessionId, roster, actions, phase, setPhase, turn,
-    waiting, reply, transcribeCtl, setHeard, setNote })
+    waiting, reply, transcribeCtl, stopSpeech, setHeard, setNote })
   const submit = (text) => {
     if (call.ref) {
       setHeard(text.trim())

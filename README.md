@@ -20,9 +20,9 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。也可按 **G** 用自备凭据新建独立 Pstack 七人团队。独立 Linux Hive Desk 和 DSH 0.3 仍使用下方 WSL 版。
 
-**原生电脑操控**　按 **I** 随应用安装 DSH 实验版 CU 与 Windows 驱动，按 **D** 验证加载，按 **C** 可单独测试窗口是否收到后台点击。进入「电脑 → 成员 → 进入电脑 → 操控权限」后再按需授权。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
+**原生电脑操控**　用解压后的 **Hivebot-Native.cmd** 按 **I** 自动安装或修复 DSH 实验版 CU 和 Windows 驱动，无需另装全局 DSH。按 **D** 查找 `PASS CU`，在隔离测试账户中按 **C**、输入 `TEST` 验证测试窗收到一次后台点击。进入「电脑 → 成员 → 进入电脑 → 操控权限」后再按需授权。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
 
-**先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
+**先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。同一个 Bot 在通话里追问时，可在原窗口选答或打字，麦克风会暂停。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
 
 **全屏接管**　选「电脑 → 成员 → 进入电脑 → 预览窗口」。双击放大后可直接接管和交还。应用审批的「本次会话」允许重复访问同一应用。结束预览只关闭画面，停止成员任务才会同时清除该成员的临时允许。[查看权限范围和操作区别](work/p10-product-polish/windows-native/START-HERE.md#全屏预览和接管)
 

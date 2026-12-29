@@ -3,7 +3,7 @@ import { createElement as h, useEffect, useRef, useState, useSyncExternalStore }
 import { createPortal } from 'react-dom'
 import { language } from './i18n.js'
 import { useNotifyPrefs } from './notification-watcher.js'
-import { candidates, finish, nextCall } from './call-state.mjs'
+import { candidates, finish, followupId, nextCall } from './call-state.mjs'
 
 const l = (en, zh) => language().startsWith('zh') ? zh : en
 const storageKey = 'hivebot.calls.v1'
@@ -39,6 +39,7 @@ export function CallSwitch({ bot, actions, children }) {
   const labels = {
     accepted:l('Answered','已接听'),declined:l('Declined','已拒接'),missed:l('Missed','未接'),
     busy:l('Busy','通话中错过'),closed:l('Withdrawn','已撤回'),opened:l('Voice opened','已打开语音'),
+    inCall:l('In-call question','通话中提问'),
   }
   const rows = state.history.filter(x=>x.botId===bot.id)
   return h('div',{className:'hv-call-config'},
@@ -125,21 +126,34 @@ export function Incoming({ roster, actions, voice }) {
 // Host question IDs survive redraws and are checked again by answer-question.
 // Don't associate an in-flight recording with whichever card is newest.
 export function useCallAnswer({ incoming, sessionId, roster, actions, phase, setPhase, turn,
-  waiting, reply, transcribeCtl, setHeard, setNote }) {
+  waiting, reply, transcribeCtl, stopSpeech, setHeard, setNote }) {
   const [ref, setRef] = useState(incoming)
   const [pending, setPending] = useState(false)
   const [manual, setManual] = useState(false)
   const sending = useRef(false)
   const current = roster.questions?.[sessionId]
+  const joined = useRef({since:Date.now(),ref:incoming ?? current?.id})
+  const followup = !ref && !pending && followupId(roster, sessionId, joined.current, Date.now())
   const question = ref && roster.ready && !roster.readOnly && current?.id === ref ? current : null
-  const review = !!ref && (manual || !question || question.allowCustom !== true || phase === 'review')
+  const review = !!followup || (!!ref && (manual || !question || question.allowCustom !== true || phase === 'review'))
+  useEffect(() => {
+    if (!followup) return
+    // Never reuse a partial dictation or the prior answer for a new card.
+    joined.current = {since:current.askedAt,ref:followup}
+    waiting.current = null
+    stopSpeech()
+    setHeard('')
+    setNote('')
+    setRef(followup)
+    typeInstead()
+  }, [followup])
   // A keyboard/choices response never starts the next recording by itself.
   const hold = !ref && manual
   useEffect(() => {
-    if (!hold) return
+    if (!hold || followup) return
     if (phase === 'listening') setPhase('paused')
     if (phase === 'paused' || phase === 'setup') setManual(false)
-  }, [hold,phase])
+  }, [hold,phase,followup])
 
   function typeInstead() {
     turn.current++

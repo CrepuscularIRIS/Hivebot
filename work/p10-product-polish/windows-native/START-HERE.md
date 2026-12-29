@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `072b402109b32526fdcae633473c6b68531abe4b18afd5c097e41e1161d4f204`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `1bc2cfdb8c9aee1ba0de76a08f16f9837750655b470fe93d3d78f4555d444aae`。
 
 ## 1　先安装并预览
 
@@ -132,7 +132,7 @@
 | builtin-off | 点成员电脑页的 **引擎插件**，或打开 **设置 → 插件 → 引擎插件 → 内置插件设置 → Computer use**。按需启用后返回操控权限重试。无需重装。 |
 | D 通过但应用未就绪 | 确认由本套件的 S 启动，在操控权限页点重试，查看错误信息。Ready 后仍无动作时，核对模型工具支持、成员权限、接管状态、拒绝记录与目标应用。不要将 Chief 放宽为全权限。 |
 
-[驱动与审批测试证据](GOAL.md#主动来电和审批) · [DS Bot 挂载逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)
+[Windows Server 2025 加载、测试窗点击、成员审批及撤权记录](calls/cu-windows-4ffcf44.txt) · [驱动与审批测试证据](GOAL.md#主动来电和审批) · [DS Bot 挂载逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)
 
 ### 可选的多成员独立桌面
 
@@ -167,7 +167,8 @@ Windows 原生 CU 仍使用 C。希望两位成员在不同屏幕同时操作时
 2. 出现来电后，可选择拒接或等待 30 秒。原问题留在聊天中，来电记录只保留状态和时间等信息。不会拨打电话号码或替你授权。
 3. 接听允许自填的问题会尝试使用麦克风，录音可能发给你配置的转写服务。说完稍停，[核对原问题与转写](calls/call-review.png)，按需改字后点提交。麦克风不可用时点「用键盘或选项回答」。纯选项问题不打开麦克风，单选点击即提交，多选需点提交。
 4. 语音回答后沿用 DS Bot 的朗读设置，[听到回复](calls/call-spoken.png)后会继续听，**后续普通对话会直接发送**。键盘模式或纯选项回答结束后保持暂停，点恢复才开始听。暂停可打断朗读，挂断停止采集。未提交就挂断不会回答原问题，已发给服务商的内容无法撤回。遇到「原问题已不可用」请返回聊天核对。
-5. 测试后取消勾选，按需清除来电记录。清记录不会删除聊天。实机请另测录音权限、扬声器和实际服务。[验证范围](GOAL.md#通话内回答提问)
+5. 如果同一成员在通话里又发来一张问题卡，直接在[通话窗口](calls/call-followup.png)选答或打字。追问不会再次响铃，麦克风暂停，前一次录音不会填入新卡。挂断后仍可回到聊天处理未回答的问题。
+6. 测试后取消勾选，按需清除来电记录。清记录不会删除聊天。实机请另测录音权限、扬声器和实际服务。[验证范围](GOAL.md#通话内回答提问)
 
 ## 5　查看派工与任务
 

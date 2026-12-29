@@ -20,13 +20,18 @@ class Voice(Team):
     def reply(self,req):
         if hasattr(self,'asked') and req.get('tools'):
             messages=json.dumps(req['messages'])
-            for tag in ('proposal','choices','limited','late','timeout'):
+            for tag in ('proposal','choices','limited','late','overlap','timeout'):
                 if 'Call about '+tag in messages and tag not in self.asked:
                     self.asked.add(tag)
                     return 'ask_user',dict(question='Decide on '+tag+'?',options=[dict(label='Yes'),dict(label='Later')],allowCustom=tag not in ('choices','limited'))
             if not self.answers and 'Edited answer for proposal' in messages:
                 assert 'answer_to_pending_question' in messages and self.qid in messages
                 self.answers.append(self.qid)
+            if getattr(self,'limited',None) and self.limited in messages and 'followup' not in self.asked:
+                self.asked.add('followup')
+                return 'ask_user',dict(question='Which day works for you?',options=[dict(label='Monday'),dict(label='Tuesday')],allowCustom=True)
+            if getattr(self,'followup',None) and self.followup in messages and 'Wednesday morning' in messages and self.followup not in self.answers:
+                self.answers.append(self.followup)
         if 'Review the test stream' in json.dumps(req['messages']):self.heard=True
         return None
 
@@ -104,7 +109,7 @@ class Voice(Team):
         p.wait_for_timeout(1550)
         paper.locator('.bt-rec-done').click()
         expect(paper.locator('textarea')).to_have_value('Review the test stream')
-        assert p.evaluate('fixture.waves')==[True]*5
+        assert p.evaluate('fixture.waves')==[True]*6
         p.evaluate('Promise.all(fixture.contexts.map(c=>c.close()))')
         print('PASS opt-in meeting dictation appended mock transcript from a fresh WAV',flush=True)
 
@@ -168,16 +173,31 @@ class Voice(Team):
         hang()
         assert p.evaluate('fixture.tracks.length')==before
         print('PASS choices-only call without recording, withdrawn question cannot be answered',flush=True)
-        qid=ring('limited')
+        self.limited=qid=ring('limited')
         p.locator('[data-call=answer]').click()
         panel.get_by_text('Later',exact=True).click()
-        expect(stage).to_have_attribute('data-phase','speaking',timeout=18000)
+        expect(panel).to_contain_text('Which day works for you?',timeout=18000)
+        self.followup=question()['id']
+        assert self.followup!=qid
+        expect(p.locator('.hv-ring')).to_have_count(0)
+        expect(edit).to_have_value('')
+        assert p.evaluate('fixture.tracks.length')==before
         assert p.evaluate('fixture.answers[1].questionId')==qid
         assert p.evaluate('fixture.answers[1].answer.selected')==['Later']
+        edit.fill('Wednesday morning')
+        p.wait_for_timeout(300)
+        p.screenshot(path=output/'call-followup.png')
+        panel.get_by_text('Submit',exact=True).click()
+        expect(stage).to_have_attribute('data-phase','speaking',timeout=18000)
+        assert self.answers==[self.qid,self.followup]
+        assert p.evaluate('fixture.answers.map(x=>x.questionId)')==[self.qid,qid,self.followup]
+        assert not api(p,'state',since=0)['questions']
         p.evaluate('fixture.finish()')
         expect(stage).to_have_attribute('data-phase','paused')
         hang()
+        expect(p.locator('.hv-call-config')).not_to_contain_text('Busy')
         assert p.evaluate('fixture.tracks.length')==before
+        print('PASS same-call follow-up, two distinct cards answered once, no second ring or microphone',flush=True)
         print('PASS selected answer reached the right card, playback ended with microphone still off',flush=True)
         qid=ring('late')
         p.evaluate('fixture.delay=true')
@@ -186,10 +206,26 @@ class Voice(Team):
         hang()
         p.evaluate('fixture.release();fixture.delay=false')
         p.wait_for_timeout(450)
-        assert question()['id']==qid and p.evaluate('fixture.answers.length')==2
+        assert question()['id']==qid and p.evaluate('fixture.answers.length')==3
         api(p,'dismiss-question',sessionId=self.lead)
         p.wait_for_timeout(650)
         print('PASS hangup during transcription discarded late result and preserved the question',flush=True)
+        p.evaluate('fixture.release=null;fixture.delay=true')
+        p.locator('[data-hive-open=voice]').click()
+        wait_audio(p,'!!fixture.release',timeout=16000)
+        api(p,'send',sessionId=self.lead,text='Call about overlap',requestId='voice-overlap')
+        expect(panel).to_contain_text('Decide on overlap?',timeout=18000)
+        qid=question()['id']
+        p.evaluate('fixture.release();fixture.delay=false')
+        p.wait_for_timeout(450)
+        expect(edit).to_have_value('')
+        expect(p.locator('.hv-ring')).to_have_count(0)
+        hang()
+        assert question()['id']==qid and p.evaluate('fixture.answers.length')==3
+        assert not p.evaluate('fixture.messages.includes("Unexpected late answer")')
+        api(p,'dismiss-question',sessionId=self.lead)
+        p.wait_for_timeout(650)
+        print('PASS new question interrupted pending ASR, old transcript neither sent nor reused, unanswered on hangup',flush=True)
         before=p.evaluate('fixture.tracks.length')
         qid=ring('timeout')
         expect(p.locator('.hv-ring')).to_have_count(0,timeout=36000)

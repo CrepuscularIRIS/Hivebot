@@ -4022,3 +4022,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [模型测试与用量](p10-product-polish/windows-native/GOAL.md#p0-04--模型测试分工与限流)。本机服务返回 429 时 DSH 只保留 RATE_LIMIT，旧面板无法区分。按结构化分类显示建议，支持单独重试、复制检测记录和按成员核对当天群聊调用。D 按供应商 ID 核验模型、协议、完整地址和凭据引用，覆盖 Scout。
 - [新包回放](p10-product-polish/windows-native/pstack/route-linux.txt)。两份临时团队，实际 DSH、脚本模型和合成凭据。首轮四路通过、M4 限流，仅重试 M4，六条记录均为 LOCAL。故意错绑 M4 时阻止批量检测和单测 M4，HY 单测通过。未读取日用凭据或实调外部模型。
 - [9537ceefa 托管回执](p10-product-polish/windows-native/activity/parallel-ci.txt)归档。Ubuntu 执行 V，Windows 另验原生驱动和审批。
+
+2026-12-28 · PR #168 · Windows 原生 CU 安装提示、P0-06/07 连续追问
+- 将 I 安装实验插件、D 查工具目录、C 自建测试窗点击的步骤放到压缩包说明开头。归档 [4ffcf445c Windows Server 2025 实验 CU](p10-product-polish/windows-native/calls/cu-windows-4ffcf44.txt)和[五路本地模型限流及重试](p10-product-polish/windows-native/pstack/route-windows.txt)。
+- [修复前后和命令](p10-product-polish/windows-native/calls/followup.txt) · [通话中第二张卡](p10-product-polish/windows-native/calls/call-followup.png)。旧版只在聊天里出现追问，通话停在暂停。现在同一私聊的追问留在原通话内，不复用转写、不自动开麦。超过 40 条来电时仍按有效期去重。
+- 新 ZIP 在双 Xvfb 空团队回放。Python 8、Node 38 通过，宿主选测 1002 通过、1 项 macOS 专用跳过。真实 DSH 本机识别合成英文，回环模型和模拟朗读。未接触日用桌面、真实服务或 Windows 11 音频硬件。

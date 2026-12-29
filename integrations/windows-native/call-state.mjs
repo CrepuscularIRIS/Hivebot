@@ -1,6 +1,15 @@
 // A fresh DS Bot direct question can request an in-app conversation.
 // No transcript, permission, secret or answer is stored in this history.
 export const lifetime = 30_000
+// A question in a voice session is an existing chat card, not a new invitation.
+// Neither the ringtone preference nor its timeout changes the card's lifetime.
+export function followupId(roster, part, joined, now) {
+  const q = roster.questions?.[part]
+  if (!roster.ready || roster.readOnly || !q?.id || !q.question || q.id === joined.ref ||
+      !Number.isFinite(q.askedAt) || q.askedAt <= joined.since || q.askedAt > now) return null
+  return roster.bots?.some(bot => !bot.archived && (bot.sessionId ?? bot.id) === part) ? q.id : null
+}
+
 export function candidates(roster, enabled, prefs, now) {
   if (!roster.ready || roster.readOnly || !prefs.enabled) return []
   return (roster.bots ?? []).flatMap(bot => {
@@ -22,13 +31,17 @@ export function nextCall(state, available, voice, now) {
     if (voice) return finish(state,'busy')
     return state
   }
-  const next = available.find(q => !state.history.some(entry=>entry.ref===q.ref))
+  const next = available.find(q => !state.seen?.has(q.ref) && !state.history.some(entry=>entry.ref===q.ref))
   if (!next) return state
   const pending = {...state, ringing:next}
-  return voice ? finish(pending,'busy') : pending
+  return voice ? finish(pending,voice === next.part ? 'inCall' : 'busy') : pending
 }
 
 export function finish(state, result) {
   if (!state.ringing) return state
-  return {ringing:null, history:[{...state.ringing, result}, ...state.history].slice(0,40)}
+  // A burst of more than 40 live invitations must not requeue an evicted card.
+  const seen = new Map(state.seen)
+  for (const [id,until] of seen) if (until <= state.ringing.time) seen.delete(id)
+  seen.set(state.ringing.ref,state.ringing.until)
+  return {ringing:null, seen, history:[{...state.ringing, result}, ...state.history].slice(0,40)}
 }

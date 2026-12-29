@@ -2,6 +2,7 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- Windows 安装包首页补充实验 CU 安装、自检和点击测试入口。修复通话中下一张提问卡只能在聊天里看到、来电记录误报忙线的问题。追问不再使用上一轮转写。[演示和测试边界](work/p10-product-polish/windows-native/GOAL.md#通话内回答提问)
 - 修复内嵌 DSH 已支持更新、原生插件页却缺少入口的问题。普通 DSH 包直接安装时默认停用，可在详情选择同系列补丁。增加[真实 DSH 更新失败、回退与重试回归](work/p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。实验 CU 仍随安装器配套维护。
 
 - [模型分工与检查](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)支持单路测试、限流提示和单独重试。补查完整端点、协议和凭据引用。复用 DS Bot 用量账本查看七名成员的群聊调用。可复制不含凭据和原始报错的检测记录。

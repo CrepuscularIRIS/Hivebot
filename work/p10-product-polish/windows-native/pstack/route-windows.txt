@@ -1,0 +1,13 @@
+2026-12-29T01:51:45.2111149Z Microsoft Windows Server 2025
+2026-12-29T01:52:15.7145000Z PASS native kit 90 files SHA256 072b402109b32526fdcae633473c6b68531abe4b18afd5c097e41e1161d4f204
+2026-12-29T02:13:41.1080933Z PASS approved Bot click received by fixture win32
+2026-12-29T02:14:33.5551711Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T02:16:01.0079531Z PASS five local model routes via real Pstack delegation tools
+2026-12-29T02:16:02.6621508Z PASS local group ledger matched six working members, unused Scout zero, no model probe
+2026-12-29T02:16:05.6455747Z PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+2026-12-29T02:16:05.9305136Z PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+2026-12-29T02:16:06.5675823Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T02:16:11.9581219Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T02:16:50.5659584Z PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+2026-12-29T02:18:52.9840160Z PASS native member CU missing and revoked
+2026-12-29T02:19:06.2367350Z PASS native member CU ready and revoked

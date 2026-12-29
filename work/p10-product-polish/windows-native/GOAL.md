@@ -14,7 +14,7 @@
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)与[本机识别](speech/README.md)通过，真实设备待验 |
-| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
+| P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [通话内追问](calls/followup.txt)、[来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | [每成员一块离线 Linux 桌面](ISOLATED.md)，Windows 11 跨端启动待验 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 DSH 会话同时请求、审批隔离与文件读回](ISOLATED.md#双成员审批)及[并行复制与保存](activity/desks.txt)在 Linux 通过。原生 Windows 应用共用登录桌面 |
@@ -58,6 +58,8 @@ Windows 仅在一次性 GitHub 托管机安装 ZIP 后自动执行同一用例�
 ## 通话内回答提问
 
 [如何演示](START-HERE.md#演示应用内来电) · [来电回答](calls/call-review.png) · [朗读阶段](calls/call-spoken.png) · [30 秒未接](calls/call-missed.png) · [回放结果](calls/conversation.txt)
+
+[连续追问截图](calls/call-followup.png) · [修复前后及回放命令](calls/followup.txt)。同一私聊中，新问题按编号进入原通话，选项或键盘回答时不录音。若上一条转写仍在路上，取消后丢弃晚到的结果。原问题被撤回时保留失效提示，不把已有草稿自动转给新问题。其他成员通话中来电仍记为忙线。
 
 原有测试分别验证来电能进入语音，以及普通语音消息可请求朗读。DS Bot 0.4.15 中，普通消息使用 send，原问题的选项和自填答复使用 answer-question。此次将接听时的会话与问题编号传给语音面板，复用 QuestionView 和 answerQuestion。编辑后核对提交次数、原问题编号、模型收到的结构化答案和来电记录。提问与审批各走原生接口，来电不处理审批。此功能沿用停顿后整句识别和轮流说话，不提供双向同时开麦。
 
@@ -134,6 +136,8 @@ python -IB integrations/windows-native/native_test.py
 ## P0-04 · 模型测试、分工与限流
 
 [检测与重试](START-HERE.md#可选的五模型在线检查) · [本地结果](pstack/route-linux.txt) · [派工用量](pstack/route-usage.png) · [M4 限流](pstack/route-limit.png) · [重试结果](pstack/route-check.png) · [凭据引用错误](pstack/route-blocked.png)
+
+[4ffcf445c 的托管回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52428467350/job/162181741357) · [Windows 日志](pstack/route-windows.txt) · [群用量](pstack/windows-route-usage.png) · [限流](pstack/windows-route-limit.png) · [仅重试 M4](pstack/windows-route-check.png) · [错绑拦截](pstack/windows-route-blocked.png)。Windows Server 2025 使用本地脚本服务和临时凭据。
 
 DS Bot 0.4.15 的 usageView 把群内会话记到成员 ID，小时记录按模型和用途区分。本次空团队中 Lead 发起任务，Plan、Build 1、Desktop、Expert 和 Verify 收到分派。Lead 与 Verify 分开统计，Scout 未参与。连接测试与记忆复核没有计入群聊。面板汇总当天所有群，不声称单次任务成本，也不能验证服务商实际扣费。
 

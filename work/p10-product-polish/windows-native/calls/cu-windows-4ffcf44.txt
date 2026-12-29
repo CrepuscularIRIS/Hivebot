@@ -1,0 +1,11 @@
+2026-12-29T01:51:45.2111149Z Microsoft Windows Server 2025
+2026-12-29T01:52:15.7145000Z PASS native kit 90 files SHA256 072b402109b32526fdcae633473c6b68531abe4b18afd5c097e41e1161d4f204
+2026-12-29T02:09:26.5035820Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T02:10:51.2880011Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T02:10:59.1818838Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T02:10:59.6248589Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T02:13:41.1080933Z PASS approved Bot click received by fixture win32
+2026-12-29T02:14:33.5551711Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T02:18:52.9840160Z PASS native member CU missing and revoked
+2026-12-29T02:18:53.6491332Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T02:19:06.2367350Z PASS native member CU ready and revoked

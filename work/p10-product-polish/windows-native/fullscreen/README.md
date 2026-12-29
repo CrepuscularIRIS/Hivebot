@@ -19,6 +19,8 @@
 | 自己接管 | 点「我来操作」后状态为「你在操作」。本机预览持续，Bot 不能读取目标。 |
 | 结束 | 「交还」恢复原权限。「清除」撤销成员临时允许。最后关总开关。 |
 
+[2cc856420 Windows 托管机](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52450688714/job/162255788498)的英文与中文操控步骤均通过。[点击回执及接管记录](win-zh.txt) · [接管前](win-zh-live.png) · [接管后](win-zh-blue.png)。同一作业后续的文档刷新测试失败，见[修复记录](../pages/exit-replay.txt)。
+
 Linux 在下方 control_smoke.py 命令末尾追加 `--zh`。Windows 托管机另启 `-ChineseReplay`。仅测试团队设置简体中文并重新加载界面。两种语言各用一个空白配置。测试不点击长期授权和完全权限。
 
 同一轮还查到[文档和会议入口固定为英文](../pages/zh-before.png)。用下方隔离方式运行 pages_smoke.py，不加其他选项，先在英文界面保存，再切换到中文。复验[会话文档第 3 版](../pages/zh-page.png)与[会议摘录](../pages/zh-meeting.png)，对照[回放日志](../pages/zh-replay.txt)。日期输入控件沿用操作系统格式，会议按本地时间核对。

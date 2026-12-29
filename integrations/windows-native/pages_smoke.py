@@ -103,7 +103,7 @@ class Pages(Team):
         print('PASS DSH save_page, chat binding and human revision',flush=True)
 
         # The library module loads before DS Bot resolves the profile's
-        # locale. Check both the entry points and the dialogs after restart.
+        # locale. Check both the entry points and the dialogs after reload.
         p.evaluate("localStorage.setItem('ds-bot:language','zh')")
         p.reload()
         expect(p.locator('html')).to_have_attribute('lang','zh')
@@ -121,11 +121,35 @@ class Pages(Team):
         expect(dlg).to_contain_text('v3 / 3')
         assert api(p,'reply-pages',op='get',pageId=rows[0]['id'])['text']=='复核 Windows 安装步骤。'
         p.screenshot(path=output/'zh-page.png')
-        button('返回')
+        fill('正文','未保存的改动')
         p.keyboard.press('Escape')
-        expect(dlg).to_have_count(0)
+        expect(dlg).to_contain_text('放弃未保存内容？')
+        button('取消')
+        expect(dlg.get_by_label('正文')).to_have_value('未保存的改动')
+        fill('正文','复核 Windows 安装步骤。')
+        # Hold the real list request. Esc must still work during a slow
+        # refresh and its eventual reply must not reopen the library.
+        held=[]
+        def hold_list(route):
+            req=route.request
+            body=req.post_data_json if req.method=='POST' else {}
+            if body.get('endpoint')=='reply-pages' and body['payload'].get('op')=='list':
+                held.append(route)
+            else:route.continue_()
+        p.route('**/api/bot',hold_list)
+        try:
+            button('返回')
+            expect(dlg).to_have_attribute('aria-busy','true')
+            p.keyboard.press('Escape')
+            expect(dlg).to_have_count(0)
+            assert len(held)==1
+        finally:
+            for route in held:route.continue_()
+            p.unroute('**/api/bot',hold_list)
         start('会议')
         expect(p.get_by_role('dialog',name='会议',exact=True)).to_be_visible()
+        expect(p.get_by_role('dialog',name='文档',exact=True)).to_have_count(0)
+        print('PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening',flush=True)
         button('新建会议')
         fill('标题','安装验收')
         fill('本地时间','2027-01-06T14:30')

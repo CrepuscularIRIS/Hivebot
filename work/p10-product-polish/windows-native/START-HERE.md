@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `17ce336884f50cd8a3f2e75eb76b0777392f26e0e0e0b2c56aa139b0657b5671`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `bdebfc5e5231855c074ac199019c9d15ff7f67f1d2b87de9e0c374517a2821fd`。
 
 ## 1　先安装并预览
 
@@ -193,7 +193,7 @@ Windows 原生 CU 仍使用 C。希望两位成员在不同屏幕同时操作时
 
 ### 文档与会议
 
-在电脑栏点击 [**文档**](pages/zh-page.png)。可让 Bot 用 `save_page` 保存会话文档，再手动编辑。自己新建的文档默认不共享给 Bot。左右箭头查看版本，恢复时创建新版本。遇到冲突先复制自己的草稿再重新打开。选择本机共享并确认后，同一机器上拿到链接的人可阅读该版本。修改、撤销或退出服务都会使链接失效。
+在电脑栏点击 [**文档**](pages/zh-page.png)。可让 Bot 用 `save_page` 保存会话文档，再手动编辑。自己新建的文档默认不共享给 Bot。左右箭头查看版本，恢复时创建新版本。遇到冲突先复制自己的草稿再重新打开。未保存时按 Esc 会先确认，选「取消」保留草稿。保存后点「返回」，列表刷新期间也可按 Esc 关闭。选择本机共享并确认后，同一机器上拿到链接的人可阅读该版本。修改、撤销或退出服务都会使链接失效。
 
 在电脑栏点击 [**会议 → 新建会议**](pages/zh-meeting.png)，填标题和本地时间，保存后按月份查找。会议记录支持手动输入。使用配置的语音服务前，先征得参会人同意，再勾选同意并点击麦克风。本机摘要从文字中摘录开场、决定和待办，务必对照原文。删除会同时删除全部历史版本。
 

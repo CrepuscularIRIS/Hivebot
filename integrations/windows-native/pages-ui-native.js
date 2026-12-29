@@ -49,17 +49,19 @@ function Desk({calendar,actions,roster,close}){
     finally{active.current=false;pending(false)}
   }
   const back=()=>doWork(async()=>{
-    const all=await actions.pages({op:'list'})
-    list(all);setPage(null);ask('');enable(false);summarize(false)
+    // A clean editor (or confirmed discard) has already returned to the
+    // library. Do not trap the user there while its rows are refreshing.
+    setPage(null);ask('');enable(false);summarize(false)
+    list(await actions.pages({op:'list'}))
   })
   useEffect(()=>{void back()},[])
   const read=(pageId,version)=>doWork(async()=>pick(await actions.pages({op:'get',pageId,version,link:true})))
   const exit=()=>{
+    if(!page)return close()
     if(busy)return
     if(confirm)return ask('')
     if(dirty)return ask('discard')
-    if(page)return back()
-    close()
+    return back()
   }
   const commit=op=>doWork(async()=>{
     const args={op,pageId:page.id,expected:page.version}
@@ -101,7 +103,8 @@ function Desk({calendar,actions,roster,close}){
             const now=localMinute(new Date())
             pick({title:'',text:'',start:calendar&&month&&month!==now.slice(0,7)?month+'-01T09:00':calendar?now:''})
           },busy,true)),
-        !visible.length&&!busy&&h('p',null,calendar?l('No meetings in this period.','这段时间没有会议。'):l('No matching pages.','没有匹配的文档。')),
+        busy&&!rows.length&&h('p',{role:'status'},l('Loading…','加载中…')),
+        !visible.length&&!busy&&!error&&h('p',null,calendar?l('No meetings in this period.','这段时间没有会议。'):l('No matching pages.','没有匹配的文档。')),
         visible.map(row=>{
           const event=meetingOf(row.title)
           return h('button',{key:row.id,type:'button',className:'hv-paper-row',onClick:()=>read(row.id),disabled:busy},

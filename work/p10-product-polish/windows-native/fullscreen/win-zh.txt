@@ -1,0 +1,51 @@
+2026-12-29T04:42:06.4820986Z Microsoft Windows Server 2025
+2026-12-29T04:42:38.2371276Z PASS native kit 90 files SHA256 17ce336884f50cd8a3f2e75eb76b0777392f26e0e0e0b2c56aa139b0657b5671
+2026-12-29T05:02:29.3078364Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T05:05:13.6031050Z PASS denial produced no screenshot and no click
+2026-12-29T05:05:16.1166820Z PASS approved Bot click received by fixture win32
+2026-12-29T05:05:17.5369270Z PASS control buttons reachable without scrolling temporary grant {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T05:05:18.7918815Z PASS stopped capture before first frame and ignored late playback after retry
+2026-12-29T05:05:19.2832955Z PASS preview buttons reachable without scrolling shortest preview {'size': [1024, 540], 'hits': [{'top': 427, 'bottom': 455, 'reachable': True}, {'top': 427, 'bottom': 455, 'reachable': True}]}
+2026-12-29T05:05:19.9657141Z PASS control buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:05:19.9733192Z PASS preview buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:05:20.2841355Z PASS control buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:05:20.2916000Z PASS preview buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:05:20.3611674Z PASS control buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:05:20.3680160Z PASS preview buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:05:20.8071732Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T05:05:21.6247092Z PASS control buttons reachable without scrolling handoff {'size': [1024, 768], 'hits': [{'top': 724, 'bottom': 752, 'reachable': True}, {'top': 724, 'bottom': 752, 'reachable': True}]}
+2026-12-29T05:05:21.6315538Z PASS preview buttons reachable without scrolling handoff {'size': [1024, 768], 'hits': [{'top': 686, 'bottom': 714, 'reachable': True}, {'top': 686, 'bottom': 714, 'reachable': True}]}
+2026-12-29T05:05:23.8785006Z PASS preview buttons reachable without scrolling handed back {'size': [1024, 768], 'hits': [{'top': 686, 'bottom': 714, 'reachable': True}, {'top': 686, 'bottom': 714, 'reachable': True}]}
+2026-12-29T05:05:24.1035773Z PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+2026-12-29T05:05:31.7659134Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T05:05:37.6968747Z PASS control buttons reachable without scrolling pending approval {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T05:05:38.0892818Z PASS preview buttons reachable without scrolling pending approval {'size': [1024, 720], 'hits': [{'top': 607, 'bottom': 635, 'reachable': True}, {'top': 607, 'bottom': 635, 'reachable': True}]}
+2026-12-29T05:05:40.3362949Z PASS selected Bot takeover, handback and global revocation
+2026-12-29T05:05:41.8242077Z PASS Chinese replay at Medium before spawning app and fixture
+2026-12-29T05:05:51.0264509Z PASS Chinese navigation in the isolated member replay
+2026-12-29T05:05:58.4632555Z PASS denial produced no screenshot and no click
+2026-12-29T05:06:00.9209001Z PASS approved Bot click received by fixture win32
+2026-12-29T05:06:02.8824977Z PASS control buttons reachable without scrolling temporary grant {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T05:06:02.8895192Z PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+2026-12-29T05:06:03.5955371Z PASS stopped capture before first frame and ignored late playback after retry
+2026-12-29T05:06:04.1115965Z PASS preview buttons reachable without scrolling shortest preview {'size': [1024, 540], 'hits': [{'top': 427, 'bottom': 455, 'reachable': True}, {'top': 427, 'bottom': 455, 'reachable': True}]}
+2026-12-29T05:06:04.7952923Z PASS control buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:06:04.8029979Z PASS preview buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:06:05.1139343Z PASS control buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:06:05.1215701Z PASS preview buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:06:05.1909877Z PASS control buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+2026-12-29T05:06:05.1977651Z PASS preview buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+2026-12-29T05:06:05.6360595Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T05:06:06.4855224Z PASS control buttons reachable without scrolling handoff {'size': [1024, 768], 'hits': [{'top': 724, 'bottom': 752, 'reachable': True}, {'top': 724, 'bottom': 752, 'reachable': True}]}
+2026-12-29T05:06:06.4923565Z PASS preview buttons reachable without scrolling handoff {'size': [1024, 768], 'hits': [{'top': 686, 'bottom': 714, 'reachable': True}, {'top': 686, 'bottom': 714, 'reachable': True}]}
+2026-12-29T05:06:08.6498778Z PASS preview buttons reachable without scrolling handed back {'size': [1024, 768], 'hits': [{'top': 686, 'bottom': 714, 'reachable': True}, {'top': 686, 'bottom': 714, 'reachable': True}]}
+2026-12-29T05:06:08.8843829Z PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+2026-12-29T05:06:16.5330237Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T05:06:21.9295863Z PASS control buttons reachable without scrolling pending approval {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T05:06:22.2989631Z PASS preview buttons reachable without scrolling pending approval {'size': [1024, 720], 'hits': [{'top': 607, 'bottom': 635, 'reachable': True}, {'top': 607, 'bottom': 635, 'reachable': True}]}
+2026-12-29T05:06:24.4689051Z PASS selected Bot takeover, handback and global revocation
+2026-12-29T05:06:59.9028038Z PASS control buttons reachable without scrolling group approval {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+2026-12-29T05:07:00.5453627Z PASS control buttons reachable without scrolling full screen group approval {'size': [1024, 768], 'hits': [{'top': 724, 'bottom': 752, 'reachable': True}, {'top': 724, 'bottom': 752, 'reachable': True}]}
+2026-12-29T05:07:00.5531202Z PASS preview buttons reachable without scrolling full screen group approval {'size': [1024, 768], 'hits': [{'top': 686, 'bottom': 714, 'reachable': True}, {'top': 686, 'bottom': 714, 'reachable': True}]}
+2026-12-29T05:07:02.2009038Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T05:07:03.2570098Z PASS group temporary access cleared once after task completion without turning off Computer Use

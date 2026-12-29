@@ -4047,3 +4047,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [界面实测](p10-product-polish/windows-native/fullscreen/README.md#中文接管回放)。把原生套件内外的说明对齐到「允许 Bot 使用电脑」「后台操作」「本次会话」「一直允许」「完全权限」，同步更新临时授权提示。Windows 工作流新增独立中文团队和截图目录。
 - [中英两次操控回放](p10-product-polish/windows-native/fullscreen/zh-linux.txt)。用最终 ZIP 的界面在 Linux 双 Xvfb 和空白团队验证拒绝、授权、预览、接管、交还、撤权与关闭。模型为脚本，实际读取临时窗口。未动日用桌面。
 - [文档与会议修复前后](p10-product-polish/windows-native/pages/zh-replay.txt)。原来两个标题在语言服务启动前读取，导致中文界面仍为英文。现在渲染时获取标题并设置对话框名称。回放验证英文会话文档到中文第 3 版、中文会议保存、本地时间、决策与待办原文，转写默认关闭。
+
+2026-12-29 · PR #168 · P1-05/09 列表刷新期间退出
+- 2cc856420 的 [Windows 托管操控回放](p10-product-polish/windows-native/fullscreen/win-zh.txt)中英文均通过。但[文档窗口未关闭](p10-product-polish/windows-native/pages/win-refresh-before.png)，原生作业失败。第 3 版已保存，点返回后列表请求尚未完成，Esc 被忙碌状态拦住。
+- 返回列表立即退出编辑状态，刷新期间也能正常关闭。保存中和未确认放弃编辑仍有保护。[修复前后](p10-product-polish/windows-native/pages/exit-replay.txt)刻意挂起真实列表请求，测试取消放弃后保留正文、Esc 关闭、继续打开会议。双 Xvfb 下 1024 × 720 连续三次和默认尺寸一次通过，另验合成听写。

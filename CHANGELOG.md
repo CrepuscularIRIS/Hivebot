@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026-12-29 · Windows Native 预览 · PR #168
+
+- [文档和会议](work/p10-product-polish/windows-native/pages/exit-replay.txt)。修复返回列表时按 Esc 无效的问题。保留未保存编辑的放弃确认与保存期间的保护。
+
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
 - [文档与会议](work/p10-product-polish/windows-native/pages/zh-replay.txt)。修复中文界面仍显示 Pages 和 Meetings 的问题，对话框也按当前语言标注。

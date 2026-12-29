@@ -4067,3 +4067,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · P1-05、P1-09 月历、原文复核与私有纪要
 - 归档 5e31e625f 的 [Windows Server 2025 选窗与 CU 测试](p10-product-polish/windows-native/media/point-win.txt)。安装、自检和测试窗点击分开判断。[Windows 一键安装](p10-product-polish/windows-native/START-HERE.md#computer-use)补充首屏修复步骤与托管机缺包、恢复截图。
 - [前后行为、时区和隔离回放](p10-product-polish/windows-native/pages/minutes-linux.txt)记录否定句被误列为决策、删除后列表短暂滞留的复现和修复。新 ZIP 重建后，验证按日查会议、定位转写、显式保存独立纪要、历史版本与重启读回。使用临时团队，模型为本机测试服务，合成音频由内嵌识别器转写。Windows 11 物理设备和真实会议仍待验。
+
+2026-12-29 · PR #168 · 文档重启回放
+- [609c35dfb Windows 日志](p10-product-polish/windows-native/pages/minutes-win-before.txt)中，CU 缺包恢复、[月历](p10-product-polish/windows-native/pages/win-zh-calendar.png)、[原文定位](p10-product-polish/windows-native/pages/win-zh-minutes-source.png)与[纪要保存](p10-product-polish/windows-native/pages/win-zh-minutes-saved.png)通过。强制结束测试进程后，查找中文「文档」超时，整项失败。旧脚本未记录当时的语言。
+- 重启后记录页面语言和截图，按实际语言核对两个入口和每项操作，原文、版本及删除断言保持不变。中文和英文重启在 Linux 隔离桌面均通过。安装包未变，仍需 Windows 重跑。

@@ -159,3 +159,5 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 ```
 
 Windows 托管测试从 Native 安装路径加载，执行 `python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots`。真实服务请使用面板自测并在 [Windows 11 验收单](WIN11-CHECK.md) 中单列。
+
+[Windows 609c35dfb 记录](pages/minutes-win-before.txt)覆盖[月历](pages/win-zh-calendar.png)、[摘要分组](pages/win-zh-minutes-review.png)与[核对原文](pages/win-zh-minutes-source.png)。首次跨进程回放在查找中文入口时超时。重跑结果见 [PR #168](https://github.com/CrepuscularIRIS/Hivebot/pull/168)。

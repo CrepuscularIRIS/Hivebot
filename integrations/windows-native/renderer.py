@@ -10,6 +10,10 @@ from build import REV, change, patch_client
 def apply(source):
     client = source/'ds-bot/src/client'
     patch_client(client)
+    change(client/'team-core/actions.js',
+           ("    usage: () => call('usage',",
+            """    groupUsage: hiveRoomId => call('usage', { hiveRoomId, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone }),
+    usage: () => call('usage',"""))
     import board
     board.frontend(client, source/"app/ui/src", change)
     change(client/'sidebar.js',

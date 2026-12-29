@@ -198,4 +198,7 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-check-list .hv-paper-row strong{font-weight:550}
 .hv-check-list .hv-paper-row+.hv-paper-row{border-top:1px solid var(--bt-line)}
 .hv-check-list .hv-paper-row [role=status],.hv-group-usage span{font-variant-numeric:tabular-nums}
-.hv-group-usage>div>small{display:block;margin:12px 0;color:var(--bt-ink-2)}
+.hv-usage-scope{display:flex;gap:14px;align-items:center;margin-top:14px}
+.hv-usage-scope .bt-sel{min-width:0;flex:1}
+.hv-group-usage .hv-paper-row{padding:5px 2px}
+.hv-group-usage .hv-check-warning{overflow-wrap:anywhere}

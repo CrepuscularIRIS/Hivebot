@@ -1,9 +1,10 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
+import {SelectMenu} from './ui/controls.js'
 import {Dialog} from './ui/dialog.js'
 import {Segmented} from './motion.js'
 import {writeClipboard} from './dsh-primitives.js'
 import {language} from './i18n.js'
-import {routes,assigned,destination,runCheck,groupUsage,receipt} from './route-check.mjs'
+import {routes,assigned,destination,runCheck,groupUsage,receipt,usageReceipt} from './route-check.mjs'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const account=id=>({'team-ds':'OpenCode Go','opencode-go':'OpenCode Go','team-ds-scout':'OpenCode Go',
@@ -30,32 +31,57 @@ export function ModelCheck({roster,actions}){
     open&&h(Check,{actions,roster,matches,close:()=>setOpen(false)}))
 }
 
-function Usage({actions,bots,exit}){
+function Usage({actions,roster,exit}){
+  const groups=(roster.rooms??[]).filter(r=>!r.hiveArchive)
+  const labs=groups.filter(r=>r.name==='Hive Lab')
+  const [room,select]=useState(()=>labs.length===1?labs[0].id:'')
+  const available=!room||groups.some(r=>r.id===room)
+  return h('div',{className:'hv-group-usage'},
+    h('div',{className:'hv-usage-scope'},
+      h('strong',null,l('Today','今天')),
+      h(SelectMenu,{'aria-label':l('Usage scope','用量范围'),value:room,onChange:select,
+        options:[{value:'',label:l('All groups','所有群聊')},
+          ...groups.map(g=>({value:g.id,label:g.name}))]})),
+    h('p',null,l('Recorded calls on each preset. Excludes direct chats, memory reviews and connection tests.',
+      '按成员预设统计群聊调用，排除私聊、记忆复核和连接测试。')),
+    available?h(UsageRows,{key:room,room,actions,bots:roster.bots,exit}):
+      h('p',{role:'alert'},l('Choose an available group.','请重新选择可用群聊。')))
+}
+
+function UsageRows({room,actions,bots,exit}){
   const [view,update]=useState(null)
   const [revision,refresh]=useState(0)
+  const [status,copied]=useState('')
   useEffect(()=>{
     let gone=false
-    update(null)
-    Promise.resolve().then(()=>actions.usage()).then(data=>{
-      if(!gone)update(groupUsage(bots,data))
+    Promise.resolve().then(()=>room?actions.groupUsage(room):actions.usage()).then(data=>{
+      if(!gone)update(groupUsage(bots,data,room))
     }).catch(()=>{if(!gone)update(false)})
     return ()=>{gone=true}
-  },[revision])
-  return h('div',{className:'hv-group-usage'},
-    h('p',null,l('Today across all group chats, by member and preset. Excludes direct chats, memory reviews and tests.',
-      '按成员统计今天所有群聊中的预设线路调用次数，排除私聊、记忆复核和连接测试。')),
+  },[revision,room])
+  const copy=async()=>{
+    try{copied(await writeClipboard(usageReceipt(view))?'ok':'failed')}catch{copied('failed')}
+  }
+  const route=key=>key==='OTHER'?l('Custom or unknown','自定义或未知'):key
+  return h('div',{'data-usage-scope':room},
     !view?h('p',{role:'status'},view===null?l('Reading local usage…','读取本地用量…'):l('Could not read usage.','无法读取用量。')):
     h('div',null,
       view.rows.map(r=>h('div',{className:'hv-paper-row',key:r.name,'data-usage-role':r.name},
-        h('strong',null,r.name,h('small',null,account(r.expected.split('/')[0]),' · ',r.expected)),
-        h('span',{'data-usage-count':r.calls},!r.id?l('Unassigned','未绑定'):r.calls?l(r.calls===1?'1 call':r.calls+' calls',r.calls+' 次'):l('No record','暂无记录')),
-        (r.other>0||r.id&&!r.configured)&&h('small',{className:'hv-check-warning'},
-          r.other>0?l('Other routes · '+r.other,'其他线路 · '+r.other):l('Binding changed','绑定有变更')))),
-      h('small',null,view.day,' · ',view.scanning?l('Still indexing. Refresh shortly.','正在索引，请稍后刷新。'):
-        l('Local DS Bot ledger. Check provider billing separately.','来自 DS Bot 本地账本，计费请核对服务商。'))),
+        h('strong',null,r.name,h('small',null,r.expected)),
+        h('span',{'data-usage-count':r.calls},!r.id?l('Unassigned','未绑定'):r.calls?l(r.calls===1?'1 call':r.calls+' calls',r.calls+' 次'):
+          r.other?l('0 on preset','预设 0 次'):l('No record','暂无记录')),
+        r.id&&!r.configured&&h('small',{className:'hv-check-warning'},
+          l('Current binding · ','当前绑定 · '),route(r.current)),
+        ...Array.from(r.alternates,([key,n])=>h('small',{key,className:'hv-check-warning'},
+          l('Other calls · ','其他调用 · '),route(key),' × ',n)))),
+      h('p',null,view.day,' · ',view.scanning?l('Still indexing. Refresh shortly.','正在索引，请稍后刷新。'):
+        l('Local ledger, including local models. Multiple calls can belong to one task. Check billing separately.',
+          '本地账本包含本机模型。一次任务可调用多次，费用请核对服务商。'))),
     h('div',{className:'hv-paper-actions'},
-      btn(l('Refresh','刷新'),()=>refresh(n=>n+1),view===null),
-      btn(l('Full usage','用量详情'),()=>{exit();actions.openSettings('usage')})))
+      btn(l('Refresh','刷新'),()=>{update(null);copied('');refresh(n=>n+1)},view===null),
+      btn(l('Full usage','用量详情'),()=>{exit();actions.openSettings('usage')}),
+      btn(status==='ok'?l('Copied','已复制'):status==='failed'?l('Copy failed','复制失败'):l('Copy usage','复制用量记录'),
+        copy,!view||view.scanning,{title:l('Excludes group names, member IDs, keys and messages.','不含群名、成员 ID、密钥和对话。')})))
 }
 
 function Check({actions,roster,matches,close}){
@@ -112,7 +138,7 @@ function Check({actions,roster,matches,close}){
       h(Segmented,{value:tab,label:l('Model check','模型检查')},
         [['connection',l('Connection','连接测试')],['usage',l('Group usage','群聊用量')]].map(([id,label])=>
           h('button',{key:id,type:'button','aria-pressed':id===tab,disabled:busy,onClick:()=>select(id)},label))),
-      tab==='usage'?h(Usage,{actions,bots:roster.bots,exit}):h('div',null,
+      tab==='usage'?h(Usage,{actions,roster,exit}):h('div',null,
       h('p',null,l('Each test sends “Hi” to that saved model and may incur charges. No chat history or computer access.',
         '每次测试会向所选模型发送一条“Hi”，可能产生费用。不会附带聊天记录或操作电脑。')),
       routes.map((route,i)=>{

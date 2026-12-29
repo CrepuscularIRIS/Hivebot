@@ -198,6 +198,59 @@ class Project(LocalProject):
         assert usage()==before
         assert len(self.probes)==6
         print('PASS only M4 retried, all five local routes passed, group counts exclude probes',flush=True)
+
+        # In this disposable team only, move Expert to the DS route. The new
+        # group must not inherit Hive Lab's M4 usage, nor rewrite its history.
+        p.keyboard.press('Escape')
+        expect(pane).to_have_count(0)
+        expert=next(b['id'] for b in s['bots'] if b['name']=='Expert')
+        ds='team-ds/deepseek-v4.1-flash'
+        api(p,'update-bot',id=expert,model=ds)
+        other=api(p,'create-room',members=[expert,s['mainBotId']],admin=expert,name='Review room',greet=False)['id']
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
+        p.locator('.bt-row').filter(has_text='Review room').first.click()
+        expect(entry).to_have_attribute('placeholder','Message Review room')
+        entry.fill('Confirm receipt of the second fixture.')
+        entry.press('Enter')
+        expect(p.get_by_text('Received go',exact=True).first).to_be_visible(timeout=18000)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        p.get_by_text('Test five models',exact=True).click()
+        pane.get_by_role('button',name='Group usage',exact=True).click()
+        scope=pane.get_by_label('Usage scope',exact=True)
+        row=pane.locator('[data-usage-role="Expert"]')
+        count=row.locator('[data-usage-count]')
+        def select(label,room_id):
+            scope.click()
+            p.get_by_role('option',name=label,exact=True).click()
+            expect(scope).to_have_attribute('data-value',room_id)
+            expect(pane.locator('[data-usage-scope]')).to_have_attribute('data-usage-scope',room_id)
+            expect(row).to_contain_text('Current binding · '+ds)
+        def copy_usage():
+            pane.get_by_role('button',name='Copy usage',exact=True).click()
+            expect(pane.get_by_role('button',name='Copied',exact=True)).to_be_visible()
+            text=p.evaluate('() => window.checkReport')
+            assert all(x not in text for x in ('Hive Lab','Review room',room,other,expert,'TEAM_','127.0.0.1',
+                                              'local-go','local-expert','private-provider-note',self.preference))
+            assert len(text.splitlines())==11
+            return text
+        expect(scope).to_have_attribute('data-value',room)
+        expect(count).to_have_attribute('data-usage-count',str(before['Expert']))
+        expect(row).not_to_contain_text('Other calls')
+        assert 'SELECTED GROUP' in copy_usage()
+        select('Review room',other)
+        expect(count).to_have_attribute('data-usage-count','0')
+        expect(row).to_contain_text('Other calls · '+ds+' × 1')
+        expect(count).to_have_text('0 on preset')
+        assert 'Expert | '+ds+' | team-m4/MiniMax-M4 | 0 | '+ds+' x 1' in copy_usage()
+        p.screenshot(path=output/'usage-changed.png')
+        select('All groups','')
+        expect(count).to_have_attribute('data-usage-count',str(before['Expert']))
+        expect(row).to_contain_text('Other calls · '+ds+' × 1')
+        assert 'ALL GROUPS' in copy_usage()
+        select('Hive Lab',room)
+        expect(row).not_to_contain_text('Other calls')
+        assert len(self.probes)==6
+        print('PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
             input="""import {withBot} from './hive/host.mjs'
@@ -206,7 +259,7 @@ await withBot(process.env.DS_BOT_HOME,process.env.DS_BOT_WORKSPACE,async api=>{
 const s=await api('state')
 assert.equal(s.bots.length,7)
 assert.equal(s.computer.enabled,false)
-const m=await api('memory-view',{roomId:s.rooms[0].id})
+const m=await api('memory-view',{roomId:s.rooms.find(r=>r.name==='Hive Lab').id})
 assert.ok(JSON.stringify(m).includes('Keep all weekly reports in French.'))
 assert.ok(JSON.stringify(m).includes('Always use metric units in future release reports.'))
 console.log('PASS restarted DS Bot host retained team and group memory')

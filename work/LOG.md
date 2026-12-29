@@ -4051,3 +4051,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · P1-05/09 列表刷新期间退出
 - 2cc856420 的 [Windows 托管操控回放](p10-product-polish/windows-native/fullscreen/win-zh.txt)中英文均通过。但[文档窗口未关闭](p10-product-polish/windows-native/pages/win-refresh-before.png)，原生作业失败。第 3 版已保存，点返回后列表请求尚未完成，Esc 被忙碌状态拦住。
 - 返回列表立即退出编辑状态，刷新期间也能正常关闭。保存中和未确认放弃编辑仍有保护。[修复前后](p10-product-polish/windows-native/pages/exit-replay.txt)刻意挂起真实列表请求，测试取消放弃后保留正文、Esc 关闭、继续打开会议。双 Xvfb 下 1024 × 720 连续三次和默认尺寸一次通过，另验合成听写。
+
+2026-12-29 · PR #168 · P0-01/04 原生操控安装提示与按群核对派工
+- 归档 933b83bdb 的 [Windows Server 2025 日志](p10-product-polish/windows-native/pages/windows-exit.txt)、[文档](p10-product-polish/windows-native/pages/win-zh-page.png)和[会议](p10-product-polish/windows-native/pages/win-zh-meeting.png)。装包后 Win32 测试窗确认点击，群内审批、接管、撤权及文档退出通过。随包说明补上 Off、builtin-off 和 occupied 的区别。
+- [本轮隔离测试](p10-product-polish/windows-native/pstack/ledger-linux.txt)使用 DS Bot 群会话筛选，切换[原群](p10-product-polish/windows-native/pstack/ledger-scope.png)和[新群](p10-product-polish/windows-native/pstack/ledger-other.png)核对 Expert 切换模型前后的历史记录。宿主未确认所选群时拒绝展示汇总，复制用量省略群名、标识及自定义线路。保留原生账本和审批。Windows 11 实机与外部服务商待验。

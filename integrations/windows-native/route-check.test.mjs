@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {assigned,destination,routes,roles,protocol,runCheck,groupUsage,receipt} from './route-check.mjs'
+import {assigned,destination,routes,roles,protocol,runCheck,groupUsage,receipt,usageReceipt} from './route-check.mjs'
 
 function saved([,id,model,value,ref]){
   return {id,baseURL:{value},key:{ref,configured:true},api:{value:protocol(value)},
@@ -87,4 +87,24 @@ test('a receipt cannot include a provider response body, key or custom URL',()=>
     '1970-01-01T00:00:00.000Z | Expert | team-m4/MiniMax-M4 | LOCAL | FAILED')
   assert.equal(receipt(4,m4[3],{...bad,code:'RATE_LIMIT'},0),
     '1970-01-01T00:00:00.000Z | Expert | team-m4/MiniMax-M4 | https://api.minimax.cn/anthropic | RATE_LIMIT')
+})
+
+test('a group receipt requires the exact scope, separates current bindings and conceals custom route names',()=>{
+  const now='2026-12-29 11',room='private-group-id'
+  const expert=bots[4],ds=bots[1].model
+  const group={now,hiveRoomId:room,owners:[{kind:'bot',id:expert.id,name:'private-name'}],
+    models:[expert.model,ds,'private-provider/private-id'].map(key=>({key})),kinds:['group','provider-test'],
+    rows:[[now,0,0,0,0,0,0,0,7],[now,0,1,0,0,0,0,0,4],[now,0,2,0,0,0,0,0,1],[now,0,0,1,0,0,0,0,78]]}
+  assert.throws(()=>groupUsage(bots,group))
+  assert.throws(()=>groupUsage(bots,group,'other'))
+  assert.throws(()=>groupUsage(bots,{...group,hiveRoomId:undefined},room))
+  const view=groupUsage([{...expert,model:ds}],group,room)
+  assert.equal(view.rows[4].calls,7)
+  assert.equal(view.rows[4].other,5)
+  assert.equal(view.rows[4].configured,false)
+  assert.throws(()=>usageReceipt({...view,scanning:true}))
+  const report=usageReceipt(view,0)
+  assert.ok(report.includes('SELECTED GROUP'))
+  assert.ok(report.includes(['Expert',ds,expert.model,7,ds+' x 4, OTHER x 1'].join(' | ')))
+  assert.doesNotMatch(report,/private-|id4|78/)
 })

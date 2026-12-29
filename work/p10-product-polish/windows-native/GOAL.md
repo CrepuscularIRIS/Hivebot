@@ -11,7 +11,7 @@
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [随时结束预览](fullscreen/README.md#随时结束预览)、[Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)与[全屏接管](fullscreen/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [小窗口接管](fullscreen/README.md#小窗口接管)、[按成员清除临时授权](fullscreen/README.md#清除一个成员的临时授权)、[Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
-| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
+| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [按群核对分工](pstack/ledger-linux.txt)、[分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)与[本机识别](speech/README.md)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [通话内追问](calls/followup.txt)、[来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
@@ -19,7 +19,7 @@
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 DSH 会话同时请求、审批隔离与文件读回](ISOLATED.md#双成员审批)及[并行复制与保存](activity/desks.txt)在 Linux 通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
-| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt) |
+| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt)，[Windows 复验](pages/windows-exit.txt) |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。测试包来自临时本机仓库，外部包待验 |
@@ -137,11 +137,13 @@ python -IB integrations/windows-native/native_test.py
 
 ## P0-04 · 模型测试、分工与限流
 
+本轮增加[单群筛选](pstack/ledger-scope.png)与[改用其他模型后的记录](pstack/ledger-other.png)。在 DS Bot 账本按小时汇总前，用当前群及历史分段的会话筛选。宿主未确认群 ID 时不展示单群数据。默认设置页和所有群聊汇总仍走原有逻辑。复制的记录只保留预设角色、已知线路、时间、范围类型及次数。[本机回放](pstack/ledger-linux.txt)在临时团队把 Expert 从 M4 切至 DS，第二个群调用一次，切回首群仍只见原来的 M4。两条线路均使用本地测试服务。
+
 [检测与重试](START-HERE.md#可选的五模型在线检查) · [本地结果](pstack/route-linux.txt) · [派工用量](pstack/route-usage.png) · [M4 限流](pstack/route-limit.png) · [重试结果](pstack/route-check.png) · [凭据引用错误](pstack/route-blocked.png)
 
 [4ffcf445c 的托管回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52428467350/job/162181741357) · [Windows 日志](pstack/route-windows.txt) · [群用量](pstack/windows-route-usage.png) · [限流](pstack/windows-route-limit.png) · [仅重试 M4](pstack/windows-route-check.png) · [错绑拦截](pstack/windows-route-blocked.png)。Windows Server 2025 使用本地脚本服务和临时凭据。
 
-DS Bot 0.4.15 的 usageView 把群内会话记到成员 ID，小时记录按模型和用途区分。本次空团队中 Lead 发起任务，Plan、Build 1、Desktop、Expert 和 Verify 收到分派。Lead 与 Verify 分开统计，Scout 未参与。连接测试与记忆复核没有计入群聊。面板汇总当天所有群，不声称单次任务成本，也不能验证服务商实际扣费。
+DS Bot 0.4.15 的 usageView 把群内会话记到成员 ID，小时记录按模型和用途区分。本次空团队中 Lead 发起任务，Plan、Build 1、Desktop、Expert 和 Verify 收到分派。Lead 与 Verify 分开统计，Scout 未参与。连接测试与记忆复核没有计入群聊。当时的面板汇总当天所有群，不声称单次任务成本，也不能验证服务商实际扣费。
 
 初次注入 HTTP 429 时，内嵌 DSH 流式检测返回 RATE_LIMIT，未单列 status。现按结构化分类提示。先测五路，再单独重试 M4 一次。检查复制的六行结果均标 LOCAL，没有测试用密钥、原始错误、端口或对话。第二个空团队故意把 Expert 的凭据引用配给 Go，M4 和整批检查在发出前被拦截，HY 可单测。检查仅约束此面板，其他聊天仍按 DS Bot 当前配置运行。
 

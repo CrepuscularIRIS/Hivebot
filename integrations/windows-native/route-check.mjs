@@ -60,24 +60,53 @@ export function receipt(index,target,result,time=Date.now()){
   return [new Date(time).toISOString(),name,provider+'/'+model,destination,outcome].join(' | ')
 }
 
-// DS Bot usageView aggregates all groups by hour and owner, not by room/task.
-// Attribute by immutable owner id. Separately report non-preset usage, including
-// rows for a formerly selected model. Never treat a connection test as group work.
-export function groupUsage(bots,view){
+// Only show known provider/model pairs. Arbitrary model IDs can include
+// private deployment names and must not leak through the copied report.
+const known=new Set(roles.map(([,provider,model])=>provider+'/'+model))
+const safeKey=key=>known.has(key)?key:'OTHER'
+
+// A filtered view must be acknowledged by the host before any counts are
+// displayed. Older hosts ignore unknown fields and return the whole team.
+export function groupUsage(bots,view,roomId=''){
+  if((view?.hiveRoomId??'')!==roomId)throw Error('Group unavailable')
   if(!/^\d{4}-\d{2}-\d{2} \d{2}$/.test(view?.now)||!['rows','kinds','owners','models'].every(k=>Array.isArray(view[k])))
     throw Error('Usage unavailable')
   const day=view.now.slice(0,10)
   const rows=roles.map(([name,provider,model])=>{
     const bot=member(bots,name)
     const expected=provider+'/'+model
-    return {name,expected,id:bot?.id,configured:bot?.model===expected,calls:0,other:0}
+    return {name,expected,id:bot?.id,configured:bot?.model===expected,calls:0,other:0,
+      current:bot?safeKey(bot.model):null,alternates:new Map()}
   })
   const byId=new Map(rows.filter(r=>r.id).map(r=>[r.id,r]))
   for(const [hour,owner,model,kind,,,,,calls] of view.rows){
     if(!hour?.startsWith(day+' ')||view.kinds[kind]!=='group'||!Number.isSafeInteger(calls)||calls<1)continue
     const user=view.owners[owner]
     const row=user?.kind==='bot'&&!user.deleted&&byId.get(user.id)
-    if(row)row[view.models[model]?.key===row.expected?'calls':'other']+=calls
+    if(!row)continue
+    const key=safeKey(view.models[model]?.key)
+    if(key===row.expected)row.calls+=calls
+    else{
+      row.other+=calls
+      row.alternates.set(key,(row.alternates.get(key)??0)+calls)
+    }
   }
-  return {day,scanning:view.scanning===true,rows}
+  return {day,roomId,scanning:view.scanning===true,rows}
+}
+
+// A group ledger counts calls recorded by DS Bot. It does not identify the
+// provider account, prove delivery, or distinguish tasks in the same group.
+export function usageReceipt(view,time=Date.now()){
+  if(view.scanning)throw Error('Still indexing')
+  const lines=[
+    'Hivebot Native | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | group usage | '+new Date(time).toISOString(),
+    view.day+' local day | '+(view.roomId?'SELECTED GROUP':'ALL GROUPS'),
+    'Local ledger only. May include loopback. Not provider tests, billing or per-task evidence.',
+    'Role | Current binding | Preset | Calls on preset | Other recorded calls',
+  ]
+  for(const row of view.rows){
+    const other=Array.from(row.alternates,([key,n])=>key+' x '+n)
+    lines.push([row.name,row.current??'UNASSIGNED',row.expected,row.calls,other.join(', ')||'0'].join(' | '))
+  }
+  return lines.join('\n')
 }

@@ -23,6 +23,30 @@ def stage(app,node,change):
     plugins.backend(host,change)
     import subagents
     subagents.backend(host,change)
+    # Room membership is lost once usageView folds the ledger by owner/hour.
+    # Filter session slots first, reusing the host's live + prior segment rules.
+    change(host/'usage.js',
+           ('const inGroup = () => new Set(Object.values(state.rooms).flatMap(room => [',
+            'const inGroup = (rooms = Object.values(state.rooms)) => new Set(rooms.flatMap(room => ['),
+           ('async function usageView({ timeZone } = {}) {',
+            'async function usageView({ timeZone, hiveRoomId } = {}) {'),
+           ('    const groupSessions = inGroup()', '''    const scope = hiveRoomId === undefined ? null : rt.roomOf(hiveRoomId)
+    if (hiveRoomId !== undefined && (!scope || scope.id !== hiveRoomId || scope.hiveArchive)) {
+      throw Error('Group unavailable')
+    }
+    const groupSessions = scope ? inGroup([scope]) : inGroup()'''),
+           ('    for (const group of book.groups()) {', '''    for (const group of book.groups()) {
+      if (scope && (group.kind !== 'turn' || !group.session || !groupSessions.has(group.session))) continue'''),
+           ('      now: hourOf(Date.now()),', '''      ...(scope ? { hiveRoomId: scope.id } : {}),
+      now: hourOf(Date.now()),'''))
+    change(host/'channel.js',
+           ("        case 'usage':\n          await rt.load()",
+            """        case 'usage':
+          if (body.hiveRoomId !== undefined && (process.env.DS_BOT_APP !== '1' || remote || meta?.validatePageAsk ||
+              typeof body.hiveRoomId !== 'string' || !body.hiveRoomId)) return fail('Group unavailable', 'bot/refused')
+          await rt.load()"""),
+           ('return ok(await rt.usageView({ timeZone:',
+            'return ok(await rt.usageView({ hiveRoomId: body.hiveRoomId, timeZone:'))
     bridge=app/'hive'
     bridge.mkdir()
     for name in (*ASSETS,'enable-flow.mjs','pstack-flow.mjs','host.mjs'):

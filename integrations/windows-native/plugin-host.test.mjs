@@ -13,7 +13,7 @@ test('DS Bot host auto-update: desktop only, failure recovery, race check and di
     const {fakeContext}=await import(pathToFileURL(join(app,'../ds-bot/test/fake-ctx.js')))
     const home=mkdtempSync(join(tmpdir(),'hive-patch-'))
     const bundle={name:'example-test-plugin',availability:'profile',version:'1.0.0',installed:true,enabled:false,
-      updatable:true,removable:true,official:false,optional:false,rows:[],overrides:[]}
+      update:'registry',removable:true,official:false,optional:false,rows:[],overrides:[]}
     const calls=[]
     let mode='restore'
     const pluginManager={

@@ -36,3 +36,9 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 ```
 
 Windows 由 [Native 工作流](../../../../.github/workflows/windows-native.yml) 在托管机以普通权限运行两套操控回放。退出前停止测试任务、撤销测试授权并关总开关，确认旧构建的临时授权语义后再用 R 回退。
+
+## Windows 托管机上的结果
+
+[ce617a20e 运行记录](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52412214543/job/162126814909) · [关键日志](windows.txt) · [应用审批](windows-denial.png) · [接管](windows-taken.png) · [交还](windows-returned.png) · [待审批](windows-pending.png)
+
+Windows Server 2025 上运行实际桌面程序和 DSH。模型由回环服务驱动，预览视频用合成画面。接管期间读窗被拒，交还后仍限本次会话，关闭再开启成员或总权限后都需重新审批。群内返回审批卡没有提前截图或授权。获准后成员和群各收到一次 Win32 测试窗口的实际点击回执。[独立选窗测试](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52412214577/job/162126816970)另验实时画面。Windows 11 用户桌面仍待复验。

@@ -28,7 +28,7 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **群里派给 Desktop**　Hive Lab 群内派出的电脑任务，在群聊顶部审批。也可以从「电脑 → Desktop → 进入电脑」返回原群核对请求。跳转不会授权。[派工与会话授权](work/p10-product-polish/windows-native/START-HERE.md#在群里派给-desktop)
 
-**原生插件市场**　按 **I** 构建后，在「设置 → 插件 → 插件市场」离线预览并安装。到「已安装」选成员，再进入原生权限页逐项授权。[离线试用、撤权与更新](work/p10-product-polish/windows-native/START-HERE.md#插件市场与成员权限)。实验版 CU 随 **I** 配套安装。
+**原生插件市场**　按 **I** 构建后，在「设置 → 插件 → 插件市场」离线预览并安装。到「已安装」选成员，再进入原生权限页逐项授权。[离线试用、撤权与更新](work/p10-product-polish/windows-native/START-HERE.md#插件市场与成员权限)。实验版 CU 随 **I** 配套安装。普通第三方 DSH 包另见[停用安装、补丁更新和故障恢复](work/p10-product-polish/windows-native/START-HERE.md#可选插件更新)。
 
 **在动态页看子任务**　左上角「＋」添加 DSH Agent。它派出子任务后，可从「动态」查看各自的用时和状态，点任务打开原会话。普通 Bot 的群聊派工仍按群查看。[操作与回放](work/p10-product-polish/windows-native/children/README.md)
 

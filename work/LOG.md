@@ -4007,3 +4007,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [全屏与应用权限](p10-product-polish/windows-native/fullscreen/README.md)。全屏复用 DS Bot 原有操控栏。预览和停止成员任务分开。审批链接和权限设置都会释放视频。真实单窗口红转蓝、取消、Esc 和结束通过。回环模型加合成预览核对接管、交还、关闭与重开、重新审批、停止任务和群审批。另测 1024 × 768。
 - 首次尝试交还后在相同会话重测审批，没有弹卡。对照上游实现和测试确认 This time 按会话生效。原生版改为「本次会话」，保留拒绝和长期授权，停止成员任务或关闭访问时移除相应临时允许。一次并发准备临时测试树时群回放遇到本机连接断开，改为顺序构建和复验后通过。DS Bot 选测 1002 通过、1 项限 macOS 跳过。
 - [上轮 Windows 本地语音实测](p10-product-polish/windows-native/speech/windows.txt)和四张 Windows 截图归档。语音输入使用固定合成样本，未接触真实用户会话。
+
+2026-12-28 · PR #168 · P1-08 普通 DSH 插件安装与补丁恢复
+- [证据与复现](p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。原替身和宿主一同假定存在 updatable，真实包安装后缺少更新按钮。对照内嵌管理器的 update 字段修复映射。普通包直接安装时可保留停用。旧包、目标包和状态均需匹配，手动操作与自动更新共用写锁。CU 仍由 I 维护。
+- 从 ZIP 重新构建。Linux 双 Xvfb、独立空目录、真实 DSH 与临时本机软件源。界面安装 1.0.0，损坏的 1.0.1 恢复后核对版本与停用，重试 1.0.2，跳过 1.1.0，重启与移除通过。市场技能分配、回环读取、撤权和移除通过。DS Bot 选测 1002 通过，跳过 macOS Finder 1 项。未验证外部发布包及 Windows 11 实机。
+- [上轮 Windows 全屏回放](p10-product-polish/windows-native/fullscreen/windows.txt)及四张截图归档。托管机合成预览与实际 Win32 点击回执分开记录。

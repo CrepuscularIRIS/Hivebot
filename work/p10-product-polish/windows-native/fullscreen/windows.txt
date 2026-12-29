@@ -1,0 +1,18 @@
+2026-12-28T23:54:07.2321164Z Microsoft Windows Server 2025
+2026-12-28T23:54:37.9396387Z PASS native kit 90 files SHA256 34cbd6dd651c1bc8b16135d95650dd7b6a6207684f13e5b023bd9cb640455e20
+2026-12-29T00:15:59.8628888Z PASS denial produced no screenshot and no click
+2026-12-29T00:16:02.4595043Z PASS approved Bot click received by fixture win32
+2026-12-29T00:16:06.0989599Z PASS no window access during takeover
+2026-12-29T00:16:06.6117592Z PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission
+2026-12-29T00:16:08.2594203Z PASS This conversation still applies after temporary takeover and handback
+2026-12-29T00:16:10.8540276Z PASS new app approval required after member off and on
+2026-12-29T00:16:13.7542257Z PASS new app approval required after global off and on
+2026-12-29T00:16:14.7190259Z PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+2026-12-29T00:16:14.9038315Z PASS opening Permissions from full screen released the stream
+2026-12-29T00:16:16.6666779Z PASS no window access during global revocation
+2026-12-29T00:16:16.6667631Z PASS selected Bot takeover, handback and global revocation
+2026-12-29T00:16:55.7161671Z PASS full screen review closed the synthetic preview before the original group card
+2026-12-29T00:16:56.2691208Z PASS member panel returned to original group consent without a grant or capture
+2026-12-29T00:16:57.2611158Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T00:20:15.5968222Z PASS native member CU missing and revoked
+2026-12-29T00:20:29.7307875Z PASS native member CU ready and revoked

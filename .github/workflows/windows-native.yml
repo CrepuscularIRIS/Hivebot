@@ -130,6 +130,10 @@ jobs:
           $build = (Get-Content (Join-Path $native 'builds.json') -Raw | ConvertFrom-Json).current
           $env:HIVE_TEST_APP = Join-Path $native "$build/app"
           node --test --test-force-exit integrations/windows-native/plugin-host.test.mjs
+      - name: Verify real DSH installation, update failure, recovery and retry on a local registry
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        timeout-minutes: 5
+        run: python -X utf8 -IB integrations/windows-native/patch_smoke.py native-shots
       - name: Exercise the offline marketplace and Bot access with a loopback provider
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/market_smoke.py native-shots

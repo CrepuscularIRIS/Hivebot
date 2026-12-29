@@ -22,7 +22,7 @@
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
-| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，更新故障用模拟管理器，外部包待验 |
+| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面通过。测试包来自临时本机仓库，外部包待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |
 

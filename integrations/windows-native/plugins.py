@@ -10,11 +10,30 @@ def frontend(client,change):
         shutil.copyfile(HERE/name,client/name)
     change(client/'plugins-page.js',
            ("import { Switch }","import { PatchSwitch } from './plugin-patch-ui.js'\nimport { Switch }"),
-           ("function PluginDetailView({ plugin, bots,", "function PluginDetailView({ plugin, actions, refresh, bots,"),
-           ("        plugin: detailPlugin,","        plugin: detailPlugin, actions, refresh: load,"),
+           ("import { Switch } from './bot-settings.js'",
+            "import { SwitchRow } from './ui/controls.js'\nimport { Switch } from './bot-settings.js'"),
+           ("  const [spec, setSpec] = useState('')",
+            """  const [spec, setSpec] = useState('')
+  const [activate, setActivate] = useState(false)
+  const direct = Boolean(globalThis.dsBotApp && view?.managerAvailable && kind === 'dsh' && !slot)
+  const zh = language().startsWith('zh')"""),
+           ("          await onInstallDirect({",
+            """          await onInstallDirect({
+            ...(direct ? {enableAfterInstall: activate} : {}),"""),
+           ("      setSpec('')","      setSpec('')\n      setActivate(false)"),
+           ("        h('div', { className: 'bt-browser-form-foot' },",
+            """        direct ? h(SwitchRow, {
+          label: zh ? '安装后启用' : 'Enable after installation',
+          hint: zh ? '默认保持停用。只安装可信来源的包，构建脚本仍需单独审批。'
+            : 'Off by default. Install only trusted packages. Build scripts require separate approval.',
+          on: activate, disabled, onChange: setActivate,
+        }) : null,
+        h('div', { className: 'bt-browser-form-foot' },"""),
+           ("function PluginDetailView({ plugin, bots,", "function PluginDetailView({ plugin, actions, refresh, exec, bots,"),
+           ("        plugin: detailPlugin,","        plugin: detailPlugin, actions, refresh: load, exec,"),
            ("        (plugin.updatable && plugin.installed) || plugin.removable",
             """        !readOnly && managerAvailable && globalThis.dsBotApp && actions.hivePatch
-          ? h(PatchSwitch,{plugin,actions,refresh}) : null,
+          ? h(PatchSwitch,{plugin,actions,refresh,exec,disabled}) : null,
         (plugin.updatable && plugin.installed) || plugin.removable"""))
     change(client/'team-core/actions.js',
            ("    pluginsUpdate: (id, version) =>",
@@ -26,6 +45,10 @@ def backend(host,change):
     target=host/'plugins'
     shutil.copyfile(HERE/'plugin-patch.mjs',target/'plugin-patch.mjs')
     change(target/'index.js',
+           ("import { join } from 'node:path'",
+            "import { registryBundle } from './plugin-patch.mjs'\nimport { join } from 'node:path'"),
+           ("updatable: Boolean(bundle?.updatable)", "updatable: registryBundle(bundle)"),
+           ("updatable: Boolean(bundle.updatable)", "updatable: registryBundle(bundle)"),
            ("  async function updatePluginInner(id, version) {",
             "  async function updatePluginInner(id, version, patch) {"),
            ("    let targetVersion = version ? String(version).trim() : ''",

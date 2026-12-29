@@ -4084,3 +4084,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 | Windows Native · #168 后并行修复 7 项 P0、10 项 P1，见 [逐项复验](p10-product-polish/windows-native/parallel/README.md)。六路实现及交叉审查，集成回放复现并修复重复预览和 CSP 等待失败。临时 HOME 回放、79 项 Node、9 项 Python、2 项插件宿主和 7 项隔离记忆测试，双浏览器读回，两份 ZIP 对源校验。真实 Windows 11 设备、账号与人工签收单列，保留默认审批。
 
 2026-12-29 | [PR #169](https://github.com/CrepuscularIRIS/Hivebot/pull/169) 复查。9a5fa42e1 两组 20 轮各取回 20 个独立结果，三次拒绝后派工回放及重启记忆通过。修复已有授权仍能进入拒绝练习、插件卸载回滚键顺序及 Ubuntu 目录测试桩。第二轮插件宿主 4 项，另见 [交叉复查](p10-product-polish/windows-native/parallel/README.md)。Windows 点击须看托管 WinForms 回执，脚本模型不计真实模型通过。
+
+2026-12-29 | [Windows Native c046d4747 托管结果](p10-product-polish/windows-native/parallel/c046d4747/README.md) 6/6 通过。Win32 回执与群聊一致，安装加自检 26 分 59 秒。另测隔离双会话撤权、单屏三档缩放和 GitHub 固定公开文本技能的导入至移除。未更改两个安装 ZIP，真机外部账号和设备保留为未验。

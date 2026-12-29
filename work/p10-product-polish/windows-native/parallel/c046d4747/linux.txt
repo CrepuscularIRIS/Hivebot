@@ -1,0 +1,387 @@
+c046d4747f72377c15ca2648555f3ec6856ce18f
+2026-12-29 Ubuntu 24.04.5 x64 / Node 24.24.0 / private HOME + Xvfb / DS Bot 0.4.15 DSH 0.2.2-rc.5
+Filtered successful markers. Loopback chat, synthetic devices, simulated operator. No live Windows or provider claim.
+Hivebot-Windows-Native.zip SHA256 282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7
+Hivebot-Windows-Local.zip SHA256 74d4d6ce19c21ce36a12e0e9b34db3c57d47a461d22e3f1988942115e209b921
+
+--- board_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS board create, assignment, drag and stale write rejection
+PASS comments persisted and navigation returned to the correct group
+
+--- control_smoke.py --live-preview
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS existing grant blocked the refusal exercise without changing access
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS inspect-only private practice request after revocation has no Verify step or group delegation
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+--- crew_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval
+PASS control buttons reachable without scrolling full screen group approval
+PASS preview buttons reachable without scrolling full screen group approval
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Xvfb test target changed its own title, no Linux click claimed
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+--- desk_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS isolated desktop launched from member with 960x600 frame
+PASS separate frame and input approvals via DSH and synthetic vision model
+PASS guest file readback confirms human and approved Bot input
+PASS stop removes isolated seat
+PASS concurrent private desktops copied their own selections and saved two separate files
+PASS stale notes save did not overwrite another member
+PASS shared working directory across two separate screens, original private files unchanged
+PASS private homes retained independent work after stopping and reopening
+
+--- market_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS preview digest, collision refused atomically, skills-only retry unassigned
+PASS only Tester assigned, actual DSH skill result returned to loopback model
+PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+
+--- notice_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS one private reminder, motion preference changes and keyboard jump to the correct chat
+PASS opted-in incoming question did not duplicate the in-app reminder
+PASS muted member question retained without opening a banner or changing chat
+PASS notification switch and test result: System unavailable. In-app reminders still work.
+
+--- pages_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS concurrent edit keeps both authors and creates a separate private copy only on request
+PASS dictation blocks drafting, unsaved minutes can be kept or discarded without a new page
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision
+PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening
+PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+PASS only explicit Save creates one private minutes page, source text and version retained
+PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+PASS connected to isolated Electron
+PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+
+--- patch_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS changing a package or browser slot resets install activation
+PASS real DSH disabled install, registry update and optional switch visible
+PASS malformed 1.0.1 downloaded and rejected, UI and disk retained 1.0.0, no consent
+PASS update application applied
+PASS retry installed 1.0.2 disabled, skipped newer 1.1.0 and granted nothing
+PASS no compatible version retained hourly mode until manually switched off
+PASS connected to isolated Electron
+PASS restart retained 1.0.2 disabled and automatic updates off, removal verified
+
+--- point_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS selected display, cancelled picker, marked crop, reselection, unsent draft with control off
+
+--- point_window_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS cancelled pending window choice discarded the late track
+PASS cancel before selection and during PNG export, no attachment or image request
+PASS two real video tracks ended before review, red window in crop, draft unsent
+PASS explicit send delivered exactly one reviewed PNG to loopback with Computer Use off
+
+--- project_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+PASS reduced motion disables activity row animation
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS Pstack continual-learning rule on actual automatic review request
+PASS rejected fabricated preference without direct user evidence
+PASS automatic group preference saved, absent from private memory
+PASS seven zero baselines, six active roles since mark, clear restored daily totals
+PASS local group ledger matched six working members, unused Scout zero, no model probe
+PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+PASS only M4 retried, all five local routes passed, group counts exclude probes
+PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+PASS restarted DS Bot host retained team and group memory
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+
+--- smoke.py --window-fixture
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native tab chats
+PASS native tab activity
+PASS native tab local
+PASS Computer Use off, guide unavailable for practice, no activation
+PASS full member preview red to blue, no control while disabled, Escape retained the stream
+PASS window picker cancel, live red to blue, stop ends video track
+PASS closing the actual target ended capture, detached video and exited full screen
+PASS isolated desktop defaults to Private, guest not started
+PASS selected Bot drawer while controls remain disabled
+PASS native voice panel open and end, microphone denied
+PASS original Computer Use permissions, default off and independent of optional guests
+
+--- subagent_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS two DSH child sessions, elapsed time, provider failure isolated from running sibling
+PASS Chief to completed and failed child transcripts and back to DSH parent
+PASS connected to isolated Electron
+PASS cold restart preserves completed vs incomplete and child transcript navigation
+
+--- team_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS new question rings once, decline leaves card unanswered
+PASS keyboard fallback with microphone denied and no answer sent
+PASS answer, end, history, no automatic message or approval
+
+--- voice_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+PASS lost voice input paused across ASR setting change, explicit resume, stale language blocked transcription
+PASS second spoken turn sent once as a normal message without repeating the answer
+PASS live ask_user, answer, WAV, edited transcript, one answer to original ID, spoken reply request and hangup
+PASS choices-only call without recording, withdrawn question cannot be answered
+PASS same-call follow-up, two distinct cards answered once, no second ring or microphone
+PASS selected answer reached the right card, playback ended with microphone still off
+PASS hangup during transcription discarded late result and preserved the question
+PASS new question interrupted pending ASR, old transcript neither sent nor reused, unanswered on hangup
+PASS missed call recorded after real timeout, no microphone, question retained
+PASS background dictation released the late stream before recording, transient permission blur allowed capture
+PASS opt-in meeting dictation appended mock transcript from a fresh WAV
+PASS meeting device loss discarded audio and withdrawn consent discarded a pending transcript
+
+--- workspace_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS group workspace opens the matching chat and folder
+PASS Team folder assigned and revoked, member folders unchanged
+PASS one team choice after opening a group and Private on reopening an unstarted desktop
+PASS clipboard read, camera and microphone permission denied for both member origins
+PASS concurrent member browsers retained separate local storage on one test origin
+
+--- control_smoke.py --zh --live-preview
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Chinese navigation in the isolated member replay
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS existing grant blocked the refusal exercise without changing access
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS inspect-only private practice request after revocation has no Verify step or group delegation
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+--- local_speech_smoke.py --cache <verified test assets>
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+PASS applied English to this team and exposed system microphone denial
+PASS stale language stopped capture before opening or submitting
+PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+PASS local incoming draft before submission: Hello, can you hear me.
+PASS one answer to original question, loopback chat and simulated speaker, hung up
+PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+PASS connected to isolated Electron
+PASS DSH local recognition in independently saved private minutes after restart
+PASS persisted language, cached recognizer and saved minutes after restart, consent off
+
+--- guest2
+PASS independent desktop approvals
+PASS two offline desktops
+PASS two offline WebKit browsers copied private documents into their own Notes
+
+--- plugincheck
+PASS local search, pinned curated skill, opt-in GitHub, failed catalog retry, origin restrictions
+PASS expiry, team change, stale library, digest, forged parts, version, conflict, rollback and retry
+PASS partial change, pack and Bot references, failed delete rollback and confirmed removal
+PASS opt-in, debounce, featured and installed packs, local-source exclusion, ranking, malformed results and limits
+PASS network, redirect, oversized body, malformed JSON, retry, expired team lease
+PASS pinned host preview contains names only, confirmed install retains original document and text without refetch
+
+--- all-host
+✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (801.167693ms)
+✔ marketplace installs never reactivate dangling member and pack grants, even after failed writes (4.914254ms)
+✔ staged removal of a non-final library item leaves disk and live grants in sync, including retries (1.12356ms)
+✔ installation cannot mutate a library when member grants are unavailable (1.534767ms)
+ℹ pass 4
+ℹ fail 0
+
+--- all-unit
+✔ a late OS failure, stale timeout or stale click cannot drop a newer decision (1.942083ms)
+✔ returning to the viewed session dismisses only its alert, even across a part change (0.342194ms)
+✔ mute, dismiss and unmount suppress a delayed in-app fallback (0.331762ms)
+✔ expired overflow banners have no click target and native notices are never mirrored (0.251472ms)
+✔ project routes use current public members and preserve user instructions (2.581369ms)
+✔ managed writes scoped to group Lead without changing ordinary teams or operator edits (0.392593ms)
+✔ ordinary 429 is retryable, MiniMax plan exhaustion becomes explicit quota with no replay (1.287946ms)
+✔ point and ask creates an attachment from the marked frame and ignores supplied paths (0.74416ms)
+✔ a private review cannot publish into Hive Lab; ordinary groups keep native routing (0.320396ms)
+✔ managed review accepts a direct owner quote, never a fabricated or bot-only entry (0.489552ms)
+✔ quoting an existing memory is never permission for an automatic review to remove or overwrite it (0.247174ms)
+✔ an automatic addition cannot trim a negation or the rest of a sentence (0.315495ms)
+✔ only new direct questions enter an open voice session, independently of ringing (0.973352ms)
+✔ busy bursts stop at the end of the queue even when history is capped (5.938559ms)
+✔ fresh, explicitly enabled direct questions only (0.563628ms)
+✔ answer or decline once, never retain question text (0.262112ms)
+✔ expired, revoked, superseded and busy calls never open audio (0.154822ms)
+✔ a repeated question ID is local to its Bot and session, even after reload (0.168799ms)
+✔ mic removal or recorder failure stops once, while normal completion never reports a loss (0.466349ms)
+✔ an unavailable input cannot start a recording (0.418504ms)
+✔ never redirect an utterance after a recognizer or language change (0.553217ms)
+✔ Windows uses one explicitly selected guest distribution without changing command or home (4.016182ms)
+✔ switching to an isolated desktop clears only that member after a successful launch (1.847503ms)
+✔ per-member control, stale scope, generation fencing, handback and explicit approval (3.809255ms)
+✔ restart retires prior seat; removal withdraws pending group access and closes the worker (0.562708ms)
+✔ only bounded gestures enter the guest; never accept host arguments (0.734283ms)
+✔ idle reclamation, cancellation and startup failures never fall back to the host (0.763445ms)
+✔ one action consumes observation, wrong approvals and duplicate requests have no effect (0.666303ms)
+✔ parallel reviews disclose no payload in the list and bind answers to the right request (0.786551ms)
+✔ replaced chat withdraws a pending review even when scope lookup throws (0.337437ms)
+✔ revoking group access mid-capture with two previews discards both frames (0.523143ms)
+✔ denial consumes the observation only for that member (0.584123ms)
+✔ background → view → background between polls retires the previous approval for that member (0.717315ms)
+✔ local meeting dates round trip, invalid calendar days rejected (2.375589ms)
+✔ local extracts preserve attribution and exact sentences (2.106542ms)
+✔ questions, reservations and withdrawals are not affirmative decisions or assignments (0.315294ms)
+✔ exact first source offsets survive emoji, repeated quotes, CRLF and a longer preceding sentence (0.916768ms)
+✔ local calendar stays on the intended day, including leap day and year boundaries (0.729177ms)
+✔ doctor checks the exact provider binding and protocol, including the separate Scout reference (2.293902ms)
+✔ reject non-gesture, audio, background, other origins and subframes (6.262805ms)
+✔ only the selected window after confirmation, no parallel grant (4.45714ms)
+✔ cancel, stale window and hidden client all deny capture (1.218618ms)
+✔ hide, minimize, navigation and renderer loss retire pending menus even after the client returns (3.048159ms)
+✔ late enumeration after cancellation cannot overwrite a fresh picker (0.62845ms)
+✔ revalidation cannot grant an ambiguous or stale title after selection (0.632208ms)
+✔ visually identical menu titles are not selectable alongside uniquely named windows (0.48804ms)
+✔ only the requesting frame can cancel during final source validation (0.540766ms)
+✔ stalled enumeration times out and permits a new request without timing out the open menu (1.175652ms)
+✔ background requests and loss of focus during source checks never grant video (0.874855ms)
+✔ temporary focus transfer to the native menu is allowed while choosing (0.418403ms)
+✔ automatic checks include only compatible stable patches, numerically ordered (1.408493ms)
+✔ active, pinned, custom, uninstalled, declined or changed targets cannot auto-update (0.727969ms)
+✔ an unavailable registry or a stale version cannot masquerade as no patch available (0.320562ms)
+✔ only writable registry installs can be updated, even when a legacy flag says yes (1.29639ms)
+✔ a reported success or rollback requires a single matching disabled bundle on disk (0.466471ms)
+✔ a throwing manager must read back the old disabled version before reporting recovery (0.342217ms)
+✔ no-patch checks also re-read the plugin after a registry delay (0.244477ms)
+✔ map normalized display coordinates to a bounded crop (1.57411ms)
+✔ map the displayed pixels only, including fractional DPI and portrait screens (0.33976ms)
+✔ only a foreground owner and unambiguous display selection release a frame (2.122592ms)
+✔ window snapshot releases the stream before review and limits high-DPI pixel size (0.834045ms)
+✔ discard late picker grants, abort a stalled frame, and stop all tracks on capture failures (1.208218ms)
+✔ display owner losing focus cancels before capture or before release (0.635666ms)
+✔ mixed DPI displays are distinguishable and a moved, rotated or ambiguous display needs fresh consent (0.781032ms)
+✔ only current, unambiguous role bindings match and reads never start model calls (3.982072ms)
+✔ block changed paths, protocols, missing or crossed references and missing models before sending (0.978865ms)
+✔ recognize DSH rate limits with no HTTP status, never echo provider or mismatched results (0.407611ms)
+✔ ledger isolates active members by id, day and group activity, including changed routes (0.953133ms)
+✔ a receipt cannot include a provider response body, key or custom URL (0.533778ms)
+✔ a group receipt requires the exact scope, separates current bindings and conceals custom route names (0.748686ms)
+✔ a pending model response cannot confirm a changed binding or provider URL (0.345403ms)
+✔ only comparable snapshots from one room yield increment counts, excluding probes and rolled-back data (2.258554ms)
+✔ incomplete or ambiguous role snapshots never set a baseline or miscount usage (0.355867ms)
+✔ resumes ignore stale, wrong-parent and duplicate end events and omit message content (1.288613ms)
+✔ live outcomes stay separate and transcript restrictions override events (0.776658ms)
+✔ cold status requires a matching child header and explicit successful completion (0.37199ms)
+✔ cancelled and reassigned sessions cannot return the previous result (0.662534ms)
+✔ a missing projection does not hide live or completed siblings (0.312429ms)
+✔ projection isolation still propagates cancellation (0.21496ms)
+ℹ pass 79
+ℹ fail 0
+
+--- all-py
+PASS two offline desktops, separate clipboard and notes readback. No model or Windows input.
+Ran 9 tests in 0.026s
+OK
+
+--- review
+✔ a group review writes only to the group whose conversation it read (206.104479ms)
+✔ the members of a group read its memory in their Sessions there, and no Bot reads it anywhere else (94.42825ms)
+✔ in a group, bot_remember and bot_forget write the group memory unless told otherwise, for any member (99.608528ms)
+✔ Pstack review group (60.252083ms)
+✔ Pstack review private (63.700768ms)
+✔ Pstack review rejects destructive automatic edit (65.579762ms)
+✔ Pstack review rejects destructive automatic remove (70.828909ms)
+ℹ pass 7
+ℹ fail 0

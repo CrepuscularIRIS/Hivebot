@@ -13,6 +13,8 @@ bash work/p10-product-polish/inbox/replay.sh "$APP" "$(mktemp -d)/demo" chat-pag
 
 第一条在真实 Xvfb 上验证正常启动，再分别替换 11 组配置。错误显示器、同屏、复用或交换授权文件、继承宿主服务等情况必须在注入输入之前退出。第二条在空 HOME 中启动两层虚拟桌面，内层运行隔离的 Hive Desk，外层运行 DS-Bot。每次点击仍校验 DS-Bot 可执行文件、工作目录、窗口和坐标。
 
+在 run.sh 后紧接 `--hidpi` 可用 2560×1440 的隔离显示器验证高缩放。默认仍为 1320×860，内部来宾、临时 HOME 和显示隔离检查不变。见[三档缩放复现](../windows-native/parallel/c046d4747/README.md)。
+
 ## 变更与范围
 
 - [入口](run.sh)只传入运行所需环境，设置临时 HOME、临时运行目录和内存偏好设置。测试环境不接入登录会话的 D-Bus、辅助技术桥或音频服务，Electron 额外使用 `--mute-audio`。正常安装与使用不受影响。测试代码不修改系统快捷键、输入法或用户的辅助功能配置。

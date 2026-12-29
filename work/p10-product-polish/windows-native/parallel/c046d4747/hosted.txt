@@ -1,0 +1,284 @@
+GitHub Actions | c046d4747 | 2026-12-29 | Selected PASS lines, timestamps UTC
+Jobs 162628685417, 162628684474 and 162628684760: hosted Windows Server 2025
+Job 162628685623: Linux (Ubuntu), isolated two-guest and 20-delivery regression
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52561225753/job/162628685417
+2026-12-29T16:15:14.4818275Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-29T16:15:18.0723239Z PASS native CUA capture of the test window
+2026-12-29T16:15:18.1047690Z PASS native CUA background click confirmed by the target window
+2026-12-29T16:15:20.0265117Z PASS CU test window confirmed one background click. Bot consent and model use are separate.
+
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52561225737/job/162628684474
+2026-12-29T16:15:01.5091932Z PASS real window picker cancellation produced no stream
+2026-12-29T16:15:01.5094035Z PASS video only, first red then blue from a separate live window
+2026-12-29T16:15:01.5096134Z PASS full screen, exit and video track ended
+2026-12-29T16:15:01.5098466Z PASS display cancel, wrong sender refused, actual 1024x768 source, bottom-right crop bounded
+2026-12-29T16:15:01.5099345Z PASS Electron 44.7.0 win32
+
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52561225753/job/162628684760
+2026-12-29T16:14:45.4116722Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T16:14:45.4487195Z PASS two offline desktops, separate clipboard and notes readback. No model or Windows input.
+2026-12-29T16:14:45.4864468Z PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T16:14:46.1899664Z PASS native kit 90 files SHA256 282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7
+2026-12-29T16:40:16.1646462Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T16:41:45.4546248Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:41:45.8300255Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:41:45.8301137Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T16:41:52.3543061Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:41:52.3543794Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T16:41:54.4980583Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:41:54.4983346Z PASS connected to isolated Electron
+2026-12-29T16:42:06.9906764Z PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup
+2026-12-29T16:42:10.9809183Z PASS lost voice input paused across ASR setting change, explicit resume, stale language blocked transcription
+2026-12-29T16:42:18.8901754Z PASS second spoken turn sent once as a normal message without repeating the answer
+2026-12-29T16:42:18.8903174Z PASS live ask_user, answer, WAV, edited transcript, one answer to original ID, spoken reply request and hangup
+2026-12-29T16:42:20.3135642Z PASS choices-only call without recording, withdrawn question cannot be answered
+2026-12-29T16:42:23.7974845Z PASS same-call follow-up, two distinct cards answered once, no second ring or microphone
+2026-12-29T16:42:23.7975529Z PASS selected answer reached the right card, playback ended with microphone still off
+2026-12-29T16:42:28.2332265Z PASS hangup during transcription discarded late result and preserved the question
+2026-12-29T16:42:32.4432112Z PASS new question interrupted pending ASR, old transcript neither sent nor reused, unanswered on hangup
+2026-12-29T16:43:02.9146889Z PASS missed call recorded after real timeout, no microphone, question retained
+2026-12-29T16:43:04.2200877Z PASS background dictation released the late stream before recording, transient permission blur allowed capture
+2026-12-29T16:43:05.8384695Z PASS opt-in meeting dictation appended mock transcript from a fresh WAV
+2026-12-29T16:43:08.1281647Z PASS meeting device loss discarded audio and withdrawn consent discarded a pending transcript
+2026-12-29T16:43:10.4179508Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:43:10.4299189Z PASS connected to isolated Electron
+2026-12-29T16:43:25.1914143Z PASS empty profile, DSH download cancelled, retried, closed and reopened while preparing
+2026-12-29T16:43:25.3994781Z PASS verified INT8, tokens and VAD sizes and SHA256 against the bundled DSH lock
+2026-12-29T16:43:26.1543475Z PASS applied English to this team and exposed system microphone denial
+2026-12-29T16:43:27.5442003Z PASS stale language stopped capture before opening or submitting
+2026-12-29T16:43:32.3008629Z PASS closed during recording, reopened, private local transcript without chat: Hello, can you hear me.
+2026-12-29T16:43:38.8829078Z PASS local incoming draft before submission: Hello, can you hear me.
+2026-12-29T16:43:40.1898059Z PASS one answer to original question, loopback chat and simulated speaker, hung up
+2026-12-29T16:43:45.4799008Z PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+2026-12-29T16:43:51.9249979Z PASS connected to isolated Electron
+2026-12-29T16:43:55.3541256Z PASS DSH local recognition in independently saved private minutes after restart
+2026-12-29T16:43:55.3541971Z PASS persisted language, cached recognizer and saved minutes after restart, consent off
+2026-12-29T16:43:57.7777186Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:43:57.7777930Z PASS connected to isolated Electron
+2026-12-29T16:44:06.0599486Z PASS native tab chats
+2026-12-29T16:44:06.8843935Z PASS native tab activity
+2026-12-29T16:44:07.7023895Z PASS native tab local
+2026-12-29T16:44:09.3282885Z PASS Computer Use off, guide unavailable for practice, no activation
+2026-12-29T16:44:09.9819480Z PASS isolated desktop defaults to Private, guest not started
+2026-12-29T16:44:09.9819918Z PASS selected Bot drawer while controls remain disabled
+2026-12-29T16:44:11.2044217Z PASS native voice panel open and end, microphone denied
+2026-12-29T16:44:12.4224252Z PASS original Computer Use permissions, default off and independent of optional guests
+2026-12-29T16:44:13.9861496Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:44:13.9862866Z PASS connected to isolated Electron
+2026-12-29T16:44:24.4485291Z PASS new question rings once, decline leaves card unanswered
+2026-12-29T16:44:27.0094333Z PASS keyboard fallback with microphone denied and no answer sent
+2026-12-29T16:44:27.1130322Z PASS answer, end, history, no automatic message or approval
+2026-12-29T16:44:33.2749462Z PASS test harness at Medium before spawning app and fixture
+2026-12-29T16:44:33.6971139Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-29T16:44:35.0915020Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:44:35.0915784Z PASS connected to isolated Electron
+2026-12-29T16:44:48.6530689Z PASS tool reported user denial
+2026-12-29T16:44:50.0265393Z PASS denial produced no screenshot and no click
+2026-12-29T16:44:53.7122340Z PASS approved Bot click received by fixture win32
+2026-12-29T16:44:53.7305931Z PASS approved image with no permanent grant
+2026-12-29T16:44:55.1248074Z PASS control buttons reachable without scrolling temporary grant
+2026-12-29T16:44:55.3092850Z PASS existing grant blocked the refusal exercise without changing access
+2026-12-29T16:44:56.9217767Z PASS 1024x510 practice controls, direct and group tasks switch without sending
+2026-12-29T16:44:57.4259704Z PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+2026-12-29T16:44:57.6393410Z PASS cancelled picker discarded late capture and kept the new window preview
+2026-12-29T16:44:58.4238393Z PASS stopped capture before first frame and ignored late playback after retry
+2026-12-29T16:44:58.9141327Z PASS preview buttons reachable without scrolling shortest preview
+2026-12-29T16:44:59.5837702Z PASS control buttons reachable without scrolling short preview
+2026-12-29T16:44:59.5914122Z PASS preview buttons reachable without scrolling short preview
+2026-12-29T16:44:59.9041907Z PASS control buttons reachable without scrolling end of history
+2026-12-29T16:44:59.9107948Z PASS preview buttons reachable without scrolling end of history
+2026-12-29T16:44:59.9760570Z PASS control buttons reachable without scrolling short handoff
+2026-12-29T16:44:59.9824415Z PASS preview buttons reachable without scrolling short handoff
+2026-12-29T16:45:00.3620693Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T16:45:01.2175931Z PASS control buttons reachable without scrolling handoff
+2026-12-29T16:45:01.2237078Z PASS preview buttons reachable without scrolling handoff
+2026-12-29T16:45:03.6965876Z PASS no window access during takeover
+2026-12-29T16:45:03.9513022Z PASS preview buttons reachable without scrolling handed back
+2026-12-29T16:45:04.1530706Z PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+2026-12-29T16:45:05.9957035Z PASS This conversation still applies after temporary takeover and handback
+2026-12-29T16:45:09.1497287Z PASS inspect-only private practice request after revocation has no Verify step or group delegation
+2026-12-29T16:45:13.0354903Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T16:45:13.0544872Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T16:45:15.7275843Z PASS new app approval required after member off and on
+2026-12-29T16:45:18.5012327Z PASS new app approval required after global off and on
+2026-12-29T16:45:18.9807017Z PASS control buttons reachable without scrolling pending approval
+2026-12-29T16:45:19.3579778Z PASS preview buttons reachable without scrolling pending approval
+2026-12-29T16:45:19.9584956Z PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+2026-12-29T16:45:20.1588667Z PASS opening Permissions from full screen released the stream
+2026-12-29T16:45:21.8910711Z PASS no window access during global revocation
+2026-12-29T16:45:21.8911141Z PASS selected Bot takeover, handback and global revocation
+2026-12-29T16:45:23.3122659Z PASS point replay at Medium before spawning app and fixture
+2026-12-29T16:45:23.7201999Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-29T16:45:24.8003510Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:45:24.8004850Z PASS connected to isolated Electron
+2026-12-29T16:45:33.2627305Z PASS native tray action opened source selection without capture
+2026-12-29T16:45:34.7694516Z PASS cancelled pending window choice discarded the late track
+2026-12-29T16:45:37.1690652Z PASS cancel before selection and during PNG export, no attachment or image request
+2026-12-29T16:45:40.6396640Z PASS two real video tracks ended before review, red window in crop, draft unsent
+2026-12-29T16:45:41.2217764Z PASS explicit send delivered exactly one reviewed PNG to loopback with Computer Use off
+2026-12-29T16:45:42.3698489Z PASS Chinese replay at Medium before spawning app and fixture
+2026-12-29T16:45:42.7880697Z PASS dedicated WinForms fixture running at Medium integrity
+2026-12-29T16:45:43.8339113Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:45:43.8339675Z PASS connected to isolated Electron
+2026-12-29T16:45:51.6401801Z PASS Chinese navigation in the isolated member replay
+2026-12-29T16:45:58.4951730Z PASS tool reported user denial
+2026-12-29T16:45:59.3360335Z PASS denial produced no screenshot and no click
+2026-12-29T16:46:01.9157599Z PASS approved Bot click received by fixture win32
+2026-12-29T16:46:01.9349922Z PASS approved image with no permanent grant
+2026-12-29T16:46:03.3466112Z PASS control buttons reachable without scrolling temporary grant
+2026-12-29T16:46:03.5596476Z PASS existing grant blocked the refusal exercise without changing access
+2026-12-29T16:46:05.1717903Z PASS 1024x510 practice controls, direct and group tasks switch without sending
+2026-12-29T16:46:05.6757952Z PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+2026-12-29T16:46:05.6802493Z PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+2026-12-29T16:46:05.8741990Z PASS cancelled picker discarded late capture and kept the new window preview
+2026-12-29T16:46:06.5406617Z PASS stopped capture before first frame and ignored late playback after retry
+2026-12-29T16:46:07.0260102Z PASS preview buttons reachable without scrolling shortest preview
+2026-12-29T16:46:07.7116525Z PASS control buttons reachable without scrolling short preview
+2026-12-29T16:46:07.7197352Z PASS preview buttons reachable without scrolling short preview
+2026-12-29T16:46:08.0326247Z PASS control buttons reachable without scrolling end of history
+2026-12-29T16:46:08.0395895Z PASS preview buttons reachable without scrolling end of history
+2026-12-29T16:46:08.1091312Z PASS control buttons reachable without scrolling short handoff
+2026-12-29T16:46:08.1152584Z PASS preview buttons reachable without scrolling short handoff
+2026-12-29T16:46:08.4611507Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T16:46:09.3418440Z PASS control buttons reachable without scrolling handoff
+2026-12-29T16:46:09.3499556Z PASS preview buttons reachable without scrolling handoff
+2026-12-29T16:46:11.2238790Z PASS no window access during takeover
+2026-12-29T16:46:11.4930336Z PASS preview buttons reachable without scrolling handed back
+2026-12-29T16:46:11.7208974Z PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+2026-12-29T16:46:13.7380397Z PASS This conversation still applies after temporary takeover and handback
+2026-12-29T16:46:17.0092632Z PASS inspect-only private practice request after revocation has no Verify step or group delegation
+2026-12-29T16:46:20.6659323Z PASS new app approval required after clearing only Desktop temporary access
+2026-12-29T16:46:20.6849202Z PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+2026-12-29T16:46:23.2926596Z PASS new app approval required after member off and on
+2026-12-29T16:46:25.9473522Z PASS new app approval required after global off and on
+2026-12-29T16:46:26.4318310Z PASS control buttons reachable without scrolling pending approval
+2026-12-29T16:46:26.7360143Z PASS preview buttons reachable without scrolling pending approval
+2026-12-29T16:46:27.1333947Z PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+2026-12-29T16:46:27.3414668Z PASS opening Permissions from full screen released the stream
+2026-12-29T16:46:29.0716188Z PASS no window access during global revocation
+2026-12-29T16:46:29.0719547Z PASS selected Bot takeover, handback and global revocation
+2026-12-29T16:46:30.4205349Z PASS group replay at Medium before spawning app and fixture
+2026-12-29T16:46:40.6353732Z PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+2026-12-29T16:46:51.7331748Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:46:51.7332716Z PASS connected to isolated Electron
+2026-12-29T16:47:03.1365786Z PASS direct Desktop refusal returned no image or target event before a separate group request
+2026-12-29T16:47:08.5412483Z PASS control buttons reachable without scrolling group approval
+2026-12-29T16:47:09.2137076Z PASS control buttons reachable without scrolling full screen group approval
+2026-12-29T16:47:09.2236084Z PASS preview buttons reachable without scrolling full screen group approval
+2026-12-29T16:47:09.4581709Z PASS full screen review closed the synthetic preview before the original group card
+2026-12-29T16:47:10.0097867Z PASS member panel returned to original group consent without a grant or capture
+2026-12-29T16:47:11.4456419Z PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+2026-12-29T16:47:11.4464321Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T16:47:11.4731800Z PASS unique post-action title receipt matched the group reply and independent target event
+2026-12-29T16:47:11.8163336Z PASS Desktop completed the group task and no active approval remained
+2026-12-29T16:47:12.6570596Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T16:47:15.8191009Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:47:15.8191620Z PASS connected to isolated Electron
+2026-12-29T16:47:28.5047894Z PASS group workspace opens the matching chat and folder
+2026-12-29T16:47:30.5988090Z PASS Team folder assigned and revoked, member folders unchanged
+2026-12-29T16:47:32.4036718Z PASS one team choice after opening a group and Private on reopening an unstarted desktop
+2026-12-29T16:47:36.0618909Z PASS clipboard read, camera and microphone permission denied for both member origins
+2026-12-29T16:47:36.1292089Z PASS concurrent member browsers retained separate local storage on one test origin
+2026-12-29T16:47:38.0367590Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:47:38.0368381Z PASS connected to isolated Electron
+2026-12-29T16:47:48.8705527Z PASS board create, assignment, drag and stale write rejection
+2026-12-29T16:47:49.5004295Z PASS comments persisted and navigation returned to the correct group
+2026-12-29T16:47:51.4990213Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:47:51.4990818Z PASS connected to isolated Electron
+2026-12-29T16:48:01.2057297Z PASS native page revisions, conflict, restore, read-only link and revoke
+2026-12-29T16:48:01.5471086Z PASS concurrent edit keeps both authors and creates a separate private copy only on request
+2026-12-29T16:48:03.2586378Z PASS dictation blocks drafting, unsaved minutes can be kept or discarded without a new page
+2026-12-29T16:48:03.6324152Z PASS meeting calendar, transcript text, local summary, consent off and deletion
+2026-12-29T16:48:06.4264421Z PASS DSH save_page, chat binding and human revision
+2026-12-29T16:48:08.5571716Z PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening
+2026-12-29T16:48:10.3530026Z PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+2026-12-29T16:48:11.0470193Z PASS only explicit Save creates one private minutes page, source text and version retained
+2026-12-29T16:48:11.9805501Z PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+2026-12-29T16:48:11.9806457Z PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+2026-12-29T16:48:18.1881329Z PASS connected to isolated Electron
+2026-12-29T16:48:21.1221349Z PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+2026-12-29T16:48:21.1377417Z PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+2026-12-29T16:48:31.9897616Z PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+2026-12-29T16:48:42.9116662Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:48:42.9117405Z PASS connected to isolated Electron
+2026-12-29T16:48:50.7423282Z PASS explicit project memory isolated from Lead private chat
+2026-12-29T16:48:59.8622176Z PASS reduced motion disables activity row animation
+2026-12-29T16:48:59.9551102Z PASS live delegation, five completed rows and result link
+2026-12-29T16:48:59.9552348Z PASS five local model routes via real Pstack delegation tools
+2026-12-29T16:49:00.6894619Z PASS Pstack continual-learning rule on actual automatic review request
+2026-12-29T16:49:00.7512340Z PASS rejected fabricated preference without direct user evidence
+2026-12-29T16:49:00.7512904Z PASS automatic group preference saved, absent from private memory
+2026-12-29T16:49:01.9017469Z PASS seven zero baselines, six active roles since mark, clear restored daily totals
+2026-12-29T16:49:02.3057212Z PASS local group ledger matched six working members, unused Scout zero, no model probe
+2026-12-29T16:49:05.9410701Z PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+2026-12-29T16:49:06.8245790Z PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+2026-12-29T16:49:07.4152292Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T16:49:10.3742048Z PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+2026-12-29T16:49:10.3742966Z PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+2026-12-29T16:49:16.2164910Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T16:49:35.6604801Z PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+2026-12-29T16:49:46.5746119Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:49:46.5746812Z PASS connected to isolated Electron
+2026-12-29T16:49:56.7681163Z PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+2026-12-29T16:49:58.7570222Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:49:58.7571115Z PASS connected to isolated Electron
+2026-12-29T16:50:11.1191784Z PASS one private reminder, motion preference changes and keyboard jump to the correct chat
+2026-12-29T16:50:12.3969989Z PASS opted-in incoming question did not duplicate the in-app reminder
+2026-12-29T16:50:14.2946380Z PASS muted member question retained without opening a banner or changing chat
+2026-12-29T16:50:15.1172812Z PASS notification switch and test result: Requested. Verify the banner in your system.
+2026-12-29T16:50:18.3884549Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:50:18.3885163Z PASS connected to isolated Electron
+2026-12-29T16:50:29.4366414Z PASS changing a package or browser slot resets install activation
+2026-12-29T16:50:33.2922859Z PASS real DSH disabled install, registry update and optional switch visible
+2026-12-29T16:50:41.0030775Z PASS malformed 1.0.1 downloaded and rejected, UI and disk retained 1.0.0, no consent
+2026-12-29T16:50:47.2138307Z PASS update application applied
+2026-12-29T16:50:47.4508502Z PASS retry installed 1.0.2 disabled, skipped newer 1.1.0 and granted nothing
+2026-12-29T16:50:49.6267710Z PASS no compatible version retained hourly mode until manually switched off
+2026-12-29T16:50:55.9484637Z PASS connected to isolated Electron
+2026-12-29T16:51:02.1360494Z PASS restart retained 1.0.2 disabled and automatic updates off, removal verified
+2026-12-29T16:51:04.3219646Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:51:04.3220203Z PASS connected to isolated Electron
+2026-12-29T16:51:16.6915051Z PASS preview digest, collision refused atomically, skills-only retry unassigned
+2026-12-29T16:51:23.3529142Z PASS only Tester assigned, actual DSH skill result returned to loopback model
+2026-12-29T16:51:29.9221927Z PASS revoke, catalog assignment, confirmed removal cleared references and preserved local skill
+2026-12-29T16:51:32.3028075Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:51:32.3029561Z PASS connected to isolated Electron
+2026-12-29T16:51:43.8454520Z PASS two DSH child sessions, elapsed time, provider failure isolated from running sibling
+2026-12-29T16:51:45.6834011Z PASS Chief to completed and failed child transcripts and back to DSH parent
+2026-12-29T16:51:51.9915789Z PASS connected to isolated Electron
+2026-12-29T16:51:53.8494079Z PASS cold restart preserves completed vs incomplete and child transcript navigation
+2026-12-29T16:51:54.8012730Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:51:54.8013226Z PASS offline check identified the missing DSH experimental plugin
+2026-12-29T16:51:55.7177195Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:51:55.7178525Z PASS connected to isolated Electron
+2026-12-29T16:52:07.6163768Z PASS native member CU missing and revoked
+2026-12-29T16:52:08.1536222Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T16:52:09.1131536Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-29T16:52:09.1132650Z PASS connected to isolated Electron
+2026-12-29T16:52:21.3475066Z PASS native member CU ready and revoked
+
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52561225769/job/162628685623
+2026-12-29T16:17:27.2570828Z PASS independent desktop approvals
+2026-12-29T16:17:27.5214036Z PASS two offline desktops
+2026-12-29T16:17:29.7620076Z PASS two offline WebKit browsers copied private documents into their own Notes
+2026-12-29T16:20:13.9326856Z PASS round=01 seconds=3.88 hostMiB=533.9 files=1 sessions=1 tools=4 one request, reply and card
+2026-12-29T16:20:17.5679143Z PASS round=02 seconds=3.15 hostMiB=536.2 files=2 sessions=2 tools=8 one request, reply and card
+2026-12-29T16:20:20.7463191Z PASS round=03 seconds=3.18 hostMiB=538.8 files=3 sessions=3 tools=12 one request, reply and card
+2026-12-29T16:20:23.9045885Z PASS round=04 seconds=3.16 hostMiB=541.7 files=4 sessions=4 tools=16 one request, reply and card
+2026-12-29T16:20:27.1015591Z PASS round=05 seconds=3.20 hostMiB=545.8 files=5 sessions=5 tools=20 one request, reply and card
+2026-12-29T16:20:30.2930972Z PASS round=06 seconds=3.19 hostMiB=565.0 files=6 sessions=6 tools=24 one request, reply and card
+2026-12-29T16:20:34.9143582Z PASS round=07 seconds=4.62 hostMiB=590.0 files=7 sessions=7 tools=28 one request, reply and card
+2026-12-29T16:20:38.1582556Z PASS round=08 seconds=3.24 hostMiB=611.5 files=8 sessions=8 tools=32 one request, reply and card
+2026-12-29T16:20:41.4329435Z PASS round=09 seconds=3.27 hostMiB=636.1 files=9 sessions=9 tools=36 one request, reply and card
+2026-12-29T16:20:44.7323121Z PASS round=10 seconds=3.30 hostMiB=660.3 files=10 sessions=10 tools=40 one request, reply and card
+2026-12-29T16:20:53.5649272Z PASS round=11 seconds=4.30 hostMiB=502.7 files=11 sessions=11 tools=44 one request, reply and card
+2026-12-29T16:20:56.8742078Z PASS round=12 seconds=3.31 hostMiB=506.9 files=12 sessions=12 tools=48 one request, reply and card
+2026-12-29T16:21:00.2324747Z PASS round=13 seconds=3.36 hostMiB=510.6 files=13 sessions=13 tools=52 one request, reply and card
+2026-12-29T16:21:04.8862923Z PASS round=14 seconds=4.65 hostMiB=526.6 files=14 sessions=14 tools=56 one request, reply and card
+2026-12-29T16:21:08.1904725Z PASS round=15 seconds=3.30 hostMiB=550.1 files=15 sessions=15 tools=60 one request, reply and card
+2026-12-29T16:21:11.2612384Z PASS round=16 seconds=3.07 hostMiB=575.5 files=16 sessions=16 tools=64 one request, reply and card
+2026-12-29T16:21:14.5994022Z PASS round=17 seconds=3.34 hostMiB=600.3 files=17 sessions=17 tools=68 one request, reply and card
+2026-12-29T16:21:17.9072367Z PASS round=18 seconds=3.31 hostMiB=626.2 files=18 sessions=18 tools=72 one request, reply and card
+2026-12-29T16:21:21.2576792Z PASS round=19 seconds=3.35 hostMiB=652.6 files=19 sessions=19 tools=76 one request, reply and card
+2026-12-29T16:21:24.6105644Z PASS round=20 seconds=3.35 hostMiB=686.4 files=20 sessions=20 tools=80 one request, reply and card
+2026-12-29T16:21:38.8395371Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 111.37s

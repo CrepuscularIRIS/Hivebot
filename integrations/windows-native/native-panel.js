@@ -207,7 +207,7 @@ function TemporaryAccess({bot, count, actions}) {
 
 // This dialog only formats a task for a practice window created separately by
 // the recipient. It never enumerates apps, enables Computer Use or sends chat.
-function PracticeGuide({name,available,viewOnly,hint,close}){
+function PracticeGuide({name,available,viewOnly,existingAccess,hint,close}){
   const [value,type]=useState('')
   const [copied,mark]=useState(null)
   const [mode,setMode]=useState(viewOnly?'inspect':'direct')
@@ -216,6 +216,9 @@ function PracticeGuide({name,available,viewOnly,hint,close}){
   const match=/^(?:Hivebot Check )?([1-9][0-9]{0,9})$/.exec(value.trim())
   const pid=match&&Number(match[1])<=4294967295?match[1]:''
   const inspect=mode==='inspect'
+  // An existing app or conversation grant can return a screenshot without
+  // asking. Never silently switch a blocked inspection to a click task.
+  const blocked=inspect&&existingAccess
   const choices=[['inspect',l('Inspect only','仅查看')]]
   if(!viewOnly){
     choices.push(['direct',l('Direct chat','私聊任务')])
@@ -227,7 +230,7 @@ function PracticeGuide({name,available,viewOnly,hint,close}){
   const target=l(
     'Use Computer Use to list windows for PID '+pid+' only. Require one exact match for "Hivebot Check '+pid+'". ',
     '只用电脑操控工具列出 PID '+pid+' 的窗口。要求恰好一个窗口的标题完全匹配「Hivebot Check '+pid+'」。')
-  const prompt=pid&&delegate+target+(inspect?l(
+  const prompt=!blocked&&pid&&delegate+target+(inspect?l(
     'Request a view of that window only. If denied or unavailable, stop. No clicks, typing, commands, retries or other windows.',
     '只申请查看该窗口。被拒绝或不可用时立即停止。不要点击、输入、执行命令、重试或访问其他窗口。'):l(
     'Keep the same window_id. Click Verify once in the background, then read the updated title and reply with its HIVE code. Stop on failure. No retries, foreground input, commands or other windows.',
@@ -257,23 +260,27 @@ function PracticeGuide({name,available,viewOnly,hint,close}){
         !available?h('p',{role:'status'},hint||l('Check the Computer Use switch and Bot permissions. Choose Background for this test.',
           '请在「操控权限」核对总开关和成员权限，练习时使用「后台操作」。')):
         h('div',null,
-          choices.length>1&&h('div',{className:'hv-practice-mode',role:'group','aria-label':l('Task format','任务格式')},
+          (choices.length>1||blocked)&&h('div',{className:'hv-practice-mode',role:'group','aria-label':l('Task format','任务格式')},
             choices.map(([id,text])=>
-              button(text,()=>{setMode(id);mark(null)},{key:id,disabled:copying,'aria-pressed':mode===id}))),
-          h('input',{className:'bt-input',value,disabled:copying,'aria-label':l('Practice window title','练习窗标题'),
+              button(text,()=>{setMode(id);mark(null)},{key:id,disabled:copying||(id==='inspect'&&existingAccess),'aria-pressed':mode===id}))),
+          h('input',{className:'bt-input',value,disabled:copying||blocked,'aria-label':l('Practice window title','练习窗标题'),
             placeholder:l('Enter Hivebot Check and its number','输入 Hivebot Check 及标题中的数字'),
             onChange:e=>{type(e.target.value);mark(null)}}),
           value&&!pid&&h('p',{role:'alert'},l('Enter the initial window title or its numeric PID.','请输入练习窗初始标题或其中的进程编号。')),
           prompt&&h('textarea',{ref:taskBox,className:'bt-input',readOnly:true,value:prompt,rows:5,'aria-label':l('Practice task','练习任务')}),
           copied===false&&h('p',{role:'alert'},l('Select and copy the task manually.','请选中上方任务并手动复制。'))),
         h('strong',null,inspect?l('3   Check the refusal','3　核对拒绝结果'):l('3   Compare the receipt','3　核对回执')),
-        h('p',null,inspect?l('Deny the request in direct chat. Check that no screenshot was returned and the window title stayed unchanged. Do not retry in this chat.',
+        !blocked&&h('p',null,inspect?l('Deny the request in direct chat. Check that no screenshot was returned and the window title stayed unchanged. Do not retry in this chat.',
           '在成员私聊中拒绝请求，确认没有返回截图且窗口标题未变。不要在该私聊重试。'):l('Check the Bot and Python app before approving this conversation. Match HIVE and six digits in the reply and title. REPEATED means failure. Clear temporary access afterwards.',
           '确认成员和 Python 应用，只选「本次会话」。回复须与标题中的 HIVE 六位回执一致，REPEATED 表示重复点击。结束后清除临时授权。'))),
-      available&&h('small',null,inspect?l('For a refusal test, deny access in direct chat.','拒绝练习时，请在成员私聊点拒绝。'):delegate?l('Paste in the group with Lead and Desktop.','请自行粘贴到 Lead 与 Desktop 所在群。'):l('Paste in the selected Bot’s chat.','请自行粘贴到成员私聊。'),
+      available&&h('small',null,
+        existingAccess&&h('span',{role:'status','data-hive-inspect-blocked':''},
+          l('Inspect only blocked. Clear temporary access and revoke always-allowed apps in this Bot’s settings first. ',
+            '仅查看练习已停用。请先清除临时授权，并在该成员设置中撤销一直允许的应用。')),
+        !blocked&&(inspect?l('For a refusal test, deny access in direct chat.','拒绝练习时，请在成员私聊点拒绝。'):delegate?l('Paste in the group with Lead and Desktop.','请自行粘贴到 Lead 与 Desktop 所在群。'):l('Paste in the selected Bot’s chat.','请自行粘贴到成员私聊。')),
         l(' Your model may receive the image.','模型可能收到窗口图像。')),
       h('div',{className:'hv-paper-actions'},button(l('Close','关闭'),close),
-        available&&button(copied===prompt?l('Copied','已复制'):l('Copy task','复制任务'),copy,{disabled:!prompt||copying,'data-primary':true}))))
+        available&&button(prompt&&copied===prompt?l('Copied','已复制'):l('Copy task','复制任务'),copy,{disabled:!prompt||copying,'data-primary':true}))))
 }
 
 export function NativePanel({ bot, roster, actions, ComputerView, useComputer }) {
@@ -311,6 +318,8 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
         error: l('Retry under Permissions. If it still fails, quit and run Hivebot-Native.cmd → D.', '请在操控权限里重试。若仍失败，退出后用 Hivebot-Native.cmd → D 自检。')
       })[provider]
   const level = bot.computer?.level ?? 'background'
+  const existingAccess = entry?.temporarySessions > 0 ||
+    [bot.computer, roster.computer?.bots?.[bot.id]].some(c=>Object.keys(c?.apps??{}).length>0)
   const labels = { off: 'Off', view: 'View only', background: 'Background', foreground: 'Foreground', full: 'Full access' }
   const body = h('div',{className:'hv-panel-scroll'},
     h('div', { className: 'hv-window-row' },
@@ -318,7 +327,7 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
       !roster.readOnly&&!waiting&&!taken&&button(l('Test guide','验证方法'),()=>showGuide(true),{'data-cu-guide':''}),
       button(l('Permissions', '操控权限'), () => settings('computer'))),
     guide&&!roster.readOnly&&!waiting&&!taken&&h(PracticeGuide,{key:['guide',bot.id,ready,level].join(':'),name:bot.name,
-      available:ready&&(level==='background'||level==='view'),viewOnly:level==='view',
+      available:ready&&(level==='background'||level==='view'),viewOnly:level==='view',existingAccess,
       hint:on&&!ready?hint:null,close:()=>showGuide(false)}),
     h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' && !taken && !waiting },
       !on ? l('Computer use is off', '电脑操控已关闭') :

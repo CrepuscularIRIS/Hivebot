@@ -350,6 +350,10 @@ class Control(Team):
         inspect=guide.get_by_role('button',name=ui('Inspect only'),exact=True)
         direct=guide.get_by_role('button',name=ui('Direct chat'),exact=True)
         group=guide.get_by_role('button',name=ui('Group delegation'),exact=True)
+        expect(inspect).to_be_disabled()
+        expect(guide.locator('[data-hive-inspect-blocked]')).to_be_visible()
+        assert state()['computerLive']['bots'][desktop]['temporarySessions']==1
+        print('PASS existing grant blocked the refusal exercise without changing access',flush=True)
         expect(direct).to_have_attribute('aria-pressed','true')
         assert 'Lead' not in request
         # Observe exactly what the button attempts to copy, without touching
@@ -357,15 +361,6 @@ class Control(Team):
         p.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
             configurable:true,value:{writeText:async value=>{window.practiceCopy=value}}})""")
         try:
-            inspect.click()
-            inspection=guide.locator('textarea').input_value()
-            assert 'Hivebot Check 31415' in inspection and 'Verify' not in inspection and 'Lead' not in inspection
-            copy.click()
-            expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
-            assert p.evaluate('window.practiceCopy')==inspection
-            direct.click()
-            expect(guide.locator('textarea')).to_have_value(request)
-            print('PASS inspect-only private practice request has no Verify step or group delegation',flush=True)
             copy.click()
             expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
             assert p.evaluate('window.practiceCopy')==request
@@ -588,6 +583,27 @@ class Control(Team):
         panel.get_by_text(ui('Stop preview'),exact=True).click()
         expect(p.locator(':fullscreen')).to_have_count(0)
         assert state()['computer']['bots'][desktop]['level']=='background'
+        # Desktop no longer holds a grant. Observer's independent session
+        # must neither block the guide nor be implicitly cleared by it.
+        panel.get_by_role('button',name=ui('Test guide')).click()
+        expect(inspect).to_be_enabled()
+        expect(guide.locator('[data-hive-inspect-blocked]')).to_have_count(0)
+        inspect.click()
+        pid.fill('Hivebot Check 31415')
+        inspection=guide.locator('textarea').input_value()
+        assert 'Hivebot Check 31415' in inspection and 'Verify' not in inspection and 'Lead' not in inspection
+        p.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
+            configurable:true,value:{writeText:async value=>{window.practiceCopy=value}}})""")
+        try:
+            copy.click()
+            expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
+            assert p.evaluate('window.practiceCopy')==inspection
+        finally:
+            p.evaluate('()=>{delete navigator.clipboard;delete window.practiceCopy}')
+        p.keyboard.press('Escape')
+        expect(guide).to_have_count(0)
+        assert scopes()==[0,1] and self.events.empty()
+        print('PASS inspect-only private practice request after revocation has no Verify step or group delegation',flush=True)
         observe('after',False)
         reapprove('clearing only Desktop temporary access')
         assert scopes()==[1,1] and self.events.empty()

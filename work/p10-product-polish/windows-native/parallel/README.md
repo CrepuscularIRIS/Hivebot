@@ -2,7 +2,9 @@
 
 2026-12-29　基于 main 的 fbceeb84d（#168）。[目标原文](../GOAL.md) · [接收方复测](../WIN11-CHECK.md) · [安装、升级与回退](../START-HERE.md)
 
-**本轮完成了哪些检查**　[测试摘录和套件摘要](tests.txt)包含 Node 79 项、Python 9 项、临时宿主插件 2 项、隔离记忆 7 项。另见 [Electron 回放](replay.txt)。每个场景使用独立数据。表内“待验”必须在对应环境补证。未用个人配置或真实模型密钥。
+**稳定性**　[连续派工](continuous.png) · [群内交付](delivery.png) · [逐轮日志](stability.txt)。9a5fa42e1 上先后运行密集派工和等待首次自动复核两种模式。每次在同一个隔离团队连续执行 20 个任务，各有 20 个独立结果，重启后再查群记忆。另有英文与中文控制回放，以及 3 次独立的私聊拒绝 → 群聊派工 → 审批 → 目标回执 → 撤权。测试脚本代按审批，Xvfb 目标自己更改标题，不能据此认定 Windows 点击成功。
+
+**本轮完成了哪些检查**　[测试摘录和套件摘要](tests.txt)包含 Node 79 项、Python 9 项、临时宿主插件 4 项、隔离记忆 7 项。另见 [Electron 回放](replay.txt)。每个场景使用独立数据。表内“待验”必须在对应环境补证。未用个人配置或真实模型密钥。
 
 | 编号 | 本轮改动和可复查结果 | 仍需核对 |
 |---|---|---|
@@ -23,6 +25,12 @@
 | P1-08 | 换包、槽位等清除旧激活意图。临时仓库中 1.0.1 [损坏回退](rollback.png)，重试安装 1.0.2，跳过 1.1.0。验证重启和卸载。 | 受信外部包。可选自动补丁仅限符合条件的停用包 |
 | P1-09 | 月历、核对原文、独立纪要、删除和重启。录音中断或撤回同意后不写入迟到转写。 | 真实会议和设备 |
 | P1-10 | 通知按实例去重，旧回调不能覆盖下一条。回放静音、键盘定位和减少动效。 | Windows 11 系统通知横幅和免打扰 |
+
+### #169 交叉复查与第二轮
+
+- [首轮 Ubuntu 失败](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52559964250/job/162624283280)在 skill-directory/verify.mjs 第 92 行复现。旧测试没有成员状态，补入空成员表。生产逻辑缺失成员状态时拒绝变更。插件目录先回滚再发布可能改变顶层插入顺序，修正版本比较后再核对内存和磁盘。见[本地复跑](recheck.txt)。
+- 在已有临时或长期授权的成员上，DS Bot 可以直接返回截图，用户没有机会拒绝。练习页会提示清除授权，保留已有决定。验证 Desktop 禁用、撤销后恢复，Observer 权限不变。
+- [测试摘录](tests.txt)和 ZIP 摘要对应第二轮构建。[第一轮 Electron 回放](replay.txt)与[稳定性记录](stability.txt)对应 9a5fa42e1 及其集成过程。最终 Windows 结果单独查 PR 的 Actions。
 
 ### 从反例到复验
 
@@ -55,6 +63,8 @@ replay() {
 }
 replay smoke --window-fixture
 replay control_smoke --live-preview
+bash work/p10-product-polish/quiet-replay/run.sh python -IB "$W/same-team.py" "$OUT/burst" "$APP" --burst
+bash work/p10-product-polish/quiet-replay/run.sh python -IB "$W/same-team.py" "$OUT/normal" "$APP"
 for name in board pages subagent notice market project patch team point point_window crew voice desk workspace; do
   replay "${name}_smoke" || break
 done

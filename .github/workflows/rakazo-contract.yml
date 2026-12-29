@@ -474,7 +474,7 @@ jobs:
       - name: Prepare the isolated desktop test
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y bubblewrap locales python3-pil python3-tk python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
+          sudo apt-get install -y bubblewrap dbus-daemon gir1.2-vte-2.91 gir1.2-webkit2-4.1 locales python3-pil python3-tk python3-gi gir1.2-gtk-3.0 adwaita-icon-theme xvfb xauth fluxbox xdotool x11-utils fonts-noto-cjk libnss3 libgbm1 libasound2t64 libgtk-3-0t64 libxss1 libnotify4 libsecret-1-0 libxtst6 libxkbcommon0
           sudo locale-gen zh_CN.UTF-8
           # screen.py uses the system interpreter, not the Playwright virtual environment.
           xvfb-run -a -s '-screen 0 960x600x24 -nolisten tcp' /usr/bin/python3 -I -c '
@@ -543,6 +543,12 @@ jobs:
               trap 'sudo apparmor_parser -R "$desk_profile"' EXIT
               probe_desk
             fi
+            # Same offline guests used by Native V, on Linux. No Windows/WSL claim.
+            python -IB integrations/windows-native/package.py --check
+            python -IB -m zipfile -e downloads/Hivebot-Windows-Native.zip "$RUNNER_TEMP/desk-kit"
+            guests="$RUNNER_TEMP/desk-kit/integrations/windows-native"
+            cp "$RUNNER_TEMP/desk-kit/integrations/rakazo/screen.py" "$guests/"
+            node "$guests/desk-probe.mjs"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/windows-local/navigation_test.py "$app" "$RUNNER_TEMP/navigation"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/deep-links/desktop.py "$app" "$RUNNER_TEMP/deep-links"
             "$RUNNER_TEMP/soak-env/bin/python" -IBu work/p10-product-polish/side-chat/desktop.py "$app" "$RUNNER_TEMP/side-chat"

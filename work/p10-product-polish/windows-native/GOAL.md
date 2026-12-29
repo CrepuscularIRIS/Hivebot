@@ -17,12 +17,12 @@
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
 | P1-01 | 每个成员有独立工作画面和浏览器 | [每成员一块离线 Linux 桌面](ISOLATED.md)，Windows 11 跨端启动待验 |
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
-| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 Linux 桌面同时复制粘贴和保存](activity/desks.txt)通过。原生 Windows 应用共用登录桌面 |
+| P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 DSH 会话同时请求、审批隔离与文件读回](ISOLATED.md#双成员审批)及[并行复制与保存](activity/desks.txt)在 Linux 通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过 |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [双平台单屏](media/README.md)和多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
-| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面通过。测试包来自临时本机仓库，外部包待验 |
+| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。测试包来自临时本机仓库，外部包待验 |
 | P1-09 | 会议日历、转写、总结与删除 | 日历、文字摘要、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |
 

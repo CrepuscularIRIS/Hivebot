@@ -19,7 +19,7 @@ sudo apt update
 sudo apt install bubblewrap xvfb xauth xdotool dbus-daemon python3-pil python3-tk python3-gi gir1.2-gtk-3.0 gir1.2-vte-2.91 gir1.2-webkit2-4.1 fonts-noto-cjk
 ```
 
-回 Windows 双击 **Hivebot-Native.cmd**，按 **V**。它通过 WSL2 启动两块临时桌面，每块输入不同的随机标记，分别复制、粘贴和保存。只有两个文件都与各自预期一致才报告 `PASS two offline desktops`。测试不读取真实团队，不需要模型。临时目录在正常结束后删除。
+回 Windows 双击 **Hivebot-Native.cmd**，按 **V**。它通过 WSL2 启动两块临时桌面，以模拟请求检查交叉审批被拒、各自审批通过。看到 `PASS independent desktop approvals` 后，每块桌面再对各自的随机标记执行复制、粘贴与保存。旧构建只测剪贴板与保存，若看到 Legacy 提示，请用 I 重新构建。只有两个文件都与各自预期一致才报告 `PASS two offline desktops`。测试不读取真实团队，不需要模型。临时目录在正常结束后删除。
 
 若 V 失败，核对发行版名、默认账号、依赖和环境是否支持 bubblewrap。企业策略禁止时保留策略，可继续使用 Windows 原生 CU。C 只验证 Windows 驱动，V 只验证来宾运行条件。两者都不代表模型已获授权。
 
@@ -41,6 +41,20 @@ sudo apt install bubblewrap xvfb xauth xdotool dbus-daemon python3-pil python3-t
 回「进入电脑 → 审批桌面请求」核对目标和操作。截图获批后会写入本次会话附件并传给模型，输入需要另外批准。每次输入后都需要重新观察。拒绝、关闭电脑操控或接管后，请核对请求失效。手动接管约 60 秒没有操作会自动交还。过期审批不会自动执行。其他成员的独立桌面互不占用。
 
 ![审批发送桌面截图](activity/desk-ask.png)
+
+### 双成员审批
+
+1. 分别为两位成员启动私有桌面，在两边的私聊各发一次上面的截图请求。在聊天、动态或电脑侧栏看「桌面审批」。每个请求有 60 秒处理时间。列表显示成员、私有或群名、截图或输入、剩余秒数。列表不读取画面和拟输入文字。
+2. 点一条查看该成员的本机快照。按 Esc 关闭会保留请求。批准截图时才重新取图交给模型。输入会单独询问，先逐字核对文字、按键或点击位置。点「拒绝」结束这一条。下一条要重新打开，不会沿用上一条决定。
+3. 在获准观察后，让两个成员分别请求在 Notes 输入不同标记。接管 A 的独立桌面，A 的待审批请求随即失效。仅批准 B 的输入，查看两边 Notes。分别手动点 Save，确认只有 B 的笔记发生相应变化。不要在演示中使用私人数据。
+
+[并行请求](activity/parallel-requests.png) · [查看输入](activity/parallel-review.png) · [回放结果](activity/parallel.txt) · [双会话脚本](../../../integrations/windows-native/desk_parallel_smoke.py)
+
+测试使用两块真实 Linux 来宾桌面和两个实际 DSH 会话，模型由回环服务按脚本答复。启动、私聊派工、查看和批准通过界面操作，故意交叉提交、接管和保存使用本机宿主接口。验证用的 V 命令单独在无模型环境运行。可在隔离构建的 Linux 测试目录复验。
+
+```bash
+bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/desk_parallel_smoke.py /tmp/desk-shots /path/to/desktop/dsbot
+```
 
 ## 4　停止、回退和限制
 

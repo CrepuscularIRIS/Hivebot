@@ -4012,3 +4012,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [证据与复现](p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。原替身和宿主一同假定存在 updatable，真实包安装后缺少更新按钮。对照内嵌管理器的 update 字段修复映射。普通包直接安装时可保留停用。旧包、目标包和状态均需匹配，手动操作与自动更新共用写锁。CU 仍由 I 维护。
 - 从 ZIP 重新构建。Linux 双 Xvfb、独立空目录、真实 DSH 与临时本机软件源。界面安装 1.0.0，损坏的 1.0.1 恢复后核对版本与停用，重试 1.0.2，跳过 1.1.0，重启与移除通过。市场技能分配、回环读取、撤权和移除通过。DS Bot 选测 1002 通过，跳过 macOS Finder 1 项。未验证外部发布包及 Windows 11 实机。
 - [上轮 Windows 全屏回放](p10-product-polish/windows-native/fullscreen/windows.txt)及四张截图归档。托管机合成预览与实际 Win32 点击回执分开记录。
+
+2026-12-28 · PR #168 · P1-01 至 P1-03 并行桌面逐条审批
+- [双成员实走](p10-product-polish/windows-native/ISOLATED.md#双成员审批)。原先需要逐一打开成员面板核对。侧栏现可看见同时到达的请求与有效时间。预览本机快照不提交授权。换会话、撤权、超时或手动接管后原请求作废。单一请求不可跨成员或跨动作复用。
+- [回放摘录](p10-product-polish/windows-native/activity/parallel.txt)。Ubuntu 临时构建，两名成员的真实 DSH 会话各自访问离线来宾，模型为回环替身。接管 Chief 未取消 Buddy 的请求，读回两份笔记只有 Buddy 收到获批文字。V 使用临时请求，验证审批隔离、剪贴板与文件，连续三遍通过。另验共享冲突与私有恢复、来电和 1002 项宿主回归。Windows 11 与 WSL2 之间的跨系统启动待验。
+- 归档 [669f652f5 托管机插件证据](p10-product-polish/windows-native/market/README.md#windows-补丁复验)。DSH 普通包更新和撤销使用本机仓库。CU 另有缺失、就绪、撤权与真实 Win32 点击记录。

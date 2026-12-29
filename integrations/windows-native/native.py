@@ -60,6 +60,10 @@ def verify_desks(app):
         raise ValueError('Desktop check timed out. Check WSL2 with wsl --list --verbose.') from None
     if result.returncode or b'PASS two offline desktops' not in result.stdout.splitlines():
         raise ValueError('Optional desktops unavailable. Check Ubuntu-24.04 on WSL2, a non-root account and guest packages (START-HERE.txt). Native CU is separate.')
+    if b'PASS independent desktop approvals' in result.stdout.splitlines():
+        print('PASS independent desktop approvals. Synthetic requests only.')
+    else:
+        print('Legacy desktop check. Use I to include per-request approval tests.')
     print('PASS two offline desktops, separate clipboard and notes readback. No model or Windows input.')
 
 

@@ -32,7 +32,7 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **在动态页看子任务**　左上角「＋」添加 DSH Agent。它派出子任务后，可从「动态」查看各自的用时和状态，点任务打开原会话。普通 Bot 的群聊派工仍按群查看。[操作与回放](work/p10-product-polish/windows-native/children/README.md)
 
-**可选的并行桌面**　原生版也可通过 WSL2 为各成员启动独立的离线 Linux 桌面，按 **V** 核对临时桌面和剪贴板。[配置与双成员演示](work/p10-product-polish/windows-native/ISOLATED.md)。普通 Windows CU 无需安装此项。
+**可选的并行桌面**　原生版也可通过 WSL2 为各成员启动独立的离线 Linux 桌面，按 **V** 检查审批隔离、剪贴板和保存。多个成员同时请求操作时，在侧栏「桌面审批」按成员逐条处理。[配置与双成员演示](work/p10-product-polish/windows-native/ISOLATED.md)。普通 Windows CU 无需安装此项。
 
 **Windows 11 WSL2 桌面试用**　[下载一键安装包](downloads/Hivebot-Windows-Local.zip?raw=1) · [图文配置教程](work/p10-product-polish/windows-local/START-HERE.md) · [验证范围](work/p10-product-polish/windows-local/TEST.md)
 

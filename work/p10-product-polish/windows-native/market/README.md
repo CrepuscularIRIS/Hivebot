@@ -65,3 +65,9 @@ python -X utf8 -IB integrations/windows-native/patch_smoke.py native-shots
 ```bash
 bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/patch_smoke.py /tmp/native-shots /path/to/desktop/dsbot
 ```
+
+### Windows 补丁复验
+
+[669f652f5 Windows Server 2025 托管记录](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52417925767/job/162146182774) · [日志摘录](patch-windows.txt) · [停用安装](windows-patch-install.png) · [失败后](windows-patch-recovered.png) · [重试成功](windows-patch-applied.png)
+
+从 90 个文件的 Native ZIP 构建，安装步骤用时 17 分 55 秒。相同的本机临时仓库、损坏补丁恢复、同系列重试、重启和移除通过。还验证了 CU 缺失时提示修复、恢复后就绪且未留授权。

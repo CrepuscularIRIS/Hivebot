@@ -44,6 +44,9 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
     if(!s||seats.get(s.botId)!==s)return false
     if(!valid(s)||now()-s.active>=600000){stop(s);return false}
     if(s.held&&now()>=s.held){s.held=0;interrupt(s)}
+    // A permission change or an abandoned chat must also withdraw the prompt,
+    // not just reject an eventual click after the model has waited a minute.
+    if(s.pending&&(now()>=s.pending.expires||!s.pending.current()))s.pending.decide(false)
     return true
   }
   const gc=setInterval(()=>{for(const s of seats.values())refresh(s)},5000)
@@ -68,6 +71,17 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
     }finally{s.reading=null;s.writing=false}
   }
   async function desktop(req){
+    if(req.op==='inbox'){
+      const requests=[]
+      for(const s of seats.values()){
+        if(!refresh(s)||!s.pending)continue
+        const {details,expires}=s.pending
+        // No pixels, text, coordinates or keystrokes in the background list.
+        requests.push({botId:s.botId,groupId:s.groupId,seat:s.id,id:details.id,op:details.op,
+          seconds:Math.ceil((expires-now())/1000)})
+      }
+      return {running:seats.size,requests}
+    }
     const {botId,op,seat,groupId=null}=req
     if(typeof botId!=='string'||!botId||groupId!==null&&(typeof groupId!=='string'||!groupId))
       return failure('invalid')
@@ -89,6 +103,12 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
     if(!live||seat!==s.id)return failure('stopped')
     if(op==='stop'){stop(s);return {}}
     if(!s.ready)return failure('busy')
+    if(op==='review'){
+      if(!s.pending||req.requestId!==s.pending.details.id)return failure('expired')
+      const result=await send(s,{op:'frame'})
+      if(!s.pending||req.requestId!==s.pending.details.id)return failure('expired')
+      return {...result,waiting:s.pending.details}
+    }
     if(op==='answer'){
       if(!s.pending||req.requestId!==s.pending.details.id)return failure('expired')
       s.pending.decide(req.approve===true)
@@ -126,11 +146,13 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
     const epoch=rt.hiveDeskEpoch(botId,reading)
     const session=exec.agent.id
     const revision=s.revision
-    const allowed=()=>{
-      const live=scope()
-      return live.botId===botId&&live.groupId===groupId&&refresh(s)&&!s.held&&revision===s.revision&&
+    const current=()=>{
+      let live
+      try{live=scope()}catch{return false}
+      return live?.botId===botId&&live.groupId===groupId&&!s.held&&revision===s.revision&&
         !exec.signal?.aborted&&epoch!=null&&rt.hiveDeskEpoch(botId,reading)===epoch
     }
+    const allowed=()=>refresh(s)&&current()
     if(!allowed())return 'Isolated desktop unavailable or under user control.'
     if(s.pending||s.acting)return 'Another action is pending.'
     const grant=rt.hiveDeskEpoch(botId,false)
@@ -146,7 +168,7 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
         s.acting=true
         resolve(ok)
       }
-      s.pending={decide,details:{id:randomUUID(),...req}}
+      s.pending={decide,current,expires:now()+60000,details:{id:randomUUID(),...req}}
       exec.signal?.addEventListener('abort',cancel,{once:true})
     })
     try{

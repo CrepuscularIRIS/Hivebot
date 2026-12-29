@@ -39,8 +39,8 @@ G 团队可在电脑 → 五模型测试查看服务目的地，确认后通过 
 只用 Windows 原生 CU 时无需 WSL。若希望成员各自使用一块屏幕，在 WSL2 的 Ubuntu-24.04 中使用普通 Linux 账户，首次按需安装依赖。
 sudo apt update
 sudo apt install bubblewrap xvfb xauth xdotool dbus-daemon python3-pil python3-tk python3-gi gir1.2-gtk-3.0 gir1.2-vte-2.91 gir1.2-webkit2-4.1 fonts-noto-cjk
-回 Windows 按 V，在两个临时桌面同时复制、粘贴并核对文件。V 不需要模型。失败时不要放宽系统策略。
-S → 电脑 → 成员 → 进入电脑 → 独立桌面。选择私聊或团队后启动。团队共用 /work，屏幕、剪贴板及浏览器各自独立。桌面内无外网。按接管操作，交还后逐次审核 hive_desktop 请求。截图获批后会发送给模型。关窗口只退出查看，停止桌面才立即结束，保存的文件保留在 Ubuntu 用户目录的 .hivebot-desks。切回 Windows 原生操控前先停止该成员的独立桌面。
+回 Windows 按 V，使用临时请求检查两个独立桌面拒绝串用审批、分别输入、复制、粘贴并核对文件。V 不需要模型。失败时不要放宽系统策略。
+S → 电脑 → 成员 → 进入电脑 → 独立桌面。选择私聊或团队后启动。团队共用 /work，屏幕、剪贴板及浏览器各自独立。桌面内无外网。按接管操作，交还后在左侧「桌面审批」逐次审核 hive_desktop 请求。可直接查看另一成员的请求，按 Esc 保留待审批。每条限时 60 秒。截图获批后会发送给模型。关窗口只退出查看，停止桌面才立即结束，保存的文件保留在 Ubuntu 用户目录的 .hivebot-desks。切回 Windows 原生操控前先停止该成员的独立桌面。
 
 插件市场与成员授权
 I 同时从 GitHub 获取固定版本的 Rakazo 市场源码并在本机构建，不需要安装 Rakazo 服务或另配密钥。

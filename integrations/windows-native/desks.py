@@ -82,7 +82,17 @@ import { agentScope, pageSpec }"""),
 
 def frontend(client,change):
     shutil.copyfile(HERE/'desk-ui.js',client/'desk-ui.js')
-    change(client/'team-core/actions.js',("    pages: req =>", """    desktopSeat: req => call('hive-seat',req),
+    change(client/'sidebar.js',
+           ("import { LocalDesk, useShelf }","import { DeskInbox } from './desk-ui.js'\nimport { LocalDesk, useShelf }"),
+           ("    wideContent && roster.readOnly ? h('div', { className: 'bt-hint bt-read-only'",
+            """    globalThis.dsBotApp && roster.ready && !roster.readOnly && actions.desktopSeat
+      ? h(DeskInbox, {roster, actions, compact:!wideContent}) : null,
+    wideContent && roster.readOnly ? h('div', { className: 'bt-hint bt-read-only'"""))
+    change(client/'team-core/actions.js',("    pages: req =>", """    desktopSeat: async req => {
+      const result=await call('hive-seat',req)
+      if(['start','stop','take','answer'].includes(req.op))window.dispatchEvent(new Event('hive-desks-changed'))
+      return result
+    },
     pages: req =>"""))
     change(client/'native-panel.js',
            ('import { WorkingFolders }',"""import {DeskButton} from './desk-ui.js'

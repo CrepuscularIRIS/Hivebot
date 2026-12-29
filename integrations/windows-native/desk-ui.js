@@ -1,4 +1,5 @@
 import {createElement as h,useEffect,useRef,useState} from 'react'
+import {BotAvatar} from './mark.js'
 import {SelectMenu} from './ui/controls.js'
 import {Dialog} from './ui/dialog.js'
 import {language} from './i18n.js'
@@ -7,6 +8,18 @@ const l=(en,zh)=>language().startsWith('zh')?zh:en
 const button=(label,fn,disabled=false,primary=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm',
   onClick:fn,disabled,'data-primary':primary||undefined},label)
 const row=(...items)=>h('div',{className:'hv-seat-row'},...items)
+function inputSummary(req){
+  const point=p=>'('+p.x+', '+p.y+')'
+  switch(req.op){
+    case 'text':return l('Type ','输入 ')+JSON.stringify(req.text)
+    case 'key':return l('Press ','按键 ')+req.key
+    case 'click':return (req.right?l('Right button','右键'):l('Left button','左键'))+
+      (req.double?l(' · Double click ',' · 双击 '):l(' · Click ',' · 单击 '))+point(req)
+    case 'drag':return l('Drag ','拖动 ')+point(req)+' → '+point(req.end)
+    case 'scroll':return (req.down?l('Scroll down ','向下滚动 '):l('Scroll up ','向上滚动 '))+point(req)
+    default:return JSON.stringify({...req,id:undefined})
+  }
+}
 const message=code=>({
   stopped:l('The desktop stopped.','桌面已停止。'),
   expired:l('Control or approval expired. Check the screen.','接管或审批已到期，请核对画面。'),
@@ -103,10 +116,10 @@ export function DeskButton({bot,roster,actions}){
               button(l('Stop now','确认停止'),()=>{confirm(false);edit('');send('stop')},busy)),
             info.png?h('img',{className:'hv-seat-view',alt:l('Live desktop','实时桌面'),src:'data:image/png;base64,'+info.png,
               draggable:false,'data-held':info.held,onClick:click}):h('p',null,l('Connecting…','连接中…')),
-            ask&&!info.held&&h('section',{className:'hv-seat-ask'},
+            ask&&!info.held&&h('section',{className:'hv-seat-ask',key:ask.id},
               h('strong',null,bot.name+' · '+(ask.op==='frame'?l('Send a screenshot to the model?','发送桌面截图给模型？'):
                 l('Allow this input?','允许这次输入？'))),
-              ask.op!=='frame'&&h('code',null,JSON.stringify({...ask,id:undefined})),
+              ask.op!=='frame'&&h('code',null,inputSummary(ask)),
               row(button(l('Deny','拒绝'),()=>send('answer',{requestId:ask.id,approve:false}),busy),
                 button(l('Allow once','仅此一次'),()=>send('answer',{requestId:ask.id,approve:true}),busy,true))),
             info.held?row(h('input',{className:'bt-input',value:text,maxLength:512,'aria-label':l('Desktop text','桌面文字'),
@@ -115,4 +128,98 @@ export function DeskButton({bot,roster,actions}){
               h('small',null,l('Only hive_desktop can request actions here. Approve each request separately. Idle desktops stop after 10 min.',
                 '请让成员调用 hive_desktop，逐次审批截图或输入。后台闲置 10 分钟后自动停止。'))),
         error&&h('p',{role:'alert'},error))))
+}
+
+// Keep pending work visible while another conversation is active. Idle windows
+// wake on launch/focus; the list never asks a guest for pixels or input text.
+export function DeskInbox({actions,roster,compact}){
+  const [requests,list]=useState([])
+  const [selection,select]=useState(null)
+  const api=useRef(actions)
+  api.current=actions
+  useEffect(()=>{
+    let timer,serial=0
+    async function poll(){
+      clearTimeout(timer)
+      const id=++serial
+      if(document.hidden){list([]);select(null);return}
+      try{
+        const result=await api.current.desktopSeat({op:'inbox'})
+        if(id!==serial)return
+        const rows=result.requests??[]
+        list(rows)
+        select(old=>rows.some(r=>r.id===old)?old:null)
+        if(result.running)timer=setTimeout(poll,rows.length?1000:1800)
+      }catch{
+        if(id!==serial)return
+        list([]);select(null)
+        timer=setTimeout(poll,10000)
+      }
+    }
+    const events=['hive-desks-changed','focus']
+    events.forEach(event=>window.addEventListener(event,poll))
+    document.addEventListener('visibilitychange',poll)
+    void poll()
+    return ()=>{
+      serial++;clearTimeout(timer)
+      events.forEach(event=>window.removeEventListener(event,poll))
+      document.removeEventListener('visibilitychange',poll)
+    }
+  },[])
+  const rows=requests.filter(r=>roster.byId[r.botId]&&(!r.groupId||roster.roomsById?.[r.groupId]))
+  const selected=rows.find(r=>r.id===selection)
+  if(!rows.length)return null
+  const scope=r=>r.groupId?roster.roomsById[r.groupId].name:l('Private','私有')
+  return h('section',{className:'hv-desk-inbox','data-compact':compact, 'aria-label':l('Desktop requests','桌面审批')},
+    !compact&&h('strong',null,l('Desktop requests','桌面审批'),' · ',rows.length),
+    rows.map(r=>{
+      const bot=roster.byId[r.botId]
+      const caption=scope(r)+' · '+(r.op==='frame'?l('Screenshot','截图'):l('Input','输入'))
+      return h('button',{type:'button',key:r.id,'data-desk-review':r.botId,title:bot.name+' · '+caption,
+        'aria-label':bot.name+' · '+caption,onClick:()=>select(r.id)},
+        h(BotAvatar,{bot,size:28,badge:false,gaze:true}),
+        !compact&&h('span',null,h('b',null,bot.name),h('small',null,caption)),
+        h('small',null,r.seconds,l('s',' 秒')))
+    }),
+    selected&&h(DeskReview,{key:selected.id,request:selected,bot:roster.byId[selected.botId],
+      scope:scope(selected),actions,close:()=>select(null)}))
+}
+
+function DeskReview({request,bot,scope,actions,close}){
+  const [snapshot,set]=useState(null)
+  const [busy,pending]=useState(false)
+  const [error,warn]=useState('')
+  const id={botId:bot.id,seat:request.seat,requestId:request.id}
+  useEffect(()=>{
+    let cancelled=false
+    actions.desktopSeat({...id,op:'review'}).then(result=>{
+      if(cancelled)return
+      if(result.waiting?.id!==id.requestId||!result.png)warn(message(result.error))
+      else set(result)
+    }).catch(()=>{if(!cancelled)warn(message())})
+    return ()=>{cancelled=true}
+  },[request.id])
+  async function answer(approve){
+    pending(true)
+    try{
+      const result=await actions.desktopSeat({...id,op:'answer',approve})
+      if(result.error)warn(message(result.error))
+      else close()
+    }catch{warn(message())}
+    finally{pending(false)}
+  }
+  const frame=request.op==='frame'
+  return h(Dialog,{variant:'modal',portal:true,focusTrap:true,onClose:close,
+    title:bot.name+' · '+l('Isolated desktop','独立桌面'),width:'min(860px,95vw)'},
+    h('section',{className:'hv-seat hv-review-sheet'},
+      row(h('strong',null,scope),h('small',null,l('Expires in ','剩余 '),request.seconds,l('s',' 秒'))),
+      snapshot&&h('img',{className:'hv-seat-view',alt:l('Desktop snapshot','桌面快照'),
+        src:'data:image/png;base64,'+snapshot.png,draggable:false}),
+      error&&h('p',{role:'alert'},error),
+      h('section',{className:'hv-seat-ask'},
+        h('strong',null,frame?l('Send a new screenshot to the model?','发送新截图给模型？'):l('Allow this input?','允许这次输入？')),
+        !frame&&snapshot&&h('code',null,inputSummary(snapshot.waiting)),
+        h('small',null,l('This preview is local. Closing leaves the request pending.','当前快照仅本机可见。关闭窗口会保留待审批请求。')),
+        row(button(l('Deny','拒绝'),()=>answer(false),busy),
+          button(l('Allow once','仅此一次'),()=>answer(true),busy||!snapshot||!!error,true)))))
 }

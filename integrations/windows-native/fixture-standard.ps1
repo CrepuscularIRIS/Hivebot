@@ -1,6 +1,6 @@
 # Lower the disposable test process before creating any child window. Never
 # change desktop policy, app code, the CUA driver, or any other process.
-param([switch]$Replay, [switch]$GroupReplay)
+param([switch]$Replay, [switch]$GroupReplay, [switch]$ChineseReplay)
 $ErrorActionPreference = 'Stop'
 if ($env:GITHUB_ACTIONS -ne 'true' -or $env:HIVE_TEST_ENVIRONMENT -ne 'github-hosted') { throw 'Hosted test only' }
 $groups = whoami.exe /groups /fo csv /nh
@@ -40,6 +40,11 @@ if (-not ((whoami.exe /groups /fo csv /nh) -match 'S-1-16-8192\b')) { throw 'Exp
 if ($GroupReplay) {
     [Console]::Error.WriteLine('PASS group replay at Medium before spawning app and fixture')
     & python -X utf8 -IB "$PSScriptRoot\crew_smoke.py" native-shots
+    exit $LASTEXITCODE
+}
+if ($ChineseReplay) {
+    [Console]::Error.WriteLine('PASS Chinese replay at Medium before spawning app and fixture')
+    & python -X utf8 -IB "$PSScriptRoot\control_smoke.py" native-shots/zh --zh
     exit $LASTEXITCODE
 }
 if ($Replay) {

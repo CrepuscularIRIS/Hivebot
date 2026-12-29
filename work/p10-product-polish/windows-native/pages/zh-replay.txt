@@ -1,0 +1,14 @@
+Linux x64 | Electron 44.7.0 | DS Bot 0.4.15, DSH 0.2.2-rc.5 | disposable profile
+Before changing pages-ui-native.js, same Chinese locale, expected 文档 and 会议
+Library labels ['Pages', 'Meetings']
+AssertionError: Locator expected to have text '['文档', '会议']'
+
+After changing pages-ui-native.js, pages_smoke.py, English to Chinese reload with the same team.
+PASS native kit 90 files SHA256 17ce336884f50cd8a3f2e75eb76b0777392f26e0e0e0b2c56aa139b0657b5671
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision
+Library labels ['文档', '会议']
+PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off

@@ -2,6 +2,8 @@
 
 ## 2026-12-28 · Windows Native 预览 · PR #168
 
+- [文档与会议](work/p10-product-polish/windows-native/pages/zh-replay.txt)。修复中文界面仍显示 Pages 和 Meetings 的问题，对话框也按当前语言标注。
+- [中文电脑操控](work/p10-product-polish/windows-native/fullscreen/README.md#中文接管回放)。校正权限名称与成员入口，增加独立中文回归。
 - [随时结束预览](work/p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。开始采集就显示结束按钮，首帧加载、查看历史和全屏接管时均可停止。停止预览保留任务与审批状态。
 - [小窗口接管](work/p10-product-polish/windows-native/fullscreen/README.md#小窗口接管)。修复成员电脑在打开预览或显示较长操作记录时，停止、接管和交还按钮被挤出可视范围的问题。
 - [成员电脑临时授权](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)显示已允许的会话数，可在侧栏或全屏清除。启动独立桌面时也会清理该成员旧的 Windows 临时授权，长期权限仍需另行撤销。

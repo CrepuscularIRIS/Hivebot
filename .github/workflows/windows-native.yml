@@ -101,6 +101,11 @@ jobs:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
         if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
         run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -Replay
+      - name: Replay the Chinese Computer Use walkthrough in a separate profile
+        env:
+          HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' && runner.environment == 'github-hosted' }}
+        run: powershell.exe -NoProfile -NonInteractive -File integrations/windows-native/fixture-standard.ps1 -ChineseReplay
       - name: Route Pstack group work to Desktop through a conversation approval and verify a Win32 click
         env:
           HIVE_TEST_ENVIRONMENT: ${{ runner.environment }}
@@ -149,5 +154,5 @@ jobs:
         if: always()
         with:
           name: windows-native
-          path: native-shots/*.png
+          path: native-shots/**/*.png
           retention-days: 14

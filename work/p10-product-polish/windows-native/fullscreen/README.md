@@ -7,6 +7,22 @@
 1. 关闭电脑操控。进入成员电脑，取消一次选窗，再选一个自建的红色窗口，双击进入[全屏](window-expanded.png)。目标变蓝时预览必须同步变蓝。按 Esc，预览保留。再次全屏，点「结束预览」，原视频轨道必须变为 ended。
 2. 在隔离测试团队启用原生 CU。检查[应用审批卡](denial.png)上的成员名、应用名和选项。选择「本次会话」并确认无永久授权。打开预览，测试[接管](preview-taken.png)、[交还](preview-returned.png)和[群内待审批](preview-pending.png)。跳转群聊后原视频轨道应结束，原问题仍待本人确认。查看或退出预览本身不会同意应用访问。
 
+## 中文接管回放
+
+[设置](zh-permissions.png) · [应用审批](zh-denial.png) · [等待首帧](zh-starting.png) · [正常预览](zh-live.png) · [接管后](zh-blue.png) · [隔离实测](zh-linux.txt)
+
+| 在哪里看 | 应有的内容 |
+|---|---|
+| 设置 → 工具 → 电脑操控 | 「允许 Bot 使用电脑」默认关闭。仅在空白测试桌面开启，测试成员选「后台操作」。 |
+| 电脑 → 选择成员 → 进入电脑 | 状态为「就绪 · 后台操作」。临时授权数按会话计算。 |
+| 访问应用前 | 核对成员和应用，选择「拒绝」或「本次会话」。勿点「一直允许」「完全权限」。 |
+| 自己接管 | 点「我来操作」后状态为「你在操作」。本机预览持续，Bot 不能读取目标。 |
+| 结束 | 「交还」恢复原权限。「清除」撤销成员临时允许。最后关总开关。 |
+
+Linux 在下方 control_smoke.py 命令末尾追加 `--zh`。Windows 托管机另启 `-ChineseReplay`。仅测试团队设置简体中文并重新加载界面。两种语言各用一个空白配置。测试不点击长期授权和完全权限。
+
+同一轮还查到[文档和会议入口固定为英文](../pages/zh-before.png)。用下方隔离方式运行 pages_smoke.py，不加其他选项，先在英文界面保存，再切换到中文。复验[会话文档第 3 版](../pages/zh-page.png)与[会议摘录](../pages/zh-meeting.png)，对照[回放日志](../pages/zh-replay.txt)。日期输入控件沿用操作系统格式，会议按本地时间核对。
+
 ## 随时结束预览
 
 [旧版 Windows 截图](windows-compact-live.png) · [Linux 复现](dock-before.png) · [修复后](dock-live.png) · [历史末尾](dock-handoff.png) · [接管后画面变化](dock-blue.png) · [全屏](dock-full.png) · [Linux 日志](dock-linux.txt)
@@ -41,7 +57,7 @@
 
 ## 为什么需要改文案
 
-在同一会话内授权、接管、交还后，第二次读取同一应用没有出现新的审批卡。核对 [DS Bot 0.4.15 的原生授权逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js) 和 [上游的会话持续性测试](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/test/computer.test.js)，确认 once 按成员、会话和应用记忆。中文旧标签「仅本次」容易被理解为只允许下一次点击。Windows 原生版将此选项显示为「本次会话」，用主按钮突出它。始终允许、完全访问仍需用户显式选择。
+在同一会话内授权、接管、交还后，第二次读取同一应用没有出现新的审批卡。核对 [DS Bot 0.4.15 的原生授权逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js) 和 [上游的会话持续性测试](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/test/computer.test.js)，确认 once 按成员、会话和应用记忆。中文旧标签「仅本次」容易被理解为只允许下一次点击。Windows 原生版将此选项显示为「本次会话」，用主按钮突出它。「一直允许」「完全权限」仍需用户显式选择。
 
 | 操作 | 自动核对 |
 |---|---|

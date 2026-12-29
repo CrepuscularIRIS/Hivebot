@@ -1,0 +1,86 @@
+Linux x64 | DS Bot 0.4.15, DSH 0.2.2-rc.5, Electron 44.7.0 | temporary profiles, no Windows hardware
+Native Python, JS and selected host tests before changing the Pages renderer
+PASS native kit 90 files SHA256 813ce4731c4613e3bc567dbfb0fff4bdad7be89c3b6544eedaf27a5951e9693e
+Ran 8 tests in 0.024s
+OK
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+ℹ skipped 0
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.318935ms) # SKIP
+ℹ tests 1003
+ℹ pass 1002
+ℹ fail 0
+ℹ skipped 1
+
+Final ZIP renderer with the same host. Linux private Xvfb pair and Tk fixture. Scripted model, real DSH.
+PASS native kit 90 files SHA256 17ce336884f50cd8a3f2e75eb76b0777392f26e0e0e0b2c56aa139b0657b5671
+control_smoke.py --zh --live-preview --guest-switch
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Chinese navigation in the isolated member replay
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview {'size': [1024, 540], 'hits': [{'top': 427, 'bottom': 455, 'reachable': True}, {'top': 427, 'bottom': 455, 'reachable': True}]}
+PASS control buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS control buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS control buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff {'size': [1320, 860], 'hits': [{'top': 816, 'bottom': 844, 'reachable': True}, {'top': 816, 'bottom': 844, 'reachable': True}]}
+PASS preview buttons reachable without scrolling handoff {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after isolated guest start and stop
+PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval {'size': [1320, 839], 'hits': [{'top': 799, 'bottom': 827, 'reachable': True}, {'top': 799, 'bottom': 827, 'reachable': True}]}
+PASS preview buttons reachable without scrolling pending approval {'size': [1320, 839], 'hits': [{'top': 726, 'bottom': 754, 'reachable': True}, {'top': 726, 'bottom': 754, 'reachable': True}]}
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+control_smoke.py --live-preview
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant {'size': [1024, 720], 'hits': [{'top': 680, 'bottom': 708, 'reachable': True}, {'top': 680, 'bottom': 708, 'reachable': True}]}
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview {'size': [1024, 540], 'hits': [{'top': 427, 'bottom': 455, 'reachable': True}, {'top': 427, 'bottom': 455, 'reachable': True}]}
+PASS control buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling short preview {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS control buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling end of history {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS control buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 560, 'bottom': 588, 'reachable': True}, {'top': 560, 'bottom': 588, 'reachable': True}]}
+PASS preview buttons reachable without scrolling short handoff {'size': [1024, 600], 'hits': [{'top': 487, 'bottom': 515, 'reachable': True}, {'top': 487, 'bottom': 515, 'reachable': True}]}
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff {'size': [1320, 860], 'hits': [{'top': 816, 'bottom': 844, 'reachable': True}, {'top': 816, 'bottom': 844, 'reachable': True}]}
+PASS preview buttons reachable without scrolling handoff {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval {'size': [1320, 839], 'hits': [{'top': 799, 'bottom': 827, 'reachable': True}, {'top': 799, 'bottom': 827, 'reachable': True}]}
+PASS preview buttons reachable without scrolling pending approval {'size': [1320, 839], 'hits': [{'top': 726, 'bottom': 754, 'reachable': True}, {'top': 726, 'bottom': 754, 'reachable': True}]}
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation

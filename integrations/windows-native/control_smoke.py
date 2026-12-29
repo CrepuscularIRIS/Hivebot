@@ -13,6 +13,36 @@ from playwright.sync_api import expect
 sys.path.insert(0,str(Path(__file__).parent))
 from team_smoke import Team, execute, api
 
+# Match the actual labels in both shipping walkthroughs. Do not silently
+# fall back to English if the Chinese dictionary fails to load.
+ZH={
+    'Off':'关',
+    'Ready':'就绪',
+    'Let Bots use the computer':'允许 Bot 使用电脑',
+    'Deny':'拒绝',
+    'Message Desktop':'给 Desktop 发消息',
+    'This conversation':'本次会话',
+    'Always':'一直允许',
+    'Full access':'完全权限',
+    '1 conversation':'1 个会话',
+    'Full screen':'全屏',
+    'Exit full screen':'退出全屏',
+    'Stop preview':'结束预览',
+    'Take over the computer':'我来操作',
+    'Hand back':'交还',
+    'You have the computer':'你在操作',
+    'Stop Bot tasks':'停止成员任务',
+    'Computer access off for this Bot':'此成员的电脑访问已关闭',
+    'Permissions':'操控权限',
+    'temporary Windows app access':'Windows 应用的临时授权',
+    'Start desktop':'启动桌面',
+    'Stop desktop':'停止桌面',
+    'Stop now':'确认停止',
+}
+
+def ui(label):
+    return ZH[label] if '--zh' in sys.argv else label
+
 def check_pair(buttons,name,stage):
     # Playwright click() scrolls the button into view. Test actual reachability
     # first, including clipping by the drawer and overlap with a video layer.
@@ -30,8 +60,8 @@ def check_pair(buttons,name,stage):
 
 def check_preview(panel,stage):
     expect(panel.locator('.hv-window')).to_have_attribute('data-view','live')
-    buttons=panel.get_by_text('Stop preview',exact=True)
-    for label in ['Full screen','Exit full screen']:
+    buttons=panel.get_by_text(ui('Stop preview'),exact=True)
+    for label in [ui('Full screen'),ui('Exit full screen')]:
         buttons=buttons.or_(panel.get_by_text(label,exact=True))
     check_pair(buttons,'preview',stage)
 
@@ -156,6 +186,13 @@ class Control(Team):
         return name,dict(self.target,x=152,y=95,delivery_mode='background')
 
     def exercise(self,p,cdp,output):
+        if '--zh' in sys.argv:
+            # DS Bot's language preference, only in the disposable profile.
+            p.evaluate("localStorage.setItem('ds-bot:language','zh')")
+            p.reload()
+            expect(p.locator('html')).to_have_attribute('lang','zh')
+            expect(p.locator('.hv-tabs[data-placement=sidebar]')).to_contain_text('聊天动态电脑')
+            print('PASS Chinese navigation in the isolated member replay',flush=True)
         def state():return api(p,'state',since=0)
         lead=state()['bots'][0]['id']
         api(p,'update-bot',id=lead,model='litellm/ui-replay')
@@ -164,11 +201,14 @@ class Control(Team):
         p.wait_for_timeout(1000)
         desktop=next(b['id'] for b in state()['bots'] if b['name']=='Desktop')
         btn=p.locator('.hv-computer')
-        expect(btn).to_contain_text('Off')
+        expect(btn).to_contain_text(ui('Off'))
         btn.click()
-        toggle=p.get_by_label('Let Bots use the computer',exact=True).first
+        toggle=p.get_by_label(ui('Let Bots use the computer'),exact=True).first
+        expect(toggle).not_to_be_checked()
+        p.wait_for_timeout(600)
+        p.screenshot(path=output/'permissions.png')
         toggle.click()
-        expect(btn).to_contain_text('Ready', timeout=18000)
+        expect(btn).to_contain_text(ui('Ready'), timeout=18000)
         assert state()['computer']['provider']['name']=='cua-driver-native'
         p.keyboard.press('Escape')
         p.wait_for_timeout(500)
@@ -197,8 +237,9 @@ class Control(Team):
             assert stage in self.suppressed and before==self.seen_images
             print('PASS no window access during '+stage,flush=True)
         send('Inspect the fixture for a denial.')
-        deny=p.get_by_text('Deny',exact=True).first
+        deny=p.get_by_text(ui('Deny'),exact=True).first
         expect(deny).to_be_visible(timeout=18000)
+        expect(p.get_by_role('button',name=ui('Full access'),exact=True)).to_be_visible()
         p.screenshot(path=output/'denial.png')
         deny.click()
         wait()
@@ -207,14 +248,14 @@ class Control(Team):
         # Deny is conversation-scoped. Keep Chief denied and use the separate
         # Desktop member, still at the default background level, for approval.
         p.locator('.bt-row').filter(has_text='Desktop').first.click()
-        expect(p.locator('.dsb-composer textarea')).to_have_attribute('placeholder','Message Desktop')
+        expect(p.locator('.dsb-composer textarea')).to_have_attribute('placeholder',ui('Message Desktop'))
         assert state()['computer']['bots'][desktop]['level']=='background'
         do_click=sys.platform=='win32' or '--x11-delivery' in sys.argv
         send('Inspect the authorized fixture.',*(['click'] if do_click else []))
-        once=p.get_by_text('This conversation',exact=True).first
+        once=p.get_by_text(ui('This conversation'),exact=True).first
         expect(once).to_be_visible(timeout=18000)
         assert 'bt-q-submit' in once.get_attribute('class').split()
-        assert 'bt-q-btn' in p.get_by_text('Always',exact=True).first.get_attribute('class').split()
+        assert 'bt-q-btn' in p.get_by_text(ui('Always'),exact=True).first.get_attribute('class').split()
         once.click()
         wait()
         assert self.seen_images
@@ -232,7 +273,7 @@ class Control(Team):
         expect(panel).to_have_attribute('data-hive-panel',desktop)
         temporary=panel.locator('[data-hive-clear-access]')
         expect(temporary).to_have_attribute('data-hive-clear-access',desktop)
-        expect(panel.locator('.hv-session-access')).to_contain_text('1 conversation')
+        expect(panel.locator('.hv-session-access')).to_contain_text(ui('1 conversation'))
         viewport=p.context.new_cdp_session(p)
         def resize(height):
             viewport.send('Emulation.setDeviceMetricsOverride',dict(width=1024,height=height,deviceScaleFactor=1,mobile=False))
@@ -241,6 +282,10 @@ class Control(Team):
         p.wait_for_timeout(350)
         p.screenshot(path=output/'access-member.png')
         check_controls(panel,'temporary grant')
+        if '--zh' in sys.argv:
+            expect(panel.locator('span.hv-provider')).to_have_text('就绪 · 后台操作')
+            expect(temporary).to_have_text('清除')
+            print('PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除',flush=True)
         live_preview=sys.platform=='win32' or (sys.platform=='linux' and '--live-preview' in sys.argv)
         if not live_preview:inject_preview(p)
         window=panel.locator('.hv-window')
@@ -269,8 +314,8 @@ class Control(Team):
               const rgb=ctx.getImageData(0,0,1,1).data
               return rgb[channel]>200 && rgb[2-channel]<50
             }""",arg=channel,timeout=6000)
-        expand=panel.get_by_text('Full screen',exact=True)
-        collapse=panel.get_by_text('Exit full screen',exact=True)
+        expand=panel.get_by_text(ui('Full screen'),exact=True)
+        collapse=panel.get_by_text(ui('Exit full screen'),exact=True)
         # Hold playback, not capture. Releasing a late play() must never
         # reactivate an ended preview or disturb the next stream.
         video=window.locator('video')
@@ -278,8 +323,10 @@ class Control(Team):
         choose()
         expect(window).to_have_attribute('data-view','starting')
         expect(expand).to_be_disabled()
+        expect(panel.get_by_text(ui('Stop preview'),exact=True)).to_be_enabled()
+        p.screenshot(path=output/'preview-starting.png')
         assert video.evaluate("v=>(window.stalled=v.srcObject.getVideoTracks()[0]).readyState==='live'")
-        panel.get_by_text('Stop preview',exact=True).click()
+        panel.get_by_text(ui('Stop preview'),exact=True).click()
         expect(window).to_have_attribute('data-view','idle')
         assert video.evaluate("v=>{delete v.play;return !v.srcObject && stalled.readyState==='ended'}")
         preview()
@@ -302,8 +349,8 @@ class Control(Team):
         assert drawer.evaluate('node=>{node.scrollTop=node.scrollHeight;return node.scrollTop>0}')
         p.wait_for_timeout(300)
         check_controls(panel,'end of history')
-        panel.get_by_text('Take over the computer',exact=True).click()
-        handback=panel.get_by_text('Hand back',exact=True)
+        panel.get_by_text(ui('Take over the computer'),exact=True).click()
+        handback=panel.get_by_text(ui('Hand back'),exact=True)
         expect(handback).to_be_visible()
         check_controls(panel,'short handoff')
         assert drawer.evaluate('node=>node.scrollTop>0') and p.evaluate("feedTrack.readyState==='live'")
@@ -320,7 +367,7 @@ class Control(Team):
             p.screenshot(path=output/'compact-blue.png')
             print('PASS actual target changed red to blue on same track during manual takeover',flush=True)
         handback.click()
-        expect(panel.get_by_text('Take over the computer',exact=True)).to_be_visible()
+        expect(panel.get_by_text(ui('Take over the computer'),exact=True)).to_be_visible()
         drawer.evaluate('node=>node.scrollTop=0')
         viewport.send('Emulation.clearDeviceMetricsOverride')
         p.wait_for_timeout(450)
@@ -330,15 +377,15 @@ class Control(Team):
         expect(panel.locator('.bt-cview-shot')).not_to_be_visible()
         expect(panel.locator('.bt-cview-actions')).to_have_count(1)
         assert p.evaluate("feedTrack.readyState==='live'")
-        stop_bot=panel.get_by_text('Stop Bot tasks',exact=True)
+        stop_bot=panel.get_by_text(ui('Stop Bot tasks'),exact=True)
         expect(stop_bot).to_have_attribute('data-hive-stop-bot',desktop)
-        take=panel.get_by_text('Take over the computer',exact=True)
+        take=panel.get_by_text(ui('Take over the computer'),exact=True)
         take.click()
-        back=panel.get_by_text('Hand back',exact=True)
+        back=panel.get_by_text(ui('Hand back'),exact=True)
         expect(back).to_be_visible()
         check_controls(panel,'handoff')
         expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','false')
-        expect(panel.locator('span.hv-provider')).to_have_text('You have the computer')
+        expect(panel.locator('span.hv-provider')).to_have_text(ui('You have the computer'))
         assert panel.evaluate('n=>document.fullscreenElement===n')
         p.wait_for_timeout(360)
         assert panel.evaluate('n=>n.scrollHeight<=n.clientHeight+2'),panel.evaluate('n=>[n.scrollHeight,n.clientHeight]')
@@ -357,7 +404,7 @@ class Control(Team):
         assert panel.evaluate('n=>document.fullscreenElement===n')
         check_preview(panel,'handed back')
         p.screenshot(path=output/'preview-returned.png')
-        panel.get_by_text('Stop preview',exact=True).click()
+        panel.get_by_text(ui('Stop preview'),exact=True).click()
         expect(window).to_have_attribute('data-view','idle')
         expect(window.locator('[data-hive-preview]')).to_be_visible()
         expect(p.locator(':fullscreen')).to_have_count(0)
@@ -413,7 +460,7 @@ class Control(Team):
         expect(temporary).to_have_count(0)
         assert scopes()==[0,1]
         assert p.evaluate("feedTrack.readyState==='live' && !!document.fullscreenElement")
-        panel.get_by_text('Stop preview',exact=True).click()
+        panel.get_by_text(ui('Stop preview'),exact=True).click()
         expect(p.locator(':fullscreen')).to_have_count(0)
         assert state()['computer']['bots'][desktop]['level']=='background'
         observe('after',False)
@@ -423,27 +470,27 @@ class Control(Team):
         if sys.platform=='linux' and '--guest-switch' in sys.argv:
             panel.locator('.hv-seat-entry button').click()
             guest=p.locator('.hv-seat')
-            expect(guest).to_contain_text('temporary Windows app access')
-            guest.get_by_role('button',name='Start desktop').click()
+            expect(guest).to_contain_text(ui('temporary Windows app access'))
+            guest.get_by_role('button',name=ui('Start desktop')).click()
             expect(guest.locator('.hv-seat-view')).to_be_visible(timeout=28000)
             assert scopes()==[0,1]
-            guest.get_by_role('button',name='Stop desktop').click()
-            guest.get_by_role('button',name='Stop now').click()
-            expect(guest).to_contain_text('Start desktop')
+            guest.get_by_role('button',name=ui('Stop desktop')).click()
+            guest.get_by_role('button',name=ui('Stop now')).click()
+            expect(guest).to_contain_text(ui('Start desktop'))
             p.keyboard.press('Escape')
             expect(guest).to_have_count(0)
             assert scopes()==[0,1]
             reapprove('isolated guest start and stop')
             print('PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant',flush=True)
         api(p,'computer-set-level',botId=desktop,level='off')
-        expect(panel.locator('span.hv-provider')).to_have_text('Computer access off for this Bot')
+        expect(panel.locator('span.hv-provider')).to_have_text(ui('Computer access off for this Bot'))
         api(p,'computer-set-level',botId=desktop,level='background')
         expect(panel.locator('span.hv-provider')).to_have_attribute('data-ready','true')
         reapprove('member off and on')
         api(p,'computer-set-enabled',enabled=False)
-        expect(btn).to_contain_text('Off')
+        expect(btn).to_contain_text(ui('Off'))
         api(p,'computer-set-enabled',enabled=True)
-        expect(btn).to_contain_text('Ready',timeout=18000)
+        expect(btn).to_contain_text(ui('Ready'),timeout=18000)
         reapprove('global off and on')
 
         def stopped(response):
@@ -467,12 +514,12 @@ class Control(Team):
         assert p.evaluate("feedTrack.readyState==='live' && !!document.fullscreenElement")
         assert before==self.seen_images and self.events.empty()
         print('PASS stop selected Bot cancelled pending approval, no image or click, preview retained',flush=True)
-        panel.get_by_text('Permissions',exact=True).click()
+        panel.get_by_text(ui('Permissions'),exact=True).click()
         expect(p.locator(':fullscreen')).to_have_count(0)
         assert p.evaluate("feedTrack.readyState==='ended'")
         print('PASS opening Permissions from full screen released the stream',flush=True)
         toggle.click()
-        expect(btn).to_contain_text('Off')
+        expect(btn).to_contain_text(ui('Off'))
         assert not state()['computer']['enabled']
         p.keyboard.press('Escape')
         blocked('global revocation')

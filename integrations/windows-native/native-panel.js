@@ -190,7 +190,7 @@ function TemporaryAccess({bot, count, actions}) {
       button(l('Clear','清除'),clear,{disabled:busy,'data-hive-clear-access':bot.id,
         'aria-label':l('Clear temporary access for ','清除此成员的临时授权 · ')+bot.name})),
     h('small',null,l('Clearing cancels this Bot’s current computer actions and requests. Always-allowed apps stay allowed.',
-      '清除会取消此成员当前的电脑操作和待审批请求。始终允许的应用不受影响。')),
+      '清除会取消此成员当前的电脑操作和待审批请求。已选「一直允许」的应用不受影响。')),
     failed&&h('small',{role:'alert'},l('Check permissions and retry.','请核对权限后重试。')))
 }
 

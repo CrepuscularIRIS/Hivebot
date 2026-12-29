@@ -4042,3 +4042,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [复现及回归](p10-product-polish/windows-native/fullscreen/README.md#随时结束预览)。归档 [2591ca11b 托管机记录](p10-product-polish/windows-native/fullscreen/windows-compact.txt)。Windows Server 2025 在 1024 × 600 时只能看到预览按钮的上缘，Linux 在 1024 × 540 时按钮边界仍在视口内但无法点击。将本机预览操作固定到底栏，等首帧时也能关闭视频。
 - [隔离回放](p10-product-polish/windows-native/fullscreen/dock-linux.txt)。真实选窗验证了首帧等待时停止并重试、同一轨道红转蓝、全屏关窗释放、审批跳转、独立桌面与并行隔离。控制和模型使用临时团队与回环服务。宿主 1002 通过，跳过 macOS 图标 1 项。交付 ZIP 仅比此轮 Linux 回放包更新了说明文本。
 - Windows 托管回放改为选中刚接收后台点击的 WinForms 窗口，代按菜单的测试入口不随安装包交付。群聊仍用合成视频。Windows 11 人工选窗和多屏实测单列。
+
+2026-12-28 · PR #168 · P0-01/02/03 与 P1-05/09 中文回归
+- [界面实测](p10-product-polish/windows-native/fullscreen/README.md#中文接管回放)。把原生套件内外的说明对齐到「允许 Bot 使用电脑」「后台操作」「本次会话」「一直允许」「完全权限」，同步更新临时授权提示。Windows 工作流新增独立中文团队和截图目录。
+- [中英两次操控回放](p10-product-polish/windows-native/fullscreen/zh-linux.txt)。用最终 ZIP 的界面在 Linux 双 Xvfb 和空白团队验证拒绝、授权、预览、接管、交还、撤权与关闭。模型为脚本，实际读取临时窗口。未动日用桌面。
+- [文档与会议修复前后](p10-product-polish/windows-native/pages/zh-replay.txt)。原来两个标题在语言服务启动前读取，导致中文界面仍为英文。现在渲染时获取标题并设置对话框名称。回放验证英文会话文档到中文第 3 版、中文会议保存、本地时间、决策与待办原文，转写默认关闭。

@@ -6,14 +6,15 @@ import {localMinute,meetingOf,meetingTitle,minutes} from './minutes.mjs'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const btn=(text,onClick,disabled=false,main=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick,disabled,'data-primary':main||undefined},text)
-const pages=l('Pages','文档'),meet=l('Meetings','会议')
+// The desktop installs its locale service after importing the client.
+const libraryTitle=calendar=>calendar?l('Meetings','会议'):l('Pages','文档')
 const fields=(name,props)=>h('input',{'aria-label':name,placeholder:name,className:'bt-input',...props})
 const empty=()=>null
 
 export function Library({actions,roster}){
   const [view,open]=useState('')
   return h('div',{className:'hv-library'},
-    btn(pages,()=>open('pages')),btn(meet,()=>open('meet')),
+    btn(libraryTitle(false),()=>open('pages')),btn(libraryTitle(true),()=>open('meet')),
     view&&h(Desk,{key:view,calendar:view==='meet',actions,roster,close:()=>open('')}))
 }
 
@@ -82,7 +83,8 @@ function Desk({calendar,actions,roster,close}){
     (!calendar||!month||r.title.startsWith(month))&&r.title.toLowerCase().includes(query.trim().toLowerCase()))
   if(calendar)visible.sort((a,b)=>a.title.localeCompare(b.title))
   const terms=notes&&minutes(text)
-  return h(Dialog,{variant:'modal',portal:true,focusTrap:true,title:calendar?meet:pages,
+  const heading=libraryTitle(calendar)
+  return h(Dialog,{variant:'modal',portal:true,focusTrap:true,title:heading,label:heading,
     width:'min(780px,95vw)',onClose:exit},
     h('div',{className:'hv-paper','aria-busy':busy},
       error&&h('p',{role:'alert'},error),

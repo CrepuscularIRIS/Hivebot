@@ -14,7 +14,7 @@
 
 原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `1bc2cfdb8c9aee1ba0de76a08f16f9837750655b470fe93d3d78f4555d444aae`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `6b044a0d24d2374bde17653f8da78555ab4f23631d756624dad5ae142ce93302`。
 
 ## 1　先安装并预览
 
@@ -107,6 +107,7 @@
 | 暂时自己操作 | 在[全屏](fullscreen/preview-taken.png)点「我来操作」。确认显示由你接管，再切到目标程序。交还后，之前的会话授权仍然有效。 |
 | 回到侧栏 | 按 Esc 或「退出全屏」，画面继续更新。「结束预览」只停视频，成员任务和临时授权仍在。 |
 | 查看审批 | 选[前往审批](fullscreen/preview-pending.png)，视频停止，回到原私聊或群聊审批卡。跳转不会代替你同意。 |
+| 清除一个成员的临时授权 | 在[成员电脑](fullscreen/access-member.png)或[全屏预览](fullscreen/access-full.png)点「临时授权 → 清除」。数字是此成员有临时允许的会话数。清除覆盖该成员所有会话，并取消当前电脑操作和待审批请求。预览保留，其他成员不受影响。「始终允许」要另行撤销。 |
 | 停止该成员 | 「停止成员任务」会中断此成员的私聊和群聊任务，取消待审批操作，清除它在各会话内的临时允许。当前预览可以继续看。 |
 | 撤回访问 | 「操控权限」会结束预览。关闭该成员的电脑访问或关闭总开关会清除相应临时允许。重新开启后，对没有长期授权的应用应再次询问。已有的长期授权需在成员设置中逐项撤销。 |
 

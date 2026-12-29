@@ -180,6 +180,11 @@ class Control(Team):
         p.locator('[data-hive-open=computer]').click()
         panel=p.locator('[data-hive-panel]')
         expect(panel).to_have_attribute('data-hive-panel',desktop)
+        temporary=panel.locator('[data-hive-clear-access]')
+        expect(temporary).to_have_attribute('data-hive-clear-access',desktop)
+        expect(panel.locator('.hv-session-access')).to_contain_text('1 conversation')
+        p.wait_for_timeout(350)
+        p.screenshot(path=output/'access-member.png')
         inject_preview(p)
         window=panel.locator('.hv-window')
         window.locator('[data-hive-preview]').click()
@@ -241,6 +246,58 @@ class Control(Team):
             assert not state()['computer']['bots'][desktop].get('apps')
             print('PASS new app approval required after '+reason, flush=True)
 
+        # A second member holds a separate session grant on the same target.
+        api(p,'create-bot',name='Observer',role='Read the test fixture only',model='litellm/ui-replay',greet=False)
+        observer=next(b['id'] for b in state()['bots'] if b['name']=='Observer')
+        def observe(label,approve):
+            self.prompt='Observe the test fixture '+label+'.'
+            self.sequence=['list_windows','get_window_state','done']
+            before=self.seen_images
+            api(p,'send',sessionId=observer,text=self.prompt,requestId='observe-'+label)
+            if approve:
+                for _ in range(180):
+                    asks=[q for q in state()['computerLive']['asks'].values() if q['botId']==observer]
+                    if asks:break
+                    p.wait_for_timeout(100)
+                assert len(asks)==1 and self.seen_images==before
+                assert api(p,'computer-app-answer',id=asks[0]['id'],answer='once')
+            wait()
+            assert self.seen_images>before
+        observe('before',True)
+        def scopes():
+            live=state()['computerLive']['bots']
+            return [live[id].get('temporarySessions',0) for id in [desktop,observer]]
+        assert scopes()==[1,1]
+        window.locator('[data-hive-preview]').click()
+        expand.click()
+        expect(collapse).to_be_visible()
+        p.screenshot(path=output/'access-full.png')
+        temporary.click()
+        expect(temporary).to_have_count(0)
+        assert scopes()==[0,1]
+        assert p.evaluate("feedTrack.readyState==='live' && !!document.fullscreenElement")
+        window.get_by_text('Stop preview',exact=True).click()
+        expect(p.locator(':fullscreen')).to_have_count(0)
+        assert state()['computer']['bots'][desktop]['level']=='background'
+        observe('after',False)
+        reapprove('clearing only Desktop temporary access')
+        assert scopes()==[1,1] and self.events.empty()
+        print('PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval',flush=True)
+        if sys.platform=='linux' and '--guest-switch' in sys.argv:
+            panel.locator('.hv-seat-entry button').click()
+            guest=p.locator('.hv-seat')
+            expect(guest).to_contain_text('temporary Windows app access')
+            guest.get_by_role('button',name='Start desktop').click()
+            expect(guest.locator('.hv-seat-view')).to_be_visible(timeout=28000)
+            assert scopes()==[0,1]
+            guest.get_by_role('button',name='Stop desktop').click()
+            guest.get_by_role('button',name='Stop now').click()
+            expect(guest).to_contain_text('Start desktop')
+            p.keyboard.press('Escape')
+            expect(guest).to_have_count(0)
+            assert scopes()==[0,1]
+            reapprove('isolated guest start and stop')
+            print('PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant',flush=True)
         api(p,'computer-set-level',botId=desktop,level='off')
         expect(panel.locator('span.hv-provider')).to_have_text('Computer access off for this Bot')
         api(p,'computer-set-level',botId=desktop,level='background')

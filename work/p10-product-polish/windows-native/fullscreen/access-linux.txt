@@ -1,0 +1,88 @@
+2026-12-28 | Linux x64 | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | Electron 44.7.0 | CUA 0.28.0
+PASS native kit 90 files SHA256 6b044a0d24d2374bde17653f8da78555ab4f23631d756624dad5ae142ce93302
+Before: b6c1cd1c7, Desktop approved This conversation, no separate temporary access control in the Computer panel.
+Error: element(s) not found
+  - button "Stop Bot tasks"
+  - button "Take over the computer"
+
+After: native_test.py with mocked dependencies (8 tests) and Node tests as in windows-native.yml.
+Ran 8 tests in 0.015s
+ℹ tests 39
+ℹ pass 39
+ℹ fail 0
+ℹ skipped 0
+
+Selected upstream host suite on the patched source with network disabled
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.218619ms) # SKIP
+ℹ tests 1003
+ℹ pass 1002
+ℹ fail 0
+ℹ skipped 1
+access_host_smoke.mjs | real DS Bot consent code, fake provider and temporary team
+✔ session reset cancels pending access, preserves refusals, holds and stored grants (175.432981ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 692.089139
+
+desk-probe.mjs | real isolated guests
+PASS two offline desktops, separate clipboard and notes readback. No model or Windows input.
+PASS independent desktop approvals
+PASS two offline desktops
+
+Fresh profiles, private Xvfb pair, synthetic local model and synthetic full-screen video.
+Real host approval and driver on our dedicated Tk test window. No Win32 click or physical WSL2 session here.
+
+control_smoke.py --guest-switch
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS no window access during takeover
+PASS synthetic preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after isolated guest start and stop
+PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+crew_smoke.py with PTC
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+desk_parallel_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS two simultaneous DSH requests in Chats for separate offline desktops
+PASS crossed approval refused, local review and Escape sent no image
+PASS takeover cancelled only Chief, approved Buddy input arrived without a conversation switch
+PASS saved both guest files, only Buddy changed, no remaining approvals or desktops
+
+desk_smoke.py
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS isolated desktop launched from member with 960x600 frame
+PASS separate frame and input approvals via DSH and synthetic vision model
+PASS guest file readback confirms human and approved Bot input
+PASS stop removes isolated seat
+PASS concurrent private desktops copied their own selections and saved two separate files
+PASS stale notes save did not overwrite another member
+PASS shared working directory across two separate screens, original private files unchanged
+PASS private homes retained independent work after stopping and reopening

@@ -7,6 +7,17 @@
 1. 关闭电脑操控。进入成员电脑，取消一次选窗，再选一个自建的红色窗口，双击进入[全屏](window-expanded.png)。目标变蓝时预览必须同步变蓝。按 Esc，预览保留。再次全屏，点「结束预览」，原视频轨道必须变为 ended。
 2. 在隔离测试团队启用原生 CU。检查[应用审批卡](denial.png)上的成员名、应用名和选项。选择「本次会话」并确认无永久授权。打开预览，测试[接管](preview-taken.png)、[交还](preview-returned.png)和[群内待审批](preview-pending.png)。跳转群聊后原视频轨道应结束，原问题仍待本人确认。查看或退出预览本身不会同意应用访问。
 
+## 清除一个成员的临时授权
+
+[成员侧栏](access-member.png) · [全屏入口](access-full.png) · [双成员回放与宿主测试](access-linux.txt)
+
+1. 在测试团队为 Desktop 和 Observer 分别审批同一应用，均选「本次会话」。打开 Desktop 的电脑。临时授权旁的数字是有临时允许的会话数，一个会话允许两个应用仍计为 1。
+2. 点「清除」。Desktop 当前电脑操作和待审批请求取消，旧卡不能再批准。它在私聊和群聊里的临时应用授权都被清掉。聊天任务没有收到停止指令，预览可以继续，若已接管仍需手动交还。
+3. 分别让两个成员再读同一窗口。没有长期授权时 Desktop 应重新弹卡，Observer 可以沿用自己原会话的授权。长期允许、拒绝记录、原有权限级别保留。若要禁止后续操作，请在操控权限中关闭成员访问。
+4. 将 Desktop 切换到独立桌面时，成功启动后清掉该成员的 Windows 临时授权。停止独立桌面不会恢复旧授权。启动失败或重复启动不会触发清理。
+
+[DS Bot 的电脑控制](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js)负责审批、取消已放行的操作和释放输入。Hivebot 在本机成员页加入计数与清除入口，经桌面专用接口调用取消逻辑，跳过停止聊天的步骤。已经发生的点击、输入或已交给模型的截图无法撤回。
+
 ## 为什么需要改文案
 
 在同一会话内授权、接管、交还后，第二次读取同一应用没有出现新的审批卡。核对 [DS Bot 0.4.15 的原生授权逻辑](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/src/host/computer/index.js) 和 [上游的会话持续性测试](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/ds-bot/test/computer.test.js)，确认 once 按成员、会话和应用记忆。中文旧标签「仅本次」容易被理解为只允许下一次点击。Windows 原生版将此选项显示为「本次会话」，用主按钮突出它。始终允许、完全访问仍需用户显式选择。
@@ -22,6 +33,14 @@
 | 从全屏前往审批或操控权限 | 退出全屏，停止视频。审批仍由原会话裁决 |
 
 实现保留 DS Bot 的 ComputerView、原生权限级别、控制按钮事件及工具调用。Hivebot 扩展全屏范围、处理视频释放、解释授权时限，并在原生宿主的停止、关闭及驱动撤回逻辑中移除临时允许。该清理只匹配 once，保留 deny 与长期授权。需要撤销长期授权时，另到成员设置逐项撤销。
+
+## 宿主回归
+
+在隔离的 DS Bot 0.4.15 源码测试副本中，使用本轮安装套件处理过的 `ds-bot/src/host`。准备上游测试 harness，从该副本的 `ds-bot` 目录用 Node 24 运行以下命令，将最后一个参数改为 Hivebot 仓库中的测试文件绝对路径。该用例用临时团队和模拟提供程序，检查旧卡、拒绝、接管和已保存的应用权限。另在下方 control_smoke.py 命令末尾加 `--guest-switch` 可实测 Linux 来宾桌面切换，需已具备[来宾环境](../ISOLATED.md)。
+
+```sh
+node --import ./test/harness-resolve.mjs --test /path/to/Hivebot/integrations/windows-native/access_host_smoke.mjs
+```
 
 ## 复现与边界
 

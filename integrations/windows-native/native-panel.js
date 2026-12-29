@@ -163,6 +163,28 @@ function PendingAccess({bot,roster,actions,asks,stopPreview}) {
     },{key:id,'data-hive-review':id,className:'bt-soft bt-soft-sm hv-review-access'}))
 }
 
+function TemporaryAccess({bot, count, actions}) {
+  const [busy,setBusy]=useState(false)
+  const [failed,setFailed]=useState(false)
+  async function clear() {
+    if (busy) return
+    setBusy(true)
+    setFailed(false)
+    try { await actions.clearTemporaryAccess(bot.id) }
+    catch { setFailed(true) }
+    finally { setBusy(false) }
+  }
+  return h('div',{className:'hv-session-access'},
+    h('div',{className:'hv-window-row'},
+      h('strong',null,l('Temporary access','临时授权'),' · ',
+        l(count+' conversation'+(count===1?'':'s'),count+' 个会话')),
+      button(l('Clear','清除'),clear,{disabled:busy,'data-hive-clear-access':bot.id,
+        'aria-label':l('Clear temporary access for ','清除此成员的临时授权 · ')+bot.name})),
+    h('small',null,l('Clearing cancels this Bot’s current computer actions and requests. Always-allowed apps stay allowed.',
+      '清除会取消此成员当前的电脑操作和待审批请求。始终允许的应用不受影响。')),
+    failed&&h('small',{role:'alert'},l('Check permissions and retry.','请核对权限后重试。')))
+}
+
 export function NativePanel({ bot, roster, actions, children, useComputer }) {
   const panel = useRef(null)
   const preview = useRef(null)
@@ -205,6 +227,8 @@ export function NativePanel({ bot, roster, actions, children, useComputer }) {
       waiting ? t('Waiting for you') :
       (ready ? t('Ready') : l('Provider not ready', '驱动未就绪')) + ' · ' + t(labels[level] ?? 'Off')),
     on && !taken && !roster.readOnly && asks.length>0 && h(PendingAccess,{bot,roster,actions,asks,stopPreview}),
+    on && !roster.readOnly && entry?.temporarySessions>0 &&
+      h(TemporaryAccess,{key:'access:'+bot.id,bot,count:entry.temporarySessions,actions}),
     on && !ready && hint ? h('small', { className:'hv-provider', role:'status' }, hint) : null,
     on && !ready && (disabledInEngine || provider==='occupied') &&
       button(l('Engine plugins','引擎插件'),()=>settings('plugins','dsh')),

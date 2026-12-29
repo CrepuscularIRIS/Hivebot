@@ -7,7 +7,7 @@ function rig(t){
   const members=['a','b']
   const trace=[]
   const runtime={botOf:id=>members.includes(id)?{id}:undefined,roomOf:id=>id==='room'?{members}:undefined,
-    readOnly(){},hiveDeskEpoch(){return epoch},isComputerBusy:()=>false}
+    readOnly(){},hiveDeskEpoch(){return epoch},isComputerBusy:()=>false,hiveClearAccess:()=>false}
   const pool=desktopPool(runtime,(_home,botId,groupId,close)=>({
     ready:Promise.resolve({ready:true}),
     send:async req=>{trace.push([botId,groupId,req]);return req.op==='frame'?{png:'iVBORw0KGgo='}:{ok:true}},
@@ -24,6 +24,22 @@ function rig(t){
   }
   return {pool,trace,ui,model,approve,expire:()=>clock+=60001,revoke:()=>epoch++,members}
 }
+
+test('switching to an isolated desktop clears only that member after a successful launch',async t=>{
+  const cleared=[]
+  const pool=desktopPool({
+    botOf:id=>({id}),readOnly(){},hiveClearAccess(id){cleared.push(id)}
+  },(_,id)=>({ready:Promise.resolve({ready:id!=='failed'}),close(){}}))
+  t.after(()=>pool.dispose())
+  const start=botId=>pool.desktop({op:'start',botId})
+  assert.equal((await start('failed')).error,'offline')
+  assert.deepEqual(cleared,[])
+  const seat=await start('a')
+  assert.equal(seat.ready,true)
+  assert.equal((await start('a')).error,'busy')
+  await pool.desktop({op:'stop',botId:'a',seat:seat.seat})
+  assert.deepEqual(cleared,['a'])
+})
 
 test('per-member control, stale scope, generation fencing, handback and explicit approval',async t=>{
   const {trace,ui,model,approve,expire,revoke}=rig(t)

@@ -125,6 +125,11 @@ class Crew(LocalProject):
         print('PASS Desktop completed the group task and no active approval remained',flush=True)
         p.wait_for_timeout(700)
         p.screenshot(path=output/'crew-reply.png')
+        assert state()['computerLive']['bots'][desktop]['temporarySessions']==1
+        assert api(p,'hive-clear-access',botId=desktop)
+        assert not api(p,'hive-clear-access',botId=desktop)
+        assert state()['computerLive']['bots'][desktop]['temporarySessions']==0
+        print('PASS group temporary access cleared once after task completion without turning off Computer Use',flush=True)
         btn.click()
         toggle.click()
         expect(btn).to_contain_text('Off')

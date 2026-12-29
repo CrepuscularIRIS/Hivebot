@@ -4027,3 +4027,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - 将 I 安装实验插件、D 查工具目录、C 自建测试窗点击的步骤放到压缩包说明开头。归档 [4ffcf445c Windows Server 2025 实验 CU](p10-product-polish/windows-native/calls/cu-windows-4ffcf44.txt)和[五路本地模型限流及重试](p10-product-polish/windows-native/pstack/route-windows.txt)。
 - [修复前后和命令](p10-product-polish/windows-native/calls/followup.txt) · [通话中第二张卡](p10-product-polish/windows-native/calls/call-followup.png)。旧版只在聊天里出现追问，通话停在暂停。现在同一私聊的追问留在原通话内，不复用转写、不自动开麦。超过 40 条来电时仍按有效期去重。
 - 新 ZIP 在双 Xvfb 空团队回放。Python 8、Node 38 通过，宿主选测 1002 通过、1 项 macOS 专用跳过。真实 DSH 本机识别合成英文，回环模型和模拟朗读。未接触日用桌面、真实服务或 Windows 11 音频硬件。
+
+2026-12-28 · PR #168 · P0-03、P1-01 至 03 成员电脑临时授权
+- [侧栏与全屏操作](p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)。接管后交还会沿用 DS Bot 的会话允许。新增该成员有临时允许的会话数和清除入口，单独取消电脑操作和待审批请求，保留当前预览、已拒绝项及长期授权。成功启动独立桌面后也清理该成员旧的 Windows 临时允许。
+- [新 ZIP 回放](p10-product-polish/windows-native/fullscreen/access-linux.txt)。双 Xvfb，实际 DS Bot、DSH、临时团队和回环模型。两名成员分别获准读取同一测试窗，清除 Desktop 后 Observer 仍获准，Desktop 再次弹卡。群派工后单独清除与重复清除、切入 Linux 来宾并关闭后重新审批、双桌面并行接管和读回均通过。另用模拟提供程序验证宿主撤回旧卡和保留拒绝、接管及已保存授权。Windows 11 跨端仍待真机。
+- 归档 [b6c1cd1c7 Windows Server 连续追问与 CU 回执](p10-product-polish/windows-native/calls/windows-followup.txt)和[追问截图](p10-product-polish/windows-native/calls/windows-followup.png)。

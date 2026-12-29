@@ -106,6 +106,8 @@ export function DeskButton({bot,roster,actions}){
               ...groups.map(g=>({value:g.id,label:l('Team · ','团队 · ')+g.name}))]}),
           h('p',null,selected?l('Members assigned to this group share /work. Changes are visible to them.','同群分配的成员共享 /work，改动对他们可见。'):
             l('Only this member’s direct chat can request access.','仅此成员的私聊可请求操作。')),
+          h('p',null,l('Starting clears this Bot’s temporary Windows app access. Permanent permissions stay unchanged.',
+            '启动成功后会清除此成员对 Windows 应用的临时授权。长期权限保持不变。')),
           button(busy?l('Starting…','启动中…'):l('Start desktop','启动桌面'),()=>send('start',{groupId:selected?.id??null}),busy,true)):
           h('div',null,
             row(h('strong',null,title),h('small',null,'Linux · ',l('Offline','离线'),' · 960 × 600'),

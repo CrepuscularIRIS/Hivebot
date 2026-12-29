@@ -8,7 +8,7 @@ const ids=[randomUUID(),randomUUID()]
 const workers=new Map()
 const pool=desktopPool({
   home:randomUUID(),botOf:id=>ids.includes(id)?{id}:null,
-  readOnly:()=>undefined,hiveDeskEpoch:()=>'probe'
+  readOnly:()=>undefined,hiveDeskEpoch:()=>'probe',hiveClearAccess:()=>false
 },(home,id,group,close)=>{
   const worker=launchDesk(home,id,group,close,true)
   workers.set(id,worker)

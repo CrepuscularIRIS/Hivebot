@@ -10,7 +10,7 @@
 |---|---|---|
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)与[全屏接管](fullscreen/README.md)通过，菜单选择由测试代按 |
-| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
+| P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [按成员清除临时授权](fullscreen/README.md#清除一个成员的临时授权)、[Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
 | P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)与[本机识别](speech/README.md)通过，真实设备待验 |
@@ -59,7 +59,7 @@ Windows 仅在一次性 GitHub 托管机安装 ZIP 后自动执行同一用例�
 
 [如何演示](START-HERE.md#演示应用内来电) · [来电回答](calls/call-review.png) · [朗读阶段](calls/call-spoken.png) · [30 秒未接](calls/call-missed.png) · [回放结果](calls/conversation.txt)
 
-[连续追问截图](calls/call-followup.png) · [修复前后及回放命令](calls/followup.txt)。同一私聊中，新问题按编号进入原通话，选项或键盘回答时不录音。若上一条转写仍在路上，取消后丢弃晚到的结果。原问题被撤回时保留失效提示，不把已有草稿自动转给新问题。其他成员通话中来电仍记为忙线。
+[Windows Server 2025 追问](calls/windows-followup.png) · [b6c1cd1c7 日志](calls/windows-followup.txt) · [托管任务](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52433440412/job/162198484129) · [Linux 连续追问截图](calls/call-followup.png) · [修复前后及回放命令](calls/followup.txt)。同一私聊中，新问题按编号进入原通话，选项或键盘回答时不录音。若上一条转写仍在路上，取消后丢弃晚到的结果。原问题被撤回时保留失效提示，不把已有草稿自动转给新问题。其他成员通话中来电仍记为忙线。
 
 原有测试分别验证来电能进入语音，以及普通语音消息可请求朗读。DS Bot 0.4.15 中，普通消息使用 send，原问题的选项和自填答复使用 answer-question。此次将接听时的会话与问题编号传给语音面板，复用 QuestionView 和 answerQuestion。编辑后核对提交次数、原问题编号、模型收到的结构化答案和来电记录。提问与审批各走原生接口，来电不处理审批。此功能沿用停顿后整句识别和轮流说话，不提供双向同时开麦。
 

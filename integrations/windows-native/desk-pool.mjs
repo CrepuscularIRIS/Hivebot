@@ -96,6 +96,10 @@ export function desktopPool(rt,launch=launchDesk,now=Date.now){
       try{
         item.worker=launch(rt.home,botId,groupId,()=>stop(item))
         if(!(await item.worker.ready).ready||!refresh(item))throw Error()
+        // Only switch after a successful launch. Do not silently reuse a
+        // Windows conversation grant when the guest closes or times out.
+        await rt.hiveClearAccess(botId)
+        if(!refresh(item))throw Error()
         item.ready=true
         return info(item)
       }catch{stop(item);return failure('offline')}

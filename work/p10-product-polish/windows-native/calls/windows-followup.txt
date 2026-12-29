@@ -1,0 +1,14 @@
+2026-12-29T02:29:29.5728744Z Microsoft Windows Server 2025
+2026-12-29T02:30:02.7392513Z PASS native kit 90 files SHA256 1bc2cfdb8c9aee1ba0de76a08f16f9837750655b470fe93d3d78f4555d444aae
+2026-12-29T02:50:12.2574406Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T02:50:43.6910012Z PASS same-call follow-up, two distinct cards answered once, no second ring or microphone
+2026-12-29T02:50:52.4691774Z PASS new question interrupted pending ASR, old transcript neither sent nor reused, unanswered on hangup
+2026-12-29T02:52:00.9232280Z PASS local incoming draft before submission: Hello, can you hear me.
+2026-12-29T02:52:07.2855912Z PASS meeting dictation with consent, save and local summary: Hello, can you hear me.
+2026-12-29T02:53:19.8076794Z PASS approved Bot click received by fixture win32
+2026-12-29T02:54:19.4460688Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T02:56:02.3403937Z PASS five local model routes via real Pstack delegation tools
+2026-12-29T02:56:09.0088222Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T02:56:16.4522730Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T02:59:34.9759766Z PASS native member CU missing and revoked
+2026-12-29T02:59:51.0992242Z PASS native member CU ready and revoked

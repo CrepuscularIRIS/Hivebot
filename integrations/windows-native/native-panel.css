@@ -216,3 +216,25 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-point-source .bt-soft:first-of-type{background:var(--bt-accent);color:white}
 .hv-point-source .bt-soft:last-child{justify-self:end;width:auto}
 .hv-point-stage .hv-window-row{flex-wrap:wrap}
+.hv-minutes small,.hv-minute-hint{font-size:13px;color:var(--bt-ink-2)}
+.hv-minutes section{margin:12px 0}
+.hv-minutes section strong{display:block;font-size:13px;margin-bottom:4px}
+.hv-minutes section button{display:block;text-align:left;width:100%;padding:5px 6px;border:0;border-radius:6px;background:transparent;color:inherit;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+.hv-minutes section button:hover,.hv-minutes section button:focus-visible{background:var(--bt-hover)}
+.hv-minutes .hv-paper-actions{justify-content:flex-end;margin-bottom:0}
+.hv-diary{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;padding:6px 0 10px}
+.hv-month{background:var(--bt-hover);padding:12px;border-radius:12px;align-self:start}
+.hv-month-nav,.hv-agenda-title{display:flex;align-items:center;justify-content:space-between;min-height:30px;margin-bottom:8px}
+.hv-month-days{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center;font-variant-numeric:tabular-nums}
+.hv-month-days small{padding:6px 0;color:var(--bt-ink-2)}
+.hv-month-days button{background:transparent;color:inherit;font:inherit;font-size:13px;border:0;border-radius:9px;height:34px;cursor:pointer;position:relative}
+.hv-month-days button[aria-current=date]{box-shadow:inset 0 0 0 1px var(--bt-accent)}
+.hv-month-days button:not([data-meetings="0"])::after{content:"";width:4px;height:4px;background:var(--bt-accent);position:absolute;left:calc(50% - 2px);bottom:3px;border-radius:50%}
+.hv-month-days button:hover{background:var(--bt-hover)}
+.hv-month-days button[aria-pressed=true]{background:var(--bt-accent);color:white}
+.hv-month-days button[aria-pressed=true]::after{background:white}
+.hv-agenda-title{font-size:13px;color:var(--bt-ink-2);padding:0 6px}
+.hv-agenda .hv-paper-row{flex-wrap:wrap;align-items:center;gap:5px 10px}
+.hv-agenda .hv-paper-row strong{flex-basis:100%;order:-1;min-width:0;overflow-wrap:anywhere}
+.hv-agenda .hv-paper-row time{margin-right:auto}
+@media(max-width:650px){.hv-diary{grid-template-columns:minmax(0,1fr)}}

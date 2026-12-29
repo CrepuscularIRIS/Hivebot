@@ -4063,3 +4063,7 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · P1-06 托盘和单窗口指点
 - 8e8d12fd4 的 [Windows 原生任务](p10-product-polish/windows-native/pstack/short-win.txt)在 Server 2025 通过。归档[切群修复](p10-product-polish/windows-native/pstack/short-windows-after.png)、[CU 插件缺失](p10-product-polish/windows-native/calls/win-cu-missing.png)和[恢复就绪](p10-product-polish/windows-native/calls/win-cu-ready.png)。未使用用户凭据。
 - 本轮在原生聊天准星、系统托盘提供[来源选择](p10-product-polish/windows-native/media/README.md#单窗口指点提问)。选择窗口后取一帧并停止，无声音，不回退到整屏。隔离 Electron 复验两次实际选窗、取消与明确发送，确认本地测试模型只收到预览过的 PNG。菜单回调与物理托盘点击分列，保留 CU 审批和原版回退。
+
+2026-12-29 · PR #168 · P1-05、P1-09 月历、原文复核与私有纪要
+- 归档 5e31e625f 的 [Windows Server 2025 选窗与 CU 测试](p10-product-polish/windows-native/media/point-win.txt)。安装、自检和测试窗点击分开判断。[Windows 一键安装](p10-product-polish/windows-native/START-HERE.md#computer-use)补充首屏修复步骤与托管机缺包、恢复截图。
+- [前后行为、时区和隔离回放](p10-product-polish/windows-native/pages/minutes-linux.txt)记录否定句被误列为决策、删除后列表短暂滞留的复现和修复。新 ZIP 重建后，验证按日查会议、定位转写、显式保存独立纪要、历史版本与重启读回。使用临时团队，模型为本机测试服务，合成音频由内嵌识别器转写。Windows 11 物理设备和真实会议仍待验。

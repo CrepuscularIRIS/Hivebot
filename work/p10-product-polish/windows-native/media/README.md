@@ -21,3 +21,5 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 ```
 
 第一组回放键盘操作显示器菜单，检查取消、重选与草稿。第二组回放选择独立红色窗口，验证来源大于 640 像素、裁剪后宽度 640、视频轨道结束、取消没有图片请求，以及明确发送后测试模型收到的 PNG 与预览画布导出内容相同。仅使用临时团队和本机测试服务。托盘测试使用原生菜单项回调，Windows 的选窗由测试入口严格匹配专用进程标题，不代表人工操作过系统托盘。没有实测物理双屏与混合缩放，也没有调用付费识图服务。
+
+[5e31e625f 在 Windows Server 2025 的实测记录](point-win.txt) · [选择来源](../activity/win-point-source.png) · [单窗口裁剪](../activity/win-point-window.png)。两次取消均未产生附件或识图请求，确认发送后本机接收端只收到一张与预览相符的 PNG。托盘入口由菜单回调触发，仍需人工核对 Windows 11 物理托盘。

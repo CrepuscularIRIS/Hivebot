@@ -2,6 +2,8 @@
 
 ## 2026-12-29 · Windows Native 预览 · PR #168
 
+- [会议日历与纪要](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)可按日期查找，点摘录定位原文。疑问、待定和否定语句增加「待核对」分组。确认保存后生成独立私有文档，保留来源版本。修复删除会议后慢刷新短暂显示旧条目的问题。
+
 - [指点提问](work/p10-product-polish/windows-native/START-HERE.md#point-ask)可以只选一个窗口。新增托盘入口，打开时不会截图。选窗成功取到一帧后停止采集，确认局部图后再加入草稿。
 
 - [五模型测试](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)可按群核对七位成员的模型分工，分开显示当前绑定与过往调用。复制用量时省略群名、ID、聊天内容和自定义模型名。随包教程补充电脑操控插件关闭和冲突的排查步骤。

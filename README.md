@@ -24,6 +24,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 **只问一个窗口**　先打开要提问的聊天，点输入框旁的准星，或从系统托盘选「指点提问」。选择窗口后点出问题位置，检查红圈附近的内容，加入草稿再发送。无需打开电脑操控。[选窗与取消](work/p10-product-polish/windows-native/START-HERE.md#point-ask)
 
+**从会议到纪要**　在「电脑 → 会议」点选日期，保存文字记录后点「本机摘要」。点击句子核对原文，再起草纪要。保存后在「文档」中独立修订，删除原会议会保留纪要。[月历、听写与版本管理](work/p10-product-polish/windows-native/START-HERE.md#文档与会议)
+
 **先试说再通话**　在「电脑」点击「语音通话」右侧的调节图标，可以预先下载 DSH 本机语音模型、选择普通话等语言，并检查听写效果。试说文字不会发到聊天。同一个 Bot 在通话里追问时，可在原窗口选答或打字，麦克风会暂停。[语音准备、试说和来电](work/p10-product-polish/windows-native/START-HERE.md#先检查本机语音)
 
 **按成员清除临时授权**　在成员电脑或全屏预览中点「临时授权 → 清除」。下次访问没有长期授权的应用需要重新审批，其他成员的权限保留。[双成员演示与复验](work/p10-product-polish/windows-native/fullscreen/README.md#清除一个成员的临时授权)

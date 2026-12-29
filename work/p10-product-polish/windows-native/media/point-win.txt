@@ -1,0 +1,26 @@
+5e31e625f5260e449bc2b77e4055d9d3408cd65a | DS Bot 0.4.15 | DSH 0.2.2-rc.5 | hosted runner
+https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52472275312/job/162326555811
+UTC 07:23:33 to 07:41:52 kit check to install and doctor 18m19s. Job duration 27m05s.
+Native menu callback, fixture window and local model stub. No physical tray click, paid provider or physical mixed-DPI monitors.
+2026-12-29T07:23:03.5593764Z Microsoft Windows Server 2025
+2026-12-29T07:23:33.6863213Z PASS native kit 90 files SHA256 d46bfd4db570dfb751680c583f2591ee8efd2c94057f6754ddc2b2ab9a6c82af
+2026-12-29T07:40:48.2021310Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:41:52.8426299Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:41:58.9689187Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:41:59.3498295Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T07:44:25.2902007Z PASS approved Bot click received by fixture win32
+2026-12-29T07:44:29.2673164Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T07:44:54.2275084Z PASS native tray action opened source selection without capture
+2026-12-29T07:44:56.7593449Z PASS cancel before selection and after crop, no attachment or image request
+2026-12-29T07:45:00.2458682Z PASS two real video tracks ended before review, red window in crop, draft unsent
+2026-12-29T07:45:00.7022779Z PASS explicit send delivered exactly one reviewed PNG to loopback with Computer Use off
+2026-12-29T07:45:16.7065731Z PASS approved Bot click received by fixture win32
+2026-12-29T07:45:21.1117936Z PASS actual target changed red to blue on same track during manual takeover
+2026-12-29T07:46:09.1707257Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T07:46:10.2860292Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-29T07:47:29.7549168Z PASS only M4 retried, all five local routes passed, group counts exclude probes
+2026-12-29T07:47:36.2645438Z PASS restarted DS Bot host retained team and group memory
+2026-12-29T07:49:40.2517405Z PASS offline check identified the missing DSH experimental plugin
+2026-12-29T07:49:50.6782855Z PASS native member CU missing and revoked
+2026-12-29T07:49:51.5183204Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-29T07:50:01.7109464Z PASS native member CU ready and revoked

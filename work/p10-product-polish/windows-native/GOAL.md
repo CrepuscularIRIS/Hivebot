@@ -1,6 +1,6 @@
 # Windows Native · P0 与 P1 跟踪
 
-2026-12-28 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
+2026-12-29 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
 
 项目方反馈 Windows 11 初版已跑通。保留 DS Bot 0.4.15、原配 DSH 0.2.2-rc.5 和默认审批。先验证单项，跨环境结果分列。范围只含下列 17 项。电话指应用内语音，排除真实号码外呼。
 
@@ -19,11 +19,11 @@
 | P1-02 | Team / Private 切换及工作区共享与撤销 | [Windows 群目录](calls/bot-receipt.txt)、[来宾共享、冲突保护和恢复](activity/desks.txt)通过 |
 | P1-03 | 两个 Bot 并行，窗口、权限与剪贴板互不干扰 | [两个 DSH 会话同时请求、审批隔离与文件读回](ISOLATED.md#双成员审批)及[并行复制与保存](activity/desks.txt)在 Linux 通过。原生 Windows 应用共用登录桌面 |
 | P1-04 | Dashboard 创建、分配、更新、回到会话 | Windows 托管机通过 |
-| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt)，[Windows 复验](pages/windows-exit.txt) |
+| P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt)，[Windows 复验](pages/windows-exit.txt)。新增[私有纪要与版本独立保存](pages/minutes-linux.txt) |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [单窗口、托盘与草稿回放](media/README.md#单窗口指点提问)、双平台单屏及多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
 | P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。测试包来自临时本机仓库，外部包待验 |
-| P1-09 | 会议日历、转写、总结与删除 | 日历、[中文文字摘录](pages/zh-meeting.png)、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
+| P1-09 | 会议日历、转写、总结与删除 | [月历](pages/zh-calendar.png)、[原文核对与独立纪要](pages/minutes-linux.txt)、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |
 
 ## P1-01 至 P1-03 · 可选离线桌面
@@ -95,6 +95,8 @@ Linux 回放使用同版 Electron 临时副本，将固定源码的 host 恢复�
 
 - [版本恢复](pages/page.png) · [会议摘要](pages/meeting.png) · [实测](pages/replay.txt)。按成员电脑的隔离方法运行 pages_smoke.py。临时团队里的脚本模型实际调用 save_page 创建文档，用户修订后回读。另测旧版本写入拒绝、恢复成新版本、分享与撤销后 404、日程创建、文本摘录和删除。没有访问外部用户或开启麦克风。
 - 复用 Rakazo 适配层的本地 Pages SQLite 与会话绑定，用户新建的独立文档不向 Bot 自动开放。此版支持文本协作，不执行 JSX。会议按本地时间排期，转写依赖原生语音服务，摘要仅摘录原文。
+
+- [月历与纪要的隔离回放](pages/minutes-linux.txt)覆盖跨年、按日筛选、长文本定位、未保存放弃、重启后版本分离与慢刷新删除。按[安装教程](START-HERE.md#文档与会议)核对原文。合成语音通过内嵌识别器生成转写，未采集真实会议音频。
 
 ## 音频、插件和宿主回归
 

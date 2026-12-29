@@ -1,5 +1,7 @@
 # Hivebot 原生 Windows 一键安装、电脑操控与团队接入
 
+**已有 Windows 版但电脑操控不可用？**　完全退出托盘，解压本页原生包，打开 **Hivebot-Native.cmd**。按 **I** 自动安装配套的 DSH 实验版 CU 和驱动，完成后按 **D** 找到 `PASS CU`。在隔离测试账户按 **C**，输入 `TEST` 可验证测试窗点击。若已有 `PASS CU`，先看[开关、成员授权、内置插件和提供程序冲突](#computer-use)。无需全局安装 DSH。
+
 **本轮预览**　在「电脑」选择成员，点「进入电脑」。可以从右侧预览一个自选窗口，或点「操控权限」检查驱动与授权。预览不会将画面发送给 Bot。选择「语音通话」进入原生语音聊天。请看[验证范围](GOAL.md)。
 
 适用 Windows x64。可先空白预览，用 G 新建 Hive Lab，或用 T 接回 DS Bot 0.4.15 团队。[验收核对单](WIN11-CHECK.md)可随包交付。无需 WSL、Ubuntu、Docker 或管理员权限。
@@ -12,9 +14,9 @@
 | [Install-Hivebot.cmd](../windows-local/START-HERE.md) | WSL2 桌面，DSH 0.3.0-rc.5，提供独立 Linux Hive Desk 及 Local 4 的派工增强 |
 | 已安装的 DS Bot.exe | 原版桌面和原生功能。原版快捷方式不会变成三栏界面 |
 
-原生包是联网构建套件。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
+原生包是联网构建套件。[5e31e625f 从套件校验到安装和自检](media/point-win.txt)用了 **18 分 19 秒**。[97d96e111 在 Windows Server 2025 上](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52392068277/job/162058876658)从解压安装到自检用了 **21 分 33 秒**，[初版](windows.txt)用了 27 分 52 秒。这个时间不含准备 Git、Node 和 Python，也不代表新用户能在 30 分钟内完成。演示前请提前构建并预览。
 
-可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `d46bfd4db570dfb751680c583f2591ee8efd2c94057f6754ddc2b2ab9a6c82af`。
+可在 ZIP 所在目录打开 PowerShell，运行 `Get-FileHash .\Hivebot-Windows-Native.zip -Algorithm SHA256`。当前套件 SHA256 为 `a94344e1a7b1f2491fb275edb2e39463233674c241b4b47f3c4cf9d246e5cf85`。
 
 ## 1　先安装并预览
 
@@ -89,7 +91,7 @@
 
 **安装用 I，自检用 D，授权在应用内单独完成。** 两个操作都在普通 Windows x64 账户下进行。旧版安装器没有下述动态检查，请先换到新版套件。已安装本项目原生版的机器可先用新版 D 检查旧构建。
 
-[缺包时的成员面板](calls/cu-missing.png) · [恢复后的 Ready 状态](calls/cu-ready.png) · [隔离测试说明](GOAL.md#cu-插件缺失和恢复)。看到 Off 时先确认开关和成员权限，只有缺包或加载出错才需要排查安装。
+[缺包时的成员面板](calls/win-cu-missing.png) · [恢复后的 Ready 状态](calls/win-cu-ready.png) · [隔离测试说明](GOAL.md#cu-插件缺失和恢复)。看到 Off 时先确认开关和成员权限，只有缺包或加载出错才需要排查安装。
 
 1. 完全退出 DS Bot 和 Hivebot，包括托盘。解压整个包并运行 **Hivebot-Native.cmd → I**。安装器从 [DS Bot 0.4.15 锁文件](https://github.com/Fei-Craft/DS-Bot/blob/v0.4.15/app/package-lock.json) 自动安装 DSH 电脑操控注册组件和实验插件 `@deepseek-ai/dsh-experimental-computer-use-cua-driver-native@0.2.2-rc.5`，以及 CUA SDK 和 Windows x64 原生模块 0.28.0。无需另装全局 DSH、在插件市场重复挂载，或手改 YAML。不要混装 DSH 0.3 的 `dsh-cua-windows`。本入口只修复 Hivebot 原生构建。
 2. 等到 **Ready**，再选 **D**。应出现 `PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only`。这一步使用同一 Electron 加载实验插件和驱动并读取工具清单，不截屏、不移动鼠标、不调用模型。即使没有团队也能检查。后续模型 CHECK 与 CU 检查分开判断。
@@ -204,7 +206,11 @@ Windows 原生 CU 仍使用 C。希望两位成员在不同屏幕同时操作时
 
 在电脑栏点击 [**文档**](pages/zh-page.png)。可让 Bot 用 `save_page` 保存会话文档，再手动编辑。自己新建的文档默认不共享给 Bot。左右箭头查看版本，恢复时创建新版本。遇到冲突先复制自己的草稿再重新打开。未保存时按 Esc 会先确认，选「取消」保留草稿。保存后点「返回」，列表刷新期间也可按 Esc 关闭。选择本机共享并确认后，同一机器上拿到链接的人可阅读该版本。修改、撤销或退出服务都会使链接失效。
 
-在电脑栏点击 [**会议 → 新建会议**](pages/zh-meeting.png)，填标题和本地时间，保存后按月份查找。会议记录支持手动输入。使用配置的语音服务前，先征得参会人同意，再勾选同意并点击麦克风。本机摘要从文字中摘录开场、决定和待办，务必对照原文。删除会同时删除全部历史版本。
+1. 在 **电脑 → 会议** 打开[月历](pages/zh-calendar.png)。点日期查看当天安排，再点「新建会议」。默认时间为当天 09:00，可改为实际本地时间。搜索标题时月历只统计匹配结果，点「整月」取消日期筛选。这里不会同步外部日历。
+2. 输入文字记录即可。需要听写时，先配置语音服务并征得参会人同意，再勾选同意、点击麦克风。停止录音，等文字显示，取消勾选转写，核对后保存。使用远程语音服务时，音频会发给所选服务。
+3. 点「本机摘要」查看[摘录](pages/zh-minutes-review.png)。试填「发布日待确认。决定先验收。小林负责回归。」第一句应在「待核对」，第二句在「决策摘录」，第三句在「待办摘录」。点击句子可[选中原文](pages/zh-minutes-source.png)。本机用关键词分组，重复句只保留首次出现的位置，开场最多三句。反问、转述等仍可能分错，请逐项核对。
+4. 点「起草纪要」，校对标题、会议时间、来源版本和全部摘录。只有点「保存」才会[新建独立私有文档](pages/zh-minutes-saved.png)。选「返回会议」可放弃草稿。之后在「文档」里修订或恢复版本，原会议内容保持不变。
+5. 删除会议会清除该记录的全部历史版本，已保存的纪要仍在。演示后如需清理，分别删除会议和纪要。
 
 ### 插件市场与成员权限
 

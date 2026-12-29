@@ -200,6 +200,15 @@ class LocalSpeech(Team):
         wait_audio(p,"sample.tracks.length===5 && sample.tracks.every(t=>t.readyState==='ended')")
         p.evaluate('Promise.all(sample.contexts.map(c=>c.close()))')
         p.screenshot(path=output/'speech-meeting.png')
+        paper.get_by_text('Draft minutes',exact=True).click()
+        expect(paper.get_by_label('Title',exact=True)).to_have_value('Minutes · Audio check')
+        self.minutes=paper.locator('textarea').input_value()
+        assert self.saved in self.minutes and 'Meeting v1' in self.minutes
+        paper.get_by_text('Save',exact=True).click()
+        expect(paper).to_contain_text('Saved separately in Pages')
+        row,=[r for r in api(p,'reply-pages',op='list') if r['title']=='Minutes · Audio check']
+        assert not row.get('botId') and not row.get('groupId') and not row['shared']
+        self.minutes_id=row['id']
         print('PASS meeting dictation with consent, save and local summary:', self.saved, flush=True)
 
     def after_restart(self, p, cdp, output):
@@ -213,6 +222,9 @@ class LocalSpeech(Team):
         p.locator('.hv-paper-row').filter(has_text='Audio check').click()
         expect(p.locator('.hv-paper textarea')).to_have_value(self.saved)
         expect(p.locator('.hv-paper input[type=checkbox]')).not_to_be_checked()
+        saved=api(p,'reply-pages',op='get',pageId=self.minutes_id)
+        assert saved['text']==self.minutes and saved['version']==1 and not saved['shared']
+        print('PASS DSH local recognition in independently saved private minutes after restart',flush=True)
         print('PASS persisted language, cached recognizer and saved minutes after restart, consent off', flush=True)
 
 

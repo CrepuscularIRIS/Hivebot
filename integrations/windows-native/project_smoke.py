@@ -12,12 +12,18 @@ class Routes(Fixture):
         req=json.loads(self.rfile.read(int(self.headers['Content-Length'])))
         scenario=self.server.scenario
         model=req['model']
-        if len(req.get('messages',[]))==1 and '"Hi"' in json.dumps(req['messages']):
-            scenario.probes.append(model)
+        is_probe=len(req.get('messages',[]))==1 and '"Hi"' in json.dumps(req['messages'])
+        if is_probe:scenario.probes.append(model)
         owner={'deepseek-v4.1-flash':'go','hy4-flash':'go','MiniMax-M4':'expert',
                'glm-5.4':'build','k3.1-pro':'plan'}[model]
         auth=self.headers.get('Authorization','').removeprefix('Bearer ') or self.headers.get('x-api-key','')
         assert auth=='local-'+owner
+        if is_probe and model=='MiniMax-M4' and scenario.probes.count(model)==1:
+            self.send_response(429)
+            self.send_header('Content-Type','application/json')
+            self.end_headers()
+            self.wfile.write(b'{"error":{"message":"quota private-provider-note"}}')
+            return
         if model not in scenario.seen:print('STUB',model,flush=True)
         scenario.seen.add(model)
         if owner=='plan':time.sleep(2)
@@ -147,14 +153,51 @@ class Project(LocalProject):
         p.get_by_text('Test five models',exact=True).click(timeout=6000)
         pane=p.locator('.hv-check-list')
         expect(pane.locator('[data-route]')).to_have_count(5)
-        expect(pane.get_by_text('http://127.0.0.1:'+str(self.port),exact=True)).to_have_count(5)
+        expect(pane.get_by_text('http://127.0.0.1:'+str(self.port)+'/v1',exact=True)).to_have_count(5)
+        def usage():
+            pane.get_by_role('button',name='Group usage',exact=True).click()
+            expect(pane.locator('[data-usage-role]')).to_have_count(7,timeout=9000)
+            counts={r.get_attribute('data-usage-role'):int(r.locator('[data-usage-count]').get_attribute('data-usage-count'))
+                    for r in pane.locator('[data-usage-role]').all()}
+            assert all(n>0 for role,n in counts.items() if role!='Scout'),counts
+            assert counts['Scout']==0 and counts['Verify']>0 and counts['Lead']>0
+            assert not pane.locator('.hv-check-warning').count()
+            p.wait_for_timeout(300)
+            p.screenshot(path=output/'model-usage.png')
+            pane.get_by_role('button',name='Connection',exact=True).click()
+            return counts
+        before=usage()
         assert not self.probes
+        print('PASS local group ledger matched six working members, unused Scout zero, no model probe',flush=True)
         pane.get_by_text('Send five tests',exact=True).click()
+        expect(pane.locator('[data-outcome=ok]')).to_have_count(4,timeout=20000)
+        failed=pane.locator('[data-outcome=failed]')
+        expect(failed).to_have_count(1,timeout=15000)
+        expect(failed).to_have_attribute('data-route','team-m4')
+        expect(failed).to_contain_text('Rate limited')
+        assert 'private-provider-note' not in pane.inner_text()
+        assert len(self.probes)==5 and set(self.probes)==self.seen
+        p.screenshot(path=output/'model-limit.png')
+        print('PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained',flush=True)
+        failed.get_by_role('button',name='Retry Expert',exact=True).click()
         expect(pane.locator('[data-outcome=ok]')).to_have_count(5,timeout=20000)
         assert pane.evaluate('e=>e.scrollWidth<=e.clientWidth+1')
-        assert len(self.probes)==5 and set(self.probes)==self.seen
+        assert len(self.probes)==6 and self.probes[-1]=='MiniMax-M4'
+        # Capture the text in the test renderer, never read or write a physical clipboard.
+        p.evaluate('''() => Object.defineProperty(navigator,'clipboard',{configurable:true,value:{
+            writeText:async text=>{window.checkReport=text}
+        }})''')
+        pane.get_by_role('button',name='Copy test log',exact=True).click()
+        expect(pane.get_by_role('button',name='Copied',exact=True)).to_be_visible()
+        report=p.evaluate('() => window.checkReport')
+        assert len(report.splitlines())==8 and report.count(' | LOCAL | ')==6
+        assert 'RATE_LIMIT' in report and report.count(' | OK ')==5 and report.count('team-m4/MiniMax-M4')==2
+        assert all(x not in report for x in ('local-go','local-expert','TEAM_','private-provider-note','127.0.0.1',self.preference))
+        print('PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port',flush=True)
         p.screenshot(path=output/'model-check.png')
-        print('PASS explicit five-model probe through saved DS Bot routes, one Hi per local endpoint',flush=True)
+        assert usage()==before
+        assert len(self.probes)==6
+        print('PASS only M4 retried, all five local routes passed, group counts exclude probes',flush=True)
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
             input="""import {withBot} from './hive/host.mjs'
@@ -169,4 +212,33 @@ assert.ok(JSON.stringify(m).includes('Always use metric units in future release 
 console.log('PASS restarted DS Bot host retained team and group memory')
 })""".encode())
 
-if __name__=='__main__':execute(Project(),Routes)
+
+class CrossedKey(LocalProject):
+    """Use only synthetic credentials in a second, empty, loopback-only profile."""
+    def prepare(self,home,env):
+        super().prepare(home,env)
+        profile=self.home/'data/profiles/ds-bot/cordis.patch.yml'
+        text=profile.read_text('utf8')
+        assert text.count('apiKeyEnv: TEAM_M4_API_KEY')==1
+        profile.write_text(text.replace('apiKeyEnv: TEAM_M4_API_KEY','apiKeyEnv: TEAM_DS_API_KEY'),encoding='utf8')
+
+    def exercise(self,p,cdp,output):
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        p.get_by_text('Test five models',exact=True).click()
+        pane=p.locator('.hv-check-list')
+        m4=pane.locator('[data-route=team-m4]')
+        expect(m4).to_contain_text('Check the preset key reference')
+        expect(m4.get_by_role('button')).to_be_disabled()
+        expect(pane.get_by_text('Send five tests',exact=True)).to_be_disabled()
+        assert not self.probes
+        pane.get_by_role('button',name='Test Desktop',exact=True).click()
+        expect(pane.locator('[data-route=opencode-go]')).to_have_attribute('data-outcome','ok',timeout=12000)
+        assert self.probes==['hy4-flash']
+        assert all(s not in pane.inner_text() for s in ['local-go','local-expert','TEAM_DS_API_KEY','TEAM_M4_API_KEY'])
+        p.screenshot(path=output/'model-blocked.png')
+        print('PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked',flush=True)
+
+
+if __name__=='__main__':
+    execute(Project(),Routes)
+    execute(CrossedKey(),Routes)

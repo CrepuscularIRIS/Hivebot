@@ -1,32 +1,83 @@
-// Use DS Bot's existing saved-model probe. Never pass credentials or chat content.
-// Check membership first, then let the user review the destinations.
+// Fixed Native Hive Lab bindings. Only DS Bot's saved provider can send a probe.
+// Scout has a distinct provider but shares the Go account with Lead and Desktop.
+const go='https://opencode.ai/zen/go/v1'
 export const routes=[
-  ['Plan','team-kimi','k3.1-pro','api.kimi.com'],
-  ['Lead','team-ds','deepseek-v4.1-flash','opencode.ai'],
-  ['Build 1','team-glm','glm-5.4','open.bigmodel.cn'],
-  ['Desktop','opencode-go','hy4-flash','opencode.ai'],
-  ['Expert','team-m4','MiniMax-M4','api.minimax.cn'],
+  ['Plan','team-kimi','k3.1-pro','https://api.kimi.com/coding','TEAM_KIMI_API_KEY'],
+  ['Lead','team-ds','deepseek-v4.1-flash',go,'TEAM_DS_API_KEY'],
+  ['Build 1','team-glm','glm-5.4','https://open.bigmodel.cn/api/anthropic','TEAM_GLM_API_KEY'],
+  ['Desktop','opencode-go','hy4-flash',go,'TEAM_DS_API_KEY'],
+  ['Expert','team-m4','MiniMax-M4','https://api.minimax.cn/anthropic','TEAM_M4_API_KEY'],
 ]
+export const roles=[...routes,['Scout','team-ds-scout',routes[1][2],go,'TEAM_DS_API_KEY_2'],
+  ['Verify',...routes[1].slice(1)]]
+function member(bots,name){
+  const rows=bots.filter(b=>!b.archived&&!b.hiveArchive&&b.name===name)
+  return rows.length===1?rows[0]:null
+}
 export const assigned=bots=>routes.filter(([name,provider,model])=>
-  bots.some(b=>!b.archived&&b.name===name&&b.model===provider+'/'+model))
+  member(bots,name)?.model===provider+'/'+model)
 
-export async function destination(actions,[,provider,,expected]){
+export const protocol=base=>base===go?'openai-completions':'anthropic-messages'
+
+export async function destination(actions,[,provider,model,base,ref]){
   const info=await actions.providerDetail(provider)
-  if(info?.id!==provider||info.isNew)throw Error('Unavailable')
-  const url=new URL(info.baseURL?.value||info.baseURL?.placeholder)
-  if(url.username||url.password||url.search||url.hash)throw Error('Custom endpoint')
-  if(url.protocol==='https:'&&url.host===expected)return url.origin
-  if(url.hostname==='127.0.0.1'&&url.protocol==='http:')return url.origin
-  throw Error('Check the configured provider')
+  if(info?.id!==provider||info.isNew||info.error)throw Error('Unavailable')
+  if(info.key?.ref!==ref||!info.key.configured)throw Error('Credential')
+  if(info.api?.value!==protocol(base)||
+     !info.models?.served?.some(m=>m.ref===provider+'/'+model))throw Error('Profile')
+  // Compare the full base path. A different plan on the same host can bill
+  // a different subscription. Local replay endpoints must also be explicit.
+  const value=(info.baseURL?.value||info.baseURL?.placeholder||'').replace(/\/$/,'')
+  if(value===base)return base
+  if(/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}\/v1$/.test(value))return new URL(value).href
+  throw Error('Endpoint')
 }
 
+const codes=new Set(['AUTH','TIMEOUT','RATE_LIMIT','UNKNOWN_MODEL','TRANSPORT','INVALID_REQUEST',
+  'SERVER','INVALID_RESPONSE','UNSUPPORTED'])
 export async function runCheck(actions,route,approved,cancelled=()=>false){
   const [,provider,model]=route
   if(!approved||await destination(actions,route)!==approved)throw Error('Route changed')
   if(cancelled())throw Error('Cancelled')
   const answer=await actions.testProvider({provider,model})
-  const status=[400,401,402,403,404,408,429,500,502,503,504].includes(answer?.status)?answer.status:null
-  return answer?.mode==='model'&&answer?.model===model&&answer?.ok===true
-    ? {ok:true,ms:Number.isSafeInteger(answer.latencyMs)?answer.latencyMs:0}
-    : {ok:false,status}
+  if(answer?.mode!=='model'||answer?.model!==model)return {ok:false,code:'INVALID_RESPONSE'}
+  if(answer.ok===true)return {ok:true,ms:Number.isSafeInteger(answer.latencyMs)?answer.latencyMs:0}
+  const status=[400,401,402,403,404,408,422,429,500,502,503,504].includes(answer.status)?answer.status:null
+  // Some DSH streaming failures have only a structured code. Do not parse or
+  // forward provider text: it can contain credentials, account or request data.
+  return {ok:false,status,code:codes.has(answer.code)?answer.code:null}
+}
+
+// Only retain a bounded, fixed-field line for this dialog. Never serialize
+// providerDetail, provider-test replies, error strings or any user data.
+export function receipt(index,target,result,time=Date.now()){
+  const [name,provider,model,base]=routes[index]
+  const destination=target===base?base:'LOCAL'
+  const outcome=result.ok&&Number.isSafeInteger(result.ms)?'OK '+result.ms+' ms':
+    result.code==='CHANGED'?'UNCONFIRMED':
+    Number.isInteger(result.status)&&result.status>=400&&result.status<600?'HTTP '+result.status:
+    codes.has(result.code)?result.code:'FAILED'
+  return [new Date(time).toISOString(),name,provider+'/'+model,destination,outcome].join(' | ')
+}
+
+// DS Bot usageView aggregates all groups by hour and owner, not by room/task.
+// Attribute by immutable owner id. Separately report non-preset usage, including
+// rows for a formerly selected model. Never treat a connection test as group work.
+export function groupUsage(bots,view){
+  if(!/^\d{4}-\d{2}-\d{2} \d{2}$/.test(view?.now)||!['rows','kinds','owners','models'].every(k=>Array.isArray(view[k])))
+    throw Error('Usage unavailable')
+  const day=view.now.slice(0,10)
+  const rows=roles.map(([name,provider,model])=>{
+    const bot=member(bots,name)
+    const expected=provider+'/'+model
+    return {name,expected,id:bot?.id,configured:bot?.model===expected,calls:0,other:0}
+  })
+  const byId=new Map(rows.filter(r=>r.id).map(r=>[r.id,r]))
+  for(const [hour,owner,model,kind,,,,,calls] of view.rows){
+    if(!hour?.startsWith(day+' ')||view.kinds[kind]!=='group'||!Number.isSafeInteger(calls)||calls<1)continue
+    const user=view.owners[owner]
+    const row=user?.kind==='bot'&&!user.deleted&&byId.get(user.id)
+    if(row)row[view.models[model]?.key===row.expected?'calls':'other']+=calls
+  }
+  return {day,scanning:view.scanning===true,rows}
 }

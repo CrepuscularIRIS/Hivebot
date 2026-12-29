@@ -4,6 +4,8 @@
 
 - 修复内嵌 DSH 已支持更新、原生插件页却缺少入口的问题。普通 DSH 包直接安装时默认停用，可在详情选择同系列补丁。增加[真实 DSH 更新失败、回退与重试回归](work/p10-product-polish/windows-native/market/README.md#普通-dsh-包的补丁回放)。实验 CU 仍随安装器配套维护。
 
+- [模型分工与检查](work/p10-product-polish/windows-native/START-HERE.md#可选的五模型在线检查)支持单路测试、限流提示和单独重试。补查完整端点、协议和凭据引用。复用 DS Bot 用量账本查看七名成员的群聊调用。可复制不含凭据和原始报错的检测记录。
+
 - [独立桌面审批](work/p10-product-polish/windows-native/ISOLATED.md#双成员审批)支持多成员并行查看和逐条授权。接管、权限变化、会话失效时撤回相应请求。V 新增交叉审批拒绝和独立输入检查。
 
 - [成员电脑全屏操作](work/p10-product-polish/windows-native/fullscreen/README.md)保留接管、交还、停止任务和审批入口。原生版把应用审批「仅本次」改为「本次会话」，突出临时授权。停止成员任务、关闭成员权限或全局操控会清除相应临时允许。保留拒绝和长期授权。

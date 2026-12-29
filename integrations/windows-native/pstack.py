@@ -32,6 +32,7 @@ def stage(app,node,change):
     shutil.copyfile(SHARED.parent/'examples/cordis.patch.example.yml',bridge/'providers.yml')
     shutil.copyfile(HERE/'project.mjs',bridge/'project.mjs')
     shutil.copyfile(HERE/'models.cjs',bridge/'models.cjs')
+    shutil.copyfile(HERE/'route-check.mjs',bridge/'route-check.mjs')
     shutil.copyfile(HERE.parent/'rakazo/wish/pstack-policy.mjs',host/'pstack-policy.mjs')
     # Shared installer expects an extracted Linux resources/app tree.
     change(bridge/'enable-flow.mjs',("join(process.env.DSBOT_APP, 'resources/app/node_modules/",

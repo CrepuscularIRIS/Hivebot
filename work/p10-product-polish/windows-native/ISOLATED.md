@@ -61,3 +61,9 @@ bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows
 关闭查看窗口会交还手动控制。需要结束进程时按「停止桌面 → 确认停止」。同时最多 4 个桌面，后台闲置 10 分钟后回收。保存的文件位于该 Ubuntu 用户的 `~/.hivebot-desks/`，按团队实例、使用范围和成员分开。R 仅退回程序构建，不清除文件。删除发行版会丢失其中的数据。
 
 当前实测为 Ubuntu 24.04.5 上的真实桌面进程、临时 Electron 与本地模型替身。Windows Server CI 检查原生模式和独立桌面入口。Windows 11 → WSL2 的跨系统启动、真实服务商、在线浏览器登录共享仍待验证。本功能不创建额外的 Windows 登录会话。
+
+### 托管复验
+
+[9537ceefa 日志摘录](activity/parallel-ci.txt) · [Ubuntu 双来宾检查](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52422989197/job/162163349499) · [Windows Native](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52422989255/job/162163348996)
+
+两端解压同一个 Native ZIP。Ubuntu 直接运行 V 的来宾脚本，分别核对审批、剪贴板和保存。Windows Server 2025 构建与安装用时 18 分 41 秒，实际 Win32 测试窗口收到两次应用内获批点击。Windows 作业没有运行 WSL2。

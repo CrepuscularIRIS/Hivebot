@@ -18,7 +18,7 @@ providers['opencode-go'] = {
   displayName: 'OpenCode Go · HY', models: [{id:'hy4-flash', name:'HY 4.1 Flash',
     input:['text','image'],contextWindow:1048576,maxTokens:65536}]
 }
-if (!check(Object.values(providers)).every(([,match])=>match)) throw Error('Check provider template.')
+if (!check(providers).every(([,match])=>match)) throw Error('Check provider template.')
 const profile = join(home,'profiles/ds-bot')
 mkdirSync(profile,{recursive:true})
 writeFileSync(join(profile,'cordis.patch.yml'),stringify(config),{flag:'wx',mode:0o600})

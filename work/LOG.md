@@ -4017,3 +4017,8 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 - [双成员实走](p10-product-polish/windows-native/ISOLATED.md#双成员审批)。原先需要逐一打开成员面板核对。侧栏现可看见同时到达的请求与有效时间。预览本机快照不提交授权。换会话、撤权、超时或手动接管后原请求作废。单一请求不可跨成员或跨动作复用。
 - [回放摘录](p10-product-polish/windows-native/activity/parallel.txt)。Ubuntu 临时构建，两名成员的真实 DSH 会话各自访问离线来宾，模型为回环替身。接管 Chief 未取消 Buddy 的请求，读回两份笔记只有 Buddy 收到获批文字。V 使用临时请求，验证审批隔离、剪贴板与文件，连续三遍通过。另验共享冲突与私有恢复、来电和 1002 项宿主回归。Windows 11 与 WSL2 之间的跨系统启动待验。
 - 归档 [669f652f5 托管机插件证据](p10-product-polish/windows-native/market/README.md#windows-补丁复验)。DSH 普通包更新和撤销使用本机仓库。CU 另有缺失、就绪、撤权与真实 Win32 点击记录。
+
+2026-12-28 · PR #168 · P0-04 模型分工与错误恢复
+- [模型测试与用量](p10-product-polish/windows-native/GOAL.md#p0-04--模型测试分工与限流)。本机服务返回 429 时 DSH 只保留 RATE_LIMIT，旧面板无法区分。按结构化分类显示建议，支持单独重试、复制检测记录和按成员核对当天群聊调用。D 按供应商 ID 核验模型、协议、完整地址和凭据引用，覆盖 Scout。
+- [新包回放](p10-product-polish/windows-native/pstack/route-linux.txt)。两份临时团队，实际 DSH、脚本模型和合成凭据。首轮四路通过、M4 限流，仅重试 M4，六条记录均为 LOCAL。故意错绑 M4 时阻止批量检测和单测 M4，HY 单测通过。未读取日用凭据或实调外部模型。
+- [9537ceefa 托管回执](p10-product-polish/windows-native/activity/parallel-ci.txt)归档。Ubuntu 执行 V，Windows 另验原生驱动和审批。

@@ -1,0 +1,14 @@
+9537ceefa | GitHub-hosted | UTC | Linux guest command directly on Ubuntu; Windows Server desktop does not start WSL
+2026-12-29T01:15:26.2606238Z PASS native kit 90 files SHA256 a1ccc40010e2e4ad82b4f21e30ad415a4eb36105c0fd514ce5f668321fb00ab1
+2026-12-29T01:15:29.5764637Z PASS independent desktop approvals
+2026-12-29T01:15:29.8784062Z PASS two offline desktops
+2026-12-29T01:20:19.3042675Z PASS relaunch, checked all 20 rooms and documents, 2 part changes, 80 tool calls, no replay, 136.46s
+2026-12-29T01:11:03.7997399Z Microsoft Windows Server 2025
+2026-12-29T01:11:40.3941871Z PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T01:11:41.2190427Z PASS native kit 90 files SHA256 a1ccc40010e2e4ad82b4f21e30ad415a4eb36105c0fd514ce5f668321fb00ab1
+2026-12-29T01:30:31.2753860Z Type TEST to continue, or Enter to cancel: PASS CU test window confirmed one background click. Bot consent and model use are separate.
+2026-12-29T01:33:33.0397366Z PASS approved Bot click received by fixture win32
+2026-12-29T01:34:32.5417377Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-29T01:38:39.6664146Z PASS two DSH child sessions, elapsed time, provider failure isolated from running sibling
+2026-12-29T01:39:08.6607514Z PASS native member CU missing and revoked
+2026-12-29T01:39:25.5842161Z PASS native member CU ready and revoked

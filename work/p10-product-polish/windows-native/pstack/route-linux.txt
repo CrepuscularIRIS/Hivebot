@@ -1,0 +1,68 @@
+2026-12-28 America/New_York | Linux x64, two private Xvfb displays | DS Bot 0.4.15 + DSH 0.2.2-rc.5
+PASS native kit 90 files SHA256 072b402109b32526fdcae633473c6b68531abe4b18afd5c097e41e1161d4f204
+Installer and Node test suites, including fixtures
+Ran 8 tests in 0.014s
+OK
+ℹ tests 36
+ℹ pass 36
+ℹ fail 0
+models.cjs | fresh provisioned profile, packaged Node runtime
+MATCH Kimi
+MATCH DeepSeek
+MATCH GLM
+MATCH HY
+MATCH M4
+MATCH Scout
+Local profile only. No keys resolved, no provider requests.
+models.cjs | test copy with M4 pointing to the DS reference, exit status 2
+MATCH Kimi
+MATCH DeepSeek
+MATCH GLM
+MATCH HY
+CHECK M4
+MATCH Scout
+Local profile only. No keys resolved, no provider requests.
+project_smoke.py | fresh profiles, loopback providers, real DSH, synthetic credentials and clipboard capture
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+DELEGATE Plan
+ACK Plan
+DELEGATE Build 1
+STUB k3.1-pro
+ACK Build 1
+DELEGATE Desktop
+STUB glm-5.4
+ACK Desktop
+DELEGATE Expert
+STUB hy4-flash
+ACK Expert
+DELEGATE Verify
+STUB MiniMax-M4
+ACK Verify
+PASS reduced motion disables activity row animation
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS Pstack continual-learning rule on actual automatic review request
+PASS automatic group preference saved, absent from private memory
+PASS local group ledger matched six working members, unused Scout zero, no model probe
+PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+PASS only M4 retried, all five local routes passed, group counts exclude probes
+PASS restarted DS Bot host retained team and group memory
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+STUB hy4-flash
+PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+Selected DS Bot tests, network isolated
+﹣ real macOS app icon extraction returns a crisp PNG data URL for Finder (0.238849ms) # SKIP
+ℹ tests 1003
+ℹ suites 0
+ℹ pass 1002
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 1
+ℹ todo 0
+ℹ duration_ms 25640.271191

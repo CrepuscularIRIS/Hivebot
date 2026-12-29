@@ -11,7 +11,7 @@
 | P0-01 | 指定成员操作 Windows 测试应用，目标读回与请求一致 | [独立测试](calls/win32.txt)和[成员获批后的实际点击](calls/bot-receipt.txt)均由目标窗确认，用户机待验 |
 | P0-02 | 从成员打开电脑，选择窗口，实时预览、全屏与结束 | [Windows 入口](desktop/windows.txt)及[双平台实时画面](media/README.md)与[全屏接管](fullscreen/README.md)通过，菜单选择由测试代按 |
 | P0-03 | 授权、拒绝、接管暂停、交还和撤权后阻止操作 | [Linux 隔离回放](calls/control.txt)及 [Windows 托管机](calls/bot-receipt.txt)通过 |
-| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
+| P0-04 | Windows 五模型实调，Pstack 分派和复验交付 | [分线路重试与群聊用量](pstack/route-linux.txt)、[Windows 五路检测](pstack/windows-model-check.png)、[本地派工](pstack/isolated.txt)和[群内派发到 Desktop 的审批回放](crew/README.md)通过，供应商未实调 |
 | P0-05 | continual-learning、记忆确认、隔离和重启恢复 | [20 轮后首次自动复核、隔离和重启](pstack/burst-fixed.txt)通过，真实项目待验 |
 | P0-06 | 语音聊天能转写、回答、朗读、打断和结束 | [合成音频及通话第二轮](calls/conversation.txt)与[本机识别](speech/README.md)通过，真实设备待验 |
 | P0-07 | Bot 应用内来电，接听、拒绝、超时、挂断和记录 | [来电回答及未接](#通话内回答提问)，[Windows 托管机来电与拒接通过](calls/windows-host.txt)，未验双向音频 |
@@ -130,3 +130,20 @@ python -IB integrations/windows-native/native_test.py
 - [复现](pstack/burst-recheck.txt)与[修复后复验](pstack/burst-fixed.txt)。同一脚本加 `--burst`，首轮不等待写入。未修复时服务允许再次提议，仍未见该偏好。0.4.15 的 memory-review.js 在群内首个游标尚未写入时默认取末尾 6 行并覆盖最近一条用户消息。仅对受管 Pstack 项目群扩大到 120 行，原有外部消息过滤、敏感信息遮盖、禁用期间界线及请求预算均保留。修复后 20 轮快速连发收齐不同结果，空闲后一次复核，偏好进入群记忆，私聊不可见，重启后保留。模型仍为协议替身。
 
 [1024 × 720 侧栏回放](activity/narrow.txt)验证两个折叠点均可重新打开成员选择器。[5efc15438 的两种驱动入口](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52352801585/job/161924535881)中独立 WinForms 点击成功，安装器环境停在 CU_STEP launch。改用 Python 创建带单一标准按钮的 Win32 窗口，关闭窗口不算成功。仅确认 [BN_CLICKED](https://learn.microsoft.com/en-us/windows/win32/controls/bn-clicked) 且控件句柄和 ID 匹配时返回回执。PowerShell 窗口仅用于托管机的第二套对照。
+
+## P0-04 · 模型测试、分工与限流
+
+[检测与重试](START-HERE.md#可选的五模型在线检查) · [本地结果](pstack/route-linux.txt) · [派工用量](pstack/route-usage.png) · [M4 限流](pstack/route-limit.png) · [重试结果](pstack/route-check.png) · [凭据引用错误](pstack/route-blocked.png)
+
+DS Bot 0.4.15 的 usageView 把群内会话记到成员 ID，小时记录按模型和用途区分。本次空团队中 Lead 发起任务，Plan、Build 1、Desktop、Expert 和 Verify 收到分派。Lead 与 Verify 分开统计，Scout 未参与。连接测试与记忆复核没有计入群聊。面板汇总当天所有群，不声称单次任务成本，也不能验证服务商实际扣费。
+
+初次注入 HTTP 429 时，内嵌 DSH 流式检测返回 RATE_LIMIT，未单列 status。现按结构化分类提示。先测五路，再单独重试 M4 一次。检查复制的六行结果均标 LOCAL，没有测试用密钥、原始错误、端口或对话。第二个空团队故意把 Expert 的凭据引用配给 Go，M4 和整批检查在发出前被拦截，HY 可单测。检查仅约束此面板，其他聊天仍按 DS Bot 当前配置运行。
+
+在隔离的临时构建上按以下命令回放。模型服务只监听 127.0.0.1，测试在独立目录创建两个团队。使用真实 DSH 与 Pstack 工具，分派决定由脚本模型生成，真实自主派工和五条外部模型线路仍需接收者配置后核对。
+
+```bash
+node --test integrations/windows-native/models.test.cjs integrations/windows-native/route-check.test.mjs
+bash work/p10-product-polish/quiet-replay/run.sh python -IB integrations/windows-native/project_smoke.py /tmp/pstack-shots /path/to/desktop/dsbot
+```
+
+Windows 托管测试从 Native 安装路径加载，执行 `python -X utf8 -IB integrations/windows-native/project_smoke.py native-shots`。真实服务请使用面板自测并在 [Windows 11 验收单](WIN11-CHECK.md) 中单列。

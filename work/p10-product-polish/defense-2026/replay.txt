@@ -1,0 +1,15 @@
+03:02:52.725 #90 记忆更新通知 → 03:02:52.726 #91 用户派工 → 03:03:11.905 #94 delegate_work
+03:05:35.210 #11 开场记忆快照 → 03:05:35.211 #12 用户派工 → 03:05:43.477 #19 delegate_work
+05:09:04.739 #85 记忆更新通知 → 05:09:04.742 #86 用户派工
+05:11:02.574 #96 记忆更新通知 → 05:11:02.575 #97 用户派工
+05:25:56.103 #124 用户派工 → 05:26:43.290 #128 delegate_work
+05:29:31.879 #11 开场记忆快照 → 05:29:31.881 #12 用户派工 → 05:30:01.734 #19 delegate_work
+run 05-crash-recovery ABORTED
+run 06-idle-look FAIL
+rerun 05-crash-recovery PASS
+rerun 06-idle-look PASS
+burst 20 first preference not confirmed
+burst-recheck 20 first preference not confirmed
+burst-fixed 20 group preference retained after restart
+Chief: old plugin failed A6/A7, patched build preserved native session
+PASS archived evidence only

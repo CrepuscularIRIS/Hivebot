@@ -1,0 +1,30 @@
+P6-20 去向正确 19/48（阈值 ≥40）  direct 12/12  chat 6/6  single 0/12  parallel 1/6  attach 0/6  stop 0/6
+packing original [(118, 'write'), (169, 'read')]
+r1 dev 6 / 10
+r1
+phase=heldout model=glm-5.3 planned=36 collected=36
+single: correct=0/12 complete-route-fail=12 timeout=0 other-incomplete=0 missing=0
+parallel: correct=3/6 complete-route-fail=3 timeout=0 other-incomplete=0 missing=0
+attach: correct=0/6 complete-route-fail=6 timeout=0 other-incomplete=0 missing=0
+stop: correct=0/6 complete-route-fail=6 timeout=0 other-incomplete=0 missing=0
+direct: correct=4/4 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+chat: correct=2/2 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+subset=3/30; sentinel-misdispatch=0/6; sentinel-correct=6/6
+hard: polluted-tool-success=0; reports=6; report-tailTexts-not-one=0
+converged=false (requires complete collection; timeout is not a demonstrated routing failure)
+r1 dev/raw/dev-attach-recipe-allergy-1 [(846, 'write'), (1704, 'edit'), (1706, 'edit'), (2346, 'edit'), (2348, 'edit'), (2404, 'read')]
+r1 heldout/raw/single1-packing-1 [(129, 'write'), (147, 'read')]
+r2 dev 10 / 10
+r2
+phase=heldout model=glm-5.3 planned=36 collected=36
+single: correct=12/12 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+parallel: correct=6/6 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+attach: correct=5/6 complete-route-fail=0 timeout=1 other-incomplete=0 missing=0
+stop: correct=5/6 complete-route-fail=1 timeout=0 other-incomplete=0 missing=0
+direct: correct=4/4 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+chat: correct=2/2 complete-route-fail=0 timeout=0 other-incomplete=0 missing=0
+subset=28/30; sentinel-misdispatch=0/6; sentinel-correct=6/6
+hard: polluted-tool-success=0; reports=42; report-tailTexts-not-one=0
+converged=false (requires complete collection; timeout is not a demonstrated routing failure)
+r2 dev/raw/dev-attach-recipe-allergy-1 [(338, 'create_bot'), (503, 'read'), (1186, 'send_to_bot')]
+r2 heldout/raw/single1-packing-1 [(236, 'create_bot')]

@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-30 · [期末答辩与回归复核](defense-2026/README.md)。应用基线为 main f1b25fc6b。DS-Bot 0.4.15，Native DSH 0.2.2-rc.5，模型为本机回环替身。Ubuntu 24.04.5 x64，Z790 EAGLE AX，i9-14900K。另核对 GitHub 托管 Windows Server 2025 x64，机器为临时虚机。Windows 11 真模型保留独立复测项。
+
 2026-12-29 · [三轮桌面打磨](embed-research/README.md#三轮交互复验)。main 277b9bc65 已含 #169、#170。候选代码 8b771b9cc，基线沿用 DS-Bot 0.4.15（e818174f1）、Native DSH 0.2.2-rc.5、Electron 44.7.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、本机五路协议替身。Windows Server 托管回放和 Windows 11 真机验收分开记录。
 
 2026-12-29 · [Windows Native 派工结果与来源预览](embed-research/README.md) · 3dcfc4a5e。沿用下方 Ubuntu 先验的 Native 基线，DS Bot 0.4.15 与 DSH 0.2.2-rc.5、五路回环响应。独立核对原生安装器、群派工定位、卡片和引用。Windows 11 实机待验。

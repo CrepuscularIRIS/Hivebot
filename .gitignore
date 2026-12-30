@@ -21,3 +21,6 @@ __pycache__/
 
 # AppImage 解包出来的目录（README 排障「系统缺 FUSE」那条）
 squashfs-root/
+
+# Private coursework copies contain student records.
+/presentation/PBL-2026-local/

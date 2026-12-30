@@ -1,0 +1,49 @@
+Ubuntu 24.04.5 x64 | DS Bot 0.4.15 | Native renderer DSH 0.2.2-rc.5 | Local 4 DSH 0.3.0-rc.5 | loopback
+Local 4 build
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS clean home and restart
+DSH verified: 381 packages at 0.3.0-rc.5
+Hivebot Local 4 | Chats / Activity / Computer | UI bundle: assets/index-DToK51As.js
+✔ keeps the complete URL and the 19-digit ID as strings (1.505193ms)
+✔ legacy and generic paths preserve the real host, no @i attribution (0.242435ms)
+✔ does not decorate lookalikes, non-post URLs, or other protocols (0.198821ms)
+✔ preserves inline text, rich labels and image links (0.172973ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 64.97378
+--- native1
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS two standalone cards, inline and lookalike host unchanged, no automatic X request
+PASS keyboard copy preserves query string, no navigation
+PASS native anchor destination, prevented browser handoff in test
+PASS 390px card containment and reduced motion
+--- local2
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS two standalone cards, inline and lookalike host unchanged, no automatic X request
+PASS keyboard copy preserves query string, no navigation
+PASS Local 4 external-link confirmation, Esc cancels
+PASS 390px card containment and reduced motion
+PASS Local 4 dark mode and restart
+PASS native kit 93 files SHA256 e47e1e5b8d5d53b60dc515187580838074d1998d5aa0f666f2173e78e831078e
+PASS 333 kit entries match tracked inputs
+76463bafa9f72dc5d909c55faee007721213f3802808eae15fb89434b6838604  downloads/Hivebot-Windows-Local.zip
+e47e1e5b8d5d53b60dc515187580838074d1998d5aa0f666f2173e78e831078e  downloads/Hivebot-Windows-Native.zip
+--- Local 4 zh
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS switched local desktop to Chinese
+PASS two standalone cards, inline and lookalike host unchanged, no automatic X request
+PASS keyboard copy preserves query string, no navigation
+PASS Local 4 external-link confirmation, Esc cancels
+PASS 390px card containment and reduced motion
+PASS Local 4 dark mode and restart

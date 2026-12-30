@@ -11,7 +11,7 @@ inputs += ['integrations/windows-native/'+n for n in ('native.py','driver-smoke.
 inputs += ['integrations/rakazo/'+n for n in (
     'plugin_market.py','plugin-market.js','plugin-market.css','plugin-market.mjs','skill-resources.mjs','kit/market.mjs',
     'local_delivery.py','notice-policy.mjs','notices.js','build.py','tickets.js','tickets.css','ticket-store.mjs','hover-gaze.mjs','hive.js','rakazo.js','progress.mjs','local.js',
-    'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css')]
+    'shelf.mjs','desk-keys.mjs','marked-draft.mjs','hive.css','local.css','post-link.mjs','post-card.js','post-card.css')]
 inputs += ['integrations/windows/wish/dsbot/'+n for n in (
     'catalog/pstack.json','catalog/poteto.json','team.mjs','models.json','methods.json','team.json',
     'enable-flow.mjs','pstack-flow.mjs','host.mjs')]

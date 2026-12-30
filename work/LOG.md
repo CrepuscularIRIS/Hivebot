@@ -4088,3 +4088,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 | [Windows Native c046d4747 托管结果](p10-product-polish/windows-native/parallel/c046d4747/README.md) 6/6 通过。Win32 回执与群聊一致，安装加自检 26 分 59 秒。另测隔离双会话撤权、单屏三档缩放和 GitHub 固定公开文本技能的导入至移除。未更改两个安装 ZIP，真机外部账号和设备保留为未验。
 
 2026-12-29 | [Ubuntu 优先回归](p10-product-polish/ubuntu-first/README.md) · PR #169。Local 4 从套件重新构建，252 + 605 项通过，Windows 内核探针跳过。群聊 13 次工具调用，交付文件重启可读。原生版共用代码在 Linux 跑完 17 组，新增三轮 X11 点击回执和群派工到 GTK 保存回读。后台输入未确认，连接探针存在空应答成功样本。未动日用系统、基座、Windows 包或默认权限。
+
+2026-12-29 | [X 帖子链接卡片](p10-product-polish/post-links/README.md) · 以 #169 的 754e260fa 为起点，只调整桌面消息渲染。Ubuntu 双 Xvfb 复验深浅色、390 像素、复制、Local 4 链接确认与重启，重建两份源码包。无 X 网络接口、账号、互动数据或发帖能力。

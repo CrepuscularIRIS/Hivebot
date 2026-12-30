@@ -8,6 +8,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
+[X 帖子链接卡片](work/p10-product-polish/post-links/README.md)支持查看原链接与复制地址。Bot 回复中的帖子链接独占一段时显示卡片，行内网址仍显示为文字。不读取 X 内容或发布评论。
+
 ## 先试用，再接入自己的模型
 
 | 想做什么 | 从这里开始 |

@@ -201,7 +201,8 @@ def release(root, name):
 
 def verify_new_ui(app):
     # Only gate the candidate. Previously installed builds must remain usable for rollback.
-    missing = {'hv-market', 'hv-post-link', 'hv-cite-panel', 'hv-work-summary'}
+    missing = {'hv-market', 'hv-post-link', 'hv-cite-panel', 'hv-work-summary',
+               'data-hive-writing', 'hv-revision', 'hv-job-live', 'hv-model-members'}
     for file in (app/'ui/dist/assets').glob('*.js'):
         source = file.read_text('utf8')
         missing = {marker for marker in missing if marker not in source}

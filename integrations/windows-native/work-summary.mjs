@@ -1,3 +1,16 @@
+// Search only explicit, visible assignments. Neither the default model nor
+// a past response identifies which provider a member will use next.
+export function withMembers(models,bots){
+  const members=new Map()
+  for(const bot of bots??[]){
+    if(!bot.model||!bot.name||bot.archived||bot.hiveArchive||bot.private)continue
+    const names=members.get(bot.model)??new Set()
+    names.add(bot.name)
+    members.set(bot.model,names)
+  }
+  return (models??[]).map(model=>({...model,hiveMembers:[...(members.get(model.ref)??[])].join(' · ')}))
+}
+
 export function delegationMark(status) {
   switch(status){
     case 'done': return 'done'

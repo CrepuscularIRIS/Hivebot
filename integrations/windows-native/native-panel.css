@@ -293,3 +293,18 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-step-ok{color:var(--bt-ink-2);font-size:11px;white-space:nowrap;margin-inline-start:auto}
 .hv-step-ok:before{content:'✓ ';color:var(--bt-green)}
 .hv-native-panel .bt-cview-step-what{overflow-wrap:anywhere;min-width:0}
+.bt-model-menu .hv-model-members{display:block;max-width:100%;font-size:11px;line-height:1.4;color:var(--bt-ink-2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt-model-menu [role=menuitemradio]:has(.hv-model-members){height:auto;min-height:43px}
+.bt-model-menu [aria-checked=true] .hv-model-members{color:inherit}
+.bt-model-menu [role=menuitemradio]:hover .hv-model-members{color:inherit}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) :is(.hv-revision,.hv-paper,.hv-panel-scroll,.hv-activity,.bt-group-activity-body){
+    animation:hv-slide-in .15s ease-out
+  }
+  body:not([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) :is(.hv-job-live,.hv-review-access,.bt-model-menu [role=menuitemradio]){
+    transition:background-color .12s ease
+  }
+  @keyframes hv-slide-in{from{opacity:.5;translate:0 3px}}
+}
+body[data-bt-effects=reduced] .hv-jobs .bt-delegation{animation:none}
+body[data-bt-effects=reduced] .hv-work-bar span{transition:none}

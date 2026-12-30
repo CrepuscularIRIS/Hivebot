@@ -16,6 +16,19 @@ def apply(source):
     usage: () => call('usage',"""))
     import board
     board.frontend(client, source/"app/ui/src", change)
+    change(client/'model-menu.js',
+           ("import { t } from './i18n.js'", "import { language, t } from './i18n.js'"),
+           ("import { currentPart }", "import { withMembers } from './work-summary.mjs'\nimport { currentPart }"),
+           ("const groups = filterModelGroups(roster.models, trimmed)",
+            "const groups = filterModelGroups(withMembers(roster.models,roster.bots), trimmed)"),
+           ("${model.providerName ?? ''}`.toLowerCase()",
+            "${model.providerName ?? ''} ${model.hiveMembers ?? ''}`.toLowerCase()"),
+           ("h('span', { className: 'bt-menu-label' }, nameOf(model)),",
+            """h('span', { className: 'bt-menu-label',title:model.ref }, nameOf(model),
+        model.hiveMembers && h('small',{className:'hv-model-members',title:model.hiveMembers},model.hiveMembers)),"""),
+           ("placeholder: inLocal ? t('Search local agents…') : t('Search models…'),",
+            """placeholder: inLocal ? t('Search local agents…') : language().startsWith('zh') ? '搜索模型、供应商或成员…'
+        : language().startsWith('en') ? 'Model, provider or member…' : t('Search models…'),"""))
     # Only render the frame associated with the current member and step.
     change(client/'computer.js',
            ('  const [shot, setShot] = useState(null)', '''  const [frame, setShot] = useState(null)

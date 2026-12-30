@@ -1,6 +1,7 @@
 """Empty-home Pstack replay. Both API protocols are served by local test doubles."""
 from pathlib import Path
 import json, re, subprocess, sys, time
+from threading import Event
 sys.path.insert(0,str(Path(__file__).parent))
 from team_smoke import Team, Fixture, execute, api
 from playwright.sync_api import expect
@@ -26,7 +27,9 @@ class Routes(Fixture):
             return
         if model not in scenario.seen:print('STUB',model,flush=True)
         scenario.seen.add(model)
-        if owner=='plan':time.sleep(2)
+        if owner=='plan':
+            if not is_probe and hasattr(scenario,'release_plan'):scenario.release_plan.wait(35)
+            else:time.sleep(2)
         result=scenario.reply(req)
         self.send_response(200)
         self.send_header('Content-Type','text/event-stream')
@@ -134,6 +137,7 @@ class Project(LocalProject):
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
         p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
         entry=p.locator('.dsb-composer textarea')
+        self.release_plan=Event()
         entry.fill('PSTACK-TEST   Plan, implement and review the local fixture. '+self.preference)
         entry.press('Enter')
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=activity]').click()
@@ -141,7 +145,21 @@ class Project(LocalProject):
         jobs.locator('[data-status=running]').first.wait_for(timeout=25000)
         summary=jobs.locator('.hv-work-summary')
         expect(summary.locator('.hv-work-counts [data-kind=active]')).to_be_visible()
+        plan=jobs.locator('[data-status=running]').filter(has_text='Plan')
+        expect(plan.locator('.bt-mark')).to_have_attribute('data-state','working',timeout=12000)
+        expect(plan.locator('.hv-job-role')).to_be_visible()
         p.screenshot(path=output/'running.png')
+        try:
+            plan.locator('.hv-job-live').click()
+            activity=p.locator('.bt-group-activity-body')
+            expect(activity).to_contain_text('Check fixture Plan',timeout=12000)
+            expect(activity.locator('[role=alert]')).to_have_count(0)
+            p.screenshot(path=output/'live-turn.png')
+            p.keyboard.press('Escape')
+            expect(activity).to_have_count(0)
+            print('PASS native room activity matches Plan assignment before public delivery')
+        finally:
+            self.release_plan.set()
         for _ in range(300):
             if len(self.ack)==5 and len(self.seen)==5:break
             p.wait_for_timeout(200)
@@ -150,6 +168,7 @@ class Project(LocalProject):
         p.screenshot(path=output/'project.png')
         done=jobs.locator('[data-status=done]')
         expect(done).to_have_count(5,timeout=20000)
+        expect(done.locator('.hv-job-live')).to_have_count(0)
         expect(summary).to_contain_text('5 done')
         expect(summary).to_contain_text('Results 5')
         expect(summary.locator('.hv-work-open')).to_be_visible()
@@ -306,6 +325,23 @@ class Project(LocalProject):
         viewport.send('Emulation.clearDeviceMetricsOverride')
         print('PASS 1024x720 group selector and copy action remain visible after scrolling to Verify')
         print('PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts',flush=True)
+        p.keyboard.press('Escape')
+        expect(pane).to_have_count(0)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
+        p.locator('.bt-row').filter(has_text='Desktop').first.click()
+        expect(entry).to_have_attribute('placeholder','Message Desktop')
+        pill=p.locator('.bt-pill').filter(has_text='Desktop').first
+        expect(pill).to_be_visible()
+        if pill.get_attribute('aria-expanded')!='true':pill.click()
+        p.locator('.bt-model-trigger:visible').filter(has_text='HY 4.1').first.click()
+        p.locator('.bt-model-search-input:visible').first.fill('Build 1')
+        label=p.locator('.hv-model-members:visible').first
+        expect(label).to_have_text('Build 1')
+        p.screenshot(path=output/'model-member.png')
+        p.keyboard.press('Escape')
+        assert next(b for b in api(p,'state',since=0)['bots'] if b['name']=='Desktop')['model']=='opencode-go/hy4-flash'
+        assert len(self.probes)==6
+        print('PASS member search shows assigned model without switching Desktop or sending probes')
     def stopped(self):
         subprocess.run([self.node,'--input-type=module','-'],cwd=self.app,env=self.env,timeout=65,check=True,
             input="""import {withBot} from './hive/host.mjs'

@@ -270,3 +270,26 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 @media (prefers-reduced-motion:no-preference){
   body:not([data-bt-motion=quiet]):not([data-bt-effects=off]) .hv-work-bar span{transition:flex-grow .18s ease-out}
 }
+
+.hv-revision{margin-block:10px;border:1px solid var(--bt-line);border-radius:12px;overflow:hidden;color:var(--bt-ink)}
+.hv-revision header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;background:var(--bt-tag-bg);font-size:13px;font-variant-numeric:tabular-nums}
+.hv-revision :is(header,p,.hv-revision-title){padding:8px 12px;margin:0;overflow-wrap:anywhere}
+.hv-diff-lines{max-height:26vh;overflow:auto;overscroll-behavior:contain;user-select:text;padding-block:5px}
+.hv-diff-lines>div{display:grid;grid-template-columns:4ch 4ch 1ch 1fr;gap:8px;padding:3px 10px;font:13px/1.55 ui-monospace,Consolas,monospace}
+.hv-diff-lines code{font:inherit;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.hv-diff-lines small{color:var(--bt-ink-2);text-align:right;user-select:none;font:inherit}
+.hv-diff-lines [data-change=del]{background:color-mix(in srgb,#d75c56 13%,transparent)}
+.hv-diff-lines [data-change=add]{background:color-mix(in srgb,var(--bt-green) 13%,transparent)}
+.hv-diff-lines [data-change=gap]{color:var(--bt-ink-2)}
+.hv-job-role{font-size:12px;line-height:1.4;color:var(--bt-ink-2);margin-inline-start:30px;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+.hv-jobs .bt-delegation-meta{flex-wrap:wrap}
+.hv-job-live{margin-inline-start:auto;order:1;border:0;padding:2px 4px;background:none;color:var(--bt-accent);cursor:pointer;font:inherit;border-radius:5px}
+.hv-job-live:hover{background:var(--bt-hover)}
+.hv-jobs :is(.hv-job-live,.bt-delegation-link):focus-visible,.hv-diff-lines:focus-visible{outline:2px solid var(--bt-accent);outline-offset:-2px}
+.hv-jobs [data-status=done] .bt-delegation-status{color:var(--bt-ink);background:color-mix(in srgb,var(--bt-green) 14%,transparent)}
+.hv-jobs :is([data-status=failed],[data-status=needs_verification],[data-status=paused]) .bt-delegation-status{background:color-mix(in srgb,var(--bt-warn) 16%,transparent)}
+.hv-provider[data-waiting=true]:before{background:var(--bt-warn)}
+.hv-panel-scroll .hv-review-access{color:var(--bt-ink);background:color-mix(in srgb,var(--bt-warn) 14%,transparent)}
+.hv-step-ok{color:var(--bt-ink-2);font-size:11px;white-space:nowrap;margin-inline-start:auto}
+.hv-step-ok:before{content:'✓ ';color:var(--bt-green)}
+.hv-native-panel .bt-cview-step-what{overflow-wrap:anywhere;min-width:0}

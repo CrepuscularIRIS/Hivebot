@@ -6,6 +6,17 @@ import {summarize} from './work-summary.mjs'
 const label=(en,zh)=>language().startsWith('zh') ? zh : en
 const labels={done:['done','完成'],active:['active','进行中'],attention:['to check','需关注'],stopped:['stopped','停止']}
 
+// The native dialog follows this member's current turn in this room. Never
+// infer an execution log from an old result or from a private session.
+export function LiveWork({room,bot,actions,entry,live}){
+  const work=live?.find(item=>item.botId===entry.botId)
+  if(!work || !room.members?.includes(bot.id) || !actions.openGroupActivity ||
+    !['running','waiting'].includes(entry.status))return null
+  return h('button',{type:'button',className:'hv-job-live',title:work.tool || undefined,
+    onClick:()=>actions.openGroupActivity(room.id,bot.id,work.since,work.switching===true)},
+    label('Live activity','查看执行'))
+}
+
 export function WorkSummary({entries,roster,jump}) {
   const {counts,results}=summarize(entries)
   const groups=Object.entries(counts).filter(([,value])=>value)

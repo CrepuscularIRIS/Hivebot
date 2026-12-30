@@ -1,3 +1,14 @@
+export function delegationMark(status) {
+  switch(status){
+    case 'done': return 'done'
+    case 'failed': return 'failed'
+    case 'paused': case 'needs_verification': return 'alert'
+    case 'waiting': case 'queued': case 'stopping': return 'waiting'
+    case 'running': return 'working'
+    default: return 'idle'
+  }
+}
+
 // Only use the host's public, bounded room projection. A finished job is
 // distinct from a result the viewer can actually navigate to.
 export function summarize(entries) {

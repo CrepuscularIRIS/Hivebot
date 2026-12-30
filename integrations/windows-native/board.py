@@ -30,7 +30,14 @@ def frontend(client,ui,change):
         shutil.copyfile(HERE/module,client/module)
     shutil.copyfile(SHARED/'tickets.js',client/'tickets.js')
     change(client/'group-delegations.js',
-           ("import { Elapsed }", "import { WorkSummary } from './work-summary.js'\nimport { Elapsed }"),
+           ("import { Elapsed }", "import { WorkSummary, LiveWork } from './work-summary.js'\nimport { delegationMark } from './work-summary.mjs'\nimport { Elapsed }"),
+           ("  const [showAll, setShowAll]", """  const live = useWork(work => summary ? work?.rooms?.[room.id] : undefined)
+  const [showAll, setShowAll]"""),
+           ("state: avatarStateOf(entry.status)", """state: summary ? delegationMark(entry.status) : avatarStateOf(entry.status),
+            live: summary && !terminal"""),
+           ("        h('div', { className: 'bt-delegation-meta' },", """        summary && bot.role && h('span',{className:'hv-job-role',title:bot.role},bot.role),
+        h('div', { className: 'bt-delegation-meta' },
+          summary && !terminal && h(LiveWork,{room,bot,actions,entry,live}),"""),
            ('GroupDelegations({ room, roster, actions, useWork })',
             'GroupDelegations({ room, roster, actions, useWork, summary = false })'),
            ("    h('div', { className: 'bt-delegations-head' },",

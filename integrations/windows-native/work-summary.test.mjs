@@ -19,3 +19,9 @@ test('retains the host order, hides unknown status from completions and forgets 
   assert.equal(result.counts.attention,1)
   assert.equal(summarize([]).results.length,0)
 })
+
+import {delegationMark} from './work-summary.mjs'
+test('maps real delegation states to supported native expressions',()=>{
+  assert.deepEqual(['done','running','queued','waiting','failed','needs_verification','paused','stopped'].map(delegationMark),
+    ['done','working','waiting','waiting','failed','alert','alert','idle'])
+})

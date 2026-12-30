@@ -16,6 +16,17 @@ def apply(source):
     usage: () => call('usage',"""))
     import board
     board.frontend(client, source/"app/ui/src", change)
+    # Only render the frame associated with the current member and step.
+    change(client/'computer.js',
+           ('  const [shot, setShot] = useState(null)', '''  const [frame, setShot] = useState(null)
+  const shot = frame && frame.owner === bot.id && frame.id === entry.lastShot?.attachmentId ? frame.value : null'''),
+           ('if (current) setShot(value)', 'if (current) setShot({owner:bot.id,id,value})'),
+           ('  }, [entry.lastShot?.attachmentId])', '  }, [bot.id,entry.lastShot?.attachmentId])'),
+           ("'data-ok': step.ok === false ? 'no' : undefined",
+            """'data-ok': step.ok === false ? 'no' : step.ok === true ? 'yes' : undefined"""),
+           ("        step.ok === false ? h('span', { className: 'bt-cview-step-err'",
+            """        step.ok === true ? h('span',{className:'hv-step-ok'},t('Done')) : null,
+        step.ok === false ? h('span', { className: 'bt-cview-step-err'"""))
     change(client/'sidebar.js',
            ("globalThis.dsBotApp?.localDesk ? h('strong', null, 'Hivebot') : h(BrandName)",
             "h('strong', { 'data-hive-native': 'windows' }, 'Hivebot')"),

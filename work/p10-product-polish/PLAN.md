@@ -1,5 +1,7 @@
 # PLAN · p10-product-polish
 
+2026-12-29 · [三轮桌面打磨](embed-research/README.md#三轮交互复验)。main 277b9bc65 已含 #169、#170。候选代码 8b771b9cc，基线沿用 DS-Bot 0.4.15（e818174f1）、Native DSH 0.2.2-rc.5、Electron 44.7.0、Ubuntu 24.04.5 x64、Gigabyte Z790 EAGLE AX / i9-14900K、本机五路协议替身。Windows Server 托管回放和 Windows 11 真机验收分开记录。
+
 2026-12-29 · [Windows Native 派工结果与来源预览](embed-research/README.md) · 3dcfc4a5e。沿用下方 Ubuntu 先验的 Native 基线，DS Bot 0.4.15 与 DSH 0.2.2-rc.5、五路回环响应。独立核对原生安装器、群派工定位、卡片和引用。Windows 11 实机待验。
 
 2026-12-29 · [Windows 11 优先与汇报方案](embed-research/README.md)。先复测 Pstack 派工、单次审批和 Win32 回执，分段测量等待时间。保留现有视觉，Android APK 搁置，不作为交付条件。以下历史记录保留原环境和版本。

@@ -1,0 +1,83 @@
+2026-12-29 local · e2c34edc4 sources / 6de1bf734 pages / 8b771b9cc project + crew + final kits
+Ubuntu 24.04.5 x64 / DS Bot 0.4.15 / DSH 0.2.2-rc.5 / Electron 44.7.0 / isolated double Xvfb / loopback model fixtures only
+ℹ tests 94
+ℹ suites 0
+ℹ pass 94
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.238187
+Ran 10 tests in 0.026s
+OK
+PASS native kit 95 files SHA256 a8262fed495b06799162c37de900fb0875f3b7988c5a7af4cfa18ffe6899e49d
+PASS 333 kit entries match tracked inputs
+
+stream2
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Native PR and paper cards, repeated URL compact, plain lookalike and code kept, copy exact URL
+PASS inline reference hover, keyboard, Escape, original code URL and line range
+PASS narrow preview, outside dismiss, no automatic GitHub/arXiv requests or page errors
+PASS partial URL deferred, one card per reply across stream blocks, reading position and return to bottom
+
+pages3
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS read-only version comparison, restore creates v3, previous comparison cleared
+PASS native page revisions, conflict, restore, read-only link and revoke
+PASS concurrent edit keeps both authors and creates a separate private copy only on request
+PASS dictation blocks drafting, unsaved minutes can be kept or discarded without a new page
+PASS meeting calendar, transcript text, local summary, consent off and deletion
+PASS DSH save_page, chat binding and human revision
+PASS cancelled discard kept the draft, Escape during list refresh closed Pages without reopening
+PASS exact source selection and tentative, negative and question excerpts kept out of decisions
+PASS only explicit Save creates one private minutes page, source text and version retained
+PASS calendar year boundary, day filtering, search counts, chosen day default and ordered agenda
+PASS Chinese library and dialog titles, cross-language v3, calendar, excerpts and consent off
+PASS connected to isolated Electron
+PASS deleted meeting removed before slow list refresh returned, correct count after refresh
+PASS restart, independent document v1 and v2, original meeting intact until deletion, minutes retained
+
+third
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+PASS native room activity matches Plan assignment before public delivery
+PASS Activity shows five finished delegations, five public anchors and linked group deliverable
+PASS Pstack continual-learning rule on actual automatic review request
+PASS reduced motion disables activity row animation
+PASS Build 1 result opens the PR card and file-line preview in Hive Lab
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS rejected fabricated preference without direct user evidence
+PASS automatic group preference saved, absent from private memory
+PASS seven zero baselines, six active roles since mark, clear restored daily totals
+PASS local group ledger matched six working members, unused Scout zero, no model probe
+PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+PASS only M4 retried, all five local routes passed, group counts exclude probes
+PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+PASS member search shows assigned model without switching Desktop or sending probes
+PASS restarted DS Bot host retained team and group memory
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+
+crew3
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval {'size': [1320, 839], 'hits': [{'top': 799, 'bottom': 827, 'reachable': True}, {'top': 799, 'bottom': 827, 'reachable': True}]}
+PASS control buttons reachable without scrolling full screen group approval {'size': [1320, 860], 'hits': [{'top': 816, 'bottom': 844, 'reachable': True}, {'top': 816, 'bottom': 844, 'reachable': True}]}
+PASS preview buttons reachable without scrolling full screen group approval {'size': [1320, 860], 'hits': [{'top': 778, 'bottom': 806, 'reachable': True}, {'top': 778, 'bottom': 806, 'reachable': True}]}
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS X11 target received ButtonRelease-1 at (152,95), title receipt HIVE-062428
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use

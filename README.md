@@ -8,7 +8,7 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
-[X 帖子链接卡片](work/p10-product-polish/post-links/README.md)支持查看原链接与复制地址。Bot 回复中的帖子链接独占一段时显示卡片，行内网址仍显示为文字。不读取 X 内容或发布评论。
+[聊天、派工与版本对照](work/p10-product-polish/embed-research/README.md) · [深色界面](work/p10-product-polish/embed-research/polish/dark-activity.png)。Windows 原生版可从「动态」查看当前群成员的执行和交付结果，悬停代码引用查看行号，在「电脑 → 文档」对照版本。打开成员详情，在模型菜单按成员名查找已配置的模型。卡片只解析链接和消息文字。
 
 ## 先试用，再接入自己的模型
 

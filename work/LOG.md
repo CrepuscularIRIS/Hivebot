@@ -4094,3 +4094,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 | [Windows 11 优先与晚间汇报](p10-product-polish/embed-research/README.md) · 仅调整方案与排期。核对 41 处本地链接或锚点和 c046d4747 的 5 条 Windows Server 2025 托管回执。Windows 11 实机分段计时待做，Android 搁置。未安装或改动运行环境。
 
 2026-12-29 | [Windows Native 派工回报、链接卡片与引用预览](p10-product-polish/embed-research/README.md) · PR #170，3dcfc4a5e。91 项 Node、10 项 Python 通过。临时宿主移出 /tmp 并重建后，五次群派工、跳转 Build 1 群消息及引用行号、键盘与窄屏回放通过。Windows Native/Local 两套源码 ZIP 已更新，Ubuntu 隔离宿主和五路回环协议证据不代替 Windows 11 真机与外部模型。
+
+2026-12-29 | [桌面三轮交互复验](p10-product-polish/embed-research/README.md#三轮交互复验) · #169、#170 已依次合入 main 277b9bc65。8b771b9cc 系列改进跨分块引用、成员执行查看、文档逐行对照、操控状态与模型搜索。修正模型菜单缺少语言导入及新消息按钮测试。94 项 Node、10 项 Python、两份套件校验、隔离 Electron 和 X11 练习窗回执 HIVE-062428 通过。模型为本地替身，Windows 11 真机待复验。

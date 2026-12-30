@@ -1,0 +1,61 @@
+2026-12-29 · 3dcfc4a5e · Ubuntu 24.04.5 x64 / DS Bot 0.4.15 / Native renderer / DSH 0.2.2-rc.5 / Electron 44.7.0 / Node 24.21.0 / double Xvfb / loopback models
+First setup in /tmp: timed out waiting for running delegation. Rebuilt host and moved to isolated cache outside /tmp. Final run follows.
+Windows Native Node suite
+ℹ tests 91
+ℹ suites 0
+ℹ pass 91
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 118.431643
+Ran 10 tests in 0.020s
+OK
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS Native PR and paper cards, repeated URL compact, plain lookalike and code kept, copy exact URL
+PASS inline reference hover, keyboard, Escape, original code URL and line range
+PASS narrow preview, outside dismiss, no automatic GitHub/arXiv requests or page errors
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS explicit project memory isolated from Lead private chat
+STUB deepseek-v4.1-flash
+DELEGATE Plan
+ACK Plan
+DELEGATE Build 1
+STUB k3.1-pro
+ACK Build 1
+DELEGATE Desktop
+STUB glm-5.4
+ACK Desktop
+DELEGATE Expert
+STUB hy4-flash
+ACK Expert
+DELEGATE Verify
+STUB MiniMax-M4
+ACK Verify
+PASS Activity shows five finished delegations, five public anchors and linked group deliverable
+PASS reduced motion disables activity row animation
+PASS Pstack continual-learning rule on actual automatic review request
+PASS Build 1 result opens the PR card and file-line preview in Hive Lab
+PASS live delegation, five completed rows and result link
+PASS five local model routes via real Pstack delegation tools
+PASS rejected fabricated preference without direct user evidence
+PASS automatic group preference saved, absent from private memory
+PASS seven zero baselines, six active roles since mark, clear restored daily totals
+PASS local group ledger matched six working members, unused Scout zero, no model probe
+PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+PASS six local receipts including rate limit and retry, no key, chat, raw errors or local port
+PASS only M4 retried, all five local routes passed, group counts exclude probes
+PASS 1024x720 group selector and copy action remain visible after scrolling to Verify
+PASS Expert M4 only in Hive Lab, DS only in Review room, combined totals and sanitized group receipts
+PASS restarted DS Bot host retained team and group memory
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+STUB hy4-flash
+PASS M4 bound to the Go reference blocked before any probe, independent HY check still worked
+PASS native kit 95 files SHA256 7aacb364fa9d4e48e805865d47232b6c5a19d1e8b6653f1d8b1d8fbb5e7cf296
+PASS 333 kit entries match tracked inputs
+7aacb364fa9d4e48e805865d47232b6c5a19d1e8b6653f1d8b1d8fbb5e7cf296  downloads/Hivebot-Windows-Native.zip
+1bff57a80392a32a9bbaa156efe3001c134a0a876de28f704af6f450f2515822  downloads/Hivebot-Windows-Local.zip

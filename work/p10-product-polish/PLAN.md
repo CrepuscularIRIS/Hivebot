@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+2026-12-29 · [Windows Native 派工结果与来源预览](embed-research/README.md) · 3dcfc4a5e。沿用下方 Ubuntu 先验的 Native 基线，DS Bot 0.4.15 与 DSH 0.2.2-rc.5、五路回环响应。独立核对原生安装器、群派工定位、卡片和引用。Windows 11 实机待验。
+
+2026-12-29 · [Windows 11 优先与汇报方案](embed-research/README.md)。先复测 Pstack 派工、单次审批和 Win32 回执，分段测量等待时间。保留现有视觉，Android APK 搁置，不作为交付条件。以下历史记录保留原环境和版本。
+
 2026-12-29 · [Ubuntu 先验](ubuntu-first/README.md)。从 1ad645a73 取代码，Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 LTS x64、DS Bot 0.4.15（e818174f1）、CUA 0.28.0、Electron 44.7.0。Local 4 固定 DSH 0.3.0-rc.5、litellm/ui-replay，原生版共用代码固定 DSH 0.2.2-rc.5、127.0.0.1 五路协议替身。两个版本分别回放，保留 Windows 11 专项复测，不变更基座。
 
 2026-12-29 · [Windows Native 17 项并行开发复验](windows-native/parallel/README.md)。基于 main fbceeb84d，DS Bot 0.4.15（e818174f1）、DSH 0.2.2-rc.5。沿用原生基线，Linux 隔离验证用 Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 x64、临时回环协议服务（litellm/ui-replay 及五路替身）。原生 Windows 11、外部模型和设备验收另记。

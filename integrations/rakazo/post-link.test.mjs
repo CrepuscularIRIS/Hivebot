@@ -98,3 +98,13 @@ test('marks only direct inline source anchors and preserves every href',()=>{
   assert.equal(nested.data,undefined)
   assert.equal(fake.data,undefined)
 })
+test('keeps repository, video watch and share links local, avoids site menus and playlists',()=>{
+  assert.equal(source(base).kind,'repo')
+  assert.equal(source('https://github.com/orgs/team'),undefined)
+  for(const url of ['https://www.youtube.com/watch?v=AbCdEF12345&t=22',
+      'https://youtu.be/AbCdEF12345','https://youtube.com/shorts/AbCdEF12345']){
+    assert.equal(source(url).detail,'AbCdEF12345')
+  }
+  assert.equal(source('https://www.bilibili.com/video/BV1xx411c7mD/?p=2').detail,'BV1xx411c7mD')
+  assert.equal(source('https://youtube.com/playlist?list=AbCdEF12345'),undefined)
+})

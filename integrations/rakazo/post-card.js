@@ -4,7 +4,7 @@ import {language} from '../../../ds-bot/src/client/i18n.js'
 
 const l = (en,zh) => language().startsWith('zh') ? zh : en
 const kinds = {
-  pull:['Pull request','拉取请求'], issues:['Issue','议题'], run:['Actions','工作流'],
+  repo:['Repository','仓库'], video:['Video','视频'], pull:['Pull request','拉取请求'], issues:['Issue','议题'], run:['Actions','工作流'],
   commit:['Commit','提交'], file:['Code','代码'], doc:['Document','文档'],
   paper:['Paper','论文'], design:['Design','设计'], x:['Post','帖子']
 }
@@ -32,7 +32,7 @@ export function PostCard({post, link, writeClipboard}) {
         h('span',{className:'hv-post-mark','aria-hidden':true},isX ? '𝕏' : h(icon,{size:20})),
         h('span',{className:'hv-post-address'},
           h('bdi',null,isX ? (user ? '@'+user : l('Post on X','X 帖子')) : post.name),
-          h('span',null,isX ? host+' · '+id : l(...kinds[post.kind])+' · '+post.detail))),
+          h('span',null,isX ? host+' · '+id : [l(...kinds[post.kind]),post.detail].filter(Boolean).join(' · ')))),
       label ? h('span',{className:'hv-post-caption',dir:'auto'},
         h('small',null,l('Link text','链接文字')),label) : null,
       h('span',{className:'hv-post-open'},openLabel,h(ArrowUpRightIcon,{size:16}))),
@@ -68,8 +68,14 @@ export function Citation({source,children}) {
     tip.showPopover()
     const place = () => {
       const r=button.current.getBoundingClientRect()
-      const x=Math.min(innerWidth-tip.offsetWidth-10, Math.max(10,r.left-14))
-      const y=r.bottom+8+tip.offsetHeight<=innerHeight ? r.bottom+8 : r.top-tip.offsetHeight-8
+      // Use the free margin beside a chat bubble where it fits, so a citation
+      // can stay open alongside the matching card on wide screens.
+      const edge=wrapper.current.parentElement.getBoundingClientRect().right+20
+      const limit=innerWidth-tip.offsetWidth-10
+      const beside=edge<=limit && edge>=r.right && edge-r.right<280
+      const x=beside ? edge : Math.min(limit, r.left-14)
+      const y=beside ? Math.min(r.top,innerHeight-tip.offsetHeight-10)
+        : r.bottom+8+tip.offsetHeight<=innerHeight ? r.bottom+8 : r.top-tip.offsetHeight-8
       tip.style.left=Math.max(10,x)+'px'
       tip.style.top=Math.max(8,y)+'px'
     }
@@ -107,7 +113,7 @@ export function Citation({source,children}) {
       h('span',{className:'hv-cite-origin'},h(GlobeIcon,{size:14}),source.host,
         h('span',null,l(...kinds[source.kind]))),
       h('bdi',null,source.name),
-      h('span',{className:'hv-cite-detail'},source.detail),
+      source.detail && h('span',{className:'hv-cite-detail'},source.detail),
       source.label && h('span',{className:'hv-cite-quote',dir:'auto'},
         h('small',null,l('Link text','链接文字')),source.label)))
 }

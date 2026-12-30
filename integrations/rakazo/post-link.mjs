@@ -20,6 +20,9 @@ function github(path, hash) {
   if (!match || /^\.+$/.test(match[2])) return
   const [,owner,repo,route] = match
   const project = owner + '/' + repo
+  if (!route && !/^(orgs|users|settings|topics|features|marketplace|search|login|notifications|enterprise|security|collections|sponsors|apps|site|about|actions|explore)$/i.test(owner)) {
+    return {kind:'repo', name:project}
+  }
   const ticket = /^(pull|issues)\/([1-9]\d*)\/?$/.exec(route)
   if (ticket) return {kind:ticket[1], name:project, detail:'#' + ticket[2]}
   const commit = /^commit\/([a-f\d]{7,40})$/i.exec(route)
@@ -49,6 +52,15 @@ export function sourceLink(a) {
   const host = target[1].toLowerCase(), path = target[2]
   let info
   if (host==='github.com') info = github(path,target[3])
+  if (['youtu.be','www.youtube.com','youtube.com'].includes(host)) {
+    const id = host==='youtu.be' ? path.slice(1) : path==='/watch'
+      ? new URL(href).searchParams.get('v') : /^\/shorts\/([^/]+)$/.exec(path)?.[1]
+    if (id && /^[\w-]{11}$/.test(id)) info = {kind:'video',name:'YouTube',detail:id}
+  }
+  if (host==='www.bilibili.com' || host==='bilibili.com') {
+    const m = /^\/video\/(BV[a-zA-Z0-9]{10}|av[1-9]\d*)\/?$/.exec(path)
+    if (m) info = {kind:'video',name:'哔哩哔哩',detail:m[1]}
+  }
   if (host==='arxiv.org') {
     const m = /^\/(abs|pdf)\/(\d{4}\.\d{4,5}(?:v\d+)?)(?:\.pdf)?$/.exec(path)
     if (m) info = {kind:'paper',name:'arXiv',detail:m[2]}

@@ -1,5 +1,7 @@
 # Hivebot
 
+[Ubuntu 桌面回归与演示](work/p10-product-polish/ubuntu-first/README.md) · [三轮点击、保存和重启回执](work/p10-product-polish/ubuntu-first/receipts.txt)。先在 Ubuntu 验证共用能力，再按平台复测 Windows 11。
+
 [Local 4 两项 P0 实测与限制](work/p10-product-polish/local4-p0/README.md) · [后续 TODO](work/p10-product-polish/TODO.md)
 
 Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Linux 和 WSL2 的 Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5。Windows 原生试用版沿用同版 DS-Bot 自带的 DSH 0.2.2-rc.5。两者均已停用 SuperAgent。

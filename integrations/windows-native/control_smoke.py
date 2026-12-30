@@ -704,11 +704,23 @@ def change_color(stream,event):
 win.tk.createfilehandler(sys.stdin,tk.READABLE,change_color)
 def clicked(event):
     win.configure(background='blue')
+    if os.getenv('HIVE_TEST_X11_RECEIPT')=='1':
+        import secrets
+        if (event.x,event.y)!=(152,95):
+            print('UNEXPECTED_CLICK',event.x,event.y,flush=True)
+            return
+        code='HIVE-%06d'%secrets.randbelow(1000000)
+        win.title('HivebotFixture | '+code)
+        win.update_idletasks()
+        print('FIXTURE_CLICKED',code,flush=True)
+        return
     print('FIXTURE_CLICKED',flush=True)
 win.bind('<ButtonRelease-1>',clicked)
 win.update()
 print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
 win.mainloop()"""]
+        if getattr(scenario,'x11_click',False):
+            env=dict(os.environ,HIVE_TEST_X11_RECEIPT='1')
     if getattr(scenario,'preview_fixture',False):
         env=dict(env or os.environ,HIVE_POINT_FIXTURE='1')
     events=queue.Queue()

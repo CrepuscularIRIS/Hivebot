@@ -1,5 +1,7 @@
 # Windows Native · P0 与 P1 跟踪
 
+[Ubuntu 两条完整操作链路复测](../ubuntu-first/README.md) · [三轮独立回执](../ubuntu-first/receipts.txt)。先验共用逻辑，Win32 与 WSL2 单独计。
+
 2026-12-29 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
 
 [c046d4747 的 Windows 原始回执和追加验证](parallel/c046d4747/README.md) · [本轮 17 项变更、回归和待验项](parallel/README.md) · [Windows 11 复测单](WIN11-CHECK.md)。下表保留此前各版的证据，不能替代本轮验证。

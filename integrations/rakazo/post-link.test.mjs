@@ -108,3 +108,14 @@ test('keeps repository, video watch and share links local, avoids site menus and
   assert.equal(source('https://www.bilibili.com/video/BV1xx411c7mD/?p=2').detail,'BV1xx411c7mD')
   assert.equal(source('https://youtube.com/playlist?list=AbCdEF12345'),undefined)
 })
+
+test('unfinished link remains a plain anchor until its block closes',()=>{
+  const tree={children:[para(base+'issues/3'),{type:'text',value:'\n'},para(base+'pull/1')]}
+  decorateSources(tree,true)
+  assert.equal(tree.children[0].tagName,'hive-post-link')
+  assert.equal(tree.children[2].tagName,'p')
+  assert.equal(tree.children[2].children[0].data,undefined)
+  const final={children:[para(base+'pull/168')]}
+  decorateSources(final)
+  assert.equal(final.children[0].data.post.detail,'#168')
+})

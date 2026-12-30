@@ -360,10 +360,14 @@ def patch_client(client):
         styles.write('\n' + (HERE / 'post-card.css').read_text())
     change(ui / 'primitives.js',
            ("import { localPreviewHref }", """import { decorateSources } from './post-link.mjs'
-import { PostCard, Citation } from './post-card.js'
+import { SourceScope, PostCard, Citation } from './post-card.js'
 import { localPreviewHref }"""),
            ("    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)", """    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)
-    decorateSources(tree)"""),
+    decorateSources(tree, !cacheable && !/\\n[ \\t]*\\n$/.test(text))"""),
+           ("  const content = h(MarkdownFenceContext.Provider, { value: fenceContextValue },",
+            "  const content = h(SourceScope, null, h(MarkdownFenceContext.Provider, { value: fenceContextValue },"),
+           ("text: raw, components, linkFiles, urlTransform, streaming })))",
+            "text: raw, components, linkFiles, urlTransform, streaming }))))"),
            ("      const { title, ...restProps } = props", """      const { title, ...restProps } = props
       const source = _node.data?.source
       if (source && globalThis.dsBotApp) {
@@ -379,6 +383,11 @@ import { localPreviewHref }"""),
     if ('href' in link && !link.href) return h('p', null, children)
     return h(PostCard, {key:post.href, post, link, writeClipboard})
   },"""))
+    change(ui/'chat-transcript.js',
+           ("      'data-bt-to-bottom': '',", """      'data-bt-to-bottom': '',
+      'data-hive-writing': running || undefined,"""),
+           ("      'aria-label': t('Back to bottom'),",
+            "      'aria-label': (running ? t('Working') + ' · ' : '') + t('Back to bottom'),"))
     shutil.copy(HERE / 'hover-gaze.mjs', client)
     change(client / 'mark.js',
            ('const PET_ZONE = ', "import { bindHoverGaze } from './hover-gaze.mjs'\nconst PET_ZONE = "),

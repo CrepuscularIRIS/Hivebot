@@ -55,3 +55,17 @@
 .hv-cite-detail{color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
 .hv-cite-quote{border-top:1px solid var(--bt-line);margin-top:6px;padding-top:8px}
 .hv-cite-quote small{margin-inline-end:6px;color:var(--bt-ink-2)}
+.hv-post button[data-copy=ok]{color:var(--bt-green)}
+.hv-post button[data-copy=failed]{color:var(--bt-warn)}
+.bt-to-bottom[data-hive-writing=true]::after{
+  content:'';position:absolute;width:9px;height:9px;top:0;right:0;
+  background:var(--bt-accent);border-radius:50%;box-shadow:0 0 0 2px var(--bt-card)
+}
+@media(prefers-reduced-motion:no-preference){
+  body:not([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) .hv-cite-panel:popover-open{
+    animation:hv-source-in .13s ease-out
+  }
+  @keyframes hv-source-in{from{opacity:.3;translate:0 3px}}
+}
+body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) .hv-post :is(svg,button),
+body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) .hv-post{transition:none;transform:none}

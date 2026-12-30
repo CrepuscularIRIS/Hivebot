@@ -3,6 +3,7 @@ import {language} from './i18n.js'
 import {Dialog} from './ui/dialog.js'
 import {ComposerVoice} from './composer.js'
 import {localMinute,meetingOf,meetingTitle,excerpts,monthGrid} from './minutes.mjs'
+import {computeLineDiffAsync,buildDiffHunks} from '../../../app/ui/src/myers-diff.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const btn=(text,onClick,disabled=false,main=false)=>h('button',{type:'button',className:'bt-soft bt-soft-sm',onClick,disabled,'data-primary':main||undefined},text)
@@ -50,6 +51,53 @@ function Summary({groups,labels,locate,draft,blocked,busy}){
       blocked?h('small',null,blocked):btn(l('Draft minutes','起草纪要'),draft,busy,true)))
 }
 
+// Read the exact saved versions shown by the editor. A later collaboration
+// update must not silently change the right side of an open comparison.
+function RevisionDiff({page,actions}){
+  const [state,set]=useState(null)
+  const [limit,more]=useState(100)
+  const [attempt,retry]=useState(0)
+  const current=page.selected===page.version
+  const from=current?page.version-1:page.selected
+  const to=page.version
+  const read=actions.pages
+  useEffect(()=>{
+    const controller=new AbortController()
+    const {signal}=controller
+    async function compare(){
+      set(null)
+      const other=await read({op:'get',pageId:page.id,version:current?from:to})
+      if(signal.aborted)return
+      const [a,b]=current?[other,page]:[page,other]
+      const diff=await computeLineDiffAsync(a.text,b.text,{signal})
+      if(signal.aborted)return
+      const lines=[]
+      if(diff.added || diff.removed){
+        for(const part of buildDiffHunks(diff.rows,{context:2})){
+          if(part.type==='gap')lines.push({kind:'gap',text:'… '+part.count+' …'})
+          else for(let i=part.start;i<part.end;i++)lines.push(diff.rows[i])
+        }
+      }
+      set({lines,added:diff.added,removed:diff.removed,title:a.title===b.title?null:[a.title,b.title]})
+    }
+    compare().catch(()=>{if(!signal.aborted)set({failed:true})})
+    return ()=>controller.abort()
+  },[page,current,from,to,attempt,read])
+  return h('section',{className:'hv-revision','aria-busy':!state},
+    h('header',null,h('strong',null,'v',from,' → v',to),
+      !state?h('span',{role:'status'},l('Comparing…','正在对照…')):
+      state.failed?btn(l('Retry comparison','重新对照'),()=>retry(attempt+1)):
+      h('span',{role:'status'},'+',state.added,'  −',state.removed)),
+    state?.title&&h('div',{className:'hv-revision-title'},state.title.join(' → ')),
+    state?.lines?.length===0&&h('p',null,l('No body changes','正文无变化')),
+    state?.lines?.length>0&&h('div',{className:'hv-diff-lines',tabIndex:0},
+      state.lines.slice(0,limit).map((line,i)=>h('div',{key:i,'data-change':line.kind},
+        h('small',null,line.oldNum),h('small',null,line.newNum),
+        h('span',null,({add:'+',del:'−'})[line.kind]??' '),h('code',null,line.text,
+          line.noNewline?l(' (no final newline)','（末尾无换行）'):''))),
+      state.lines.length>limit&&btn(l('More lines','查看更多行'),()=>more(limit+100))))
+}
+
 function Desk({calendar:meetings,actions,roster,close}){
   const [origin,setOrigin]=useState(null)
   const calendar=meetings&&!origin
@@ -62,6 +110,7 @@ function Desk({calendar:meetings,actions,roster,close}){
   const [text,edit]=useState('')
   const [error,problem]=useState('')
   const [conflict,setConflict]=useState(false)
+  const [comparing,compare]=useState(false)
   const [busy,pending]=useState(false)
   const [confirm,ask]=useState('')
   const [query,filter]=useState('')
@@ -75,6 +124,7 @@ function Desk({calendar:meetings,actions,roster,close}){
   const dirty=page&&(text!==page.text || subject!==(meetingOf(page.title)?.subject??page.title) ||
     start!==(meetingOf(page.title)?.start??page.start??''))
   const pick=p=>{
+    compare(false)
     const when=meetingOf(p.title)
     title(when?.subject??p.title)
     schedule(when?.start??p.start??'')
@@ -221,10 +271,13 @@ function Desk({calendar:meetings,actions,roster,close}){
           page.id&&btn('←',()=>read(page.id,page.selected-1),busy||dirty||page.selected<=1),
           page.id&&h('small',null,'v',page.selected,' / ',page.version),
           page.id&&btn('→',()=>read(page.id,page.selected+1),busy||dirty||!older),
+          page.version>1&&btn(comparing?l('Hide changes','收起对照'):l('Compare versions','对照版本'),
+            ()=>compare(!comparing),busy||dirty),
           conflict&&dirty?btn(l('Save private copy','另存私有副本'),()=>commit('copy'),
             busy||!subject.trim()||(!calendar&&!text.trim())||(calendar&&!start),true):
           older?btn(l('Restore as new version','恢复为新版本'),()=>commit('restore'),busy,true):
             btn(l('Save','保存'),()=>commit(page.id?'edit':'new'),busy||!dirty||!subject.trim()||(!calendar&&!text.trim())||(calendar&&!start),true)),
+        comparing&&!dirty&&h(RevisionDiff,{page,actions}),
         origin&&h('p',{className:'hv-minute-hint',role:'status'},page.id&&dirty?
           l('Unsaved changes to the minutes.','纪要有未保存的修改。'):page.id?
           l('Saved separately in Pages. Changes here do not edit the meeting.','已单独存入文档。修改此文档不会改动原会议。'):

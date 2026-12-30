@@ -1,6 +1,24 @@
 # HiveBot · Windows 原生版派工结果与来源预览
 
-2026-12-29 · 候选包与组内汇报 · [PR #170](https://github.com/CrepuscularIRIS/Hivebot/pull/170) · 代码 `3dcfc4a5e` · [基线](../PLAN.md) · [Windows 11 核对单](../windows-native/WIN11-CHECK.md)
+2026-12-29 · [三轮交互复验](#三轮交互复验) · [#169](https://github.com/CrepuscularIRIS/Hivebot/pull/169) 与 [PR #170](https://github.com/CrepuscularIRIS/Hivebot/pull/170) · 初版代码 `3dcfc4a5e` · [基线](../PLAN.md) · [Windows 11 核对单](../windows-native/WIN11-CHECK.md)
+
+## 三轮交互复验
+
+界面代码与套件 **8b771b9cc**。下表为 Ubuntu 隔离桌面的实际 Electron 操作。使用本地测试模型。Windows 11 真机和外部模型另验。[分项日志](polish/receipts.txt) · [原生包](../../../downloads/Hivebot-Windows-Native.zip?raw=1)
+
+| 场景 | 操作与验收结果 | 画面 |
+|---|---|---|
+| 长回复 | 把 PR #168 的 URL 拆到 #1 后暂停。滚回阅读前文，再补全。未完成的段落不生成卡片，同一回复中同址只展开一次，下一条消息独立处理。滚动位置保持，点原生新消息提示或底部箭头回到末尾。 | [阅读中](polish/reading.png) |
+| 工作与交付 | 选「动态」。运行中显示角色、状态和当前群执行入口，打开可核对 Plan 的原始任务。完成后点 Build 1 的「查看结果」定位群回报。工作状态使用 DS-Bot 原生表情。只有当前群内有活动的成员才有执行入口。 | [执行](polish/live-turn.png) · [交付](polish/group-result.png) · [深色](polish/dark-activity.png) |
+| 文档 | 「电脑 → 文档」打开 v2，切换到 v1 后点「对照版本」。两侧行号和增删来自 DS-Bot 自带 Myers 算法。只读对照不改原件。恢复 v1 后生成 v3，可再对照 v2 和 v3。对照涵盖已保存的文档正文和标题，未覆盖任意本机二进制文件。 | [逐行对照](polish/revision.png) |
+| 成员模型 | 打开 Desktop 的详情，搜索 Build 1 找到 GLM，按 Esc 退出。HY 仍为原选择，探测计数不变。仅展示公开可见的已分配成员，未把默认模型、历史响应当作当前绑定。 | [按成员查找](polish/model-member.png) · [相同模型分线路展示](polish/dark-models.png) |
+| 电脑操控 | 私聊拒绝后无图片或点击。群内待审批时打开合成预览，全屏返回原审批会先停止预览。只批本次后，隔离 X11 练习窗记录一次点击。标题回执 HIVE-062428 与群回复一致，任务后清除临时权限。 | [预览](polish/preview-pending.png) · [回报](polish/crew-reply.png) |
+
+**发现并复查**　流式测试首次误点了被「新消息」替换的隐藏控件，改为点击当前可见入口复测。深色界面测试发现模型菜单漏引入语言函数，详情自动关闭。补齐导入后通过中文深色和英文浅色复验。电脑操控预览按当前成员及截图编号显示，本机预览不会授予操作权限。成功提示只对应工具返回的成功状态，目标窗口仍须独立确认实际操作。
+
+**如何复跑**　下方原生回放命令再加 `python -X utf8 -IB integrations/windows-native/pages_smoke.py native-shots`。GitHub 托管的专用练习窗口使用 [Windows 工作流](../../../.github/workflows/windows-native.yml) 的 GroupReplay。不要在日用桌面上跑操控测试。
+
+**历史对照**　[主线 #170 的 Windows Server 截图](polish/windows-170.png)来自 [Windows Server 2025 回放](https://github.com/CrepuscularIRIS/Hivebot/actions/runs/52669666815/job/162997589504)，只覆盖下方初版卡片与派工定位。原生套件安装和自检耗时 19 分 10 秒，不含前置环境。
 
 ## 从派工结果回到引用
 
@@ -24,7 +42,7 @@
 
 ### 本版边界与复查
 
-- **本地 Rich Embed**　X 帖子，GitHub 仓库、PR、Issue、Commit、Actions 运行和代码文件，飞书/Lark 文档、Figma、arXiv、YouTube、哔哩哔哩的常用 HTTPS 链接。只对清洗后的顶层段落处理。独立链接展开，同一 Markdown 块重复的完整地址保留行内引用。富文本标签、代码和未知地址沿用原版。示例见[卡片](native-sources.png)和[行内预览](native-citation.png)。
+- **本地 Rich Embed**　X 帖子，GitHub 仓库、PR、Issue、Commit、Actions 运行和代码文件，飞书/Lark 文档、Figma、arXiv、YouTube、哔哩哔哩的常用 HTTPS 链接。只对清洗后的顶层段落处理。独立链接展开，同一条 Markdown 回复内跨分块重复的完整地址也保留为行内引用。富文本标签、代码和未知地址沿用原版。示例见[卡片](native-sources.png)和[行内预览](native-citation.png)。
 - **数据边界**　从 URL 和消息文字读取信息，未访问外站取标题、代码正文、实时 CI、互动量或头像。预览仅指来源位置。消息里的链接文字可能由模型生成。无第三方脚本、额外账户、发布、点赞或自动授权。站点规则见[识别测试](../../../integrations/rakazo/post-link.test.mjs)。
 - **实现来源**　DS-Bot 提供 Markdown 清洗、原生群委派可见性和结果定位。HiveBot 补充卡片、预览和 Windows Native 侧栏摘要。参考先前调研的 Discourse Onebox 和行内引用交互，自行实现，无新增运行依赖。Local 套件同步打入共享聊天代码，派工摘要仅挂在 Native 的 Activity。新构建切换前检查四个界面标记，旧构建保留回退。
 - **复查记录**　91 项 Node 测试及 10 项 Python 安装器测试通过。隔离回放覆盖悬停、键盘、复制、390 像素、五次派工、跳转 Build 1 结果、群记忆重启与模拟限流重试。第一次把运行时放在 /tmp 时未收到委派回执，按[临时宿主步骤](../windows-native/GOAL.md)改到 /tmp 外并从固定源码重新应用 pstack.stage 后通过。两套 ZIP 与打包输入一致。未将本地回放当作 Windows 11 通过。

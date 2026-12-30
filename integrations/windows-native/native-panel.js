@@ -126,7 +126,7 @@ function WindowPreview({ panel, controller, dock }) {
   return h('div', { className: 'hv-window', 'data-view': phase },
     h('video', { ref: video, muted: true, playsInline: true, hidden: phase !== 'live', onDoubleClick: expand }),
     active ? dock && createPortal(h('div', { className: 'hv-window-row' },
-      h('span', { role:'status' }, phase === 'starting' ? l('Starting…', '加载中…') : l('Local only', '仅本机')),
+      h('span', { role:'status' }, phase === 'starting' ? l('Starting…', '加载中…') : l('Local preview · no new access', '本机预览 · 未新增授权')),
       button(expanded ? l('Exit full screen', '退出全屏') : l('Full screen', '全屏'), expand, { ref: toggle, disabled: phase !== 'live' }),
       button(l('Stop preview', '结束预览'), () => stop())), dock) :
       phase === 'pending'
@@ -329,7 +329,8 @@ export function NativePanel({ bot, roster, actions, ComputerView, useComputer })
     guide&&!roster.readOnly&&!waiting&&!taken&&h(PracticeGuide,{key:['guide',bot.id,ready,level].join(':'),name:bot.name,
       available:ready&&(level==='background'||level==='view'),viewOnly:level==='view',existingAccess,
       hint:on&&!ready?hint:null,close:()=>showGuide(false)}),
-    h('span', { className: 'hv-provider', 'data-ready': ready && level !== 'off' && !taken && !waiting },
+    h('span', { className: 'hv-provider', 'aria-live':'polite', 'data-waiting':on && !taken && waiting || undefined,
+      'data-ready': ready && level !== 'off' && !taken && !waiting },
       !on ? l('Computer use is off', '电脑操控已关闭') :
       level === 'off' ? l('Computer access off for this Bot','此成员的电脑访问已关闭') :
       taken ? t('You have the computer') :

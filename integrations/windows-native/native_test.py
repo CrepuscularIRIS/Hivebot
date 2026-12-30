@@ -176,6 +176,9 @@ class Native(TestCase):
         with self.assertRaisesRegex(ValueError,'hv-cite-panel'):
             native.verify_new_ui(self.root)
         (assets/'markdown.js').write_text('hv-post-link hv-cite-panel')
+        with self.assertRaisesRegex(ValueError,'hv-model-members'):
+            native.verify_new_ui(self.root)
+        (assets/'views.js').write_text('hv-revision hv-job-live data-hive-writing hv-model-members')
         native.verify_new_ui(self.root)
 
     def test_failed_install_keeps_current(self):

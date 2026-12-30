@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 · Windows Native · 17 项复验
+
+- 新增仅查看练习、群聊用量起点和协作冲突另存私有副本。限制群记忆的自动写入，修复切换窗口、审批、麦克风和插件授权时旧请求仍可返回的问题。
+- 独立桌面可指定已有 WSL2 发行版。双来宾浏览器加入 Linux 回归。详见[逐项证据和真机待验项](work/p10-product-polish/windows-native/parallel/README.md)。
+
 ## 2026-12-29 · Windows Native 预览 · PR #168
 
 - Windows 启动器新增 **B** 练习窗，成员电脑页新增[验证方法](work/p10-product-polish/windows-native/START-HERE.md#bot-practice)。首次点击才生成回执，重复点击使结果失效。保留原有免模型的 **C** 驱动测试。

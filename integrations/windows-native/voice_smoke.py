@@ -52,7 +52,7 @@ class Voice(Team):
               const {endpoint,payload}=JSON.parse(opts.body)
               if(endpoint==='send')data.messages.push(payload.text)
               if(endpoint==='answer-question')data.answers.push(payload)
-              if(endpoint==='speech-catalog')return ok({providers:[{id:'fixture'}],selection:{providerId:'fixture'},
+              if(endpoint==='speech-catalog')return ok({providers:[{id:'fixture'}],selection:{providerId:'fixture',language:data.language||'auto'},
                 maxDurationSeconds:8,maxAudioBytes:1048576})
               if(endpoint==='speech-transcribe'){
                 const wav=atob(payload.audioBase64)
@@ -98,20 +98,95 @@ class Voice(Team):
         wait_audio(p,'fixture.tracks.every(t=>t.readyState==="ended")')
         assert p.evaluate('fixture.waves')==[True]
         print('PASS synthetic stream, VAD, WAV, mock ASR, local reply, system TTS request, interruption and hangup',flush=True)
+        # Emulate a hardware disconnect without touching any actual device.
+        # stop() does not dispatch 'ended' on the caller's own track.
+        p.locator('[data-hive-open=voice]').click()
+        wait_audio(p,'fixture.tracks.length===3')
+        p.evaluate("()=>{const t=fixture.tracks.at(-1);t.stop();t.dispatchEvent(new Event('ended'))}")
+        expect(stage).to_have_attribute('data-phase','paused')
+        expect(stage).to_contain_text('Microphone disconnected')
+        assert api(p,'deepseek-services-config',asr=False)['speech']['enabled'] is False
+        p.wait_for_timeout(900)
+        expect(stage).to_have_attribute('data-phase','paused')
+        assert p.evaluate("fixture.tracks.length===3 && fixture.tracks.every(t=>t.readyState==='ended') && fixture.waves.length===1")
+        p.locator('.bt-voice-bar').get_by_label('Resume listening',exact=True).click()
+        wait_audio(p,'fixture.tracks.length===4')
+        p.evaluate('fixture.language="zh"')
+        expect(stage).to_have_attribute('data-phase','input-changed',timeout=14000)
+        expect(stage).to_contain_text('Voice input changed')
+        assert p.evaluate('fixture.waves.length===1 && fixture.messages.length===1')
+        p.evaluate('fixture.language=null')
+        p.locator('.bt-voice-end').click()
+        wait_audio(p,"fixture.tracks.every(t=>t.readyState==='ended')")
+        print('PASS lost voice input paused across ASR setting change, explicit resume, stale language blocked transcription',flush=True)
         self.incoming(p,output)
         p.locator('.hv-library').get_by_text('Meetings',exact=True).click()
         paper=p.locator('.hv-paper')
         paper.get_by_text('New meeting',exact=True).click()
         expect(paper.locator('.bt-mic')).to_have_count(0)
         paper.get_by_role('checkbox').check()
-        paper.locator('.bt-mic').click()
+        self.pending_dictation(p,paper)
         expect(paper.locator('.bt-rec-done')).to_be_visible()
         p.wait_for_timeout(1550)
         paper.locator('.bt-rec-done').click()
         expect(paper.locator('textarea')).to_have_value('Review the test stream')
         assert p.evaluate('fixture.waves')==[True]*6
-        p.evaluate('Promise.all(fixture.contexts.map(c=>c.close()))')
         print('PASS opt-in meeting dictation appended mock transcript from a fresh WAV',flush=True)
+        paper.locator('.bt-mic').click()
+        expect(paper.locator('.bt-rec-done')).to_be_visible()
+        p.evaluate("()=>{const t=fixture.tracks.at(-1);t.stop();t.dispatchEvent(new Event('ended'))}")
+        expect(paper.locator('.bt-rec-done')).to_have_count(0)
+        assert p.evaluate("fixture.tracks.every(t=>t.readyState==='ended') && fixture.waves.length===6")
+        p.evaluate('fixture.release=null;fixture.delay=true')
+        paper.locator('.bt-mic').click()
+        expect(paper.locator('.bt-rec-done')).to_be_visible()
+        p.wait_for_timeout(1550)
+        paper.locator('.bt-rec-done').click()
+        wait_audio(p,'!!fixture.release')
+        paper.get_by_role('checkbox').uncheck()
+        expect(paper.locator('.bt-mic')).to_have_count(0)
+        p.evaluate('fixture.release();fixture.delay=false')
+        p.wait_for_timeout(400)
+        expect(paper.locator('textarea')).to_have_value('Review the test stream')
+        assert p.evaluate("fixture.tracks.every(t=>t.readyState==='ended') && fixture.waves.length===7")
+        p.evaluate('Promise.all(fixture.contexts.map(c=>c.close()))')
+        print('PASS meeting device loss discarded audio and withdrawn consent discarded a pending transcript',flush=True)
+
+    def pending_dictation(self,p,paper):
+        # A system permission dialog can briefly take focus. Test both
+        # returning to the app and remaining in a different window.
+        p.evaluate("""()=>{
+          const capture=navigator.mediaDevices.getUserMedia
+          const start=MediaRecorder.prototype.start
+          fixture.starts=0
+          MediaRecorder.prototype.start=function(...args){fixture.starts++;return start.apply(this,args)}
+          navigator.mediaDevices.getUserMedia=async()=>{
+            await new Promise(resolve=>fixture.grant=resolve)
+            return capture()
+          }
+          fixture.blur=()=>{document.hasFocus=()=>false;window.dispatchEvent(new Event('blur'))}
+          fixture.restore=()=>{
+            delete document.hasFocus
+            MediaRecorder.prototype.start=start
+            navigator.mediaDevices.getUserMedia=capture
+          }
+        }""")
+        mic=paper.locator('.bt-mic')
+        before=p.evaluate('fixture.tracks.length')
+        mic.click()
+        wait_audio(p,'!!fixture.grant')
+        p.evaluate('fixture.blur();fixture.grant();fixture.grant=null')
+        wait_audio(p,f'fixture.tracks.length==={before+1} && fixture.tracks.at(-1).readyState==="ended"')
+        expect(mic).to_be_enabled()
+        assert p.evaluate("fixture.starts===0 && fixture.waves.length===5")
+        p.evaluate('delete document.hasFocus')
+        mic.click()
+        wait_audio(p,'!!fixture.grant')
+        p.evaluate('fixture.blur();delete document.hasFocus;fixture.grant()')
+        expect(paper.locator('.bt-rec-done')).to_be_visible()
+        assert p.evaluate('fixture.starts===1')
+        p.evaluate('fixture.restore()')
+        print('PASS background dictation released the late stream before recording, transient permission blur allowed capture',flush=True)
 
     def incoming(self,p,output):
         consent=p.locator('[data-hive-ring]')

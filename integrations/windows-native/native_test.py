@@ -157,7 +157,7 @@ class Native(TestCase):
         probe=self.root/'node_modules/ds-bot/src/host/desk-probe.mjs'
         probe.parent.mkdir(parents=True)
         probe.touch()
-        with patch.dict(os.environ,dict(TEAM_DS_API_KEY='wrong',WSLENV='wrong')), \
+        with patch.dict(os.environ,dict(TEAM_DS_API_KEY='wrong',WSLENV='wrong',HIVEBOT_DESK_DISTRO='Offline Guest')), \
              patch.object(native.subprocess,'run') as proc:
             proc.return_value.returncode=0
             proc.return_value.stdout=b'Not a valid receipt'
@@ -165,6 +165,7 @@ class Native(TestCase):
                 native.verify_desks(self.root)
             proc.return_value.stdout=b'PASS two offline desktops\r\n'
             native.verify_desks(self.root)
+            self.assertEqual(proc.call_args.kwargs['env']['HIVEBOT_DESK_DISTRO'],'Offline Guest')
             self.assertFalse({'TEAM_DS_API_KEY','WSLENV','ELECTRON_RUN_AS_NODE'}.intersection(proc.call_args.kwargs['env']))
 
     def test_failed_install_keeps_current(self):

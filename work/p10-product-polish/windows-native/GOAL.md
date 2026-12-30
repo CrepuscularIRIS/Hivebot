@@ -1,6 +1,10 @@
 # Windows Native · P0 与 P1 跟踪
 
+[Ubuntu 两条完整操作链路复测](../ubuntu-first/README.md) · [三轮独立回执](../ubuntu-first/receipts.txt)。先验共用逻辑，Win32 与 WSL2 单独计。
+
 2026-12-29 · [安装与回退](START-HERE.md) · [原生基线](../PLAN.md) · [对照表](../comparison/TRIAGE.md)
+
+[c046d4747 的 Windows 原始回执和追加验证](parallel/c046d4747/README.md) · [本轮 17 项变更、回归和待验项](parallel/README.md) · [Windows 11 复测单](WIN11-CHECK.md)。下表保留此前各版的证据，不能替代本轮验证。
 
 项目方反馈 Windows 11 初版已跑通。保留 DS Bot 0.4.15、原配 DSH 0.2.2-rc.5 和默认审批。先验证单项，跨环境结果分列。范围只含下列 17 项。电话指应用内语音，排除真实号码外呼。
 
@@ -22,7 +26,7 @@
 | P1-05 | Pages 协作、版本、冲突处理和共享撤回 | [隔离回放](pages/replay.txt)和 Windows 托管机通过，另验[跨语言编辑](pages/zh-replay.txt)与[刷新时退出](pages/exit-replay.txt)，[Windows 复验](pages/windows-exit.txt)。新增[私有纪要与版本独立保存](pages/minutes-linux.txt) |
 | P1-06 | 全局屏幕指点提问，支持多屏缩放与取消 | [单窗口、托盘与草稿回放](media/README.md#单窗口指点提问)、双平台单屏及多屏选择单测通过，物理多屏待验 |
 | P1-07 | 子 Agent 实时进度、异常归属与跳转 | 群派工与[DSH 子任务](children/README.md)分开显示。隔离桌面与 [Windows 托管机](children/windows.txt)的运行、失败、跳转和重启均通过 |
-| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。测试包来自临时本机仓库，外部包待验 |
+| P1-08 | 插件市场、授权、撤销、自动更新、失败回退 | [市场装卸、逐成员授权和真实 DSH 技能读取](market/README.md)已在 Linux 隔离桌面和 Windows 托管机回放，[真实 DSH 的安装、补丁失败恢复和重试](market/README.md#普通-dsh-包的补丁回放)在 Linux 隔离桌面和 [Windows 托管机](market/patch-windows.txt)通过。另验证固定的 [Rakazo 公开文本技能](parallel/c046d4747/public-preview.png)授权、撤销与移除。可执行包来自临时仓库，外部 DSH 包升级待验 |
 | P1-09 | 会议日历、转写、总结与删除 | [月历](pages/zh-calendar.png)、[原文核对与独立纪要](pages/minutes-linux.txt)、删除与[本机听写保存和重启](speech/README.md)通过，真实会议待验 |
 | P1-10 | 通知定位、动效和减少动态效果 | [前台提醒、来电去重、静音与后台回跳](notify/README.md)通过，Windows 11 横幅待验 |
 

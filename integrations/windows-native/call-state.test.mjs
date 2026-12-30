@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert'
 import test from 'node:test'
-import { candidates, finish, followupId, nextCall, lifetime } from './call-state.mjs'
+import { candidates, finish, followupId, nextCall, lifetime, watchMicrophone, confirmVoiceInput } from './call-state.mjs'
 
 const time=12345678
 const roster={ready:true,bots:[{id:'lead',sessionId:'dm'}],questions:{
@@ -60,4 +60,53 @@ test('expired, revoked, superseded and busy calls never open audio',()=>{
   assert.equal(nextCall(ringing,[],null,time).history[0].result,'closed')
   assert.equal(nextCall(ringing,[{...ready[0],part:'other'}],null,time).history[0].result,'closed')
   assert.equal(nextCall(empty,ready,'another',time).history[0].result,'busy')
+})
+test('a repeated question ID is local to its Bot and session, even after reload',()=>{
+  const call = ready[0]
+  const done = finish(nextCall(empty, ready, null, time), 'declined')
+  for (const state of [done, {history:done.history, ringing:null}]) {
+    for (const other of [{...call, botId:'worker', part:'task'}, {...call, part:'new-part'}]) {
+      const promoted = nextCall(state, [call, other], null, time)
+      assert.equal(promoted.ringing, other)
+      const both = finish(promoted, 'accepted')
+      assert.equal(nextCall(both, [call,other], null, time), both)
+    }
+  }
+})
+test('mic removal or recorder failure stops once, while normal completion never reports a loss',()=>{
+  for (const first of ['ended','error','stop','cancel']) {
+    const track = new EventTarget(), recorder = new EventTarget()
+    let losses=0
+    const release=watchMicrophone({getAudioTracks:()=>[track]},recorder,()=>losses++)
+    if(first==='cancel') release()
+    else (first==='ended'?track:recorder).dispatchEvent(new Event(first))
+    assert.equal(losses, first==='cancel'?0:1)
+    recorder.dispatchEvent(new Event('stop'))
+    track.dispatchEvent(new Event('ended'))
+    assert.equal(losses, first==='cancel'?0:1)
+    release()
+  }
+})
+test('an unavailable input cannot start a recording',()=>{
+  for (const tracks of [[],[{readyState:'ended'}]])
+    assert.throws(()=>watchMicrophone({getAudioTracks:()=>tracks},{},()=>{}), {kind:'disconnected'})
+})
+test('never redirect an utterance after a recognizer or language change',async()=>{
+  const provider={id:'local',location:'host-local'}
+  const selection={mode:'auto',providerId:null,language:'en'}
+  const catalog={selection}
+  const ready={usable:true,provider,catalog}
+  assert.equal(await confirmVoiceInput(catalog,provider,async()=>ready),'local')
+  for (const refresh of [
+    async()=>({...ready,provider:{id:'remote'}}),
+    async()=>({...ready,provider:{...provider,location:'cloud'}}),
+    async()=>({...ready,catalog:{selection:{...selection,language:'zh'}}}),
+    async()=>({...ready,usable:false}),
+    async()=>{throw Error('catalog offline')},
+  ]) await assert.rejects(confirmVoiceInput(catalog,provider,refresh),{kind:'input-changed'})
+  const controller=new AbortController()
+  await assert.rejects(confirmVoiceInput(catalog,provider,async()=>{
+    controller.abort()
+    return ready
+  },controller.signal),{name:'AbortError'})
 })

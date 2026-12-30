@@ -67,3 +67,89 @@ test('DS Bot host auto-update: desktop only, failure recovery, race check and di
     assert.deepEqual(calls,Array(3).fill([bundle.name,'1.0.2']))
     assert.equal(rt.state.plugins?.consent?.[payload.id],undefined)
   })
+
+test('marketplace installs never reactivate dangling member and pack grants, even after failed writes',
+  {skip:!app},async()=>{
+    const {marketHost}=await import(pathToFileURL(join(app,'node_modules/ds-bot/src/host/plugin-market.mjs')))
+    // A recovered team can still contain grants for missing library entries.
+    const items={research:{kind:'pack',name:'research',items:['keep','search-docs']}}
+    const bots={first:{capabilities:['keep','search-docs'],packs:['research']},second:{packs:['search-docs']}}
+    const before=structuredClone({items,bots})
+    let reject=true
+    const run=marketHost({teamWriteLease:()=>1,assertTeamWriteLease(){},readOnly(){},state:{bots}},{
+      library:()=>items,build:def=>({...def}),serialize:fn=>fn(),reconcile(){},
+      async commit({apply,rollback}){apply();if(reject){rollback();throw Error('save failed')}}
+    })
+    const source='example:mcp-server'
+    const {preview,token,revision}=await run({op:'preview',source})
+    const request={op:'apply',source,token,revision,digest:preview.digest,parts:['skills']}
+    assert.equal((await run(request)).ok,false)
+    assert.deepEqual({items,bots},before)
+    reject=false
+    assert.equal((await run(request)).ok,true)
+    assert.deepEqual(bots,{first:{capabilities:['keep'],packs:['research']},second:{packs:[]}})
+    assert.deepEqual(items.research.items,['keep'])
+    // A later install of the optional connector must not strip the user's new assignment.
+    bots.first.capabilities.push('search-docs')
+    const next=await run({op:'preview',source})
+    assert.equal((await run({...request,token:next.token,revision:next.revision,parts:['skills','connector']})).ok,true)
+    assert.deepEqual(bots.first.capabilities,['keep','search-docs'])
+  })
+
+test('staged removal of a non-final library item leaves disk and live grants in sync, including retries',
+  {skip:!app},async()=>{
+    const {marketHost}=await import(pathToFileURL(join(app,'node_modules/ds-bot/src/host/plugin-market.mjs')))
+    const source='example:mcp-server'
+    const items={
+      'search-docs':{kind:'skill',name:'search-docs',hivePackage:{source,part:'skills'}},
+      research:{kind:'pack',name:'research',items:['search-docs','keep']},
+      keep:{kind:'skill',name:'keep',content:'unchanged'}
+    }
+    const bots={lead:{capabilities:['search-docs','keep'],packs:['research']}}
+    const before=structuredClone({items,bots})
+    let disk,reject=false
+    const run=marketHost({teamWriteLease:()=>1,assertTeamWriteLease(){},readOnly(){},state:{bots}},{
+      library:()=>items,serialize:fn=>fn(),reconcile(){},
+      // DS Bot store stages, snapshots and reverts before I/O, then applies
+      // again after successful publication. The second apply must still match.
+      async commit({apply,rollback}){
+        apply()
+        const staged=structuredClone({items,bots})
+        rollback()
+        if(reject)throw Error('save failed')
+        disk=staged
+        apply()
+      }
+    })
+    const request={op:'remove',source,revision:(await run({op:'list'})).revision}
+    items.keep.content='changed'
+    assert.equal((await run(request)).reason,'stale')
+    items.keep.content='unchanged'
+    reject=true
+    assert.equal((await run(request)).ok,false)
+    assert.equal(disk,undefined)
+    assert.deepEqual({items,bots},before)
+    assert.equal((await run({op:'list'})).revision,request.revision)
+    reject=false
+    assert.equal((await run(request)).ok,true)
+    assert.deepEqual({items,bots},disk)
+    assert.equal(Object.hasOwn(items,'search-docs'),false)
+    assert.deepEqual(items.research.items,['keep'])
+    assert.deepEqual(bots.lead.capabilities,['keep'])
+  })
+
+test('installation cannot mutate a library when member grants are unavailable',
+  {skip:!app},async()=>{
+    const {marketHost}=await import(pathToFileURL(join(app,'node_modules/ds-bot/src/host/plugin-market.mjs')))
+    for(const state of [undefined,{}]){
+      const items={}
+      const run=marketHost({teamWriteLease:()=>1,assertTeamWriteLease(){},readOnly(){},state},{
+        library:()=>items,build:def=>({...def}),serialize:fn=>fn(),commit:async({apply})=>apply(),reconcile(){}
+      })
+      const source='example:mcp-server'
+      const {preview,token,revision}=await run({op:'preview',source})
+      const result=await run({op:'apply',source,token,revision,digest:preview.digest,parts:['skills']})
+      assert.equal(result.ok,false)
+      assert.deepEqual(items,{})
+    }
+  })

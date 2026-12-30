@@ -1,0 +1,9 @@
+Upstream probe and Hivebot runCheck, mock llm.stream and mock fetch only. No network or model.
+No text, finish stop {"ok":true,"ms":1}
+No text, finish refusal {"ok":true,"ms":1}
+No text, finish max-tokens {"ok":true,"ms":1}
+No text, finish error {"ok":false,"status":null,"code":"RATE_LIMIT"}
+No text, finish null {"ok":false,"status":null,"code":null}
+HTTP 200 application/json "{}" {"ok":true,"ms":1}
+HTTP 200 text/event-stream "" {"ok":true,"ms":1}
+HTTP 200 application/json "{\"error\":{\"message\":\"Unavailable\"}}" {"ok":false,"status":null,"code":"SERVER"}

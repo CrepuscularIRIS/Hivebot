@@ -7,6 +7,12 @@ import {openCapture,preparationStep,transcribeWave} from './speech.js'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const title=()=>l('Voice input','语音输入')
+export const microphoneLost=()=>l('Microphone disconnected. Check the input device and try again.',
+  '麦克风已断开，请检查输入设备后重试。')
+export const dictationBackground=()=>l('Dictation canceled. Return to this window and try again.',
+  '已取消听写，回到此窗口后请重试。')
+export const inputChanged=()=>l('Voice input changed or could not be verified. Recheck settings before recording again.',
+  '语音输入已更改或暂时无法核对。请先检查设置，再重新录音。')
 const localId='sensevoice-local'
 const local=c=>c?.providers?.find(p=>p.id===localId && p.location==='host-local')
 const selected=c=>c?.selection?.providerId===localId && c.selection.mode!=='auto' && !!local(c)
@@ -174,16 +180,22 @@ function Trial({speech,catalog}){
         result(l('Voice settings changed. Reopen this panel to check them.','语音设置已更改，请重新打开面板核对。'))
         return
       }
-      const audio=await openCapture()
+      const audio=await openCapture(()=>{
+        if(job!==session.current)return
+        stop()
+        show('idle')
+        result(microphoneLost())
+      })
       if(job!==session.current){audio.cancel();return}
       job.audio=audio
       show('recording')
       job.timer=setTimeout(()=>finish(job),9500)
-    }catch{
+    }catch(error){
       if(job!==session.current)return
       stop()
       show('idle')
-      result(l('Microphone unavailable. Check app and system permissions.','麦克风不可用，请检查应用和系统权限。'))
+      result(error?.kind==='disconnected'?microphoneLost():
+        l('Microphone unavailable. Check app and system permissions.','麦克风不可用，请检查应用和系统权限。'))
     }
   }
   return h('div',{className:'hv-input-trial','data-trial':stage},

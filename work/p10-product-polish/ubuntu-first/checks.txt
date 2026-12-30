@@ -1,0 +1,133 @@
+2026-12-29 (New York). Ubuntu 24.04.5 LTS x64. 1ad645a73 + Ubuntu-only replay tests. Selected lines.
+282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7  downloads/Hivebot-Windows-Native.zip
+74d4d6ce19c21ce36a12e0e9b34db3c57d47a461d22e3f1988942115e209b921  downloads/Hivebot-Windows-Local.zip
+PASS native kit 90 files SHA256 282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7
+PASS 330 kit entries match tracked inputs
+Local 4: offline kit build with cached dependencies
+PASS Rakazo Page Kit compile and runtime, bundled license files: 81
+  ﹣ the real native Windows kernel32 probe matches processStartDefault on Windows (#2857) (0.060107ms) # SKIP
+ℹ tests 253
+ℹ pass 252
+ℹ fail 0
+ℹ skipped 1
+ℹ tests 605
+ℹ pass 605
+ℹ fail 0
+ℹ skipped 0
+PASS native driver delivery modes respect DS Bot levels
+Probe anonymous page 401 113 ms
+Probe anonymous API 401 40 ms
+Probe local sign-in 303 89 ms
+Probe desktop 200 8 ms
+Probe state 200 194 ms
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+Probe anonymous page 401 206 ms
+Probe anonymous API 401 3 ms
+Probe local sign-in 303 14 ms
+Probe desktop 200 10 ms
+Probe state 200 92 ms
+PASS host: anonymous HTML/API 401, official sign-in 303, HTML/API 200, CU disabled
+PASS clean home and restart
+Pstack v1: preserved verified flow, goals and task bindings only
+DSH verified: 381 packages at 0.3.0-rc.5
+Preserved Pstack, direct providers, existing Build grants: 0
+PASS adapter HY and DS share cooldown, Scout reversed, exact endpoint/model/ref, no replay after output
+PASS 6 provider routes reached mock transport with expected credential references and Kimi-only thinking
+Hivebot Local 4 | Chats / Activity / Computer | UI bundle: assets/index-CFpDOIfY.js
+Local 4: navigation
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+gaze left True -0.585 -0.219
+gaze right True 0.585 0.219
+PASS gaze release and reduced motion
+PASS sidebar activity .hv-activity
+PASS sidebar chats .bt-side .bt-list:not(.hv-activity)
+PASS rail local .hv-launch
+PASS bar activity .hv-activity
+PASS bar local .hv-launch
+PASS drawer open and close at 768
+PASS bar local .hv-launch
+PASS drawer open and close at 620
+PASS bar local .hv-launch
+PASS drawer open and close at 390
+PASS sidebar local .hv-launch
+PASS Hive Desk live frame
+Local 4: group-cu
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+DS Bot 0.4.15, DSH 0.3.0-rc.5 Node 24.24.0 Pstack True
+PASS native glide, no list animation under reduced motion
+arrived Blue
+arrived Green
+presented Green
+presented Blue
+pair visible order ['Review · Green', 'Review · Blue']
+PASS pair Blue distinct document displayed
+PASS pair Green distinct document displayed
+PASS composed Chinese in sentence, chose second member by keyboard
+create list_windows Found 1 windows:   [xid=#] pid=Some(#) "Hive Desk" 960x600+0+0
+PASS one visible approval when expanding, collapsing and reopening header
+PASS preview left approval pending, clicked This time
+create get_window_state 960x600 PNG
+create click ✅ Clicked at (872.0, 46.0) × 1 (delivery_mode=foreground).
+create type_text Typed 9 character(s) (via X11, delivery_mode=foreground).
+create press_key Pressed key 'Return' (delivery_mode=foreground).
+create hotkey Pressed ctrl+s on pid # (delivery_mode=foreground).
+group tool result glob
+group tool result read
+group tool result present
+PASS delivery one member session, one card, owner verified, name matches disk, no persistent grant
+PASS no file in sibling chat
+PASS opened Markdown opened
+PASS restart one member session, one card, owner verified, name matches disk, no persistent grant
+PASS opened Markdown reopened
+pair visible order ['Review · Green', 'Review · Blue']
+PASS pair-restart Blue distinct document displayed
+PASS pair-restart Green distinct document displayed
+PASS 13 tool calls, no duplicate work on restart
+Native suite on Linux: isolated units, counts overlap with independent review.
+all-unit
+ℹ tests 79
+ℹ pass 79
+ℹ fail 0
+ℹ skipped 0
+all-py
+Ran 9 tests in 0.018s
+OK
+all-host
+ℹ tests 4
+ℹ pass 4
+ℹ fail 0
+ℹ skipped 0
+Pstack: isolated policy and memory checks
+✔ project routes use current public members and preserve user instructions (5.807449ms)
+✔ managed writes scoped to group Lead without changing ordinary teams or operator edits (0.37729ms)
+✔ ordinary 429 is retryable, MiniMax plan exhaustion becomes explicit quota with no replay (1.170451ms)
+✔ point and ask creates an attachment from the marked frame and ignores supplied paths (0.654892ms)
+✔ a private review cannot publish into Hive Lab; ordinary groups keep native routing (0.282645ms)
+✔ managed review accepts a direct owner quote, never a fabricated or bot-only entry (0.437634ms)
+✔ quoting an existing memory is never permission for an automatic review to remove or overwrite it (0.222436ms)
+✔ an automatic addition cannot trim a negation or the rest of a sentence (0.291579ms)
+✔ doctor checks the exact provider binding and protocol, including the separate Scout reference (1.587216ms)
+✔ only current, unambiguous role bindings match and reads never start model calls (2.827194ms)
+✔ block changed paths, protocols, missing or crossed references and missing models before sending (0.660709ms)
+✔ recognize DSH rate limits with no HTTP status, never echo provider or mismatched results (0.264704ms)
+✔ ledger isolates active members by id, day and group activity, including changed routes (0.654118ms)
+✔ a receipt cannot include a provider response body, key or custom URL (0.425736ms)
+✔ a group receipt requires the exact scope, separates current bindings and conceals custom route names (0.525151ms)
+✔ a pending model response cannot confirm a changed binding or provider URL (0.253126ms)
+✔ only comparable snapshots from one room yield increment counts, excluding probes and rolled-back data (2.317654ms)
+✔ incomplete or ambiguous role snapshots never set a baseline or miscount usage (0.380637ms)
+ℹ tests 18
+ℹ pass 18
+ℹ fail 0
+ℹ skipped 0
+✔ a group review writes only to the group whose conversation it read (188.250062ms)
+✔ the members of a group read its memory in their Sessions there, and no Bot reads it anywhere else (69.666737ms)
+✔ in a group, bot_remember and bot_forget write the group memory unless told otherwise, for any member (89.402398ms)
+✔ Pstack review group (48.34614ms)
+✔ Pstack review private (52.339962ms)
+✔ Pstack review rejects destructive automatic edit (62.451758ms)
+✔ Pstack review rejects destructive automatic remove (73.896321ms)
+ℹ tests 7
+ℹ pass 7
+ℹ fail 0
+ℹ skipped 0

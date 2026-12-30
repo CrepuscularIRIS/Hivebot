@@ -1,0 +1,97 @@
+Linux isolated DS Bot 0.4.15 / DSH 0.2.2-rc.5 · c046d4747 · 2026-12-29
+Final successful runs, selected assertions. See README.md for earlier failures and limits.
+
+---- guard
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 11 invalid configurations rejected without sending input
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS 11 invalid configurations rejected without sending input
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+dimensions:    2560x1440 pixels (650x366 millimeters)
+
+---- access2
+✔ session reset cancels pending access, preserves refusals, holds and stored grants (212.01277ms)
+ℹ pass 1
+ℹ fail 0
+
+---- desk_parallel_smoke
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS two simultaneous DSH requests in Chats for separate offline desktops
+PASS crossed approval refused, local review and Escape sent no image
+PASS takeover cancelled only Chief, approved Buddy input arrived without a conversation switch
+PASS saved both guest files, only Buddy changed, no remaining approvals or desktops
+
+---- switch
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS existing grant blocked the refusal exercise without changing access
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS inspect-only private practice request after revocation has no Verify step or group delegation
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after isolated guest start and stop
+PASS guest switch retired the old grant, Observer kept its own, closing the guest did not restore the grant
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation
+
+---- public-ui
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS GitHub preview only https://github.com/elie222/rakazo@ed5775f18219387c9f31d97cae4e241a1c96ea2e#examples/plugins/hello-world sha256:1f2f16f3a623861a565724e7f7b5a3b628ad13a018c2a4081792f4a587ed0ed0 one text skill, no files or connector
+PASS say-hello text matches offline sample, unassigned after import
+PASS Tester In catalog verified in host state
+PASS Tester Off verified in host state
+PASS confirmation removed skill and references
+PASS no model requests during this replay
+
+---- last-scale-1.25
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS DPR 1.25 display 2560x1440 at 0.5,0.5 mark 319.5,179.3 expected 320.0,180.0
+PASS DPR 1.25 display 2560x1440 at 0.06,0.08 mark 152.5,113.3 expected 153.6,115.2
+PASS DPR 1.25 display 2560x1440 at 0.94,0.92 mark 483.5,243.3 expected 486.4,244.8
+PASS cancelled all three reviews, no draft or CU activation
+
+---- last-scale-1.5
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS DPR 1.5 display 2559x1439 at 0.5,0.5 mark 319.5,179.3 expected 320.0,180.0
+PASS DPR 1.5 display 2559x1439 at 0.06,0.08 mark 152.5,113.3 expected 153.5,115.1
+PASS DPR 1.5 display 2559x1439 at 0.94,0.92 mark 484.5,241.3 expected 486.5,244.9
+PASS cancelled all three reviews, no draft or CU activation
+
+---- last-scale-2
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS DPR 2.0 display 2560x1440 at 0.5,0.5 mark 319.5,179.3 expected 320.0,180.0
+PASS DPR 2.0 display 2560x1440 at 0.06,0.08 mark 150.5,111.3 expected 153.6,115.2
+PASS DPR 2.0 display 2560x1440 at 0.94,0.92 mark 485.5,242.3 expected 486.4,244.8
+PASS cancelled all three reviews, no draft or CU activation

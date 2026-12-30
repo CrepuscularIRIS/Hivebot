@@ -4,7 +4,7 @@ import {Dialog} from './ui/dialog.js'
 import {Segmented} from './motion.js'
 import {writeClipboard} from './dsh-primitives.js'
 import {language} from './i18n.js'
-import {routes,assigned,destination,runCheck,groupUsage,receipt,usageReceipt} from './route-check.mjs'
+import {routes,assigned,destination,runCheck,groupUsage,canMark,usageChange,receipt,usageReceipt} from './route-check.mjs'
 
 const l=(en,zh)=>language().startsWith('zh')?zh:en
 const account=id=>({'team-ds':'OpenCode Go','opencode-go':'OpenCode Go','team-ds-scout':'OpenCode Go',
@@ -48,17 +48,41 @@ function Usage({actions,roster,exit}){
       h('p',{role:'alert'},l('Choose an available group.','请重新选择可用群聊。')))
 }
 
+// One in-memory mark per renderer. Leaving the dialog to send a group task
+// keeps the mark; no profile writes, names, messages or credentials are stored.
+let usageMark
 function UsageRows({room,actions,bots,exit}){
-  const [view,update]=useState(null)
+  const [total,update]=useState(null)
+  const [mark,markAs]=useState(()=>room===usageMark?.roomId?usageMark:null)
+  const delta=mark&&total&&usageChange(mark,total)
+  const view=delta||total
+  const markNextRead=useRef(false)
+  const rosterKey=JSON.stringify(bots.map(b=>[b.id,b.model,b.name,b.archived,b.hiveArchive]))
   const [revision,refresh]=useState(0)
   const [status,copied]=useState('')
   useEffect(()=>{
     let gone=false
+    update(null)
+    copied('')
     Promise.resolve().then(()=>room?actions.groupUsage(room):actions.usage()).then(data=>{
-      if(!gone)update(groupUsage(bots,data,room))
-    }).catch(()=>{if(!gone)update(false)})
+      if(gone)return
+      const fresh=groupUsage(bots,data,room)
+      if(markNextRead.current&&canMark(fresh)){
+        usageMark=fresh
+        markAs(fresh)
+      }
+      markNextRead.current=false
+      update(fresh)
+    }).catch(()=>{if(!gone){markNextRead.current=false;update(false)}})
     return ()=>{gone=true}
-  },[revision,room])
+  },[revision,room,rosterKey])
+  const toggleMark=()=>{
+    copied('')
+    if(mark){usageMark=undefined;markAs(null);return}
+    markNextRead.current=true
+    update(null)
+    refresh(n=>n+1)
+  }
   const copy=async()=>{
     try{copied(await writeClipboard(usageReceipt(view))?'ok':'failed')}catch{copied('failed')}
   }
@@ -66,6 +90,13 @@ function UsageRows({room,actions,bots,exit}){
   return h('div',{'data-usage-scope':room},
     !view?h('p',{role:'status'},view===null?l('Reading local usage…','读取本地用量…'):l('Could not read usage.','无法读取用量。')):
     h('div',null,
+      mark&&h('p',{role:'status','data-usage-change':delta?'active':'unavailable'},delta?
+        l('New calls since ','新增调用，自 ')+new Date(mark.readAt).toLocaleTimeString()+
+          l('. Includes other tasks in this group. Not a delivery receipt.',' 起。包括本群同期其他任务，不能单独证明交付。'):
+        l('Comparison unavailable. Showing daily totals. Clear the start and mark again after indexing.',
+          '无法对比，当前显示整日用量。请在索引完成后清除并重新记录起点。')),
+      room&&!view.scanning&&!canMark(view)&&h('p',{role:'status'},
+        l('Comparison requires seven distinct members with recognized models.','对比需要七名独立成员且模型均可识别。')),
       view.rows.map(r=>h('div',{className:'hv-paper-row',key:r.name,'data-usage-role':r.name},
         h('strong',null,r.name,h('small',null,r.expected)),
         h('span',{'data-usage-count':r.calls},!r.id?l('Unassigned','未绑定'):r.calls?l(r.calls===1?'1 call':r.calls+' calls',r.calls+' 次'):
@@ -78,10 +109,14 @@ function UsageRows({room,actions,bots,exit}){
         l('Local ledger, including local models. Multiple calls can belong to one task. Check billing separately.',
           '本地账本包含本机模型。一次任务可调用多次，费用请核对服务商。'))),
     h('div',{className:'hv-paper-actions'},
+      room&&btn(mark?l('Clear start','清除起点'):l('Mark start','记录起点'),toggleMark,
+        !mark&&!canMark(view),
+        {title:l('Compare calls before and after dispatch. A new mark replaces the previous group. Resets on reload.',
+          '对比派工前后的新增调用。新起点会替换上一个群的起点，重新加载后清除。')}),
       btn(l('Refresh','刷新'),()=>{update(null);copied('');refresh(n=>n+1)},view===null),
       btn(l('Full usage','用量详情'),()=>{exit();actions.openSettings('usage')}),
       btn(status==='ok'?l('Copied','已复制'):status==='failed'?l('Copy failed','复制失败'):l('Copy usage','复制用量记录'),
-        copy,!view||view.scanning,{title:l('Excludes group names, member IDs, keys and messages.','不含群名、成员 ID、密钥和对话。')})))
+        copy,!view||view.scanning||!!(mark&&!delta),{title:l('Excludes group names, member IDs, keys and messages.','不含群名、成员 ID、密钥和对话。')})))
 }
 
 function Check({actions,roster,matches,close}){

@@ -4080,3 +4080,11 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 · PR #168 · Windows 原生电脑操控与群聊演示复验
 - 1024×510 下[原复制按钮不可见](p10-product-polish/windows-native/crew/practice-short-before.png)，已固定操作区并在生成任务时[显示待核对的文字](p10-product-polish/windows-native/crew/practice-short.png)。Desktop 可切换私聊和群聊派工，复制后仍需手动发送。
 - [隔离 Electron 实测](p10-product-polish/windows-native/crew/group-ui-linux.txt)含中英文按钮命中、私聊拒绝、同一成员在群聊另行审批、回执、接管、撤权及缺包恢复。测试服务只在本机响应，Linux 练习窗自行更新标题。Windows 输入须看同提交的 Win32 目标事件。
+
+2026-12-29 | Windows Native · #168 后并行修复 7 项 P0、10 项 P1，见 [逐项复验](p10-product-polish/windows-native/parallel/README.md)。六路实现及交叉审查，集成回放复现并修复重复预览和 CSP 等待失败。临时 HOME 回放、79 项 Node、9 项 Python、2 项插件宿主和 7 项隔离记忆测试，双浏览器读回，两份 ZIP 对源校验。真实 Windows 11 设备、账号与人工签收单列，保留默认审批。
+
+2026-12-29 | [PR #169](https://github.com/CrepuscularIRIS/Hivebot/pull/169) 复查。9a5fa42e1 两组 20 轮各取回 20 个独立结果，三次拒绝后派工回放及重启记忆通过。修复已有授权仍能进入拒绝练习、插件卸载回滚键顺序及 Ubuntu 目录测试桩。第二轮插件宿主 4 项，另见 [交叉复查](p10-product-polish/windows-native/parallel/README.md)。Windows 点击须看托管 WinForms 回执，脚本模型不计真实模型通过。
+
+2026-12-29 | [Windows Native c046d4747 托管结果](p10-product-polish/windows-native/parallel/c046d4747/README.md) 6/6 通过。Win32 回执与群聊一致，安装加自检 26 分 59 秒。另测隔离双会话撤权、单屏三档缩放和 GitHub 固定公开文本技能的导入至移除。未更改两个安装 ZIP，真机外部账号和设备保留为未验。
+
+2026-12-29 | [Ubuntu 优先回归](p10-product-polish/ubuntu-first/README.md) · PR #169。Local 4 从套件重新构建，252 + 605 项通过，Windows 内核探针跳过。群聊 13 次工具调用，交付文件重启可读。原生版共用代码在 Linux 跑完 17 组，新增三轮 X11 点击回执和群派工到 GTK 保存回读。后台输入未确认，连接探针存在空应答成功样本。未动日用系统、基座、Windows 包或默认权限。

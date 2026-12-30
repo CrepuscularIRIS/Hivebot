@@ -39,6 +39,9 @@ class Board(Team):
         print('PASS board create, assignment, drag and stale write rejection',flush=True)
         card.locator('button').click()
         board.get_by_label('Comment',exact=True).fill('Verified the driver.')
+        # A comment typed first must survive other actions in the editor.
+        expect(board.get_by_label('Title',exact=True)).to_have_attribute('readonly','')
+        expect(board.get_by_label('Owner',exact=True)).to_be_disabled()
         board.get_by_text('Comment',exact=True).click()
         expect(board).to_contain_text('Verified the driver.')
         board.get_by_text('Back',exact=True).click()

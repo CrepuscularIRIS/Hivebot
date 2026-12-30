@@ -5,7 +5,10 @@ import kit from './upstream/page-kit/plugin-market.cjs'
 const pin='ed5775f18219387c9f31d97cae4e241a1c96ea2e'
 const key=value=>createHash('sha256').update(value).digest('hex')
 const own=(obj,k)=>Object.hasOwn(obj,k)?obj[k]:undefined
-const snapshot=items=>key(JSON.stringify(items))
+// DS Bot reverts the staged write before saving and applies it again after
+// publication. Restoring a removed entry can change only its insertion order.
+// Keep each full record and its ordered fields in the revision.
+const snapshot=items=>key(JSON.stringify(Object.keys(items).sort().map(name=>[name,items[name]])))
 const fail=reason=>{throw Object.assign(Error('Plugin request declined.'),{market:reason})}
 const parts=['skills','connector']
 const offline=new Map(Object.entries(kit.examples).map(([id,files])=>{
@@ -110,28 +113,35 @@ export function marketHost(rt,{library,build,commit,serialize,reconcile,read=git
   }
   async function publish(items,remove,add,check){
     const old=Object.fromEntries(remove.map(n=>[n,items[n]]))
+    // A restored library can have dangling grants. A new capability with the
+    // same name must not inherit them. Leave retained components untouched.
+    const detach=new Set([...remove,...add.map(item=>item.name)])
     const changes=[]
     function strip(obj,field){
-      if(obj[field]?.some(name=>remove.includes(name))){
-        changes.push([obj,field,obj[field]])
-        obj[field]=obj[field].filter(name=>!remove.includes(name))
+      const previous=obj[field]
+      if(previous?.some(name=>detach.has(name))){
+        const next=previous.filter(name=>!detach.has(name))
+        changes.push([obj,field,previous,next])
+        obj[field]=next
       }
     }
     await commit({
       apply(){
         check()
+        const bots=rt.state?.bots
+        if(!bots||typeof bots!=='object'||Array.isArray(bots))fail('stale')
         changes.length=0
         for(const name of remove)delete items[name]
         for(const item of add)items[item.name]=item
-        if(remove.length){
+        if(detach.size){
           for(const item of Object.values(items))if(item.kind==='pack')strip(item,'items')
-          for(const bot of Object.values(rt.state.bots)){strip(bot,'capabilities');strip(bot,'packs')}
+          for(const bot of Object.values(bots)){strip(bot,'capabilities');strip(bot,'packs')}
         }
       },
       rollback(){
         for(const item of add)if(items[item.name]===item)delete items[item.name]
-        Object.assign(items,old)
-        for(const [obj,k,value] of changes)obj[k]=value
+        for(const [name,item] of Object.entries(old))if(!Object.hasOwn(items,name))items[name]=item
+        for(const [obj,k,value,next] of changes)if(obj[k]===next)obj[k]=value
       }
     })
     reconcile()

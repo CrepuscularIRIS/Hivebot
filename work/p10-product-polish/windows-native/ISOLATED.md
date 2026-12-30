@@ -1,5 +1,14 @@
 # 给每个成员一块独立屏幕
 
+默认使用已有的 WSL2 发行版 Ubuntu-24.04。若使用其他名称，先在 Windows 命令提示符中运行 `wsl -l -v`，确认版本为 2、默认用户为普通用户、依赖齐全。切到解压目录，用同一个窗口执行以下命令，将示例名称换成实际名称。只影响该窗口启动的应用。变更前先退出托盘，不会迁移旧发行版里的数据。
+
+```bat
+set "HIVEBOT_DESK_DISTRO=Offline Guest"
+Hivebot-Native.cmd
+```
+
+先按 **V** 核对两位成员，再按 **S**。来宾内用 Ctrl+B 打开浏览器，Ctrl+L 定位工作区地址，Ctrl+N 切到笔记，Ctrl+S 保存。不要在终端中使用这组操作。用 `set "HIVEBOT_DESK_DISTRO="` 可恢复默认。
+
 [回到 Windows 安装](START-HERE.md#computer-use) · [验收记录](GOAL.md) · [原生操控验证](calls/full-kit.txt)
 
 | 想做什么 | Windows 入口 | 涉及的环境 |

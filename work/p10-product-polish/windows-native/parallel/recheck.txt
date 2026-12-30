@@ -1,0 +1,65 @@
+2026-12-29 #169 second pass, Node 24.24.0 Linux x64 / isolated DS Bot 0.4.15.
+Before: Node work/p10-product-polish/skill-directory/verify.mjs, line 92
+AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+false !== true
+After: plugin-market/verify.mjs and skill-directory/verify.mjs against shared host modules with pinned plugin-market.cjs and plugin-search.mjs
+PASS local search, pinned curated skill, opt-in GitHub, failed catalog retry, origin restrictions
+PASS expiry, team change, stale library, digest, forged parts, version, conflict, rollback and retry
+PASS partial change, pack and Bot references, failed delete rollback and confirmed removal
+PASS opt-in, debounce, featured and installed packs, local-source exclusion, ranking, malformed results and limits
+PASS network, redirect, oversized body, malformed JSON, retry, expired team lease
+PASS pinned host preview contains names only, confirmed install retains original document and text without refetch
+After: plugin-host.test.mjs with temporary app
+✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (801.167693ms)
+✔ marketplace installs never reactivate dangling member and pack grants, even after failed writes (4.914254ms)
+✔ staged removal of a non-final library item leaves disk and live grants in sync, including retries (1.12356ms)
+✔ installation cannot mutate a library when member grants are unavailable (1.534767ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+After: isolated practice component
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS en pre-existing temporary, permanent and stale-in-guide grants block inspection, revocation restores
+PASS en inspect only, group task, and drop previous target on view-only permission
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS zh pre-existing temporary, permanent and stale-in-guide grants block inspection, revocation restores
+PASS zh inspect only, group task, and drop previous target on view-only permission
+After: control_smoke.py --live-preview, isolated Electron
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS connected to isolated Electron
+PASS tool reported user denial
+PASS denial produced no screenshot and no click
+PASS approved image with no permanent grant
+PASS control buttons reachable without scrolling temporary grant
+PASS existing grant blocked the refusal exercise without changing access
+PASS 1024x510 practice controls, direct and group tasks switch without sending
+PASS guide rejected invalid targets, copied only the reviewed task to a stub and left permissions unchanged
+PASS cancelled picker discarded late capture and kept the new window preview
+PASS stopped capture before first frame and ignored late playback after retry
+PASS preview buttons reachable without scrolling shortest preview
+PASS control buttons reachable without scrolling short preview
+PASS preview buttons reachable without scrolling short preview
+PASS control buttons reachable without scrolling end of history
+PASS preview buttons reachable without scrolling end of history
+PASS control buttons reachable without scrolling short handoff
+PASS preview buttons reachable without scrolling short handoff
+PASS actual target changed red to blue on same track during manual takeover
+PASS control buttons reachable without scrolling handoff
+PASS preview buttons reachable without scrolling handoff
+PASS no window access during takeover
+PASS preview buttons reachable without scrolling handed back
+PASS live preview, real full screen takeover, handback and stop preview without changing CU permission
+PASS This conversation still applies after temporary takeover and handback
+PASS inspect-only private practice request after revocation has no Verify step or group delegation
+PASS new app approval required after clearing only Desktop temporary access
+PASS cleared Desktop only in full screen, Observer retained access to the same window, Desktop required a new approval
+PASS new app approval required after member off and on
+PASS new app approval required after global off and on
+PASS control buttons reachable without scrolling pending approval
+PASS preview buttons reachable without scrolling pending approval
+PASS stop selected Bot cancelled pending approval, no image or click, preview retained
+PASS opening Permissions from full screen released the stream
+PASS no window access during global revocation
+PASS selected Bot takeover, handback and global revocation

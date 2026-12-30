@@ -1,0 +1,104 @@
+DS Bot 0.4.15 / DSH 0.2.2-rc.5 / Xvfb / synthetic provider. Success lines only.
+After scenario development. Each run uses two independent homes. Final run waits for Activity transition before capture.
+
+Round 1 / X11
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval
+PASS control buttons reachable without scrolling full screen group approval
+PASS preview buttons reachable without scrolling full screen group approval
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS X11 target received ButtonRelease-1 at (152,95), title receipt HIVE-322774
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+Round 1 / Guest
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+Desktop protocol step 0 user
+PASS frame approved once, stale approval rejected
+Desktop protocol step 1 user
+PASS text approved once, stale approval rejected
+Desktop protocol step 2 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 3 user
+PASS click approved once, stale approval rejected
+Desktop protocol step 4 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 5 user
+PASS Pstack Lead → Desktop, GTK Save click, notes.txt equals group token Hive-2867973e68
+PASS persisted through desktop restart, no remaining guests or approvals
+
+Round 2 / X11
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval
+PASS control buttons reachable without scrolling full screen group approval
+PASS preview buttons reachable without scrolling full screen group approval
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS X11 target received ButtonRelease-1 at (152,95), title receipt HIVE-506478
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+Round 2 / Guest
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+Desktop protocol step 0 user
+PASS frame approved once, stale approval rejected
+Desktop protocol step 1 user
+PASS text approved once, stale approval rejected
+Desktop protocol step 2 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 3 user
+PASS click approved once, stale approval rejected
+Desktop protocol step 4 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 5 user
+PASS Pstack Lead → Desktop, GTK Save click, notes.txt equals group token Hive-ffd1a09042
+PASS persisted through desktop restart, no remaining guests or approvals
+
+Round 3 / X11
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+PASS direct Desktop refusal returned no image or target event before a separate group request
+PASS control buttons reachable without scrolling group approval
+PASS control buttons reachable without scrolling full screen group approval
+PASS preview buttons reachable without scrolling full screen group approval
+PASS full screen review closed the synthetic preview before the original group card
+PASS member panel returned to original group consent without a grant or capture
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS X11 target received ButtonRelease-1 at (152,95), title receipt HIVE-217981
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+PASS group temporary access cleared once after task completion without turning off Computer Use
+
+Round 3 / Guest
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+Desktop protocol step 0 user
+PASS frame approved once, stale approval rejected
+Desktop protocol step 1 user
+PASS text approved once, stale approval rejected
+Desktop protocol step 2 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 3 user
+PASS click approved once, stale approval rejected
+Desktop protocol step 4 tool
+PASS frame approved once, stale approval rejected
+Desktop protocol step 5 user
+PASS Pstack Lead → Desktop, GTK Save click, notes.txt equals group token Hive-6f76852378
+PASS persisted through desktop restart, no remaining guests or approvals

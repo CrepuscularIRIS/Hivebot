@@ -1,7 +1,9 @@
 """Group PTC → Desktop → user approval → driver. Only our test window on an isolated display."""
 import json
 import re
+import subprocess
 import sys
+import time
 from pathlib import Path
 from threading import Event
 
@@ -13,6 +15,7 @@ from native import practice_prompt
 
 class Crew(LocalProject):
     practice_window=True
+    x11_click=sys.platform=='linux' and '--x11-click' in sys.argv
 
     def __init__(self,target,child,events):
         self.target=target
@@ -29,6 +32,9 @@ class Crew(LocalProject):
         if sys.platform=='win32':
             self.title=f'Hivebot Check {child.pid}'
             self.task=practice_prompt(child.pid,target['window_id'])
+            self.steps.append('click')
+        elif self.x11_click:
+            self.task='Click the isolated HivebotFixture at (152,95) once and report its new HIVE code.'
             self.steps.append('click')
         self.steps.append('readback')
         self.receipt=None
@@ -76,7 +82,7 @@ class Crew(LocalProject):
         step=self.steps.pop(0)
         if step=='readback':
             assert self.picture
-            if sys.platform!='win32':
+            if sys.platform!='win32' and not self.x11_click:
                 # Linux validates changed state via Xvfb, not Windows input.
                 self.child.stdin.write('receipt\n')
                 self.child.stdin.flush()
@@ -92,6 +98,19 @@ class Crew(LocalProject):
         else:
             assert step=='click' and self.picture
             args=dict(self.target,x=152,y=95,delivery_mode='background')
+            if self.x11_click:
+                # Focus only the spawned test child on our private Xvfb. The
+                # CUA driver must deliver the click, never the test harness.
+                from guard import verify
+                verify()
+                wid=str(self.target['window_id'])
+                assert subprocess.check_output(['xdotool','getwindowpid',wid],text=True).strip()==str(self.child.pid)
+                subprocess.run(['xdotool','windowactivate','--sync',wid],check=True,timeout=3)
+                time.sleep(3.5)  # DS Bot foreground idle guard after approval
+                verify()
+                assert self.child.poll() is None
+                assert subprocess.check_output(['xdotool','getactivewindow'],text=True).strip()==wid
+                args['delivery_mode']='foreground'
         return 'run_code',dict(description='Test window · '+step,
                                code='return await tools.cua_driver_native__'+step+'('+json.dumps(args)+')')
 
@@ -102,6 +121,8 @@ class Crew(LocalProject):
         bot=next(b for b in s['bots'] if b['name']=='Desktop')
         desktop=bot['id']
         assert bot['agentPreset']=='ptc' and bot['model']=='opencode-go/hy4-flash'
+        if self.x11_click:
+            api(p,'computer-set-level',botId=desktop,level='foreground')
         assert not s['computer']['enabled']
         btn=p.locator('.hv-computer')
         btn.click()
@@ -177,6 +198,9 @@ class Crew(LocalProject):
         if sys.platform=='win32':
             assert self.event=='FIXTURE_CLICKED '+self.receipt
             print('PASS group Desktop PTC click confirmed by the Win32 fixture',flush=True)
+        elif self.x11_click:
+            assert self.event=='FIXTURE_CLICKED '+self.receipt
+            print('PASS X11 target received ButtonRelease-1 at (152,95), title receipt',self.receipt,flush=True)
         else:
             assert self.event=='TEST_UPDATE '+self.receipt
             print('PASS Xvfb test target changed its own title, no Linux click claimed',flush=True)
@@ -191,6 +215,8 @@ class Crew(LocalProject):
         assert api(p,'hive-clear-access',botId=desktop)
         assert not api(p,'hive-clear-access',botId=desktop)
         assert state()['computerLive']['bots'][desktop]['temporarySessions']==0
+        if self.x11_click:
+            api(p,'computer-set-level',botId=desktop,level='background')
         print('PASS group temporary access cleared once after task completion without turning off Computer Use',flush=True)
         btn.click()
         toggle.click()

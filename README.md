@@ -1,5 +1,7 @@
 # Hivebot
 
+[Ubuntu 桌面回归与演示](work/p10-product-polish/ubuntu-first/README.md) · [三轮点击、保存和重启回执](work/p10-product-polish/ubuntu-first/receipts.txt)。先在 Ubuntu 验证共用能力，再按平台复测 Windows 11。
+
 [Local 4 两项 P0 实测与限制](work/p10-product-polish/local4-p0/README.md) · [后续 TODO](work/p10-product-polish/TODO.md)
 
 Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 Hive Desk。可以让 Chief 组建团队，在群里分配任务，再从动态页跟进交付。Linux 和 WSL2 的 Local 4 使用 DS-Bot 0.4.15 和 DSH 0.3.0-rc.5。Windows 原生试用版沿用同版 DS-Bot 自带的 DSH 0.2.2-rc.5。两者均已停用 SuperAgent。
@@ -17,6 +19,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 | 使用自己的五模型团队 | [配置模型与回退](work/p10-product-polish/windows-local/START-HERE.md)。只填自己的凭据，不要把密钥发到聊天或提交到 Git。 |
 
 ## Windows 安装与更新
+
+[原生版 17 项开发与验证记录](work/p10-product-polish/windows-native/parallel/README.md) · [Windows 11 真机复测单](work/p10-product-polish/windows-native/WIN11-CHECK.md)。演示时可先用「仅查看」核对拒绝，再用「群聊用量 → 记录起点」对照派工前后的成员调用。
 
 **原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。也可按 **G** 用自备凭据新建独立 Pstack 七人团队。独立 Linux Hive Desk 和 DSH 0.3 仍使用下方 WSL 版。
 

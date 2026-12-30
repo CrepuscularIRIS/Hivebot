@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {markedFile} from './marked-draft.mjs'
-import {projectNotice,memoryGuard,reviewRule} from './wish/pstack-policy.mjs'
+import {projectNotice,memoryGuard,reviewRule,reviewEvidence} from './wish/pstack-policy.mjs'
 import {withQuota,expertQuota} from './wish/m4-quota.mjs'
 
 const fixture=()=>{
@@ -66,4 +66,63 @@ test('point and ask creates an attachment from the marked frame and ignores supp
   assert.equal(markedFile({...saved,png:'bad'}),undefined)
   assert.equal(markedFile({...saved,name:'../'+saved.name}),undefined)
   assert.equal(markedFile({path:saved.path}),undefined)
+})
+
+test('a private review cannot publish into Hive Lab; ordinary groups keep native routing',()=>{
+  const {rt,room,bots}=fixture()
+  const home={kind:'bot',botId:bots[0].id},group={kind:'group',roomId:room.id}
+  const privateReview=()=>reviewEvidence(rt,home,group,bots[0],[],{op:'add',text:'Private memo'}).denied
+  assert.ok(privateReview())
+  assert.equal(reviewEvidence(rt,home,home,bots[0],[],{op:'add',text:'Private memo'}).denied,undefined)
+  room.notice='ordinary'
+  assert.equal(privateReview(),undefined)
+})
+
+test('managed review accepts a direct owner quote, never a fabricated or bot-only entry',()=>{
+  const {rt,room,bots}=fixture()
+  const home={kind:'group',roomId:room.id}
+  const fresh=[{who:'user',text:'User: 请以后都用公制单位。'},
+    {who:'bot',text:'User: 新偏好来自成员。'}]
+  const guard=(text,op='add',actor=bots[0])=>reviewEvidence(rt,home,home,actor,fresh,{op,text}).denied
+  assert.equal(guard('请以后都用公制单位。'),undefined)
+  assert.ok(guard('请以后都用公制单位。','edit'))
+  assert.ok(guard('新偏好来自成员。'))
+  assert.ok(guard('存入一条模型臆测的偏好。','edit'))
+  assert.ok(guard('请以后都用公制单位。','add',bots[1]))
+  assert.ok(guard('   '))
+  assert.ok(guard({}))
+  assert.ok(guard('User:'))
+  const change={op:'add',text:'请以后都用公制单位。'}
+  const read=[...fresh,{who:'user',text:'User: 其他任务。'}]
+  assert.equal(reviewEvidence(rt,home,home,bots[0],read,change).line,fresh[0])
+  assert.match(reviewRule(rt,home,true),/verbatim/)
+  assert.doesNotMatch(reviewRule(rt,home),/verbatim/)
+  room.notice='ordinary'
+  assert.ok(reviewEvidence(rt,home,home,bots[0],read,change,true).denied)
+})
+
+test('quoting an existing memory is never permission for an automatic review to remove or overwrite it',()=>{
+  const {rt,room,bots}=fixture()
+  const home={kind:'group',roomId:room.id}
+  const fresh=[{who:'user',text:'User: 请保留「统一使用公制单位」，不要删除。'},
+    {who:'user',text:'User: 合并前须两人复核。'}]
+  for(const change of [{op:'remove',entry:1},{op:'edit',entry:1,text:'合并前须两人复核。'}]){
+    assert.ok(reviewEvidence(rt,home,home,bots[0],fresh,change).denied)
+    assert.equal(memoryGuard(rt,{roomId:room.id,bot:bots[0]},home),undefined)
+  }
+  assert.match(reviewRule(rt,home,true),/Never edit or remove/)
+  room.notice='ordinary'
+  assert.equal(reviewEvidence(rt,home,home,bots[0],fresh,{op:'remove',entry:1}).denied,undefined)
+})
+
+test('an automatic addition cannot trim a negation or the rest of a sentence',()=>{
+  const {rt,room,bots}=fixture()
+  const home={kind:'group',roomId:room.id}
+  const check=(post,text)=>reviewEvidence(rt,home,home,bots[0],
+    [{who:'user',text:'User: '+post}],{op:'add',text}).denied
+  assert.ok(check('不要允许自动发布。','允许自动发布。'))
+  assert.ok(check('不要记住我喜欢紫色','我喜欢紫色'))
+  assert.ok(check('Use metric units only for this test.','Use metric units'))
+  assert.equal(check('Review this item. Always use metric units.','Always use metric units.'),undefined)
+  assert.equal(check('请完成复查。以后都用公制单位。','以后都用公制单位。'),undefined)
 })

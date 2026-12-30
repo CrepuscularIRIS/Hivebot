@@ -6,15 +6,23 @@ import {createHash} from 'node:crypto'
 
 const hash=(...ids)=>createHash('sha256').update(JSON.stringify(ids)).digest('hex')
 const source=name=>readFileSync(new URL(name,import.meta.url),'utf8')
+// A recipient may already have a supported Ubuntu image registered under a
+// different name. Pin a single explicit distro for both V and normal launches.
+// Do not discover, install or fall back to a different user environment.
+export function wslArguments(name='Ubuntu-24.04'){
+  if(typeof name!=='string'||name.length>64||name!==name.trim()||
+    !/^[\p{L}\p{N}][\p{L}\p{N}_. -]*$/u.test(name))throw Error('Invalid WSL distribution')
+  return ['--distribution',name,'--cd','/','--exec','/usr/bin/python3']
+}
 export function launchDesk(home,botId,roomId,onClose,probe=false) {
   const win=process.platform==='win32'
   const env=win?{SystemRoot:process.env.SystemRoot,USERPROFILE:process.env.USERPROFILE,
                  LOCALAPPDATA:process.env.LOCALAPPDATA,TEMP:process.env.TEMP}:
                 {HOME:process.env.HOME,PATH:'/usr/bin:/bin'}
   const cmd=win?join(env.SystemRoot,'System32','wsl.exe'):'/usr/bin/python3'
-  const prefix=win?['--distribution','Ubuntu-24.04','--cd','/','--exec','/usr/bin/python3']:[]
+  const prefix=win?wslArguments(process.env.HIVEBOT_DESK_DISTRO):[]
   const script=Buffer.from(source('desk_runner.py')).toString('base64')
-  const payload={probe,instance:hash('instance',home),member:hash('member',botId),
+  const payload={probe,wsl:win,instance:hash('instance',home),member:hash('member',botId),
     scope:roomId?hash('team',roomId):hash('private',botId),
     'guest.py':source('desk_guest.py'),'screen.py':source('screen.py')}
   const child=spawn(cmd,[...prefix,'-IBu','-c',"import base64;exec(base64.b64decode('"+script+"'))"],

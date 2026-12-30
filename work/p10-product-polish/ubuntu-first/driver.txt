@@ -1,0 +1,27 @@
+Isolated Linux CUA 0.28.0, direct driver, no Electron. Different target types. Selected lines.
+--- ready
+PASS actual driver image
+click {"delivery":{"mode":"foreground"},"effect":"unverifiable","route":"global_input"}
+Child output: FIXTURE_CLICKED HIVE-849844 152 95
+PASS actual driver image
+click {"delivery":{"mode":"foreground"},"effect":"unverifiable","route":"global_input"}
+Child output: FIXTURE_CLICKED HIVE-934413 152 95
+PASS actual driver image
+click {"delivery":{"mode":"foreground"},"effect":"unverifiable","route":"global_input"}
+Child output: FIXTURE_CLICKED HIVE-869186 152 95
+PASS actual driver image
+click {"delivery":{"mode":"foreground"},"effect":"unverifiable","route":"global_input"}
+Child output: FIXTURE_CLICKED HIVE-958961 152 95
+PASS actual driver image
+click {"delivery":{"mode":"foreground"},"effect":"unverifiable","route":"global_input"}
+Child output: FIXTURE_CLICKED HIVE-737492 152 95
+--- ready-background
+PASS actual driver image
+click {"delivery":{"mode":"background"},"effect":"unverifiable","route":"global_input"}
+Child output: [empty]
+PASS actual driver image
+click {"delivery":{"mode":"background"},"effect":"unverifiable","route":"global_input"}
+Child output: [empty]
+PASS actual driver image
+click {"delivery":{"mode":"background"},"effect":"unverifiable","route":"global_input"}
+Child output: [empty]

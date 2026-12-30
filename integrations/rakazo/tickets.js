@@ -196,12 +196,13 @@ function Editor({editor,task,blocked,back,names,source,run,statusField,byName}){
   const [comment,setComment]=useState('')
   const [dispatch,setDispatch]=useState(true)
   const [discard,setDiscard]=useState(false)
+  const commenting=Boolean(comment.trim())
   const dirty=title!==(base?.goal??'')||detail!==(base?.description??'')
   useEffect(()=>{
     if(dirty || !task)return
     setBase(task);setTitle(task.goal);setDetail(task.description??'');setOwner(task.botId)
   },[task,dirty])
-  const close=()=>{if(!discard&&(dirty||comment.trim()))setDiscard(true);else back()}
+  const close=()=>{if(!discard&&(dirty||commenting||task&&owner!==task.botId))setDiscard(true);else back()}
   useEffect(()=>{
     editor.current=()=>{close();return true}
     return ()=>{editor.current=null}
@@ -210,7 +211,7 @@ function Editor({editor,task,blocked,back,names,source,run,statusField,byName}){
   const creating=!task
   const assigning=creating||owner!==task.botId
   const canAssign=creating||(!statusLocked(task)&&!['done','cancelled'].includes(task.status))
-  const editDisabled=read||!!task?.flowTask
+  const editDisabled=read||commenting||!!task?.flowTask
   const save=()=>creating?run(()=>source.createTicket([title,detail,owner,level]),{dispatch,nonce},back):
     run(()=>source.saveTicketText([task.id,title,detail]),{before:base},back)
   const priority=l('Priority','优先级')
@@ -227,7 +228,7 @@ function Editor({editor,task,blocked,back,names,source,run,statusField,byName}){
       readOnly:editDisabled||(!creating&&assigning),onChange:e=>setDetail(e.target.value)})),
     h('div',{className:'hv-ticket-bar'},
       h('label',null,ownerLabel,select(ownerLabel,owner,{...names,...(owner&&!names[owner]?{[owner]:byName(owner)}:{})},
-        setOwner,read||!canAssign||(!creating&&dirty))),
+        setOwner,read||commenting||!canAssign||(!creating&&dirty))),
       h('label',null,priority,select(priority,task?.priority??level,dict(priorities),v=>creating?setLevel(v):
         run(()=>source.changeTicket([task.id,'priority',v])),read||(!creating&&dirty))),
       task&&!dirty&&!assigning&&h('label',null,l('Status','状态'),statusField(task))),
@@ -235,6 +236,8 @@ function Editor({editor,task,blocked,back,names,source,run,statusField,byName}){
       disabled:read,onChange:e=>setDispatch(e.target.checked)}),
       l('Post the title and description to the group and ask the owner to start.',
         '将标题和说明发到群里，请负责人开始工作。')),
+    commenting&&h('small',{role:'status'},l('Post or clear your comment before editing or reassigning.',
+      '请先发表或清空评论，再编辑或改派任务。')),
     !creating&&assigning&&button(l('Reassign','确认改派'),()=>run(()=>source.changeTicket([task.id,'owner',owner]),{dispatch},back),
       read||dirty||!names[owner]||!canAssign,true),
     (creating||dirty)&&button(creating?l('Create','创建'):l('Save changes','保存更改'),save,
@@ -245,7 +248,7 @@ function Editor({editor,task,blocked,back,names,source,run,statusField,byName}){
       (task.notes??[]).map((c,i)=>h('div',{className:'hv-ticket-note',key:i},
         h('small',null,c.by==='user'?l('You','你'):byName(c.by),' · ',new Date(c.at).toLocaleString()),h('div',null,c.text))),
       !read&&h('div',{className:'hv-ticket-bar'},h('input',{className:'bt-input','aria-label':l('Comment','评论'),
-        placeholder:l('Comment on this task','添加任务评论'),value:comment,maxLength:500,onChange:e=>setComment(e.target.value)}),
+        disabled:dirty||assigning,placeholder:l('Comment on this task','添加任务评论'),value:comment,maxLength:500,onChange:e=>setComment(e.target.value)}),
         button(l('Comment','发表评论'),()=>run(()=>source.commentTicket([task.id,comment]),{},()=>setComment('')),
           dirty||assigning||!comment.trim()))))
 }

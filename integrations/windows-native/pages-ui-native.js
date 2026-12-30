@@ -61,6 +61,7 @@ function Desk({calendar:meetings,actions,roster,close}){
   const [start,schedule]=useState('')
   const [text,edit]=useState('')
   const [error,problem]=useState('')
+  const [conflict,setConflict]=useState(false)
   const [busy,pending]=useState(false)
   const [confirm,ask]=useState('')
   const [query,filter]=useState('')
@@ -78,7 +79,7 @@ function Desk({calendar:meetings,actions,roster,close}){
     title(when?.subject??p.title)
     schedule(when?.start??p.start??'')
     edit(p.text)
-    setPage(p);ask('');enable(false);summarize(false)
+    setPage(p);ask('');enable(false);summarize(false);setConflict(false)
   }
   const doWork=async work=>{
     if(active.current)return
@@ -107,14 +108,26 @@ function Desk({calendar:meetings,actions,roster,close}){
     return back()
   }
   const commit=op=>doWork(async()=>{
-    const args={op,pageId:page.id,expected:page.version}
-    if(op==='edit'||op==='new'){
+    // A conflict copy gets a fresh ID. It cannot inherit a chat binding or a shared link.
+    const copying=op==='copy'
+    if(copying&&(!dirty||!conflict||!page.id||older))return
+    const args=copying?{op:'new'}:{op,pageId:page.id,expected:page.version}
+    if(op==='edit'||op==='new'||copying){
       if(origin&&meetingOf(subject.trim()))throw Error(l('Use a document title without a calendar prefix.','请使用不带日历时间前缀的文档标题。'))
-      args.title=calendar?meetingTitle(subject,start):subject
+      const label=copying?Array.from(l('Copy · ','副本 · ')+subject.trim()).slice(0,calendar?180:200).join(''):subject
+      args.title=calendar?meetingTitle(label,start):label
       args.text=text.trim()?text:l("Agenda","议程")
     }
     if(op==='restore')args.version=page.selected
-    const next=await actions.pages(args)
+    let next
+    try {next=await actions.pages(args)}
+    catch(err){
+      if(op!=='edit'||!String(err?.message).includes('Page changed.'))throw err
+      setConflict(true)
+      problem(l('The original changed or was removed. Your draft is still here. Save a private copy or go back to reopen the original.',
+        '原件已更改或被删除。草稿仍在，可另存为私有副本，或返回列表重开原件。'))
+      return
+    }
     if(op==='remove'){
       if(origin)return returnToMeeting()
       list(current=>current.filter(row=>row.id!==page.id))
@@ -208,6 +221,8 @@ function Desk({calendar:meetings,actions,roster,close}){
           page.id&&btn('←',()=>read(page.id,page.selected-1),busy||dirty||page.selected<=1),
           page.id&&h('small',null,'v',page.selected,' / ',page.version),
           page.id&&btn('→',()=>read(page.id,page.selected+1),busy||dirty||!older),
+          conflict&&dirty?btn(l('Save private copy','另存私有副本'),()=>commit('copy'),
+            busy||!subject.trim()||(!calendar&&!text.trim())||(calendar&&!start),true):
           older?btn(l('Restore as new version','恢复为新版本'),()=>commit('restore'),busy,true):
             btn(l('Save','保存'),()=>commit(page.id?'edit':'new'),busy||!dirty||!subject.trim()||(!calendar&&!text.trim())||(calendar&&!start),true)),
         origin&&h('p',{className:'hv-minute-hint',role:'status'},page.id&&dirty?

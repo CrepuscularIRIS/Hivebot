@@ -13,6 +13,13 @@ def run():
     request = json.loads(sys.stdin.buffer.readline(256000))
     if not os.getuid() or not all(re.fullmatch('[a-f0-9]{64}',request[key]) for key in ('instance','scope','member')):
         raise ValueError('user')
+    if request.get('wsl') is True:
+        kernel = os.uname().release.lower()
+        if 'wsl2' not in kernel and 'microsoft-standard' not in kernel:
+            raise ValueError('WSL2 required')
+        home = Path.home()
+        if home.parent != Path('/home') or home.resolve()!=home:
+            raise ValueError('home')
     if request.get('probe') is True:
         with tempfile.TemporaryDirectory(dir='/tmp',prefix='hive-probe-') as test:
             return guest(request,Path(test))

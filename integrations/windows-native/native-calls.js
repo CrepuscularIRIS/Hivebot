@@ -3,7 +3,7 @@ import { createElement as h, useEffect, useRef, useState, useSyncExternalStore }
 import { createPortal } from 'react-dom'
 import { language } from './i18n.js'
 import { useNotifyPrefs } from './notification-watcher.js'
-import { candidates, finish, followupId, nextCall } from './call-state.mjs'
+import { callKey, candidates, finish, followupId, nextCall } from './call-state.mjs'
 
 const l = (en, zh) => language().startsWith('zh') ? zh : en
 const storageKey = 'hivebot.calls.v1'
@@ -50,7 +50,7 @@ export function CallSwitch({ bot, actions, children }) {
     muted ? h('small',null,l('Notifications muted','当前已静音')) : null,
     h('small',null,l('Direct chats · this session only','仅私聊 · 仅本次运行')),
     rows.length ? h('details',null,h('summary',null,l('Call history','来电记录')+' · '+rows.length),
-      rows.map(row=>h('button',{type:'button',key:row.ref,className:'bt-soft bt-soft-sm',onClick:()=>actions.openSession(bot.id)},
+      rows.map(row=>h('button',{type:'button',key:callKey(row),className:'bt-soft bt-soft-sm',onClick:()=>actions.openSession(bot.id)},
         labels[row.result]+' · '+new Date(row.time).toLocaleTimeString())),
       h('button',{type:'button',className:'bt-soft bt-soft-sm', onClick:()=>update({history:data.history.filter(x=>x.botId!==bot.id),
         enabled:{...data.enabled,[bot.id]:data.enabled[bot.id]?Date.now():0}})},l('Clear history','清除记录'))) : null)

@@ -8,16 +8,38 @@ export function region(width,height,x,y) {
   return {left,top,w,h,x:px-left,y:py-top}
 }
 
+// The preview uses object-fit: contain. Ignore clicks in any letterboxing,
+// and translate fractional CSS pixels using the decoded frame, not OS DPI.
+export function imageRegion(width,height,box,x,y) {
+  if(![width,height,box.width,box.height,box.left,box.top,x,y].every(Number.isFinite) ||
+     Math.min(width,height,box.width,box.height)<=0)return null
+  const scale=Math.min(box.width/width,box.height/height)
+  const w=width*scale,h=height*scale
+  const px=x-box.left-(box.width-w)/2,py=y-box.top-(box.height-h)/2
+  if(px<0||py<0||px>=w||py>=h)return null
+  return region(width,height,px/w,py/h)
+}
+
+function layout(displays) {
+  return JSON.stringify(displays.map(({id,bounds:b,scaleFactor,rotation})=>
+    [id,b.x,b.y,b.width,b.height,scaleFactor,rotation]))
+}
+
 export function pointPicker({Menu,desktopCapturer,screen,fromWindow,windowOf,chinese}) {
   let pending=false
   return async event=>{
     if(pending || !fromWindow(event)) return null
     const win=windowOf()
-    const valid=()=>win && win===windowOf() && !win.isDestroyed() && win.isVisible() && !win.isMinimized() && fromWindow(event)
-    if(!valid() || !win.isFocused())return null
+    const valid=()=>win && win===windowOf() && !win.isDestroyed() && win.isVisible() &&
+      !win.isMinimized() && win.isFocused() && fromWindow(event)
+    if(!valid())return null
     pending=true
     try {
       const displays=screen.getAllDisplays()
+      if(!displays.length || new Set(displays.map(d=>d.id)).size!==displays.length)return null
+      const initial=layout(displays)
+      const unchanged=()=>valid()&&initial===layout(screen.getAllDisplays())
+      const primary=screen.getPrimaryDisplay().id
       const chosen=await new Promise(resolve=>{
         let pick=null
         const menu=Menu.buildFromTemplate([
@@ -25,18 +47,18 @@ export function pointPicker({Menu,desktopCapturer,screen,fromWindow,windowOf,chi
           {label:chinese?'取消':'Cancel',click:()=>{pick=null}},
           {type:'separator'},
           ...displays.map((d,i)=>({label:(chinese?'屏幕 ':'Display ')+(i+1)+' · '+d.bounds.width+' × '+d.bounds.height+
-              (d.id===screen.getPrimaryDisplay().id?(chinese?'（主屏）':' (primary)'):''),
+              ' · '+Math.round(d.scaleFactor*100)+'%'+
+              (displays.length>1?' · ('+d.bounds.x+', '+d.bounds.y+')':'')+
+              (d.id===primary?(chinese?'（主屏）':' (primary)'):''),
             click:()=>{pick=d}}))
         ])
         menu.popup({window:win,callback:()=>resolve(pick)})
       })
-      if(!chosen||!valid())return null
-      const sig=ds=>JSON.stringify(ds.map(d=>[d.id,d.bounds,d.scaleFactor]))
-      if(sig(displays)!==sig(screen.getAllDisplays()))return null
+      if(!chosen||!unchanged())return null
       const ratio=Math.min(chosen.scaleFactor,2560/Math.max(chosen.bounds.width,chosen.bounds.height))
       const sources=await desktopCapturer.getSources({types:['screen'],thumbnailSize:{
         width:Math.round(chosen.bounds.width*ratio),height:Math.round(chosen.bounds.height*ratio)}})
-      if(!valid()||sig(displays)!==sig(screen.getAllDisplays()))return null
+      if(!unchanged())return null
       const matches=sources.filter(s=>s.id.startsWith('screen:')&&(s.display_id===String(chosen.id)||
         (!s.display_id&&displays.length===1&&sources.length===1)))
       if(matches.length!==1||matches[0].thumbnail.isEmpty())return null

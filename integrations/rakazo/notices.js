@@ -1,46 +1,35 @@
 import { createElement as h, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { language, t } from './i18n.js'
-import { retainNotice } from './notice-policy.mjs'
+import { noticeQueue } from './notice-policy.mjs'
 
 const label = (en, zh) => language().startsWith('zh') ? zh : en
 
 // Keep the native banner or one in-window fallback, never both for a single event.
 export function useNotices(actionsRef) {
-  const live = useRef(new Map())
   const [items, setItems] = useState([])
-  const drop = id => {
-    if (!live.current.delete(id)) return
-    setItems(list => list.filter(item => item.sessionId !== id))
-    globalThis.dsBotApp?.dismissHiveNotice?.(id)
-  }
-  const reconcile = (rows, prefs, snoozed, viewing, focused) => {
-    if (!live.current.size) return
-    const byId = new Map(rows.map(row => [row.id, row]))
-    for (const [id, notice] of live.current) {
-      const row = byId.get(id)
-      if (!retainNotice(row, notice.kind, prefs, row && snoozed(row), viewing, focused)) drop(id)
+  const [queue] = useState(() => noticeQueue({
+    notify: notice => globalThis.dsBotApp?.notify?.(notice),
+    dismiss: id => globalThis.dsBotApp?.dismissHiveNotice?.(id),
+    render: setItems,
+  }))
+  const { show, drop, reconcile } = queue
+  useEffect(() => {
+    const focus = () => { if (!document.hidden && document.hasFocus()) queue.focus() }
+    window.addEventListener('focus', focus)
+    document.addEventListener('visibilitychange', focus)
+    return () => {
+      window.removeEventListener('focus', focus)
+      document.removeEventListener('visibilitychange', focus)
+      queue.clear()
     }
-  }
-  const show = async (notice, focused) => {
-    const id = notice.sessionId
-    drop(id)
-    live.current.set(id, notice)
-    if (!focused) {
-      try { if (await globalThis.dsBotApp?.notify?.(notice)) return } catch {}
-    }
-    if (live.current.get(id) === notice) setItems(list => [...list, notice].slice(-3))
-  }
-  useEffect(() => () => {
-    for (const id of live.current.keys()) globalThis.dsBotApp?.dismissHiveNotice?.(id)
-    live.current.clear()
-  }, [])
-  const open = id => {
-    drop(id)
+  }, [queue])
+  const open = item => {
+    if (!drop(item)) return
     const actions = actionsRef.current
     actions?.closeSettings?.()
     actions?.closeMemory?.()
-    actions?.openSession?.(id)
+    actions?.openSession?.(item.sessionId)
   }
   return { reconcile, show, view: !items.length ? null : createPortal(
     h('div', { className: 'hv-notices', 'aria-live': 'polite' },
@@ -56,7 +45,7 @@ function Banner({ item, open, drop }) {
     let timer
     const start = () => {
       clearTimeout(timer)
-      if (!document.hidden) timer = setTimeout(() => latest.current(item.sessionId), 8500)
+      if (!document.hidden) timer = setTimeout(() => latest.current(item), 8500)
     }
     start()
     document.addEventListener('visibilitychange', start)
@@ -67,9 +56,9 @@ function Banner({ item, open, drop }) {
   }, [item, held])
   return h('div', { className: 'hv-notice', onMouseEnter: () => setHeld(true), onMouseLeave: () => setHeld(false),
     onFocus: () => setHeld(true), onBlur: () => setHeld(false) },
-    h('button', { type: 'button', onClick: () => open(item.sessionId) },
+    h('button', { type: 'button', onClick: () => open(item) },
       h('strong', null, item.title), h('span', null, item.body)),
-    h('button', { type: 'button', 'aria-label': t('Close'), onClick: () => drop(item.sessionId) }, '×'))
+    h('button', { type: 'button', 'aria-label': t('Close'), onClick: () => drop(item) }, '×'))
 }
 
 export function NoticeTest({ enabled }) {

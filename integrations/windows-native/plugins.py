@@ -14,19 +14,24 @@ def frontend(client,change):
             "import { SwitchRow } from './ui/controls.js'\nimport { Switch } from './bot-settings.js'"),
            ("  const [spec, setSpec] = useState('')",
             """  const [spec, setSpec] = useState('')
-  const [activate, setActivate] = useState(false)
-  const direct = Boolean(globalThis.dsBotApp && view?.managerAvailable && kind === 'dsh' && !slot)
+  const direct = Boolean(globalThis.dsBotApp && view?.managerAvailable && kind === 'dsh')
   const zh = language().startsWith('zh')"""),
+           ("  const [prefixes, setPrefixes] = useState('')",
+            """  const [prefixes, setPrefixes] = useState('')
+  // Activation belongs to one reviewed install, including the browser slot.
+  const [approvedInstall, approveInstall] = useState(null)
+  const selection = direct && spec.trim() ? JSON.stringify([slot, spec, name, prefixes]) : null
+  const activate = selection !== null && approvedInstall === selection
+  useEffect(() => { approveInstall(null) }, [selection])"""),
            ("          await onInstallDirect({",
             """          await onInstallDirect({
             ...(direct ? {enableAfterInstall: activate} : {}),"""),
-           ("      setSpec('')","      setSpec('')\n      setActivate(false)"),
            ("        h('div', { className: 'bt-browser-form-foot' },",
             """        direct ? h(SwitchRow, {
           label: zh ? '安装后启用' : 'Enable after installation',
           hint: zh ? '默认保持停用。只安装可信来源的包，构建脚本仍需单独审批。'
             : 'Off by default. Install only trusted packages. Build scripts require separate approval.',
-          on: activate, disabled, onChange: setActivate,
+          on: activate, disabled: disabled || !selection, onChange: on => approveInstall(on ? selection : null),
         }) : null,
         h('div', { className: 'bt-browser-form-foot' },"""),
            ("function PluginDetailView({ plugin, bots,", "function PluginDetailView({ plugin, actions, refresh, exec, bots,"),

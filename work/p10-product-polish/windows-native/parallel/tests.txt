@@ -1,0 +1,130 @@
+2026-12-29  Ubuntu 24.04.5 LTS x86_64  DS Bot v0.4.15  isolated profiles
+Negative cases before corrections. Excerpts only.
+AssertionError: Locator expected to have attribute ''
+Actual value: None
+playwright._impl._errors.TimeoutError: Locator.click: Timeout 6000ms exceeded.
+  - waiting for locator(".hv-paper").get_by_role("button", name="Save private copy", exact=True)
+✖ a missing projection does not hide live or completed siblings (0.412743ms)
+playwright._impl._errors.Error: Locator.click: Error: strict mode violation: locator("[data-hive-panel]").locator(".hv-window").locator("[data-hive-preview]") resolved to 8 elements:
+playwright._impl._errors.Error: Locator.click: Error: strict mode violation: locator("[data-hive-panel]").locator("[data-hive-preview]") resolved to 5 elements:
+playwright._impl._errors.Error: Page.wait_for_function: EvalError: Evaluating a string as JavaScript violates the following Content Security Policy directive because 'unsafe-eval' is not an allowed source of script: script-src 'self'".
+
+Regression suites (selected lines)
+---- all-py
+Ran 9 tests in 0.026s
+OK
+---- all-unit
+✔ a late OS failure, stale timeout or stale click cannot drop a newer decision (1.942083ms)
+✔ returning to the viewed session dismisses only its alert, even across a part change (0.342194ms)
+✔ mute, dismiss and unmount suppress a delayed in-app fallback (0.331762ms)
+✔ expired overflow banners have no click target and native notices are never mirrored (0.251472ms)
+✔ project routes use current public members and preserve user instructions (2.581369ms)
+✔ managed writes scoped to group Lead without changing ordinary teams or operator edits (0.392593ms)
+✔ ordinary 429 is retryable, MiniMax plan exhaustion becomes explicit quota with no replay (1.287946ms)
+✔ point and ask creates an attachment from the marked frame and ignores supplied paths (0.74416ms)
+✔ a private review cannot publish into Hive Lab; ordinary groups keep native routing (0.320396ms)
+✔ managed review accepts a direct owner quote, never a fabricated or bot-only entry (0.489552ms)
+✔ quoting an existing memory is never permission for an automatic review to remove or overwrite it (0.247174ms)
+✔ an automatic addition cannot trim a negation or the rest of a sentence (0.315495ms)
+✔ only new direct questions enter an open voice session, independently of ringing (0.973352ms)
+✔ busy bursts stop at the end of the queue even when history is capped (5.938559ms)
+✔ fresh, explicitly enabled direct questions only (0.563628ms)
+✔ answer or decline once, never retain question text (0.262112ms)
+✔ expired, revoked, superseded and busy calls never open audio (0.154822ms)
+✔ a repeated question ID is local to its Bot and session, even after reload (0.168799ms)
+✔ mic removal or recorder failure stops once, while normal completion never reports a loss (0.466349ms)
+✔ an unavailable input cannot start a recording (0.418504ms)
+✔ never redirect an utterance after a recognizer or language change (0.553217ms)
+✔ Windows uses one explicitly selected guest distribution without changing command or home (4.016182ms)
+✔ switching to an isolated desktop clears only that member after a successful launch (1.847503ms)
+✔ per-member control, stale scope, generation fencing, handback and explicit approval (3.809255ms)
+✔ restart retires prior seat; removal withdraws pending group access and closes the worker (0.562708ms)
+✔ only bounded gestures enter the guest; never accept host arguments (0.734283ms)
+✔ idle reclamation, cancellation and startup failures never fall back to the host (0.763445ms)
+✔ one action consumes observation, wrong approvals and duplicate requests have no effect (0.666303ms)
+✔ parallel reviews disclose no payload in the list and bind answers to the right request (0.786551ms)
+✔ replaced chat withdraws a pending review even when scope lookup throws (0.337437ms)
+✔ revoking group access mid-capture with two previews discards both frames (0.523143ms)
+✔ denial consumes the observation only for that member (0.584123ms)
+✔ background → view → background between polls retires the previous approval for that member (0.717315ms)
+✔ local meeting dates round trip, invalid calendar days rejected (2.375589ms)
+✔ local extracts preserve attribution and exact sentences (2.106542ms)
+✔ questions, reservations and withdrawals are not affirmative decisions or assignments (0.315294ms)
+✔ exact first source offsets survive emoji, repeated quotes, CRLF and a longer preceding sentence (0.916768ms)
+✔ local calendar stays on the intended day, including leap day and year boundaries (0.729177ms)
+✔ doctor checks the exact provider binding and protocol, including the separate Scout reference (2.293902ms)
+✔ reject non-gesture, audio, background, other origins and subframes (6.262805ms)
+✔ only the selected window after confirmation, no parallel grant (4.45714ms)
+✔ cancel, stale window and hidden client all deny capture (1.218618ms)
+✔ hide, minimize, navigation and renderer loss retire pending menus even after the client returns (3.048159ms)
+✔ late enumeration after cancellation cannot overwrite a fresh picker (0.62845ms)
+✔ revalidation cannot grant an ambiguous or stale title after selection (0.632208ms)
+✔ visually identical menu titles are not selectable alongside uniquely named windows (0.48804ms)
+✔ only the requesting frame can cancel during final source validation (0.540766ms)
+✔ stalled enumeration times out and permits a new request without timing out the open menu (1.175652ms)
+✔ background requests and loss of focus during source checks never grant video (0.874855ms)
+✔ temporary focus transfer to the native menu is allowed while choosing (0.418403ms)
+✔ automatic checks include only compatible stable patches, numerically ordered (1.408493ms)
+✔ active, pinned, custom, uninstalled, declined or changed targets cannot auto-update (0.727969ms)
+✔ an unavailable registry or a stale version cannot masquerade as no patch available (0.320562ms)
+✔ only writable registry installs can be updated, even when a legacy flag says yes (1.29639ms)
+✔ a reported success or rollback requires a single matching disabled bundle on disk (0.466471ms)
+✔ a throwing manager must read back the old disabled version before reporting recovery (0.342217ms)
+✔ no-patch checks also re-read the plugin after a registry delay (0.244477ms)
+✔ map normalized display coordinates to a bounded crop (1.57411ms)
+✔ map the displayed pixels only, including fractional DPI and portrait screens (0.33976ms)
+✔ only a foreground owner and unambiguous display selection release a frame (2.122592ms)
+✔ window snapshot releases the stream before review and limits high-DPI pixel size (0.834045ms)
+✔ discard late picker grants, abort a stalled frame, and stop all tracks on capture failures (1.208218ms)
+✔ display owner losing focus cancels before capture or before release (0.635666ms)
+✔ mixed DPI displays are distinguishable and a moved, rotated or ambiguous display needs fresh consent (0.781032ms)
+✔ only current, unambiguous role bindings match and reads never start model calls (3.982072ms)
+✔ block changed paths, protocols, missing or crossed references and missing models before sending (0.978865ms)
+✔ recognize DSH rate limits with no HTTP status, never echo provider or mismatched results (0.407611ms)
+✔ ledger isolates active members by id, day and group activity, including changed routes (0.953133ms)
+✔ a receipt cannot include a provider response body, key or custom URL (0.533778ms)
+✔ a group receipt requires the exact scope, separates current bindings and conceals custom route names (0.748686ms)
+✔ a pending model response cannot confirm a changed binding or provider URL (0.345403ms)
+✔ only comparable snapshots from one room yield increment counts, excluding probes and rolled-back data (2.258554ms)
+✔ incomplete or ambiguous role snapshots never set a baseline or miscount usage (0.355867ms)
+✔ resumes ignore stale, wrong-parent and duplicate end events and omit message content (1.288613ms)
+✔ live outcomes stay separate and transcript restrictions override events (0.776658ms)
+✔ cold status requires a matching child header and explicit successful completion (0.37199ms)
+✔ cancelled and reassigned sessions cannot return the previous result (0.662534ms)
+✔ a missing projection does not hide live or completed siblings (0.312429ms)
+✔ projection isolation still propagates cancellation (0.21496ms)
+ℹ pass 79
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+---- all-host
+✔ DS Bot host auto-update: desktop only, failure recovery, race check and disabled retry (801.167693ms)
+✔ marketplace installs never reactivate dangling member and pack grants, even after failed writes (4.914254ms)
+✔ staged removal of a non-final library item leaves disk and live grants in sync, including retries (1.12356ms)
+✔ installation cannot mutate a library when member grants are unavailable (1.534767ms)
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+---- review
+✔ a group review writes only to the group whose conversation it read (206.104479ms)
+✔ the members of a group read its memory in their Sessions there, and no Bot reads it anywhere else (94.42825ms)
+✔ in a group, bot_remember and bot_forget write the group memory unless told otherwise, for any member (99.608528ms)
+✔ Pstack review group (60.252083ms)
+✔ Pstack review private (63.700768ms)
+✔ Pstack review rejects destructive automatic edit (65.579762ms)
+✔ Pstack review rejects destructive automatic remove (70.828909ms)
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+---- guests
+PASS independent desktop approvals
+PASS two offline desktops
+PASS two offline WebKit browsers copied private documents into their own Notes
+---- pack
+PASS native kit 90 files SHA256 282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7
+PASS 330 kit entries match tracked inputs
+---- SHA-256
+282b258e6f1068097e8cb5d523f6c5f4fb5eaf45b4911e29fe4dd4aec4de6ef7  downloads/Hivebot-Windows-Native.zip
+74d4d6ce19c21ce36a12e0e9b34db3c57d47a461d22e3f1988942115e209b921  downloads/Hivebot-Windows-Local.zip

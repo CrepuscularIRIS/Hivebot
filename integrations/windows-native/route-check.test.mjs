@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {assigned,destination,routes,roles,protocol,runCheck,groupUsage,receipt,usageReceipt} from './route-check.mjs'
+import {assigned,destination,routes,roles,protocol,runCheck,groupUsage,receipt,usageReceipt,usageChange} from './route-check.mjs'
 
 function saved([,id,model,value,ref]){
   return {id,baseURL:{value},key:{ref,configured:true},api:{value:protocol(value)},
@@ -107,4 +107,58 @@ test('a group receipt requires the exact scope, separates current bindings and c
   assert.ok(report.includes('SELECTED GROUP'))
   assert.ok(report.includes(['Expert',ds,expert.model,7,ds+' x 4, OTHER x 1'].join(' | ')))
   assert.doesNotMatch(report,/private-|id4|78/)
+})
+
+test('a pending model response cannot confirm a changed binding or provider URL',async()=>{
+  const route=routes[4],target=route[3]
+  for(const change of ['binding','url']){
+    let calls=0
+    const actions={
+      providerDetail:async()=>({...saved(route),baseURL:{value:change==='url'&&calls?'http://127.0.0.1:2345/v1':target}}),
+      testProvider:async()=>{calls++;return {ok:true,mode:'model',model:route[2],latencyMs:3}}
+    }
+    await assert.rejects(runCheck(actions,route,target,()=>calls>0&&change==='binding'))
+    assert.equal(calls,1)
+  }
+})
+
+test('only comparable snapshots from one room yield increment counts, excluding probes and rolled-back data',()=>{
+  const now='2026-12-29 11',room='group-private'
+  const snapshot=(a,b,override={},members=bots)=>{
+    const view={now,hiveRoomId:room,scanning:false,kinds:['group','provider-test'],owners:[{kind:'bot',id:bots[1].id}],
+      models:[{key:bots[1].model},{key:'secret/client'}],
+      rows:[[now,0,0,0,0,0,0,0,a],[now,0,1,0,0,0,0,0,b],[now,0,0,1,0,0,0,0,1000]],...override}
+    return groupUsage(members,view,view.hiveRoomId??'')
+  }
+  const first=snapshot(7,2),last=snapshot(10,4)
+  const diff=usageChange(first,last)
+  assert.equal(diff.rows[1].calls,3)
+  assert.equal(diff.rows[1].other,2)
+  assert.equal(diff.rows[1].alternates.get('OTHER'),2)
+  assert.equal(last.rows[1].alternates.get('OTHER'),4)
+  assert.equal(first.rows[1].calls,7)
+  const summary=usageReceipt(diff)
+  assert.match(summary,/SINCE/)
+  assert.match(summary,/Lead .* \| 3 \| OTHER x 2/)
+  assert.doesNotMatch(summary,/secret|group-private|id1|1000/)
+  for (const other of [snapshot(6,12),snapshot(9,0),snapshot(8,3,{scanning:true}),
+    snapshot(8,3,{hiveRoomId:'other'}),snapshot(8,3,{now:'2026-12-30 11'}),
+    snapshot(8,3,{},bots.filter(b=>b.name!=='Expert')),
+    snapshot(8,3,{},bots.map(b=>b.name==='Expert'?{...b,model:'private/change'}:b))])
+    assert.equal(usageChange(first,other),null)
+  const all=snapshot(7,3,{hiveRoomId:undefined})
+  assert.equal(usageChange(all,all),null)
+})
+
+test('incomplete or ambiguous role snapshots never set a baseline or miscount usage',()=>{
+  const sample=groupUsage(bots,{now:'2026-12-29 11',hiveRoomId:'room',kinds:[],owners:[],models:[],rows:[]},'room')
+  const {rows}=sample
+  for(const bad of [undefined,rows.slice(1),rows.toReversed(),rows.with(0,undefined),
+    rows.with(0,{...rows[0],id:undefined}),rows.with(0,{...rows[0],id:rows[1].id}),
+    rows.with(0,{...rows[0],current:'OTHER'}),rows.with(0,{...rows[0],calls:-1})]){
+    const changed={...sample,rows:bad}
+    assert.equal(usageChange(changed,sample),null)
+    assert.equal(usageChange(sample,changed),null)
+    assert.equal(usageChange(changed,changed),null)
+  }
 })

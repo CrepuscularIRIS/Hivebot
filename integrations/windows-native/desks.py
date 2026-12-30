@@ -74,9 +74,17 @@ export function install(rt) {
             """    if(rt.hiveDesks?.has(bot.id))return {kind:'deny',reason:'This Bot is assigned an isolated desktop. Use hive_desktop. No host fallback.'}
     normalizeCuaExecutionArguments(exec)
     const call = classify(exec.name, exec.arguments)"""),
+           ('    const ticket = trackLevelMutation(botId, level)', """    const ticket = trackLevelMutation(botId, level)
+    rt.hiveDesks?.permissionsChanged(botId)"""),
+           ("prepare: freshBot => ({ apply: () => applyLevel(freshBot, 'full') }),",
+            """prepare: freshBot => ({ apply: () => {
+              rt.hiveDesks?.permissionsChanged(freshBot.id)
+              return applyLevel(freshBot, 'full')
+            } }),"""),
            ('  rt.computerStatus = () => {', """  rt.hiveDeskEpoch = (id,reading) => {
     const bot=rt.botOf(id)
     if (!bot || stopped || !enabled() || pendingGlobalDisableCount>0 || providerStatus.state!=='ready'
+      || levelMutationTickets.has(botEpochKey(id))
       || controlOf(id).state==='user' || holds.has(id)
       || !levelAllows(effectiveLevelOf(bot),reading?'observe':'background'))return
     return [globalOffEpoch,botOffEpochOf(id),botTakeoverEpochOf(id),botStopEpochOf(id),effectiveLevelOf(bot)].join('/')
@@ -127,4 +135,4 @@ def frontend(client,change):
            ('import { WorkingFolders }',"""import {DeskButton} from './desk-ui.js'
 import { WorkingFolders }"""),
            ('    h(Folders,{bot,roster,actions}),',"""    h(Folders,{bot,roster,actions}),
-    h(DeskButton,{bot,roster,actions}),"""))
+    h(DeskButton,{key:'desk:'+bot.id,bot,roster,actions}),"""))

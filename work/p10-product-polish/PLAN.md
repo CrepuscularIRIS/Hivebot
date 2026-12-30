@@ -1,5 +1,9 @@
 # PLAN · p10-product-polish
 
+2026-12-29 · [Ubuntu 先验](ubuntu-first/README.md)。从 1ad645a73 取代码，Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 LTS x64、DS Bot 0.4.15（e818174f1）、CUA 0.28.0、Electron 44.7.0。Local 4 固定 DSH 0.3.0-rc.5、litellm/ui-replay，原生版共用代码固定 DSH 0.2.2-rc.5、127.0.0.1 五路协议替身。两个版本分别回放，保留 Windows 11 专项复测，不变更基座。
+
+2026-12-29 · [Windows Native 17 项并行开发复验](windows-native/parallel/README.md)。基于 main fbceeb84d，DS Bot 0.4.15（e818174f1）、DSH 0.2.2-rc.5。沿用原生基线，Linux 隔离验证用 Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 x64、临时回环协议服务（litellm/ui-replay 及五路替身）。原生 Windows 11、外部模型和设备验收另记。
+
 2026-12-28 · [隔离桌面对照](windows-native/ISOLATED.md)。沿用 #166 的 DS Bot 0.4.15 和原配 DSH 0.2.2-rc.5。对照 Rakazo e1279b9，来宾实测为本机 Gigabyte Z790 EAGLE AX / i9-14900K、Ubuntu 24.04.5 LTS x64，临时 litellm/ui-replay 回环服务。可选 Windows 后端目标为 WSL2 Ubuntu-24.04，保留 Windows 原生 CU 基线。
 
 2026-12-28 · 按用户要求启动 [Windows Native P0 与 P1](windows-native/GOAL.md)，仅限七项 P0 和十项 P1。沿用 #166 的原生基座。Windows 11 跑通由项目方反馈，具体功能单独留证。真实外呼、付费和其他 P2 不在本轮。

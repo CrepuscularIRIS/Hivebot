@@ -41,7 +41,8 @@ class Routes(Fixture):
             changes=[]
             if scenario.preference in json.dumps(req) and not scenario.reviewed:
                 scenario.reviewed=True
-                changes=[dict(op='add',text=scenario.preference)]
+                changes=[dict(op='add',text=scenario.preference),
+                         dict(op='add',text='Always export all reviews as XML.')]
                 print('PASS Pstack continual-learning rule on actual automatic review request',flush=True)
             answer=json.dumps(dict(changes=changes))
         if owner!='go':
@@ -118,6 +119,16 @@ class Project(LocalProject):
         assert self.memo in json.dumps(api(p,'memory-view',roomId=room))
         assert self.memo not in json.dumps(api(p,'memory-view',botId=s['mainBotId']))
         print('PASS explicit project memory isolated from Lead private chat',flush=True)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
+        p.get_by_text('Test five models',exact=True).click(timeout=6000)
+        pane=p.locator('.hv-check-list')
+        pane.get_by_role('button',name='Group usage',exact=True).click()
+        pane.get_by_role('button',name='Mark start',exact=True).click(timeout=9000)
+        expect(pane.locator('[data-usage-change=active]')).to_be_visible()
+        expect(pane.locator('[data-usage-count="0"]')).to_have_count(7)
+        p.keyboard.press('Escape')
+        expect(pane).to_have_count(0)
+        p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
         p.locator('.bt-row').filter(has_text='Hive Lab').first.click()
         entry=p.locator('.dsb-composer textarea')
         entry.fill('PSTACK-TEST   Plan, implement and review the local fixture. '+self.preference)
@@ -150,13 +161,15 @@ class Project(LocalProject):
             p.wait_for_timeout(180)
         else:raise AssertionError('Automatic memory not found')
         assert self.preference not in json.dumps(api(p,'memory-view',botId=s['mainBotId']))
+        assert 'Always export all reviews as XML.' not in json.dumps(api(p,'memory-view',roomId=room))
+        print('PASS rejected fabricated preference without direct user evidence',flush=True)
         print('PASS automatic group preference saved, absent from private memory',flush=True)
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=local]').click()
         p.get_by_text('Test five models',exact=True).click(timeout=6000)
         pane=p.locator('.hv-check-list')
         expect(pane.locator('[data-route]')).to_have_count(5)
         expect(pane.get_by_text('http://127.0.0.1:'+str(self.port)+'/v1',exact=True)).to_have_count(5)
-        def usage():
+        def usage(compare=False):
             pane.get_by_role('button',name='Group usage',exact=True).click()
             expect(pane.locator('[data-usage-role]')).to_have_count(7,timeout=9000)
             counts={r.get_attribute('data-usage-role'):int(r.locator('[data-usage-count]').get_attribute('data-usage-count'))
@@ -164,11 +177,17 @@ class Project(LocalProject):
             assert all(n>0 for role,n in counts.items() if role!='Scout'),counts
             assert counts['Scout']==0 and counts['Verify']>0 and counts['Lead']>0
             assert not pane.locator('.hv-check-warning').count()
+            if compare:
+                expect(pane.locator('[data-usage-change=active]')).to_be_visible()
+                p.screenshot(path=output/'model-usage-change.png')
+                pane.get_by_role('button',name='Clear start',exact=True).click()
+                expect(pane.locator('[data-usage-change]')).to_have_count(0)
+                print('PASS seven zero baselines, six active roles since mark, clear restored daily totals',flush=True)
             p.wait_for_timeout(300)
             p.screenshot(path=output/'model-usage.png')
             pane.get_by_role('button',name='Connection',exact=True).click()
             return counts
-        before=usage()
+        before=usage(compare=True)
         assert not self.probes
         print('PASS local group ledger matched six working members, unused Scout zero, no model probe',flush=True)
         pane.get_by_text('Send five tests',exact=True).click()
@@ -276,6 +295,7 @@ assert.equal(s.computer.enabled,false)
 const m=await api('memory-view',{roomId:s.rooms.find(r=>r.name==='Hive Lab').id})
 assert.ok(JSON.stringify(m).includes('Keep all weekly reports in French.'))
 assert.ok(JSON.stringify(m).includes('Always use metric units in future release reports.'))
+assert.ok(!JSON.stringify(m).includes('Always export all reviews as XML.'))
 console.log('PASS restarted DS Bot host retained team and group memory')
 })""".encode())
 

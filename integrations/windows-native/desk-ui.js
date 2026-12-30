@@ -25,8 +25,8 @@ const message=code=>({
   expired:l('Control or approval expired. Check the screen.','接管或审批已到期，请核对画面。'),
   unavailable:l('Use a local chat with an active member.','请选择本地会话中的有效成员。'),
   busy:l('Desktop busy. Finish outstanding actions first.','桌面忙，请先完成当前操作。'),
-  offline:l('Check Ubuntu-24.04 on WSL2 and the guest dependencies in START-HERE. Windows control is separate.',
-    '请按安装指南检查 WSL2 的 Ubuntu-24.04 和桌面依赖。Windows 原生操控可单独使用。'),
+  offline:l('Check your WSL2 distribution (Ubuntu-24.04 by default), user and dependencies with V. Windows control is separate.',
+    '请按 V 检查 WSL2 发行版（默认 Ubuntu-24.04）、用户和桌面依赖。Windows 原生操控可单独使用。'),
 })[code]||l('Could not reach the desktop. Check the current state before retrying.','无法连接桌面。请先检查当前状态，避免重复操作。')
 
 export function DeskButton({bot,roster,actions}){

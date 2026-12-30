@@ -1,6 +1,7 @@
 // A fresh DS Bot direct question can request an in-app conversation.
 // No transcript, permission, secret or answer is stored in this history.
 export const lifetime = 30_000
+export const callKey = ({botId,part,ref}) => JSON.stringify([botId,part,ref])
 // A question in a voice session is an existing chat card, not a new invitation.
 // Neither the ringtone preference nor its timeout changes the card's lifetime.
 export function followupId(roster, part, joined, now) {
@@ -31,7 +32,8 @@ export function nextCall(state, available, voice, now) {
     if (voice) return finish(state,'busy')
     return state
   }
-  const next = available.find(q => !state.seen?.has(q.ref) && !state.history.some(entry=>entry.ref===q.ref))
+  const next = available.find(q => !state.seen?.has(callKey(q)) &&
+    !state.history.some(entry=>entry.botId===q.botId && entry.part===q.part && entry.ref===q.ref))
   if (!next) return state
   const pending = {...state, ringing:next}
   return voice ? finish(pending,voice === next.part ? 'inCall' : 'busy') : pending
@@ -42,6 +44,37 @@ export function finish(state, result) {
   // A burst of more than 40 live invitations must not requeue an evicted card.
   const seen = new Map(state.seen)
   for (const [id,until] of seen) if (until <= state.ringing.time) seen.delete(id)
-  seen.set(state.ringing.ref,state.ringing.until)
+  seen.set(callKey(state.ringing),state.ringing.until)
   return {ringing:null, seen, history:[{...state.ringing, result}, ...state.history].slice(0,40)}
+}
+
+// A dead device is not silence. Stop the current capture instead of reopening
+// a different default microphone when the voice activity timer next fires.
+export function watchMicrophone(stream, recorder, onLoss) {
+  const tracks = stream.getAudioTracks()
+  if (!tracks.length || tracks.some(t => t.readyState === 'ended') || recorder.state === 'inactive')
+    throw Object.assign(new Error('Microphone disconnected'), {kind:'disconnected'})
+  const events = [[recorder,'error'], [recorder,'stop'], ...tracks.map(track=>[track,'ended'])]
+  const release = () => {
+    for (const [target,event] of events) target.removeEventListener(event,lost)
+  }
+  function lost() {
+    release()
+    onLoss()
+  }
+  for (const [target,event] of events) target.addEventListener(event,lost)
+  return release
+}
+
+// Re-check the team setting before handing off WAV bytes. The provider chosen
+// at record time is the only one allowed to receive this utterance.
+export async function confirmVoiceInput(catalog, provider, refresh, signal) {
+  signal?.throwIfAborted()
+  const fail = () => { throw Object.assign(new Error('Voice input changed'), {kind:'input-changed'}) }
+  const next = await refresh().catch(fail)
+  signal?.throwIfAborted()
+  if (!next.usable || !provider?.id || provider.id !== next.provider?.id ||
+      provider.location !== next.provider.location ||
+      ['language','mode','providerId'].some(key=>catalog.selection?.[key] !== next.catalog.selection?.[key])) fail()
+  return provider.id
 }

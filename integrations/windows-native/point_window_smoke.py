@@ -59,13 +59,44 @@ class WindowPoint(Control):
         p.keyboard.press('Escape')
         expect(source).to_have_count(0)
         assert not p.evaluate('pointTracks.length')
+        # Simulate a stream that arrives after cancellation. No desktop capture.
+        p.evaluate("""()=>{
+          const media=navigator.mediaDevices
+          const original=media.getDisplayMedia
+          media.getDisplayMedia=()=>{
+            media.getDisplayMedia=original
+            const stream=document.createElement('canvas').captureStream()
+            window.latePointTrack=stream.getVideoTracks()[0]
+            return new Promise(resolve=>{window.finishPointChoice=()=>resolve(stream)})
+          }
+        }""")
+        pick.click()
+        source.get_by_text('Choose a window',exact=True).click()
+        expect(source).to_contain_text('Waiting for capture')
+        source.get_by_text('Cancel',exact=True).click()
+        expect(source).to_have_count(0)
+        p.evaluate('()=>finishPointChoice()')
+        p.wait_for_function("()=>latePointTrack.readyState==='ended'",timeout=3000)
+        expect(stage).to_have_count(0)
+        assert not p.evaluate('pointTracks.length')
+        print('PASS cancelled pending window choice discarded the late track',flush=True)
         open_window()
         stage.locator('img').click()
-        expect(stage.locator('canvas')).to_be_visible()
+        canvas=stage.locator('canvas')
+        expect(canvas).to_be_visible()
+        # Hold the real PNG callback until after the user cancels the review.
+        canvas.evaluate("""c=>{
+          const encode=c.toBlob.bind(c)
+          c.toBlob=(done,type)=>encode(blob=>{window.finishOldCrop=()=>done(blob)},type)
+        }""")
+        stage.get_by_text('Add to draft').click()
+        p.wait_for_function("()=>typeof window.finishOldCrop==='function'")
         stage.get_by_text('Cancel',exact=True).click()
         expect(stage).to_have_count(0)
+        p.evaluate('()=>{window.finishOldCrop(); delete window.finishOldCrop}')
+        p.wait_for_timeout(250)
         assert not self.images and not p.locator('.dsb-composer img[src^="blob:"]').count()
-        print('PASS cancel before selection and after crop, no attachment or image request',flush=True)
+        print('PASS cancel before selection and during PNG export, no attachment or image request',flush=True)
         open_window()
         stage.locator('img').click()
         canvas=stage.locator('canvas')

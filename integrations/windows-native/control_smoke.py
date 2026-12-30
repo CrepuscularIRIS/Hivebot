@@ -18,6 +18,8 @@ from team_smoke import Team, execute, api
 ZH={
     'Test guide':'验证方法',
     'Copy task':'复制任务',
+    'Inspect only':'仅查看',
+    'Cancel selection':'取消选择',
     'Direct chat':'私聊任务',
     'Group delegation':'群聊派工',
     'Copied':'已复制',
@@ -108,6 +110,51 @@ def inject_preview(p):
         return media
       }
     }""")
+
+def check_cancelled_selection(p,panel):
+    # No OS picker or desktop capture. Resolve the first selection only after
+    # a second preview is live, simulating slow getDisplayMedia completion.
+    p.evaluate("""() => {
+      window.originalPicker=navigator.mediaDevices.getDisplayMedia
+      window.releaseSelection=undefined
+      navigator.mediaDevices.getDisplayMedia=async options=>{
+        if(options.audio!==false)throw Error('unexpected audio')
+        const canvas=document.createElement('canvas')
+        canvas.width=100
+        canvas.height=50
+        const media=canvas.captureStream(5)
+        canvas.getContext('2d').fillRect(0,0,100,50)
+        if(!window.releaseSelection){
+          window.delayedTrack=media.getVideoTracks()[0]
+          await new Promise(resolve=>{window.releaseSelection=resolve})
+        }
+        return media
+      }
+    }""")
+    try:
+        window=panel.locator('.hv-window')
+        window.locator('[data-hive-preview]').click()
+        expect(window).to_have_attribute('data-view','pending')
+        window.get_by_role('button',name=ui('Cancel selection'),exact=True).click()
+        expect(window).to_have_attribute('data-view','idle')
+        window.locator('[data-hive-preview]').click()
+        expect(window).to_have_attribute('data-view','live')
+        assert window.locator('video').evaluate("v=>(window.secondTrack=v.srcObject.getVideoTracks()[0]).readyState==='live'")
+        p.evaluate('()=>releaseSelection()')
+        p.wait_for_function("()=>delayedTrack.readyState==='ended'")
+        assert window.locator('video').evaluate("v=>v.srcObject.getVideoTracks()[0]===secondTrack&&secondTrack.readyState==='live'")
+        panel.get_by_text(ui('Stop preview'),exact=True).click()
+        expect(window).to_have_attribute('data-view','idle')
+        assert p.evaluate("secondTrack.readyState==='ended'")
+        print('PASS cancelled picker discarded late capture and kept the new window preview',flush=True)
+    finally:
+        p.evaluate("""()=>{
+          navigator.mediaDevices.getDisplayMedia=window.originalPicker
+          window.releaseSelection?.()
+          window.delayedTrack?.stop()
+          window.secondTrack?.stop()
+          for(const key of ['originalPicker','releaseSelection','delayedTrack','secondTrack'])delete window[key]
+        }""")
 
 class Control(Team):
     def __init__(self,target,child,events):
@@ -299,9 +346,14 @@ class Control(Team):
             expect(guide.locator('textarea')).to_have_count(0)
         pid.fill('Hivebot Check 31415')
         request=guide.locator('textarea').input_value()
-        assert 'Hivebot Check 31415' in request and 'Verify' in request
+        assert 'Hivebot Check 31415' in request and 'Verify' in request and 'window_id' in request
+        inspect=guide.get_by_role('button',name=ui('Inspect only'),exact=True)
         direct=guide.get_by_role('button',name=ui('Direct chat'),exact=True)
         group=guide.get_by_role('button',name=ui('Group delegation'),exact=True)
+        expect(inspect).to_be_disabled()
+        expect(guide.locator('[data-hive-inspect-blocked]')).to_be_visible()
+        assert state()['computerLive']['bots'][desktop]['temporarySessions']==1
+        print('PASS existing grant blocked the refusal exercise without changing access',flush=True)
         expect(direct).to_have_attribute('aria-pressed','true')
         assert 'Lead' not in request
         # Observe exactly what the button attempts to copy, without touching
@@ -351,6 +403,9 @@ class Control(Team):
             expect(panel.locator('span.hv-provider')).to_have_text('就绪 · 后台操作')
             expect(temporary).to_have_text('清除')
             print('PASS 就绪 · 后台操作, 本次会话, 一直允许, 完全权限 and 清除',flush=True)
+        # Repeated approvals must not accumulate preview controls beside the desk entry.
+        expect(panel.locator(".hv-window")).to_have_count(1)
+        check_cancelled_selection(p,panel)
         live_preview=sys.platform=='win32' or (sys.platform=='linux' and '--live-preview' in sys.argv)
         if not live_preview:inject_preview(p)
         window=panel.locator('.hv-window')
@@ -528,6 +583,27 @@ class Control(Team):
         panel.get_by_text(ui('Stop preview'),exact=True).click()
         expect(p.locator(':fullscreen')).to_have_count(0)
         assert state()['computer']['bots'][desktop]['level']=='background'
+        # Desktop no longer holds a grant. Observer's independent session
+        # must neither block the guide nor be implicitly cleared by it.
+        panel.get_by_role('button',name=ui('Test guide')).click()
+        expect(inspect).to_be_enabled()
+        expect(guide.locator('[data-hive-inspect-blocked]')).to_have_count(0)
+        inspect.click()
+        pid.fill('Hivebot Check 31415')
+        inspection=guide.locator('textarea').input_value()
+        assert 'Hivebot Check 31415' in inspection and 'Verify' not in inspection and 'Lead' not in inspection
+        p.evaluate("""() => Object.defineProperty(navigator,'clipboard',{
+            configurable:true,value:{writeText:async value=>{window.practiceCopy=value}}})""")
+        try:
+            copy.click()
+            expect(guide.get_by_role('button',name=ui('Copied'),exact=True)).to_be_visible()
+            assert p.evaluate('window.practiceCopy')==inspection
+        finally:
+            p.evaluate('()=>{delete navigator.clipboard;delete window.practiceCopy}')
+        p.keyboard.press('Escape')
+        expect(guide).to_have_count(0)
+        assert scopes()==[0,1] and self.events.empty()
+        print('PASS inspect-only private practice request after revocation has no Verify step or group delegation',flush=True)
         observe('after',False)
         reapprove('clearing only Desktop temporary access')
         assert scopes()==[1,1] and self.events.empty()
@@ -628,11 +704,23 @@ def change_color(stream,event):
 win.tk.createfilehandler(sys.stdin,tk.READABLE,change_color)
 def clicked(event):
     win.configure(background='blue')
+    if os.getenv('HIVE_TEST_X11_RECEIPT')=='1':
+        import secrets
+        if (event.x,event.y)!=(152,95):
+            print('UNEXPECTED_CLICK',event.x,event.y,flush=True)
+            return
+        code='HIVE-%06d'%secrets.randbelow(1000000)
+        win.title('HivebotFixture | '+code)
+        win.update_idletasks()
+        print('FIXTURE_CLICKED',code,flush=True)
+        return
     print('FIXTURE_CLICKED',flush=True)
 win.bind('<ButtonRelease-1>',clicked)
 win.update()
 print('FIXTURE_READY',os.getpid(),int(win.frame(),16),flush=True)
 win.mainloop()"""]
+        if getattr(scenario,'x11_click',False):
+            env=dict(os.environ,HIVE_TEST_X11_RECEIPT='1')
     if getattr(scenario,'preview_fixture',False):
         env=dict(env or os.environ,HIVE_POINT_FIXTURE='1')
     events=queue.Queue()

@@ -19,7 +19,7 @@ assert.deepEqual(search.browseSkillPacks(entries,new Set(['a']),'').map(i=>i.nam
 assert.deepEqual(search.browseSkillPacks(entries,new Set(['a']),'a'),entries)
 let lease=1,requests=0
 const items={}
-const rt={teamWriteLease:()=>lease,assertTeamWriteLease:l=>assert.equal(l,lease),readOnly(){}}
+const rt={state:{bots:{}},teamWriteLease:()=>lease,assertTeamWriteLease:l=>assert.equal(l,lease),readOnly(){}}
 let respond
 const run=marketHost(rt,{
   library:()=>items,read:()=>assert.fail('GitHub must be separate'),

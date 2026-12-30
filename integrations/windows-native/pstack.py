@@ -79,9 +79,29 @@ def stage(app,node,change):
         ('    let start = since === undefined ? Math.max(0, Math.min(log.length - firstLines,',
          '''    const firstLines = since === undefined && reviewRule(rt, groupScope(room.id)) ? 120 : REVIEW_FIRST_LINES
     let start = since === undefined ? Math.max(0, Math.min(log.length - firstLines,'''),
+        # Private reviews must not advertise a managed project as a destination.
+        # Recheck in applyReview too: the roster can change during a model call.
+        ('const writableRoomsOf = keeper => Object.values(rt.state.rooms).filter(room => room.members.includes(keeper.id)',
+         'const writableRoomsOf = keeper => Object.values(rt.state.rooms).filter(room => !managed(room,rt.botOf) && room.members.includes(keeper.id)'),
+        ('      reply = await reviewShot(keeper, reviewSystem(',
+         '''      const projectRule = reviewRule(rt, home, true)
+      reply = await reviewShot(keeper, reviewSystem('''),
         (' }), mask?.(request) ?? request, tag, signal, shotOptions)',
-        ' }) + reviewRule(rt, home), mask?.(request) ?? request, tag, signal, shotOptions)'))
-    for name,hook in [('groups','projectNotice'),('memory','memoryGuard'),('memory-review','reviewRule')]:
+         ' }) + projectRule, mask?.(request) ?? request, tag, signal, shotOptions)'),
+        ('async function applyReview({ keeper, name, home, numbered, changes, source, teamWrites, signal })',
+         'async function applyReview({ keeper, name, home, numbered, changes, source, teamWrites, signal, evidenceFor })'),
+        ('changes, source: batch.source(read), teamWrites, signal })',
+         '''changes, source: batch.source(read), teamWrites, signal,
+        evidenceFor(scope, change) {
+          const evidence = reviewEvidence(rt, home, scope, keeper, read, change, !!projectRule)
+          return { denied: evidence.denied, source: evidence.line && batch.source([evidence.line]) }
+        } })'''),
+        ('      const meta = { source, ...(scope.kind',
+         '''      const evidence = evidenceFor(scope, change)
+      const meta = { source: evidence.source ?? source, ...(scope.kind'''),
+        ('      const leftOut =', '      const leftOut = evidence.denied !== undefined ? evidence.denied :'))
+
+    for name,hook in [('groups','projectNotice'),('memory','memoryGuard'),('memory-review','reviewRule,reviewEvidence,managed')]:
         file=host/(name+'.js')
         file.write_text("import {"+hook+"} from './pstack-policy.mjs'\n"+file.read_text('utf8'),encoding='utf8')
     # Only the private seeding process suppresses worker greetings. Hold the main greeting.

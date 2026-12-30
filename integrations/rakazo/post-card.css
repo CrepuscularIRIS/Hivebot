@@ -30,3 +30,6 @@
   .hv-post button.hv-post-copy:active{transform:scale(.96)}
 }
 @media(max-width:480px){.hv-post button.hv-post-copy span{position:absolute;clip-path:inset(50%)}.hv-post-open{padding-right:38px}}
+.hv-post:not([data-source=x]) .hv-post-mark{background:var(--bt-tag-bg);color:var(--bt-ink)}
+.hv-post:not([data-source=x]) .hv-post-open{overflow-wrap:anywhere;height:auto;min-height:40px}
+.hv-post-open svg{flex:none}

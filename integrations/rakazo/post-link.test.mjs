@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {postLink} from './post-link.mjs'
+import {postLink,sourceLink,decorateSources} from './post-link.mjs'
 
 const para = (href,label=href) => ({
   tagName:'p', children:[{tagName:'a',properties:{href},children:[{type:'text',value:label}]}]
@@ -41,4 +41,48 @@ test('preserves inline text, rich labels and image links', () => {
     p.children[0].children = [{type:'element',tagName}]
     assert.equal(postLink(p),undefined)
   }
+})
+
+const source = url => sourceLink(para(url).children[0])
+const base = 'https://github.com/team/repo/'
+test('reads repository objects and exact file locations without inventing live metadata',()=>{
+  for(const [path,kind,detail] of [
+    ['pull/12','pull','#12'],['issues/7','issues','#7'],
+    ['blob/main/src/run.ts#L20-L24','file','main/src/run.ts · L20–L24'],
+    ['commit/abcdef123456','commit','abcdef1234'],['actions/runs/48','run','#48']
+  ]){
+    const card=source(base+path)
+    assert.equal(card.kind,kind)
+    assert.equal(card.detail,detail)
+    assert.equal(card.name,'team/repo')
+    assert.equal(card.href,base+path)
+    assert.equal(card.status,undefined)
+  }
+})
+test('recognizes document, design, paper and social targets, keeps original URLs',()=>{
+  for(const [url,kind] of [
+    ['https://work.feishu.cn/wiki/abc123','doc'],
+    ['https://work.larksuite.com/sheets/abc123','doc'],
+    ['https://www.figma.com/design/abc123/Notes?node-id=1-8','design'],
+    ['https://arxiv.org/pdf/2106.09685v1.pdf','paper'],
+    ['https://x.com/i/status/987','x']
+  ]){
+    const card=source(url)
+    assert.equal(card.kind,kind)
+    assert.equal(card.href,url)
+  }
+})
+test('rejects lookalikes, malformed URLs, reversed spans and path tricks',()=>{
+  for(const url of ['https://github.com@elsewhere.org/a/b/pull/1','https://user@github.com/a/b/pull/1',
+    'https://github.com.test/a/b/pull/1','http://github.com/a/b/pull/1','https://x.feishu.cn.foo/wiki/abc',
+    base+'blob/main/file#L8-L3',base+'pull/1/../42',base+'blob/main/../file',base+'pull/1\n',
+    base+'blob/main/%2e%2e/file',base+'blob/main/\u202eexe',base+'pull/1?'+ 'x'.repeat(2048)])
+    assert.equal(source(url),undefined,url)
+})
+test('keeps repeated destinations as ordinary links, never discards link text or anchors',()=>{
+  const tree={children:[para(base+'issues/3'),para(base+'issues/3','also here'),para(base+'issues/4')]}
+  decorateSources(tree)
+  assert.deepEqual(tree.children.map(c=>c.tagName),['hive-post-link','p','hive-post-link'])
+  assert.equal(tree.children[1].children[0].children[0].value,'also here')
+  assert.equal(tree.children[0].data.post.href,base+'issues/3')
 })

@@ -359,17 +359,11 @@ def patch_client(client):
     with (ui / 'app.css').open('a') as styles:
         styles.write('\n' + (HERE / 'post-card.css').read_text())
     change(ui / 'primitives.js',
-           ("import { localPreviewHref }", """import { postLink } from './post-link.mjs'
+           ("import { localPreviewHref }", """import { decorateSources } from './post-link.mjs'
 import { PostCard } from './post-card.js'
 import { localPreviewHref }"""),
            ("    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)", """    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)
-    for (const block of tree.children) {
-      const post = postLink(block)
-      if (post) {
-        block.tagName = 'hive-post-link'
-        block.data = { ...block.data, post }
-      }
-    }"""),
+    decorateSources(tree)"""),
            ("  img: MarkdownImg,", """  img: MarkdownImg,
   'hive-post-link': ({node,children}) => {
     const post = node.data?.post

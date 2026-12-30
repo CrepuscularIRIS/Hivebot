@@ -199,6 +199,17 @@ def release(root, name):
     return app
 
 
+def verify_new_ui(app):
+    # Only gate the candidate. Previously installed builds must remain usable for rollback.
+    missing = {'hv-market', 'hv-post-link', 'hv-cite-panel', 'hv-work-summary'}
+    for file in (app/'ui/dist/assets').glob('*.js'):
+        source = file.read_text('utf8')
+        missing = {marker for marker in missing if marker not in source}
+        if not missing:
+            return
+    raise ValueError('Missing UI in candidate: ' + ', '.join(sorted(missing)))
+
+
 def install(root):
     git, node, npm = (shutil.which(x) for x in ('git.exe','node.exe','npm.cmd'))
     if not (git and node and npm):
@@ -240,9 +251,7 @@ def install(root):
         # the existing team's generated Office overlay on startup.
         run(npm,'run','runtime',cwd=app)
         release(root,candidate.name)
-        # Only require new features on a new candidate. Older builds must still open for rollback.
-        if not any('hv-market' in file.read_text('utf8') for file in (app/'ui/dist/assets').glob('*.js')):
-            raise ValueError('Plugin marketplace missing from the new build.')
+        verify_new_ui(app)
         run(node,'--input-type=module','-e',"await import('./node_modules/ds-bot/src/host/plugin-market.mjs')",cwd=app)
         manifest = root/'builds.json'
         previous = read(manifest)['current'] if manifest.exists() else None

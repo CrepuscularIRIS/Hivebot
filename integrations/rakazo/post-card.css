@@ -1,0 +1,57 @@
+.hv-post {
+  position:relative;box-sizing:border-box;width:min(100%,28rem);min-width:0;
+  margin:.65em 0;overflow:hidden;border:1px solid color-mix(in srgb,currentColor 14%,transparent);
+  border-radius:20px;background:var(--bt-card,transparent);color:var(--bt-ink,inherit);
+  box-shadow:0 2px 5px #00000008;line-height:1.45;text-align:left;
+}
+.hv-post:first-child{margin-top:0}
+.hv-post:last-child{margin-bottom:0}
+.hv-post a.hv-post-link,.hv-post a.hv-post-link:hover {
+  display:block;box-sizing:border-box;padding:15px 16px 0;border:0;text-decoration:none;
+  background:none;color:inherit;overflow-wrap:anywhere;cursor:pointer;
+}
+.hv-post-source,.hv-post-open,.hv-post-copy{display:flex;align-items:center;gap:6px}
+.hv-post-source{gap:11px}
+.hv-post-mark{display:grid;place-items:center;border-radius:50%;width:37px;height:37px;flex:none;background:var(--bt-ink,#171717);color:var(--bt-card,white);font:21px/1 system-ui}
+.hv-post-address{display:grid;min-width:0;font-size:.83em;color:var(--bt-ink-2)}
+.hv-post-address bdi{font-size:1.17em;color:var(--bt-ink);font-weight:600}
+.hv-post-caption{display:block;margin-top:12px;font-size:.96em;white-space:pre-wrap}
+.hv-post-caption small{display:block;margin-bottom:2px;color:var(--bt-ink-2);font-size:.8em}
+.hv-post .hv-post-open,.hv-post button.hv-post-copy{height:40px;font-size:13px;line-height:1.2;font-weight:500;color:var(--bt-ink-2)}
+.hv-post-open{margin-top:12px;border-top:1px solid color-mix(in srgb,currentColor 13%,transparent);padding-right:96px}
+.hv-post button.hv-post-copy{position:absolute;right:10px;bottom:4px;border:0;border-radius:10px;background:transparent;cursor:pointer;padding:0 7px;height:32px;font-family:inherit}
+.hv-post-link:hover .hv-post-open,.hv-post button.hv-post-copy:hover{color:var(--bt-ink)}
+.hv-post button.hv-post-copy:hover{background:var(--bt-hover)}
+.hv-post :is(a,button):focus-visible{outline:2px solid currentColor;outline-offset:-3px;border-radius:inherit}
+@media (prefers-reduced-motion:no-preference){
+  .hv-post,.hv-post-open svg,.hv-post-copy{transition:background-color .16s ease,transform .16s ease,border-color .16s ease}
+  .hv-post:hover{border-color:color-mix(in srgb,currentColor 27%,transparent)}
+  .hv-post-link:hover .hv-post-open svg{transform:translate(2px,-2px)}
+  .hv-post button.hv-post-copy:active{transform:scale(.96)}
+}
+@media(max-width:480px){.hv-post button.hv-post-copy span{position:absolute;clip-path:inset(50%)}.hv-post-open{padding-right:38px}}
+.hv-post:not([data-source=x]) .hv-post-mark{background:var(--bt-tag-bg);color:var(--bt-ink)}
+.hv-post:not([data-source=x]) .hv-post-open{overflow-wrap:anywhere;height:auto;min-height:40px}
+.hv-post-open svg{flex:none}
+.hv-cite button.hv-cite-toggle {
+  color:var(--bt-ink-2);background:var(--bt-tag-bg);border:0;border-radius:6px;
+  display:inline-grid;place-items:center;vertical-align:middle;
+  padding:0;margin-inline-start:3px;cursor:pointer;width:21px;height:20px
+}
+.hv-cite button.hv-cite-toggle:is(:hover,[aria-expanded=true]){background:var(--bt-hover);color:var(--bt-accent)}
+.hv-cite-toggle:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px}
+.hv-cite-panel[popover] {
+  position:fixed;inset:auto;margin:0;box-sizing:border-box;
+  width:min(19rem,calc(100vw - 20px));max-height:calc(100vh - 16px);overflow:auto;
+  border:1px solid var(--bt-line);border-radius:14px;text-align:left;
+  background:var(--bt-card,Canvas);color:var(--bt-ink,CanvasText);
+  padding:13px 15px;box-shadow:0 6px 25px #0002;font:inherit;
+  font-size:13px;line-height:1.45;white-space:normal;overflow-wrap:anywhere
+}
+.hv-cite-panel:popover-open{display:grid;gap:4px}
+.hv-cite-panel bdi{font-weight:600;font-size:14px}
+.hv-cite-origin{display:flex;gap:6px;align-items:center;margin-bottom:4px;color:var(--bt-ink-2);font-size:12px}
+.hv-cite-origin span{margin-inline-start:auto;flex:none}
+.hv-cite-detail{color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
+.hv-cite-quote{border-top:1px solid var(--bt-line);margin-top:6px;padding-top:8px}
+.hv-cite-quote small{margin-inline-end:6px;color:var(--bt-ink-2)}

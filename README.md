@@ -8,6 +8,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 
 [第 12 周交叉验收与简报](work/p10-product-polish/classroom/README.md) · [版本更新](CHANGELOG.md) · [DSH 开发规范](DSH.md)
 
+[X 帖子链接卡片](work/p10-product-polish/post-links/README.md)支持查看原链接与复制地址。Bot 回复中的帖子链接独占一段时显示卡片，行内网址仍显示为文字。不读取 X 内容或发布评论。
+
 ## 先试用，再接入自己的模型
 
 | 想做什么 | 从这里开始 |
@@ -23,6 +25,8 @@ Hivebot 在 DS-Bot 桌面上接入 Pstack 派工、Rakazo 工作流和独立的 
 [原生版 17 项开发与验证记录](work/p10-product-polish/windows-native/parallel/README.md) · [Windows 11 真机复测单](work/p10-product-polish/windows-native/WIN11-CHECK.md)。演示时可先用「仅查看」核对拒绝，再用「群聊用量 → 记录起点」对照派工前后的成员调用。
 
 **原生 Windows x64 试用**　[下载 Hivebot-Windows-Native.zip](downloads/Hivebot-Windows-Native.zip?raw=1) · [原生安装与接入已有团队](work/p10-product-polish/windows-native/START-HERE.md)。解压后打开 **Hivebot-Native.cmd**，按 **I** 构建，按 **P** 预览。已有原生 DS Bot 0.4.15 的用户备份并退出后可按 **T** 选择团队，按 **D** 核对模型，按 **S** 启动。原生版复用聊天、动态、电脑和 DS Bot 原有权限页，沿用 DSH 0.2.2-rc.5。也可按 **G** 用自备凭据新建独立 Pstack 七人团队。独立 Linux Hive Desk 和 DSH 0.3 仍使用下方 WSL 版。
+
+**从派工查看结果和引用**　[Windows Native 候选版实测与示例](work/p10-product-polish/embed-research/README.md)。在「动态」查看近期派工并跳回群消息，悬停引用核对文件和行号。卡片只使用链接和消息已有文字。更新代码后用原生启动器按 **I** 重新构建。
 
 **原生电脑操控**　用解压后的 **Hivebot-Native.cmd** 按 **I** 自动安装或修复 DSH 实验版 CU 和 Windows 驱动，无需另装全局 DSH。按 **D** 查找 `PASS CU`，在隔离测试账户中按 **C**、输入 `TEST` 验证测试窗收到一次后台点击。进入「电脑 → 选择成员 → 进入电脑 → 操控权限」，在隔离测试账户开启「允许 Bot 使用电脑」，成员选「后台操作」。确认[审批卡](work/p10-product-polish/windows-native/fullscreen/zh-denial.png)中的应用和成员后，测试只选「本次会话」。[安装、自检与故障处理](work/p10-product-polish/windows-native/START-HERE.md#computer-use)
 

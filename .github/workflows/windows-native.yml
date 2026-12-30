@@ -61,7 +61,7 @@ jobs:
         run: |
           python -X utf8 -IB integrations/windows-native/native_test.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
-          node --test integrations/windows-native/subagent-state.test.mjs integrations/windows-native/desk-pool.test.mjs integrations/windows-native/route-check.test.mjs integrations/windows-native/plugin-patch.test.mjs integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/notice-policy.test.mjs
+          node --test integrations/windows-native/work-summary.test.mjs integrations/rakazo/post-link.test.mjs integrations/windows-native/subagent-state.test.mjs integrations/windows-native/desk-pool.test.mjs integrations/windows-native/route-check.test.mjs integrations/windows-native/plugin-patch.test.mjs integrations/windows-native/minutes.test.mjs integrations/windows-native/models.test.cjs integrations/windows-native/native-view.test.mjs integrations/windows-native/point.test.mjs integrations/windows-native/call-state.test.mjs integrations/rakazo/pstack-policy.test.mjs integrations/rakazo/notice-policy.test.mjs
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -X utf8 -IB integrations/windows-native/package.py --check
       - name: Install from the unpacked native ZIP
@@ -93,6 +93,9 @@ jobs:
       - name: Exercise empty native desktop without model keys or Computer Use access
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/smoke.py native-shots
+      - name: Verify local rich cards and keyboard citation previews
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
+        run: python -X utf8 -IB integrations/windows-native/source_smoke.py native-shots
       - name: Exercise direct question calls with microphone denied
         if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: python -X utf8 -IB integrations/windows-native/team_smoke.py native-shots

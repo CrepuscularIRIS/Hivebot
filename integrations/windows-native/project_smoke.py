@@ -102,6 +102,9 @@ class Project(LocalProject):
                 self.ack.add(ack[1])
                 print('ACK',ack[1],flush=True)
         if 'PSTACK-TEST' not in history or not req.get('tools'):return
+        if req['model']=='glm-5.4':
+            from source_smoke import PR, CODE
+            return f'Check the [permission guard]({CODE}).\n\n[Windows Native · Computer Use and Pstack]({PR})'
         if 'Pstack · 当前可派成员' in history and 'continual-learning' in history:
             if 'run_code' in [t['function']['name'] for t in req['tools']]:
                 for name in ['Plan','Build 1','Desktop','Expert','Verify']:
@@ -136,6 +139,8 @@ class Project(LocalProject):
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=activity]').click()
         jobs=p.locator('.hv-jobs')
         jobs.locator('[data-status=running]').first.wait_for(timeout=25000)
+        summary=jobs.locator('.hv-work-summary')
+        expect(summary.locator('.hv-work-counts [data-kind=active]')).to_be_visible()
         p.screenshot(path=output/'running.png')
         for _ in range(300):
             if len(self.ack)==5 and len(self.seen)==5:break
@@ -145,6 +150,11 @@ class Project(LocalProject):
         p.screenshot(path=output/'project.png')
         done=jobs.locator('[data-status=done]')
         expect(done).to_have_count(5,timeout=20000)
+        expect(summary).to_contain_text('5 done')
+        expect(summary).to_contain_text('Results 5')
+        expect(summary.locator('.hv-work-open')).to_be_visible()
+        expect(p.locator('.hv-post[data-source=pull]').first).to_be_attached()
+        print('PASS Activity shows five finished delegations, five public anchors and linked group deliverable',flush=True)
         p.emulate_media(reduced_motion='reduce')
         p.locator('.hv-tabs[data-placement=sidebar] [data-hive-pane=chats]').click()
         p.locator('.bt-row').filter(has_text='Desktop').filter(has_not_text='Hive Lab').first.click()
@@ -152,8 +162,20 @@ class Project(LocalProject):
         expect(done).to_have_count(5)
         assert done.first.evaluate('el => getComputedStyle(el).animationName')=='none'
         print('PASS reduced motion disables activity row animation',flush=True)
-        done.locator('.bt-delegation-link').first.click()
+        summary.locator('.hv-work-open').click()
         expect(entry).to_have_attribute('placeholder','Message Hive Lab')
+        done.filter(has_text='Build 1').locator('.bt-delegation-link').click()
+        expect(entry).to_have_attribute('placeholder','Message Hive Lab')
+        card=p.locator('.hv-post[data-source=pull]').first
+        expect(card).to_be_in_viewport(timeout=9000)
+        p.wait_for_timeout(500)
+        p.screenshot(path=output/'group-result.png')
+        citation=p.locator('.hv-cite').filter(has_text='permission guard').first
+        citation.get_by_role('button').click()
+        expect(citation.get_by_role('tooltip')).to_contain_text('L16–L22')
+        p.screenshot(path=output/'group-citation.png')
+        p.keyboard.press('Escape')
+        print('PASS Build 1 result opens the PR card and file-line preview in Hive Lab',flush=True)
         print('PASS live delegation, five completed rows and result link',flush=True)
         print('PASS five local model routes via real Pstack delegation tools',flush=True)
         for _ in range(130):

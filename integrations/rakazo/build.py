@@ -353,6 +353,32 @@ const commandIcons = { monitor: MonitorIcon, folder: FolderIcon, terminal: Termi
 
 
 def patch_client(client):
+    ui = client.parents[2] / 'app/ui/src'
+    for name in ('post-link.mjs', 'post-card.js'):
+        shutil.copy(HERE / name, ui)
+    with (ui / 'app.css').open('a') as styles:
+        styles.write('\n' + (HERE / 'post-card.css').read_text())
+    change(ui / 'primitives.js',
+           ("import { localPreviewHref }", """import { decorateSources } from './post-link.mjs'
+import { PostCard, Citation } from './post-card.js'
+import { localPreviewHref }"""),
+           ("    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)", """    tree = sanitizeHast(proc.runSync(proc.parse(file), file), urlTransform)
+    decorateSources(tree)"""),
+           ("      const { title, ...restProps } = props", """      const { title, ...restProps } = props
+      const source = _node.data?.source
+      if (source && globalThis.dsBotApp) {
+        const link = linkBehavior(openP, href)
+        if (!('href' in link) || link.href) return h(Citation, {key:href, source},
+          h('a', { ...props, ...link }, children))
+      }"""),
+           ("  img: MarkdownImg,", """  img: MarkdownImg,
+  'hive-post-link': ({node,children}) => {
+    const post = node.data?.post
+    if (!post || !globalThis.dsBotApp) return h('p', null, children)
+    const link = linkBehavior(openP, post.href)
+    if ('href' in link && !link.href) return h('p', null, children)
+    return h(PostCard, {key:post.href, post, link, writeClipboard})
+  },"""))
     shutil.copy(HERE / 'hover-gaze.mjs', client)
     change(client / 'mark.js',
            ('const PET_ZONE = ', "import { bindHoverGaze } from './hover-gaze.mjs'\nconst PET_ZONE = "),

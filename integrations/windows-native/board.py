@@ -26,9 +26,15 @@ export function install(rt) {"""),
 
 
 def frontend(client,ui,change):
-    for module in ('board-values.mjs','native-board.js'):
+    for module in ('board-values.mjs','native-board.js','work-summary.js','work-summary.mjs'):
         shutil.copyfile(HERE/module,client/module)
     shutil.copyfile(SHARED/'tickets.js',client/'tickets.js')
+    change(client/'group-delegations.js',
+           ("import { Elapsed }", "import { WorkSummary } from './work-summary.js'\nimport { Elapsed }"),
+           ('GroupDelegations({ room, roster, actions, useWork })',
+            'GroupDelegations({ room, roster, actions, useWork, summary = false })'),
+           ("    h('div', { className: 'bt-delegations-head' },",
+            "    summary ? h(WorkSummary,{entries,roster,jump:jumpToResult}) : h('div', { className: 'bt-delegations-head' },"))
     change(client/'tickets.js',
            ("import {useColumnDrag} from './upstream/ticket-drag.mjs'", "import {useColumnDrag,board} from './native-board.js'"),
            ("import {board,priorities,statuses} from './upstream/tickets.mjs'", "import {priorities,statuses} from './board-values.mjs'"),
@@ -74,4 +80,4 @@ import { TicketButton, ticketLabel }"""),
            ('        renderSidebarEntry(e, rowProps, markedUnread),',"""        renderSidebarEntry(e, rowProps, markedUnread),
         e.kind === 'room' && useWork && jobs[e.item.id] !== undefined
           ? h('div',{className:'hv-jobs','data-jobs':e.item.id},
-              h(GroupDelegations,{room:e.item,roster,actions:rowProps.actions,useWork})) : null,"""))
+              h(GroupDelegations,{summary:true,room:e.item,roster,actions:rowProps.actions,useWork})) : null,"""))

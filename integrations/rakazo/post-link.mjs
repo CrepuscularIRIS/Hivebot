@@ -71,11 +71,17 @@ export function sourceLink(a) {
 export function decorateSources(tree) {
   const expanded = new Set()
   for (const block of tree.children) {
-    if (block.tagName!=='p' || block.children?.length!==1) continue
-    const post = sourceLink(block.children[0])
-    if (!post || expanded.has(post.href)) continue
-    expanded.add(post.href)
-    block.tagName = 'hive-post-link'
-    block.data = {...block.data, post}
+    if (block.tagName!=='p' || !block.children?.length) continue
+    const post = block.children.length===1 && sourceLink(block.children[0])
+    if (post && !expanded.has(post.href)) {
+      expanded.add(post.href)
+      block.tagName = 'hive-post-link'
+      block.data = {...block.data, post}
+      continue
+    }
+    for (const child of block.children) {
+      const source = sourceLink(child)
+      if (source) child.data = {...child.data, source}
+    }
   }
 }

@@ -86,3 +86,15 @@ test('keeps repeated destinations as ordinary links, never discards link text or
   assert.equal(tree.children[1].children[0].children[0].value,'also here')
   assert.equal(tree.children[0].data.post.href,base+'issues/3')
 })
+
+test('marks only direct inline source anchors and preserves every href',()=>{
+  const ref=para(base+'blob/main/src/example.js#L8','source').children[0]
+  const fake=para('https://github.com.example.org/a/b/issues/7').children[0]
+  const nested=structuredClone(ref)
+  const tree={children:[{tagName:'p',children:[ref,fake,{tagName:'code',children:[nested]}]}]}
+  decorateSources(tree)
+  assert.equal(ref.data.source.href,ref.properties.href)
+  assert.equal(ref.data.source.detail,'main/src/example.js · L8')
+  assert.equal(nested.data,undefined)
+  assert.equal(fake.data,undefined)
+})

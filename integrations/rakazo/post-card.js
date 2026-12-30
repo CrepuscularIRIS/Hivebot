@@ -1,4 +1,4 @@
-import {createElement as h, useEffect, useRef, useState} from 'react'
+import {createElement as h, useEffect, useRef, useState, useId, useLayoutEffect} from 'react'
 import {ArrowUpRightIcon, CopyIcon, CheckIcon, FileIcon, CodeIcon, GlobeIcon} from '../../../ds-bot/src/client/icons.js'
 import {language} from '../../../ds-bot/src/client/i18n.js'
 
@@ -15,7 +15,7 @@ export function PostCard({post, link, writeClipboard}) {
   const timer = useRef()
   const copyLabel = l('Copy link','复制链接')
   const isX = post.kind==='x'
-  const openLabel = isX ? l('View on X','在 X 查看') : l('Open link','打开原链接')
+  const openLabel = isX ? l('View on X','在 X 查看') : host
   const icon = host==='github.com' ? CodeIcon : post.kind==='design' ? GlobeIcon : FileIcon
   useEffect(() => () => clearTimeout(timer.current), [])
   async function copy() {
@@ -35,8 +35,79 @@ export function PostCard({post, link, writeClipboard}) {
           h('span',null,isX ? host+' · '+id : l(...kinds[post.kind])+' · '+post.detail))),
       label ? h('span',{className:'hv-post-caption',dir:'auto'},
         h('small',null,l('Link text','链接文字')),label) : null,
-      h('span',{className:'hv-post-open'},isX ? openLabel : host,h(ArrowUpRightIcon,{size:16}))),
+      h('span',{className:'hv-post-open'},openLabel,h(ArrowUpRightIcon,{size:16}))),
     h('button',{type:'button',className:'hv-post-copy','aria-label':copyLabel,title:copyLabel,onClick:copy},
       h(status==='ok'?CheckIcon:CopyIcon,{size:16}),
       h('span',{'aria-live':'polite'},message || copyLabel)))
+}
+
+// Keep the actual link and its open policy intact. The adjacent button previews
+// the destination without navigating, even inside a scroll-clipped transcript.
+export function Citation({source,children}) {
+  const id = useId()
+  const wrapper = useRef(null), button = useRef(null), panel = useRef(null)
+  const [mode,setMode] = useState('')
+  const leave = useRef()
+  const peek = () => {
+    clearTimeout(leave.current)
+    setMode(current => current || 'peek')
+  }
+  const dismiss = () => {
+    clearTimeout(leave.current)
+    leave.current = setTimeout(() => {
+      if (!wrapper.current?.contains(document.activeElement)) {
+        setMode(current => current==='peek' ? '' : current)
+      }
+    },120)
+  }
+  useEffect(() => () => clearTimeout(leave.current), [])
+  const visible = Boolean(mode)
+  useLayoutEffect(() => {
+    if (!visible) return
+    const tip = panel.current
+    tip.showPopover()
+    const place = () => {
+      const r=button.current.getBoundingClientRect()
+      const x=Math.min(innerWidth-tip.offsetWidth-10, Math.max(10,r.left-14))
+      const y=r.bottom+8+tip.offsetHeight<=innerHeight ? r.bottom+8 : r.top-tip.offsetHeight-8
+      tip.style.left=Math.max(10,x)+'px'
+      tip.style.top=Math.max(8,y)+'px'
+    }
+    place()
+    const outside = event => {
+      if (!wrapper.current?.contains(event.target)) setMode('')
+    }
+    const escape = event => {
+      if (event.key!=='Escape') return
+      event.stopPropagation()
+      event.preventDefault()
+      setMode('')
+    }
+    window.addEventListener('keydown',escape,true)
+    window.addEventListener('pointerdown',outside,true)
+    window.addEventListener('scroll',outside,true)
+    window.addEventListener('resize',place)
+    return () => {
+      tip.hidePopover()
+      window.removeEventListener('keydown',escape,true)
+      window.removeEventListener('pointerdown',outside,true)
+      window.removeEventListener('scroll',outside,true)
+      window.removeEventListener('resize',place)
+    }
+  },[visible])
+  const label = l('Preview source','预览引用')
+  return h('span',{className:'hv-cite',ref:wrapper,onMouseEnter:peek,onMouseLeave:dismiss,
+    onFocus:peek,onBlur:e=>{if (!e.currentTarget.contains(e.relatedTarget)) setMode('')}},
+    children,
+    h('button',{type:'button',className:'hv-cite-toggle',ref:button,
+      'aria-label':label+' · '+source.host,'aria-expanded':visible,'aria-controls':id,
+      'aria-describedby':visible?id:undefined,
+      onClick:()=>setMode(current=>current==='pinned'?'':'pinned')},h(GlobeIcon,{size:14})),
+    h('span',{popover:'manual',role:'tooltip',id,ref:panel,className:'hv-cite-panel',dir:'ltr'},
+      h('span',{className:'hv-cite-origin'},h(GlobeIcon,{size:14}),source.host,
+        h('span',null,l(...kinds[source.kind]))),
+      h('bdi',null,source.name),
+      h('span',{className:'hv-cite-detail'},source.detail),
+      source.label && h('span',{className:'hv-cite-quote',dir:'auto'},
+        h('small',null,l('Link text','链接文字')),source.label)))
 }

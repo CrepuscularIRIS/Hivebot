@@ -168,6 +168,16 @@ class Native(TestCase):
             self.assertEqual(proc.call_args.kwargs['env']['HIVEBOT_DESK_DISTRO'],'Offline Guest')
             self.assertFalse({'TEAM_DS_API_KEY','WSLENV','ELECTRON_RUN_AS_NODE'}.intersection(proc.call_args.kwargs['env']))
 
+    def test_candidate_requires_all_features_across_split_chunks(self):
+        assets=self.root/'ui/dist/assets'
+        assets.mkdir(parents=True)
+        (assets/'app.js').write_text('hv-market hv-work-summary')
+        (assets/'app.css').write_text('hv-post-link hv-cite-panel')
+        with self.assertRaisesRegex(ValueError,'hv-cite-panel'):
+            native.verify_new_ui(self.root)
+        (assets/'markdown.js').write_text('hv-post-link hv-cite-panel')
+        native.verify_new_ui(self.root)
+
     def test_failed_install_keeps_current(self):
         native.save(self.root/'builds.json',dict(current='build-old'))
         with patch.object(native.shutil,'which',side_effect=lambda name:name), \

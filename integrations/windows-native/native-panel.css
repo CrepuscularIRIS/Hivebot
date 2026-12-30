@@ -249,3 +249,24 @@ body:is([data-bt-motion=quiet],[data-bt-effects=off],[data-bt-effects=reduced]) 
 .hv-practice-mode button[aria-pressed=true]{background:var(--bt-main);color:var(--bt-ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
 .hv-practice input,.hv-practice textarea{box-sizing:border-box;width:100%;margin-bottom:12px}
 .hv-practice textarea{font:inherit;height:7.4em;line-height:1.45;resize:vertical;user-select:text}
+
+/* Native Activity uses only the recent, room-visible delegations from DS Bot. */
+.hv-work-summary{display:grid;gap:7px;min-width:0;padding:7px 9px 6px;font-size:12px;line-height:1.4;color:var(--bt-ink-2);font-variant-numeric:tabular-nums}
+.hv-work-heading,.hv-work-counts{display:flex;align-items:baseline;gap:4px 9px;flex-wrap:wrap}
+.hv-work-heading{justify-content:space-between}
+.hv-work-heading strong{color:var(--bt-ink);font-weight:600}
+.hv-work-bar{display:flex;height:5px;border-radius:6px;overflow:hidden;gap:2px}
+.hv-work-summary [data-kind=active]{--tone:var(--bt-accent)}
+.hv-work-summary [data-kind=done]{--tone:var(--bt-green)}
+.hv-work-summary [data-kind=attention]{--tone:var(--bt-warn)}
+.hv-work-summary [data-kind=stopped]{--tone:var(--bt-ink-3)}
+.hv-work-bar span{background:var(--tone);min-width:4px}
+.hv-work-counts span:before{content:"";display:inline-block;width:6px;height:6px;vertical-align:2px;border-radius:50%;margin-inline-end:5px;background:var(--tone)}
+.hv-work-summary button.hv-work-open{display:flex;justify-content:space-between;align-items:center;min-width:0;gap:6px;padding:6px 8px;border:0;border-radius:8px;color:var(--bt-accent);background:color-mix(in srgb,var(--bt-accent) 8%,transparent);cursor:pointer;font:inherit;font-weight:500;text-align:left}
+.hv-work-open span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.hv-work-open svg{flex:none}
+.hv-work-summary button.hv-work-open:hover{background:color-mix(in srgb,var(--bt-accent) 14%,transparent)}
+.hv-work-open:focus-visible{outline:2px solid var(--bt-accent);outline-offset:2px}
+@media (prefers-reduced-motion:no-preference){
+  body:not([data-bt-motion=quiet]):not([data-bt-effects=off]) .hv-work-bar span{transition:flex-grow .18s ease-out}
+}

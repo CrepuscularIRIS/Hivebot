@@ -4098,3 +4098,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-29 | [桌面三轮交互复验](p10-product-polish/embed-research/README.md#三轮交互复验) · #169、#170 已依次合入 main 277b9bc65。8b771b9cc 系列改进跨分块引用、成员执行查看、文档逐行对照、操控状态与模型搜索。修正模型菜单缺少语言导入及新消息按钮测试。94 项 Node、10 项 Python、两份套件校验、隔离 Electron 和 X11 练习窗回执 HIVE-062428 通过。模型为本地替身，Windows 11 真机待复验。
 
 2026-12-30 | 期末答辩与发布核对 | [main f1b25fc6b 两个工作流、五个成功作业](p10-product-polish/defense-2026/README.md)。Ubuntu 临时 HOME 回放验证拒绝无取图、另发群任务、单次点击 HIVE-099674 与清权。Windows Server 2025 独立回执 HIVE-415771。两者均使用脚本审批与本地模型替身。Windows 11 真机沿用组内反馈，未重测。[公开演示、原图、录像和时间线](../presentation/defense-2026/README.md)不含学生名单。离线 Chrome 检查 17 页及 3 个视频，PowerPoint 原生播放仍待现场验证。
+
+2026-12-30 | [从 11 月的自建窗口复盘需求变化](../presentation/defense-2026/README.md)。按 29d491924 重渲染 U-00 页面，保留 U-15 和 U-31 原始截图。原评分器在临时副本复算 P6-20 的 19/48 和 P6-22 两轮委派题 3/30、28/30。另核对 12 月 6 段委派记录及连发记忆用例。当前 Pstack 策略 8/8 通过。未重新调用历史模型。[复算入口](p10-product-polish/defense-2026/README.md)。演示改为 14 页主讲、14 页备查，离线网页含 9 张跨版本截图和 3 组工具调用对照。

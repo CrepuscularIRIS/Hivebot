@@ -1,27 +1,54 @@
 # HiveBot 软件工程期末答辩
 
-从群里交代一件事，到确认一个窗口真的收到了点击，中间发生了什么？
+11 月 2 日，HiveBot 的窗口只有两行字。三天后，我们开始核对一个更难的问题。主助手说“已经做完了”，到底是自己做的，还是把任务交给了正确的成员？
 
 **[下载 PowerPoint](HiveBot.pptx?raw=1)　[下载离线网页](index.html?raw=1)　[三分钟连续录屏](evidence/HiveBot-180.mp4?raw=1)**
 
-下载后打开。网页支持左右键、目录跳转、V 播放、Esc 退出视频和全屏显示。“查原文”需要联网。PPT 第 9、10、16 页在放映时点击画面播放，备注里有讲解和原始资料。公开版本只写分工，开发由一人负责，五人参与测试与反馈。
+下载后打开。网页支持左右键、目录跳转、V 播放、Esc 退出视频和全屏显示。点“看轨迹”可以离线翻 9 张产品截图，切换 3 组任务看两轮工具调用。“查原文”需要联网。PPT 第 11、13、27 页在放映时点击画面播放，备注里有讲解和原始资料。公开版本只写分工，开发由一人负责，五人参与测试与反馈。
 
-![从动态定位群聊和代码引用](evidence/zh-preview.png)
+## 十分钟怎么讲
 
-## 十分钟讲什么
-
-| 时间 | 页 | 讲到哪一步 |
+| 时间 | 页 | 用什么回答问题 |
 |---|---|---|
-| 0:00–1:00 | 1–2 | 把任务说一次，能否找到谁接了、交了什么？ |
-| 1:00–4:00 | 3–6 | 看自建客户端、切换基座的试跑数据和并发改稿。程序回退和文档恢复各自解决什么问题？ |
-| 4:00–6:00 | 7–9 | 一个否定词险些丢失，旧启动入口让侧栏看起来没更新。播放 [36 秒 Pstack 派工实录](evidence/Hivebot-zh.mp4)。 |
-| 6:00–9:00 | 10 | 连续展示私聊拒绝、另发群任务、只批准本次会话、核对新编号、清理权限。若选现场操作，按[练习窗步骤](../../work/p10-product-polish/windows-native/START-HERE.md#bot-practice)操作，录屏留作备份。 |
-| 9:00–10:00 | 11 | Windows 11 还缺哪些证据？暂缓哪些需求？ |
-| 10:00–15:00 | 12–17 | 问答备查。包括 Windows 事件、模型限流、Git 历史、CI、[旧版 Linux 看板](../../work/p10-product-polish/local/style/preview.mp4)和分工。 |
+| 0:00–1:50 | 1–4 | 11 月最初的壳能做什么？哪一步才接上第一条对话？为什么用户不想挨个安排助手？ |
+| 1:50–4:00 | 5–8 | 开发提示词怎样约束实现和复验？用一份菜谱，解释 19/48 的初测和另外两轮 3/30、28/30 的差别。 |
+| 4:00–5:00 | 9–10 | 为什么删完插件来源后测试会误过？为什么 11 月 20 日封存自建版？ |
+| 5:00–6:00 | 11–12 | [36 秒群聊演示](evidence/Hivebot-zh.mp4)。接着看 20 条任务都结束、首轮偏好却丢了的例子。 |
+| 6:00–9:00 | 13 | 三分钟连续录屏。私聊拒绝、群里另发任务、只批一次会话、核对回执、清权。若现场操作，按[练习窗步骤](../../work/p10-product-polish/windows-native/START-HERE.md#bot-practice)走。 |
+| 9:00–10:00 | 14 | 哪些能力延续到今天？现有测试还缺什么？ |
+| 10:00–15:00 | 15–28 | 选择回答。旧版并发计数、插件接管、Chief 拒绝、真实模型代办与群记忆、Windows 回归、[Linux 看板](../../work/p10-product-polish/local/style/preview.mp4)、分工。 |
 
-## 最早只是想复刻 Grok Bot
+## 从两行字到第一条对话
 
-11 月 1 日，首版要求一个 Bot 一条 DSH 会话，允许分别配置工具，暂缓 Computer Use。开发者回忆，最初用 Claude 搭客户端，用 GLM 辅助分析旧版行为。后来发现，每追一处界面，还得补后端、权限和状态恢复。模型分工来自当事人回忆，提交只能证明当时的规格和代码。
+11 月 1 日启动时，P1 查原版，P2 同步接 DSH。11 月 2 日的 U-00 只要求打开一个窗口、核对协议和加载文字。SDK 层已经可以单独测试会话。两件事发生在不同的层。
+
+| U-00 的两行字 | U-15 临时客户端 | U-31 的成员侧栏 |
+|---|---|---|
+| [![本次重渲染](evidence/nov-shell.png)](evidence/nov-shell.png) | [![分段回复](../../work/archive/p4-ui/evidence/U-15/d1-phase2-growing.png)](../../work/archive/p4-ui/VERIFY-U-15.md) | [![自建版](../../work/archive/p4-ui/evidence/U-31/session-light.png)](../../work/archive/p4-ui/VERIFY-U-31.md) |
+
+第一张是从归档 Git 对象 29d491924 取出的原始 React 页面，本次用 esbuild 和 Chromium 在 1280 × 820 离线重渲染，入口指向本地打包脚本。没有重新运行历史 Electron。另两张来自归档的测试截图。U-15 的[放行前](../../work/archive/p4-ui/evidence/U-15/d1-phase1-gated.png)、[中间状态](../../work/archive/p4-ui/evidence/U-15/d1-phase2-growing.png)和[定稿](../../work/archive/p4-ui/evidence/U-15/d1-phase3-final.png)使用受控回复。把 200 毫秒的输出间隔改为 0，能看到[中间态断言按预期失败](../../work/archive/p4-ui/evidence/U-15/mutation-pace0-red.txt)。U-31 另有真模型用例。
+
+## 开发提示词怎么落到测试
+
+最早的[派发模板](../../docs/harness/archive/skills/grok-orchestrate/references/prompts.md)要求实现者照抄验收项，先写失败用例，遵守复用和目录边界，卡住两次便回报。验收者拿固定提交额外试一条坏路径。以创建成员为例，原有测试通过后，[第一次独立检查](../../work/p6-orchestration/VERIFY-P6-10.md)仍有 3/8 失败。[返修](../../work/p6-orchestration/VERIFY-P6-10f1.md)后复查员又试了满员时手动启动、再退出一个占位者的组合。[最终证据](../../work/p6-orchestration/VERIFY-P6-10f1a.md)同时记录实际运行数、已占名额和新建请求，分别是 3、3、0。11 月 18 日起[开发流程简化](../../work/WORKFLOW.md)，旧模板仅代表早期安排。
+
+## 文件交了，为什么仍然判失败
+
+[11 月 4 日初测](../../work/p6-orchestration/VERIFY-P6-20.md)的 48 组会话全部结束。18 组直接回答和闲聊都正确，30 组委派题只对 1 组。检查工具清单发现有工具，工具调用轨迹却表明主助手在自己干。复查还发现一次合并同时回退了角色提示和差异检查。[补丁 2f154c26e](https://github.com/CrepuscularIRIS/Hivebot/commit/2f154c26e)加上读取真实会话提示的独立断言。
+
+到了 11 月 5 日，开发题中的小文件仍然容易被主助手视为顺手就能做的事。我们把“按快慢决定”改成[按是否改文件、运行命令决定](../../app/sdk/src/orchestration/routing-prompt.mjs)。下面只看主会话发出的工具调用，行号取自原始 JSONL。第一轮和第二轮同名文件在不同的运行目录里。
+
+| 用户任务 | 第一轮 | 第二轮 |
+|---|---|---|
+| 两人份意面菜谱写入 pasta.md，再要求改成不含乳制品 | [846 行直接写，1704 行起自己改](../../work/p6-orchestration/evidence/D3-orch/rounds/r1/dev/raw/dev-attach-recipe-allergy-1.jsonl#L846) | [338 行创建成员，1186 行把追问发回原成员](../../work/p6-orchestration/evidence/D3-orch/rounds/r2/dev/raw/dev-attach-recipe-allergy-1.jsonl#L1186) |
+| 把 CSV 转为 JSON，检查价格字段 | [223 行 write，272 行 bash](../../work/p6-orchestration/evidence/D3-orch/rounds/r1/dev/raw/dev-single-csv-json-1.jsonl#L223) | [342 行 create_bot](../../work/p6-orchestration/evidence/D3-orch/rounds/r2/dev/raw/dev-single-csv-json-1.jsonl#L342) |
+| 写打包清单再读回来 | [129 行 write，147 行 read](../../work/p6-orchestration/evidence/D3-orch/rounds/r1/heldout/raw/single1-packing-1.jsonl#L129) | [236 行 create_bot](../../work/p6-orchestration/evidence/D3-orch/rounds/r2/heldout/raw/single1-packing-1.jsonl#L236) |
+
+前两条是开发题，第三条是测试结束后选来说明结果的验收题。两轮各使用 30 组委派题和 6 组普通问答。正确委派从 3 组变成 28 组。两轮都没有误派普通问答。第二轮仍有一次停止失败和一次追加超时，保留在分母里。采集器也有修改，不能把差异全归给提示词。参见[独立复核](../../work/p6-orchestration/VERIFY-P6-22r2.md)和[本次离线复算](../../work/p10-product-polish/defense-2026/november.txt)。没有将子集当作整套 48 组通过。
+
+## 从自建到集成的决定
+
+11 月 1 日，首版要求一个 Bot 一条 DSH 会话，允许分别配置工具，暂缓 Computer Use。首日模板中，Opus 负责产品方案和前端，GLM 负责主会话派单、REA 分析和非界面实现等不同角色。后来发现，每追一处界面，还得补后端、权限和状态恢复。模板记录的是当时的安排，不能据此认定每单都有人工审批。
 
 11 月 3 日，用户希望只说一次目标。Q-017 要求主 Bot 跨会话分工，成员只在收到、计划和有结果时反馈。[B41 会话](evidence/nov-chat.png)能说明成员可切换，[B22 看板](evidence/nov-board.png)能说明页面存在，两张图都回答不了谁接了任务。我们开始跟踪具体的委派和结果。旧项目有归档历史，不能假设所有旧对象都在当前 main。以上阶段按需求记录划分，没有推定 MVP2 的正式立项日。
 

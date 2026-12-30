@@ -1,4 +1,4 @@
-import {createElement as h, useEffect, useRef, useState, useId, useLayoutEffect} from 'react'
+import {createContext, createElement as h, useContext, useEffect, useRef, useState, useId, useLayoutEffect} from 'react'
 import {ArrowUpRightIcon, CopyIcon, CheckIcon, FileIcon, CodeIcon, GlobeIcon} from '../../../ds-bot/src/client/icons.js'
 import {language} from '../../../ds-bot/src/client/i18n.js'
 
@@ -9,8 +9,38 @@ const kinds = {
   paper:['Paper','论文'], design:['Design','设计'], x:['Post','帖子']
 }
 
+// Long replies are rendered as independent cached Markdown trees. Keep the
+// expansion decision in this message, never on the cached tree or globally.
+const Sources = createContext(null)
+export function SourceScope({children}) {
+  const [groups] = useState(()=>new Map())
+  return h(Sources.Provider,{value:groups},children)
+}
+
 export function PostCard({post, link, writeClipboard}) {
   const {href, host, id, user, label, title} = post
+  const scope = useContext(Sources)
+  const anchor = useRef(null)
+  const [compact,collapse] = useState(false)
+  useLayoutEffect(()=>{
+    if (!scope) return
+    const set = scope.get(href) ?? new Map()
+    const update = () => {
+      let first
+      for (const ref of set.keys()) {
+        if (ref.current && (!first || ref.current.compareDocumentPosition(first.current) & Node.DOCUMENT_POSITION_FOLLOWING)) first=ref
+      }
+      for (const [ref,change] of set) change(ref!==first)
+    }
+    scope.set(href,set)
+    set.set(anchor,collapse)
+    update()
+    return ()=>{
+      set.delete(anchor)
+      if (set.size) update()
+      else scope.delete(href)
+    }
+  },[scope,href])
   const [status, setStatus] = useState('')
   const timer = useRef()
   const copyLabel = l('Copy link','复制链接')
@@ -26,7 +56,9 @@ export function PostCard({post, link, writeClipboard}) {
     timer.current = setTimeout(() => setStatus(''), 2200)
   }
   const message = status==='ok' ? l('Copied','已复制') : status ? l('Copy failed','复制失败') : ''
-  return h('div', {className:'hv-post','data-source':post.kind,dir:'ltr'},
+  if (compact) return h('p',{ref:anchor},
+    h(Citation,{source:post},h('a',{href,...link,title:title || href},label || href)))
+  return h('div', {ref:anchor,className:'hv-post','data-source':post.kind,dir:'ltr'},
     h('a', {className:'hv-post-link', href, ...link, title:title || href},
       h('span', {className:'hv-post-source'},
         h('span',{className:'hv-post-mark','aria-hidden':true},isX ? '𝕏' : h(icon,{size:20})),
@@ -36,7 +68,7 @@ export function PostCard({post, link, writeClipboard}) {
       label ? h('span',{className:'hv-post-caption',dir:'auto'},
         h('small',null,l('Link text','链接文字')),label) : null,
       h('span',{className:'hv-post-open'},openLabel,h(ArrowUpRightIcon,{size:16}))),
-    h('button',{type:'button',className:'hv-post-copy','aria-label':copyLabel,title:copyLabel,onClick:copy},
+    h('button',{type:'button',className:'hv-post-copy','data-copy':status || undefined,'aria-label':copyLabel,title:message || copyLabel,onClick:copy},
       h(status==='ok'?CheckIcon:CopyIcon,{size:16}),
       h('span',{'aria-live':'polite'},message || copyLabel)))
 }

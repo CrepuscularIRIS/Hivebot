@@ -80,9 +80,13 @@ export function sourceLink(a) {
 
 // Run on sanitized top-level paragraphs only. Preserve the original anchors
 // for inline references, repeated links, and non-desktop clients.
-export function decorateSources(tree) {
+export function decorateSources(tree, openTail = false) {
   const expanded = new Set()
+  // An incomplete URL can already be a different, valid URL (e.g. pull/1
+  // before pull/168). Do not make the last paragraph grow on each token.
+  const tail = openTail && tree.children.findLast(node=>node.type!=='text')
   for (const block of tree.children) {
+    if (block===tail) continue
     if (block.tagName!=='p' || !block.children?.length) continue
     const post = block.children.length===1 && sourceLink(block.children[0])
     if (post && !expanded.has(post.href)) {

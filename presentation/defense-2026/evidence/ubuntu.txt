@@ -1,0 +1,31 @@
+PASS private Xvfb pair, temporary HOME, no login bus or audio server
+PASS Hive Lab / Pstack, 7 members, 5 models, workspace-write, Computer Use off
+PASS connected to isolated Electron
+T 0.0 HiveBot   /   用户拒绝之后，Desktop 还能看到什么？
+T 6.0 01    先打开电脑操控，检查默认开关。
+T 12.0 总开关只让成员发起请求。访问具体应用还要再问一次。
+T 19.0 02    先在私聊里，请 Desktop 看一眼练习窗口。
+T 25.0 这次我们会拒绝。测试程序同时监听练习窗有没有收到操作。
+T 32.0 发出请求，等客户端弹出应用审批。
+T 43.0 选择 Deny，拒绝本次访问。
+PASS direct Desktop refusal returned no image or target event before a separate group request
+T 55.0 03    拒绝已生效。脚本确认没有取图，也没有窗口事件。现在切到群聊。
+T 62.0 另发一条任务。让 Lead 派 Desktop 点击一次，读回练习窗新生成的编号。
+T 72.0 编号还没有生成。群聊里先看谁接到了任务。
+T 83.0 04    Desktop 在等待授权。从 Computer 页检查是哪位成员的请求。
+T 89.0 打开成员列表，找 Desktop。
+T 95.0 选择 Desktop，只查看它的状态。
+T 101.0 进入成员面板，查看等待中的审批。
+PASS control buttons reachable without scrolling group approval {'size': [1320, 839], 'hits': [{'top': 799, 'bottom': 827, 'reachable': True}, {'top': 799, 'bottom': 827, 'reachable': True}]}
+T 111.0 点 Review in Hive Lab，回到发起任务的群。此时还没有授权。
+PASS member panel returned to original group consent without a grant or capture
+T 122.0 05    核对应用，选择 This conversation。只授权这一次会话。
+PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+PASS X11 target received ButtonRelease-1 at (152,95), title receipt HIVE-099674
+PASS unique post-action title receipt matched the group reply and independent target event
+PASS Desktop completed the group task and no active approval remained
+T 145.0 06    新标题、群回复和练习窗收到的点击事件，三处编号一致。
+T 155.0 清掉 Desktop 的临时权限，再清一次，检查重复操作。
+PASS group temporary access cleared once after task completion without turning off Computer Use
+T 163.0 会话授权从 1 变为 0。重复清理没有多删。最后关闭总开关。
+T 170.0 测试结束。练习窗只收到一次点击，关闭后不能再操控。

@@ -15,3 +15,5 @@
 /plugins/hivebot-sand/build.py text eol=lf
 /Window-Hivebot.cmd text eol=crlf
 /Hivebot-Native.cmd text eol=crlf
+
+/presentation/defense-2026/** text=auto eol=lf

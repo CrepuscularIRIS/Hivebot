@@ -1,0 +1,19 @@
+2026-12-30T04:57:47.5256200Z Microsoft Windows Server 2025
+2026-12-30T04:58:16.3641154Z PASS CU | DSH experimental 0.2.2-rc.5 | CUA 0.28.0 | Windows x64 | tool catalog only
+2026-12-30T05:21:07.6353526Z PASS Hivebot Native | Chats / Activity / Computer | DS Bot 0.4.15 | DSH 0.2.2-rc.5
+2026-12-30T05:26:08.0508945Z PASS direct Desktop refusal returned no image or target event before a separate group request
+2026-12-30T05:26:14.4661076Z PASS member panel returned to original group consent without a grant or capture
+2026-12-30T05:26:15.8026244Z PASS Pstack Lead delegated to Desktop and HY received the approved image without permanent access
+2026-12-30T05:26:15.8027114Z PASS group Desktop PTC click confirmed by the Win32 fixture
+2026-12-30T05:26:15.8148161Z PASS unique post-action title receipt matched the group reply and independent target event
+2026-12-30T05:26:16.0381842Z PASS Desktop completed the group task and no active approval remained
+2026-12-30T05:26:16.8679721Z PASS group temporary access cleared once after task completion without turning off Computer Use
+2026-12-30T05:27:00.7858366Z PASS read-only version comparison, restore creates v3, previous comparison cleared
+2026-12-30T05:27:01.1420864Z PASS concurrent edit keeps both authors and creates a separate private copy only on request
+2026-12-30T05:27:55.4417301Z PASS Activity shows five finished delegations, five public anchors and linked group deliverable
+2026-12-30T05:27:56.4796624Z PASS five local model routes via real Pstack delegation tools
+2026-12-30T05:27:56.5026708Z PASS rejected fabricated preference without direct user evidence
+2026-12-30T05:27:56.5027202Z PASS automatic group preference saved, absent from private memory
+2026-12-30T05:27:57.7073370Z PASS seven zero baselines, six active roles since mark, clear restored daily totals
+2026-12-30T05:28:01.5535309Z PASS one Hi per route, M4 throttled, no raw error or fallback, four successes retained
+2026-12-30T05:28:02.5189299Z PASS only M4 retried, all five local routes passed, group counts exclude probes

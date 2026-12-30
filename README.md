@@ -1,5 +1,7 @@
 # Hivebot
 
+[软件工程期末答辩](presentation/defense-2026/README.md) · [离线演示](presentation/defense-2026/index.html?raw=1) · [三分钟群聊审批与桌面回执](presentation/defense-2026/evidence/HiveBot-180.mp4?raw=1) · [主线回归记录](work/p10-product-polish/defense-2026/README.md)
+
 [Ubuntu 桌面回归与演示](work/p10-product-polish/ubuntu-first/README.md) · [三轮点击、保存和重启回执](work/p10-product-polish/ubuntu-first/receipts.txt)。先在 Ubuntu 验证共用能力，再按平台复测 Windows 11。
 
 [Local 4 两项 P0 实测与限制](work/p10-product-polish/local4-p0/README.md) · [后续 TODO](work/p10-product-polish/TODO.md)

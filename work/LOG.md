@@ -4100,3 +4100,5 @@ Linux 空 HOME 隔离静音实走浅色、深色、跨午夜、全天、重启�
 2026-12-30 | 期末答辩与发布核对 | [main f1b25fc6b 两个工作流、五个成功作业](p10-product-polish/defense-2026/README.md)。Ubuntu 临时 HOME 回放验证拒绝无取图、另发群任务、单次点击 HIVE-099674 与清权。Windows Server 2025 独立回执 HIVE-415771。两者均使用脚本审批与本地模型替身。Windows 11 真机沿用组内反馈，未重测。[公开演示、原图、录像和时间线](../presentation/defense-2026/README.md)不含学生名单。离线 Chrome 检查 17 页及 3 个视频，PowerPoint 原生播放仍待现场验证。
 
 2026-12-30 | [从 11 月的自建窗口复盘需求变化](../presentation/defense-2026/README.md)。按 29d491924 重渲染 U-00 页面，保留 U-15 和 U-31 原始截图。原评分器在临时副本复算 P6-20 的 19/48 和 P6-22 两轮委派题 3/30、28/30。另核对 12 月 6 段委派记录及连发记忆用例。当前 Pstack 策略 8/8 通过。未重新调用历史模型。[复算入口](p10-product-polish/defense-2026/README.md)。演示改为 14 页主讲、14 页备查，离线网页含 9 张跨版本截图和 3 组工具调用对照。
+
+2026-12-30 | [答辩主讲与选型复盘](../presentation/defense-2026/README.md)。第 9–13 页补上自建桌面的维护成本、Tobs 与 DS-Bot 的试用差别、SuperAgent 与主助手的冲突、Pstack 未读数任务和动态页。第 32 页集中说明各项目的作用。离线 Chrome 逐页检查 33 页、3 段视频、9 帧截图及 3 组轨迹，核对两版 PPT 的媒体与备注。未新增模型实测，未在 Windows PowerPoint 放映。
